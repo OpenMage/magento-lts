@@ -56,6 +56,25 @@ class Mage_Core_Model_Layout extends Varien_Simplexml_Config
      */
     protected $_directOutput = false;
 
+    /**
+     * Admin blocks that may be created in a layout of another area
+     *
+     * Core renders the admin button on the storefront (Mage_Paygate_Block_Authorizenet_Form_Cc). Subclasses
+     * are allowed as well, so a rewrite of the button keeps working.
+     *
+     * @var list<class-string>
+     */
+    protected $_adminhtmlBlocksAllowedOutsideAdmin = [
+        Mage_Adminhtml_Block_Widget_Button::class,
+    ];
+
+    /**
+     * Validator that tells admin blocks apart, see _isAllowedBlockClass()
+     *
+     * @var null|Mage_Core_Model_Layout_Validator
+     */
+    protected $_blockClassValidator;
+
     protected $invalidActions
         = [
             // explicitly not using class constant here Mage_Page_Block_Html_Topmenu_Renderer::class
@@ -507,6 +526,12 @@ class Mage_Core_Model_Layout extends Varien_Simplexml_Config
                 Mage::throwException(Mage::helper('core')->__('Invalid block type: %s', $block));
             }
 
+            if (!$this->_isAllowedBlockClass($block)) {
+                Mage::throwException(
+                    Mage::helper('core')->__('Admin block %s cannot be created outside the admin area.', $block),
+                );
+            }
+
             if (class_exists($block, false) || mageFindClassFile($block)) {
                 $block = new $block($attributes);
             }
@@ -518,6 +543,44 @@ class Mage_Core_Model_Layout extends Varien_Simplexml_Config
         }
 
         return $block;
+    }
+
+    /**
+     * Whether a block of class $className may be created in this layout
+     *
+     * Admin blocks expect an authorised back-office user, so a layout for another area, such as the
+     * storefront, does not create them, whatever asks for them: a <block> element, a block method that
+     * takes a block type as an argument (addTab(), addItemRender(), ...) or code. The admin block rule is
+     * the one the custom layout update validator applies (Mage_Core_Model_Layout_Validator::isAdminhtmlBlock()).
+     * A layout without an area (cron, shell scripts) is not restricted.
+     */
+    protected function _isAllowedBlockClass(string $className): bool
+    {
+        $className = ltrim($className, '\\');
+        $area = (string) $this->getArea();
+        if ($area === '' || $area === Mage_Core_Model_App_Area::AREA_ADMINHTML) {
+            return true;
+        }
+
+        $this->_blockClassValidator ??= Mage::getModel('core/layout_validator');
+        if (!$this->_blockClassValidator->isAdminhtmlBlock($className)) {
+            return true;
+        }
+
+        // autoload only what the block factory would load
+        if (!class_exists($className, false)
+            && (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $className) !== 1 || !is_string(mageFindClassFile($className)))
+        ) {
+            return false;
+        }
+
+        foreach ($this->_adminhtmlBlocksAllowedOutsideAdmin as $allowedClass) {
+            if (is_a($className, $allowedClass, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

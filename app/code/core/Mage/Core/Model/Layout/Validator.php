@@ -442,6 +442,16 @@ class Mage_Core_Model_Layout_Validator extends Mage_Core_Model_Validate_Abstract
     }
 
     /**
+     * Whether $className is an admin block, the rule the layout also applies when it creates blocks
+     *
+     * @see _isAdminhtmlBlock()
+     */
+    public function isAdminhtmlBlock(string $className): bool
+    {
+        return $this->_isAdminhtmlBlock(ltrim(trim($className), '\\'));
+    }
+
+    /**
      * Whether $className is an admin block
      *
      * Matches the core admin blocks ("adminhtml/..." resolves to Mage_Adminhtml_Block_...), the
