@@ -141,9 +141,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     protected function _validateFrontendClass()
     {
         $frontendClass = $this->getData('frontend_class');
-        if ($frontendClass === null
-            || $frontendClass === ''
-            || $frontendClass === $this->getOrigData('frontend_class')
+        if (in_array($frontendClass, [null, '', $this->getOrigData('frontend_class')], true)
             || Mage::app()->getUpdateMode()
         ) {
             return $this;

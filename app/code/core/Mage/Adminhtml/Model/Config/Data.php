@@ -498,7 +498,7 @@ class Mage_Adminhtml_Model_Config_Data extends Varien_Object
      */
     protected function _isPlainIdentifier($value)
     {
-        return is_scalar($value) && preg_match('/^[a-zA-Z0-9_]+$/', (string) $value) === 1;
+        return is_scalar($value) && preg_match('/^\w+$/', (string) $value) === 1;
     }
 
     /**

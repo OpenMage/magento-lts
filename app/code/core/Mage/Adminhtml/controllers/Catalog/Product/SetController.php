@@ -360,7 +360,11 @@ class Mage_Adminhtml_Catalog_Product_SetController extends Mage_Adminhtml_Contro
         $entityAttributeIds = null;
         foreach ($lists['not_attributes'] as $entityAttributeId) {
             // Attributes that were never in the set have no entity attribute id
-            if ($entityAttributeId === null || $entityAttributeId === '') {
+            if ($entityAttributeId === null) {
+                continue;
+            }
+
+            if ($entityAttributeId === '') {
                 continue;
             }
 

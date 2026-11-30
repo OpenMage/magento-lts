@@ -355,7 +355,11 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
         $tagIds = [];
         foreach ($candidates as $tagId) {
-            if ($tagId === null || $tagId === '') {
+            if ($tagId === null) {
+                continue;
+            }
+
+            if ($tagId === '') {
                 continue;
             }
 

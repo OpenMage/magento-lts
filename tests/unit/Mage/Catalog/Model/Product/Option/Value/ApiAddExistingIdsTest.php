@@ -28,7 +28,7 @@ final class ApiAddExistingIdsTest extends OpenMageTest
         $rows = [['option_type_id' => 12, 'title' => 'M', 'is_delete' => '1']];
 
         $subject = $this->createPartialMock(Subject::class, ['_prepareOption', '_removeExistingIds']);
-        $subject->method('_prepareOption')->willReturn($this->createMock(Mage_Catalog_Model_Product_Option::class));
+        $subject->method('_prepareOption')->willReturn(self::createStub(Mage_Catalog_Model_Product_Option::class));
         $subject->expects(self::once())
             ->method('_removeExistingIds')
             ->with($rows)

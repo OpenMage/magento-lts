@@ -53,9 +53,9 @@ final class DesignTest extends OpenMageTest
         $areaSwitch = '<reference name="content"><action method="setArea"><a>adminhtml</a></action></reference>';
 
         foreach ([Mage_Catalog_Model_Product::class, Mage_Catalog_Model_Category::class] as $class) {
-            yield "$class: valid update is applied" => [$class, [$valid], $valid];
-            yield "$class: admin grid passed as an addTab argument is skipped" => [$class, [''], $adminGridAsArgument];
-            yield "$class: area switch is skipped" => [$class, [''], $areaSwitch];
+            yield "{$class}: valid update is applied" => [$class, [$valid], $valid];
+            yield "{$class}: admin grid passed as an addTab argument is skipped" => [$class, [''], $adminGridAsArgument];
+            yield "{$class}: area switch is skipped" => [$class, [''], $areaSwitch];
         }
     }
 }

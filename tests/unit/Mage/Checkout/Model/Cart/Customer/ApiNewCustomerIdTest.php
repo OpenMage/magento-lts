@@ -52,10 +52,10 @@ final class ApiNewCustomerIdTest extends OpenMageTest
         $data = ['firstname' => 'Eve', 'lastname' => 'Doe', 'email' => 'eve@example.com', 'password' => 'attacker-chosen'];
 
         foreach (['register', 'guest'] as $mode) {
-            yield "$mode with customer_id" => [['mode' => $mode, 'customer_id' => 5] + $data];
-            yield "$mode with customer_id as string" => [['mode' => $mode, 'customer_id' => '5'] + $data];
-            yield "$mode with entity_id" => [['mode' => $mode, 'entity_id' => 5] + $data];
-            yield "$mode with empty customer_id hiding entity_id" => [['mode' => $mode, 'customer_id' => 0, 'entity_id' => 5] + $data];
+            yield "{$mode} with customer_id" => [['mode' => $mode, 'customer_id' => 5] + $data];
+            yield "{$mode} with customer_id as string" => [['mode' => $mode, 'customer_id' => '5'] + $data];
+            yield "{$mode} with entity_id" => [['mode' => $mode, 'entity_id' => 5] + $data];
+            yield "{$mode} with empty customer_id hiding entity_id" => [['mode' => $mode, 'customer_id' => 0, 'entity_id' => 5] + $data];
         }
     }
 

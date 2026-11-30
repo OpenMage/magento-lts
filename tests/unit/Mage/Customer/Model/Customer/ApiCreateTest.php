@@ -102,7 +102,7 @@ final class ApiCreateTest extends OpenMageTest
 
     public function testPrepareDataForCreateDropsTheIdEvenWhenListedAsAllowed(): void
     {
-        $customer = $this->createMock(Mage_Customer_Model_Customer::class);
+        $customer = self::createStub(Mage_Customer_Model_Customer::class);
         $subject = $this->createPartialMock(Subject::class, ['getAllowedAttributes']);
         $subject->method('getAllowedAttributes')->willReturn(array_fill_keys(['email', 'entity_id', 'customer_id'], true));
 
@@ -113,7 +113,7 @@ final class ApiCreateTest extends OpenMageTest
 
     public function testPrepareDataForCreateV2CopiesOnlyAllowedFields(): void
     {
-        $customer = $this->createMock(Mage_Customer_Model_Customer::class);
+        $customer = self::createStub(Mage_Customer_Model_Customer::class);
         $subject = $this->createPartialMock(SubjectV2::class, ['getAllowedAttributes']);
         $subject->method('getAllowedAttributes')->willReturn(['email' => true, 'firstname' => true]);
 
@@ -133,7 +133,7 @@ final class ApiCreateTest extends OpenMageTest
      */
     public function testPrepareDataForCreateAcceptsEmptyCustomerId(mixed $customerId): void
     {
-        $customer = $this->createMock(Mage_Customer_Model_Customer::class);
+        $customer = self::createStub(Mage_Customer_Model_Customer::class);
         $subject = $this->createPartialMock(Subject::class, ['getAllowedAttributes']);
         $subject->method('getAllowedAttributes')->willReturn(['email' => true]);
 
@@ -152,7 +152,7 @@ final class ApiCreateTest extends OpenMageTest
 
     public function testPrepareDataForCreateRefusesNonArrayInput(): void
     {
-        $customer = $this->createMock(Mage_Customer_Model_Customer::class);
+        $customer = self::createStub(Mage_Customer_Model_Customer::class);
 
         try {
             $this->invoke(new Subject(), '_prepareDataForCreate', $customer, 'email');

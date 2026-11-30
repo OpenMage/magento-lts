@@ -374,7 +374,7 @@ class Varien_Filter_Template implements Zend_Filter_Interface
      */
     protected function _isMethodCallAllowed(object $object, string $method, array $args): bool
     {
-        if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $method) !== 1) {
+        if (preg_match('/^[A-Za-z_]\w*$/', $method) !== 1) {
             return false;
         }
 

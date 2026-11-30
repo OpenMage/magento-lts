@@ -66,16 +66,16 @@ trait ActionAclTrait
         // Any Orders action grants sales/order in the role editor, so these need View
         $hold = ['sales/order/actions/hold'];
         foreach (['pdfinvoices', 'pdfshipments', 'pdfdocs', 'commentsHistory'] as $action) {
-            yield "order $action denied to hold" => [$order, $action, [], $hold, false];
-            yield "order $action allowed with view" => [$order, $action, [], $view, true];
+            yield "order {$action} denied to hold" => [$order, $action, [], $hold, false];
+            yield "order {$action} allowed with view" => [$order, $action, [], $view, true];
         }
 
         // The document tab grids need View and the permission that shows their tab
         $tabs = ['invoices' => 'sales/invoice', 'shipments' => 'sales/shipment', 'creditmemos' => 'sales/creditmemo', 'transactions' => 'sales/transactions'];
         foreach ($tabs as $action => $tab) {
-            yield "order $action denied to hold" => [$order, $action, [], [...$hold, $tab], false];
-            yield "order $action denied to view without $tab" => [$order, $action, [], $view, false];
-            yield "order $action allowed with view and $tab" => [$order, $action, [], [...$view, $tab], true];
+            yield "order {$action} denied to hold" => [$order, $action, [], [...$hold, $tab], false];
+            yield "order {$action} denied to view without {$tab}" => [$order, $action, [], $view, false];
+            yield "order {$action} allowed with view and {$tab}" => [$order, $action, [], [...$view, $tab], true];
         }
 
         yield 'order creditmemos denied to view and order credit memos' => [$order, 'creditmemos', [], [...$view, 'sales/order/actions/creditmemo'], false];
@@ -99,17 +99,17 @@ trait ActionAclTrait
         yield 'product reviews tab allowed with all reviews' => [$product, 'reviews', [], [...$products, $allReviews], true];
         yield 'product reviews tab denied to all reviews without products' => [$product, 'reviews', [], [$allReviews], false];
         foreach (['tagGrid', 'tagCustomerGrid'] as $action) {
-            yield "product $action denied to products" => [$product, $action, [], $products, false];
-            yield "product $action denied to pending tags" => [$product, $action, [], [...$products, 'catalog/tag/pending'], false];
-            yield "product $action allowed with all tags" => [$product, $action, [], [...$products, $allTags], true];
+            yield "product {$action} denied to products" => [$product, $action, [], $products, false];
+            yield "product {$action} denied to pending tags" => [$product, $action, [], [...$products, 'catalog/tag/pending'], false];
+            yield "product {$action} allowed with all tags" => [$product, $action, [], [...$products, $allTags], true];
         }
 
         foreach (['related', 'upsell', 'crosssell', 'super_group'] as $block) {
-            yield "product gridOnly $block allowed with products" => [$product, 'gridOnly', ['gridOnlyBlock' => $block], $products, true];
+            yield "product gridOnly {$block} allowed with products" => [$product, 'gridOnly', ['gridOnlyBlock' => $block], $products, true];
         }
 
         foreach (['reviews', 'tag', 'tag_customer', 'alerts_stock', '', 'related/../tag'] as $block) {
-            yield "product gridOnly '$block' denied" => [$product, 'gridOnly', ['gridOnlyBlock' => $block], [...$products, $allReviews, $allTags], false];
+            yield "product gridOnly '{$block}' denied" => [$product, 'gridOnly', ['gridOnlyBlock' => $block], [...$products, $allReviews, $allTags], false];
         }
 
         yield 'product edit unchanged for products' => [$product, 'edit', ['id' => '5'], $products, true];
@@ -125,9 +125,9 @@ trait ActionAclTrait
             'tagGrid' => $allTags,
         ];
         foreach ($customerTabs as $action => $tab) {
-            yield "customer $action denied to customers" => [$customer, $action, ['id' => '3'], $customers, false];
-            yield "customer $action allowed with $tab" => [$customer, $action, ['id' => '3'], [...$customers, $tab], true];
-            yield "customer $action denied to $tab without customers" => [$customer, $action, ['id' => '3'], [$tab], false];
+            yield "customer {$action} denied to customers" => [$customer, $action, ['id' => '3'], $customers, false];
+            yield "customer {$action} allowed with {$tab}" => [$customer, $action, ['id' => '3'], [...$customers, $tab], true];
+            yield "customer {$action} denied to {$tab} without customers" => [$customer, $action, ['id' => '3'], [$tab], false];
         }
 
         yield 'customer orders denied to order hold' => [$customer, 'orders', ['id' => '3'], [...$customers, ...$hold], false];
@@ -355,12 +355,12 @@ trait ActionAclTrait
         $guestReorder = ['reordered' => 12, 'customer_id' => false, 'store_id' => 1];
 
         foreach (['index', 'loadBlock', 'processData', 'addConfigured', 'configureProductToAdd', 'configureQuoteItems', 'showUpdateResult', 'save'] as $action) {
-            yield "$action of a reorder allowed with reorder" => [$action, $reordering, [], $reorder, true];
-            yield "$action of a reorder for its customer allowed with reorder" => [$action, $reordering, ['customer_id' => '3', 'store_id' => '1'], $reorder, true];
-            yield "$action switching the customer of a reorder denied to reorder" => [$action, $reordering, ['customer_id' => '4'], $reorder, false];
-            yield "$action switching the store of a reorder denied to reorder" => [$action, $reordering, ['store_id' => '2'], $reorder, false];
-            yield "$action switching the customer of a reorder allowed with reorder and create" => [$action, $reordering, ['customer_id' => '4'], [...$reorder, ...$create], true];
-            yield "$action switching the customer of a reorder denied to create" => [$action, $reordering, ['customer_id' => '4'], $create, false];
+            yield "{$action} of a reorder allowed with reorder" => [$action, $reordering, [], $reorder, true];
+            yield "{$action} of a reorder for its customer allowed with reorder" => [$action, $reordering, ['customer_id' => '3', 'store_id' => '1'], $reorder, true];
+            yield "{$action} switching the customer of a reorder denied to reorder" => [$action, $reordering, ['customer_id' => '4'], $reorder, false];
+            yield "{$action} switching the store of a reorder denied to reorder" => [$action, $reordering, ['store_id' => '2'], $reorder, false];
+            yield "{$action} switching the customer of a reorder allowed with reorder and create" => [$action, $reordering, ['customer_id' => '4'], [...$reorder, ...$create], true];
+            yield "{$action} switching the customer of a reorder denied to create" => [$action, $reordering, ['customer_id' => '4'], $create, false];
         }
 
         yield 'guest reorder kept as guest allowed with reorder' => ['loadBlock', $guestReorder, ['customer_id' => '', 'store_id' => '1'], $reorder, true];
@@ -401,8 +401,8 @@ trait ActionAclTrait
 
         // The check covers every id an action may read, not only the first one it finds
         foreach (['edit', 'save', 'delete', 'assigned', 'assignedGridOnly', 'product', 'customer'] as $action) {
-            yield "$action of an approved tag named beside a pending tag[] denied to pending" => [$action, ['tag' => ['5'], 'tag_id' => '6'], [5 => $pending, 6 => $approved], $pendingOnly, false];
-            yield "$action of a pending tag with a matching tag[] allowed with pending" => [$action, ['tag' => ['5'], 'tag_id' => '5'], [5 => $pending], $pendingOnly, true];
+            yield "{$action} of an approved tag named beside a pending tag[] denied to pending" => [$action, ['tag' => ['5'], 'tag_id' => '6'], [5 => $pending, 6 => $approved], $pendingOnly, false];
+            yield "{$action} of a pending tag with a matching tag[] allowed with pending" => [$action, ['tag' => ['5'], 'tag_id' => '5'], [5 => $pending], $pendingOnly, true];
         }
 
         yield 'mass delete with a tag_id beside pending tags denied to pending' => ['massDelete', ['tag' => ['5'], 'tag_id' => '6'], [5 => $pending, 6 => $approved], $pendingOnly, false];
@@ -423,8 +423,8 @@ trait ActionAclTrait
         $approved = 1;
 
         foreach (['save', 'delete', 'edit'] as $action) {
-            yield "$action of a pending tag posting an approved tag_id denied to pending" => [$action, '5', '6', [5 => $pending, 6 => $approved], $pendingOnly, false];
-            yield "$action of a pending tag posting the same tag_id allowed with pending" => [$action, '5', '5', [5 => $pending], $pendingOnly, true];
+            yield "{$action} of a pending tag posting an approved tag_id denied to pending" => [$action, '5', '6', [5 => $pending, 6 => $approved], $pendingOnly, false];
+            yield "{$action} of a pending tag posting the same tag_id allowed with pending" => [$action, '5', '5', [5 => $pending], $pendingOnly, true];
         }
 
         yield 'save of a pending tag posted without a route id allowed with pending' => ['save', null, '5', [5 => $pending], $pendingOnly, true];

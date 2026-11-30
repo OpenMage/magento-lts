@@ -368,11 +368,7 @@ class Mage_Adminhtml_Block_Widget_Tabs extends Mage_Adminhtml_Block_Widget
      */
     public function getTabTitle($tab)
     {
-        if ($tab instanceof Mage_Adminhtml_Block_Widget_Tab_Interface) {
-            $title = $tab->getTabTitle();
-        } else {
-            $title = $tab->getTitle();
-        }
+        $title = $tab instanceof Mage_Adminhtml_Block_Widget_Tab_Interface ? $tab->getTabTitle() : $tab->getTitle();
 
         return (string) $this->quoteEscape((string) $title);
     }

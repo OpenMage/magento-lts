@@ -493,7 +493,7 @@ class Mage_Core_Model_Layout_Validator extends Mage_Core_Model_Validate_Abstract
         foreach ([$className, $parentClassName] as $name) {
             // every value of an update is a candidate, so the include path lookup is remembered
             $this->_loadableClasses[$name] ??= class_exists($name, false)
-                || (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) === 1 && is_string(mageFindClassFile($name)));
+                || (preg_match('/^[A-Za-z_]\w*$/', $name) === 1 && is_string(mageFindClassFile($name)));
             if (!$this->_loadableClasses[$name]) {
                 return false;
             }

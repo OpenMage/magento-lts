@@ -57,7 +57,11 @@ class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resou
     {
         unset($data['option_id']);
         foreach (['additional_fields', 'values'] as $rowsKey) {
-            if (!isset($data[$rowsKey]) || !is_array($data[$rowsKey])) {
+            if (!isset($data[$rowsKey])) {
+                continue;
+            }
+
+            if (!is_array($data[$rowsKey])) {
                 continue;
             }
 
