@@ -28,16 +28,24 @@ final class ServerTest extends OpenMageTest
 
     private Subject $subject;
 
+    /**
+     * @var array<string, mixed>
+     */
+    private array $post;
+
     protected function setUp(): void
     {
         parent::setUp();
+        // Request::setPost() writes into $_POST
+        $this->post = $_POST;
         $this->createFixtures();
         $this->subject = Mage::getModel('oauth2/server');
     }
 
     protected function tearDown(): void
     {
-        unset($_SERVER['HTTP_AUTHORIZATION'], $_SERVER['REQUEST_METHOD']);
+        unset($_SERVER['HTTP_AUTHORIZATION'], $_SERVER['REQUEST_METHOD'], $_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW']);
+        $_POST = $this->post;
         $this->removeFixtures();
         parent::tearDown();
     }
@@ -78,6 +86,17 @@ final class ServerTest extends OpenMageTest
         self::assertSame('Bearer', $result['token_type']);
         self::assertTrue($this->subject->usedBasicAuth());
         self::assertSame(1, $this->countTokens());
+    }
+
+    public function testDecodesServerParsedBasicCredentials(): void
+    {
+        $_SERVER['PHP_AUTH_USER'] = urlencode($this->client->getClientId());
+        $_SERVER['PHP_AUTH_PW'] = urlencode($this->clientSecret);
+
+        $result = $this->subject->issueToken($this->request(['grant_type' => 'client_credentials']));
+
+        self::assertSame('Bearer', $result['token_type']);
+        self::assertTrue($this->subject->usedBasicAuth());
     }
 
     public function testRejectsBothClientAuthenticationMethods(): void

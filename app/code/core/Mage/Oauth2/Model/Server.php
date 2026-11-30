@@ -155,7 +155,8 @@ class Mage_Oauth2_Model_Server
 
         $user = $request->getServer('PHP_AUTH_USER');
         if (is_string($user) && $user !== '') {
-            return [$user, (string) $request->getServer('PHP_AUTH_PW', '')];
+            // Same decoding as the header branch: the server only undid the Base64 step
+            return [urldecode($user), urldecode((string) $request->getServer('PHP_AUTH_PW', ''))];
         }
 
         return null;

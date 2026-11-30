@@ -1,3 +1,4 @@
+"1 to 720 hours. Applies to tokens issued after the change.","1 to 720 hours. Applies to tokens issued after the change."
 "A new client secret has been generated and the existing access tokens have been revoked.","A new client secret has been generated and the existing access tokens have been revoked."
 "Access Token Lifetime (hours)","Access Token Lifetime (hours)"
 "Access Tokens","Access Tokens"
@@ -9,7 +10,6 @@
 "An error occurred while issuing the access token.","An error occurred while issuing the access token."
 "An error occurred while revoking the access tokens.","An error occurred while revoking the access tokens."
 "An error occurred while saving the client.","An error occurred while saving the client."
-"Applies to tokens issued after the change.","Applies to tokens issued after the change."
 "Are you sure you want to do this?","Are you sure you want to do this?"
 "Bearer tokens are accepted over HTTPS only.","Bearer tokens are accepted over HTTPS only."
 "Client authentication failed.","Client authentication failed."

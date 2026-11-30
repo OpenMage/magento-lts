@@ -17,6 +17,7 @@ use Mage;
 use Mage_Api2_Exception;
 use Mage_Api2_Model_Auth_Adapter;
 use Mage_Api2_Model_Request;
+use Mage_Api2_Model_Response;
 use Mage_Oauth2_Model_Auth_Adapter as Subject;
 use Mage_Oauth2_Model_Token;
 use OpenMage\Tests\Unit\Mage\Oauth2\FixtureTrait;
@@ -101,6 +102,31 @@ final class AdapterTest extends OpenMageTest
         $this->setClientActiveWithoutRevoking(false);
 
         $this->assertRejected('Bearer ' . $token);
+    }
+
+    public function testTokenOfAdminWithoutRestRoleIsRejected(): void
+    {
+        $token = $this->issueToken();
+        $this->connection()->delete(
+            $this->table('api2/acl_user'),
+            ['admin_id = ?' => (int) $this->adminUser->getId()],
+        );
+
+        $this->assertRejected('Bearer ' . $token);
+    }
+
+    public function testRejectionCarriesBearerChallenge(): void
+    {
+        /** @var Mage_Api2_Model_Response $response */
+        $response = Mage::getSingleton('api2/response');
+        $response->clearHeaders();
+
+        $this->assertRejected('Bearer unknown');
+
+        // Zend normalizes the name to Www-Authenticate; header names are case-insensitive
+        $headers = array_change_key_case(array_column($response->getHeaders(), 'value', 'name'));
+        self::assertSame('Bearer realm="api", error="invalid_token"', $headers['www-authenticate'] ?? null);
+        $response->clearHeaders();
     }
 
     public function testTokenIsRejectedOverPlainHttpOutsideDeveloperMode(): void

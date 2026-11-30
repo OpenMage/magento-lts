@@ -21,7 +21,7 @@ class Mage_Oauth2_Model_Resource_Token extends Mage_Core_Model_Resource_Db_Abstr
     }
 
     /**
-     * Admin user ID of an unexpired token whose client is active and still acts as that admin
+     * Admin user ID of an unexpired token whose client is active and still acts as that admin, who still has a REST role
      */
     public function getAdminUserIdByTokenHash(string $tokenHash, int $now): ?int
     {
@@ -31,6 +31,12 @@ class Mage_Oauth2_Model_Resource_Token extends Mage_Core_Model_Resource_Db_Abstr
             ->join(
                 ['client' => $this->getTable('oauth2/client')],
                 'client.entity_id = token.client_entity_id AND client.admin_user_id = token.admin_user_id',
+                [],
+            )
+            // Without a REST role Mage_Api2_Model_Auth_User_Admin::getRole() fails with a 500 instead of a 401
+            ->join(
+                ['acl_user' => $this->getTable('api2/acl_user')],
+                'acl_user.admin_id = token.admin_user_id',
                 [],
             )
             ->where('token.token_hash = ?', $tokenHash)

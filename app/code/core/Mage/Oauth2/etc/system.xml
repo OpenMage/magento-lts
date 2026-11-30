@@ -26,12 +26,12 @@
                     <fields>
                         <lifetime translate="label comment">
                             <label>Access Token Lifetime (hours)</label>
-                            <comment>Applies to tokens issued after the change.</comment>
+                            <comment>1 to 720 hours. Applies to tokens issued after the change.</comment>
                             <sort_order>10</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>0</show_in_website>
                             <show_in_store>0</show_in_store>
-                            <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                            <validate>required-entry validate-digits validate-digits-range digits-range-1-720</validate>
                         </lifetime>
                     </fields>
                 </token>

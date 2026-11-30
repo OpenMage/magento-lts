@@ -32,6 +32,7 @@ class Mage_Oauth2_Model_Auth_Adapter extends Mage_Api2_Model_Auth_Adapter_Abstra
         $helper = $this->_getHelper();
 
         if (!$helper->isTransportAllowed()) {
+            $this->_challenge('invalid_request');
             throw new Mage_Api2_Exception(
                 $helper->__('Bearer tokens are accepted over HTTPS only.'),
                 Mage_Api2_Model_Server::HTTP_UNAUTHORIZED,
@@ -47,6 +48,7 @@ class Mage_Oauth2_Model_Auth_Adapter extends Mage_Api2_Model_Auth_Adapter_Abstra
             : $tokenResource->getAdminUserIdByTokenHash($helper->hash($accessToken), Carbon::now()->getTimestamp());
 
         if ($adminUserId === null) {
+            $this->_challenge('invalid_token');
             throw new Mage_Api2_Exception(
                 $helper->__('The access token is invalid or has expired.'),
                 Mage_Api2_Model_Server::HTTP_UNAUTHORIZED,
@@ -63,6 +65,16 @@ class Mage_Oauth2_Model_Auth_Adapter extends Mage_Api2_Model_Auth_Adapter_Abstra
     public function isApplicableToRequest(Mage_Api2_Model_Request $request)
     {
         return strncasecmp((string) $request->getHeader('Authorization'), self::SCHEME, strlen(self::SCHEME)) === 0;
+    }
+
+    /**
+     * RFC 6750, section 3: a 401 carries a Bearer challenge so clients can tell an expired token from other errors
+     */
+    protected function _challenge(string $error): void
+    {
+        /** @var Mage_Api2_Model_Response $response */
+        $response = Mage::getSingleton('api2/response');
+        $response->setHeader('WWW-Authenticate', sprintf('Bearer realm="api", error="%s"', $error), true);
     }
 
     protected function _getHelper(): Mage_Oauth2_Helper_Data

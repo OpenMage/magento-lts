@@ -18,6 +18,8 @@ class Mage_Oauth2_Helper_Data extends Mage_Core_Helper_Abstract
 
     public const DEFAULT_TOKEN_LIFETIME_HOURS = 4;
 
+    public const MAX_TOKEN_LIFETIME_HOURS = 720;
+
     protected $_moduleName = 'Mage_Oauth2';
 
     /**
@@ -46,7 +48,11 @@ class Mage_Oauth2_Helper_Data extends Mage_Core_Helper_Abstract
     {
         $hours = (int) Mage::getStoreConfig(self::XML_PATH_TOKEN_LIFETIME);
 
-        return ($hours > 0 ? $hours : self::DEFAULT_TOKEN_LIFETIME_HOURS) * 3600;
+        if ($hours <= 0) {
+            $hours = self::DEFAULT_TOKEN_LIFETIME_HOURS;
+        }
+
+        return min($hours, self::MAX_TOKEN_LIFETIME_HOURS) * 3600;
     }
 
     /**

@@ -76,6 +76,12 @@ class Mage_Oauth2_Block_Adminhtml_Client_Edit extends Mage_Adminhtml_Block_Widge
     {
         $url = $this->getUrl($route, ['id' => $this->getClient()->getId()]);
 
-        return sprintf("if (confirm('%s')) { editForm.submit('%s'); } return false;", $confirm, $url);
+        // Plain form submit: client-side validation would block these actions when the linked admin user
+        // has lost its REST role and drops out of the required select; the server still checks the password
+        return sprintf(
+            "if (confirm('%s')) { var form = $('edit_form'); form.action = '%s'; form.submit(); } return false;",
+            $confirm,
+            $url,
+        );
     }
 }
