@@ -138,11 +138,14 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
                 && $couponCode = $this->_getSession()->getCartCouponCode()
             ) {
                 $estimatedSessionAddressData = $this->_getSession()->getEstimatedShippingAddressData();
+                // Sessions from before region ids were stored as integers may hold any string
+                $regionId = $estimatedSessionAddressData['region_id'] ?? null;
+                $regionId = is_numeric($regionId) && (int) $regionId > 0 ? (int) $regionId : null;
                 $cart->getQuote()->getShippingAddress()
                     ->setCountryId($estimatedSessionAddressData['country_id'])
                     ->setCity($estimatedSessionAddressData['city'])
                     ->setPostcode($estimatedSessionAddressData['postcode'])
-                    ->setRegionId($estimatedSessionAddressData['region_id'])
+                    ->setRegionId($regionId)
                     ->setRegion($estimatedSessionAddressData['region']);
                 $cart->getQuote()->setCouponCode($couponCode);
             }
@@ -538,8 +541,11 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
         $country    = (string) $this->getRequest()->getParam('country_id');
         $postcode   = (string) $this->getRequest()->getParam('estimate_postcode');
         $city       = (string) $this->getRequest()->getParam('estimate_city');
-        $regionId   = (string) $this->getRequest()->getParam('region_id');
+        $regionId   = $this->getRequest()->getParam('region_id');
         $region     = (string) $this->getRequest()->getParam('region');
+
+        // A region id is a positive integer; the cart prints it into the estimate form script
+        $regionId = is_numeric($regionId) && (int) $regionId > 0 ? (int) $regionId : null;
 
         try {
             Mage::getModel('directory/country')->loadByCode($country);
