@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Academic Free License (AFL 3.0)
+ * @package    Mage_Oauth2
+ */
+-->
+<config>
+    <modules>
+        <Mage_Oauth2>
+            <version>1.0.0.0</version>
+        </Mage_Oauth2>
+    </modules>
+    <global>
+        <models>
+            <oauth2>
+                <class>Mage_Oauth2_Model</class>
+                <resourceModel>oauth2_resource</resourceModel>
+            </oauth2>
+            <oauth2_resource>
+                <class>Mage_Oauth2_Model_Resource</class>
+                <entities>
+                    <client>
+                        <table>oauth2_client</table>
+                    </client>
+                    <token>
+                        <table>oauth2_token</table>
+                    </token>
+                </entities>
+            </oauth2_resource>
+        </models>
+        <blocks>
+            <oauth2>
+                <class>Mage_Oauth2_Block</class>
+            </oauth2>
+        </blocks>
+        <helpers>
+            <oauth2>
+                <class>Mage_Oauth2_Helper</class>
+            </oauth2>
+        </helpers>
+        <resources>
+            <oauth2_setup>
+                <setup>
+                    <module>Mage_Oauth2</module>
+                    <class>Mage_Core_Model_Resource_Setup</class>
+                </setup>
+            </oauth2_setup>
+        </resources>
+        <api2>
+            <auth_adapters>
+                <oauth2 module="oauth2" translate="label">
+                    <model>oauth2/auth_adapter</model>
+                    <label>OAuth 2.0 Bearer Token</label>
+                    <enabled>1</enabled>
+                    <order>20</order>
+                </oauth2>
+            </auth_adapters>
+        </api2>
+        <events>
+            <admin_user_save_after>
+                <observers>
+                    <oauth2_revoke_admin_tokens>
+                        <class>oauth2/observer</class>
+                        <method>revokeTokensOfChangedAdmin</method>
+                    </oauth2_revoke_admin_tokens>
+                </observers>
+            </admin_user_save_after>
+        </events>
+    </global>
+    <admin>
+        <routers>
+            <adminhtml>
+                <args>
+                    <modules>
+                        <oauth2 before="Mage_Adminhtml">Mage_Oauth2_Adminhtml</oauth2>
+                    </modules>
+                </args>
+            </adminhtml>
+        </routers>
+    </admin>
+    <adminhtml>
+        <translate>
+            <modules>
+                <Mage_Oauth2>
+                    <files>
+                        <default>Mage_Oauth2.csv</default>
+                    </files>
+                </Mage_Oauth2>
+            </modules>
+        </translate>
+        <layout>
+            <updates>
+                <oauth2>
+                    <file>oauth2.xml</file>
+                </oauth2>
+            </updates>
+        </layout>
+    </adminhtml>
+    <frontend>
+        <routers>
+            <oauth2>
+                <use>standard</use>
+                <args>
+                    <module>Mage_Oauth2</module>
+                    <frontName>oauth2</frontName>
+                </args>
+            </oauth2>
+        </routers>
+    </frontend>
+    <crontab>
+        <jobs>
+            <oauth2_clean_expired_tokens>
+                <schedule>
+                    <cron_expr>30 2 * * *</cron_expr>
+                </schedule>
+                <run>
+                    <model>oauth2/observer::cleanExpiredTokens</model>
+                </run>
+            </oauth2_clean_expired_tokens>
+        </jobs>
+    </crontab>
+    <default>
+        <oauth2>
+            <token>
+                <lifetime>4</lifetime>
+            </token>
+        </oauth2>
+    </default>
+</config>

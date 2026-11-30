@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Academic Free License (AFL 3.0)
+ * @package    Mage_Oauth2
+ */
+-->
+<config>
+    <modules>
+        <Mage_Oauth2>
+            <active>true</active>
+            <codePool>core</codePool>
+            <depends>
+                <Mage_Admin/>
+                <Mage_Api2/>
+            </depends>
+        </Mage_Oauth2>
+    </modules>
+</config>
