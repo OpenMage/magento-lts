@@ -1657,11 +1657,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Install/Model/Installer/Config.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between float|int|string|false|null and string is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Install/Model/Installer/Db.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Install/Model/Installer/Db.php',

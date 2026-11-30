@@ -330,6 +330,7 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
         }
 
         reset($payment);
+        $shippingAddress = null;
 
         /* Shipping Address and Method */
         if (!$order->getIsVirtual()) {
@@ -349,7 +350,7 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
         }
 
         $addressesHeight = $this->_calcAddressHeight($billingAddress);
-        if (isset($shippingAddress)) {
+        if (is_array($shippingAddress)) {
             $addressesHeight = max($addressesHeight, $this->_calcAddressHeight($shippingAddress));
         }
 
@@ -378,7 +379,7 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
 
         if (!$order->getIsVirtual()) {
             $this->y = $addressesStartY;
-            if (isset($shippingAddress) && is_iterable($shippingAddress)) {
+            if (is_iterable($shippingAddress)) {
                 foreach ($shippingAddress as $value) {
                     if ($value !== '') {
                         $text = [];

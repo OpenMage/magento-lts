@@ -4507,11 +4507,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Install/Model/Installer/Console.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $subject of function preg_match expects string, float|int|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Install/Model/Installer/Db.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $store of method Mage_Log_Model_Aggregation::_process() expects int, int|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Log/Model/Aggregation.php',

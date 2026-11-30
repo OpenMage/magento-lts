@@ -97,12 +97,12 @@ class Mage_Install_Model_Installer_Db extends Mage_Install_Model_Installer_Abstr
         }
 
         //make all table prefix to lower letter
-        if ($data['db_prefix'] != '') {
+        if (is_string($data['db_prefix']) && $data['db_prefix'] !== '') {
             $data['db_prefix'] = strtolower($data['db_prefix']);
         }
 
         //check table prefix
-        if ($data['db_prefix'] != '' && !preg_match('/^[a-z]+[a-z0-9_]*$/', $data['db_prefix'])) {
+        if (is_string($data['db_prefix']) && $data['db_prefix'] !== '' && !preg_match('/^[a-z]+[a-z0-9_]*$/', $data['db_prefix'])) {
             Mage::throwException(
                 Mage::helper('install')->__('The table prefix should contain only letters (a-z), numbers (0-9) or underscores (_), the first character should be a letter.'),
             );
