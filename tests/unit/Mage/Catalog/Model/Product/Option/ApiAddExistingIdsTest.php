@@ -56,6 +56,37 @@ final class ApiAddExistingIdsTest extends OpenMageTest
         self::assertCount($expectedRows, $saved['values'] ?? []);
     }
 
+    /**
+     * For options that are not of a select type, only the documented additional_fields are copied onto the option.
+     */
+    public function testAddTakesOnlyDocumentedAdditionalFields(): void
+    {
+        $subject = $this->mockSubject(Subject::class, $saved);
+        $subject->add('1', [
+            'title' => 'Engraving',
+            'type' => 'field',
+            'additional_fields' => [[
+                'price' => '1.5',
+                'price_type' => 'fixed',
+                'sku' => 'ENG',
+                'max_characters' => '10',
+                'title' => 'Renamed',
+                'is_delete' => '1',
+                'previous_type' => 'drop_down',
+                'product_id' => '99',
+            ]],
+        ]);
+
+        self::assertSame([
+            'title' => 'Engraving',
+            'type' => 'field',
+            'price' => '1.5',
+            'price_type' => 'fixed',
+            'sku' => 'ENG',
+            'max_characters' => '10',
+        ], $saved);
+    }
+
     public static function provideOptionsWithIds(): Generator
     {
         yield 'select option copied from info() with value_id rows' => [[
@@ -75,6 +106,26 @@ final class ApiAddExistingIdsTest extends OpenMageTest
             'additional_fields' => [
                 ['option_id' => 7, 'price' => 1, 'price_type' => 'fixed', 'max_characters' => 10],
             ],
+        ], 0];
+
+        yield 'text option with a values list nested in additional_fields' => [[
+            'title' => 'Engraving',
+            'type' => 'field',
+            'additional_fields' => [[
+                'price' => 1,
+                'price_type' => 'fixed',
+                'values' => [['option_type_id' => 11, 'is_delete' => '1'], ['option_type_id' => 12, 'title' => 'Moved']],
+            ]],
+        ], 0];
+
+        yield 'date option with option_id and values nested in additional_fields' => [[
+            'title' => 'Delivery date',
+            'type' => 'date',
+            'additional_fields' => [[
+                'option_id' => 7,
+                'price' => 0,
+                'values' => [['value_id' => 11, 'option_type_id' => 12, 'option_id' => 7]],
+            ]],
         ], 0];
 
         yield 'select option with values rows' => [[

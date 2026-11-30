@@ -15,6 +15,24 @@
 class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resource
 {
     /**
+     * Fields taken from additional_fields for options that are not of a select type
+     *
+     * Other keys are ignored: copying every key let a caller set any option data, such as a values list with
+     * the ids of another product's option values.
+     *
+     * @var string[]
+     */
+    protected $_optionAdditionalFields = [
+        'price',
+        'price_type',
+        'sku',
+        'max_characters',
+        'file_extension',
+        'image_size_x',
+        'image_size_y',
+    ];
+
+    /**
      * Add custom option to product
      *
      * @param  string          $productId
@@ -33,11 +51,14 @@ class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resou
             $this->_fault('invalid_type');
         }
 
+        // Drop the ids from the rows as sent, so that select rows are added as new values rather than keyed by
+        // their value_id, and again from the prepared data, which is what the option model saves.
         $data = $this->_removeExistingIds($data);
         $this->_prepareAdditionalFields(
             $data,
             $product->getOptionInstance()->getGroupByType($data['type']),
         );
+        $data = $this->_removeExistingIds($data);
         $this->_saveProductCustomOption($product, $data);
         return true;
     }
@@ -132,7 +153,7 @@ class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resou
                 if (!(is_array($field) && count($field))) {
                     $this->_fault('invalid_data');
                 } else {
-                    foreach ($field as $key => $value) {
+                    foreach (array_intersect_key($field, array_flip($this->_optionAdditionalFields)) as $key => $value) {
                         $data[$key] = $value;
                     }
                 }
