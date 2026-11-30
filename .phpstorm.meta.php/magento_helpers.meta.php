@@ -148,8 +148,6 @@ namespace PHPSTORM_META {
             'media/data' => \Mage_Media_Helper_Data::class,
             'newsletter' => \Mage_Newsletter_Helper_Data::class,
             'newsletter/data' => \Mage_Newsletter_Helper_Data::class,
-            'oauth2' => \Mage_Oauth2_Helper_Data::class,
-            'oauth2/data' => \Mage_Oauth2_Helper_Data::class,
             'oauth' => \Mage_Oauth_Helper_Data::class,
             'oauth/data' => \Mage_Oauth_Helper_Data::class,
             'page' => \Mage_Page_Helper_Data::class,
