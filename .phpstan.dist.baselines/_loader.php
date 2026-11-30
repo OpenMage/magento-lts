@@ -81,8 +81,6 @@ return ['includes' => [
     __DIR__ . '/parameterByRef.type.php',
     __DIR__ . '/plus.leftNonNumeric.php',
     __DIR__ . '/plus.rightNonNumeric.php',
-    __DIR__ . '/postInc.nonNumeric.php',
-    __DIR__ . '/preInc.nonNumeric.php',
     __DIR__ . '/property.deprecated.php',
     __DIR__ . '/property.deprecatedClass.php',
     __DIR__ . '/property.dynamicName.php',

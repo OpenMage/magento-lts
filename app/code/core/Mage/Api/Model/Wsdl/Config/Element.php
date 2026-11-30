@@ -120,6 +120,10 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
             }
         }
 
+        if (!$targetChild instanceof Varien_Simplexml_Element) {
+            return $this;
+        }
+
         foreach ($sourceChildren as $elmNamespace => $children) {
             foreach ($children as $childNode) {
                 $targetChild->extendChild($childNode, $overwrite, $elmNamespace);

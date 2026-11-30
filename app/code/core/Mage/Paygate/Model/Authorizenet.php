@@ -967,6 +967,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      * Refund the card transaction through gateway
      *
      * @param  Mage_Sales_Model_Order_Payment             $payment
+     * @param  float                                      $amount
      * @param  Varien_Object                              $card
      * @return Mage_Sales_Model_Order_Payment_Transaction
      */
@@ -998,7 +999,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
                      * If it is last amount for refund, transaction with type "capture" will be closed
                      * and card will has last transaction with type "refund"
                      */
-                    if ($this->_formatAmount($card->getCapturedAmount() - $card->getRefundedAmount()) == $amount) {
+                    if (abs($this->_formatAmount($card->getCapturedAmount() - $card->getRefundedAmount()) - $amount) < 0.0001) {
                         $card->setLastTransId($refundTransactionId);
                         $shouldCloseCaptureTransaction = 1;
                     }

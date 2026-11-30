@@ -602,7 +602,6 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             $this->_saveCache($cacheData, $cacheId, $tags, $this->getCacheLifetime());
         }
 
-        /** @phpstan-ignore unset.possiblyHookedProperty */
         unset($this->_cachePartsForSave);
 
         return $this;

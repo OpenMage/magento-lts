@@ -1040,8 +1040,8 @@ class Mage_ImportExport_Model_Import_Entity_Product extends Mage_ImportExport_Mo
                     } else {
                         $flagNewOption = true;
                         if ($lastStoreId != $storeId) {
-                            if (!$firstKeyOption) {
-                                $firstKeyOption = array_key_first($customOptions[$typeTitleTable]);
+                            if (is_null($firstKeyOption)) {
+                                $firstKeyOption = (int) array_key_first($customOptions[$typeTitleTable]);
                             }
 
                             $currentValueId = $firstKeyOption;

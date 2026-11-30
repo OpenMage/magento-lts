@@ -1615,7 +1615,7 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
         if (!isset($this->_productLimitationFilters['store_id']) && (
             isset($this->_productLimitationFilters['visibility'])
             || isset($this->_productLimitationFilters['category_id'])
-            )) {
+        )) {
             $this->_productLimitationFilters['store_id'] = $this->getStoreId();
         }
 
@@ -2126,7 +2126,6 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
             $item = $this->_itemsById[$itemId] = null; /** @phpstan-ignore assign.overwritten */
         }
 
-        /** @phpstan-ignore unset.possiblyHookedProperty */
         unset($this->_items, $this->_data, $this->_itemsById);
         $this->_data = [];
         $this->_itemsById = [];

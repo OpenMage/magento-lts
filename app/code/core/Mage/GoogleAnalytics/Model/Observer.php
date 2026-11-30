@@ -83,11 +83,11 @@ class Mage_GoogleAnalytics_Model_Observer
 
             $session = Mage::getSingleton('core/session');
             if ($addedQty > 0) {
-                $addedProducts = $session->getAddedProductsForAnalytics() ?: [];
+                $addedProducts = $session->getAddedProductsForAnalytics() ?? [];
                 $addedProducts[] = $dataForAnalytics;
                 $session->setAddedProductsForAnalytics($addedProducts);
             } else {
-                $removedProducts = $session->getRemovedProductsForAnalytics() ?: [];
+                $removedProducts = $session->getRemovedProductsForAnalytics() ?? [];
                 $removedProducts[] = $dataForAnalytics;
                 $session->setRemovedProductsForAnalytics($removedProducts);
             }

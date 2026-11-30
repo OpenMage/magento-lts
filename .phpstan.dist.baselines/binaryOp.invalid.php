@@ -167,16 +167,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Indexer/Stock.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between \'<li title="\' and array<string|null>|string|null results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Block/Autocomplete.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between array<string|null>|string|null and \'</li>\' results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Block/Autocomplete.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Binary operation "+" between int|string and 1 results in an error.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',

@@ -91,7 +91,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Sorted children list
      *
-     * @var array<int, Mage_Core_Block_Abstract>
+     * @var array<int, string>
      */
     protected $_sortedChildren = [];
 
@@ -165,7 +165,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Array of block sort priority instructions
      *
-     * @var array
+     * @var array<string, list<string, bool, bool>>
      */
     protected $_sortInstructions = [];
 
@@ -753,8 +753,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     public function sortChildren($force = false)
     {
-        foreach ($this->_sortInstructions as $name => $list) {
-            [$siblingName, $after, $exists] = $list;
+        foreach ($this->_sortInstructions as $name => [$siblingName, $after, $exists]) {
             if ($exists && !$force) {
                 continue;
             }
