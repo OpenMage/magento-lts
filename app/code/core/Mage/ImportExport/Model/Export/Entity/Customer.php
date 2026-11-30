@@ -321,12 +321,24 @@ class Mage_ImportExport_Model_Export_Entity_Customer extends Mage_ImportExport_M
     /**
      * Clean up already loaded attribute collection.
      *
+     * Also drops the account's one-time tokens (password-reset token and confirmation key) by code, so the
+     * export never writes or filters on them even when their attribute flags were changed.
+     *
      * @return Mage_Eav_Model_Resource_Entity_Attribute_Collection
      */
     #[Override]
     public function filterAttributeCollection(Mage_Eav_Model_Resource_Entity_Attribute_Collection $collection)
     {
+        /** @var Mage_Customer_Helper_Data $helper */
+        $helper = Mage::helper('customer');
+        $tokenAttributeCodes = $helper->getAccountTokenAttributeCodes();
+
         foreach (parent::filterAttributeCollection($collection) as $attribute) {
+            if (in_array($attribute->getAttributeCode(), $tokenAttributeCodes, true)) {
+                $collection->removeItemByKey($attribute->getId());
+                continue;
+            }
+
             if (!empty($this->_attributeOverrides[$attribute->getAttributeCode()])) {
                 $data = $this->_attributeOverrides[$attribute->getAttributeCode()];
 
@@ -344,11 +356,14 @@ class Mage_ImportExport_Model_Export_Entity_Customer extends Mage_ImportExport_M
     /**
      * Entity attributes collection getter.
      *
+     * The export writes the customer attributes the customer import accepts: system attributes hidden from
+     * forms are left out, except the password hash, which moves accounts between stores.
+     *
      * @return Mage_Customer_Model_Resource_Attribute_Collection|Object
      */
     public function getAttributeCollection()
     {
-        return Mage::getResourceModel('customer/attribute_collection');
+        return Mage::getResourceModel('customer/attribute_collection')->addSystemHiddenFilterWithPasswordHash();
     }
 
     /**

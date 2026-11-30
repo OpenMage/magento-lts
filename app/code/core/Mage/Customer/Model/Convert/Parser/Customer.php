@@ -202,17 +202,34 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     }
 
     /**
+     * Customer fields the export never writes
+     *
+     * The system fields of the customer_dataflow fieldset, and the account's one-time tokens (password-reset
+     * token and confirmation key), which would let whoever reads the file take over the account.
+     *
+     * @return string[]
+     */
+    protected function _getUnparseSkippedFields(): array
+    {
+        $fields = [];
+        foreach ($this->getFields() as $code => $node) {
+            if ($node->is('system')) {
+                $fields[] = (string) $code;
+            }
+        }
+
+        /** @var Mage_Customer_Helper_Data $helper */
+        $helper = Mage::helper('customer');
+        return array_values(array_unique(array_merge($fields, $helper->getAccountTokenAttributeCodes())));
+    }
+
+    /**
      * @return $this
      * @throws Mage_Core_Exception
      */
     public function unparse()
     {
-        $systemFields = [];
-        foreach ($this->getFields() as $code => $node) {
-            if ($node->is('system')) {
-                $systemFields[] = $code;
-            }
-        }
+        $skippedFields = $this->_getUnparseSkippedFields();
 
         $entityIds = $this->getData();
 
@@ -238,7 +255,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
                     continue;
                 }
 
-                if (in_array($field, $systemFields)) {
+                if (in_array($field, $skippedFields)) {
                     continue;
                 }
 

@@ -454,6 +454,39 @@ class Mage_Customer_Helper_Data extends Mage_Core_Helper_Abstract
     }
 
     /**
+     * Value stored in place of a reset password link token
+     *
+     * Only the hash of a token is stored, so a token read from the database cannot reset a password.
+     */
+    public function hashResetPasswordLinkToken(string $token): string
+    {
+        return hash('sha256', $token);
+    }
+
+    /**
+     * Whether a stored value is a reset password link token hash
+     *
+     * Tokens stored in clear before tokens were hashed are not, and no longer validate.
+     */
+    public function isResetPasswordLinkTokenHash(mixed $value): bool
+    {
+        return is_string($value) && strlen($value) === 64 && ctype_xdigit($value);
+    }
+
+    /**
+     * Customer attribute codes of the account's one-time tokens, which exports never write or filter on
+     *
+     * These are the password-reset token, its creation time and link id, and the confirmation key. They only
+     * work in the store that issued them, and the customer import does not accept them.
+     *
+     * @return string[]
+     */
+    public function getAccountTokenAttributeCodes(): array
+    {
+        return ['rp_token', 'rp_token_created_at', 'rp_customer_id', 'confirmation'];
+    }
+
+    /**
      * Customer attribute codes that hold credentials, which API reads never return or filter on
      *
      * These are the password hash and the password-reset token. The confirmation key is not listed: API
