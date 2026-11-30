@@ -1978,7 +1978,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
-    'count' => 5,
+    'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
 ];
 $ignoreErrors[] = [
