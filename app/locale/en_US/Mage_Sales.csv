@@ -766,6 +766,8 @@
 "The profile state has been updated.","The profile state has been updated."
 "The quantity you want to add exceeds the total shipped quantity for some of selected Product(s)","The quantity you want to add exceeds the total shipped quantity for some of selected Product(s)"
 "The requested Payment Method is not available.","The requested Payment Method is not available."
+"The selected shipping method is no longer available. Please select a shipping method again.","The selected shipping method is no longer available. Please select a shipping method again."
+"The shipping cost of your order has changed. Please review the shipping method and place the order again.","The shipping cost of your order has changed. Please review the shipping method and place the order again."
 "The shipping label has been created.","The shipping label has been created."
 "The transaction ""%s"" (%s) is already closed.","The transaction ""%s"" (%s) is already closed."
 "The transaction ""%s"" cannot be captured yet.","The transaction ""%s"" cannot be captured yet."

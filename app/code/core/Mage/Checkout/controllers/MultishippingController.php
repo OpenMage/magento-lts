@@ -565,6 +565,10 @@ class Mage_Checkout_MultishippingController extends Mage_Checkout_Controller_Act
             }
 
             $this->_redirect('*/*/billing');
+        } catch (Mage_Sales_Model_Quote_Address_Rate_Exception $rateException) {
+            // a shipping method is no longer offered or its price changed: let the customer choose again
+            $this->_getCheckoutSession()->addError($rateException->getMessage());
+            $this->_redirect('*/*/backToShipping');
         } catch (Mage_Checkout_Exception $mageCheckoutException) {
             Mage::helper('checkout')
                 ->sendPaymentFailedEmail($this->_getCheckout()->getQuote(), $mageCheckoutException->getMessage(), 'multi-shipping');

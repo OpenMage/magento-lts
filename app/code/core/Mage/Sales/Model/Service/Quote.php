@@ -57,6 +57,13 @@ class Mage_Sales_Model_Service_Quote
     protected $_shouldInactivateQuote = true;
 
     /**
+     * Whether the shipping rates of the quote were requested again for this submission
+     *
+     * @var bool
+     */
+    protected $_shippingRatesRevalidated = false;
+
+    /**
      * Class constructor
      */
     public function __construct(Mage_Sales_Model_Quote $quote)
@@ -114,6 +121,10 @@ class Mage_Sales_Model_Service_Quote
      */
     public function submitOrder()
     {
+        if (!$this->_shippingRatesRevalidated) {
+            $this->revalidateShippingRates();
+        }
+
         $this->_deleteNominalItems();
         $this->_validate();
         $quote = $this->_quote;
@@ -218,6 +229,11 @@ class Mage_Sales_Model_Service_Quote
      */
     public function submitAll()
     {
+        // refuse an order with an outdated shipping rate before any recurring payment profile is submitted
+        if ($this->_hasOrderItems()) {
+            $this->revalidateShippingRates();
+        }
+
         // don't allow submitNominalItems() to deactivate quote
         $shouldInactivateQuoteOld = $this->_shouldInactivateQuote;
         $this->_shouldInactivateQuote = false;
@@ -236,6 +252,76 @@ class Mage_Sales_Model_Service_Quote
         }
 
         $this->submitOrder();
+    }
+
+    /**
+     * Request the shipping rates again and refuse the order if its shipping method or shipping price changed
+     *
+     * The shipping total charges the stored rate of the selected shipping method. New rates are requested only when
+     * the code that changed the address or the items asked for it, so the stored rate may have been quoted for
+     * another destination or cart, or may no longer be offered. The order is refused rather than charged an amount
+     * the customer has not seen. The refreshed rates are saved, so the customer can review and accept them.
+     *
+     * Quotes in super mode (admin order create and edit) are not checked: the admin chose the shipping method and
+     * price, and an order edit has already cancelled the original order when the new one is submitted.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     * @throws Mage_Sales_Model_Quote_Address_Rate_Exception
+     */
+    public function revalidateShippingRates()
+    {
+        $this->_shippingRatesRevalidated = true;
+        $quote = $this->_quote;
+        if ($quote->isVirtual() || $quote->getIsSuperMode()) {
+            return $this;
+        }
+
+        $selected = [];
+        foreach ($quote->getAllShippingAddresses() as $address) {
+            $selected[] = [$address, (string) $address->getShippingMethod(), (float) $address->getBaseShippingAmount()];
+            $address->setCollectShippingRates(true);
+        }
+
+        if ($selected === []) {
+            return $this;
+        }
+
+        $quote->setTotalsCollectedFlag(false)->collectTotals();
+
+        $methodRemoved = false;
+        $amountChanged = false;
+        foreach ($selected as [$address, $method, $baseShippingAmount]) {
+            if ($method === '') {
+                // _validate() asks for a shipping method
+                continue;
+            }
+
+            if ((string) $address->getShippingMethod() !== $method || $address->getSelectableShippingRateByCode($method) === false) {
+                $methodRemoved = true;
+            } elseif (abs($baseShippingAmount - (float) $address->getBaseShippingAmount()) > 0.0001) {
+                // amounts are stored with four decimals, so a smaller difference is rounding, not a new price
+                $amountChanged = true;
+            }
+        }
+
+        if (!$methodRemoved && !$amountChanged) {
+            return $this;
+        }
+
+        if ($quote->getId() !== null) {
+            $quote->save();
+        }
+
+        if ($methodRemoved) {
+            throw new Mage_Sales_Model_Quote_Address_Rate_Exception(
+                Mage::helper('sales')->__('The selected shipping method is no longer available. Please select a shipping method again.'),
+            );
+        }
+
+        throw new Mage_Sales_Model_Quote_Address_Rate_Exception(
+            Mage::helper('sales')->__('The shipping cost of your order has changed. Please review the shipping method and place the order again.'),
+        );
     }
 
     /**
@@ -289,8 +375,8 @@ class Mage_Sales_Model_Service_Quote
             }
 
             $method = $address->getShippingMethod();
-            $rate  = $address->getShippingRateByCode($method);
-            if (!$this->getQuote()->isVirtual() && (!$method || !$rate)) {
+            $rate  = $address->getSelectableShippingRateByCode($method);
+            if (!$method || !$rate) {
                 Mage::throwException(Mage::helper('sales')->__('Please specify a shipping method.'));
             }
         }
@@ -324,6 +410,22 @@ class Mage_Sales_Model_Service_Quote
         }
 
         $this->_recurringPaymentProfiles = $profiles;
+    }
+
+    /**
+     * Check whether the quote has items that submitAll() places as an order, not as a recurring payment profile
+     *
+     * @return bool
+     */
+    protected function _hasOrderItems()
+    {
+        foreach ($this->_quote->getAllVisibleItems() as $item) {
+            if (!$item->isNominal()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
