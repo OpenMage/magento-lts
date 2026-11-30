@@ -440,6 +440,8 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
             $order->getPayment()->setMethod('free');
         }
 
+        // The quote's items_qty, copied to total_qty_ordered above, counts every address of the quote
+        $totalQtyOrdered = 0.0;
         foreach ($address->getAllItems() as $item) {
             $_quoteItem = $item->getQuoteItem();
             if (!$_quoteItem) {
@@ -453,10 +455,14 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
             $orderItem = $convertQuote->itemToOrderItem($item);
             if ($item->getParentItem()) {
                 $orderItem->setParentItem($order->getItemByQuoteItemId($item->getParentItem()->getId()));
+            } else {
+                $totalQtyOrdered += (float) $orderItem->getQtyOrdered();
             }
 
             $order->addItem($orderItem);
         }
+
+        $order->setTotalQtyOrdered($totalQtyOrdered);
 
         return $order;
     }
