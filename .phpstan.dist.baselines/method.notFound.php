@@ -1951,5 +1951,15 @@ $ignoreErrors[] = [
     'count' => 2,
     'path' => __DIR__ . '/../tests/unit/Mage/Payment/Model/Method/FreeTest.php',
 ];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::generateXml().',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Sitemap/Model/SitemapTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::setData().',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Sitemap/Model/SitemapTest.php',
+];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

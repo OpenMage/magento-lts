@@ -2882,11 +2882,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/Usa/Helper/DataTest.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Object@anonymous/tests/unit/Varien/Filter/TemplateTest.php:32::getConfig() has parameter $path with no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Varien/Filter/TemplateTest.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Varien\\Object_\\MapperTest::testAccumulateByMap() has parameter $expectedResult with no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Varien/Object_/MapperTest.php',

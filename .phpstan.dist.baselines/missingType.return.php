@@ -9856,10 +9856,5 @@ $ignoreErrors[] = [
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LoggerTest.php',
 ];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Object@anonymous/tests/unit/Varien/Filter/TemplateTest.php:32::getConfig() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Varien/Filter/TemplateTest.php',
-];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];
