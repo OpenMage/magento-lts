@@ -22,7 +22,8 @@
             'captureUrl' => $this->getUrl('paypal/payment/process'),
             'cancelUrl' => $this->getUrl('paypal/payment/cancel'),
             'errorMessage' => $this->__('An error occurred while processing your payment. Please try again.'),
+            'cancelMessage' => $this->__('Your payment was not completed. Please try again or choose another payment method.'),
             'containerId' => 'paypal-button-container',
-            'reviewButtonContainerId' => 'review-buttons-container'
+            'reviewButtonContainerId' => 'review-buttons-container',
         ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>);
 </script>

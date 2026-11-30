@@ -12,13 +12,13 @@
         <payment>
             <groups>
                 <paypal translate="label" module="paypal">
-                    <label>PayPal Express Checkout</label>
+                    <label>PayPal</label>
                     <show_in_default>1</show_in_default>
                     <show_in_website>1</show_in_website>
                     <show_in_store>1</show_in_store>
                     <sort_order>10</sort_order>
                     <expanded>1</expanded>
-                    <comment>Accept payments with PayPal Express Checkout.</comment>
+                    <comment>Accept payments with PayPal, Pay Later and PayPal Credit.</comment>
                     <fields>
 
                         <active translate="label comment">
@@ -28,7 +28,7 @@
                             <sort_order>5</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
-                            <comment>If you want to use PayPal Express Checkout, you must complete the settings below.</comment>
+                            <comment>If you want to use PayPal, you must complete the settings below.</comment>
                         </active>
 
                         <general translate="label" module="paypal" type="group">
@@ -63,7 +63,7 @@
                                     <sort_order>20</sort_order>
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
-                                    <comment>Enter the title for the PayPal Express Checkout button.</comment>
+                                    <comment>The payment method name shown at checkout and on orders.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>

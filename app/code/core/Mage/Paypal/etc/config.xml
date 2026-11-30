@@ -192,7 +192,7 @@
         <payment>
             <paypal>
                 <model>paypal/paypal</model>
-                <title>PayPal Express Checkout</title>
+                <title>PayPal</title>
                 <merchant_country>US</merchant_country>
                 <active>0</active>
                 <sandbox_mode>1</sandbox_mode>

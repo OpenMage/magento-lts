@@ -145,9 +145,6 @@ class PayPalPayment {
         const container = document.createElement('div');
         container.id = this.config.containerId;
         container.className = 'paypal-button-container';
-        // Right-align the stacked buttons so they line up with the totals
-        // column instead of floating mid-page.
-        container.style.cssText = 'display: flex; flex-direction: column; gap: 10px; margin: 0 0 0 auto; min-height: 35px; max-width: 750px;';
         return container;
     }
 
@@ -325,7 +322,7 @@ class PayPalPayment {
             }),
             signal: this.abortController.signal
         }).catch(err => console.error('Cancel order error:', err));
-        this.showError('PayPal payment cancelled by user.');
+        this.showError(this.config.cancelMessage);
     }
 
     validateForm() {
