@@ -1364,7 +1364,7 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
         }
 
         if (!isset($this->_productLimitationFilters['website_id']) && is_null($websiteId)) {
-            $websiteId       = Mage::app()->getStore($this->getStoreId())->getWebsiteId();
+            $websiteId = Mage::app()->getStore($this->getStoreId())->getWebsiteId();
         }
 
         if (!is_null($customerGroupId)) {
@@ -1612,15 +1612,10 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
      */
     protected function _prepareProductLimitationFilters()
     {
-        if (isset($this->_productLimitationFilters['visibility'])
-            && !isset($this->_productLimitationFilters['store_id'])
-        ) {
-            $this->_productLimitationFilters['store_id'] = $this->getStoreId();
-        }
-
-        if (isset($this->_productLimitationFilters['category_id'])
-            && !isset($this->_productLimitationFilters['store_id'])
-        ) {
+        if (!isset($this->_productLimitationFilters['store_id']) && (
+            isset($this->_productLimitationFilters['visibility'])
+            || isset($this->_productLimitationFilters['category_id'])
+            )) {
             $this->_productLimitationFilters['store_id'] = $this->getStoreId();
         }
 
@@ -2030,11 +2025,10 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
             return $this;
         }
 
+        $websiteId = 0;
         /** @var Mage_Catalog_Model_Resource_Eav_Attribute $attribute */
         $attribute = $this->getAttribute('tier_price');
-        if ($attribute->isScopeGlobal()) {
-            $websiteId = 0;
-        } elseif ($this->getStoreId()) {
+        if (!$attribute->isScopeGlobal() && !is_null($this->getStoreId())) {
             $websiteId = Mage::app()->getStore($this->getStoreId())->getWebsiteId();
         }
 
@@ -2053,7 +2047,7 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
             ->where('entity_id IN(?)', $productIds)
             ->order(['entity_id','qty']);
 
-        if ($websiteId == '0') {
+        if ((int) $websiteId === 0) {
             $select->where('website_id = ?', $websiteId);
         } else {
             $select->where('website_id IN(?)', ['0', $websiteId]);
@@ -2075,7 +2069,7 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
 
         foreach ($this->getItems() as $item) {
             $data = $tierPrices[$item->getId()];
-            if ($data !== [] && $websiteId) {
+            if ($data !== [] && $websiteId !== 0) {
                 $data = $backend->preparePriceData($data, $item->getTypeId(), $websiteId);
             }
 
@@ -2132,6 +2126,7 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
             $item = $this->_itemsById[$itemId] = null; /** @phpstan-ignore assign.overwritten */
         }
 
+        /** @phpstan-ignore unset.possiblyHookedProperty */
         unset($this->_items, $this->_data, $this->_itemsById);
         $this->_data = [];
         $this->_itemsById = [];

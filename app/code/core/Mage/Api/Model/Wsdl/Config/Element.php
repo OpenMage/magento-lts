@@ -101,6 +101,10 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
         if (is_null($targetChild)) {
             // if child target is not found create new and descend
             $targetChild = $this->addChild($sourceName, null, $elmNamespace);
+            if (is_null($targetChild)) {
+                return $this;
+            }
+
             $targetChild->setParent($this);
             foreach ($this->getAttributes($source) as $namespace => $attributes) {
                 foreach ($attributes as $key => $value) {

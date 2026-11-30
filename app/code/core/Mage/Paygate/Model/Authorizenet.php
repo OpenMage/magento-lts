@@ -1550,14 +1550,14 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
     /**
      * Round up and cast specified amount to float or string
      *
-     * @param  float|string $amount
-     * @param  bool         $asFloat
-     * @return float|string
+     * @param  float|string                     $amount
+     * @param  bool                             $asFloat
+     * @return ($asFloat is true ? float : int)
      */
     protected function _formatAmount($amount, $asFloat = false)
     {
         $amount = sprintf('%.2F', $amount); // "f" depends on locale, "F" doesn't
-        return $asFloat ? (float) $amount : $amount;
+        return $asFloat ? (float) $amount : (int) $amount;
     }
 
     /**

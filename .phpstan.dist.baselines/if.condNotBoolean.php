@@ -5632,11 +5632,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/GoogleAnalytics/Model/Observer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, float|int given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/GoogleAnalytics/Model/Observer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, int<0, max> given.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Block/Adminhtml/Export/Filter.php',

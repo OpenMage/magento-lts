@@ -91,7 +91,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Sorted children list
      *
-     * @var array
+     * @var array<int, Mage_Core_Block_Abstract>
      */
     protected $_sortedChildren = [];
 
@@ -728,7 +728,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
         } else {
             $key = array_search($siblingName, $this->_sortedChildren);
             if ($key !== false) {
-                if ($after) {
+                if ($after && is_int($key)) {
                     $key++;
                 }
 
