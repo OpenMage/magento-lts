@@ -24,7 +24,6 @@ use Mage_Sales_Model_Order;
 use Mage_Sales_Model_Order_Address;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Override;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 use Varien_Event_Observer;
 use Varien_Filter_Template;
@@ -127,9 +126,9 @@ final class FilterVariableMethodTest extends OpenMageTest
      * Reported routes to the encrypted configuration: a dispatcher that calls getConfig() under
      * another name, and payment and customer methods that decrypt what the template passes in.
      *
+     * @dataProvider provideRefusedDirectives
      * @group Model
      */
-    #[DataProvider('provideRefusedDirectives')]
     public function testRefusedDirectives(string $directive): void
     {
         $subject = $this->createSubject();
@@ -266,7 +265,12 @@ final class FilterVariableMethodTest extends OpenMageTest
     /**
      * The methods core templates call with arguments are declared, and still work.
      *
+     * Runs in its own process: store.getUrl() starts a session, which PHPUnit 9 refuses after
+     * printing its progress.
+     *
      * @group Model
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      */
     public function testCoreTemplateCallsAreDeclared(): void
     {

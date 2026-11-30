@@ -21,7 +21,6 @@ use Mage_Sales_Model_Quote;
 use Mage_Sales_Model_Quote_Payment;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Sales\Model\Payment\Method\Billing\AgreementAbstractTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use Varien_Object;
 
@@ -70,9 +69,9 @@ final class AgreementAbstractTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideRefusedAgreements
      * @param array<string, int|string> $additionalInformation
      */
-    #[DataProvider('provideRefusedAgreements')]
     public function testRefusesAgreementThatTheCustomerMayNotUse(int $agreementId, array $additionalInformation): void
     {
         $payment = $this->createPayment();
@@ -129,7 +128,9 @@ final class AgreementAbstractTest extends OpenMageTest
         self::assertSame('B-OWN', $payment->getAdditionalInformation(Subject::PAYMENT_INFO_REFERENCE_ID));
     }
 
-    #[DataProvider('provideIdsThatAreNotLoaded')]
+    /**
+     * @dataProvider provideIdsThatAreNotLoaded
+     */
     public function testLoadBillingAgreementIgnoresEmptyAndNonScalarIds(mixed $agreementId): void
     {
         $subject = new class extends Subject {

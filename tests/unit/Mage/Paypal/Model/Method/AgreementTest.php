@@ -21,7 +21,6 @@ use Mage_Sales_Model_Order;
 use Mage_Sales_Model_Order_Payment;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Paypal\Model\Method\AgreementTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 /**
@@ -35,9 +34,9 @@ final class AgreementTest extends OpenMageTest
     private const CUSTOMER_ID = 5;
 
     /**
+     * @dataProvider provideRefusedAgreements
      * @param null|array<string, null|int|string> $agreementData
      */
-    #[DataProvider('provideRefusedAgreements')]
     public function testPlaceOrderRefusesAgreementTheCustomerMayNotUse(
         mixed $agreementId,
         ?array $agreementData,

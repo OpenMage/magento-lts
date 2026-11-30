@@ -18,7 +18,6 @@ use Mage_Checkout_Model_Cart_Customer_Api as Subject;
 use Mage_Checkout_Model_Cart_Customer_Api_V2 as SubjectV2;
 use Mage_Sales_Model_Quote;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionMethod;
 
@@ -31,18 +30,18 @@ final class ApiNewCustomerIdTest extends OpenMageTest
     private const MESSAGE = 'A customer ID cannot be set in register or guest mode. Use customer mode to assign an existing customer.';
 
     /**
+     * @dataProvider provideNewCustomerDataWithId
      * @param array<string, mixed> $customerData
      */
-    #[DataProvider('provideNewCustomerDataWithId')]
     public function testSetRefusesCustomerIdForNewCustomer(array $customerData): void
     {
         $this->assertRefused(fn() => $this->mockSubject(Subject::class)->set(1, $customerData));
     }
 
     /**
+     * @dataProvider provideNewCustomerDataWithId
      * @param array<string, mixed> $customerData
      */
-    #[DataProvider('provideNewCustomerDataWithId')]
     public function testSetV2RefusesCustomerIdForNewCustomer(array $customerData): void
     {
         $this->assertRefused(fn() => $this->mockSubject(SubjectV2::class)->set(1, $this->asSoapV2Struct($customerData)));
@@ -60,7 +59,9 @@ final class ApiNewCustomerIdTest extends OpenMageTest
         }
     }
 
-    #[DataProvider('provideHasCustomerId')]
+    /**
+     * @dataProvider provideHasCustomerId
+     */
     public function testHasCustomerId(bool $expected, mixed $data): void
     {
         $subject = new Subject();

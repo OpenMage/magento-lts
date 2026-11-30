@@ -16,7 +16,6 @@ use Mage_Catalog_Model_Product;
 use Mage_Catalog_Model_Product_Option_Api as Subject;
 use Mage_Catalog_Model_Product_Option_Api_V2 as SubjectV2;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 
 /**
@@ -29,9 +28,9 @@ final class ApiAddExistingIdsTest extends OpenMageTest
     private const ID_KEYS = ['option_id', 'option_type_id', 'value_id'];
 
     /**
+     * @dataProvider provideOptionsWithIds
      * @param array<string, mixed> $data
      */
-    #[DataProvider('provideOptionsWithIds')]
     public function testAddDropsExistingIds(array $data, int $expectedRows): void
     {
         $subject = $this->mockSubject(Subject::class, $saved);
@@ -44,9 +43,9 @@ final class ApiAddExistingIdsTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideOptionsWithIds
      * @param array<string, mixed> $data
      */
-    #[DataProvider('provideOptionsWithIds')]
     public function testAddV2DropsExistingIds(array $data, int $expectedRows): void
     {
         $subject = $this->mockSubject(SubjectV2::class, $saved);

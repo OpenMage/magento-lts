@@ -67,9 +67,9 @@ final class TemplateTest extends OpenMageTest
      * @group Filter
      */
     /**
+     * @dataProvider provideMethodCallDirectives
      * @param list<string> $expectedCalls
      */
-    #[DataProvider('provideMethodCallDirectives')]
     public function testMethodCallPolicy(string $directive, string $expected, array $expectedCalls): void
     {
         $calls = new ArrayObject();

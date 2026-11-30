@@ -62,7 +62,12 @@ final class RegexceptionsTest extends OpenMageTest
     /**
      * The rendered field does not contain a stored row key that is not a plain identifier.
      *
+     * Runs in its own process: PHPUnit 9 re-includes every file the parent process has loaded
+     * in each later separate-process test, and the field template cannot run outside a block.
+     *
      * @group Block
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      */
     public function testRenderedFieldDoesNotContainUnsafeRowKey(): void
     {

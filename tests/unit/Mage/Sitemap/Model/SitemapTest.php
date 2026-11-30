@@ -65,7 +65,7 @@ final class SitemapTest extends OpenMageTest
      */
     public function testIsPathAllowedRefusesProtectedStoredPath(string $path, string $filename): void
     {
-        $subject = $this->getMockWithCalledMethods(Subject::class, []);
+        $subject = Mage::getModel('sitemap/sitemap');
         $subject->setData(['sitemap_path' => $path, 'sitemap_filename' => $filename]);
 
         self::assertFalse($subject->isPathAllowed());
@@ -87,7 +87,7 @@ final class SitemapTest extends OpenMageTest
      */
     public function testIsPathAllowedAcceptsPublicPath(string $path): void
     {
-        $subject = $this->getMockWithCalledMethods(Subject::class, []);
+        $subject = Mage::getModel('sitemap/sitemap');
         $subject->setData(['sitemap_path' => $path, 'sitemap_filename' => 'sitemap.xml']);
 
         self::assertTrue($subject->isPathAllowed());
@@ -134,7 +134,7 @@ final class SitemapTest extends OpenMageTest
      */
     public function testBeforeSaveRefusesDotSegmentPath(): void
     {
-        $subject = $this->getMockWithCalledMethods(Subject::class, []);
+        $subject = Mage::getModel('sitemap/sitemap');
         $subject->setData(['sitemap_path' => '/./app/etc/', 'sitemap_filename' => 'local']);
 
         $this->expectException(Mage_Core_Exception::class);

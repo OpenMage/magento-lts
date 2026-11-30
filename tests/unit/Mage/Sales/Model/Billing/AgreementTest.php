@@ -16,7 +16,6 @@ use Mage;
 use Mage_Sales_Model_Billing_Agreement as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Sales\Model\Billing\AgreementTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A customer may pay only with an existing, active billing agreement of their own.
@@ -26,9 +25,9 @@ final class AgreementTest extends OpenMageTest
     use AgreementTrait;
 
     /**
+     * @dataProvider provideCanBeUsedByCustomer
      * @param array<string, null|int|string> $agreementData
      */
-    #[DataProvider('provideCanBeUsedByCustomer')]
     public function testCanBeUsedByCustomer(bool $expected, array $agreementData, mixed $customerId): void
     {
         /** @var Subject $subject */

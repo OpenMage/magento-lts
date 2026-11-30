@@ -15,7 +15,6 @@ use Generator;
 use Mage_Catalog_Model_Product_Option;
 use Mage_Catalog_Model_Product_Option_Value_Api as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -38,7 +37,9 @@ final class ApiAddExistingIdsTest extends OpenMageTest
         self::assertTrue($subject->add('3', $rows));
     }
 
-    #[DataProvider('provideRows')]
+    /**
+     * @dataProvider provideRows
+     */
     public function testRemoveExistingIds(mixed $rows, mixed $expected): void
     {
         $subject = new Subject();

@@ -18,7 +18,6 @@ use Mage_Customer_Model_Customer;
 use Mage_Customer_Model_Customer_Api as Subject;
 use Mage_Customer_Model_Customer_Api_V2 as SubjectV2;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -31,9 +30,9 @@ final class ApiCreateTest extends OpenMageTest
     private const ID_ON_CREATE_MESSAGE = 'A customer ID cannot be set when creating a customer. Update the existing customer instead.';
 
     /**
+     * @dataProvider provideCustomerIds
      * @param array<string, mixed> $customerData
      */
-    #[DataProvider('provideCustomerIds')]
     public function testCreateRefusesCustomerId(array $customerData): void
     {
         $subject = $this->createPartialMock(Subject::class, ['getAllowedAttributes']);
@@ -43,9 +42,9 @@ final class ApiCreateTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideCustomerIds
      * @param array<string, mixed> $customerData
      */
-    #[DataProvider('provideCustomerIds')]
     public function testCreateV2RefusesCustomerId(array $customerData): void
     {
         $subject = $this->createPartialMock(SubjectV2::class, ['getAllowedAttributes']);
@@ -129,7 +128,9 @@ final class ApiCreateTest extends OpenMageTest
         self::assertSame(['email' => 'john@example.com', 'firstname' => 'John', 'password' => 'secret123'], $result);
     }
 
-    #[DataProvider('provideEmptyCustomerIds')]
+    /**
+     * @dataProvider provideEmptyCustomerIds
+     */
     public function testPrepareDataForCreateAcceptsEmptyCustomerId(mixed $customerId): void
     {
         $customer = $this->createMock(Mage_Customer_Model_Customer::class);
