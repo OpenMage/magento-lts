@@ -9852,16 +9852,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Block/Advanced/Form.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogSearch_Block_Autocomplete::getSuggestData() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Block/Autocomplete.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_CatalogSearch_Block_Autocomplete::$_suggestData type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Block/Autocomplete.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogSearch_Block_Result::getNoteMessages() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Block/Result.php',
@@ -11128,16 +11118,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Core_Block_Abstract::$_childrenHtmlCache type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Core_Block_Abstract::$_sortInstructions type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Core_Block_Abstract::$_sortedChildren type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',
 ];
@@ -13143,11 +13123,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Input_Filter_MaliciousCode::filter() has parameter $value with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Input/Filter/MaliciousCode.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Model_Input_Filter_MaliciousCode::filter() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Input/Filter/MaliciousCode.php',
 ];
@@ -19047,26 +19022,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Payment/Block/Catalog/Product/View/Profile.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Payment_Block_Form_Cc::getCcAvailableTypes() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Payment/Block/Form/Cc.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Payment_Block_Form_Cc::getCcMonths() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Payment/Block/Form/Cc.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Payment_Block_Form_Cc::getCcYears() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Payment/Block/Form/Cc.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Payment_Block_Form_Cc::getSsStartYears() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Payment/Block/Form/Cc.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Payment_Block_Form_Container::getMethods() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Payment/Block/Form/Container.php',
@@ -19143,16 +19098,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Payment_Model_Config::getAllMethods() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Payment/Model/Config.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Payment_Model_Config::getMonths() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Payment/Model/Config.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Payment_Model_Config::getYears() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Payment/Model/Config.php',
 ];
@@ -19268,7 +19213,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Paypal_Model_Order::reconcileCartForPaypal() return type has no value type specified in iterable type array.',
-    'count' => 2,
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Order.php',
 ];
 $ignoreErrors[] = [
@@ -19290,16 +19235,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Persistent_Model_Session::$_unserializableFields type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Persistent/Model/Session.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_ProductAlert_Block_Email_Abstract::getProducts() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/ProductAlert/Block/Email/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_ProductAlert_Block_Email_Abstract::$_products type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/ProductAlert/Block/Email/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_ProductAlert_Block_Price::getUrl() has parameter $params with no value type specified in iterable type array.',
@@ -27340,41 +27275,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\AppTest::$disabledModules type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/AppTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LayoutTest::getAbstractBlockClasses() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LayoutTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LayoutTest::getAllBlockClasses() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LayoutTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LayoutTest::getBlockClassesNotInstanceOfMageCoreBlockAbstract() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LayoutTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LayoutTest::getBlockClassesToMock() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LayoutTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LayoutTest::getBlockClassesWithErrors() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LayoutTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LayoutTest::getBlockClassesWithSessions() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LayoutTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LayoutTest::testCreateBlock() has parameter $attributes with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LayoutTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getMetadatas() return type has no value type specified in iterable type array.',

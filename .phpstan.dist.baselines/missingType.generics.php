@@ -237,11 +237,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Status.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Product_Status::addValueSortToCollection() has parameter $collection with generic class Mage_Eav_Model_Entity_Collection_Abstract but does not specify its types: T',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Status.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Product_Status::addVisibleFilterToCollection() has parameter $collection with generic class Mage_Eav_Model_Entity_Collection_Abstract but does not specify its types: T',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Status.php',
@@ -305,11 +300,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogSearch_Model_Query::getResultCollection() return type with generic class Mage_Eav_Model_Entity_Collection_Abstract does not specify its types: T',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Query.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Class Mage_CatalogSearch_Model_Resource_Query_Collection extends generic class Mage_Core_Model_Resource_Db_Collection_Abstract but does not specify its types: T',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Query/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogSearch_Model_Resource_Search_Collection::_getAttributesCollection() return type with generic class Varien_Data_Collection_Db does not specify its types: T',
@@ -1275,16 +1265,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\ConfigTest::provideGetModelClassNameData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/ConfigTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LayoutTest::provideCreateBlock() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LayoutTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LayoutTest::provideGetBlockSingleton() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LayoutTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LocaleTest::provideGetNumberData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',

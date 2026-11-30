@@ -12,11 +12,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/AdminNotification/Model/Feed.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "+" between 0|0.0|string|false|null and 1 results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Api/Tab/Rolesedit.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between \'<optgroup label="\' and array<string|null>|string|null results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Websites.php',
@@ -172,26 +167,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Indexer/Stock.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between \'<li title="\' and array<string|null>|string|null results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Block/Autocomplete.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between array<string|null>|string|null and \'</li>\' results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Block/Autocomplete.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "+" between int|string and 1 results in an error.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "-" between int|string and 1 results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between \'value="\' and array<string|null>|string|null results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Html/Date.php',
@@ -280,11 +255,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between non-falsy-string and array<string|null>|string|null results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Page/Block/Html/Topmenu.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "-" between float|string and float|string results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paygate/Model/Authorizenet.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between \'<span data-copy…\' and array<string|null>|string|null results in an error.',
