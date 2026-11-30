@@ -406,9 +406,13 @@ class Mage_Tag_Model_Resource_Tag extends Mage_Core_Model_Resource_Db_Abstract
     {
         $select = parent::_getLoadSelect($field, $value, $object);
         if ($object->getAddBasePopularity() && $object->hasStoreId()) {
+            // The store id may come from a request parameter, so it is quoted as an integer and never written as SQL
             $select->joinLeft(
                 ['properties' => $this->getTable('tag/properties')],
-                "properties.tag_id = {$this->getMainTable()}.tag_id AND properties.store_id = {$object->getStoreId()}",
+                $this->_getReadAdapter()->quoteInto(
+                    "properties.tag_id = {$this->getMainTable()}.tag_id AND properties.store_id = ?",
+                    (int) $object->getStoreId(),
+                ),
                 'base_popularity',
             );
         }
