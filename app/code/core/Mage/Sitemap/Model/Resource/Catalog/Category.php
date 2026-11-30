@@ -86,6 +86,7 @@ class Mage_Sitemap_Model_Resource_Catalog_Category extends Mage_Sitemap_Model_Re
             'entity_type_id' => $attribute->getEntityTypeId(),
             'attribute_id'   => $attribute->getId(),
             'table'          => $attribute->getBackend()->getTable(),
+            /** @phpstan-ignore method.deprecated */
             'is_global'      => $attribute->getIsGlobal(),
             'backend_type'   => $attribute->getBackendType(),
         ];

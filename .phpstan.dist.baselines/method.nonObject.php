@@ -1862,11 +1862,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Wsdl/Config.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method extendChild() on SimpleXMLElement|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Wsdl/Config/Element.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getEverythingAllowed() on Mage_Api2_Model_Acl_Global_Rule_Tree|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Block/Adminhtml/Attribute/Tab/Resource.php',
@@ -6815,11 +6810,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method isShipSeparately() on Mage_Sales_Model_Order_Item|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/shipment/packaging/grid.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getFormated() on Mage_Sales_Model_Order_Address|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/info.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getLabel() on Varien_Object|null.',
