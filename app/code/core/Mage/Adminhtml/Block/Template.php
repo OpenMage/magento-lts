@@ -57,6 +57,7 @@ class Mage_Adminhtml_Block_Template extends Mage_Core_Block_Template
         if (is_null($html)) {
             return null;
         }
+
         return Mage::getSingleton('core/input_filter_maliciousCode')->filter($html);
     }
 }

@@ -18,6 +18,7 @@ class Mage_CatalogSearch_Block_Autocomplete extends Mage_Core_Block_Abstract
      * @var array<int, array{'title': string, 'row_class': string, 'num_of_results': int}>
      */
     protected $_suggestData = [];
+
     protected bool $_suggestInit = false;
 
     /**
