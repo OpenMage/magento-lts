@@ -278,6 +278,59 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     }
 
     /**
+     * Add a sort using the attribute's value for the collection's store.
+     * @param Mage_Catalog_Model_Resource_Product_Collection $collection
+     * @param string                                         $dir
+     */
+    public function addValueSortToCollection($collection, $dir): void
+    {
+        $attributeCode = $this->getAttributeCode();
+        $attributeId = $this->getId();
+        $attributeTable = $this->getBackend()->getTable();
+        $select = $collection->getSelect();
+
+        if ($this->isScopeGlobal()) {
+            $tableName = $attributeCode . '_t';
+            $select->joinLeft(
+                [$tableName => $attributeTable],
+                "e.entity_id={$tableName}.entity_id"
+                    . " AND {$tableName}.attribute_id='{$attributeId}'"
+                    . " AND {$tableName}.store_id='0'",
+                [],
+            );
+            $select->order($tableName . '.value ' . $dir);
+            return;
+        }
+
+        $valueTable1 = $attributeCode . '_t1';
+        $valueTable2 = $attributeCode . '_t2';
+        $select
+            ->joinLeft(
+                [$valueTable1 => $attributeTable],
+                "e.entity_id={$valueTable1}.entity_id"
+                    . " AND {$valueTable1}.attribute_id='{$attributeId}'"
+                    . " AND {$valueTable1}.store_id='0'",
+                [],
+            )
+            ->joinLeft(
+                [$valueTable2 => $attributeTable],
+                "e.entity_id={$valueTable2}.entity_id"
+                    . " AND {$valueTable2}.attribute_id='{$attributeId}'"
+                    . " AND {$valueTable2}.store_id='{$collection->getStoreId()}'",
+                [],
+            );
+        $valueExpr = $collection->getConnection()->getCheckSql(
+            $valueTable2 . '.value_id > 0',
+            $valueTable2 . '.value',
+            $valueTable1 . '.value',
+        );
+        $direction = strtoupper($dir) === Varien_Db_Select::SQL_DESC
+            ? Varien_Db_Select::SQL_DESC
+            : Varien_Db_Select::SQL_ASC;
+        $select->order(new Zend_Db_Expr($valueExpr . ' ' . $direction));
+    }
+
+    /**
      * Retrieve store id
      *
      * @return null|int

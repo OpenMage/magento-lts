@@ -159,7 +159,7 @@ class Mage_Reports_Model_Resource_Order_Collection extends Mage_Sales_Model_Reso
                 Mage_Sales_Model_Order::STATE_PENDING_PAYMENT,
                 Mage_Sales_Model_Order::STATE_NEW])
             ->order('range ' . Zend_Db_Select::SQL_ASC)
-            ->group($tzRangeOffsetExpression);
+            ->group(new Zend_Db_Expr($tzRangeOffsetExpression));
 
         $this->addFieldToFilter('created_at', $dateRange);
 
@@ -192,7 +192,7 @@ class Mage_Reports_Model_Resource_Order_Collection extends Mage_Sales_Model_Reso
             'range' => $rangePeriod2,
         ])
         ->order('range')
-        ->group($rangePeriod);
+        ->group(new Zend_Db_Expr($rangePeriod));
 
         $this->getSelect()->where(
             $this->_getConditionSql('main_table.period', $this->getDateRange($range, $customStart, $customEnd)),

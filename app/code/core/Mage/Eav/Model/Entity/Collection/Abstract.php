@@ -391,10 +391,11 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
                 /** @var Mage_Eav_Model_Resource_Helper_Mysql4 $helper */
                 $helper = Mage::getResourceHelper('eav');
                 $orderExpr = $helper->getCastToIntExpression($this->_prepareOrderExpression($orderExpr));
+                $direction = strtoupper($dir) === self::SORT_ORDER_DESC ? self::SORT_ORDER_DESC : self::SORT_ORDER_ASC;
+                $this->getSelect()->order(new Zend_Db_Expr($orderExpr . ' ' . $direction));
+            } else {
+                $this->getSelect()->order($orderExpr . ' ' . $dir);
             }
-
-            $orderExpr .= ' ' . $dir;
-            $this->getSelect()->order($orderExpr);
         }
 
         return $this;
