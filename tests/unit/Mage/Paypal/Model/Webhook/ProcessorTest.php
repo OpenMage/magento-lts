@@ -58,6 +58,7 @@ final class ProcessorTest extends OpenMageTest
         $subject = new Subject(self::createStub(Mage_Paypal_Model_Webhook_Event_Resolver::class));
         $event = new Mage_Paypal_Model_Webhook_Event();
         $event->setData('payload_json', json_encode(['resource' => ['amount' => ['currency_code' => $currency, 'value' => $value]]]));
+
         $order = Mage::getModel('sales/order')->setOrderCurrencyCode('USD')->setGrandTotal(1000.0);
 
         self::assertSame($expectedResult, (new ReflectionMethod($subject, 'isFullCaptureOf'))->invoke($subject, $event, $order));

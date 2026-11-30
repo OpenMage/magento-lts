@@ -97,11 +97,8 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
             [$purchaseUnit],
         );
 
-        /**
-         * @var null|Payer $payer
-         */
         $payer = $this->buildPayerFromBillingAddress($quote);
-        if ($payer !== null) {
+        if ($payer instanceof Payer) {
             $orderRequestBuilder->payer($payer);
         }
 
@@ -112,7 +109,7 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
                 $payer,
                 $this->getShippingPreference($quote, $useQuoteShippingAddress),
             );
-            if ($paymentSource !== null) {
+            if ($paymentSource instanceof PaymentSource) {
                 $orderRequestBuilder->paymentSource($paymentSource);
             }
         }

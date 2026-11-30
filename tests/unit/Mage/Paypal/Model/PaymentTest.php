@@ -43,7 +43,6 @@ final class PaymentTest extends OpenMageTest
         self::$subject = Mage::getModel('paypal/payment');
     }
 
-    #[Override]
     protected function tearDown(): void
     {
         Mage::unregister(self::API_SINGLETON);

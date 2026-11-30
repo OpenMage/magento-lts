@@ -230,7 +230,7 @@ class Mage_Paypal_Model_Cron
         } catch (Exception $exception) {
             Mage::logException($exception);
 
-            $attempts++;
+            ++$attempts;
             $payment->setAdditionalInformation(self::REAUTH_ATTEMPTS_KEY, $attempts)->save();
 
             // Add the merchant-facing comment only once, on the final failed attempt.

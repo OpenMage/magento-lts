@@ -41,7 +41,6 @@ final class PaymentControllerTest extends OpenMageTest
         require_once Mage::getModuleDir('controllers', 'Mage_Paypal') . '/PaymentController.php';
     }
 
-    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -53,7 +52,6 @@ final class PaymentControllerTest extends OpenMageTest
         $this->register('_singleton/checkout/type_onepage', $this->createMock(Mage_Checkout_Model_Type_Onepage::class));
     }
 
-    #[Override]
     protected function tearDown(): void
     {
         foreach (self::REGISTRY_KEYS as $key) {
@@ -129,7 +127,7 @@ final class PaymentControllerTest extends OpenMageTest
 
         $subject = new Subject($request, $response);
         (new ReflectionProperty($subject, '_quote'))->setValue($subject, $this->createQuote());
-        if ($paypal !== null) {
+        if ($paypal instanceof Mage_Paypal_Model_Paypal) {
             (new ReflectionProperty($subject, '_paypal'))->setValue($subject, $paypal);
         }
 

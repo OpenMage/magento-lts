@@ -33,7 +33,6 @@ final class ExpressControllerTest extends OpenMageTest
         require_once Mage::getModuleDir('controllers', 'Mage_Paypal') . '/ExpressController.php';
     }
 
-    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -42,7 +41,6 @@ final class ExpressControllerTest extends OpenMageTest
         Mage::getSingleton('checkout/session')->unsetData(Mage_Paypal_Model_Payment::PAYPAL_EXPRESS_BUY_NOW_QUOTE_ID);
     }
 
-    #[Override]
     protected function tearDown(): void
     {
         Mage::unregister(self::CHECKOUT_HELPER_KEY);
