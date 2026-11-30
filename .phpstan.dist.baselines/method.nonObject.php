@@ -1882,11 +1882,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Wsdl/Config.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method extendChild() on SimpleXMLElement|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Wsdl/Config/Element.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getEverythingAllowed() on Mage_Api2_Model_Acl_Global_Rule_Tree|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Block/Adminhtml/Attribute/Tab/Resource.php',

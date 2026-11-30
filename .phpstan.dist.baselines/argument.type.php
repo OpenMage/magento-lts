@@ -2812,11 +2812,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $offset of function array_splice expects int, int|string given.',
-    'count' => 5,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #3 $length of function substr expects int|null, int<0, max>|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',

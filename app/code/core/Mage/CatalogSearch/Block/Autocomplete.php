@@ -17,7 +17,8 @@ class Mage_CatalogSearch_Block_Autocomplete extends Mage_Core_Block_Abstract
     /**
      * @var array<int, array{'title': string, 'row_class': string, 'num_of_results': int}>
      */
-    protected $_suggestData;
+    protected $_suggestData = [];
+    protected bool $_suggestInit = false;
 
     /**
      * @return string
@@ -72,7 +73,8 @@ class Mage_CatalogSearch_Block_Autocomplete extends Mage_Core_Block_Abstract
      */
     public function getSuggestData()
     {
-        if (!$this->_suggestData) {
+        if (!$this->_suggestInit) {
+            $this->_suggestInit = true;
             /** @var Mage_CatalogSearch_Helper_Data $helper */
             $helper = $this->helper('catalogsearch');
             $collection = $helper->getSuggestCollection();
