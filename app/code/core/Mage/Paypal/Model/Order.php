@@ -12,6 +12,7 @@ declare(strict_types=1);
 use PaypalServerSdkLib\Models\Address;
 use PaypalServerSdkLib\Models\Payer;
 use PaypalServerSdkLib\Models\PaymentSource;
+use PaypalServerSdkLib\Models\ProcessingInstruction;
 use PaypalServerSdkLib\Models\Item;
 use PaypalServerSdkLib\Models\Builders\PurchaseUnitRequestBuilder;
 use PaypalServerSdkLib\Models\Builders\OrderRequestBuilder;
@@ -47,7 +48,12 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
     public function createOrder(Mage_Sales_Model_Quote $quote, ?string $fundingSource, bool $useQuoteShippingAddress = false): array
     {
         // The buyer's request names the funding source; only one the store offers may build the order
-        $fundingSource = Mage::helper('paypal')->getConfig($quote->getStoreId())->normalizeFundingSource($fundingSource);
+        $fundingSource = Mage::helper('paypal')->getConfig($quote->getStoreId())->normalizeFundingSource(
+            $fundingSource,
+            $useQuoteShippingAddress ? Mage_Paypal_Model_Config::PAGE_TYPE_CHECKOUT : Mage_Paypal_Model_Config::PAGE_TYPE_CART,
+            (string) ($quote->getOrderCurrencyCode() !== null && $quote->getOrderCurrencyCode() !== '' ? $quote->getOrderCurrencyCode() : $quote->getQuoteCurrencyCode()),
+            (string) $quote->getBillingAddress()->getCountryId(),
+        );
 
         try {
             $this->getHelper()->validateQuoteForPayment($quote);
@@ -114,12 +120,19 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
             }
         }
 
+        // PayPal completes the order of a local payment method once the buyer approves it at their bank
+        $source = Mage::helper('paypal')->getConfig($quote->getStoreId())->getRegisteredFundingSources()[(string) $fundingSource] ?? null;
+        if (($source['type'] ?? '') === Mage_Paypal_Model_Config::FUNDING_SOURCE_TYPE_LOCAL) {
+            $orderRequestBuilder->processingInstruction(ProcessingInstruction::ORDER_COMPLETE_ON_PAYMENT_APPROVAL);
+        }
+
         return $orderRequestBuilder->build();
     }
 
     /**
      * The PayPal wallet funds paypal, paylater and credit; a funding source registered with a
-     * payment_source_model builds its own payment source.
+     * payment_source_model builds its own payment source. A local payment method needs none: the SDK
+     * attaches what the buyer enters in its payment fields.
      *
      * @throws Mage_Paypal_Model_Exception
      */
@@ -141,6 +154,10 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
             }
 
             return $builder->buildPaymentSource($quote, $payer, $shippingPreference);
+        }
+
+        if (($sources[$fundingSource]['type'] ?? '') === Mage_Paypal_Model_Config::FUNDING_SOURCE_TYPE_LOCAL) {
+            return null;
         }
 
         // Return and cancel URLs let the order also work as a redirect flow: when a post-approval patch raises

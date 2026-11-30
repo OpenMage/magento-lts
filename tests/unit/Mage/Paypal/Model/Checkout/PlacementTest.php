@@ -180,6 +180,24 @@ final class PlacementTest extends OpenMageTest
     }
 
     /**
+     * PayPal captures the order of a local payment method on approval; capturing it too would race that.
+     *
+     * @group Model
+     */
+    public function testDoesNotChargeAnOrderPaypalCompletesOnApproval(): void
+    {
+        $subject = $this->buildSubject($this->buildHelper());
+        $subject->method('loadQuote')->willReturn($this->buildQuote());
+        $subject->method('fetchPaypalOrder')->willReturn($this->buildResponse('APPROVED', 'COMPLETED', 'ORDER_COMPLETE_ON_PAYMENT_APPROVAL'));
+        $subject->expects(self::never())->method('chargeApprovedOrder');
+
+        $this->expectException(Mage_Core_Exception::class);
+        $this->expectExceptionMessage('still being processed by PayPal');
+
+        $subject->placeApprovedOrder($this->buildQuote(), self::PAYPAL_ORDER_ID, true, false);
+    }
+
+    /**
      * @dataProvider provideUnchargeableStates
      * @group Model
      */
@@ -649,13 +667,17 @@ final class PlacementTest extends OpenMageTest
     /**
      * @return ApiResponse&MockObject
      */
-    private function buildResponse(string $status, string $captureStatus = 'COMPLETED'): ApiResponse
+    private function buildResponse(string $status, string $captureStatus = 'COMPLETED', ?string $processingInstruction = null): ApiResponse
     {
         $order = [
             'id' => self::PAYPAL_ORDER_ID,
             'intent' => 'CAPTURE',
             'status' => $status,
         ];
+        if ($processingInstruction !== null) {
+            $order['processing_instruction'] = $processingInstruction;
+        }
+
         if ($status === 'COMPLETED') {
             $order['purchase_units'] = [['payments' => ['captures' => [['id' => 'CAP-1', 'status' => $captureStatus]]]]];
         }

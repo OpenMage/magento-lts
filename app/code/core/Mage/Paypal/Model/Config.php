@@ -9,6 +9,8 @@
 
 declare(strict_types=1);
 
+use PaypalServerSdkLib\Models\CheckoutPaymentIntent;
+
 class Mage_Paypal_Model_Config extends Varien_Object
 {
     public const BUTTON_LABEL_PAYPAL = 'paypal';
@@ -26,6 +28,10 @@ class Mage_Paypal_Model_Config extends Varien_Object
     public const PAGE_TYPE_PRODUCT = 'product-details';
 
     public const FUNDING_SOURCE_PAYPAL = 'paypal';
+
+    public const FUNDING_SOURCE_TYPE_WALLET = 'wallet';
+
+    public const FUNDING_SOURCE_TYPE_LOCAL = 'local';
 
     public const XML_PATH_FUNDING_SOURCES = 'global/paypal/funding_sources';
 
@@ -148,11 +154,30 @@ class Mage_Paypal_Model_Config extends Varien_Object
     /**
      * Settings the storefront passes to PayPalSdk.renderButtons().
      *
+     * @param null|string $countryCode the buyer's billing country, when the page knows it
      * @return array{sdkUrl: string, clientId: string, pageType: string, locale: string, currencyCode: string,
-     *               amount: string, buttonType: string, buttons: list<array{source: string, tag: string, session: string}>}
+     *               amount: string, buttonType: string, testBuyerCountry: string,
+     *               buttons: list<array{source: string, label: string, tag: string, session: string, component: string, fields: list<string>}>}
      */
-    public function getSdkConfig(string $pageType, string $currencyCode, ?float $amount = null, ?string $buttonType = null): array
-    {
+    public function getSdkConfig(
+        string $pageType,
+        string $currencyCode,
+        ?float $amount = null,
+        ?string $buttonType = null,
+        ?string $countryCode = null
+    ): array {
+        $buttons = [];
+        foreach ($this->getFundingSourcesFor($pageType, $currencyCode, $countryCode) as $code => $source) {
+            $buttons[] = [
+                'source' => $code,
+                'label' => Mage::helper('paypal')->__($source['label'] !== '' ? $source['label'] : $code),
+                'tag' => $source['tag'],
+                'session' => $source['session'],
+                'component' => $source['component'],
+                'fields' => $source['fields'],
+            ];
+        }
+
         return [
             'sdkUrl' => $this->getSdkUrl(),
             'clientId' => $this->getApiCredentials()['client_id'],
@@ -161,11 +186,9 @@ class Mage_Paypal_Model_Config extends Varien_Object
             'currencyCode' => $currencyCode,
             'amount' => $amount !== null && $amount > 0 ? number_format($amount, 2, '.', '') : '',
             'buttonType' => $buttonType ?? $this->getButtonType(),
-            'buttons' => array_map(
-                static fn(string $code, array $source): array => ['source' => $code, 'tag' => $source['tag'], 'session' => $source['session']],
-                array_keys($this->getFundingSources()),
-                array_values($this->getFundingSources()),
-            ),
+            // PayPal offers a local payment method by the buyer's location; a sandbox buyer is rarely in the right one
+            'testBuyerCountry' => $this->isSandbox() ? (string) $countryCode : '',
+            'buttons' => $buttons,
         ];
     }
 
@@ -177,7 +200,12 @@ class Mage_Paypal_Model_Config extends Varien_Object
      * shown. payment_source_model (a Mage_Paypal_Model_Funding_SourceInterface) builds the payment source
      * when the PayPal wallet's is not the right one.
      *
-     * @return array<string, array{label: string, tag: string, session: string, required: bool, payment_source_model: string}>
+     * A local payment method (type local) also names its SDK component, the payment fields the buyer fills in,
+     * and the currencies and billing countries it serves. It is offered only at checkout, which knows the
+     * billing address, and only with Payment Action Capture: PayPal completes such an order on approval.
+     *
+     * @return array<string, array{label: string, tag: string, session: string, required: bool, payment_source_model: string,
+     *                             type: string, component: string, fields: list<string>, currencies: list<string>, countries: list<string>}>
      */
     public function getRegisteredFundingSources(): array
     {
@@ -195,6 +223,11 @@ class Mage_Paypal_Model_Config extends Varien_Object
                 'session' => (string) $source->session,
                 'required' => (string) $source->required === '1',
                 'payment_source_model' => (string) $source->payment_source_model,
+                'type' => (string) $source->type === self::FUNDING_SOURCE_TYPE_LOCAL ? self::FUNDING_SOURCE_TYPE_LOCAL : self::FUNDING_SOURCE_TYPE_WALLET,
+                'component' => (string) $source->sdk_component,
+                'fields' => $this->splitList((string) $source->payment_fields),
+                'currencies' => array_map(strtoupper(...), $this->splitList((string) $source->currencies)),
+                'countries' => array_map(strtoupper(...), $this->splitList((string) $source->countries)),
             ];
             $sortOrders[$code] = (int) $source->sort_order;
         }
@@ -207,7 +240,8 @@ class Mage_Paypal_Model_Config extends Varien_Object
     /**
      * The registered funding sources the store shows, in button order.
      *
-     * @return array<string, array{label: string, tag: string, session: string, required: bool, payment_source_model: string}>
+     * @return array<string, array{label: string, tag: string, session: string, required: bool, payment_source_model: string,
+     *                             type: string, component: string, fields: list<string>, currencies: list<string>, countries: list<string>}>
      */
     public function getFundingSources(): array
     {
@@ -221,13 +255,45 @@ class Mage_Paypal_Model_Config extends Varien_Object
     }
 
     /**
-     * The funding source the buyer clicked, or the PayPal wallet when it is not one the store offers.
+     * The funding sources the store shows on a page for a purchase in a currency, by a buyer billed in a country.
+     *
+     * @return array<string, array{label: string, tag: string, session: string, required: bool, payment_source_model: string,
+     *                             type: string, component: string, fields: list<string>, currencies: list<string>, countries: list<string>}>
      */
-    public function normalizeFundingSource(?string $fundingSource): string
+    public function getFundingSourcesFor(string $pageType, string $currencyCode, ?string $countryCode): array
+    {
+        $currencyCode = strtoupper($currencyCode);
+        $countryCode = strtoupper((string) $countryCode);
+        $isCapture = $this->getPaymentAction() !== strtolower(CheckoutPaymentIntent::AUTHORIZE);
+
+        return array_filter(
+            $this->getFundingSources(),
+            static fn(array $source): bool => $source['type'] !== self::FUNDING_SOURCE_TYPE_LOCAL
+                || ($pageType === self::PAGE_TYPE_CHECKOUT
+                    && $isCapture
+                    && ($source['currencies'] === [] || in_array($currencyCode, $source['currencies'], true))
+                    && ($source['countries'] === [] || in_array($countryCode, $source['countries'], true))),
+        );
+    }
+
+    /**
+     * The funding source the buyer clicked, or the PayPal wallet when the store does not offer it for this purchase.
+     */
+    public function normalizeFundingSource(?string $fundingSource, string $pageType, string $currencyCode, ?string $countryCode): string
     {
         $fundingSource = (string) $fundingSource;
 
-        return array_key_exists($fundingSource, $this->getFundingSources()) ? $fundingSource : self::FUNDING_SOURCE_PAYPAL;
+        return array_key_exists($fundingSource, $this->getFundingSourcesFor($pageType, $currencyCode, $countryCode))
+            ? $fundingSource
+            : self::FUNDING_SOURCE_PAYPAL;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function splitList(string $value): array
+    {
+        return array_values(array_filter(array_map(trim(...), explode(',', $value)), static fn(string $item): bool => $item !== ''));
     }
 
     /**

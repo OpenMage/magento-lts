@@ -311,4 +311,36 @@ final class OrderTest extends OpenMageTest
 
         self::assertSame($paymentSource, $result);
     }
+
+    /**
+     * The SDK attaches the buyer's bank details itself; PayPal completes the order once the bank approves it.
+     *
+     * @group Model
+     */
+    public function testLocalPaymentMethodOrderIsCompletedOnApproval(): void
+    {
+        $subject = $this->createPartialMock(Subject::class, ['buildPurchaseUnit', 'buildPayerFromBillingAddress', 'getShippingPreference']);
+        $subject->method('buildPurchaseUnit')->willReturn(
+            PurchaseUnitRequestBuilder::init(AmountWithBreakdownBuilder::init('EUR', '1.00')->build())->build(),
+        );
+        $subject->method('buildPayerFromBillingAddress')->willReturn(null);
+        $subject->method('getShippingPreference')->willReturn('SET_PROVIDED_ADDRESS');
+
+        $helper = $this->createMock(Mage_Paypal_Model_Helper::class);
+        $helper->method('getPaymentIntent')->willReturn('CAPTURE');
+        Mage::unregister(self::HELPER_SINGLETON);
+        Mage::register(self::HELPER_SINGLETON, $helper);
+        Mage::app()->getStore()->setConfig('payment/paypal/funding_sources', 'eps');
+        ConfigTest::registerLocalPaymentMethod();
+
+        try {
+            $request = json_decode((string) json_encode($subject->buildOrderRequest(Mage::getModel('sales/quote'), '100000001', 'eps', true)), true);
+        } finally {
+            ConfigTest::unregisterLocalPaymentMethod();
+            Mage::unregister(self::HELPER_SINGLETON);
+        }
+
+        self::assertArrayNotHasKey('payment_source', $request);
+        self::assertSame('ORDER_COMPLETE_ON_PAYMENT_APPROVAL', $request['processing_instruction']);
+    }
 }

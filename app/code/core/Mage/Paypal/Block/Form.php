@@ -27,15 +27,24 @@ class Mage_Paypal_Block_Form extends Mage_Payment_Block_Form
     /**
      * Settings for rendering the PayPal SDK v6 buttons at checkout.
      *
-     * @return array<string, bool|string>
+     * @return array<string, mixed>
      */
     public function getSdkConfig(): array
     {
-        return Mage::helper('paypal')->getConfig()->getSdkConfig(
+        $billingAddress = $this->getQuote()?->getBillingAddress();
+        $config = Mage::helper('paypal')->getConfig()->getSdkConfig(
             Mage_Paypal_Model_Config::PAGE_TYPE_CHECKOUT,
             $this->getCurrencyCode(),
             $this->getAmount(),
+            null,
+            $billingAddress instanceof Mage_Sales_Model_Quote_Address ? (string) $billingAddress->getCountryId() : null,
         );
+        // Prefills the name field of a local payment method
+        $config['payerName'] = $billingAddress instanceof Mage_Sales_Model_Quote_Address
+            ? trim($billingAddress->getFirstname() . ' ' . $billingAddress->getLastname())
+            : '';
+
+        return $config;
     }
 
     /**
@@ -43,11 +52,18 @@ class Mage_Paypal_Block_Form extends Mage_Payment_Block_Form
      */
     public function getAmount(): float
     {
-        // Checkout hands the method its quote through the payment info instance
+        return (float) $this->getQuote()?->getGrandTotal();
+    }
+
+    /**
+     * Checkout hands the method its quote through the payment info instance.
+     */
+    public function getQuote(): ?Mage_Sales_Model_Quote
+    {
         $info = $this->getMethod()->getInfoInstance();
         $quote = $info instanceof Mage_Sales_Model_Quote_Payment ? $info->getQuote() : null;
 
-        return $quote instanceof Mage_Sales_Model_Quote ? (float) $quote->getGrandTotal() : 0.0;
+        return $quote instanceof Mage_Sales_Model_Quote ? $quote : null;
     }
 
     /**

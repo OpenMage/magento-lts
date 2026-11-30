@@ -142,4 +142,23 @@ trait ConfigTrait
             'nothing named' => [null, 'paypal'],
         ];
     }
+
+    /**
+     * Each case: the page, the purchase currency, the billing country, the Payment Action, whether EPS is offered.
+     *
+     * @return array<string, array{0: string, 1: string, 2: string, 3: string, 4: bool}>
+     */
+    public static function provideLocalPaymentMethodData(): array
+    {
+        return [
+            'checkout in euros from Austria' => ['checkout', 'EUR', 'AT', 'capture', true],
+            'currency and country in lower case' => ['checkout', 'eur', 'at', 'capture', true],
+            'cart shortcut' => ['cart', 'EUR', 'AT', 'capture', false],
+            'product shortcut' => ['product-details', 'EUR', 'AT', 'capture', false],
+            'US dollars' => ['checkout', 'USD', 'AT', 'capture', false],
+            'billed in Germany' => ['checkout', 'EUR', 'DE', 'capture', false],
+            'no billing country yet' => ['checkout', 'EUR', '', 'capture', false],
+            'Payment Action Authorize' => ['checkout', 'EUR', 'AT', 'authorize', false],
+        ];
+    }
 }

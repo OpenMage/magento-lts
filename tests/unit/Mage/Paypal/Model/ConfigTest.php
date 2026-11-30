@@ -94,12 +94,41 @@ final class ConfigTest extends OpenMageTest
         self::assertSame('pay', $config['buttonType']);
         self::assertSame(
             [
-                ['source' => 'paypal', 'tag' => 'paypal-button', 'session' => 'createPayPalOneTimePaymentSession'],
-                ['source' => 'paylater', 'tag' => 'paypal-pay-later-button', 'session' => 'createPayLaterOneTimePaymentSession'],
+                ['source' => 'paypal', 'label' => 'PayPal', 'tag' => 'paypal-button', 'session' => 'createPayPalOneTimePaymentSession', 'component' => '', 'fields' => []],
+                ['source' => 'paylater', 'label' => 'Pay Later', 'tag' => 'paypal-pay-later-button', 'session' => 'createPayLaterOneTimePaymentSession', 'component' => '', 'fields' => []],
             ],
             $config['buttons'],
         );
+        self::assertSame('', $config['testBuyerCountry']);
         self::assertStringNotContainsString('_', $config['locale']);
+    }
+
+    /**
+     * A local payment method serves its own currencies and billing countries, needs the billing address of
+     * the checkout, and PayPal completes its order on approval, which an authorization cannot follow.
+     *
+     * @dataProvider provideLocalPaymentMethodData
+     * @group Model
+     */
+    public function testLocalPaymentMethodIsOfferedOnlyWhereItWorks(string $pageType, string $currency, string $country, string $paymentAction, bool $expectedResult): void
+    {
+        $this->setPaypalConfig('sandbox_mode', '1');
+        $this->setPaypalConfig('payment_action', $paymentAction);
+        $this->setPaypalConfig('funding_sources', 'eps');
+        self::registerLocalPaymentMethod();
+
+        try {
+            $offered = array_key_exists('eps', self::$subject->getFundingSourcesFor($pageType, $currency, $country));
+            $normalized = self::$subject->normalizeFundingSource('eps', $pageType, $currency, $country);
+            $buttons = self::$subject->getSdkConfig($pageType, $currency, 10.0, null, $country)['buttons'];
+        } finally {
+            self::unregisterLocalPaymentMethod();
+        }
+
+        self::assertSame($expectedResult, $offered);
+        self::assertSame($expectedResult ? 'eps' : 'paypal', $normalized);
+        $button = ['source' => 'eps', 'label' => 'EPS', 'tag' => 'eps-button', 'session' => 'createEpsOneTimePaymentSession', 'component' => 'eps-payments', 'fields' => ['name']];
+        $expectedResult ? self::assertContains($button, $buttons) : self::assertNotContains($button, $buttons);
     }
 
     /**
@@ -125,7 +154,7 @@ final class ConfigTest extends OpenMageTest
     {
         $this->setPaypalConfig('funding_sources', 'paylater');
 
-        self::assertSame($expectedResult, self::$subject->normalizeFundingSource($requested));
+        self::assertSame($expectedResult, self::$subject->normalizeFundingSource($requested, Subject::PAGE_TYPE_CHECKOUT, 'USD', 'US'));
     }
 
     /**
@@ -143,7 +172,7 @@ final class ConfigTest extends OpenMageTest
 
         try {
             $sources = self::$subject->getFundingSources();
-            $normalized = self::$subject->normalizeFundingSource('venmo');
+            $normalized = self::$subject->normalizeFundingSource('venmo', Subject::PAGE_TYPE_CART, 'USD', null);
             $options = (new Mage_Paypal_Model_System_Config_Source_FundingSources())->toOptionArray();
         } finally {
             $node = $config->getNode(Subject::XML_PATH_FUNDING_SOURCES);
@@ -167,6 +196,30 @@ final class ConfigTest extends OpenMageTest
             [['value' => 'paylater', 'label' => 'Pay Later'], ['value' => 'credit', 'label' => 'PayPal Credit']],
             (new Mage_Paypal_Model_System_Config_Source_FundingSources())->toOptionArray(),
         );
+    }
+
+    public static function registerLocalPaymentMethod(): void
+    {
+        $config = Mage::app()->getConfig();
+        foreach ([
+            'label' => 'EPS',
+            'type' => 'local',
+            'sdk_component' => 'eps-payments',
+            'button_tag' => 'eps-button',
+            'session' => 'createEpsOneTimePaymentSession',
+            'payment_fields' => 'name',
+            'currencies' => 'EUR',
+            'countries' => 'AT',
+            'sort_order' => '110',
+        ] as $field => $value) {
+            $config->setNode(Subject::XML_PATH_FUNDING_SOURCES . '/eps/' . $field, $value);
+        }
+    }
+
+    public static function unregisterLocalPaymentMethod(): void
+    {
+        $node = Mage::app()->getConfig()->getNode(Subject::XML_PATH_FUNDING_SOURCES);
+        unset($node->eps);
     }
 
     private function setPaypalConfig(string $field, string $value): void

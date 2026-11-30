@@ -12,6 +12,7 @@ declare(strict_types=1);
 use Monolog\Level;
 use PaypalServerSdkLib\Http\ApiResponse;
 use PaypalServerSdkLib\Models\CheckoutPaymentIntent;
+use PaypalServerSdkLib\Models\ProcessingInstruction;
 
 /**
  * Pays for an approved PayPal order and places the Magento order for its quote in one server-side step.
@@ -75,6 +76,9 @@ class Mage_Paypal_Model_Checkout_Placement
             if ($status === 'COMPLETED') {
                 $isNewCustomer ??= $this->getFinalizer()->prepareQuoteForCheckout($quote, $saveCustomerAddresses);
                 $this->recordCompletedPayment($quote, $response, $details, $paypalOrderId, $isAuthorize, true);
+            } elseif ($status === 'APPROVED' && ($details['processing_instruction'] ?? '') === ProcessingInstruction::ORDER_COMPLETE_ON_PAYMENT_APPROVAL) {
+                // PayPal captures this order itself (a local payment method); the capture webhook places it
+                Mage::throwException(Mage::helper('paypal')->__('Your PayPal payment is still being processed by PayPal. Your order will be placed once it completes.'));
             } elseif ($status === 'APPROVED' && $allowCharge) {
                 // The customer is prepared before the charge: registering a new account can move the quote to
                 // another customer group, and so to other prices, which must not happen after the buyer paid.
