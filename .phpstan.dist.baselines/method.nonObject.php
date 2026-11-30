@@ -1377,26 +1377,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Api/RoleController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getCacheSaveLock() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/CacheController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method reinit() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/CacheController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method releaseCacheSaveLock() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/CacheController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method saveCache() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/CacheController.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getBreadcrumbsJavascript() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Catalog/CategoryController.php',
