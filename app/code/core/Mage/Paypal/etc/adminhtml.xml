@@ -34,21 +34,6 @@
         <resources>
             <admin>
                 <children>
-                    <system>
-                        <children>
-                            <config>
-                                <children>
-                                    <payment>
-                                        <children>
-                                            <paypal translate="title">
-                                                <title>PayPal Settings</title>
-                                            </paypal>
-                                        </children>
-                                    </payment>
-                                </children>
-                            </config>
-                        </children>
-                    </system>
                     <report>
                         <children>
                             <paypal translate="title" module="paypal">

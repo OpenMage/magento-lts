@@ -147,7 +147,6 @@
 "PayPal Express Checkout","PayPal Express Checkout"
 "PayPal Express Review","PayPal Express Review"
 "PayPal REST webhook ID from the PayPal developer dashboard.","PayPal REST webhook ID from the PayPal developer dashboard."
-"PayPal Settings","PayPal Settings"
 "PayPal Webhook Events","PayPal Webhook Events"
 "PayPal authorization was voided. Authorization ID: %s","PayPal authorization was voided. Authorization ID: %s"
 "PayPal capture was denied by webhook. %s","PayPal capture was denied by webhook. %s"
