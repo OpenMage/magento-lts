@@ -100,7 +100,8 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
         return $this->_products;
     }
 
-    public function isProductsEmpty() {
+    public function isProductsEmpty(): bool
+    {
         return $this->_products === [];
     }
 
@@ -116,6 +117,21 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
             '_store_to_url' => true,
         ];
     }
+
+    /**
+     * Retrieve unsubscribe url for product
+     *
+     * @param  int    $productId
+     * @return string
+     */
+    abstract public function getProductUnsubscribeUrl($productId);
+
+    /**
+     * Retrieve unsubscribe url for all products
+     *
+     * @return string
+     */
+    abstract public function getUnsubscribeUrl();
 
     /**
      * Get filtered product short description to be inserted into mail
