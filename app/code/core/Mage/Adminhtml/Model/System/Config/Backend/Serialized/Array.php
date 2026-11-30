@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2022-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Backend for serialized array data
  *
- * @category   Mage
  * @package    Mage_Adminhtml
  */
 class Mage_Adminhtml_Model_System_Config_Backend_Serialized_Array extends Mage_Adminhtml_Model_System_Config_Backend_Serialized
@@ -25,22 +17,54 @@ class Mage_Adminhtml_Model_System_Config_Backend_Serialized_Array extends Mage_A
     /**
      * Check object existence in incoming data and unset array element with '__empty' key
      *
+     * Rows whose key is not a plain identifier are stored under a safe key instead, because
+     * the array field renderer uses row keys as HTML ids and inside JavaScript.
+     *
      * @inheritDoc
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeSave()
     {
         try {
             Mage::helper('core/unserializeArray')->unserialize(serialize($this->getValue()));
-        } catch (Exception $e) {
+        } catch (Exception) {
             Mage::throwException(Mage::helper('adminhtml')->__('Serialized data is incorrect'));
         }
 
         $value = $this->getValue();
         if (is_array($value)) {
             unset($value['__empty']);
+
+            $rows = [];
+            foreach ($value as $rowKey => $row) {
+                $rows[self::getSafeRowKey($rowKey)] = $row;
+            }
+
+            $value = $rows;
         }
+
         $this->setValue($value);
         return parent::_beforeSave();
+    }
+
+    /**
+     * Return the row key unchanged if it is a plain identifier, otherwise a key derived from it
+     *
+     * A plain identifier consists of letters, digits, "_" and "-", which covers every row key
+     * the array field form creates. Any other key is replaced with "_" and its MD5 hash, so the
+     * same stored key always maps to the same safe key.
+     *
+     * @param  int|string $rowKey
+     * @return string
+     */
+    public static function getSafeRowKey($rowKey)
+    {
+        $rowKey = (string) $rowKey;
+        if (preg_match('/^[A-Za-z0-9_-]+$/D', $rowKey) === 1) {
+            return $rowKey;
+        }
+
+        return '_' . md5($rowKey);
     }
 }

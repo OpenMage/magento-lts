@@ -1,16 +1,10 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   OpenMage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    OpenMage_Tests
- * @copyright  Copyright (c) 2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 declare(strict_types=1);
@@ -18,56 +12,99 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Cms\Helper;
 
 use Generator;
-use Mage;
-use Mage_Cms_Helper_Page;
-use PHPUnit\Framework\TestCase;
+use Mage_Cms_Helper_Page as Subject;
+use ReflectionMethod;
+use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Cms\CmsTrait;
+use OpenMage\Tests\Unit\OpenMageTest;
 
-class PageTest extends TestCase
+final class PageTest extends OpenMageTest
 {
-    public Mage_Cms_Helper_Page $subject;
-
-    public function setUp(): void
-    {
-        Mage::app();
-        $this->subject = Mage::helper('cms/page');
-    }
+    use CmsTrait;
 
     /**
+     * @covers Mage_Cms_Helper_Page::getUsedInStoreConfigPaths()
      * @dataProvider provideGetUsedInStoreConfigPaths
-     * @group Mage_Cms
-     * @group Mage_Cms_Helper
+     * @group Helper
      */
     public function testGetUsedInStoreConfigPaths(array $expectedResult, ?array $path): void
     {
-        $this->assertSame($expectedResult, Mage_Cms_Helper_Page::getUsedInStoreConfigPaths($path));
+        self::assertSame($expectedResult, Subject::getUsedInStoreConfigPaths($path));
     }
 
-    public function provideGetUsedInStoreConfigPaths(): Generator
+    /**
+     * @covers Mage_Cms_Helper_Page::getConfigLabelFromConfigPath()
+     * @dataProvider provideGetConfigLabelFromConfigPath
+     * @group Helper
+     */
+    public function testGetConfigLabelFromConfigPath(string $expectedResult, string $paths): void
     {
-        yield 'null' => [
-            [],
-            null,
+        self::assertSame($expectedResult, Subject::getConfigLabelFromConfigPath($paths));
+    }
+
+    /**
+     * @param non-empty-string $expectedResult
+     * @covers Mage_Cms_Helper_Page::getScopeInfoFromConfigScope()
+     * @dataProvider provideGetScopeInfoFromConfigScope
+     * @group Helper
+     */
+    public function testGetScopeInfoFromConfigScope(string $expectedResult, string $scope, string $scopeId): void
+    {
+        self::assertStringStartsWith($expectedResult, Subject::getScopeInfoFromConfigScope($scope, $scopeId));
+    }
+
+    /**
+     * Stored CMS page layout updates are validated again when the page is rendered
+     *
+     * @dataProvider provideGetValidLayoutUpdate
+     * @group Helper
+     */
+    public function testGetValidLayoutUpdate(string $expectedResult, string $layoutUpdate): void
+    {
+        $method = new ReflectionMethod(Subject::class, '_getValidLayoutUpdate');
+        self::assertSame($expectedResult, $method->invoke(new Subject(), $layoutUpdate));
+    }
+
+    public static function provideGetValidLayoutUpdate(): Generator
+    {
+        yield 'empty' => ['', ''];
+
+        $valid = '<reference name="content"><block type="core/text" name="t"><action method="setText"><t>x</t></action></block></reference>';
+        yield 'valid update is applied' => [$valid, $valid];
+
+        yield 'admin grid is dropped' => [
+            '',
+            '<reference name="content"><block type="adminhtml/cms_page_grid" name="g"><action method="getCsv"/></block></reference>',
         ];
-        yield 'empty array' => [
-            [
-                0 => Mage_Cms_Helper_Page::XML_PATH_NO_ROUTE_PAGE,
-                1 => Mage_Cms_Helper_Page::XML_PATH_NO_COOKIES_PAGE,
-                2 => Mage_Cms_Helper_Page::XML_PATH_HOME_PAGE,
-            ],
-            [],
+
+        yield 'json action argument is dropped' => [
+            '',
+            '<reference name="content"><action method="setData" json="v"><k>x</k><v>"y"</v></action></reference>',
         ];
-        yield 'custom paths' => [
-            [
-                0 => Mage_Cms_Helper_Page::XML_PATH_NO_ROUTE_PAGE,
-                1 => Mage_Cms_Helper_Page::XML_PATH_NO_COOKIES_PAGE,
-                2 => Mage_Cms_Helper_Page::XML_PATH_HOME_PAGE,
-                3 => 'my/first/path',
-                4 => 'my/second/path',
-            ],
-            [
-                'my/first/path',
-                'my/second/path',
-            ],
+
+        yield 'helper argument is dropped' => [
+            '',
+            '<reference name="content"><action method="setText"><t helper="core/string/truncate"/></action></reference>',
+        ];
+
+        yield 'invalid XML is dropped' => ['', '<reference name="content">'];
+
+        yield 'admin grid passed as an addTab argument is dropped' => [
+            '',
+            '<reference name="content"><block type="catalog/product_view_tabs" name="t"><action method="addTab">'
+                . '<alias>g</alias><title>x</title><block>adminhtml/permissions_user_grid</block><template>widget/grid.phtml</template>'
+                . '</action><action block="g" method="setArea"><a>adminhtml</a></action></block></reference>',
+        ];
+
+        yield 'admin RSS feed passed as an addTab argument is dropped' => [
+            '',
+            '<reference name="content"><block type="catalog/product_view_tabs" name="t"><action method="addTab">'
+                . '<alias>r</alias><title>x</title><block>rss/order_new</block><template>x.phtml</template>'
+                . '</action></block></reference>',
+        ];
+
+        yield 'area switch is dropped' => [
+            '',
+            '<reference name="content"><action method="setData"><k>area</k><v>adminhtml</v></action></reference>',
         ];
     }
 }

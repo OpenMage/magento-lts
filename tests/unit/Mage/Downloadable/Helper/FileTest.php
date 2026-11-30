@@ -1,75 +1,125 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   OpenMage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    OpenMage_Tests
- * @copyright  Copyright (c) 2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Downloadable\Helper;
 
-use Generator;
+use Override;
 use Mage;
-use Mage_Downloadable_Helper_File;
-use PHPUnit\Framework\TestCase;
+use Mage_Core_Exception;
+use Mage_Downloadable_Helper_File as Subject;
+use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Downloadable\DownloadableTrait;
+use OpenMage\Tests\Unit\OpenMageTest;
+use Varien_Io_File;
 
-class FileTest extends TestCase
+final class FileTest extends OpenMageTest
 {
-    public Mage_Downloadable_Helper_File $subject;
+    use DownloadableTrait;
 
-    public function setUp(): void
+    private static Subject $subject;
+
+    private string $root = '';
+
+    #[Override]
+    public static function setUpBeforeClass(): void
     {
-        Mage::app();
-        $this->subject = Mage::helper('downloadable/file');
+        parent::setUpBeforeClass();
+        self::$subject = Mage::helper('downloadable/file');
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->root !== '') {
+            (new Varien_Io_File())->rmdir($this->root, true);
+            $this->root = '';
+        }
+
+        parent::tearDown();
     }
 
     /**
      * @dataProvider provideGetFilePathData
      *
-     * @group Mage_Downloadable
-     * @group Mage_Downloadable_Helper
+     * @group Helper
      */
     public function testGetFilePath(string $expectedResult, string $path, ?string $file): void
     {
-        $result = $this->subject->getFilePath($path, $file);
-        $this->assertSame($expectedResult, $result);
+        $result = self::$subject->getFilePath($path, $file);
+        self::assertSame($expectedResult, $result);
     }
 
-    public function provideGetFilePathData(): Generator
+    /**
+     * @dataProvider provideIsValidRelativeFilePathData
+     *
+     * @group Helper
+     */
+    public function testIsValidRelativeFilePath(bool $expectedResult, mixed $file): void
     {
-        yield 'strings path and strings file' => [
-            'path' . DS . 'file',
-            'path',
-            'file'
-        ];
-        yield 'strings path and strings file with slash' => [
-            'path' . DS . 'file',
-            'path',
-            '/file'
-        ];
-        yield 'string path and null file' => [
-            'path' . DS,
-            'path',
-            null
-        ];
-        yield 'string path and empty file' => [
-            'path' . DS,
-            'path',
-            ''
-        ];
-        yield 'strings path and strings file named 0' => [
-            'path' . DS . '0',
-            'path',
-            '0'
-        ];
+        self::assertSame($expectedResult, self::$subject->isValidRelativeFilePath($file));
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testMoveFileFromTmpMovesUploadedFile(): void
+    {
+        [$tmpPath, $basePath] = $this->createDirectories();
+        mkdir($tmpPath . DS . 'r' . DS . 'e', 0777, true);
+        file_put_contents($tmpPath . DS . 'r' . DS . 'e' . DS . 'readme.txt', 'sample');
+
+        $result = self::$subject->moveFileFromTmp($tmpPath, $basePath, [
+            ['file' => '/r/e/readme.txt', 'status' => 'new'],
+        ]);
+
+        self::assertSame('/r/e/readme.txt', $result);
+        self::assertFileExists($basePath . DS . 'r' . DS . 'e' . DS . 'readme.txt');
+        self::assertFileDoesNotExist($tmpPath . DS . 'r' . DS . 'e' . DS . 'readme.txt');
+    }
+
+    /**
+     * The tmp and the target directory have the same depth, so the traversal resolves to the
+     * same file on both sides and the move would rename it in place to "_1.txt".
+     *
+     * @dataProvider provideMoveFileFromTmpTraversalData
+     *
+     * @group Helper
+     */
+    public function testMoveFileFromTmpRejectsTraversal(string $file, string $status): void
+    {
+        [$tmpPath, $basePath] = $this->createDirectories();
+        $protected = $this->root . DS . 'protected.txt';
+        file_put_contents($protected, 'secret');
+
+        $this->expectException(Mage_Core_Exception::class);
+
+        try {
+            self::$subject->moveFileFromTmp($tmpPath, $basePath, [
+                ['file' => $file, 'status' => $status],
+            ]);
+        } finally {
+            self::assertFileExists($protected);
+            self::assertFileDoesNotExist($this->root . DS . 'protected_1.txt');
+        }
+    }
+
+    /**
+     * @return array{string, string}
+     */
+    private function createDirectories(): array
+    {
+        $this->root = sys_get_temp_dir() . DS . 'openmage-downloadable-' . bin2hex(random_bytes(6));
+        $tmpPath = $this->root . DS . 'tmp' . DS . 'samples';
+        $basePath = $this->root . DS . 'files' . DS . 'samples';
+        mkdir($tmpPath, 0777, true);
+        mkdir($basePath, 0777, true);
+
+        return [$tmpPath, $basePath];
     }
 }

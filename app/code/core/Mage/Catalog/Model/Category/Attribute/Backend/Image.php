@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2021-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Catalog category image attribute backend model
  *
- * @category   Mage
  * @package    Mage_Catalog
  */
 class Mage_Catalog_Model_Category_Attribute_Backend_Image extends Mage_Eav_Model_Entity_Attribute_Backend_Abstract
@@ -28,11 +20,68 @@ class Mage_Catalog_Model_Category_Attribute_Backend_Image extends Mage_Eav_Model
     }
 
     /**
-     * Save uploaded file and set its name to category attribute
-     * @param Varien_Object $object
+     * Refuse a new string value that is not a bare file name
+     *
+     * Uploads and the delete flag are handled in afterSave(). A string value is stored as it is
+     * and later joined onto the category media URL, so it must name a file in that directory.
+     * A value that has not changed since the category was loaded is not checked again.
+     *
+     * @param  object              $object
      * @return $this
-     * @SuppressWarnings(PHPMD.Superglobals)
+     * @throws Mage_Core_Exception
      */
+    #[Override]
+    public function beforeSave($object)
+    {
+        if (!$object instanceof Varien_Object) {
+            return $this;
+        }
+
+        parent::beforeSave($object);
+
+        $name  = $this->getAttribute()->getName();
+        $value = $object->getData($name);
+        if ($value === null || $value === '' || is_array($value)) {
+            return $this;
+        }
+
+        if ($object instanceof Mage_Core_Model_Abstract && !$object->dataHasChangedFor($name)) {
+            return $this;
+        }
+
+        if (!$this->isValidFileName($value)) {
+            Mage::throwException(Mage::helper('catalog')->__('The image file name is not valid.'));
+        }
+
+        return $this;
+    }
+
+    /**
+     * Check that a value is a bare file name: no directory part, quotes, angle brackets or control characters
+     *
+     * Spaces and mixed case are allowed, because imports set such names.
+     *
+     * @param mixed $value
+     */
+    public function isValidFileName($value): bool
+    {
+        if (!is_string($value) && !is_int($value)) {
+            return false;
+        }
+
+        $value = (string) $value;
+
+        return !in_array($value, ['', '.', '..'], true)
+            && preg_match('/[\/\\\\"\'<>\x00-\x1F\x7F]/', $value) !== 1;
+    }
+
+    /**
+     * Save uploaded file and set its name to category attribute
+     * @param  Varien_Object $object
+     * @return $this
+     * @SuppressWarnings("PHPMD.Superglobals")
+     */
+    #[Override]
     public function afterSave($object)
     {
         $name  = $this->getAttribute()->getName();
@@ -59,9 +108,9 @@ class Mage_Catalog_Model_Category_Attribute_Backend_Image extends Mage_Eav_Model
                     $object->setData($name, $fileName);
                     $this->getAttribute()->getEntity()->saveAttribute($object, $name);
                 }
-            } catch (Exception $e) {
-                if ($e->getCode() != UPLOAD_ERR_NO_FILE) {
-                    Mage::logException($e);
+            } catch (Exception $exception) {
+                if ($exception->getCode() != UPLOAD_ERR_NO_FILE) {
+                    Mage::logException($exception);
                 }
             }
         }

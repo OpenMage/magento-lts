@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_ProductAlert
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2019-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Product Alert Abstract Email Block
  *
- * @category   Mage
  * @package    Mage_ProductAlert
  */
 abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Template
@@ -25,28 +17,29 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
     /**
      * Product collection array
      *
-     * @var array
+     * @var array<Mage_Catalog_Model_Product>
      */
     protected $_products = [];
 
     /**
      * Current Store scope object
      *
-     * @var Mage_Core_Model_Store|null
+     * @var null|Mage_Core_Model_Store
      */
     protected $_store;
 
     /**
      * Set Store scope
      *
-     * @param int|string|Mage_Core_Model_Website|Mage_Core_Model_Store $store
-     * @return Mage_ProductAlert_Block_Email_Abstract
+     * @param  int|Mage_Core_Model_Store|Mage_Core_Model_Website|string $store
+     * @return $this
      */
     public function setStore($store)
     {
         if ($store instanceof Mage_Core_Model_Website) {
             $store = $store->getDefaultStore();
         }
+
         if (!$store instanceof Mage_Core_Model_Store) {
             $store = Mage::app()->getStore($store);
         }
@@ -63,19 +56,18 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
      */
     public function getStore()
     {
-        if (is_null($this->_store)) {
-            $this->_store = Mage::app()->getStore();
-        }
+        $this->_store ??= Mage::app()->getStore();
+
         return $this->_store;
     }
 
     /**
      * Convert price from default currency to current currency
      *
-     * @param double $price
-     * @param bool $format             Format price to currency format
-     * @param bool $includeContainer   Enclose into <span class="price"><span>
-     * @return double
+     * @param  float $price
+     * @param  bool  $format           Format price to currency format
+     * @param  bool  $includeContainer Enclose into <span class="price"><span>
+     * @return float
      */
     public function formatPrice($price, $format = true, $includeContainer = true)
     {
@@ -84,7 +76,6 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
 
     /**
      * Reset product collection
-     *
      */
     public function reset()
     {
@@ -102,37 +93,61 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
     /**
      * Retrieve product collection array
      *
-     * @return array
+     * @return array<Mage_Catalog_Model_Product>
      */
     public function getProducts()
     {
         return $this->_products;
     }
 
+    public function isProductsEmpty(): bool
+    {
+        return $this->_products === [];
+    }
+
     /**
      * Get store url params
      *
-     * @return array
+     * @return array<string, bool|Mage_Core_Model_Store>
      */
     protected function _getUrlParams()
     {
         return [
             '_store'        => $this->getStore(),
-            '_store_to_url' => true
+            '_store_to_url' => true,
         ];
     }
 
     /**
+     * Retrieve unsubscribe url for product
+     *
+     * @param  int    $productId
+     * @return string
+     */
+    abstract public function getProductUnsubscribeUrl($productId);
+
+    /**
+     * Retrieve unsubscribe url for all products
+     *
+     * @return string
+     */
+    abstract public function getUnsubscribeUrl();
+
+    /**
      * Get filtered product short description to be inserted into mail
      *
-     * @return string|null
+     * @return string
      */
     public function _getFilteredProductShortDescription(Mage_Catalog_Model_Product $product)
     {
+        /** @var null|string $shortDescription */
         $shortDescription = $product->getShortDescription();
-        if ($shortDescription) {
-            $shortDescription = Mage::getSingleton('core/input_filter_maliciousCode')->filter($shortDescription);
+        if (is_null($shortDescription) || $shortDescription === '') {
+            return '';
         }
-        return $shortDescription;
+
+        /** @var Mage_Core_Model_Input_Filter_MaliciousCode $filter */
+        $filter = Mage::getSingleton('core/input_filter_maliciousCode');
+        return $filter->filter($shortDescription);
     }
 }

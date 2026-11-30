@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2022-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Product tags admin controller
  *
- * @category   Mage
  * @package    Mage_Adminhtml
  */
 class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
@@ -35,7 +27,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
     /**
      * Prepare tag model for manipulation
      *
-     * @return Mage_Tag_Model_Tag | false
+     * @return false|Mage_Tag_Model_Tag
      */
     protected function _initTag()
     {
@@ -59,7 +51,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Show grid action
-     *
+     * @return void
      */
     public function indexAction()
     {
@@ -75,7 +67,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Action to draw grid loaded by ajax
-     *
+     * @return void
      */
     public function ajaxGridAction()
     {
@@ -85,7 +77,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Action to draw pending tags grid loaded by ajax
-     *
+     * @return void
      */
     public function ajaxPendingGridAction()
     {
@@ -95,7 +87,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * New tag action
-     *
+     * @return void
      */
     public function newAction()
     {
@@ -104,7 +96,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Edit tag action
-     *
+     * @return $this|void
      */
     public function editAction()
     {
@@ -135,16 +127,14 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Save tag action
-     *
+     * @return $this|void
      */
     public function saveAction()
     {
         if ($postData = $this->getRequest()->getPost()) {
-            if (isset($postData['tag_id'])) {
-                $data['tag_id'] = $postData['tag_id'];
-            }
-
-            $data['name']               = trim($postData['tag_name']);
+            // The tag is the one _initTag() loads (and _isAllowed() checked), never a posted tag_id
+            $data = [];
+            $data['name']              = trim($postData['tag_name']);
             $data['status']             = $postData['tag_status'];
             $data['base_popularity']    = $postData['base_popularity'] ?? 0;
             $data['store']              = $postData['store_id'];
@@ -158,7 +148,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
             if (isset($postData['tag_assigned_products'])) {
                 $productIds = Mage::helper('adminhtml/js')->decodeGridSerializedInput(
-                    $postData['tag_assigned_products']
+                    $postData['tag_assigned_products'],
                 );
                 $model->setData('tag_assigned_products', $productIds);
             }
@@ -171,11 +161,11 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
                 if (($continue = $this->getRequest()->getParam('continue'))) {
                     return $this->_redirect('*/tag/edit', ['tag_id' => $model->getId(), 'store' => $model->getStoreId(), 'ret' => $continue]);
-                } else {
-                    return $this->_redirect('*/tag/' . $this->getRequest()->getParam('ret', 'index'));
                 }
-            } catch (Exception $e) {
-                Mage::getSingleton('adminhtml/session')->addError($e->getMessage());
+
+                return $this->_redirect('*/tag/' . $this->getRequest()->getParam('ret', 'index'));
+            } catch (Exception $exception) {
+                Mage::getSingleton('adminhtml/session')->addError($exception->getMessage());
                 Mage::getSingleton('adminhtml/session')->setTagData($data);
 
                 return $this->_redirect('*/*/edit', ['tag_id' => $model->getId(), 'store' => $model->getStoreId()]);
@@ -187,6 +177,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Delete tag action
+     * @return void
      */
     public function deleteAction()
     {
@@ -197,8 +188,8 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
             try {
                 $model->delete();
                 $session->addSuccess(Mage::helper('adminhtml')->__('The tag has been deleted.'));
-            } catch (Exception $e) {
-                $session->addError($e->getMessage());
+            } catch (Exception $exception) {
+                $session->addError($exception->getMessage());
             }
         } else {
             $session->addError(Mage::helper('adminhtml')->__('Unable to find a tag to delete.'));
@@ -209,7 +200,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Pending tags
-     *
+     * @return void
      */
     public function pendingAction()
     {
@@ -225,7 +216,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Assigned products (with serializer block)
-     *
+     * @return void
      */
     public function assignedAction()
     {
@@ -238,7 +229,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Assigned products grid
-     *
+     * @return void
      */
     public function assignedGridOnlyAction()
     {
@@ -249,7 +240,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Tagged products
-     *
+     * @return void
      */
     public function productAction()
     {
@@ -260,7 +251,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Customers
-     *
+     * @return void
      */
     public function customerAction()
     {
@@ -271,7 +262,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Massaction for removing tags
-     *
+     * @return void
      */
     public function massDeleteAction()
     {
@@ -284,11 +275,12 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
                     $tag = Mage::getModel('tag/tag')->load($tagId);
                     $tag->delete();
                 }
+
                 Mage::getSingleton('adminhtml/session')->addSuccess(
-                    $this->__('Total of %d record(s) have been deleted.', count($tagIds))
+                    $this->__('Total of %d record(s) have been deleted.', count($tagIds)),
                 );
-            } catch (Exception $e) {
-                Mage::getSingleton('adminhtml/session')->addError($e->getMessage());
+            } catch (Exception $exception) {
+                Mage::getSingleton('adminhtml/session')->addError($exception->getMessage());
             }
         }
 
@@ -297,12 +289,11 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Massaction for changing status of selected tags
-     *
+     * @return void
      */
     public function massStatusAction()
     {
         $tagIds = $this->getRequest()->getParam('tag');
-        $storeId = (int)$this->getRequest()->getParam('store', 0);
         if (!is_array($tagIds)) {
             // No products selected
             Mage::getSingleton('adminhtml/session')->addError($this->__('Please select tag(s).'));
@@ -314,13 +305,15 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
                         ->setStatus($this->getRequest()->getParam('status'));
                     $tag->save();
                 }
+
                 Mage::getSingleton('adminhtml/session')->addSuccess(
-                    $this->__('Total of %d record(s) have been updated.', count($tagIds))
+                    $this->__('Total of %d record(s) have been updated.', count($tagIds)),
                 );
-            } catch (Exception $e) {
-                Mage::getSingleton('adminhtml/session')->addError($e->getMessage());
+            } catch (Exception $exception) {
+                Mage::getSingleton('adminhtml/session')->addError($exception->getMessage());
             }
         }
+
         $ret = $this->getRequest()->getParam('ret') ? $this->getRequest()->getParam('ret') : 'index';
         $this->_redirect('*/*/' . $ret);
     }
@@ -328,16 +321,85 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
     /**
      * @inheritDoc
      */
-    protected function _isAllowed()
+    #[Override]
+    protected function _isAllowed(): bool
     {
+        $session = Mage::getSingleton('admin/session');
         $action = strtolower($this->getRequest()->getActionName());
-        switch ($action) {
-            case 'pending':
-                return Mage::getSingleton('admin/session')->isAllowed('catalog/tag/pending');
-            case 'all':
-                return Mage::getSingleton('admin/session')->isAllowed('catalog/tag/all');
-            default:
-                return Mage::getSingleton('admin/session')->isAllowed('catalog/tag');
+        return match ($action) {
+            'index', 'ajaxgrid' => $session->isAllowed('catalog/tag/all'),
+            'pending', 'ajaxpendinggrid' => $session->isAllowed('catalog/tag/pending'),
+            // Shared by both grids: All Tags covers every tag, Pending Tags only tags awaiting approval
+            'new', 'edit', 'save', 'delete', 'assigned', 'assignedgridonly', 'product', 'customer',
+            'massdelete', 'massstatus' => $session->isAllowed('catalog/tag/all')
+                || ($session->isAllowed('catalog/tag/pending') && $this->_isPendingTagRequest()),
+            default => $session->isAllowed('catalog/tag'),
+        };
+    }
+
+    /**
+     * Whether the request only touches existing tags that are awaiting approval
+     *
+     * Checks every tag id the request carries, wherever an action may read it from: tag[] for the
+     * mass actions, tag_id for the others (getParam() prefers the route parameter, so the posted
+     * one is checked as well). A request that names a pending tag in one place and another tag
+     * elsewhere is refused.
+     */
+    protected function _isPendingTagRequest(): bool
+    {
+        $request = $this->getRequest();
+        $candidates = $request->getParam('tag');
+        $candidates = is_array($candidates) ? $candidates : [$candidates];
+        $candidates[] = $request->getParam('tag_id');
+        $candidates[] = $request->getPost('tag_id');
+
+        $tagIds = [];
+        foreach ($candidates as $tagId) {
+            if ($tagId === null || $tagId === '') {
+                continue;
+            }
+
+            if (!is_scalar($tagId) || (int) $tagId <= 0) {
+                return false;
+            }
+
+            $tagIds[(int) $tagId] = (int) $tagId;
         }
+
+        $tagIds = array_values($tagIds);
+        if ($tagIds === []) {
+            return false;
+        }
+
+        $statuses = $this->_getTagStatuses($tagIds);
+        if (count($statuses) !== count($tagIds)) {
+            return false;
+        }
+
+        foreach ($statuses as $status) {
+            if ($status !== Mage_Tag_Model_Tag::STATUS_PENDING) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Status of each requested tag that exists, keyed by tag id
+     *
+     * @param  int[]           $tagIds
+     * @return array<int, int>
+     */
+    protected function _getTagStatuses(array $tagIds): array
+    {
+        $collection = Mage::getResourceModel('tag/tag_collection')
+            ->addFieldToFilter('main_table.tag_id', ['in' => $tagIds]);
+        $statuses = [];
+        foreach ($collection as $tag) {
+            $statuses[(int) $tag->getId()] = (int) $tag->getStatus();
+        }
+
+        return $statuses;
     }
 }

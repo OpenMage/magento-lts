@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Bundle
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2020-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Catalog bundle product info block
  *
- * @category   Mage
  * @package    Mage_Bundle
  *
  * @method string getAddToCartUrl(Mage_Catalog_Model_Product $value)
@@ -69,13 +61,13 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
 
             $selectionCollection = $typeInstance->getSelectionsCollection(
                 $typeInstance->getOptionsIds($product),
-                $product
+                $product,
             );
 
             $this->_options = $optionCollection->appendSelections(
                 $selectionCollection,
                 false,
-                Mage::helper('catalog/product')->getSkipSaleableCheck()
+                Mage::helper('catalog/product')->getSkipSaleableCheck(),
             );
         }
 
@@ -90,10 +82,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
     public function hasOptions()
     {
         $this->getOptions();
-        if (empty($this->_options) || !$this->getProduct()->isSalable()) {
-            return false;
-        }
-        return true;
+        return !empty($this->_options) && $this->getProduct()->isSalable();
     }
 
     /**
@@ -131,7 +120,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
                 'selections' => [],
                 'title'      => $bundleOption->getTitle(),
                 'isMulti'    => in_array($bundleOption->getType(), ['multi', 'checkbox']),
-                'position'   => $position++
+                'position'   => $position++,
             ];
 
             $selectionCount = count($bundleOption->getSelections());
@@ -139,14 +128,14 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
             $taxHelper = Mage::helper('tax');
             foreach ($bundleOption->getSelections() as $bundleSelection) {
                 $selectionId = $bundleSelection->getSelectionId();
-                $_qty = !($bundleSelection->getSelectionQty() * 1) ? '1' : $bundleSelection->getSelectionQty() * 1;
+                $_qty = $bundleSelection->getSelectionQty() * 1 ? $bundleSelection->getSelectionQty() * 1 : '1';
                 // recalculate currency
                 $tierPrices = $bundleSelection->getTierPrice();
                 foreach ($tierPrices as &$tierPriceInfo) {
-                    $tierPriceInfo['price'] =
-                        $bundlePriceModel->getLowestPrice($currentProduct, $tierPriceInfo['price']);
-                    $tierPriceInfo['website_price'] =
-                        $bundlePriceModel->getLowestPrice($currentProduct, $tierPriceInfo['website_price']);
+                    $tierPriceInfo['price']
+                        = $bundlePriceModel->getLowestPrice($currentProduct, $tierPriceInfo['price']);
+                    $tierPriceInfo['website_price']
+                        = $bundlePriceModel->getLowestPrice($currentProduct, $tierPriceInfo['website_price']);
                     $tierPriceInfo['price'] = $coreHelper::currency($tierPriceInfo['price'], false, false);
                     $tierPriceInfo['priceInclTax'] = $taxHelper->getPrice(
                         $bundleSelection,
@@ -157,7 +146,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
                         null,
                         null,
                         null,
-                        false
+                        false,
                     );
                     $tierPriceInfo['priceExclTax'] = $taxHelper->getPrice(
                         $bundleSelection,
@@ -168,9 +157,10 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
                         null,
                         null,
                         null,
-                        false
+                        false,
                     );
                 }
+
                 unset($tierPriceInfo); // break the reference with the last element
 
                 $itemPrice = $bundlePriceModel->getSelectionFinalTotalPrice(
@@ -179,7 +169,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
                     $currentProduct->getQty(),
                     $bundleSelection->getQty(),
                     false,
-                    false
+                    false,
                 );
 
                 $canApplyMAP = false;
@@ -196,7 +186,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
                     null,
                     null,
                     null,
-                    false
+                    false,
                 );
                 $_priceExclTax = $taxHelper->getPrice(
                     $bundleSelection,
@@ -207,7 +197,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
                     null,
                     null,
                     null,
-                    false
+                    false,
                 );
 
                 if ($currentProduct->getPriceType() == Mage_Bundle_Model_Product_Price::PRICE_TYPE_FIXED) {
@@ -220,7 +210,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
                         null,
                         null,
                         null,
-                        false
+                        false,
                     );
                     $_priceExclTax = $taxHelper->getPrice(
                         $currentProduct,
@@ -231,7 +221,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
                         null,
                         null,
                         null,
-                        false
+                        false,
                     );
                 }
 
@@ -255,18 +245,20 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
                 $args = ['response_object' => $responseObject, 'selection' => $bundleSelection];
                 Mage::dispatchEvent('bundle_product_view_config', $args);
                 if (is_array($responseObject->getAdditionalOptions())) {
-                    foreach ($responseObject->getAdditionalOptions() as $o => $v) {
-                        $selection[$o] = $v;
+                    foreach ($responseObject->getAdditionalOptions() as $key => $additionalOption) {
+                        $selection[$key] = $additionalOption;
                     }
                 }
+
                 $option['selections'][$selectionId] = $selection;
 
-                if (($bundleSelection->getIsDefault() || ($selectionCount == 1 && $bundleOption->getRequired()))
+                if (($bundleSelection->getIsDefault() || ($selectionCount === 1 && $bundleOption->getRequired()))
                     && $bundleSelection->isSalable()
                 ) {
                     $selected[$optionId][] = $selectionId;
                 }
             }
+
             $options[$optionId] = $option;
 
             // Add attribute default value (if set)
@@ -288,10 +280,10 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
             'specialPrice'  => $currentProduct->getSpecialPrice(),
             'includeTax'    => Mage::helper('tax')->priceIncludesTax() ? 'true' : 'false',
             'isFixedPrice'  => $this->getProduct()->getPriceType() == Mage_Bundle_Model_Product_Price::PRICE_TYPE_FIXED,
-            'isMAPAppliedDirectly' => Mage::helper('catalog')->canApplyMsrp($this->getProduct(), null, false)
+            'isMAPAppliedDirectly' => Mage::helper('catalog')->canApplyMsrp($this->getProduct(), null, false),
         ];
 
-        if ($preConfiguredFlag && !empty($defaultValues)) {
+        if ($preConfiguredFlag && $defaultValues !== []) {
             $config['defaultValues'] = $defaultValues;
         }
 
@@ -312,7 +304,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
     /**
      * Get option html
      *
-     * @param Mage_Catalog_Model_Product_Option $option
+     * @param  Mage_Catalog_Model_Product_Option $option
      * @return string
      */
     public function getOptionHtml($option)
@@ -320,6 +312,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle extends Mage_Catalog_Bl
         if (!isset($this->_optionRenderers[$option->getType()])) {
             return $this->__('There is no defined renderer for "%s" option type.', $option->getType());
         }
+
         return $this->getLayout()->createBlock($this->_optionRenderers[$option->getType()])
             ->setOption($option)->toHtml();
     }

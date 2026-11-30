@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2020-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Billing agreements controller
  *
- * @category   Mage
  * @package    Mage_Sales
  *
  * @method int getAgreementId()
@@ -26,6 +18,7 @@ class Mage_Sales_Billing_AgreementController extends Mage_Core_Controller_Front_
 {
     /**
      * View billing agreements
+     * @return void
      */
     public function indexAction()
     {
@@ -40,23 +33,26 @@ class Mage_Sales_Billing_AgreementController extends Mage_Core_Controller_Front_
      *
      * Check customer authentication
      *
-     * @return $this|void
+     * @return null|$this
      */
+    #[Override]
     public function preDispatch()
     {
         parent::preDispatch();
         if (!$this->getRequest()->isDispatched()) {
-            return;
+            return null;
         }
+
         if (!$this->_getSession()->authenticate($this)) {
             $this->setFlag('', 'no-dispatch', true);
         }
+
         return $this;
     }
 
     /**
      * View billing agreement
-     *
+     * @return void
      */
     public function viewAction()
     {
@@ -80,13 +76,14 @@ class Mage_Sales_Billing_AgreementController extends Mage_Core_Controller_Front_
         if ($navigationBlock) {
             $navigationBlock->setActive('sales/billing_agreement/');
         }
+
         $this->renderLayout();
     }
 
     /**
      * Wizard start action
      *
-     * @return $this|void
+     * @return null|$this
      */
     public function startWizardAction()
     {
@@ -101,19 +98,21 @@ class Mage_Sales_Billing_AgreementController extends Mage_Core_Controller_Front_
 
                 $this->_redirectUrl($agreement->initToken());
                 return $this;
-            } catch (Mage_Core_Exception $e) {
-                $this->_getSession()->addError($e->getMessage());
-            } catch (Exception $e) {
-                Mage::logException($e);
+            } catch (Mage_Core_Exception $mageCoreException) {
+                $this->_getSession()->addError($mageCoreException->getMessage());
+            } catch (Exception $exception) {
+                Mage::logException($exception);
                 $this->_getSession()->addError($this->__('Failed to start billing agreement wizard.'));
             }
         }
+
         $this->_redirect('*/*/');
+        return null;
     }
 
     /**
      * Wizard return action
-     *
+     * @return void
      */
     public function returnWizardAction()
     {
@@ -128,23 +127,24 @@ class Mage_Sales_Billing_AgreementController extends Mage_Core_Controller_Front_
                     ->setCustomer(Mage::getSingleton('customer/session')->getCustomer())
                     ->place();
                 $this->_getSession()->addSuccess(
-                    $this->__('The billing agreement "%s" has been created.', $agreement->getReferenceId())
+                    $this->__('The billing agreement "%s" has been created.', $agreement->getReferenceId()),
                 );
                 $this->_redirect('*/*/view', ['agreement' => $agreement->getId()]);
                 return;
-            } catch (Mage_Core_Exception $e) {
-                $this->_getSession()->addError($e->getMessage());
-            } catch (Exception $e) {
-                Mage::logException($e);
+            } catch (Mage_Core_Exception $mageCoreException) {
+                $this->_getSession()->addError($mageCoreException->getMessage());
+            } catch (Exception $exception) {
+                Mage::logException($exception);
                 $this->_getSession()->addError($this->__('Failed to finish billing agreement wizard.'));
             }
+
             $this->_redirect('*/*/index');
         }
     }
 
     /**
      * Wizard cancel action
-     *
+     * @return void
      */
     public function cancelWizardAction()
     {
@@ -155,18 +155,28 @@ class Mage_Sales_Billing_AgreementController extends Mage_Core_Controller_Front_
      * Cancel action
      * Set billing agreement status to 'Canceled'
      *
+     * The form key is what protects this action against cross-site requests. It is accepted
+     * from the POST body as well as from the URL, because the view block embeds it in the
+     * cancel URL so that themes still navigating to that URL with a GET keep working.
+     *
+     * @return void
      */
     public function cancelAction()
     {
+        if (!$this->_validateFormKey()) {
+            $this->norouteAction();
+            return;
+        }
+
         $agreement = $this->_initAgreement();
         if (!$agreement) {
-            $this->_redirect('*/*/view', ['_current' => true]);
+            $this->_redirect('*/*/view', ['_current' => true, Mage_Core_Model_Url::FORM_KEY => null]);
             return;
         }
 
         $customerIdSession = $this->_getSession()->getCustomer()->getId();
         if (!$agreement->canPerformAction($customerIdSession)) {
-            $this->_redirect('*/*/view', ['_current' => true]);
+            $this->_redirect('*/*/view', ['_current' => true, Mage_Core_Model_Url::FORM_KEY => null]);
             return;
         }
 
@@ -174,25 +184,29 @@ class Mage_Sales_Billing_AgreementController extends Mage_Core_Controller_Front_
             try {
                 $agreement->cancel();
                 $this->_getSession()->addNotice($this->__('The billing agreement "%s" has been canceled.', $agreement->getReferenceId()));
-            } catch (Mage_Core_Exception $e) {
-                $this->_getSession()->addError($e->getMessage());
-            } catch (Exception $e) {
-                Mage::logException($e);
+            } catch (Mage_Core_Exception $mageCoreException) {
+                $this->_getSession()->addError($mageCoreException->getMessage());
+            } catch (Exception $exception) {
+                Mage::logException($exception);
                 $this->_getSession()->addError($this->__('Failed to cancel the billing agreement.'));
             }
         }
-        $this->_redirect('*/*/view', ['_current' => true]);
+
+        $this->_redirect('*/*/view', ['_current' => true, Mage_Core_Model_Url::FORM_KEY => null]);
     }
 
     /**
      * Init billing agreement model from request
      *
-     * @return Mage_Sales_Model_Billing_Agreement|false
+     * @return false|Mage_Sales_Model_Billing_Agreement
      */
     protected function _initAgreement()
     {
         $agreementId = $this->getRequest()->getParam('agreement');
+        $billingAgreement = false;
+
         if ($agreementId) {
+            /** @var Mage_Sales_Model_Billing_Agreement $billingAgreement */
             $billingAgreement = Mage::getModel('sales/billing_agreement')->load($agreementId);
             if (!$billingAgreement->getAgreementId()) {
                 $this->_getSession()->addError($this->__('Wrong billing agreement ID specified.'));
@@ -200,6 +214,7 @@ class Mage_Sales_Billing_AgreementController extends Mage_Core_Controller_Front_
                 return false;
             }
         }
+
         Mage::register('current_billing_agreement', $billingAgreement);
         return $billingAgreement;
     }

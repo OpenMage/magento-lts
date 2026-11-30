@@ -1,20 +1,13 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Weee
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2020-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
-/** @var Mage_Weee_Model_Resource_Setup $installer */
+/** @var Mage_Weee_Model_Resource_Setup $this */
 $installer = $this;
 $installer->startSetup();
 
@@ -59,19 +52,19 @@ $table = $installer->getConnection()
     ], 'Entity Type Id')
     ->addIndex(
         $installer->getIdxName('weee/tax', ['website_id']),
-        ['website_id']
+        ['website_id'],
     )
     ->addIndex(
         $installer->getIdxName('weee/tax', ['entity_id']),
-        ['entity_id']
+        ['entity_id'],
     )
     ->addIndex(
         $installer->getIdxName('weee/tax', ['country']),
-        ['country']
+        ['country'],
     )
     ->addIndex(
         $installer->getIdxName('weee/tax', ['attribute_id']),
-        ['attribute_id']
+        ['attribute_id'],
     )
     ->addForeignKey(
         $installer->getFkName('weee/tax', 'country', 'directory/country', 'country_id'),
@@ -79,7 +72,7 @@ $table = $installer->getConnection()
         $installer->getTable('directory/country'),
         'country_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->addForeignKey(
         $installer->getFkName('weee/tax', 'entity_id', 'catalog/product', 'entity_id'),
@@ -87,7 +80,7 @@ $table = $installer->getConnection()
         $installer->getTable('catalog/product'),
         'entity_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->addForeignKey(
         $installer->getFkName('weee/tax', 'website_id', 'core/website', 'website_id'),
@@ -95,7 +88,7 @@ $table = $installer->getConnection()
         $installer->getTable('core/website'),
         'website_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->addForeignKey(
         $installer->getFkName('weee/tax', 'attribute_id', 'eav/attribute', 'attribute_id'),
@@ -103,7 +96,7 @@ $table = $installer->getConnection()
         $installer->getTable('eav/attribute'),
         'attribute_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->setComment('Weee Tax');
 $installer->getConnection()->createTable($table);
@@ -133,15 +126,15 @@ $table = $installer->getConnection()
     ], 'Value')
     ->addIndex(
         $installer->getIdxName('weee/discount', ['website_id']),
-        ['website_id']
+        ['website_id'],
     )
     ->addIndex(
         $installer->getIdxName('weee/discount', ['entity_id']),
-        ['entity_id']
+        ['entity_id'],
     )
     ->addIndex(
         $installer->getIdxName('weee/discount', ['customer_group_id']),
-        ['customer_group_id']
+        ['customer_group_id'],
     )
     ->addForeignKey(
         $installer->getFkName('weee/discount', 'customer_group_id', 'customer/customer_group', 'customer_group_id'),
@@ -149,7 +142,7 @@ $table = $installer->getConnection()
         $installer->getTable('customer/customer_group'),
         'customer_group_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->addForeignKey(
         $installer->getFkName('weee/discount', 'entity_id', 'catalog/product', 'entity_id'),
@@ -157,7 +150,7 @@ $table = $installer->getConnection()
         $installer->getTable('catalog/product'),
         'entity_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->addForeignKey(
         $installer->getFkName('weee/discount', 'website_id', 'core/website', 'website_id'),
@@ -165,7 +158,7 @@ $table = $installer->getConnection()
         $installer->getTable('core/website'),
         'website_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->setComment('Weee Discount');
 $installer->getConnection()->createTable($table);

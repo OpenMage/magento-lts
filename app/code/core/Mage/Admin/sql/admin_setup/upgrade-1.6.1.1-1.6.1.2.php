@@ -1,20 +1,13 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Admin
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2020-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
-/** @var Mage_Core_Model_Resource_Setup $installer */
+/** @var Mage_Core_Model_Resource_Setup $this */
 $installer = $this;
 $installer->startSetup();
 
@@ -38,7 +31,7 @@ $table = $installer->getConnection()
     ->addIndex(
         $installer->getIdxName('admin/permission_variable', ['variable_name'], Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE),
         ['variable_name'],
-        ['type' => Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE]
+        ['type' => Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE],
     )
     ->setComment('System variables that can be processed via content filter');
 $installer->getConnection()->createTable($table);
@@ -61,7 +54,7 @@ $installer->getConnection()->insertMultiple(
         ['variable_name' => 'general/store_information/name', 'is_allowed' => 1],
         ['variable_name' => 'general/store_information/phone','is_allowed'  => 1],
         ['variable_name' => 'general/store_information/address', 'is_allowed' => 1],
-    ]
+    ],
 );
 
 $table = $installer->getConnection()
@@ -83,7 +76,7 @@ $table = $installer->getConnection()
     ->addIndex(
         $installer->getIdxName('admin/permission_block', ['block_name'], Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE),
         ['block_name'],
-        ['type' => Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE]
+        ['type' => Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE],
     )
     ->setComment('System blocks that can be processed via content filter');
 $installer->getConnection()->createTable($table);
@@ -93,7 +86,7 @@ $installer->getConnection()->insertMultiple(
     [
         ['block_name' => 'core/template', 'is_allowed' => 1],
         ['block_name' => 'catalog/product_new', 'is_allowed' => 1],
-    ]
+    ],
 );
 
 $installer->endSetup();

@@ -1,31 +1,26 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2022-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Adminhtml system config array field renderer
  *
- * @category   Mage
  * @package    Mage_Adminhtml
+ *
+ * @method Varien_Data_Form_Element_Abstract getElement()
+ * @method $this                             setElement(Varien_Data_Form_Element_Abstract $element)
  */
 abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract extends Mage_Adminhtml_Block_System_Config_Form_Field
 {
     /**
      * Grid columns
      *
-     * @var array
+     * @var array<string, array{label: string, size: false|string, style: ?string, class: ?string, renderer: false|Mage_Core_Block_Abstract}>
      */
     protected $_columns = [];
 
@@ -46,9 +41,9 @@ abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract exte
     /**
      * Rows cache
      *
-     * @var array|null
+     * @var null|array<string, Varien_Object>
      */
-    private $_arrayRowsCache;
+    protected $_arrayRowsCache;
 
     /**
      * Indication whether block is prepared to render or no
@@ -59,13 +54,13 @@ abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract exte
 
     /**
      * Check if columns are defined, set template
-     *
      */
     public function __construct()
     {
         if (!$this->_addButtonLabel) {
             $this->_addButtonLabel = Mage::helper('adminhtml')->__('Add');
         }
+
         parent::__construct();
         if (!$this->getTemplate()) {
             $this->setTemplate('system/config/form/field/array.phtml');
@@ -76,7 +71,7 @@ abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract exte
      * Add a column to array-grid
      *
      * @param string $name
-     * @param array $params
+     * @param array  $params
      */
     public function addColumn($name, $params)
     {
@@ -97,6 +92,7 @@ abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract exte
      *
      * @return string
      */
+    #[Override]
     protected function _getElementHtml(Varien_Data_Form_Element_Abstract $element)
     {
         $this->setElement($element);
@@ -125,27 +121,51 @@ abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract exte
         if ($this->_arrayRowsCache !== null) {
             return $this->_arrayRowsCache;
         }
+
         $result = [];
-        /** @var Varien_Data_Form_Element_Abstract $element */
         $element = $this->getElement();
         if ($element->getValue() && is_array($element->getValue())) {
             foreach ($element->getValue() as $rowId => $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+
                 foreach ($row as $key => $value) {
                     $row[$key] = $this->escapeHtml($value);
                 }
+
+                $rowId = $this->_getSafeRowId($rowId);
                 $row['_id'] = $rowId;
                 $result[$rowId] = new Varien_Object($row);
                 $this->_prepareArrayRow($result[$rowId]);
             }
         }
+
         $this->_arrayRowsCache = $result;
         return $this->_arrayRowsCache;
     }
 
     /**
+     * Return a row id that is safe to use as an HTML id and inside JavaScript strings
+     *
+     * The row id is the key of the stored row. The template uses it as an element id, in an
+     * inline onclick handler and in a script block, where escaping for one context does not
+     * protect the others. A key that is not a plain identifier (letters, digits, "_" and "-",
+     * which covers every id the form itself creates) is replaced with an id derived from it.
+     * Row keys carry no meaning, so the form simply posts the rows back under the new ids.
+     *
+     * @param  int|string $rowId
+     * @return string
+     */
+    protected function _getSafeRowId($rowId)
+    {
+        return Mage_Adminhtml_Model_System_Config_Backend_Serialized_Array::getSafeRowKey($rowId);
+    }
+
+    /**
      * Render array cell for prototypeJS template
      *
-     * @param string $columnName
+     * @param  string $columnName
      * @return string
      */
     protected function _renderCellTemplate($columnName)
@@ -153,6 +173,7 @@ abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract exte
         if (empty($this->_columns[$columnName])) {
             throw new Exception('Wrong column name specified.');
         }
+
         $column     = $this->_columns[$columnName];
         $inputName  = $this->getElement()->getName() . '[#{_id}][' . $columnName . ']';
 
@@ -161,10 +182,10 @@ abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract exte
                 ->toHtml();
         }
 
-        return '<input type="text" name="' . $inputName . '" value="#{' . $columnName . '}" ' .
-            ($column['size'] ? 'size="' . $column['size'] . '"' : '') . ' class="' .
-            ($column['class'] ?? 'input-text') . '"' .
-            (isset($column['style']) ? ' style="' . $column['style'] . '"' : '') . '/>';
+        return '<input type="text" name="' . $inputName . '" value="#{' . $columnName . '}" '
+            . ($column['size'] ? 'size="' . $column['size'] . '"' : '') . ' class="'
+            . ($column['class'] ?? 'input-text') . '"'
+            . (isset($column['style']) ? ' style="' . $column['style'] . '"' : '') . '/>';
     }
 
     /**
@@ -180,15 +201,18 @@ abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract exte
      *
      * @return string
      */
+    #[Override]
     protected function _toHtml()
     {
         if (!$this->_isPreparedToRender) {
             $this->_prepareToRender();
             $this->_isPreparedToRender = true;
         }
-        if (empty($this->_columns)) {
+
+        if ($this->_columns === []) {
             throw new Exception('At least one column must be defined.');
         }
+
         return parent::_toHtml();
     }
 }

@@ -1,21 +1,13 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2018-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
- * @category   Mage
  * @package    Mage_Adminhtml
  */
 class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controller_Action
@@ -31,6 +23,7 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
      *
      * @return Mage_Adminhtml_Controller_Action
      */
+    #[Override]
     public function preDispatch()
     {
         $this->_setForcedFormKeyActions('delete');
@@ -48,6 +41,9 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
         return $this;
     }
 
+    /**
+     * @return void
+     */
     public function indexAction()
     {
         $this->_title($this->__('System'))
@@ -59,11 +55,17 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
             ->renderLayout();
     }
 
+    /**
+     * @return void
+     */
     public function newAction()
     {
         $this->_forward('edit');
     }
 
+    /**
+     * @return void
+     */
     public function editAction()
     {
         $this->_title($this->__('System'))
@@ -92,11 +94,8 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
 
         Mage::register('permissions_user', $model);
 
-        if (isset($id)) {
-            $breadcrumb = $this->__('Edit User');
-        } else {
-            $breadcrumb = $this->__('New User');
-        }
+        $breadcrumb = isset($id) ? $this->__('Edit User') : $this->__('New User');
+
         $this->_initAction()
             ->_addBreadcrumb($breadcrumb, $breadcrumb);
 
@@ -106,13 +105,50 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
         $this->renderLayout();
     }
 
+    /**
+     * Keep the save on the loaded user, and away from the status and role of the current admin's own account
+     *
+     * The post's user_id is replaced by the loaded user's, which the own-account check compares and the
+     * save writes. An administrator cannot change the status or the role of their own account: the form
+     * does not offer the status, and a session whose access was revoked must not be able to restore it.
+     *
+     * @param  array<string, mixed>                     $data posted user data
+     * @return array{array<string, mixed>, null|string} data to save, and the error that refuses the save
+     */
+    protected function _prepareUserData(Mage_Admin_Model_User $model, array $data): array
+    {
+        if ((int) $model->getId() === 0) {
+            unset($data['user_id']);
+            return [$data, null];
+        }
+
+        $data['user_id'] = (int) $model->getId();
+        $sessionUser = Mage::getSingleton('admin/session')->getUser();
+        if (!$sessionUser instanceof Mage_Admin_Model_User || (int) $sessionUser->getId() !== (int) $model->getId()) {
+            return [$data, null];
+        }
+
+        unset($data['is_active']);
+        $postedRoles = $this->getRequest()->getParam('roles', false);
+        if (is_array($postedRoles) && $postedRoles !== []
+            && array_map(intval(...), array_slice($postedRoles, 0, 1)) !== array_map(intval(...), $model->getRoles())
+        ) {
+            return [$data, $this->__('You cannot change the role of your own account.')];
+        }
+
+        return [$data, null];
+    }
+
+    /**
+     * @return void
+     */
     public function saveAction()
     {
         if ($data = $this->getRequest()->getPost()) {
             $id = $this->getRequest()->getParam('user_id');
             $model = Mage::getModel('admin/user')->load($id);
             // @var $isNew flag for detecting new admin user creation.
-            $isNew = !$model->getId() ? true : false;
+            $isNew = !$model->getId();
             if (!$model->getId() && $id) {
                 Mage::getSingleton('adminhtml/session')->addError($this->__('This user no longer exists.'));
                 $this->_redirect('*/*/');
@@ -120,10 +156,15 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
             }
 
             //Validate current admin password
-            $currentPassword = $this->getRequest()->getParam('current_password', null);
+            $currentPassword = $this->getRequest()->getParam('current_password');
             $this->getRequest()->setParam('current_password', null);
             unset($data['current_password']);
             $result = $this->_validateCurrentPassword($currentPassword);
+
+            [$data, $ownAccountError] = $this->_prepareUserData($model, $data);
+            if (!is_array($result) && $ownAccountError !== null) {
+                $result = [$ownAccountError];
+            }
 
             $model->setData($data);
 
@@ -133,6 +174,7 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
             if ($model->hasNewPassword() && $model->getNewPassword() === '') {
                 $model->unsNewPassword();
             }
+
             if ($model->hasPasswordConfirmation() && $model->getPasswordConfirmation() === '') {
                 $model->unsPasswordConfirmation();
             }
@@ -140,13 +182,15 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
             if (!is_array($result)) {
                 $result = $model->validate();
             }
+
             if (is_array($result)) {
                 Mage::getSingleton('adminhtml/session')->setUserData($data);
                 foreach ($result as $message) {
                     Mage::getSingleton('adminhtml/session')->addError($message);
                 }
+
                 $this->_redirect('*/*/edit', ['_current' => true]);
-                return $this;
+                return;
             }
 
             try {
@@ -155,34 +199,41 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
                 if (Mage::getStoreConfigFlag('admin/security/crate_admin_user_notification') && $isNew) {
                     Mage::getModel('admin/user')->sendAdminNotification($model);
                 }
-                if ($uRoles = $this->getRequest()->getParam('roles', false)) {
-                    if (is_array($uRoles) && (count($uRoles) >= 1)) {
-                        // with fix for previous multi-roles logic
-                        $model->setRoleIds(array_slice($uRoles, 0, 1))
-                            ->setRoleUserId($model->getUserId())
-                            ->saveRelations();
-                    }
+
+                $uRoles = $this->getRequest()->getParam('roles', false);
+                if ($uRoles
+                    && (is_array($uRoles) && count($uRoles) >= 1)
+                ) {
+                    // with fix for previous multi-roles logic
+                    $model->setRoleIds(array_slice($uRoles, 0, 1))
+                        ->setRoleUserId($model->getUserId())
+                        ->saveRelations();
                 }
+
                 Mage::getSingleton('adminhtml/session')->addSuccess($this->__('The user has been saved.'));
                 Mage::getSingleton('adminhtml/session')->setUserData(false);
                 $this->_redirect('*/*/');
                 return;
-            } catch (Mage_Core_Exception $e) {
-                Mage::getSingleton('adminhtml/session')->addError($e->getMessage());
+            } catch (Mage_Core_Exception $mageCoreException) {
+                Mage::getSingleton('adminhtml/session')->addError($mageCoreException->getMessage());
                 Mage::getSingleton('adminhtml/session')->setUserData($data);
                 $this->_redirect('*/*/edit', ['user_id' => $model->getUserId()]);
                 return;
             }
         }
+
         $this->_redirect('*/*/');
     }
 
+    /**
+     * @return void
+     */
     public function deleteAction()
     {
         $id = $this->getRequest()->getParam('user_id');
 
         //Validate current admin password
-        $currentPassword = $this->getRequest()->getParam('current_password', null);
+        $currentPassword = $this->getRequest()->getParam('current_password');
         $this->getRequest()->setParam('current_password', null);
         $result = $this->_validateCurrentPassword($currentPassword);
 
@@ -190,6 +241,7 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
             foreach ($result as $error) {
                 $this->_getSession()->addError($error);
             }
+
             $this->_redirect('*/*/edit', ['user_id' => $id]);
             return;
         }
@@ -202,6 +254,7 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
                 $this->_redirect('*/*/edit', ['user_id' => $id]);
                 return;
             }
+
             try {
                 $model = Mage::getModel('admin/user');
                 $model->setId($id);
@@ -209,16 +262,20 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
                 Mage::getSingleton('adminhtml/session')->addSuccess($this->__('The user has been deleted.'));
                 $this->_redirect('*/*/');
                 return;
-            } catch (Exception $e) {
-                Mage::getSingleton('adminhtml/session')->addError($e->getMessage());
+            } catch (Exception $exception) {
+                Mage::getSingleton('adminhtml/session')->addError($exception->getMessage());
                 $this->_redirect('*/*/edit', ['user_id' => $this->getRequest()->getParam('user_id')]);
                 return;
             }
         }
+
         Mage::getSingleton('adminhtml/session')->addError($this->__('Unable to find a user to delete.'));
         $this->_redirect('*/*/');
     }
 
+    /**
+     * @return void
+     */
     public function rolesGridAction()
     {
         $id = $this->getRequest()->getParam('user_id');
@@ -232,10 +289,13 @@ class Mage_Adminhtml_Permissions_UserController extends Mage_Adminhtml_Controlle
         $this->getResponse()->setBody(
             $this->getLayout()
                 ->createBlock('adminhtml/permissions_user_edit_tab_roles')
-                ->toHtml()
+                ->toHtml(),
         );
     }
 
+    /**
+     * @return void
+     */
     public function roleGridAction()
     {
         $this->getResponse()

@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2019-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Resource model for category product indexer
  *
- * @category   Mage
  * @package    Mage_Catalog
  */
 class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Model_Resource_Abstract
@@ -60,10 +52,13 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
     /**
      * Array of info about stores
      *
-     * @var array|null
+     * @var null|array
      */
     protected $_storesInfo;
 
+    /**
+     * @inheritDoc
+     */
     protected function _construct()
     {
         $this->_init('catalog/category_product_index', 'category_id');
@@ -112,6 +107,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
             $categoryIds[]  = $id;
             $allCategoryIds = array_merge($allCategoryIds, explode('/', $path));
         }
+
         $allCategoryIds = array_unique($allCategoryIds);
         $allCategoryIds = array_diff($allCategoryIds, $categoryIds);
 
@@ -120,7 +116,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
          */
         $this->_getWriteAdapter()->delete(
             $this->getMainTable(),
-            ['product_id = ?' => $productId]
+            ['product_id = ?' => $productId],
         );
 
         $this->_refreshAnchorRelations($allCategoryIds, $productId);
@@ -144,6 +140,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
         if (!isset($data['product_ids'])) {
             return $this;
         }
+
         $productIds     = $data['product_ids'];
         $categoryIds    = [];
         $allCategoryIds = [];
@@ -158,7 +155,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
             ->join(
                 ['ce' => $this->_categoryTable],
                 'ce.entity_id=cp.category_id',
-                ['path']
+                ['path'],
             )
             ->where('cp.product_id IN(?)', $productIds);
         $pairs   = $adapter->fetchPairs($select);
@@ -175,7 +172,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
          */
         $this->_getWriteAdapter()->delete(
             $this->getMainTable(),
-            ['product_id IN(?)' => $productIds]
+            ['product_id IN(?)' => $productIds],
         );
 
         $this->_refreshAnchorRelations($allCategoryIds, $productIds);
@@ -239,13 +236,15 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
         foreach ($paths as $path) {
             if ($checkRootCategories) {
                 foreach ($rootCategories as $rootCategoryId => $rootCategoryPath) {
-                    if (strpos($path, sprintf('%d/', $rootCategoryPath)) === 0 || $path == $rootCategoryPath) {
+                    if (str_starts_with($path, sprintf('%d/', $rootCategoryPath)) || $path == $rootCategoryPath) {
                         $affectedRootCategoryIds[$rootCategoryId] = $rootCategoryId;
                     }
                 }
             }
+
             $allCategoryIds = array_merge($allCategoryIds, explode('/', $path));
         }
+
         $allCategoryIds = array_unique($allCategoryIds);
 
         if ($checkRootCategories && count($affectedRootCategoryIds) > 1) {
@@ -259,7 +258,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
         $bind = [
             'attribute_id' => $anchorInfo['id'],
             'store_id'     => Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID,
-            'e_value'      => 1
+            'e_value'      => 1,
         ];
         $select = $this->_getReadAdapter()->select()
             ->distinct()
@@ -267,7 +266,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
             ->joinInner(
                 ['dca' => $anchorInfo['table']],
                 'dca.entity_id=ce.entity_id AND dca.attribute_id=:attribute_id AND dca.store_id=:store_id',
-                []
+                [],
             )
              ->where('dca.value=:e_value')
              ->where('ce.entity_id IN (?)', $allCategoryIds);
@@ -279,14 +278,15 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
 
         $this->_getWriteAdapter()->delete(
             $this->getMainTable(),
-            $this->_getWriteAdapter()->quoteInto('category_id IN(?)', $deleteCategoryIds)
+            $this->_getWriteAdapter()->quoteInto('category_id IN(?)', $deleteCategoryIds),
         );
 
         $directIds = array_diff($categoryIds, $anchorIds);
         if ($anchorIds) {
             $this->_refreshAnchorRelations($anchorIds);
         }
-        if ($directIds) {
+
+        if ($directIds !== []) {
             $this->_refreshDirectRelations($directIds);
         }
 
@@ -295,7 +295,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
          */
         if ($processRootCategories) {
             $reindexRootCategoryIds = array_diff($affectedRootCategoryIds, $anchorIds);
-            if ($reindexRootCategoryIds) {
+            if ($reindexRootCategoryIds !== []) {
                 $this->_refreshNotAnchorRootCategories($reindexRootCategoryIds);
             }
         }
@@ -318,7 +318,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
         // remove anchor relations
         $where = [
             'category_id IN(?)' => $categoryIds,
-            'is_parent=?'       => 0
+            'is_parent=?'       => 0,
         ];
         $adapter->delete($this->getMainTable(), $where);
 
@@ -341,13 +341,13 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 ->join(
                     ['i' => $this->getMainTable()],
                     'i.category_id = cc.entity_id and i.store_id = 1',
-                    []
+                    [],
                 )
                 ->joinLeft(
                     ['ie' => $this->getMainTable()],
-                    'ie.category_id = ' . (int)$rootId
-                        . ' AND ie.product_id=i.product_id AND ie.store_id = ' . (int)$storeId,
-                    []
+                    'ie.category_id = ' . (int) $rootId
+                        . ' AND ie.product_id=i.product_id AND ie.store_id = ' . (int) $storeId,
+                    [],
                 )
                 ->where('cc.path LIKE ?', $rootPath . '/%')
                 ->where('ie.category_id IS NULL')
@@ -357,7 +357,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                     'position'      => new Zend_Db_Expr('0'),
                     'is_parent'     => new Zend_Db_Expr('0'),
                     'store_id'      => new Zend_Db_Expr($storeId),
-                    'visibility'    => 'i.visibility'
+                    'visibility'    => 'i.visibility',
                 ]);
             $query = $select->insertFromSelect($this->getMainTable());
             $adapter->query($query);
@@ -369,37 +369,37 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 ->from(['pw' => $this->_productWebsiteTable], [])
                 ->joinLeft(
                     ['i' => $this->getMainTable()],
-                    'i.product_id = pw.product_id AND i.category_id = ' . (int)$rootId
+                    'i.product_id = pw.product_id AND i.category_id = ' . (int) $rootId
                         . ' AND i.store_id = ' . (int) $storeId,
-                    []
+                    [],
                 )
                 ->join(
                     ['dv' => $visibilityInfo['table']],
                     "dv.entity_id = pw.product_id AND dv.attribute_id = {$visibilityInfo['id']} AND dv.store_id = 0",
-                    []
+                    [],
                 )
                 ->joinLeft(
                     ['sv' => $visibilityInfo['table']],
                     "sv.entity_id = pw.product_id AND sv.attribute_id = {$visibilityInfo['id']}"
-                        . ' AND sv.store_id = ' . (int)$storeId,
-                    []
+                        . ' AND sv.store_id = ' . (int) $storeId,
+                    [],
                 )
                 ->join(
                     ['ds' => $statusInfo['table']],
                     "ds.entity_id = pw.product_id AND ds.attribute_id = {$statusInfo['id']} AND ds.store_id = 0",
-                    []
+                    [],
                 )
                 ->joinLeft(
                     ['ss' => $statusInfo['table']],
                     "ss.entity_id = pw.product_id AND ss.attribute_id = {$statusInfo['id']}"
-                        . ' AND ss.store_id = ' . (int)$storeId,
-                    []
+                        . ' AND ss.store_id = ' . (int) $storeId,
+                    [],
                 )
                 ->where('i.product_id IS NULL')
                 ->where('pw.website_id=?', $websiteId)
                 ->where(
                     $this->_getWriteAdapter()->getCheckSql('ss.value_id IS NOT NULL', 'ss.value', 'ds.value') . ' = ?',
-                    Mage_Catalog_Model_Product_Status::STATUS_ENABLED
+                    Mage_Catalog_Model_Product_Status::STATUS_ENABLED,
                 )
                 ->columns([
                     'category_id'   => new Zend_Db_Expr($rootId),
@@ -407,7 +407,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                     'position'      => new Zend_Db_Expr('0'),
                     'is_parent'     => new Zend_Db_Expr('1'),
                     'store_id'      => new Zend_Db_Expr($storeId),
-                    'visibility'    => $adapter->getCheckSql('sv.value_id IS NOT NULL', 'sv.value', 'dv.value')
+                    'visibility'    => $adapter->getCheckSql('sv.value_id IS NOT NULL', 'sv.value', 'dv.value'),
                 ]);
 
             $query = $select->insertFromSelect($this->getMainTable());
@@ -420,8 +420,8 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
     /**
      * Rebuild index for direct associations categories and products
      *
-     * @param null|array $categoryIds
-     * @param null|array $productIds
+     * @param  null|array $categoryIds
+     * @param  null|array $productIds
      * @return $this
      */
     protected function _refreshDirectRelations($categoryIds = null, $productIds = null)
@@ -442,7 +442,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
         $select = $adapter->select()
             ->from(
                 ['cp' => $this->_categoryProductTable],
-                ['category_id', 'product_id', 'position', $isParent]
+                ['category_id', 'product_id', 'position', $isParent],
             )
             ->joinInner(['pw'  => $this->_productWebsiteTable], 'pw.product_id=cp.product_id', [])
             ->joinInner(['g'   => $this->_groupTable], 'g.website_id=pw.website_id', [])
@@ -450,60 +450,62 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
             ->joinInner(['rc'  => $this->_categoryTable], 'rc.entity_id=g.root_category_id', [])
             ->joinInner(
                 ['ce' => $this->_categoryTable],
-                'ce.entity_id=cp.category_id AND (' .
-                $adapter->quoteIdentifier('ce.path') . ' LIKE ' .
-                $adapter->getConcatSql([$adapter->quoteIdentifier('rc.path') , $adapter->quote('/%')]) .
-                ' OR ce.entity_id=rc.entity_id)',
-                []
+                'ce.entity_id=cp.category_id AND ('
+                . $adapter->quoteIdentifier('ce.path') . ' LIKE '
+                . $adapter->getConcatSql([$adapter->quoteIdentifier('rc.path') , $adapter->quote('/%')])
+                . ' OR ce.entity_id=rc.entity_id)',
+                [],
             )
             ->joinLeft(
                 ['dv' => $visibilityInfo['table']],
                 $adapter->quoteInto(
                     'dv.entity_id=cp.product_id AND dv.attribute_id=? AND dv.store_id=0',
-                    $visibilityInfo['id']
+                    $visibilityInfo['id'],
                 ),
-                []
+                [],
             )
             ->joinLeft(
                 ['sv' => $visibilityInfo['table']],
                 $adapter->quoteInto(
                     'sv.entity_id=cp.product_id AND sv.attribute_id=? AND sv.store_id=s.store_id',
-                    $visibilityInfo['id']
+                    $visibilityInfo['id'],
                 ),
                 ['visibility' => $adapter->getCheckSql(
                     'sv.value_id IS NOT NULL',
                     $adapter->quoteIdentifier('sv.value'),
-                    $adapter->quoteIdentifier('dv.value')
-                )]
+                    $adapter->quoteIdentifier('dv.value'),
+                )],
             )
             ->joinLeft(
                 ['ds' => $statusInfo['table']],
                 "ds.entity_id=cp.product_id AND ds.attribute_id={$statusInfo['id']} AND ds.store_id=0",
-                []
+                [],
             )
             ->joinLeft(
                 ['ss' => $statusInfo['table']],
                 "ss.entity_id=cp.product_id AND ss.attribute_id={$statusInfo['id']} AND ss.store_id=s.store_id",
-                []
+                [],
             )
             ->where(
                 $adapter->getCheckSql(
                     'ss.value_id IS NOT NULL',
                     $adapter->quoteIdentifier('ss.value'),
-                    $adapter->quoteIdentifier('ds.value')
+                    $adapter->quoteIdentifier('ds.value'),
                 ) . ' = ?',
-                Mage_Catalog_Model_Product_Status::STATUS_ENABLED
+                Mage_Catalog_Model_Product_Status::STATUS_ENABLED,
             );
         if ($categoryIds) {
             $select->where('cp.category_id IN (?)', $categoryIds);
         }
+
         if ($productIds) {
             $select->where('cp.product_id IN(?)', $productIds);
         }
+
         $sql = $select->insertFromSelect(
             $this->getMainTable(),
             ['category_id', 'product_id', 'position', 'is_parent', 'store_id', 'visibility'],
-            true
+            true,
         );
         $adapter->query($sql);
         return $this;
@@ -512,8 +514,8 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
     /**
      * Rebuild index for anchor categories and associated to child categories products
      *
-     * @param null|array $categoryIds
-     * @param null|array $productIds
+     * @param  null|array $categoryIds
+     * @param  null|array $productIds
      * @return $this
      */
     protected function _refreshAnchorRelations($categoryIds = null, $productIds = null)
@@ -531,11 +533,11 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
          */
         $adapter = $this->_getReadAdapter();
         $isParent = $adapter->getCheckSql('MIN(cp.category_id)=ce.entity_id', '1', '0');
-        $position = 'MIN(' .
-            $adapter->getCheckSql(
+        $position = 'MIN('
+            . $adapter->getCheckSql(
                 'cp.category_id = ce.entity_id',
                 'cp.position',
-                '(cc.position + 1) * (' . $adapter->quoteIdentifier('cc.level') . ' + 1) * 10000 + cp.position'
+                '(cc.position + 1) * (' . $adapter->quoteIdentifier('cc.level') . ' + 1 * 10000) + cp.position',
             )
         . ')';
 
@@ -544,15 +546,15 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
             ->from(['ce' => $this->_categoryTable], ['entity_id'])
             ->joinInner(
                 ['cc' => $this->_categoryTable],
-                $adapter->quoteIdentifier('cc.path') .
-                ' LIKE (' . $adapter->getConcatSql([$adapter->quoteIdentifier('ce.path'),$adapter->quote('/%')]) . ')'
+                $adapter->quoteIdentifier('cc.path')
+                . ' LIKE (' . $adapter->getConcatSql([$adapter->quoteIdentifier('ce.path'),$adapter->quote('/%')]) . ')'
                 . ' OR cc.entity_id=ce.entity_id',
-                []
+                [],
             )
             ->joinInner(
                 ['cp' => $this->_categoryProductTable],
                 'cp.category_id=cc.entity_id',
-                ['cp.product_id', 'position' => $position, 'is_parent' => $isParent]
+                ['cp.product_id', 'position' => $position, 'is_parent' => $isParent],
             )
             ->joinInner(['pw' => $this->_productWebsiteTable], 'pw.product_id=cp.product_id', [])
             ->joinInner(['g'  => $this->_groupTable], 'g.website_id=pw.website_id', [])
@@ -561,17 +563,17 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
             ->joinLeft(
                 ['dca' => $anchorInfo['table']],
                 "dca.entity_id=ce.entity_id AND dca.attribute_id={$anchorInfo['id']} AND dca.store_id=0",
-                []
+                [],
             )
             ->joinLeft(
                 ['sca' => $anchorInfo['table']],
                 "sca.entity_id=ce.entity_id AND sca.attribute_id={$anchorInfo['id']} AND sca.store_id=s.store_id",
-                []
+                [],
             )
             ->joinLeft(
                 ['dv' => $visibilityInfo['table']],
                 "dv.entity_id=pw.product_id AND dv.attribute_id={$visibilityInfo['id']} AND dv.store_id=0",
-                []
+                [],
             )
             ->joinLeft(
                 ['sv' => $visibilityInfo['table']],
@@ -579,38 +581,39 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 ['visibility' => $adapter->getCheckSql(
                     'MIN(sv.value_id) IS NOT NULL',
                     'MIN(sv.value)',
-                    'MIN(dv.value)'
-                )]
+                    'MIN(dv.value)',
+                )],
             )
             ->joinLeft(
                 ['ds' => $statusInfo['table']],
                 "ds.entity_id=pw.product_id AND ds.attribute_id={$statusInfo['id']} AND ds.store_id=0",
-                []
+                [],
             )
             ->joinLeft(
                 ['ss' => $statusInfo['table']],
                 "ss.entity_id=pw.product_id AND ss.attribute_id={$statusInfo['id']} AND ss.store_id=s.store_id",
-                []
+                [],
             )
             /**
              * Condition for anchor or root category (all products should be assigned to root)
              */
-            ->where('(' .
-                $adapter->quoteIdentifier('ce.path') . ' LIKE ' .
-                $adapter->getConcatSql([$adapter->quoteIdentifier('rc.path'), $adapter->quote('/%')]) . ' AND ' .
-                $adapter->getCheckSql(
+            ->where('('
+                . $adapter->quoteIdentifier('ce.path') . ' LIKE '
+                . $adapter->getConcatSql([$adapter->quoteIdentifier('rc.path'), $adapter->quote('/%')]) . ' AND '
+                . $adapter->getCheckSql(
                     'sca.value_id IS NOT NULL',
                     $adapter->quoteIdentifier('sca.value'),
-                    $adapter->quoteIdentifier('dca.value')
+                    $adapter->quoteIdentifier('dca.value'),
                 ) . '=1) OR ce.entity_id=rc.entity_id')
             ->where(
                 $adapter->getCheckSql('ss.value_id IS NOT NULL', 'ss.value', 'ds.value') . '=?',
-                Mage_Catalog_Model_Product_Status::STATUS_ENABLED
+                Mage_Catalog_Model_Product_Status::STATUS_ENABLED,
             )
                 ->group(['ce.entity_id', 'cp.product_id', 's.store_id']);
         if ($categoryIds) {
             $select->where('ce.entity_id IN (?)', $categoryIds);
         }
+
         if ($productIds) {
             $select->where('pw.product_id IN(?)', $productIds);
         }
@@ -623,7 +626,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
     /**
      * Add product association with root store category for products which are not assigned to any another category
      *
-     * @param int | array $productIds
+     * @param  array|int $productIds
      * @return $this
      */
     protected function _refreshRootRelations($productIds)
@@ -644,17 +647,17 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
             ->joinInner(
                 ['rc'  => $this->_categoryTable],
                 'rc.entity_id=g.root_category_id',
-                ['entity_id']
+                ['entity_id'],
             )
             ->joinLeft(
                 ['cp'   => $this->_categoryProductTable],
                 'cp.product_id=pw.product_id',
-                ['pw.product_id', $position, $isParent, 's.store_id']
+                ['pw.product_id', $position, $isParent, 's.store_id'],
             )
             ->joinLeft(
                 ['dv' => $visibilityInfo['table']],
                 "dv.entity_id=pw.product_id AND dv.attribute_id={$visibilityInfo['id']} AND dv.store_id=0",
-                []
+                [],
             )
             ->joinLeft(
                 ['sv' => $visibilityInfo['table']],
@@ -662,18 +665,18 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 ['visibility' => $adapter->getCheckSql(
                     'sv.value_id IS NOT NULL',
                     $adapter->quoteIdentifier('sv.value'),
-                    $adapter->quoteIdentifier('dv.value')
-                )]
+                    $adapter->quoteIdentifier('dv.value'),
+                )],
             )
             ->joinLeft(
                 ['ds' => $statusInfo['table']],
                 "ds.entity_id=pw.product_id AND ds.attribute_id={$statusInfo['id']} AND ds.store_id=0",
-                []
+                [],
             )
             ->joinLeft(
                 ['ss' => $statusInfo['table']],
                 "ss.entity_id=pw.product_id AND ss.attribute_id={$statusInfo['id']} AND ss.store_id=s.store_id",
-                []
+                [],
             )
             /**
              * Condition for anchor or root category (all products should be assigned to root)
@@ -683,9 +686,9 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 $adapter->getCheckSql(
                     'ss.value_id IS NOT NULL',
                     $adapter->quoteIdentifier('ss.value'),
-                    $adapter->quoteIdentifier('ds.value')
+                    $adapter->quoteIdentifier('ds.value'),
                 ) . ' = ?',
-                Mage_Catalog_Model_Product_Status::STATUS_ENABLED
+                Mage_Catalog_Model_Product_Status::STATUS_ENABLED,
             )
             ->where('pw.product_id IN(?)', $productIds);
 
@@ -699,33 +702,33 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
             ->joinLeft(
                 ['i'  => $this->getMainTable()],
                 'i.product_id = pw.product_id AND i.category_id = g.root_category_id',
-                []
+                [],
             )
             ->joinLeft(
                 ['dv' => $visibilityInfo['table']],
                 "dv.entity_id = pw.product_id AND dv.attribute_id = {$visibilityInfo['id']} AND dv.store_id = 0",
-                []
+                [],
             )
             ->joinLeft(
                 ['sv' => $visibilityInfo['table']],
                 "sv.entity_id = pw.product_id AND sv.attribute_id = {$visibilityInfo['id']}"
                     . ' AND sv.store_id = s.store_id',
-                []
+                [],
             )
             ->join(
                 ['ds' => $statusInfo['table']],
                 "ds.entity_id = pw.product_id AND ds.attribute_id = {$statusInfo['id']} AND ds.store_id = 0",
-                []
+                [],
             )
             ->joinLeft(
                 ['ss' => $statusInfo['table']],
                 "ss.entity_id = pw.product_id AND ss.attribute_id = {$statusInfo['id']} AND ss.store_id = s.store_id",
-                []
+                [],
             )
             ->where('i.product_id IS NULL')
             ->where(
                 $adapter->getCheckSql('ss.value_id IS NOT NULL', 'ss.value', 'ds.value') . '=?',
-                Mage_Catalog_Model_Product_Status::STATUS_ENABLED
+                Mage_Catalog_Model_Product_Status::STATUS_ENABLED,
             )
             ->where('pw.product_id IN(?)', $productIds)
             ->columns([
@@ -746,7 +749,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
     /**
      * Get is_anchor category attribute information
      *
-     * @return array array('id' => $id, 'table'=>$table)
+     * @return array<string, mixed> array('id' => $id, 'table'=>$table)
      */
     protected function _getAnchorAttributeInfo()
     {
@@ -754,14 +757,14 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
             ->getAttribute(Mage_Catalog_Model_Category::ENTITY, 'is_anchor');
         return [
             'id'    => $isAnchorAttribute->getId() ,
-            'table' => $isAnchorAttribute->getBackend()->getTable()
+            'table' => $isAnchorAttribute->getBackend()->getTable(),
         ];
     }
 
     /**
      * Get visibility product attribute information
      *
-     * @return array array('id' => $id, 'table'=>$table)
+     * @return array<string, mixed> array('id' => $id, 'table'=>$table)
      */
     protected function _getVisibilityAttributeInfo()
     {
@@ -769,21 +772,21 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
             ->getAttribute(Mage_Catalog_Model_Product::ENTITY, 'visibility');
         return [
             'id'    => $visibilityAttribute->getId() ,
-            'table' => $visibilityAttribute->getBackend()->getTable()
+            'table' => $visibilityAttribute->getBackend()->getTable(),
         ];
     }
 
     /**
      * Get status product attribute information
      *
-     * @return array array('id' => $id, 'table'=>$table)
+     * @return array<string, mixed> array('id' => $id, 'table'=>$table)
      */
     protected function _getStatusAttributeInfo()
     {
         $statusAttribute = Mage::getSingleton('eav/config')->getAttribute(Mage_Catalog_Model_Product::ENTITY, 'status');
         return [
             'id'    => $statusAttribute->getId() ,
-            'table' => $statusAttribute->getBackend()->getTable()
+            'table' => $statusAttribute->getBackend()->getTable(),
         ];
     }
 
@@ -792,6 +795,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
      *
      * @return $this
      */
+    #[Override]
     public function reindexAll()
     {
         $this->useIdxTable(true);
@@ -824,7 +828,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 $select->from(
                     ['cp' => $this->_categoryProductTable],
                     ['category_id', 'product_id', 'position', 'is_parent' => new Zend_Db_Expr('1'),
-                        'store_id' => new Zend_Db_Expr($storeId)]
+                        'store_id' => new Zend_Db_Expr($storeId)],
                 )
                 ->joinInner(['pv' => $enabledTable], 'pv.product_id=cp.product_id', ['visibility'])
                 ->joinLeft(['ac' => $anchorTable], 'ac.category_id=cp.category_id', [])
@@ -833,7 +837,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 $query = $select->insertFromSelect(
                     $idxTable,
                     ['category_id', 'product_id', 'position', 'is_parent', 'store_id', 'visibility'],
-                    false
+                    false,
                 );
                 $idxAdapter->query($query);
 
@@ -845,7 +849,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 $select->from(
                     ['pv' => $enabledTable],
                     [new Zend_Db_Expr($rootId), 'product_id', new Zend_Db_Expr('0'), new Zend_Db_Expr('1'),
-                        new Zend_Db_Expr($storeId), 'visibility']
+                        new Zend_Db_Expr($storeId), 'visibility'],
                 )
                 ->joinLeft(['cp' => $this->_categoryProductTable], 'pv.product_id=cp.product_id', [])
                 ->where('cp.product_id IS NULL');
@@ -853,7 +857,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 $query = $select->insertFromSelect(
                     $idxTable,
                     ['category_id', 'product_id', 'position', 'is_parent', 'store_id', 'visibility'],
-                    false
+                    false,
                 );
                 $idxAdapter->query($query);
 
@@ -864,13 +868,13 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 // phpcs:ignore Ecg.Performance.Loop.ModelLSD
                 $idxAdapter->delete($anchorProductsTable);
 
-                $position = 'MIN(' .
-                    $idxAdapter->getCheckSql(
+                $position = 'MIN('
+                    . $idxAdapter->getCheckSql(
                         'ca.category_id = ce.entity_id',
                         $idxAdapter->quoteIdentifier('cp.position'),
                         '(' . $idxAdapter->quoteIdentifier('ce.position') . ' + 1) * '
                         . '(' . $idxAdapter->quoteIdentifier('ce.level') . ' + 1 * 10000)'
-                        . ' + ' . $idxAdapter->quoteIdentifier('cp.position')
+                        . ' + ' . $idxAdapter->quoteIdentifier('cp.position'),
                     )
                 . ')';
 
@@ -880,25 +884,25 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 ->from(['ca' => $anchorTable], ['category_id'])
                 ->joinInner(
                     ['ce' => $this->_categoryTable],
-                    $idxAdapter->quoteIdentifier('ce.path') . ' LIKE ' .
-                    $idxAdapter->quoteIdentifier('ca.path') . ' OR ce.entity_id = ca.category_id',
-                    []
+                    $idxAdapter->quoteIdentifier('ce.path') . ' LIKE '
+                    . $idxAdapter->quoteIdentifier('ca.path') . ' OR ce.entity_id = ca.category_id',
+                    [],
                 )
                 ->joinInner(
                     ['cp' => $this->_categoryProductTable],
                     'cp.category_id = ce.entity_id',
-                    ['product_id']
+                    ['product_id'],
                 )
                 ->joinInner(
                     ['pv' => $enabledTable],
                     'pv.product_id = cp.product_id',
-                    ['position' => $position]
+                    ['position' => $position],
                 )
                 ->group(['ca.category_id', 'cp.product_id']);
                 $query = $select->insertFromSelect(
                     $anchorProductsTable,
                     ['category_id', 'product_id', 'position'],
-                    false
+                    false,
                 );
                 $idxAdapter->query($query);
 
@@ -911,19 +915,19 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                     ['category_id', 'product_id',
                         'position', // => new Zend_Db_Expr('MIN('. $idxAdapter->quoteIdentifier('ap.position').')'),
                         'is_parent' => $idxAdapter->getCheckSql('cp.product_id > 0', '1', '0'),
-                        'store_id' => new Zend_Db_Expr($storeId)]
+                        'store_id' => new Zend_Db_Expr($storeId)],
                 )
                 ->joinLeft(
                     ['cp' => $this->_categoryProductTable],
                     'cp.category_id=ap.category_id AND cp.product_id=ap.product_id',
-                    []
+                    [],
                 )
                 ->joinInner(['pv' => $enabledTable], 'pv.product_id = ap.product_id', ['visibility']);
 
                 $query = $select->insertFromSelect(
                     $idxTable,
                     ['category_id', 'product_id', 'position', 'is_parent', 'store_id', 'visibility'],
-                    false
+                    false,
                 );
                 $idxAdapter->query($query);
 
@@ -932,12 +936,12 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                     ->join(
                         ['ei' => $enabledTable],
                         'ei.product_id = e.entity_id',
-                        []
+                        [],
                     )
                     ->joinLeft(
                         ['i' => $idxTable],
                         'i.product_id = e.entity_id AND i.category_id = :category_id AND i.store_id = :store_id',
-                        []
+                        [],
                     )
                     ->where('i.product_id IS NULL')
                     ->columns([
@@ -946,13 +950,13 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                         'position'      => new Zend_Db_Expr('0'),
                         'is_parent'     => new Zend_Db_Expr('1'),
                         'store_id'      => new Zend_Db_Expr($storeId),
-                        'visibility'    => 'ei.visibility'
+                        'visibility'    => 'ei.visibility',
                     ]);
 
                 $query = $select->insertFromSelect(
                     $idxTable,
                     ['category_id', 'product_id', 'position', 'is_parent', 'store_id', 'visibility'],
-                    false
+                    false,
                 );
 
                 $idxAdapter->query($query, ['store_id' => $storeId, 'category_id' => $rootId]);
@@ -964,22 +968,32 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
              * Clean up temporary tables
              */
             $this->clearTemporaryIndexTable();
-            $idxAdapter->delete($enabledTable);
-            $idxAdapter->delete($anchorTable);
-            $idxAdapter->delete($anchorProductsTable);
+            if (isset($enabledTable)) {
+                $idxAdapter->delete($enabledTable);
+            }
+
+            if (isset($anchorTable)) {
+                $idxAdapter->delete($anchorTable);
+            }
+
+            if (isset($anchorProductsTable)) {
+                $idxAdapter->delete($anchorProductsTable);
+            }
+
             $this->commit();
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             $this->rollBack();
-            throw $e;
+            throw $exception;
         }
+
         return $this;
     }
 
     /**
      * Create temporary table with enabled products visibility info
      *
-     * @param int $websiteId
-     * @param int $storeId
+     * @param  int    $websiteId
+     * @param  int    $storeId
      * @return string temporary table name
      */
     protected function _prepareEnabledProductsVisibility($websiteId, $storeId)
@@ -1002,7 +1016,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
         $visibilityExpr = $adapter->getCheckSql(
             'pvs.value_id>0',
             $adapter->quoteIdentifier('pvs.value'),
-            $adapter->quoteIdentifier('pvd.value')
+            $adapter->quoteIdentifier('pvd.value'),
         );
         $select         = $adapter->select()
             ->from(['pw' => $this->_productWebsiteTable], ['product_id', 'visibility' => $visibilityExpr])
@@ -1010,35 +1024,35 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 ['pvd' => $visibilityTable],
                 $adapter->quoteInto(
                     'pvd.entity_id=pw.product_id AND pvd.attribute_id=? AND pvd.store_id=0',
-                    $visibilityAttributeId
+                    $visibilityAttributeId,
                 ),
-                []
+                [],
             )
             ->joinLeft(
                 ['pvs' => $visibilityTable],
                 $adapter->quoteInto('pvs.entity_id=pw.product_id AND pvs.attribute_id=? AND ', $visibilityAttributeId)
                     . $adapter->quoteInto('pvs.store_id=?', $storeId),
-                []
+                [],
             )
             ->joinLeft(
                 ['psd' => $statusTable],
                 $adapter->quoteInto(
                     'psd.entity_id=pw.product_id AND psd.attribute_id=? AND psd.store_id=0',
-                    $statusAttributeId
+                    $statusAttributeId,
                 ),
-                []
+                [],
             )
             ->joinLeft(
                 ['pss' => $statusTable],
                 $adapter->quoteInto('pss.entity_id=pw.product_id AND pss.attribute_id=? AND ', $statusAttributeId)
                         . $adapter->quoteInto('pss.store_id=?', $storeId),
-                []
+                [],
             )
             ->where('pw.website_id=?', $websiteId)
             ->where($adapter->getCheckSql(
                 'pss.value_id > 0',
                 $adapter->quoteIdentifier('pss.value'),
-                $adapter->quoteIdentifier('psd.value')
+                $adapter->quoteIdentifier('psd.value'),
             ) . ' = ?', Mage_Catalog_Model_Product_Status::STATUS_ENABLED);
 
         $query = $select->insertFromSelect($tmpTable, ['product_id' , 'visibility'], false);
@@ -1056,6 +1070,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
         if ($this->useIdxTable()) {
             return $this->getTable('catalog/category_product_enabled_indexer_idx');
         }
+
         return $this->getTable('catalog/category_product_enabled_indexer_tmp');
     }
 
@@ -1073,15 +1088,15 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 ->join(
                     ['sg' => $this->getTable('core/store_group')],
                     'sg.group_id = s.group_id',
-                    []
+                    [],
                 )
                 ->join(
                     ['c' => $this->getTable('catalog/category')],
                     'c.entity_id = sg.root_category_id',
                     [
                         'root_path' => 'path',
-                        'root_id'   => 'entity_id'
-                    ]
+                        'root_id'   => 'entity_id',
+                    ],
                 );
             $this->_storesInfo = $adapter->fetchAll($select);
         }
@@ -1090,8 +1105,8 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
     }
 
     /**
-     * @param int $storeId
-     * @param string $rootPath
+     * @param  int    $storeId
+     * @param  string $rootPath
      * @return string temporary table name
      */
     protected function _prepareAnchorCategories($storeId, $rootPath)
@@ -1107,27 +1122,27 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
         $anchorExpr = $adapter->getCheckSql(
             'cas.value_id>0',
             $adapter->quoteIdentifier('cas.value'),
-            $adapter->quoteIdentifier('cad.value')
+            $adapter->quoteIdentifier('cad.value'),
         );
         $pathConcat = $adapter->getConcatSql([$adapter->quoteIdentifier('ce.path'), $adapter->quote('/%')]);
         $select = $adapter->select()
             ->from(
                 ['ce' => $this->_categoryTable],
-                ['category_id' => 'ce.entity_id', 'path' => $pathConcat]
+                ['category_id' => 'ce.entity_id', 'path' => $pathConcat],
             )
             ->joinLeft(
                 ['cad' => $anchorTable],
                 $adapter->quoteInto(
                     'cad.entity_id=ce.entity_id AND cad.attribute_id=? AND cad.store_id=0',
-                    $anchorAttributeId
+                    $anchorAttributeId,
                 ),
-                []
+                [],
             )
             ->joinLeft(
                 ['cas' => $anchorTable],
                 $adapter->quoteInto('cas.entity_id=ce.entity_id AND cas.attribute_id=? AND ', $anchorAttributeId)
                     . $adapter->quoteInto('cas.store_id=?', $storeId),
-                []
+                [],
             )
             ->where("{$anchorExpr} = 1 AND {$adapter->quoteIdentifier('ce.path')} LIKE ?", $rootPath . '%')
             ->orWhere('ce.path = ?', $rootPath);
@@ -1147,6 +1162,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
         if ($this->useIdxTable()) {
             return $this->getTable('catalog/category_anchor_indexer_idx');
         }
+
         return $this->getTable('catalog/category_anchor_indexer_tmp');
     }
 
@@ -1160,20 +1176,23 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
         if ($this->useIdxTable()) {
             return $this->getTable('catalog/category_anchor_products_indexer_idx');
         }
+
         return $this->getTable('catalog/category_anchor_products_indexer_tmp');
     }
 
     /**
      * Retrieve temporary decimal index table name
      *
-     * @param string $table
+     * @param  string $table
      * @return string
      */
+    #[Override]
     public function getIdxTable($table = null)
     {
         if ($this->useIdxTable()) {
             return $this->getTable('catalog/category_product_indexer_idx');
         }
+
         return $this->getTable('catalog/category_product_indexer_tmp');
     }
 }

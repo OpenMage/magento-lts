@@ -1,231 +1,151 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   OpenMage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    OpenMage_Tests
- * @copyright  Copyright (c) 2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
-use Generator;
+use Iterator;
+use Override;
 use Mage;
-use Mage_Core_Helper_Data;
+use Mage_Core_Helper_Data as Subject;
 use Mage_Core_Model_Encryption;
 use Mage_Core_Model_Locale;
-use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use OpenMage\Tests\Unit\OpenMageTest;
+use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Helper\DataTrait;
 use Varien_Crypt_Mcrypt;
-use Varien_Date;
 
-class DataTest extends TestCase
+final class DataTest extends OpenMageTest
 {
+    use DataTrait;
+
     public const TEST_STRING = '1234567890';
 
-    public Mage_Core_Helper_Data $subject;
+    private static Subject $subject;
 
-    public function setUp(): void
+    #[Override]
+    public static function setUpBeforeClass(): void
     {
-        Mage::app();
-        $this->subject = Mage::helper('core/data');
+        parent::setUpBeforeClass();
+        self::$subject = Mage::helper('core/data');
     }
 
     /**
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testGetEncryptor(): void
     {
-        $this->assertInstanceOf(Mage_Core_Model_Encryption::class, $this->subject->getEncryptor());
+        self::assertInstanceOf(Mage_Core_Model_Encryption::class, self::$subject->getEncryptor());
     }
 
     /**
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testEncrypt(): void
     {
-        $this->assertIsString($this->subject->encrypt('test'));
+        self::assertIsString(self::$subject->encrypt('test'));
     }
 
     /**
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testDecrypt(): void
     {
-        $this->assertIsString($this->subject->decrypt('test'));
+        self::assertIsString(self::$subject->decrypt('test'));
     }
 
     /**
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testValidateKey(): void
     {
-        $this->assertInstanceOf(Varien_Crypt_Mcrypt::class, $this->subject->validateKey('test'));
+        self::assertInstanceOf(Varien_Crypt_Mcrypt::class, self::$subject->validateKey('test'));
     }
 
     /**
      * @dataProvider provideFormatTimezoneDate
-     * @group Mage_Core
-     * @group Mage_Core_Helper
-     * @group Dates
+     * @group Helper
      */
     public function testFormatTimezoneDate(
         string $expectedResult,
-        $data,
+        null|int|string $data,
         string $format = Mage_Core_Model_Locale::FORMAT_TYPE_SHORT,
         bool $showTime = false,
         bool $useTimezone = false # disable timezone by default for tests
     ): void {
-        $this->assertSame($expectedResult, $this->subject->formatTimezoneDate($data, $format, $showTime, $useTimezone));
-    }
-
-    public function provideFormatTimezoneDate(): Generator
-    {
-        $date           = date_create()->getTimestamp();
-        $dateShort      = date('m/j/Y', $date);
-        $dateLong       = date('F j, Y', $date);
-        $dateShortTime  = date('m/j/Y g:i A', $date);
-
-        yield 'null' => [
-            $dateShort,
-            null
-        ];
-        yield 'empty date' => [
-            $dateShort,
-            ''
-        ];
-        yield 'string date' => [
-            $dateShort,
-            'now'
-        ];
-        yield 'numeric date' => [
-            $dateShort,
-            '0'
-        ];
-        yield 'invalid date' => [
-            '',
-            'invalid'
-        ];
-        yield 'invalid format' => [
-            (string)$date,
-            $date,
-            'invalid',
-        ];
-        yield 'date short' => [
-            $dateShort,
-            $date
-        ];
-        yield 'date long' => [
-            $dateLong,
-            $date,
-            'long'
-        ];
-//        yield 'date short w/ time' => [
-//            $dateShortTime,
-//            $date,
-//            'short',
-//            true,
-//        ];
+        self::assertSame($expectedResult, self::$subject->formatTimezoneDate($data, $format, $showTime, $useTimezone));
     }
 
     /**
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testGetRandomString(): void
     {
-        $this->assertIsString($this->subject->getRandomString(5));
+        self::assertIsString(self::$subject->getRandomString(5));
     }
 
     /**
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testGetHash(): void
     {
-        $this->assertIsString($this->subject->getHash('test'));
+        self::assertIsString(self::$subject->getHash('test'));
     }
 
     /**
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testGetHashPassword(): void
     {
-        $this->assertIsString($this->subject->getHashPassword('test', 1));
+        self::assertIsString(self::$subject->getHashPassword('test', 1));
     }
 
     /**
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testValidateHash(): void
     {
-        $this->assertIsBool($this->subject->validateHash('test', '1'));
+        self::assertIsBool(self::$subject->validateHash('test', '1'));
     }
 
     /**
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testGetStoreId(): void
     {
-        $this->assertIsInt($this->subject->getStoreId());
+        self::assertIsInt(self::$subject->getStoreId());
     }
 
     /**
      * @covers Mage_Core_Helper_Data::removeAccents()
      * @dataProvider provideRemoveAccents
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testRemoveAccents(string $expectedResult, string $string, bool $german): void
     {
-        $this->assertSame($expectedResult, $this->subject->removeAccents($string, $german));
-    }
-
-    public function provideRemoveAccents(): Generator
-    {
-        $string = 'Ae-Ä Oe-Ö Ue-Ü ae-ä oe-ö ue-ü';
-
-        yield 'german false' => [
-            'Ae-A Oe-O Ue-U ae-a oe-o ue-u',
-            $string,
-            false
-        ];
-        yield 'german true' => [
-            'Ae-Ae Oe-Oe Ue-Ue ae-ae oe-oe ue-ue',
-            $string,
-            true
-        ];
+        self::assertSame($expectedResult, self::$subject->removeAccents($string, $german));
     }
 
     /**
      * @covers Mage_Core_Helper_Data::isDevAllowed()
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testIsDevAllowed(): void
     {
-        $this->assertIsBool($this->subject->isDevAllowed());
-        $this->markTestIncomplete('add tests for IPS');
+        self::assertIsBool(self::$subject->isDevAllowed());
+        self::markTestIncomplete('add tests for IPS');
     }
 
     /**
      * @covers Mage_Core_Helper_Data::getCacheTypes()
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testGetCacheTypes(): void
     {
@@ -240,45 +160,49 @@ class DataTest extends TestCase
             'config_api2' => 'Web Services Configuration',
 
         ];
-        $this->assertSame($expectedResult, $this->subject->getCacheTypes());
+        self::assertSame($expectedResult, self::$subject->getCacheTypes());
     }
+
     /**
      * @covers Mage_Core_Helper_Data::getCacheBetaTypes()
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
 
     public function testGetCacheBetaTypes(): void
     {
         $expectedResult = [];
-        $this->assertSame($expectedResult, $this->subject->getCacheBetaTypes());
+        self::assertSame($expectedResult, self::$subject->getCacheBetaTypes());
     }
 
     /**
      * @covers Mage_Core_Helper_Data::uniqHash()
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testUniqHash(): void
     {
         $prefix = 'string';
-        $this->assertStringStartsWith($prefix, $this->subject->uniqHash($prefix));
+        self::assertStringStartsWith($prefix, self::$subject->uniqHash($prefix));
+
+        // Random part is 32 hexadecimal characters, unchanged output shape.
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', self::$subject->uniqHash());
+        self::assertMatchesRegularExpression('/^' . $prefix . '[0-9a-f]{32}$/', self::$subject->uniqHash($prefix));
+
+        // Cryptographically random: successive calls must not collide.
+        self::assertNotSame(self::$subject->uniqHash(), self::$subject->uniqHash());
     }
 
     /**
      * @covers Mage_Core_Helper_Data::getDefaultCountry()
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testGetDefaultCountry(): void
     {
-        $this->assertSame('US', $this->subject->getDefaultCountry());
+        self::assertSame('US', self::$subject->getDefaultCountry());
     }
 
     /**
      * @covers Mage_Core_Helper_Data::getProtectedFileExtensions()
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testGetProtectedFileExtensions(): void
     {
@@ -288,11 +212,15 @@ class DataTest extends TestCase
             'php4' => 'php4',
             'php5' => 'php5',
             'php7' => 'php7',
+            'php8' => 'php8',
+            'phar' => 'phar',
+            'phps' => 'phps',
             'htaccess' => 'htaccess',
             'jsp' => 'jsp',
             'pl' => 'pl',
             'py' => 'py',
             'asp' => 'asp',
+            'aspx' => 'aspx',
             'sh' => 'sh',
             'cgi' => 'cgi',
             'htm' => 'htm',
@@ -301,13 +229,59 @@ class DataTest extends TestCase
             'phtml' => 'phtml',
             'shtml' => 'shtml',
         ];
-        $this->assertSame($expectedResult, $this->subject->getProtectedFileExtensions());
+        self::assertSame($expectedResult, self::$subject->getProtectedFileExtensions());
+    }
+
+    /**
+     * A saved general/file/protected_extensions value can extend the protected list but not
+     * shrink it below the built-in minimum (GHSA-4fxg-469f-r6fc).
+     *
+     * @dataProvider provideConfiguredProtectedFileExtensions
+     * @group Helper
+     * @param array<string, string>|string $configured
+     */
+    public function testProtectedFileExtensionsKeepTheMinimum($configured, string $extra): void
+    {
+        $method = new ReflectionMethod(Subject::class, '_addMinimumProtectedFileExtensions');
+        $result = $method->invoke(self::$subject, $configured);
+
+        self::assertSame(is_string($configured) ? 'string' : 'array', gettype($result));
+        $list = is_string($result) ? explode(',', $result) : array_values($result);
+        $list = array_map(static fn(string $extension): string => strtolower(trim($extension)), $list);
+
+        foreach (Subject::PROTECTED_FILE_EXTENSIONS_MINIMUM as $extension) {
+            self::assertContains($extension, $list);
+        }
+
+        self::assertContains($extra, $list);
+        self::assertSame(array_unique($list), $list);
+    }
+
+    /**
+     * @return Iterator<string, array{(array<string, string> | string), string}>
+     */
+    public static function provideConfiguredProtectedFileExtensions(): Iterator
+    {
+        yield 'saved string from an older release' => ['php,php3,php4,php5,htaccess,jsp,pl,py,asp,sh,cgi,htm,html,phtml,shtml', 'html'];
+        yield 'saved string with spaces and upper case' => [' PHP , Phtml ,exe', 'exe'];
+        yield 'saved string with a merchant addition' => ['php,foo', 'foo'];
+        yield 'empty saved string' => ['', 'php'];
+        yield 'node list missing new entries' => [['php' => 'php', 'exe' => 'exe'], 'exe'];
+        yield 'node list with an emptied entry' => [['php' => '', 'html' => 'html'], 'html'];
+    }
+
+    public function testProtectedFileExtensionsLeaveACompleteListUnchanged(): void
+    {
+        $configured = array_combine(Subject::PROTECTED_FILE_EXTENSIONS_MINIMUM, Subject::PROTECTED_FILE_EXTENSIONS_MINIMUM);
+        $configured['html'] = 'html';
+
+        $method = new ReflectionMethod(Subject::class, '_addMinimumProtectedFileExtensions');
+        self::assertSame($configured, $method->invoke(self::$subject, $configured));
     }
 
     /**
      * @covers Mage_Core_Helper_Data::getPublicFilesValidPath()
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testGetPublicFilesValidPath(): void
     {
@@ -320,50 +294,45 @@ class DataTest extends TestCase
                 'lib' => '/lib/*/*',
                 'shell' => '/shell/*/*',
                 'skin' => '/skin/*/*',
-            ]
+            ],
         ];
-        $this->assertSame($expectedResult, $this->subject->getPublicFilesValidPath());
+        self::assertSame($expectedResult, self::$subject->getPublicFilesValidPath());
     }
 
     /**
      * @covers Mage_Core_Helper_Data::useDbCompatibleMode()
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testUseDbCompatibleMode(): void
     {
-        $this->assertTrue($this->subject->useDbCompatibleMode());
+        self::assertTrue(self::$subject->useDbCompatibleMode());
     }
 
     /**
      * @covers Mage_Core_Helper_Data::getMerchantCountryCode()
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testGetMerchantCountryCode(): void
     {
-        $this->assertIsString($this->subject->getMerchantCountryCode());
+        self::assertIsString(self::$subject->getMerchantCountryCode());
     }
 
     /**
      * @covers Mage_Core_Helper_Data::getMerchantCountryCode()
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @group Helper
      */
     public function testGetMerchantVatNumber(): void
     {
-        $this->assertIsString($this->subject->getMerchantVatNumber());
+        self::assertIsString(self::$subject->getMerchantVatNumber());
     }
 
     /**
      * @covers Mage_Core_Helper_Data::getMerchantCountryCode()
-     * @group Mage_Core
-     * @group Mage_Core_Helper
+     * @dataProvider provideIsCountryInEUData
+     * @group Helper
      */
-    public function testIsCountryInEU(): void
+    public function testIsCountryInEU(bool $expectedResult, string $value): void
     {
-        $this->assertTrue($this->subject->isCountryInEU('DE'));
-        $this->assertFalse($this->subject->isCountryInEU('XX'));
-        $this->markTestIncomplete('add better tests');
+        self::assertSame($expectedResult, self::$subject->isCountryInEU($value));
     }
 }

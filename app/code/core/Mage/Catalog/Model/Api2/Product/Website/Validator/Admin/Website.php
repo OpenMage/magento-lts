@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2020-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * API2 Website Validator
  *
- * @category   Mage
  * @package    Mage_Catalog
  */
 class Mage_Catalog_Model_Api2_Product_Website_Validator_Admin_Website extends Mage_Api2_Model_Resource_Validator
@@ -51,7 +43,7 @@ class Mage_Catalog_Model_Api2_Product_Website_Validator_Admin_Website extends Ma
             $this->_addError(sprintf(
                 'Product #%d is already assigned to website #%d',
                 $product->getId(),
-                $website->getId()
+                $website->getId(),
             ));
             return false;
         }
@@ -65,10 +57,10 @@ class Mage_Catalog_Model_Api2_Product_Website_Validator_Admin_Website extends Ma
     /**
      * Validate "Copy To Stores" data and associations.
      *
-     * @param Mage_Catalog_Model_Product $product
-     * @param Mage_Core_Model_Website $website
-     * @param array $data
-     * @return \Mage_Catalog_Model_Api2_Product_Website_Validator_Admin_Website
+     * @param  Mage_Catalog_Model_Product $product
+     * @param  Mage_Core_Model_Website    $website
+     * @param  array                      $data
+     * @return $this
      */
     protected function _addErrorsIfCopyToStoresDataIsNotValid($product, $website, $data)
     {
@@ -78,23 +70,24 @@ class Mage_Catalog_Model_Api2_Product_Website_Validator_Admin_Website extends Ma
                 $this->_checkStoreTo($website, $storeData);
             }
         }
+
         return $this;
     }
 
     /**
      * Check if it possible to copy from store "store_from"
      *
-     * @param Mage_Catalog_Model_Product $product
-     * @param Mage_Core_Model_Website $website
-     * @param array $storeData
-     * @return \Mage_Catalog_Model_Api2_Product_Website_Validator_Admin_Website
+     * @param  Mage_Catalog_Model_Product $product
+     * @param  Mage_Core_Model_Website    $website
+     * @param  array                      $storeData
+     * @return $this
      */
     protected function _checkStoreFrom($product, $website, $storeData)
     {
         if (!isset($storeData['store_from']) || !is_numeric($storeData['store_from'])) {
             $this->_addError(sprintf(
                 'Invalid value for "store_from" for the website with ID #%d.',
-                $website->getId()
+                $website->getId(),
             ));
             return $this;
         }
@@ -106,7 +99,7 @@ class Mage_Catalog_Model_Api2_Product_Website_Validator_Admin_Website extends Ma
             $this->_addError(sprintf(
                 'Store not found #%d for website #%d.',
                 $storeData['store_from'],
-                $website->getId()
+                $website->getId(),
             ));
             return $this;
         }
@@ -122,16 +115,16 @@ class Mage_Catalog_Model_Api2_Product_Website_Validator_Admin_Website extends Ma
     /**
      * Check if it possible to copy into store "store_to"
      *
-     * @param Mage_Core_Model_Website $website
-     * @param array $storeData
-     * @return \Mage_Catalog_Model_Api2_Product_Website_Validator_Admin_Website
+     * @param  Mage_Core_Model_Website $website
+     * @param  array                   $storeData
+     * @return $this
      */
     protected function _checkStoreTo($website, $storeData)
     {
         if (!isset($storeData['store_to']) || !is_numeric($storeData['store_to'])) {
             $this->_addError(sprintf(
                 'Invalid value for "store_to" for the website with ID #%d.',
-                $website->getId()
+                $website->getId(),
             ));
             return $this;
         }
@@ -143,7 +136,7 @@ class Mage_Catalog_Model_Api2_Product_Website_Validator_Admin_Website extends Ma
             $this->_addError(sprintf(
                 'Store not found #%d for website #%d.',
                 $storeData['store_to'],
-                $website->getId()
+                $website->getId(),
             ));
             return $this;
         }
@@ -168,11 +161,12 @@ class Mage_Catalog_Model_Api2_Product_Website_Validator_Admin_Website extends Ma
     {
         if (!in_array($website->getId(), $product->getWebsiteIds())) {
             $this->_addError(sprintf(
-                'Product #%d isn\'t assigned to website #%d',
+                "Product #%d isn't assigned to website #%d",
                 $product->getId(),
-                $website->getId()
+                $website->getId(),
             ));
         }
+
         return !count($this->getErrors());
     }
 }

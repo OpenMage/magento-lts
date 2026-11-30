@@ -1,17 +1,10 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2022-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 use Mage_Adminhtml_Block_Widget_Grid_Massaction_Abstract as MassAction;
@@ -19,18 +12,18 @@ use Mage_Adminhtml_Block_Widget_Grid_Massaction_Abstract as MassAction;
 /**
  * Adminhtml sales orders grid
  *
- * @category   Mage
  * @package    Mage_Adminhtml
  */
 class Mage_Adminhtml_Block_Sales_Order_Grid extends Mage_Adminhtml_Block_Widget_Grid
 {
+    protected string $_eventPrefix = 'adminhtml_sales_order_grid';
+
     public function __construct()
     {
         parent::__construct();
         $this->setId('sales_order_grid');
         $this->setUseAjax(true);
         $this->setDefaultSort('created_at');
-        $this->setDefaultDir('DESC');
         $this->setSaveParametersInSession(true);
     }
 
@@ -48,6 +41,7 @@ class Mage_Adminhtml_Block_Sales_Order_Grid extends Mage_Adminhtml_Block_Widget_
      * @inheritDoc
      * @throws Exception
      */
+    #[Override]
     protected function _prepareCollection()
     {
         $collection = Mage::getResourceModel($this->_getCollectionClass());
@@ -57,8 +51,10 @@ class Mage_Adminhtml_Block_Sales_Order_Grid extends Mage_Adminhtml_Block_Widget_
 
     /**
      * @inheritDoc
+     * @throws Exception
      * @throws Mage_Core_Model_Store_Exception
      */
+    #[Override]
     protected function _prepareColumns()
     {
         $this->addColumn('real_order_id', [
@@ -128,11 +124,11 @@ class Mage_Adminhtml_Block_Sales_Order_Grid extends Mage_Adminhtml_Block_Widget_
                             'url'     => ['base' => '*/sales_order/view'],
                             'field'   => 'order_id',
                             'data-column' => 'action',
-                        ]
+                        ],
                     ],
                     'index'     => 'stores',
                     'is_system' => true,
-                ]
+                ],
             );
         }
 
@@ -148,6 +144,8 @@ class Mage_Adminhtml_Block_Sales_Order_Grid extends Mage_Adminhtml_Block_Widget_
      * Add link to RSS feed when enabled for filtered store-view
      *
      * @return $this
+     * @throws Exception
+     * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */
     public function addRssFeedLink()
@@ -171,8 +169,9 @@ class Mage_Adminhtml_Block_Sales_Order_Grid extends Mage_Adminhtml_Block_Widget_
     }
 
     /**
-     * @return $this
+     * @inheritDoc
      */
+    #[Override]
     protected function _prepareMassaction()
     {
         $this->setMassactionIdField('entity_id');
@@ -181,68 +180,82 @@ class Mage_Adminhtml_Block_Sales_Order_Grid extends Mage_Adminhtml_Block_Widget_
 
         if (Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/cancel')) {
             $this->getMassactionBlock()->addItem(MassAction::CANCEL_ORDER, [
-                 'label' => Mage::helper('sales')->__('Cancel'),
-                 'url'  => $this->getUrl('*/sales_order/massCancel'),
+                'label' => Mage::helper('sales')->__('Cancel'),
+                'url'  => $this->getUrl('*/sales_order/massCancel'),
             ]);
         }
 
         if (Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/hold')) {
             $this->getMassactionBlock()->addItem(MassAction::HOLD_ORDER, [
-                 'label' => Mage::helper('sales')->__('Hold'),
-                 'url'  => $this->getUrl('*/sales_order/massHold'),
+                'label' => Mage::helper('sales')->__('Hold'),
+                'url'  => $this->getUrl('*/sales_order/massHold'),
             ]);
         }
 
         if (Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/unhold')) {
             $this->getMassactionBlock()->addItem(MassAction::UNHOLD_ORDER, [
-                 'label' => Mage::helper('sales')->__('Unhold'),
-                 'url'  => $this->getUrl('*/sales_order/massUnhold'),
+                'label' => Mage::helper('sales')->__('Unhold'),
+                'url'  => $this->getUrl('*/sales_order/massUnhold'),
             ]);
         }
 
-        $this->getMassactionBlock()->addItem(MassAction::PDF_INVOICE_ORDER, [
-             'label' => Mage::helper('sales')->__('Print Invoices'),
-             'url'  => $this->getUrl('*/sales_order/pdfinvoices'),
-        ]);
+        // The order documents print what the order view shows, so they need the View permission
+        if (Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/view')) {
+            $this->getMassactionBlock()->addItem(MassAction::PDF_INVOICE_ORDER, [
+                'label' => Mage::helper('sales')->__('Print Invoices'),
+                'url'  => $this->getUrl('*/sales_order/pdfinvoices'),
+            ]);
 
-        $this->getMassactionBlock()->addItem(MassAction::PDF_SHIPMENTS_ORDER, [
-             'label' => Mage::helper('sales')->__('Print Packingslips'),
-             'url'  => $this->getUrl('*/sales_order/pdfshipments'),
-        ]);
+            $this->getMassactionBlock()->addItem(MassAction::PDF_SHIPMENTS_ORDER, [
+                'label' => Mage::helper('sales')->__('Print Packingslips'),
+                'url'  => $this->getUrl('*/sales_order/pdfshipments'),
+            ]);
 
-        $this->getMassactionBlock()->addItem(MassAction::PDF_CREDITMEMOS_ORDER, [
-             'label' => Mage::helper('sales')->__('Print Credit Memos'),
-             'url'  => $this->getUrl('*/sales_order/pdfcreditmemos'),
-        ]);
+            if (Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/creditmemo')
+                || Mage::getSingleton('admin/session')->isAllowed('sales/creditmemo')
+            ) {
+                $this->getMassactionBlock()->addItem(MassAction::PDF_CREDITMEMOS_ORDER, [
+                    'label' => Mage::helper('sales')->__('Print Credit Memos'),
+                    'url'  => $this->getUrl('*/sales_order/pdfcreditmemos'),
+                ]);
+            }
 
-        $this->getMassactionBlock()->addItem(MassAction::PDF_DOCS_ORDER, [
-             'label' => Mage::helper('sales')->__('Print All'),
-             'url'  => $this->getUrl('*/sales_order/pdfdocs'),
-        ]);
+            $this->getMassactionBlock()->addItem(MassAction::PDF_DOCS_ORDER, [
+                'label' => Mage::helper('sales')->__('Print All'),
+                'url'  => $this->getUrl('*/sales_order/pdfdocs'),
+            ]);
+        }
 
-        $this->getMassactionBlock()->addItem(MassAction::PRINT_SHIPMENT_LABEL, [
-             'label' => Mage::helper('sales')->__('Print Shipping Labels'),
-             'url'  => $this->getUrl('*/sales_order_shipment/massPrintShippingLabel'),
-        ]);
+        // Shipping labels are printed by the shipment controller, which needs the Shipments permission
+        if (Mage::getSingleton('admin/session')->isAllowed('sales/shipment')) {
+            $this->getMassactionBlock()->addItem(MassAction::PRINT_SHIPMENT_LABEL, [
+                'label' => Mage::helper('sales')->__('Print Shipping Labels'),
+                'url'  => $this->getUrl('*/sales_order_shipment/massPrintShippingLabel'),
+            ]);
+        }
 
-        return $this;
+        return parent::_prepareMassaction();
     }
 
     /**
-     * @param Mage_Sales_Model_Order $row
-     * @return false|string
+     * @inheritDoc
+     * @param  Mage_Sales_Model_Order $row
+     * @throws Mage_Core_Exception
      */
+    #[Override]
     public function getRowUrl($row)
     {
-        if (Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/view')) {
+        if ($this->isAllowed('sales/order/actions/view')) {
             return $this->getUrl('*/sales_order/view', ['order_id' => $row->getId()]);
         }
-        return false;
+
+        return '';
     }
 
     /**
-     * @return string
+     * @inheritDoc
      */
+    #[Override]
     public function getGridUrl()
     {
         return $this->getUrl('*/*/grid', ['_current' => true]);

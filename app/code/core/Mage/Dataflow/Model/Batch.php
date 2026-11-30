@@ -1,41 +1,32 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Dataflow
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2020-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Dataflow Batch model
  *
- * @category   Mage
  * @package    Mage_Dataflow
  *
- * @method Mage_Dataflow_Model_Resource_Batch _getResource()
- * @method Mage_Dataflow_Model_Resource_Batch getResource()
- * @method int getProfileId()
- * @method $this setProfileId(int $value)
- * @method int getStoreId()
- * @method $this setStoreId(int $value)
- * @method string getAdapter()
- * @method $this setAdapter(string $value)
- * @method string getCreatedAt()
- * @method $this setCreatedAt(string $value)
+ * @method Mage_Dataflow_Model_Resource_Batch            _getResource()
+ * @method string                                        getAdapter()
+ * @method Mage_Dataflow_Model_Resource_Batch_Collection getCollection()
+ * @method int                                           getProfileId()
+ * @method Mage_Dataflow_Model_Resource_Batch            getResource()
+ * @method Mage_Dataflow_Model_Resource_Batch_Collection getResourceCollection()
+ * @method int                                           getStoreId()
+ * @method $this                                         setAdapter(string $value)
+ * @method $this                                         setProfileId(int $value)
+ * @method $this                                         setStoreId(int $value)
  */
 class Mage_Dataflow_Model_Batch extends Mage_Core_Model_Abstract
 {
     /**
      * Lifetime abandoned batches
-     *
      */
     public const LIFETIME = 86400;
 
@@ -49,27 +40,26 @@ class Mage_Dataflow_Model_Batch extends Mage_Core_Model_Abstract
     /**
      * Dataflow batch io adapter
      *
-     * @var Mage_Dataflow_Model_Batch_Io|null
+     * @var null|Mage_Dataflow_Model_Batch_Io
      */
     protected $_ioAdapter;
 
     /**
      * Dataflow batch export model
      *
-     * @var Mage_Dataflow_Model_Batch_Export|null
+     * @var null|Mage_Dataflow_Model_Batch_Export
      */
     protected $_batchExport;
 
     /**
      * Dataflow batch import model
      *
-     * @var Mage_Dataflow_Model_Batch_Import|null
+     * @var null|Mage_Dataflow_Model_Batch_Import
      */
     protected $_batchImport;
 
     /**
-     * Init model
-     *
+     * @inheritDoc
      */
     protected function _construct()
     {
@@ -98,6 +88,7 @@ class Mage_Dataflow_Model_Batch extends Mage_Core_Model_Abstract
                 $this->_fieldList[$fieldName] = $fieldName;
             }
         }
+
         unset($fieldName, $row);
     }
 
@@ -112,17 +103,21 @@ class Mage_Dataflow_Model_Batch extends Mage_Core_Model_Abstract
             $this->_ioAdapter = Mage::getModel('dataflow/batch_io');
             $this->_ioAdapter->init($this);
         }
+
         return $this->_ioAdapter;
     }
 
+    #[Override]
     protected function _beforeSave()
     {
-        if (is_null($this->getData('created_at'))) {
+        if (is_null($this->getDataByKey('created_at'))) {
             $this->setData('created_at', Mage::getSingleton('core/date')->gmtDate());
         }
+
         return $this;
     }
 
+    #[Override]
     protected function _afterDelete()
     {
         $this->getIoAdapter()->clear();
@@ -133,40 +128,55 @@ class Mage_Dataflow_Model_Batch extends Mage_Core_Model_Abstract
      * Retrieve Batch export model
      *
      * @return Mage_Dataflow_Model_Batch_Export
+     * @throws Mage_Core_Exception
+     * @throws Varien_Exception
      */
     public function getBatchExportModel()
     {
         if (is_null($this->_batchExport)) {
             $object = Mage::getModel('dataflow/batch_export');
             $object->setBatchId($this->getId());
-            $this->_batchExport = Varien_Object_Cache::singleton()->save($object);
+            /** @var Mage_Dataflow_Model_Batch_Export $cache */
+            $cache = Varien_Object_Cache::singleton()->save($object);
+            $this->_batchExport = $cache;
         }
-        return Varien_Object_Cache::singleton()->load($this->_batchExport);
+
+        /** @var Mage_Dataflow_Model_Batch_Export $cache */
+        $cache = Varien_Object_Cache::singleton()->load($this->_batchExport);
+        return $cache;
     }
 
     /**
      * Retrieve Batch import model
      *
      * @return Mage_Dataflow_Model_Batch_Import
+     * @throws Mage_Core_Exception
+     * @throws Varien_Exception
      */
     public function getBatchImportModel()
     {
         if (is_null($this->_batchImport)) {
             $object = Mage::getModel('dataflow/batch_import');
             $object->setBatchId($this->getId());
-            $this->_batchImport = Varien_Object_Cache::singleton()->save($object);
+            /** @var Mage_Dataflow_Model_Batch_Import $cache */
+            $cache = Varien_Object_Cache::singleton()->save($object);
+            $this->_batchImport = $cache;
         }
-        return Varien_Object_Cache::singleton()->load($this->_batchImport);
+
+        /** @var Mage_Dataflow_Model_Batch_Import $cache */
+        $cache = Varien_Object_Cache::singleton()->load($this->_batchImport);
+        return $cache;
     }
 
     /**
      * Run finish actions for Adapter
      *
+     * @throws Exception
      */
     public function beforeFinish()
     {
         if ($this->getAdapter()) {
-            $adapter = Mage::getModel($this->getAdapter());
+            $adapter = $this->getAdapterInstance();
             if (method_exists($adapter, 'finish')) {
                 $adapter->finish();
             }
@@ -174,11 +184,68 @@ class Mage_Dataflow_Model_Batch extends Mage_Core_Model_Abstract
     }
 
     /**
+     * Instantiate the import adapter stored with this batch
+     *
+     * @throws Mage_Core_Exception
+     */
+    public function getAdapterInstance(): Mage_Dataflow_Model_Convert_Adapter_Interface
+    {
+        return self::createAdapter($this->getAdapter());
+    }
+
+    /**
+     * Instantiate a Dataflow import adapter from a model alias or class name
+     *
+     * The name comes from the adapter variable of profile actions XML, which an admin with the
+     * Advanced Profiles permission controls, so the class is checked before it is constructed
+     * (GHSA-22f6-grcr-2h6g).
+     *
+     * @param  mixed               $adapter model alias or class name
+     * @throws Mage_Core_Exception
+     */
+    public static function createAdapter($adapter): Mage_Dataflow_Model_Convert_Adapter_Interface
+    {
+        if (!is_string($adapter) || !self::isAdapterAllowed($adapter)) {
+            Mage::throwException(
+                Mage::helper('dataflow')->__('The declared adapter was not found or is not a Dataflow adapter.'),
+            );
+        }
+
+        $instance = Mage::getModel($adapter);
+        if (!$instance instanceof Mage_Dataflow_Model_Convert_Adapter_Interface) {
+            Mage::throwException(
+                Mage::helper('dataflow')->__('The declared adapter was not found or is not a Dataflow adapter.'),
+            );
+        }
+
+        return $instance;
+    }
+
+    /**
+     * Whether a model alias or class name resolves to an instantiable Dataflow adapter, without constructing it
+     *
+     * @param mixed $adapter model alias or class name
+     */
+    public static function isAdapterAllowed($adapter): bool
+    {
+        if (!is_string($adapter) || trim($adapter) === '') {
+            return false;
+        }
+
+        $className = Mage::getConfig()?->getModelClassName($adapter);
+        if (!is_string($className) || !is_subclass_of($className, Mage_Dataflow_Model_Convert_Adapter_Interface::class)) {
+            return false;
+        }
+
+        return (new ReflectionClass($className))->isInstantiable();
+    }
+
+    /**
      * Set additional params
      * automatic convert to serialize data
      *
-     * @param mixed $data
-     * @return Mage_Dataflow_Model_Batch_Abstract
+     * @param  mixed $data
+     * @return $this
      */
     public function setParams($data)
     {

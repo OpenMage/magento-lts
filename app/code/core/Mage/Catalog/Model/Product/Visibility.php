@@ -1,30 +1,25 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2016-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
- * Catalog Product visibilite model and attribute source model
+ * Catalog Product visibility model and attribute source model
  *
- * @category   Mage
  * @package    Mage_Catalog
  */
 class Mage_Catalog_Model_Product_Visibility extends Varien_Object
 {
     public const VISIBILITY_NOT_VISIBLE    = 1;
+
     public const VISIBILITY_IN_CATALOG     = 2;
+
     public const VISIBILITY_IN_SEARCH      = 3;
+
     public const VISIBILITY_BOTH           = 4;
 
     /**
@@ -36,7 +31,6 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
 
     /**
      * Initialize object
-     *
      */
     public function __construct()
     {
@@ -47,43 +41,45 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Add visible in catalog filter to collection
      *
-     * @deprecated
      * @return $this
      */
+    #[Deprecated(message: 'use $collection->setVisibility(self::getVisibleInCatalogIds()) instead', since: OpenMageVersionInterface::VERSION_1_3_0_0)]
     public function addVisibleInCatalogFilterToCollection(Mage_Catalog_Model_Resource_Product_Collection $collection)
     {
-        $collection->setVisibility($this->getVisibleInCatalogIds());
+        $collection->setVisibility(self::getVisibleInCatalogIds());
         return $this;
     }
+
     /**
      * Add visibility in searchfilter to collection
      *
-     * @deprecated
      * @return $this
      */
+    #[Deprecated(message: 'use $collection->setVisibility(self::getVisibleInSearchIds()) instead', since: OpenMageVersionInterface::VERSION_1_3_0_0)]
     public function addVisibleInSearchFilterToCollection(Mage_Catalog_Model_Resource_Product_Collection $collection)
     {
-        $collection->setVisibility($this->getVisibleInSearchIds());
+        $collection->setVisibility(self::getVisibleInSearchIds());
         return $this;
     }
+
     /**
      * Add visibility in site filter to collection
      *
-     * @deprecated
      * @return $this
      */
+    #[Deprecated(message: 'use $collection->setVisibility(self::getVisibleInSiteIds()) instead', since: OpenMageVersionInterface::VERSION_1_3_0_0)]
     public function addVisibleInSiteFilterToCollection(Mage_Catalog_Model_Resource_Product_Collection $collection)
     {
-        $collection->setVisibility($this->getVisibleInSiteIds());
+        $collection->setVisibility(self::getVisibleInSiteIds());
         return $this;
     }
 
     /**
      * Retrieve visible in catalog ids array
      *
-     * @return array
+     * @return array<int, int>
      */
-    public function getVisibleInCatalogIds()
+    public static function getVisibleInCatalogIds()
     {
         return [self::VISIBILITY_IN_CATALOG, self::VISIBILITY_BOTH];
     }
@@ -91,9 +87,9 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Retrieve visible in search ids array
      *
-     * @return array
+     * @return array<int, int>
      */
-    public function getVisibleInSearchIds()
+    public static function getVisibleInSearchIds()
     {
         return [self::VISIBILITY_IN_SEARCH, self::VISIBILITY_BOTH];
     }
@@ -101,9 +97,9 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Retrieve visible in site ids array
      *
-     * @return array
+     * @return array<int, int>
      */
-    public function getVisibleInSiteIds()
+    public static function getVisibleInSiteIds()
     {
         return [self::VISIBILITY_IN_SEARCH, self::VISIBILITY_IN_CATALOG, self::VISIBILITY_BOTH];
     }
@@ -111,7 +107,7 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Retrieve option array
      *
-     * @return array
+     * @return array<int, string>
      */
     public static function getOptionArray()
     {
@@ -119,7 +115,7 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
             self::VISIBILITY_NOT_VISIBLE => Mage::helper('catalog')->__('Not Visible Individually'),
             self::VISIBILITY_IN_CATALOG => Mage::helper('catalog')->__('Catalog'),
             self::VISIBILITY_IN_SEARCH  => Mage::helper('catalog')->__('Search'),
-            self::VISIBILITY_BOTH       => Mage::helper('catalog')->__('Catalog, Search')
+            self::VISIBILITY_BOTH       => Mage::helper('catalog')->__('Catalog, Search'),
         ];
     }
 
@@ -134,10 +130,10 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     }
 
     /**
-    * Retrieve all options
-    *
-    * @return array
-    */
+     * Retrieve all options
+     *
+     * @return array
+     */
     public static function getAllOption()
     {
         $options = self::getOptionArray();
@@ -156,17 +152,18 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
         $res[] = ['value' => '', 'label' => Mage::helper('catalog')->__('-- Please Select --')];
         foreach (self::getOptionArray() as $index => $value) {
             $res[] = [
-               'value' => $index,
-               'label' => $value
+                'value' => $index,
+                'label' => $value,
             ];
         }
+
         return $res;
     }
 
     /**
      * Retrieve option text
      *
-     * @param int $optionId
+     * @param  int    $optionId
      * @return string
      */
     public static function getOptionText($optionId)
@@ -186,7 +183,7 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
         $column = [
             'unsigned'  => true,
             'default'   => null,
-            'extra'     => null
+            'extra'     => null,
         ];
 
         if (Mage::helper('core')->useDbCompatibleMode()) {
@@ -204,7 +201,7 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Retrieve Indexes for Flat
      *
-     * @return array
+     * @return array<void>
      */
     public function getFlatIndexes()
     {
@@ -214,8 +211,8 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Retrieve Select For Flat Attribute update
      *
-     * @param int $store
-     * @return Varien_Db_Select|null
+     * @param  int                   $store
+     * @return null|Varien_Db_Select
      */
     public function getFlatUpdateSelect($store)
     {
@@ -226,8 +223,8 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Set attribute instance
      *
-     * @param Mage_Catalog_Model_Resource_Eav_Attribute $attribute
-     * @return Mage_Catalog_Model_Product_Visibility
+     * @param  Mage_Catalog_Model_Resource_Eav_Attribute $attribute
+     * @return $this
      */
     public function setAttribute($attribute)
     {
@@ -248,54 +245,14 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Add Value Sort To Collection Select
      *
-     * @param Mage_Catalog_Model_Resource_Product_Collection $collection
-     * @param string $dir direction
+     * @param  Mage_Catalog_Model_Resource_Product_Collection $collection
+     * @param  string                                         $dir        direction
      * @return Mage_Catalog_Model_Product_Visibility
      * @throws Mage_Core_Exception
      */
     public function addValueSortToCollection($collection, $dir = 'asc')
     {
-        $attributeCode  = $this->getAttribute()->getAttributeCode();
-        $attributeId    = $this->getAttribute()->getId();
-        $attributeTable = $this->getAttribute()->getBackend()->getTable();
-
-        if ($this->getAttribute()->isScopeGlobal()) {
-            $tableName = $attributeCode . '_t';
-            $collection->getSelect()
-                ->joinLeft(
-                    [$tableName => $attributeTable],
-                    "e.entity_id={$tableName}.entity_id"
-                        . " AND {$tableName}.attribute_id='{$attributeId}'"
-                        . " AND {$tableName}.store_id='0'",
-                    []
-                );
-            $valueExpr = $tableName . '.value';
-        } else {
-            $valueTable1 = $attributeCode . '_t1';
-            $valueTable2 = $attributeCode . '_t2';
-            $collection->getSelect()
-                ->joinLeft(
-                    [$valueTable1 => $attributeTable],
-                    "e.entity_id={$valueTable1}.entity_id"
-                        . " AND {$valueTable1}.attribute_id='{$attributeId}'"
-                        . " AND {$valueTable1}.store_id='0'",
-                    []
-                )
-                ->joinLeft(
-                    [$valueTable2 => $attributeTable],
-                    "e.entity_id={$valueTable2}.entity_id"
-                        . " AND {$valueTable2}.attribute_id='{$attributeId}'"
-                        . " AND {$valueTable2}.store_id='{$collection->getStoreId()}'",
-                    []
-                );
-            $valueExpr = $collection->getConnection()->getCheckSql(
-                $valueTable2 . '.value_id > 0',
-                $valueTable2 . '.value',
-                $valueTable1 . '.value'
-            );
-        }
-
-        $collection->getSelect()->order($valueExpr . ' ' . $dir);
+        $this->getAttribute()->addValueSortToCollection($collection, $dir);
         return $this;
     }
 }

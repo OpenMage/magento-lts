@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Varien
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2020-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Category form input image element
  *
- * @category   Varien
  * @package    Varien_Data
  *
  * @method bool getDisabled()
@@ -40,23 +32,27 @@ class Varien_Data_Form_Element_Image extends Varien_Data_Form_Element_Abstract
      *
      * @return string
      */
+    #[Override]
     public function getElementHtml()
     {
         $html = '';
 
-        if ((string)$this->getValue()) {
-            $url = $this->_getUrl();
+        if ((string) $this->getValue()) {
+            $url = (string) $this->_getUrl();
 
-            if (!preg_match("/^http\:\/\/|https\:\/\//", $url)) {
+            if (!preg_match('/^https?:\/\//', $url)) {
                 $url = Mage::getBaseUrl('media') . $url;
             }
 
+            $url = $this->_escape($url);
+            $value = $this->_escape($this->getValue());
             $html = '<a href="' . $url . '"'
                 . ' onclick="imagePreview(\'' . $this->getHtmlId() . '_image\'); return false;">'
-                . '<img src="' . $url . '" id="' . $this->getHtmlId() . '_image" title="' . $this->getValue() . '"'
-                . ' alt="' . $this->getValue() . '" height="22" width="22" class="small-image-preview v-middle" />'
+                . '<img src="' . $url . '" id="' . $this->getHtmlId() . '_image" title="' . $value . '"'
+                . ' alt="' . $value . '" height="22" width="22" class="small-image-preview v-middle" />'
                 . '</a> ';
         }
+
         $this->setClass('input-file');
         $html .= parent::getElementHtml();
 
@@ -94,13 +90,13 @@ class Varien_Data_Form_Element_Image extends Varien_Data_Form_Element_Abstract
      */
     protected function _getHiddenInput()
     {
-        return '<input type="hidden" name="' . parent::getName() . '[value]" value="' . $this->getValue() . '" />';
+        return '<input type="hidden" name="' . parent::getName() . '[value]" value="' . $this->_escape($this->getValue()) . '" />';
     }
 
     /**
      * Get image preview url
      *
-     * @return string
+     * @return null|string
      */
     protected function _getUrl()
     {
@@ -112,8 +108,9 @@ class Varien_Data_Form_Element_Image extends Varien_Data_Form_Element_Abstract
      *
      * @return string
      */
+    #[Override]
     public function getName()
     {
-        return  $this->getData('name');
+        return  $this->getDataByKey('name');
     }
 }

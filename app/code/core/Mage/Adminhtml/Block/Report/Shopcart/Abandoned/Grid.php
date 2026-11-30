@@ -1,45 +1,44 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2022-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Adminhtml abandoned shopping carts report grid block
  *
- * @category   Mage
  * @package    Mage_Adminhtml
  */
 class Mage_Adminhtml_Block_Report_Shopcart_Abandoned_Grid extends Mage_Adminhtml_Block_Report_Grid_Shopcart
 {
+    protected string $_eventPrefix = 'adminhtml_report_shopcart_abandoned_grid';
+
     public function __construct()
     {
         parent::__construct();
         $this->setId('gridAbandoned');
     }
 
+    /**
+     * @inheritDoc
+     */
+    #[Override]
     protected function _prepareCollection()
     {
         /** @var Mage_Reports_Model_Resource_Quote_Collection $collection */
         $collection = Mage::getResourceModel('reports/quote_collection');
 
+        $data = [];
         $filter = $this->getParam($this->getVarNameFilter(), []);
         if ($filter) {
             $filter = base64_decode($filter);
             parse_str(urldecode($filter), $data);
         }
 
-        if (!empty($data)) {
+        if ($data !== []) {
             $collection->prepareForAbandonedReport($this->_storeIds, $data);
         } else {
             $collection->prepareForAbandonedReport($this->_storeIds);
@@ -49,6 +48,10 @@ class Mage_Adminhtml_Block_Report_Shopcart_Abandoned_Grid extends Mage_Adminhtml
         return parent::_prepareCollection();
     }
 
+    /**
+     * @inheritDoc
+     */
+    #[Override]
     protected function _addColumnFilterToCollection($column)
     {
         $field = ($column->getFilterIndex()) ? $column->getFilterIndex() : $column->getIndex();
@@ -58,22 +61,26 @@ class Mage_Adminhtml_Block_Report_Shopcart_Abandoned_Grid extends Mage_Adminhtml
             return $this;
         }
 
-        parent::_addColumnFilterToCollection($column);
-        return $this;
+        return parent::_addColumnFilterToCollection($column);
     }
 
+    /**
+     * @inheritDoc
+     * @throws Exception
+     */
+    #[Override]
     protected function _prepareColumns()
     {
         $this->addColumn('customer_name', [
             'header'    => Mage::helper('reports')->__('Customer Name'),
             'index'     => 'customer_name',
-            'sortable'  => false
+            'sortable'  => false,
         ]);
 
         $this->addColumn('email', [
             'header'    => Mage::helper('reports')->__('Email'),
             'index'     => 'email',
-            'sortable'  => false
+            'sortable'  => false,
         ]);
 
         $this->addColumn('items_count', [
@@ -81,7 +88,7 @@ class Mage_Adminhtml_Block_Report_Shopcart_Abandoned_Grid extends Mage_Adminhtml
             'width'     => '80px',
             'index'     => 'items_count',
             'sortable'  => false,
-            'type'      => 'number'
+            'type'      => 'number',
         ]);
 
         $this->addColumn('items_qty', [
@@ -89,7 +96,7 @@ class Mage_Adminhtml_Block_Report_Shopcart_Abandoned_Grid extends Mage_Adminhtml
             'width'     => '80px',
             'index'     => 'items_qty',
             'sortable'  => false,
-            'type'      => 'number'
+            'type'      => 'number',
         ]);
 
         if ($this->getRequest()->getParam('website')) {
@@ -97,10 +104,11 @@ class Mage_Adminhtml_Block_Report_Shopcart_Abandoned_Grid extends Mage_Adminhtml
         } elseif ($this->getRequest()->getParam('group')) {
             $storeIds = Mage::app()->getGroup($this->getRequest()->getParam('group'))->getStoreIds();
         } elseif ($this->getRequest()->getParam('store')) {
-            $storeIds = [(int)$this->getRequest()->getParam('store')];
+            $storeIds = [(int) $this->getRequest()->getParam('store')];
         } else {
             $storeIds = [];
         }
+
         $this->setStoreIds($storeIds);
         $currencyCode = $this->getCurrentCurrencyCode();
 
@@ -119,7 +127,7 @@ class Mage_Adminhtml_Block_Report_Shopcart_Abandoned_Grid extends Mage_Adminhtml
             'header'    => Mage::helper('reports')->__('Applied Coupon'),
             'width'     => '80px',
             'index'     => 'coupon_code',
-            'sortable'  => false
+            'sortable'  => false,
         ]);
 
         $this->addColumn('created_at', [
@@ -128,7 +136,7 @@ class Mage_Adminhtml_Block_Report_Shopcart_Abandoned_Grid extends Mage_Adminhtml
             'type'      => 'datetime',
             'index'     => 'created_at',
             'filter_index' => 'main_table.created_at',
-            'sortable'  => false
+            'sortable'  => false,
         ]);
 
         $this->addColumn('updated_at', [
@@ -137,14 +145,14 @@ class Mage_Adminhtml_Block_Report_Shopcart_Abandoned_Grid extends Mage_Adminhtml
             'type'      => 'datetime',
             'index'     => 'updated_at',
             'filter_index' => 'main_table.updated_at',
-            'sortable'  => false
+            'sortable'  => false,
         ]);
 
         $this->addColumn('remote_ip', [
             'header'    => Mage::helper('reports')->__('IP Address'),
             'width'     => '80px',
             'index'     => 'remote_ip',
-            'sortable'  => false
+            'sortable'  => false,
         ]);
 
         $this->addExportType('*/*/exportAbandonedCsv', Mage::helper('reports')->__('CSV'));
@@ -153,6 +161,11 @@ class Mage_Adminhtml_Block_Report_Shopcart_Abandoned_Grid extends Mage_Adminhtml
         return parent::_prepareColumns();
     }
 
+    /**
+     * @inheritDoc
+     * @param Mage_Sales_Model_Quote $row
+     */
+    #[Override]
     public function getRowUrl($row)
     {
         return $this->getUrl('*/customer/edit', ['id' => $row->getCustomerId(), 'active_tab' => 'cart']);

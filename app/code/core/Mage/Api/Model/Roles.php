@@ -1,40 +1,34 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Api
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2019-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
- * @category   Mage
  * @package    Mage_Api
  *
- * @method Mage_Api_Model_Resource_Roles _getResource()
- * @method Mage_Api_Model_Resource_Roles getResource()
- * @method int getParentId()
- * @method $this setParentId(int $value)
- * @method int getTreeLevel()
- * @method $this setTreeLevel(int $value)
- * @method int getSortOrder()
- * @method $this setSortOrder(int $value)
- * @method string getRoleType()
- * @method $this setRoleType(string $value)
- * @method int getUserId()
- * @method $this setUserId(int $value)
- * @method string getRoleName()
- * @method $this setRoleName(string $value)
- * @method string getName()
- * @method $this setName(string $name)
- * @method int getPid()
+ * @method Mage_Api_Model_Resource_Roles            _getResource()
+ * @method Mage_Api_Model_Resource_Roles_Collection getCollection()
+ * @method string                                   getName()
+ * @method int                                      getParentId()
+ * @method int                                      getPid()
+ * @method Mage_Api_Model_Resource_Roles            getResource()
+ * @method Mage_Api_Model_Resource_Roles_Collection getResourceCollection()
+ * @method string                                   getRoleName()
+ * @method string                                   getRoleType()
+ * @method int                                      getSortOrder()
+ * @method int                                      getTreeLevel()
+ * @method int                                      getUserId()
+ * @method $this                                    setName(string $name)
+ * @method $this                                    setParentId(int $value)
+ * @method $this                                    setRoleName(string $value)
+ * @method $this                                    setRoleType(string $value)
+ * @method $this                                    setSortOrder(int $value)
+ * @method $this                                    setTreeLevel(int $value)
+ * @method $this                                    setUserId(int $value)
  */
 class Mage_Api_Model_Roles extends Mage_Core_Model_Abstract
 {
@@ -45,6 +39,9 @@ class Mage_Api_Model_Roles extends Mage_Core_Model_Abstract
      */
     protected $_filters;
 
+    /**
+     * @inheritDoc
+     */
     protected function _construct()
     {
         $this->_init('api/roles');
@@ -68,7 +65,7 @@ class Mage_Api_Model_Roles extends Mage_Core_Model_Abstract
     }
 
     /**
-     * @return array|false|Varien_Simplexml_Element
+     * @return false|Varien_Simplexml_Element
      */
     public function getResourcesTree()
     {
@@ -76,7 +73,7 @@ class Mage_Api_Model_Roles extends Mage_Core_Model_Abstract
     }
 
     /**
-     * @return array|false|Varien_Simplexml_Element
+     * @return array
      */
     public function getResourcesList()
     {
@@ -84,7 +81,7 @@ class Mage_Api_Model_Roles extends Mage_Core_Model_Abstract
     }
 
     /**
-     * @return array|false|Varien_Simplexml_Element
+     * @return array
      */
     public function getResourcesList2D()
     {
@@ -100,12 +97,12 @@ class Mage_Api_Model_Roles extends Mage_Core_Model_Abstract
     }
 
     /**
-     * @param string|null $parentName
-     * @param int $level
-     * @param bool|null $represent2Darray
-     * @param bool $rawNodes
-     * @param string $module
-     * @return array|false|Varien_Simplexml_Element
+     * @param  null|string                                                  $parentName
+     * @param  int                                                          $level
+     * @param  null|bool                                                    $represent2Darray
+     * @param  bool                                                         $rawNodes
+     * @param  string                                                       $module
+     * @return ($rawNodes is true ? false|Varien_Simplexml_Element : array)
      */
     protected function _buildResourcesArray(
         ?Varien_Simplexml_Element $resource = null,
@@ -117,30 +114,34 @@ class Mage_Api_Model_Roles extends Mage_Core_Model_Abstract
     ) {
         static $result;
 
+        if (!$rawNodes && is_null($resource)) {
+            $result = [];
+        }
+
+
         if (is_null($resource)) {
             $resource = Mage::getSingleton('api/config')->getNode('acl/resources');
             $resourceName = null;
             $level = -1;
         } else {
             $resourceName = $parentName;
-            if ($resource->getName() != 'title' && $resource->getName() != 'sort_order'
-                && $resource->getName() != 'children'
+            if (!in_array($resource->getName(), ['title', 'sort_order', 'children'], true)
             ) {
                 $resourceName = (is_null($parentName) ? '' : $parentName . '/') . $resource->getName();
 
                 //assigning module for its' children nodes
                 if ($resource->getAttribute('module')) {
-                    $module = (string)$resource->getAttribute('module');
+                    $module = (string) $resource->getAttribute('module');
                 }
 
                 if ($rawNodes) {
                     $resource->addAttribute('aclpath', $resourceName);
                 }
 
-                $resource->title = Mage::helper($module)->__((string)$resource->title);
+                $resource->title = Mage::helper($module)->__((string) $resource->title);
 
                 if (is_null($represent2Darray)) {
-                    $result[$resourceName]['name']  = (string)$resource->title;
+                    $result[$resourceName]['name']  = (string) $resource->title; /** @phpstan-ignore offsetAssign.dimType */
                     $result[$resourceName]['level'] = $level;
                 } else {
                     $result[] = $resourceName;
@@ -152,18 +153,20 @@ class Mage_Api_Model_Roles extends Mage_Core_Model_Abstract
         if (empty($children)) {
             if ($rawNodes) {
                 return $resource;
-            } else {
-                return $result;
             }
+
+            return $result ?? [];
         }
+
         foreach ($children as $child) {
             $this->_buildResourcesArray($child, $resourceName, $level + 1, $represent2Darray, $rawNodes, $module);
         }
+
         if ($rawNodes) {
             return $resource;
-        } else {
-            return $result;
         }
+
+        return $result ?? [];
     }
 
     /**
@@ -171,6 +174,7 @@ class Mage_Api_Model_Roles extends Mage_Core_Model_Abstract
      *
      * @return $this
      */
+    #[Override]
     protected function _beforeSave()
     {
         $this->filter();
@@ -189,6 +193,7 @@ class Mage_Api_Model_Roles extends Mage_Core_Model_Abstract
         if (!$this->_filters || !$data) {
             return $this;
         }
+
         /** @var Mage_Core_Model_Input_Filter $filter */
         $filter = Mage::getModel('core/input_filter');
         $filter->setFilters($this->_filters);

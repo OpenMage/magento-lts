@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Dataflow
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2019-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Convert IO adapter
  *
- * @category   Mage
  * @package    Mage_Dataflow
  */
 class Mage_Dataflow_Model_Convert_Adapter_Io extends Mage_Dataflow_Model_Convert_Adapter_Abstract
@@ -25,8 +17,9 @@ class Mage_Dataflow_Model_Convert_Adapter_Io extends Mage_Dataflow_Model_Convert
     public const XML_PATH_EXPORT_LOCAL_VALID_PATH = 'general/file/importexport_local_valid_paths';
 
     /**
-     * @return Varien_Io_Abstract|false
+     * @return false|Varien_Io_Abstract
      */
+    #[Override]
     public function getResource($forWrite = false)
     {
         if (!$this->_resource) {
@@ -34,25 +27,14 @@ class Mage_Dataflow_Model_Convert_Adapter_Io extends Mage_Dataflow_Model_Convert
             $className = 'Varien_Io_' . ucwords($type);
             $this->_resource = new $className();
 
-            $isError = false;
-
             $ioConfig = $this->getVars();
             switch (strtolower($this->getVar('type', 'file'))) {
                 case 'file':
-                    //validate export/import path
-                    $path = rtrim($ioConfig['path'], '\\/')
-                          . DS . $ioConfig['filename'];
-                    /** @var Mage_Core_Model_File_Validator_AvailablePath $validator */
-                    $validator = Mage::getModel('core/file_validator_availablePath');
-                    $validator->setPaths(Mage::getStoreConfig(self::XML_PATH_EXPORT_LOCAL_VALID_PATH));
-                    if (!$validator->isValid($path)) {
-                        foreach ($validator->getMessages() as $message) {
-                            Mage::throwException($message);
-                        }
-                    }
+                    $filename = (string) ($ioConfig['filename'] ?? '');
+                    self::validateLocalFileName($filename);
 
-                    if (preg_match('#^' . preg_quote(DS, '#') . '#', $this->getVar('path')) ||
-                        preg_match('#^[a-z]:' . preg_quote(DS, '#') . '#i', $this->getVar('path'))
+                    if (preg_match('#^' . preg_quote(DS, '#') . '#', $this->getVar('path'))
+                        || preg_match('#^[a-z]:' . preg_quote(DS, '#') . '#i', $this->getVar('path'))
                     ) {
                         $path = $this->_resource->getCleanPath($this->getVar('path'));
                     } else {
@@ -60,41 +42,106 @@ class Mage_Dataflow_Model_Convert_Adapter_Io extends Mage_Dataflow_Model_Convert
                         $path = $this->_resource->getCleanPath($baseDir . DS . trim($this->getVar('path'), DS));
                     }
 
+                    //validate the resolved export/import path, which is what is read and written
+                    $this->_validateLocalPath($path, $filename);
+
                     $this->_resource->checkAndCreateFolder($path);
 
                     $realPath = realpath($path);
-
-                    if (!$isError && $realPath === false) {
+                    if ($realPath === false) {
                         $message = Mage::helper('dataflow')->__('The destination folder "%s" does not exist or there is no access to create it.', $ioConfig['path']);
                         Mage::throwException($message);
-                    } elseif (!$isError && !is_dir($realPath)) {
+                    } elseif (!is_dir($realPath)) {
                         $message = Mage::helper('dataflow')->__('Destination folder "%s" is not a directory.', $realPath);
                         Mage::throwException($message);
-                    } elseif (!$isError) {
-                        if ($forWrite && !is_writable($realPath)) {
-                            $message = Mage::helper('dataflow')->__('Destination folder "%s" is not writable.', $realPath);
-                            Mage::throwException($message);
-                        } else {
-                            $ioConfig['path'] = rtrim($realPath, DS);
-                        }
+                    } elseif ($forWrite && !is_writable($realPath)) {
+                        $message = Mage::helper('dataflow')->__('Destination folder "%s" is not writable.', $realPath);
+                        Mage::throwException($message);
+                    } else {
+                        $ioConfig['path'] = rtrim($realPath, DS);
                     }
+
                     break;
                 default:
                     $ioConfig['path'] = rtrim($this->getVar('path'), '/');
                     break;
             }
 
-            if ($isError) {
-                return false;
-            }
             try {
                 $this->_resource->open($ioConfig);
-            } catch (Exception $e) {
-                $message = Mage::helper('dataflow')->__('An error occurred while opening file: "%s".', $e->getMessage());
+            } catch (Exception $exception) {
+                $message = Mage::helper('dataflow')->__('An error occurred while opening file: "%s".', $exception->getMessage());
                 Mage::throwException($message);
             }
         }
+
         return $this->_resource;
+    }
+
+    /**
+     * Refuse a local file name that could leave the configured path
+     *
+     * The file name is passed to Varien_Io_File::read() and write() as it is, after the
+     * path has been validated, so it must be a plain relative name below that path: no
+     * absolute name, URL scheme or stream wrapper, drive letter, NUL byte, or ".", ".."
+     * or empty segment (GHSA-gc76-8qvx-h92g). Subdirectories are allowed.
+     *
+     * @throws Mage_Core_Exception
+     */
+    public static function validateLocalFileName(string $filename): void
+    {
+        $isValid = $filename !== '' && !str_contains($filename, chr(0));
+        foreach ((array) preg_split('#[\\\\/]#', $filename) as $segment) {
+            // an empty first segment is an absolute name; a scheme or drive letter is a stream wrapper or an absolute name
+            $segment = (string) $segment;
+            if (in_array($segment, ['', '.', '..'], true) || preg_match('#^[a-z][a-z0-9+.\-]*:#i', $segment) === 1) {
+                $isValid = false;
+            }
+        }
+
+        if (!$isValid) {
+            Mage::throwException(Mage::helper('dataflow')->__(
+                'File name "%s" must be a relative name below the configured path.',
+                Mage::helper('core')->escapeHtml(str_replace(chr(0), '', $filename)),
+            ));
+        }
+    }
+
+    /**
+     * Check the resolved folder and file name against the import/export path masks
+     *
+     * The masks are relative to the OpenMage root, so the folder must be inside it. It is
+     * compared as resolved by getCleanPath(), without following symlinks, so a var/import
+     * or var/export that is a symlink to shared storage keeps working.
+     *
+     * @param  string              $path     Folder as resolved from the path variable
+     * @param  string              $filename File name, already checked by validateLocalFileName()
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateLocalPath(string $path, string $filename): void
+    {
+        // getCleanPath() resolves ".." without following symlinks, so it is refused rather than resolved
+        $rawPath = (string) $this->getVar('path');
+        $folder = rtrim(str_replace('\\', '/', $path), '/') . '/';
+        $baseDir = rtrim(str_replace('\\', '/', Mage::getBaseDir()), '/') . '/';
+        if (str_contains($rawPath, chr(0))
+            || preg_match('#(^|[\\\\/])\.\.($|[\\\\/])#', $rawPath) === 1
+            || !str_starts_with($folder, $baseDir)
+        ) {
+            Mage::throwException(Mage::helper('dataflow')->__(
+                'Path "%s" is not available and cannot be used.',
+                Mage::helper('core')->escapeHtml(str_replace(chr(0), '', $rawPath)),
+            ));
+        }
+
+        /** @var Mage_Core_Model_File_Validator_AvailablePath $validator */
+        $validator = Mage::getModel('core/file_validator_availablePath');
+        $validator->setPaths(Mage::getStoreConfig(self::XML_PATH_EXPORT_LOCAL_VALID_PATH));
+        if (!$validator->isValid(substr($folder, strlen($baseDir)) . $filename)) {
+            foreach ($validator->getMessages() as $message) {
+                Mage::throwException($message);
+            }
+        }
     }
 
     /**
@@ -150,10 +197,15 @@ class Mage_Dataflow_Model_Convert_Adapter_Io extends Mage_Dataflow_Model_Convert
         } else {
             $message = Mage::helper('dataflow')->__('Saved successfully: "%s" [%d byte(s)].', $filename, $batchModel->getIoAdapter()->getFileSize());
             if ($this->getVar('link')) {
-                $message .= Mage::helper('dataflow')->__('<a href="%s" target="_blank">Link</a>', $this->getVar('link'));
+                $message .= Mage::helper('dataflow')->__(
+                    '<a href="%s" target="_blank" rel="noopener noreferrer">Link</a>',
+                    $this->getVar('link'),
+                );
             }
+
             $this->addException($message);
         }
+
         return $this;
     }
 }

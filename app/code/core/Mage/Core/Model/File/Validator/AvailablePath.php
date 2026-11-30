@@ -1,17 +1,10 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2019-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
@@ -32,19 +25,20 @@
  * $validator->isValid('/path/to/my.xml'); //return true, because directory structure can't exist
  * </code>
  *
- * @category   Mage
  * @package    Mage_Core
  */
-class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstract
+class Mage_Core_Model_File_Validator_AvailablePath extends Mage_Core_Model_Validate_Abstract
 {
     public const PROTECTED_PATH     = 'protectedPath';
+
     public const NOT_AVAILABLE_PATH = 'notAvailablePath';
+
     public const PROTECTED_LFI      = 'protectedLfi';
 
     /**
      * The path
      *
-     * @var string
+     * @inheritDoc
      */
     protected $_value;
 
@@ -83,21 +77,22 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
     {
         if (!$this->_messageTemplates) {
             $this->_messageTemplates = [
-                self::PROTECTED_PATH =>
-                    Mage::helper('core')->__('Path "%value%" is protected and cannot be used.'),
-                self::NOT_AVAILABLE_PATH =>
-                    Mage::helper('core')->__('Path "%value%" is not available and cannot be used.'),
-                self::PROTECTED_LFI =>
-                    Mage::helper('core')->__('Path "%value%" may not include parent directory traversal ("../", "..\\").'),
+                self::PROTECTED_PATH
+                    => Mage::helper('core')->__('Path "%value%" is protected and cannot be used.'),
+                self::NOT_AVAILABLE_PATH
+                    => Mage::helper('core')->__('Path "%value%" is not available and cannot be used.'),
+                self::PROTECTED_LFI
+                    => Mage::helper('core')->__('Path "%value%" may not include parent directory traversal ("../", "..\\").'),
             ];
         }
+
         return $this;
     }
 
     /**
      * Set paths masks
      *
-     * @param array $paths  All paths masks types.
+     * @param  array $paths All paths masks types.
      *                      E.g.: array('available' => array(...), 'protected' => array(...))
      * @return $this
      */
@@ -106,9 +101,11 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
         if (isset($paths['available']) && is_array($paths['available'])) {
             $this->_availablePaths = $paths['available'];
         }
+
         if (isset($paths['protected']) && is_array($paths['protected'])) {
             $this->_protectedPaths = $paths['protected'];
         }
+
         return $this;
     }
 
@@ -126,7 +123,7 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
     /**
      * Add protected paths masks
      *
-     * @param string|array $path
+     * @param  array|string $path
      * @return $this
      */
     public function addProtectedPath($path)
@@ -136,6 +133,7 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
         } else {
             $this->_protectedPaths[] = $path;
         }
+
         return $this;
     }
 
@@ -163,7 +161,7 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
     /**
      * Add available paths mask
      *
-     * @param string|array $path
+     * @param  array|string $path
      * @return $this
      */
     public function addAvailablePath($path)
@@ -173,6 +171,7 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
         } else {
             $this->_availablePaths[] = $path;
         }
+
         return $this;
     }
 
@@ -193,31 +192,44 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
      * getMessages() will return an array of messages that explain why the
      * validation failed.
      *
-     * @throws Exception        Throw exception on empty both paths masks types
-     * @param string $value     File/dir path
+     * @param  string    $value File/dir path
      * @return bool
+     * @throws Exception Throw exception on empty both paths masks types
      */
     public function isValid($value)
     {
-        $value = trim($value);
+        $value = trim((string) $value);
         $this->_setValue($value);
 
         if (!$this->_availablePaths && !$this->_protectedPaths) {
             throw new Exception(Mage::helper('core')->__('Please set available and/or protected paths list(s) before validation.'));
         }
 
-        if (preg_match('#\.\.[\\\/]#', $this->_value)) {
+        if (preg_match('#\.\.[\\\/]#', $this->_value) === 1 || preg_match('#(^|[\\\\/])\.\.$#', $this->_value) === 1) {
             $this->_error(self::PROTECTED_LFI, $this->_value);
+            return false;
+        }
+
+        if (str_contains($this->_value, chr(0)) || $this->_hasSchemeOrDrive($this->_value)) {
+            $this->_error(self::NOT_AVAILABLE_PATH, $this->_value);
             return false;
         }
 
         //validation
         $protectedExtensions = Mage::helper('core/data')->getProtectedFileExtensions();
-        $value = str_replace(['/', '\\'], DS, $this->_value);
+        if (is_string($protectedExtensions)) {
+            $protectedExtensions = explode(',', $protectedExtensions);
+        }
+
+        $protectedExtensions = array_map(
+            static fn($extension): string => strtolower(trim((string) $extension)),
+            (array) $protectedExtensions,
+        );
+        $value = $this->_normalizePath($this->_value);
         $valuePathInfo = pathinfo(ltrim($value, '\\/'));
         $fileNameExtension = pathinfo($valuePathInfo['filename'], PATHINFO_EXTENSION);
 
-        if (in_array($fileNameExtension, $protectedExtensions)) {
+        if (in_array(strtolower($fileNameExtension), $protectedExtensions, true)) {
             $this->_error(self::NOT_AVAILABLE_PATH, $this->_value);
             return false;
         }
@@ -230,6 +242,7 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
             $this->_error(self::PROTECTED_PATH, $this->_value);
             return false;
         }
+
         if ($this->_availablePaths && !$this->_isValidByPaths($valuePathInfo, $this->_availablePaths, false)) {
             $this->_error(self::NOT_AVAILABLE_PATH, $this->_value);
             return false;
@@ -239,15 +252,62 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
     }
 
     /**
+     * Check whether any segment of a path starts with a URL scheme or a drive letter
+     *
+     * PHP hands a name that starts with "scheme://" (or "data:") to a stream wrapper, and
+     * callers often pass only the tail of the validated value to the file system, so a
+     * scheme is refused wherever it appears. A drive letter is a one letter scheme.
+     *
+     * @param  string $path
+     * @return bool
+     */
+    protected function _hasSchemeOrDrive($path)
+    {
+        foreach ((array) preg_split('#[\\\\/]#', (string) $path) as $segment) {
+            if (preg_match('#^[a-z][a-z0-9+.\-]*:#i', (string) $segment) === 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Normalise a path before it is matched against the masks
+     *
+     * The masks are compared as strings, so every spelling of a directory must reduce to
+     * one form: separators become DS, repeated separators collapse and "." segments are
+     * dropped. Otherwise "./app/etc/" or "app//etc/" would not match a mask for "app",
+     * while the file system and Varien_Io_File::getCleanPath() treat them as "app/etc/".
+     * Parent traversal has been refused before this runs.
+     *
+     * @param  string $path
+     * @return string
+     */
+    protected function _normalizePath($path)
+    {
+        $segments = [];
+        foreach ((array) preg_split('#[\\\\/]+#', (string) $path) as $segment) {
+            if ($segment !== '' && $segment !== '.') {
+                $segments[] = $segment;
+            }
+        }
+
+        return implode(DS, $segments);
+    }
+
+    /**
      * Validate value by path masks
      *
-     * @param array $valuePathInfo  Path info from value path
-     * @param array $paths          Protected/available paths masks
-     * @param bool $protected       Paths masks is protected?
+     * @param  array $valuePathInfo Path info from value path
+     * @param  array $paths         Protected/available paths masks
+     * @param  bool  $protected     Paths masks is protected?
      * @return bool
      */
     protected function _isValidByPaths($valuePathInfo, $paths, $protected)
     {
+        // A protected directory stays protected on a case-insensitive file system
+        $modifiers = $protected ? 'i' : '';
         foreach ($paths as $path) {
             $path = ltrim($path, '\\/');
             if (!isset($this->_pathsData[$path]['regFilename'])) {
@@ -258,6 +318,7 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
                 } else {
                     $pathInfo['dirname'] = str_replace(['/', '\\'], DS, $pathInfo['dirname']);
                 }
+
                 $options['dir_mask'] = $pathInfo['dirname'];
                 $this->_pathsData[$path]['options'] = $options;
             } else {
@@ -265,16 +326,17 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
             }
 
             //file mask
-            if ((strpos($options['file_mask'], '*')) !== false) {
+            if (str_contains($options['file_mask'], '*')) {
                 if (!isset($this->_pathsData[$path]['regFilename'])) {
                     //make regular
                     $reg = $options['file_mask'];
                     $reg = str_replace('.', '\.', $reg);
                     $reg = str_replace('*', '.*?', $reg);
-                    $reg = "/^($reg)$/";
+                    $reg = "/^({$reg})$/{$modifiers}";
                 } else {
                     $reg = $this->_pathsData[$path]['regFilename'];
                 }
+
                 $resultFile = preg_match($reg, $valuePathInfo['basename']);
             } else {
                 $resultFile = ($options['file_mask'] == $valuePathInfo['basename']);
@@ -290,24 +352,23 @@ class Mage_Core_Model_File_Validator_AvailablePath extends Zend_Validate_Abstrac
                 $reg = str_replace(DS, '[\\' . DS . ']', $reg);
                 $reg = str_replace('?', '([^\\' . DS . ']+)', $reg);
                 $reg = str_replace('||', '(.*[\\' . DS . '])?', $reg);
-                $reg = "/^$reg$/";
+                $reg = "/^{$reg}$/{$modifiers}";
             } else {
                 $reg = $this->_pathsData[$path]['regDir'];
             }
-            $resultDir = preg_match($reg, $valuePathInfo['dirname'] . DS);
 
+            $resultDir = preg_match($reg, $valuePathInfo['dirname'] . DS);
             if ($protected && ($resultDir && $resultFile)) {
                 return false;
-            } elseif (!$protected && ($resultDir && $resultFile)) {
+            }
+
+            if (!$protected && ($resultDir && $resultFile)) {
                 //return true because one match with available path mask
                 return true;
             }
         }
-        if ($protected) {
-            return true;
-        } else {
-            //return false because no one match with available path mask
-            return false;
-        }
+
+        //return false because no one match with available path mask
+        return $protected;
     }
 }

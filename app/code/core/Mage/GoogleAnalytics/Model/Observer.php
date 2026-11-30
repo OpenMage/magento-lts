@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_GoogleAnalytics
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2022-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Google Analytics module observer
  *
- * @category   Mage
  * @package    Mage_GoogleAnalytics
  */
 class Mage_GoogleAnalytics_Model_Observer
@@ -31,6 +23,7 @@ class Mage_GoogleAnalytics_Model_Observer
         if (empty($orderIds) || !is_array($orderIds)) {
             return;
         }
+
         $block = Mage::app()->getFrontController()->getAction()->getLayout()->getBlock('google_analytics');
         if ($block) {
             $block->setOrderIds($orderIds);
@@ -54,6 +47,7 @@ class Mage_GoogleAnalytics_Model_Observer
         if ($processedProductsRegistry->offsetExists($item->getId())) {
             return;
         }
+
         $processedProductsRegistry[$item->getId()] = true;
         Mage::register('processed_quote_items_for_analytics', $processedProductsRegistry, true);
 
@@ -73,7 +67,7 @@ class Mage_GoogleAnalytics_Model_Observer
             }
         }
 
-        if ($addedQty || $removedQty) {
+        if ($addedQty > 0 || $removedQty > 0) {
             $product = $item->getProduct();
             $attribute = $product->getResource()->getAttribute('manufacturer');
             $manufacturer = $attribute ? $attribute->getFrontend()->getValue($product) : '';
@@ -81,19 +75,19 @@ class Mage_GoogleAnalytics_Model_Observer
                 'id' => $product->getId(),
                 'sku' => $product->getSku(),
                 'name' => $product->getName(),
-                'qty' => $addedQty ?: $removedQty,
+                'qty' => $addedQty > 0 ? $addedQty : $removedQty,
                 'price' => $product->getFinalPrice(),
                 'manufacturer' => $manufacturer,
-                'category' => Mage::helper('googleanalytics')->getLastCategoryName($product)
+                'category' => Mage::helper('googleanalytics')->getLastCategoryName($product),
             ];
 
             $session = Mage::getSingleton('core/session');
-            if ($addedQty) {
-                $addedProducts = $session->getAddedProductsForAnalytics() ?: [];
+            if ($addedQty > 0) {
+                $addedProducts = $session->getAddedProductsForAnalytics() ?? [];
                 $addedProducts[] = $dataForAnalytics;
                 $session->setAddedProductsForAnalytics($addedProducts);
             } else {
-                $removedProducts = $session->getRemovedProductsForAnalytics() ?: [];
+                $removedProducts = $session->getRemovedProductsForAnalytics() ?? [];
                 $removedProducts[] = $dataForAnalytics;
                 $session->setRemovedProductsForAnalytics($removedProducts);
             }

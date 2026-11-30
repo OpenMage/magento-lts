@@ -1,23 +1,15 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Rss
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2021-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Review form block
  *
- * @category   Mage
  * @package    Mage_Rss
  */
 class Mage_Rss_Block_Catalog_Category extends Mage_Rss_Block_Catalog_Abstract
@@ -25,6 +17,7 @@ class Mage_Rss_Block_Catalog_Category extends Mage_Rss_Block_Catalog_Abstract
     /**
      * @throws Exception
      */
+    #[Override]
     protected function _construct()
     {
         /*
@@ -34,17 +27,18 @@ class Mage_Rss_Block_Catalog_Category extends Mage_Rss_Block_Catalog_Abstract
             'rss_catalog_category_'
             . $this->getRequest()->getParam('cid') . '_'
             . $this->getRequest()->getParam('store_id') . '_'
-            . Mage::getModel('customer/session')->getId()
+            . Mage::getModel('customer/session')->getId(),
         );
         $this->setCacheLifetime(600);
     }
 
     /**
      * @return string
+     * @throws Exception
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
-     * @throws Exception
      */
+    #[Override]
     protected function _toHtml()
     {
         $categoryId = $this->getRequest()->getParam('cid');
@@ -55,13 +49,13 @@ class Mage_Rss_Block_Catalog_Category extends Mage_Rss_Block_Catalog_Abstract
             if ($category->getId()) {
                 $layer = Mage::getSingleton('catalog/layer')->setStore($storeId);
                 //want to load all products no matter anchor or not
-                $category->setIsAnchor(true);
+                $category->setIsAnchor(1);
                 $newurl = $category->getUrl();
-                $title = $category->getName();
+                $title = $this->escapeHtml($category->getName());
                 $data = ['title' => $title,
-                        'description' => $title,
-                        'link'        => $newurl,
-                        'charset'     => 'UTF-8',
+                    'description' => $title,
+                    'link'        => $newurl,
+                    'charset'     => 'UTF-8',
                 ];
 
                 $rssObj->_addHeader($data);
@@ -88,7 +82,7 @@ class Mage_Rss_Block_Catalog_Category extends Mage_Rss_Block_Catalog_Abstract
                 $categoryProductCollection = $currentCategory
                     ->getProductCollection()
                     ->addAttributeToSort('updated_at', 'desc')
-                    ->setVisibility(Mage::getSingleton('catalog/product_visibility')->getVisibleInCatalogIds())
+                    ->setVisibility(Mage::getSingleton('catalog/product_visibility')::getVisibleInCatalogIds())
                     ->setCurPage(1)
                     ->setPageSize(50)
                 ;
@@ -102,6 +96,7 @@ class Mage_Rss_Block_Catalog_Category extends Mage_Rss_Block_Catalog_Abstract
                 }
             }
         }
+
         return $rssObj->createRssXml();
     }
 
@@ -126,8 +121,8 @@ class Mage_Rss_Block_Catalog_Category extends Mage_Rss_Block_Catalog_Abstract
         $helper = $this->helper('catalog/image');
 
         $description = '<table><tr>'
-                     . '<td><a href="' . $product->getProductUrl() . '"><img src="'
-                     . $helper->init($product, 'thumbnail')->resize(75, 75)
+                     . '<td><a href="' . $this->escapeUrl($product->getProductUrl()) . '"><img src="'
+                     . $this->escapeUrl($helper->init($product, 'thumbnail')->resize(75, 75))
                      . '" border="0" align="left" height="75" width="75"></a></td>'
                      . '<td  style="text-decoration:none;">' . $product->getDescription();
 
@@ -138,9 +133,9 @@ class Mage_Rss_Block_Catalog_Category extends Mage_Rss_Block_Catalog_Abstract
         $description .= '</td></tr></table>';
         $rssObj = $args['rssObj'];
         $data = [
-                'title'         => $product->getName(),
-                'link'          => $product->getProductUrl(),
-                'description'   => $description,
+            'title'         => $this->escapeHtml($product->getName()),
+            'link'          => $product->getProductUrl(),
+            'description'   => $description,
         ];
 
         $rssObj->_addEntry($data);

@@ -1,33 +1,27 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogIndex
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2019-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Event observer and indexer running application
  *
- * @category   Mage
  * @package    Mage_CatalogIndex
  */
 class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
 {
     protected $_parentProductIds = [];
+
     protected $_productIdsMassupdate = [];
 
-    protected function _construct()
-    {
-    }
+    /**
+     * @inheritDoc
+     */
+    protected function _construct() {}
 
     /**
      * Get indexer object
@@ -70,7 +64,7 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
     {
         $this->_getIndexer()->plainReindex(
             null,
-            Mage_CatalogIndex_Model_Indexer::REINDEX_TYPE_PRICE
+            Mage_CatalogIndex_Model_Indexer::REINDEX_TYPE_PRICE,
         );
         $this->clearPriceAggregation();
         return $this;
@@ -79,7 +73,7 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
     /**
      * Process product after save
      *
-     * @return  Mage_CatalogIndex_Model_Observer
+     * @return $this
      */
     public function processAfterSaveEvent(Varien_Event_Observer $observer)
     {
@@ -102,6 +96,7 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
             $this->_productIdsMassupdate = array_merge($this->_productIdsMassupdate, $parentProductIds);
             $productIds = array_merge($productIds, $parentProductIds);
         }
+
         $this->_getAggregator()->clearProductData($productIds);
         return $this;
     }
@@ -109,7 +104,7 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
     /**
      * Reindex price data after attribute scope change
      *
-     * @return  Mage_CatalogIndex_Model_Observer
+     * @return $this
      */
     public function processPriceScopeChange(Varien_Event_Observer $observer)
     {
@@ -117,17 +112,18 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
         if ($configOption->isValueChanged()) {
             $this->_getIndexer()->plainReindex(
                 null,
-                Mage_CatalogIndex_Model_Indexer::REINDEX_TYPE_PRICE
+                Mage_CatalogIndex_Model_Indexer::REINDEX_TYPE_PRICE,
             );
             $this->clearPriceAggregation();
         }
+
         return $this;
     }
 
     /**
      * Process catalog index after price rules were applied
      *
-     * @return  Mage_CatalogIndex_Model_Observer
+     * @return $this
      */
     public function processPriceRuleApplication(Varien_Event_Observer $observer)
     {
@@ -136,9 +132,10 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
         if ($productCondition) {
             $eventProduct = $productCondition;
         }
+
         $this->_getIndexer()->plainReindex(
             $eventProduct,
-            Mage_CatalogIndex_Model_Indexer::REINDEX_TYPE_PRICE
+            Mage_CatalogIndex_Model_Indexer::REINDEX_TYPE_PRICE,
         );
 
         $this->clearPriceAggregation();
@@ -148,7 +145,7 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
     /**
      * Cleanup product index after product delete
      *
-     * @return  Mage_CatalogIndex_Model_Observer
+     * @return $this
      */
     public function processAfterDeleteEvent(Varien_Event_Observer $observer)
     {
@@ -161,13 +158,14 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
         if ($parentProductIds) {
             $this->_getIndexer()->plainReindex($parentProductIds);
         }
+
         return $this;
     }
 
     /**
      * Process index data after attribute information was changed
      *
-     * @return  Mage_CatalogIndex_Model_Observer
+     * @return $this
      */
     public function processAttributeChangeEvent(Varien_Event_Observer $observer)
     {
@@ -176,7 +174,7 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
          */
         $attribute = $observer->getEvent()->getAttribute();
         $tags = [
-            Mage_Eav_Model_Entity_Attribute::CACHE_TAG . ':' . $attribute->getId()
+            Mage_Eav_Model_Entity_Attribute::CACHE_TAG . ':' . $attribute->getId(),
         ];
 
         if ($attribute->getOrigData('is_filterable') != $attribute->getIsFilterable()) {
@@ -195,7 +193,7 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
     /**
      * Create index for new store
      *
-     * @return  Mage_CatalogIndex_Model_Observer
+     * @return $this
      */
     public function processStoreAdd(Varien_Event_Observer $observer)
     {
@@ -207,7 +205,7 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
     /**
      * Rebuild index after catalog import
      *
-     * @return  Mage_CatalogIndex_Model_Observer
+     * @return $this
      */
     public function catalogProductImportAfter(Varien_Event_Observer $observer)
     {
@@ -228,13 +226,14 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
             $this->_getIndexer()->plainReindex();
             $this->_getAggregator()->clearCacheData();
         }
+
         return $this;
     }
 
     /**
      * Clear aggregated layered navigation data
      *
-     * @return  Mage_CatalogIndex_Model_Observer
+     * @return $this
      */
     public function cleanCache(Varien_Event_Observer $observer)
     {
@@ -244,13 +243,14 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
         if (empty($tagsArray) || in_array($tagName, $tagsArray)) {
             $this->_getAggregator()->clearCacheData();
         }
+
         return $this;
     }
 
     /**
      * Process index data after category save
      *
-     * @return  Mage_CatalogIndex_Model_Observer
+     * @return $this
      */
     public function catalogCategorySaveAfter(Varien_Event_Observer $observer)
     {
@@ -259,8 +259,9 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
         if ($category->getInitialSetupFlag()) {
             return $this;
         }
+
         $tags = [
-            Mage_Catalog_Model_Category::CACHE_TAG . ':' . $category->getPath()
+            Mage_Catalog_Model_Category::CACHE_TAG . ':' . $category->getPath(),
         ];
         $this->_getAggregator()->clearCacheData($tags);
         return $this;
@@ -274,7 +275,7 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
     public function clearPriceAggregation()
     {
         $this->_getAggregator()->clearCacheData([
-            Mage_Catalog_Model_Product_Type_Price::CACHE_TAG
+            Mage_Catalog_Model_Product_Type_Price::CACHE_TAG,
         ]);
         return $this;
     }
@@ -287,7 +288,7 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
     public function clearSearchLayerCache()
     {
         $this->_getAggregator()->clearCacheData([
-            Mage_CatalogSearch_Model_Query::CACHE_TAG
+            Mage_CatalogSearch_Model_Query::CACHE_TAG,
         ]);
         return $this;
     }
@@ -295,13 +296,14 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
     /**
      * Load parent ids for products before deleting
      *
-     * @return  Mage_CatalogIndex_Model_Observer
+     * @return $this
      */
     public function registerParentIds(Varien_Event_Observer $observer)
     {
         /** @var Mage_Catalog_Model_Product $product */
         $product = $observer->getEvent()->getProduct();
         $product->loadParentProductIds();
+
         $productIds = [$product->getId()];
         $productIds = array_merge($productIds, $product->getParentProductIds());
         $this->_getAggregator()->clearProductData($productIds);
@@ -311,7 +313,7 @@ class Mage_CatalogIndex_Model_Observer extends Mage_Core_Model_Abstract
     /**
      * Reindex producs after change websites associations
      *
-     * @return  Mage_CatalogIndex_Model_Observer
+     * @return $this
      */
     public function processProductsWebsitesChange(Varien_Event_Observer $observer)
     {

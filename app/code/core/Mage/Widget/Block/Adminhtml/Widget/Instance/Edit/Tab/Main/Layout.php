@@ -1,27 +1,19 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Widget
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2019-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Widget Instance page groups (predefined layouts group) to display on
  *
- * @category   Mage
  * @package    Mage_Widget
  *
  * @method Mage_Widget_Model_Widget_Instance getWidgetInstance()
- * @method $this setWidgetInstance(Mage_Widget_Model_Widget_Instance $value)
+ * @method $this                             setWidgetInstance(Mage_Widget_Model_Widget_Instance $value)
  */
 class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout extends Mage_Adminhtml_Block_Template implements Varien_Data_Form_Element_Renderer_Interface
 {
@@ -31,8 +23,9 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout extends M
     protected $_element = null;
 
     /**
-     * Internal constructor
+     * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         parent::_construct();
@@ -133,54 +126,56 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout extends M
      * - Products (product types depend on configuration)
      * - Generic (predefined) pages (all pages and single layout update)
      *
-     * @return array
+     * @return array<int, array<string, array<string, string|string[]>[]|string|string[]>>
      */
     protected function _getDisplayOnOptions()
     {
         $options = [];
         $options[] = [
             'value' => '',
-            'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('-- Please Select --'))
+            'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('-- Please Select --')),
         ];
         $options[] = [
             'label' => Mage::helper('widget')->__('Categories'),
             'value' => [
                 [
                     'value' => 'anchor_categories',
-                    'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('Anchor Categories'))
+                    'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('Anchor Categories')),
                 ],
                 [
                     'value' => 'notanchor_categories',
-                    'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('Non-Anchor Categories'))
-                ]
-            ]
+                    'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('Non-Anchor Categories')),
+                ],
+            ],
         ];
+        $productsOptions = [];
         foreach (Mage_Catalog_Model_Product_Type::getTypes() as $typeId => $type) {
             $productsOptions[] = [
-               'value' => $typeId . '_products',
-               'label' => $this->helper('core')->jsQuoteEscape($type['label'])
+                'value' => $typeId . '_products',
+                'label' => $this->helper('core')->jsQuoteEscape($type['label']),
             ];
         }
+
         array_unshift($productsOptions, [
             'value' => 'all_products',
-            'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('All Product Types'))
+            'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('All Product Types')),
         ]);
         $options[] = [
             'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('Products')),
-            'value' => $productsOptions
+            'value' => $productsOptions,
         ];
         $options[] = [
             'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('Generic Pages')),
             'value' => [
                 [
                     'value' => 'all_pages',
-                    'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('All Pages'))
+                    'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('All Pages')),
                 ],
                 [
                     'value' => 'pages',
-                    'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('Specified Page'))
-                ]
-            ]
+                    'label' => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('Specified Page')),
+                ],
+            ],
         ];
         return $options;
     }
@@ -199,7 +194,7 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout extends M
             'name' => 'anchor_categories',
             'layout_handle' => 'default,catalog_category_layered',
             'is_anchor_only' => 1,
-            'product_type_id' => ''
+            'product_type_id' => '',
         ];
         $container['notanchor'] = [
             'label' => 'Categories',
@@ -207,7 +202,7 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout extends M
             'name' => 'notanchor_categories',
             'layout_handle' => 'default,catalog_category_default',
             'is_anchor_only' => 0,
-            'product_type_id' => ''
+            'product_type_id' => '',
         ];
         $container['all_products'] = [
             'label' => 'Products',
@@ -215,18 +210,19 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout extends M
             'name' => 'all_products',
             'layout_handle' => 'default,catalog_product_view',
             'is_anchor_only' => '',
-            'product_type_id' => ''
+            'product_type_id' => '',
         ];
-        foreach (Mage_Catalog_Model_Product_Type::getTypes() as $typeId => $type) {
+        foreach (array_keys(Mage_Catalog_Model_Product_Type::getTypes()) as $typeId) {
             $container[$typeId] = [
                 'label' => 'Products',
                 'code' => 'products',
                 'name' => $typeId . '_products',
                 'layout_handle' => 'default,catalog_product_view,PRODUCT_TYPE_' . $typeId,
                 'is_anchor_only' => '',
-                'product_type_id' => $typeId
+                'product_type_id' => $typeId,
             ];
         }
+
         return $container;
     }
 
@@ -257,7 +253,7 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout extends M
             ->setData([
                 'label'     => Mage::helper('widget')->__('Add Layout Update'),
                 'onclick'   => 'WidgetInstance.addPageGroup({})',
-                'class'     => 'add'
+                'class'     => 'add',
             ]);
         return $button->toHtml();
     }
@@ -273,13 +269,16 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout extends M
             ->setData([
                 'label'     => $this->helper('core')->jsQuoteEscape(Mage::helper('widget')->__('Remove Layout Update')),
                 'onclick'   => 'WidgetInstance.removePageGroup(this)',
-                'class'     => 'delete'
+                'class'     => 'delete',
             ]);
         return $button->toHtml();
     }
 
     /**
      * Prepare and retrieve page groups data of widget instance
+     *
+     * The page id and the entity ids are inserted into the page group template as HTML,
+     * so they are cast and escaped here, which also covers values stored before they were validated.
      *
      * @return array
      */
@@ -290,16 +289,17 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout extends M
         if ($widgetInstance->getPageGroups()) {
             foreach ($widgetInstance->getPageGroups() as $pageGroup) {
                 $pageGroups[] = [
-                    'page_id' => $pageGroup['page_id'],
+                    'page_id' => (int) $pageGroup['page_id'],
                     'group' => $pageGroup['page_group'],
                     'block' => $pageGroup['block_reference'],
                     'for_value'   => $pageGroup['page_for'],
                     'layout_handle' => $pageGroup['layout_handle'],
-                    $pageGroup['page_group'] . '_entities' => $pageGroup['entities'],
-                    'template' => $pageGroup['page_template']
+                    $pageGroup['page_group'] . '_entities' => $this->escapeHtml((string) $pageGroup['entities']),
+                    'template' => $pageGroup['page_template'],
                 ];
             }
         }
+
         return $pageGroups;
     }
 }

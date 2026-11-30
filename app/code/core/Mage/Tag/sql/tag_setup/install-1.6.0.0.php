@@ -1,20 +1,13 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Tag
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2020-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
-/** @var Mage_Core_Model_Resource_Setup $installer */
+/** @var Mage_Core_Model_Resource_Setup $this */
 $installer = $this;
 $installer->startSetup();
 
@@ -47,7 +40,7 @@ $table = $installer->getConnection()
         $installer->getTable('customer/entity'),
         'entity_id',
         Varien_Db_Ddl_Table::ACTION_SET_NULL,
-        Varien_Db_Ddl_Table::ACTION_NO_ACTION
+        Varien_Db_Ddl_Table::ACTION_NO_ACTION,
     )
     ->addForeignKey(
         $installer->getFkName('tag/tag', 'first_store_id', 'core/store', 'store_id'),
@@ -55,7 +48,7 @@ $table = $installer->getConnection()
         $installer->getTable('core/store'),
         'store_id',
         Varien_Db_Ddl_Table::ACTION_SET_NULL,
-        Varien_Db_Ddl_Table::ACTION_NO_ACTION
+        Varien_Db_Ddl_Table::ACTION_NO_ACTION,
     )
     ->setComment('Tag');
 $installer->getConnection()->createTable($table);
@@ -99,23 +92,23 @@ $table = $installer->getConnection()
     ->addIndex(
         $installer->getIdxName('tag/relation', ['tag_id', 'customer_id', 'product_id', 'store_id'], Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE),
         ['tag_id', 'customer_id', 'product_id', 'store_id'],
-        ['type' => Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE]
+        ['type' => Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE],
     )
     ->addIndex(
         $installer->getIdxName('tag/relation', ['product_id']),
-        ['product_id']
+        ['product_id'],
     )
     ->addIndex(
         $installer->getIdxName('tag/relation', ['tag_id']),
-        ['tag_id']
+        ['tag_id'],
     )
     ->addIndex(
         $installer->getIdxName('tag/relation', ['customer_id']),
-        ['customer_id']
+        ['customer_id'],
     )
     ->addIndex(
         $installer->getIdxName('tag/relation', ['store_id']),
-        ['store_id']
+        ['store_id'],
     )
     ->addForeignKey(
         $installer->getFkName('tag/relation', 'customer_id', 'customer/entity', 'entity_id'),
@@ -123,7 +116,7 @@ $table = $installer->getConnection()
         $installer->getTable('customer/entity'),
         'entity_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->addForeignKey(
         $installer->getFkName('tag/relation', 'product_id', 'catalog/product', 'entity_id'),
@@ -131,7 +124,7 @@ $table = $installer->getConnection()
         $installer->getTable('catalog/product'),
         'entity_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->addForeignKey(
         $installer->getFkName('tag/relation', 'store_id', 'core/store', 'store_id'),
@@ -139,7 +132,7 @@ $table = $installer->getConnection()
         $installer->getTable('core/store'),
         'store_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->addForeignKey(
         $installer->getFkName('tag/relation', 'tag_id', 'tag/tag', 'tag_id'),
@@ -147,7 +140,7 @@ $table = $installer->getConnection()
         $installer->getTable('tag/tag'),
         'tag_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->setComment('Tag Relation');
 $installer->getConnection()->createTable($table);
@@ -201,11 +194,11 @@ $table = $installer->getConnection()
     ], 'Base Popularity')
     ->addIndex(
         $installer->getIdxName('tag/summary', ['store_id']),
-        ['store_id']
+        ['store_id'],
     )
     ->addIndex(
         $installer->getIdxName('tag/summary', ['tag_id']),
-        ['tag_id']
+        ['tag_id'],
     )
     ->addForeignKey(
         $installer->getFkName('tag/summary', 'store_id', 'core/store', 'store_id'),
@@ -213,7 +206,7 @@ $table = $installer->getConnection()
         $installer->getTable('core/store'),
         'store_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->addForeignKey(
         $installer->getFkName('tag/summary', 'tag_id', 'tag/tag', 'tag_id'),
@@ -221,7 +214,7 @@ $table = $installer->getConnection()
         $installer->getTable('tag/tag'),
         'tag_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->setComment('Tag Summary');
 $installer->getConnection()->createTable($table);
@@ -250,7 +243,7 @@ $table = $installer->getConnection()
     ], 'Base Popularity')
     ->addIndex(
         $installer->getIdxName('tag/properties', ['store_id']),
-        ['store_id']
+        ['store_id'],
     )
     ->addForeignKey(
         $installer->getFkName('tag/properties', 'store_id', 'core/store', 'store_id'),
@@ -258,7 +251,7 @@ $table = $installer->getConnection()
         $installer->getTable('core/store'),
         'store_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->addForeignKey(
         $installer->getFkName('tag/properties', 'tag_id', 'tag/tag', 'tag_id'),
@@ -266,7 +259,7 @@ $table = $installer->getConnection()
         $installer->getTable('tag/tag'),
         'tag_id',
         Varien_Db_Ddl_Table::ACTION_CASCADE,
-        Varien_Db_Ddl_Table::ACTION_CASCADE
+        Varien_Db_Ddl_Table::ACTION_CASCADE,
     )
     ->setComment('Tag Properties');
 $installer->getConnection()->createTable($table);

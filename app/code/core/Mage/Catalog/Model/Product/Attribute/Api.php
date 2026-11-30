@@ -1,27 +1,76 @@
 <?php
 
 /**
- * OpenMage
- *
- * This source file is subject to the Open Software License (OSL 3.0)
- * that is bundled with this package in the file LICENSE.txt.
- * It is also available at https://opensource.org/license/osl-3-0-php
- *
- * @category   Mage
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
- * @copyright  Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
- * @copyright  Copyright (c) 2020-2024 The OpenMage Contributors (https://www.openmage.org)
- * @license    https://opensource.org/licenses/osl-3.0.php  Open Software License (OSL 3.0)
  */
 
 /**
  * Catalog product attribute api
  *
- * @category   Mage
  * @package    Mage_Catalog
  */
 class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Resource
 {
+    /**
+     * Attribute properties that create() and update() take from the caller, at the top level of the input or in
+     * additional_fields. Extensions can add their own properties as child nodes of XML_PATH_ALLOWED_PROPERTIES.
+     */
+    public const ALLOWED_PROPERTIES = [
+        'apply_to',
+        'default_value',
+        'frontend_class',
+        'is_comparable',
+        'is_configurable',
+        'is_filterable',
+        'is_filterable_in_search',
+        'is_global',
+        'is_html_allowed_on_front',
+        'is_required',
+        'is_searchable',
+        'is_unique',
+        'is_used_for_price_rules',
+        'is_used_for_promo_rules',
+        'is_visible',
+        'is_visible_in_advanced_search',
+        'is_visible_on_front',
+        'is_wysiwyg_enabled',
+        'note',
+        'position',
+        'used_for_sort_by',
+        'used_in_product_listing',
+    ];
+
+    /**
+     * Keys a caller can never set through create() or update(), even when the configuration allows them: they
+     * identify the attribute, name classes that are instantiated whenever products load or save, or have their
+     * own validated input (code, input type, labels, options)
+     */
+    public const PROTECTED_PROPERTIES = [
+        'attribute_code',
+        'attribute_id',
+        'attribute_model',
+        'backend_model',
+        'backend_table',
+        'backend_type',
+        'default',
+        'entity_type_id',
+        'frontend_input',
+        'frontend_input_renderer',
+        'frontend_label',
+        'frontend_model',
+        'is_user_defined',
+        'option',
+        'source_model',
+    ];
+
+    /**
+     * Config node whose children name additional attribute properties the API accepts
+     */
+    public const XML_PATH_ALLOWED_PROPERTIES = 'global/catalog/product/attribute/api/allowed_properties';
+
     /**
      * Product entity type id
      *
@@ -41,7 +90,7 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
     /**
      * Retrieve attributes from specified attribute set
      *
-     * @param int $setId
+     * @param  int   $setId
      * @return array
      */
     public function items($setId)
@@ -69,7 +118,7 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
                     'code' => $attribute->getAttributeCode(),
                     'type' => $attribute->getFrontendInput(),
                     'required' => $attribute->getIsRequired(),
-                    'scope' => $scope
+                    'scope' => $scope,
                 ];
             }
         }
@@ -80,8 +129,8 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
     /**
      * Retrieve attribute options
      *
-     * @param int $attributeId
-     * @param string|int $store
+     * @param  int        $attributeId
+     * @param  int|string $store
      * @return array
      */
     public function options($attributeId, $store = null)
@@ -96,18 +145,15 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
         if (!$attribute) {
             $this->_fault('not_exists');
         }
+
         $options = [];
         if ($attribute->usesSource()) {
             $attribute->setStoreId($storeId);
             foreach ($attribute->getSource()->getAllOptions() as $optionId => $optionValue) {
-                if (is_array($optionValue)) {
-                    $options[] = $optionValue;
-                } else {
-                    $options[] = [
-                        'value' => $optionId,
-                        'label' => $optionValue
-                    ];
-                }
+                $options[] = is_array($optionValue) ? $optionValue : [
+                    'value' => $optionId,
+                    'label' => $optionValue,
+                ];
             }
         }
 
@@ -127,7 +173,7 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
     /**
      * Create new product attribute
      *
-     * @param array $data input data
+     * @param  array $data input data
      * @return int
      */
     public function create($data)
@@ -142,7 +188,8 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
         }
 
         //validate attribute_code
-        if (!preg_match('/^[a-z][a-z_0-9]{0,254}$/', $data['attribute_code'])) {
+        $attributeCode = $data['attribute_code'];
+        if (!is_string($attributeCode) || !preg_match('/^[a-z][a-z_0-9]{0,254}$/D', $attributeCode)) {
             $this->_fault('invalid_code');
         }
 
@@ -151,17 +198,22 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
         foreach ($this->types() as $type) {
             $allowedTypes[] = $type['value'];
         }
-        if (!in_array($data['frontend_input'], $allowedTypes)) {
+
+        $frontendInput = $data['frontend_input'] ?? null;
+        if (!in_array($frontendInput, $allowedTypes, true)) {
             $this->_fault('invalid_frontend_input');
         }
 
-        $data['source_model'] = $helper->getAttributeSourceModelByInputType($data['frontend_input']);
-        $data['backend_model'] = $helper->getAttributeBackendModelByInputType($data['frontend_input']);
-        if (!$model->getBackendType() && (is_null($model->getIsUserDefined()) || $model->getIsUserDefined() != 0)) {
-            $data['backend_type'] = $model->getBackendTypeByInput($data['frontend_input']);
-        }
-
+        // keeps only the properties a caller may set, so the values below are set after it
         $this->_prepareDataForSave($data);
+
+        $data['attribute_code'] = $attributeCode;
+        $data['frontend_input'] = $frontendInput;
+        $data['source_model'] = $helper->getAttributeSourceModelByInputType($frontendInput);
+        $data['backend_model'] = $helper->getAttributeBackendModelByInputType($frontendInput);
+        if (!$model->getBackendType() && (is_null($model->getIsUserDefined()) || $model->getIsUserDefined() != 0)) {
+            $data['backend_type'] = $model->getBackendTypeByInput($frontendInput);
+        }
 
         $model->addData($data);
         $model->setEntityTypeId($this->_entityTypeId);
@@ -171,8 +223,8 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
             $model->save();
             // clear translation cache because attribute labels are stored in translation
             Mage::app()->cleanCache([Mage_Core_Model_Translate::CACHE_TAG]);
-        } catch (Exception $e) {
-            $this->_fault('unable_to_save', $e->getMessage());
+        } catch (Exception $exception) {
+            $this->_fault('unable_to_save', $exception->getMessage());
         }
 
         return (int) $model->getId();
@@ -181,8 +233,8 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
     /**
      * Update product attribute
      *
-     * @param string|int $attribute attribute code or ID
-     * @param array $data
+     * @param  int|string $attribute attribute code or ID
+     * @param  array      $data
      * @return bool
      */
     public function update($attribute, $data)
@@ -193,10 +245,7 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
             $this->_fault('can_not_edit');
         }
 
-        $data['attribute_code'] = $model->getAttributeCode();
-        $data['is_user_defined'] = $model->getIsUserDefined();
-        $data['frontend_input'] = $model->getFrontendInput();
-
+        // keeps only the properties a caller may set, so the code, input type, backend and models stay as stored
         $this->_prepareDataForSave($data);
 
         $model->addData($data);
@@ -204,16 +253,17 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
             $model->save();
             // clear translation cache because attribute labels are stored in translation
             Mage::app()->cleanCache([Mage_Core_Model_Translate::CACHE_TAG]);
-        } catch (Exception $e) {
-            $this->_fault('unable_to_save', $e->getMessage());
+        } catch (Exception $exception) {
+            $this->_fault('unable_to_save', $exception->getMessage());
         }
+
         return true;
     }
 
     /**
      * Remove attribute
      *
-     * @param int|string $attribute attribute ID or code
+     * @param  int|string $attribute attribute ID or code
      * @return true|void
      */
     public function remove($attribute)
@@ -231,16 +281,16 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
         try {
             $model->delete();
             return true;
-        } catch (Exception $e) {
-            $this->_fault('can_not_delete', $e->getMessage());
+        } catch (Exception $exception) {
+            $this->_fault('can_not_delete', $exception->getMessage());
         }
     }
 
     /**
      * Get full information about attribute with list of options
      *
-     * @param int|string $attribute attribute ID or code
-     * @return array
+     * @param  int|string           $attribute attribute ID or code
+     * @return array<string, mixed>
      */
     public function info($attribute)
     {
@@ -257,13 +307,13 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
         $frontendLabels = [
             [
                 'store_id' => 0,
-                'label' => $model->getFrontendLabel()
-            ]
+                'label' => $model->getFrontendLabel(),
+            ],
         ];
         foreach ($model->getStoreLabels() as $storeId => $label) {
             $frontendLabels[] = [
                 'store_id' => $storeId,
-                'label' => $label
+                'label' => $label,
             ];
         }
 
@@ -282,53 +332,39 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
             'is_used_for_promo_rules' => $model->getIsUsedForPromoRules(),
             'is_visible_on_front' => $model->getIsVisibleOnFront(),
             'used_in_product_listing' => $model->getUsedInProductListing(),
-            'frontend_label' => $frontendLabels
+            'frontend_label' => $frontendLabels,
         ];
         if ($model->getFrontendInput() != 'price') {
             $result['scope'] = $scope;
         }
 
         // set additional fields to different types
-        switch ($model->getFrontendInput()) {
-            case 'text':
-                $result['additional_fields'] = [
-                    'frontend_class' => $model->getFrontendClass(),
-                    'is_html_allowed_on_front' => $model->getIsHtmlAllowedOnFront(),
-                    'used_for_sort_by' => $model->getUsedForSortBy()
-                ];
-                break;
-            case 'textarea':
-                $result['additional_fields'] = [
-                    'is_wysiwyg_enabled' => $model->getIsWysiwygEnabled(),
-                    'is_html_allowed_on_front' => $model->getIsHtmlAllowedOnFront(),
-                ];
-                break;
-            case 'date':
-            case 'boolean':
-                $result['additional_fields'] = [
-                    'used_for_sort_by' => $model->getUsedForSortBy()
-                ];
-                break;
-            case 'multiselect':
-                $result['additional_fields'] = [
-                    'is_filterable' => $model->getIsFilterable(),
-                    'is_filterable_in_search' => $model->getIsFilterableInSearch(),
-                    'position' => $model->getPosition()
-                ];
-                break;
-            case 'select':
-            case 'price':
-                $result['additional_fields'] = [
-                    'is_filterable' => $model->getIsFilterable(),
-                    'is_filterable_in_search' => $model->getIsFilterableInSearch(),
-                    'position' => $model->getPosition(),
-                    'used_for_sort_by' => $model->getUsedForSortBy()
-                ];
-                break;
-            default:
-                $result['additional_fields'] = [];
-                break;
-        }
+        $result['additional_fields'] = match ($model->getFrontendInput()) {
+            'text' => [
+                'frontend_class' => $model->getFrontendClass(),
+                'is_html_allowed_on_front' => $model->getIsHtmlAllowedOnFront(),
+                'used_for_sort_by' => $model->getUsedForSortBy(),
+            ],
+            'textarea' => [
+                'is_wysiwyg_enabled' => $model->getIsWysiwygEnabled(),
+                'is_html_allowed_on_front' => $model->getIsHtmlAllowedOnFront(),
+            ],
+            'date', 'boolean' => [
+                'used_for_sort_by' => $model->getUsedForSortBy(),
+            ],
+            'multiselect' => [
+                'is_filterable' => $model->getIsFilterable(),
+                'is_filterable_in_search' => $model->getIsFilterableInSearch(),
+                'position' => $model->getPosition(),
+            ],
+            'select', 'price' => [
+                'is_filterable' => $model->getIsFilterable(),
+                'is_filterable_in_search' => $model->getIsFilterableInSearch(),
+                'position' => $model->getPosition(),
+                'used_for_sort_by' => $model->getUsedForSortBy(),
+            ],
+            default => [],
+        };
 
         // set options
         $options = $this->options($model->getId());
@@ -348,7 +384,7 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
      * Add option to select or multiselect attribute
      *
      * @param  int|string $attribute attribute ID or code
-     * @param  array $data
+     * @param  array      $data
      * @return bool
      */
     public function addOption($attribute, $data)
@@ -374,18 +410,19 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
                 $optionLabels[$storeId] = $labelText;
             }
         }
+
         // data in the following format is accepted by the model
         // it simulates parameters of the request made to
         // Mage_Adminhtml_Catalog_Product_AttributeController::saveAction()
         $modelData = [
             'option' => [
                 'value' => [
-                    'option_1' => $optionLabels
+                    'option_1' => $optionLabels,
                 ],
                 'order' => [
-                    'option_1' => (int) $data['order']
-                ]
-            ]
+                    'option_1' => (int) $data['order'],
+                ],
+            ],
         ];
         if ($data['is_default']) {
             $modelData['default'][] = 'option_1';
@@ -394,8 +431,8 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
         $model->addData($modelData);
         try {
             $model->save();
-        } catch (Exception $e) {
-            $this->_fault('unable_to_add_option', $e->getMessage());
+        } catch (Exception $exception) {
+            $this->_fault('unable_to_add_option', $exception->getMessage());
         }
 
         return true;
@@ -405,7 +442,7 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
      * Remove option from select or multiselect attribute
      *
      * @param  int|string $attribute attribute ID or code
-     * @param  int $optionId option to remove ID
+     * @param  int        $optionId  option to remove ID
      * @return bool
      */
     public function removeOption($attribute, $optionId)
@@ -422,67 +459,102 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
         $modelData = [
             'option' => [
                 'value' => [
-                    $optionId => []
+                    $optionId => [],
                 ],
                 'delete' => [
-                    $optionId => '1'
-                ]
-            ]
+                    $optionId => '1',
+                ],
+            ],
         ];
         $model->addData($modelData);
         try {
             $model->save();
-        } catch (Exception $e) {
-            $this->_fault('unable_to_remove_option', $e->getMessage());
+        } catch (Exception $exception) {
+            $this->_fault('unable_to_remove_option', $exception->getMessage());
         }
 
         return true;
     }
 
     /**
+     * Retrieve the attribute properties a caller may set through create() and update()
+     *
+     * @return list<string>
+     */
+    protected function _getAllowedProperties()
+    {
+        $allowed = self::ALLOWED_PROPERTIES;
+        $node = Mage::app()->getConfig()->getNode(self::XML_PATH_ALLOWED_PROPERTIES);
+        if ($node instanceof Mage_Core_Model_Config_Element) {
+            foreach ($node->children() as $property) {
+                $allowed[] = $property->getName();
+            }
+        }
+
+        return array_values(array_diff(array_unique($allowed), self::PROTECTED_PROPERTIES));
+    }
+
+    /**
      * Prepare request input data for saving
      *
-     * @param array $data input data
+     * Only the allowed attribute properties are kept, from the top level of the input and from additional_fields,
+     * so a caller cannot replace the attribute code, id, entity type, backend type or models.
+     *
+     * @param  array              $data input data
+     * @throws Mage_Api_Exception
      */
     protected function _prepareDataForSave(&$data)
     {
         /** @var Mage_Catalog_Helper_Data $helperCatalog */
         $helperCatalog = Mage::helper('catalog');
 
-        if ($data['scope'] == 'global') {
+        $input = $data;
+        $allowed = array_flip($this->_getAllowedProperties());
+        $data = array_intersect_key($input, $allowed);
+
+        $scope = $input['scope'] ?? null;
+        if ($scope == 'global') {
             $data['is_global'] = Mage_Catalog_Model_Resource_Eav_Attribute::SCOPE_GLOBAL;
-        } elseif ($data['scope'] == 'website') {
+        } elseif ($scope == 'website') {
             $data['is_global'] = Mage_Catalog_Model_Resource_Eav_Attribute::SCOPE_WEBSITE;
         } else {
             $data['is_global'] = Mage_Catalog_Model_Resource_Eav_Attribute::SCOPE_STORE;
         }
-        if (!isset($data['is_configurable'])) {
-            $data['is_configurable'] = 0;
-        }
-        if (!isset($data['is_filterable'])) {
-            $data['is_filterable'] = 0;
-        }
-        if (!isset($data['is_filterable_in_search'])) {
-            $data['is_filterable_in_search'] = 0;
-        }
-        if (!isset($data['apply_to'])) {
-            $data['apply_to'] = [];
-        }
+
+        $data['is_configurable'] ??= 0;
+
+        $data['is_filterable'] ??= 0;
+
+        $data['is_filterable_in_search'] ??= 0;
+
+        $data['apply_to'] ??= [];
+
         // set frontend labels array with store_id as keys
-        if (isset($data['frontend_label']) && is_array($data['frontend_label'])) {
+        if (isset($input['frontend_label']) && is_array($input['frontend_label'])) {
             $labels = [];
-            foreach ($data['frontend_label'] as $label) {
+            foreach ($input['frontend_label'] as $label) {
                 $storeId = $label['store_id'];
                 $labelText = $helperCatalog->stripTags($label['label']);
                 $labels[$storeId] = $labelText;
             }
+
             $data['frontend_label'] = $labels;
+        } elseif (isset($input['frontend_label']) && is_scalar($input['frontend_label'])) {
+            $data['frontend_label'] = $helperCatalog->stripTags((string) $input['frontend_label']);
         }
+
         // set additional fields
-        if (isset($data['additional_fields']) && is_array($data['additional_fields'])) {
-            $data = array_merge($data, $data['additional_fields']);
-            unset($data['additional_fields']);
+        if (isset($input['additional_fields']) && is_array($input['additional_fields'])) {
+            $data = array_merge($data, array_intersect_key($input['additional_fields'], $allowed));
         }
+
+        // the class is printed into form inputs: allow only CSS class names
+        if (isset($data['frontend_class'])
+            && (!is_string($data['frontend_class']) || preg_match('/^[a-zA-Z0-9_\- ]*$/D', $data['frontend_class']) !== 1)
+        ) {
+            $this->_fault('invalid_parameters');
+        }
+
         //default value
         if (!empty($data['default_value'])) {
             $data['default_value'] = $helperCatalog->stripTags($data['default_value']);
@@ -492,7 +564,7 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
     /**
      * Load model by attribute ID or code
      *
-     * @param int|string $attribute
+     * @param  int|string                                $attribute
      * @return Mage_Catalog_Model_Resource_Eav_Attribute
      */
     protected function _getAttribute($attribute)
