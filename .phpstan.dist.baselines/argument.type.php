@@ -7027,11 +7027,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/shipment/view/tracking.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $address of method Mage_Adminhtml_Block_Sales_Order_View_Info::getAddressEditLink() expects Mage_Sales_Model_Order_Address, Mage_Sales_Model_Order_Address|false given.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/info.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $string of function nl2br expects string, array<string|null>|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/recurring/profile/view/info.phtml',

@@ -17,7 +17,7 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
     /**
      * Product collection array
      *
-     * @var array
+     * @var array<Mage_Catalog_Model_Product>
      */
     protected $_products = [];
 
@@ -93,11 +93,15 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
     /**
      * Retrieve product collection array
      *
-     * @return array
+     * @return array<Mage_Catalog_Model_Product>
      */
     public function getProducts()
     {
         return $this->_products;
+    }
+
+    public function isProductsEmpty() {
+        return $this->_products === [];
     }
 
     /**
@@ -120,6 +124,7 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
      */
     public function _getFilteredProductShortDescription(Mage_Catalog_Model_Product $product)
     {
+        /** @var null|string $shortDescription */
         $shortDescription = $product->getShortDescription();
         if (is_null($shortDescription) || $shortDescription === '') {
             return '';

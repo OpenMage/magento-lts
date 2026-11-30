@@ -262,11 +262,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Tag/Assigned/Grid.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Template::maliciousCodeFilter() should return string but returns array|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Template.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Urlrewrite_Category_Tree::getTreeArray() should return array|string but returns array<array<mixed>|bool|int|string|null>|int<min, -1>|int<1, max>|string|true.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Urlrewrite/Category/Tree.php',
@@ -1785,16 +1780,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Website::getStores() should return array<Mage_Core_Model_Store> but returns array|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Website.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Customer_Block_Address_Renderer_Default::_prepareAddressTemplateData() should return string but returns array<string>|string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Address/Renderer/Default.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Customer_Block_Address_Renderer_Default::getFormat() should return string but returns string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Address/Renderer/Default.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Customer_Block_Widget_Abstract::_getAttribute() should return Mage_Customer_Model_Attribute|false but returns Mage_Eav_Model_Entity_Attribute_Abstract|false.',
