@@ -157,11 +157,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "*" between string|false|null and 0.3 results in an error.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Indexer/Price.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Binary operation "+" between int<0, max> and string|false|null results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Indexer/Price.php',
@@ -170,11 +165,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "*" between string|false|null and float results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Resource/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "*" between string|false|null and 0.3 results in an error.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Indexer/Stock.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "+" between int<0, max> and string|false|null results in an error.',
@@ -370,6 +360,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between array<string|null>|string|null and string results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/catalog/category/edit/form.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Binary operation "." between array<string|null>|string|null and \' \' results in an error.',
+    'count' => 6,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/shipment/packaging/packed.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between \' (\' and array<string|null>|string|null results in an error.',

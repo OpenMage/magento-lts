@@ -25,6 +25,13 @@ trait PathValidatorTrait
         yield 'parent group returns decrypted children' => ['payment/paypal'];
         yield 'parent section returns decrypted children' => ['payment'];
         yield 'surrounding slashes' => ['/payment/paypal/client_secret/'];
+        yield 'attribute selector on the field' => ['payment/paypal/client_secret@x='];
+        yield 'quoted attribute selector on the field' => ['payment/paypal/client_secret@x=""'];
+        yield 'attribute selector on the group' => ['payment/paypal@x=/client_secret'];
+        yield 'attribute selector on the section' => ['payment@x=/paypal/client_secret'];
+        yield 'attribute selector on an unencrypted field' => ['general/store_information/name@x='];
+        yield 'empty segment' => ['payment//paypal/client_secret'];
+        yield 'surrounding whitespace' => [' payment/paypal/client_secret'];
     }
 
     public static function provideUnencryptedConfigPaths(): Generator
@@ -32,5 +39,6 @@ trait PathValidatorTrait
         yield 'store name' => ['general/store_information/name'];
         yield 'sibling sharing a prefix' => ['payment/paypal/client_secret_not'];
         yield 'empty' => [''];
+        yield 'hyphen and dot in a segment' => ['some-module/group.name/field_1'];
     }
 }
