@@ -14,6 +14,29 @@
         </Mage_Paypal>
     </modules>
     <global>
+        <paypal>
+            <funding_sources>
+                <paypal>
+                    <label>PayPal</label>
+                    <button_tag>paypal-button</button_tag>
+                    <session>createPayPalOneTimePaymentSession</session>
+                    <required>1</required>
+                    <sort_order>10</sort_order>
+                </paypal>
+                <paylater>
+                    <label>Pay Later</label>
+                    <button_tag>paypal-pay-later-button</button_tag>
+                    <session>createPayLaterOneTimePaymentSession</session>
+                    <sort_order>20</sort_order>
+                </paylater>
+                <credit>
+                    <label>PayPal Credit</label>
+                    <button_tag>paypal-credit-button</button_tag>
+                    <session>createPayPalCreditOneTimePaymentSession</session>
+                    <sort_order>30</sort_order>
+                </credit>
+            </funding_sources>
+        </paypal>
         <models>
             <paypal>
                 <class>Mage_Paypal_Model</class>
@@ -190,8 +213,6 @@
                 <retry_status_codes>408,413,429,500,502,503,504,521,522,524</retry_status_codes>
                 <retry_http_methods>GET,PUT</retry_http_methods>
                 <button_label>paypal</button_label>
-                <show_paylater_button>0</show_paylater_button>
-                <show_credit_button>0</show_credit_button>
                 <visible_on_product>0</visible_on_product>
                 <visible_on_cart>0</visible_on_cart>
             </paypal>

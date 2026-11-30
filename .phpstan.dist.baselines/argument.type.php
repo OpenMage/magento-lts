@@ -4772,11 +4772,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Order.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $value of method PaypalServerSdkLib\\Models\\Builders\\OrderRequestBuilder::paymentSource() expects PaypalServerSdkLib\\Models\\PaymentSource|null, object given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Order.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $purchaseUnits of static method PaypalServerSdkLib\\Models\\Builders\\OrderRequestBuilder::init() expects array<PaypalServerSdkLib\\Models\\PurchaseUnitRequest>, array<int, object> given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Order.php',

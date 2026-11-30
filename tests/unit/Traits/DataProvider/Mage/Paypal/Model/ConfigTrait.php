@@ -125,4 +125,21 @@ trait ConfigTrait
         yield 'pay' => ['pay', 'pay'];
         yield 'label without a v6 type' => ['', 'installment'];
     }
+
+    /**
+     * Each case: the funding source the request names, the one the order is built with
+     * (Pay Later enabled, Credit disabled).
+     *
+     * @return array<string, array{0: null|string, 1: string}>
+     */
+    public static function provideFundingSourceData(): array
+    {
+        return [
+            'PayPal wallet' => ['paypal', 'paypal'],
+            'enabled Pay Later' => ['paylater', 'paylater'],
+            'disabled Credit' => ['credit', 'paypal'],
+            'method the store does not offer' => ['p24', 'paypal'],
+            'nothing named' => [null, 'paypal'],
+        ];
+    }
 }

@@ -14,6 +14,8 @@ namespace OpenMage\Tests\Unit\Mage\Paypal\Model;
 use Mage;
 use Mage_Core_Model_Session;
 use Mage_Paypal_Model_Cart;
+use Mage_Paypal_Model_Config;
+use Mage_Paypal_Model_Funding_SourceInterface;
 use Mage_Paypal_Model_Helper;
 use Mage_Paypal_Model_Order as Subject;
 use Mage_Sales_Model_Quote;
@@ -23,7 +25,10 @@ use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Paypal\Model\OrderTrait;
 use PaypalServerSdkLib\Models\Builders\AmountWithBreakdownBuilder;
 use PaypalServerSdkLib\Models\Builders\ItemBuilder;
 use PaypalServerSdkLib\Models\Builders\MoneyBuilder;
+use PaypalServerSdkLib\Models\Builders\PaymentSourceBuilder;
 use PaypalServerSdkLib\Models\Builders\PurchaseUnitRequestBuilder;
+use PaypalServerSdkLib\Models\Builders\VenmoWalletRequestBuilder;
+use ReflectionMethod;
 
 final class OrderTest extends OpenMageTest
 {
@@ -276,5 +281,34 @@ final class OrderTest extends OpenMageTest
         }
 
         self::assertSame('SET_PROVIDED_ADDRESS', $request['payment_source']['paypal']['experience_context']['shipping_preference']);
+    }
+
+    /**
+     * A module that registers a funding source with a payment_source_model decides its payment source.
+     *
+     * @group Model
+     */
+    public function testRegisteredFundingSourceBuildsItsOwnPaymentSource(): void
+    {
+        $paymentSource = PaymentSourceBuilder::init()->venmo(VenmoWalletRequestBuilder::init()->build())->build();
+        $builder = $this->createMock(Mage_Paypal_Model_Funding_SourceInterface::class);
+        $builder->expects(self::once())->method('buildPaymentSource')->willReturn($paymentSource);
+        $config = Mage::app()->getConfig();
+        $config->setNode(Mage_Paypal_Model_Config::XML_PATH_FUNDING_SOURCES . '/venmo/session', 'createVenmoOneTimePaymentSession');
+        $config->setNode(Mage_Paypal_Model_Config::XML_PATH_FUNDING_SOURCES . '/venmo/payment_source_model', 'example/venmo');
+        Mage::unregister('_singleton/example/venmo');
+        Mage::register('_singleton/example/venmo', $builder);
+        Mage::app()->getStore()->setConfig('payment/paypal/funding_sources', 'venmo');
+
+        try {
+            $result = (new ReflectionMethod(Subject::class, '_buildPaymentSource'))
+                ->invoke(new Subject(), Mage::getModel('sales/quote'), 'venmo', null, null);
+        } finally {
+            Mage::unregister('_singleton/example/venmo');
+            $node = $config->getNode(Mage_Paypal_Model_Config::XML_PATH_FUNDING_SOURCES);
+            unset($node->venmo);
+        }
+
+        self::assertSame($paymentSource, $result);
     }
 }

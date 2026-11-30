@@ -34,12 +34,6 @@ class PayPalSdk {
 
     static instancePromises = new Map();
 
-    static BUTTONS = [
-        { source: 'paypal', tag: 'paypal-button', session: 'createPayPalOneTimePaymentSession' },
-        { source: 'paylater', tag: 'paypal-pay-later-button', session: 'createPayLaterOneTimePaymentSession', option: 'payLaterEnabled' },
-        { source: 'credit', tag: 'paypal-credit-button', session: 'createPayPalCreditOneTimePaymentSession', option: 'creditEnabled' }
-    ];
-
     static loadScript(url) {
         if (window.paypal?.createInstance) {
             return Promise.resolve();
@@ -97,8 +91,8 @@ class PayPalSdk {
      * the browser blocks the PayPal window.
      *
      * @param {HTMLElement} container
-     * @param {object} config sdkUrl, clientId, pageType, locale, currencyCode, amount, buttonType,
-     *                        payLaterEnabled, creditEnabled
+     * @param {object} config sdkUrl, clientId, pageType, locale, currencyCode, amount, buttonType, and buttons:
+     *                        the funding sources the store offers as {source, tag, session}, in display order
      * @param {object} handlers validate(), createOrder(source) => Promise<{orderId}>, onApprove(data),
      *                          onCancel(data), onError(error)
      * @returns {Promise<{destroy: Function}>}
@@ -113,8 +107,8 @@ class PayPalSdk {
 
         const sessions = [];
         const elements = [];
-        PayPalSdk.BUTTONS.forEach(button => {
-            if ((button.option && !config[button.option]) || !methods.isEligible(button.source)) {
+        (config.buttons || []).forEach(button => {
+            if (typeof instance[button.session] !== 'function' || !methods.isEligible(button.source)) {
                 return;
             }
 

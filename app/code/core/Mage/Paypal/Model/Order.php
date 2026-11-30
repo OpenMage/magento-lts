@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 use PaypalServerSdkLib\Models\Address;
 use PaypalServerSdkLib\Models\Payer;
+use PaypalServerSdkLib\Models\PaymentSource;
 use PaypalServerSdkLib\Models\Item;
 use PaypalServerSdkLib\Models\Builders\PurchaseUnitRequestBuilder;
 use PaypalServerSdkLib\Models\Builders\OrderRequestBuilder;
@@ -22,18 +23,6 @@ use PaypalServerSdkLib\Models\Builders\NameBuilder;
 use PaypalServerSdkLib\Http\ApiResponse;
 use PaypalServerSdkLib\Models\Builders\MoneyBuilder;
 use PaypalServerSdkLib\Models\Builders\PaymentSourceBuilder;
-use PaypalServerSdkLib\Models\Builders\MybankPaymentRequestBuilder;
-use PaypalServerSdkLib\Models\Builders\BancontactPaymentRequestBuilder;
-use PaypalServerSdkLib\Models\Builders\BlikPaymentRequestBuilder;
-use PaypalServerSdkLib\Models\Builders\EpsPaymentRequestBuilder;
-use PaypalServerSdkLib\Models\Builders\GiropayPaymentRequestBuilder;
-use PaypalServerSdkLib\Models\Builders\IdealPaymentRequestBuilder;
-use PaypalServerSdkLib\Models\Builders\P24PaymentRequestBuilder;
-use PaypalServerSdkLib\Models\Builders\SofortPaymentRequestBuilder;
-use PaypalServerSdkLib\Models\Builders\TrustlyPaymentRequestBuilder;
-use PaypalServerSdkLib\Models\Builders\ApplePayRequestBuilder;
-use PaypalServerSdkLib\Models\Builders\GooglePayRequestBuilder;
-use PaypalServerSdkLib\Models\Builders\VenmoWalletRequestBuilder;
 use PaypalServerSdkLib\Models\Builders\PaypalWalletBuilder;
 use PaypalServerSdkLib\Models\Builders\PaypalWalletExperienceContextBuilder;
 use PaypalServerSdkLib\Models\Builders\ShippingDetailsBuilder;
@@ -50,16 +39,15 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
     /**
      * Create PayPal order via API
      *
-     * @param  Mage_Sales_Model_Quote                            $quote                   Customer quote
-     * @param  null|string                                       $fundingSource           Funding source for the order, e.g., 'mybank'
+     * @param  null|string                                       $fundingSource           the button the buyer clicked: paypal, paylater, credit or a registered one
      * @param  bool                                              $useQuoteShippingAddress Ship to the address entered at checkout instead of one picked on PayPal
      * @return array{success: bool, id?: string, error?: string}
      * @throws Mage_Paypal_Model_Exception
      */
     public function createOrder(Mage_Sales_Model_Quote $quote, ?string $fundingSource, bool $useQuoteShippingAddress = false): array
     {
-        // Normalize to a defined funding source; 'paypal' is the wallet default.
-        $fundingSource = $fundingSource ?: 'paypal';
+        // The buyer's request names the funding source; only one the store offers may build the order
+        $fundingSource = Mage::helper('paypal')->getConfig($quote->getStoreId())->normalizeFundingSource($fundingSource);
 
         try {
             $this->getHelper()->validateQuoteForPayment($quote);
@@ -119,6 +107,7 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
 
         if ($fundingSource) {
             $paymentSource = $this->_buildPaymentSource(
+                $quote,
                 $fundingSource,
                 $payer,
                 $this->getShippingPreference($quote, $useQuoteShippingAddress),
@@ -132,100 +121,43 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
     }
 
     /**
-     * Build a PayPal payment source based on funding source type
+     * The PayPal wallet funds paypal, paylater and credit; a funding source registered with a
+     * payment_source_model builds its own payment source.
      *
-     * @param  string      $fundingSource      The funding source type
-     * @param  null|object $payer              The payer object containing customer information
-     * @param  null|string $shippingPreference PayPal wallet shipping preference; null keeps PayPal's default
-     * @return null|object The built payment source object, or null for default payment methods
+     * @throws Mage_Paypal_Model_Exception
      */
-    private function _buildPaymentSource(string $fundingSource, ?object $payer, ?string $shippingPreference = null): ?object
-    {
-        $paymentSourceBuilder = PaymentSourceBuilder::init();
+    private function _buildPaymentSource(
+        Mage_Sales_Model_Quote $quote,
+        string $fundingSource,
+        ?Payer $payer,
+        ?string $shippingPreference = null
+    ): ?PaymentSource {
+        $sources = Mage::helper('paypal')->getConfig($quote->getStoreId())->getFundingSources();
+        $model = $sources[$fundingSource]['payment_source_model'] ?? '';
+        if ($model !== '') {
+            $builder = Mage::getSingleton($model);
+            if (!$builder instanceof Mage_Paypal_Model_Funding_SourceInterface) {
+                throw new Mage_Paypal_Model_Exception(sprintf(
+                    'The payment source model of PayPal funding source "%s" must implement Mage_Paypal_Model_Funding_SourceInterface.',
+                    $fundingSource,
+                ));
+            }
 
-        // Wallet methods that need no payer details.
-        switch ($fundingSource) {
-            case 'applepay':
-                return $paymentSourceBuilder->applePay(ApplePayRequestBuilder::init()->build())->build();
-            case 'googlepay':
-                return $paymentSourceBuilder->googlePay(GooglePayRequestBuilder::init()->build())->build();
-            case 'venmo':
-                return $paymentSourceBuilder->venmo(VenmoWalletRequestBuilder::init()->build())->build();
-
-                // Pay Later and PayPal Credit are funded through the buyer's PayPal wallet.
-            case 'paylater':
-            case 'credit':
-            case 'paypal':
-                // The wallet itself needs no payer details, but set return/cancel URLs so the
-                // order also works as a redirect flow: when a post-approval patch raises the total
-                // beyond PayPal's tolerance, the capture fails with PAYER_ACTION_REQUIRED and the
-                // buyer must re-approve on paypal.com — without a return_url that page has nowhere
-                // to send them back to. Harmless for the JS popup flow, which never redirects.
-                return $paymentSourceBuilder->paypal(
-                    PaypalWalletBuilder::init()->experienceContext(
-                        PaypalWalletExperienceContextBuilder::init()
-                            ->returnUrl(Mage::getUrl('paypal/express/return', ['_secure' => true]))
-                            ->cancelUrl(Mage::getUrl('paypal/express/cancelReturn', ['_secure' => true]))
-                            ->shippingPreference($shippingPreference)
-                            ->build(),
-                    )->build(),
-                )->build();
-
-                // Card fields render inline; no explicit payment source needed.
-            case 'card':
-                return null;
-
-            default:
-                break;
+            return $builder->buildPaymentSource($quote, $payer, $shippingPreference);
         }
 
-        // Remaining methods (local bank redirects) require payer details.
-        if ($payer === null) {
-            return null;
-        }
-
-        $nameObj = $payer->getName();
-        $addressObj = $payer->getAddress();
-        $name = $nameObj->getGivenName() . ' ' . $nameObj->getSurname();
-        $country = $addressObj->getCountryCode();
-        $email = $payer->getEmailAddress() ?? 'noreply@example.com';
-        switch ($fundingSource) {
-            // Payment methods requiring name and country
-            case 'mybank':
-                $paymentSourceBuilder->mybank(MybankPaymentRequestBuilder::init($name, $country)->build());
-                break;
-            case 'bancontact':
-                $paymentSourceBuilder->bancontact(BancontactPaymentRequestBuilder::init($name, $country)->build());
-                break;
-            case 'blik':
-                $paymentSourceBuilder->blik(BlikPaymentRequestBuilder::init($name, $country)->build());
-                break;
-            case 'eps':
-                $paymentSourceBuilder->eps(EpsPaymentRequestBuilder::init($name, $country)->build());
-                break;
-            case 'giropay':
-                $paymentSourceBuilder->giropay(GiropayPaymentRequestBuilder::init($name, $country)->build());
-                break;
-            case 'ideal':
-                $paymentSourceBuilder->ideal(IdealPaymentRequestBuilder::init($name, $country)->build());
-                break;
-            case 'sofort':
-                $paymentSourceBuilder->sofort(SofortPaymentRequestBuilder::init($name, $country)->build());
-                break;
-
-                // Payment methods requiring name, email, and country
-            case 'p24':
-                $paymentSourceBuilder->p24(P24PaymentRequestBuilder::init($name, $email, $country)->build());
-                break;
-            case 'trustly':
-                $paymentSourceBuilder->trustly(TrustlyPaymentRequestBuilder::init($name, $country, $email)->build());
-                break;
-
-            default:
-                return null;
-        }
-
-        return $paymentSourceBuilder->build();
+        // Return and cancel URLs let the order also work as a redirect flow: when a post-approval patch raises
+        // the total beyond PayPal's tolerance, the capture fails with PAYER_ACTION_REQUIRED and the buyer must
+        // re-approve on paypal.com, which needs somewhere to send them back to. The JS popup never redirects.
+        return PaymentSourceBuilder::init()->paypal(
+            PaypalWalletBuilder::init()->experienceContext(
+                PaypalWalletExperienceContextBuilder::init()
+                    ->returnUrl(Mage::getUrl('paypal/express/return', ['_secure' => true]))
+                    ->cancelUrl(Mage::getUrl('paypal/express/cancelReturn', ['_secure' => true]))
+                    ->shippingPreference($shippingPreference)
+                    ->build(),
+            )->build(),
+        )->build();
     }
 
     /**
@@ -361,7 +293,7 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
     /**
      * Build payer object from billing address
      */
-    public function buildPayerFromBillingAddress(Mage_Sales_Model_Quote $quote): ?object
+    public function buildPayerFromBillingAddress(Mage_Sales_Model_Quote $quote): ?Payer
     {
         $billingAddress = $quote->getBillingAddress();
 

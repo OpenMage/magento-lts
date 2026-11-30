@@ -25,6 +25,12 @@ class Mage_Paypal_Model_Config extends Varien_Object
 
     public const PAGE_TYPE_PRODUCT = 'product-details';
 
+    public const FUNDING_SOURCE_PAYPAL = 'paypal';
+
+    public const XML_PATH_FUNDING_SOURCES = 'global/paypal/funding_sources';
+
+    public const CONFIG_FIELD_FUNDING_SOURCES = 'funding_sources';
+
     /**
      * API credentials cache, keyed by store id so website-scoped
      * credentials are not leaked across stores.
@@ -143,7 +149,7 @@ class Mage_Paypal_Model_Config extends Varien_Object
      * Settings the storefront passes to PayPalSdk.renderButtons().
      *
      * @return array{sdkUrl: string, clientId: string, pageType: string, locale: string, currencyCode: string,
-     *               amount: string, buttonType: string, payLaterEnabled: bool, creditEnabled: bool}
+     *               amount: string, buttonType: string, buttons: list<array{source: string, tag: string, session: string}>}
      */
     public function getSdkConfig(string $pageType, string $currencyCode, ?float $amount = null, ?string $buttonType = null): array
     {
@@ -155,9 +161,73 @@ class Mage_Paypal_Model_Config extends Varien_Object
             'currencyCode' => $currencyCode,
             'amount' => $amount !== null && $amount > 0 ? number_format($amount, 2, '.', '') : '',
             'buttonType' => $buttonType ?? $this->getButtonType(),
-            'payLaterEnabled' => (bool) $this->getConfigData('show_paylater_button'),
-            'creditEnabled' => (bool) $this->getConfigData('show_credit_button'),
+            'buttons' => array_map(
+                static fn(string $code, array $source): array => ['source' => $code, 'tag' => $source['tag'], 'session' => $source['session']],
+                array_keys($this->getFundingSources()),
+                array_values($this->getFundingSources()),
+            ),
         ];
+    }
+
+    /**
+     * Every funding source registered under global/paypal/funding_sources, in button order.
+     *
+     * A module adds one with a node naming its label, button element and SDK session; the merchant then
+     * switches it on in the Additional Payment Buttons setting. A required one (the PayPal wallet) is always
+     * shown. payment_source_model (a Mage_Paypal_Model_Funding_SourceInterface) builds the payment source
+     * when the PayPal wallet's is not the right one.
+     *
+     * @return array<string, array{label: string, tag: string, session: string, required: bool, payment_source_model: string}>
+     */
+    public function getRegisteredFundingSources(): array
+    {
+        $node = Mage::app()->getConfig()->getNode(self::XML_PATH_FUNDING_SOURCES);
+        if (!$node instanceof Mage_Core_Model_Config_Element) {
+            return [];
+        }
+
+        $sources = [];
+        $sortOrders = [];
+        foreach ($node->children() as $code => $source) {
+            $sources[$code] = [
+                'label' => (string) $source->label,
+                'tag' => (string) $source->button_tag,
+                'session' => (string) $source->session,
+                'required' => (string) $source->required === '1',
+                'payment_source_model' => (string) $source->payment_source_model,
+            ];
+            $sortOrders[$code] = (int) $source->sort_order;
+        }
+
+        uksort($sources, static fn(string $left, string $right): int => $sortOrders[$left] <=> $sortOrders[$right]);
+
+        return $sources;
+    }
+
+    /**
+     * The registered funding sources the store shows, in button order.
+     *
+     * @return array<string, array{label: string, tag: string, session: string, required: bool, payment_source_model: string}>
+     */
+    public function getFundingSources(): array
+    {
+        $enabled = array_map(trim(...), explode(',', (string) $this->getConfigData(self::CONFIG_FIELD_FUNDING_SOURCES)));
+
+        return array_filter(
+            $this->getRegisteredFundingSources(),
+            static fn(array $source, string $code): bool => $source['required'] || in_array($code, $enabled, true),
+            ARRAY_FILTER_USE_BOTH,
+        );
+    }
+
+    /**
+     * The funding source the buyer clicked, or the PayPal wallet when it is not one the store offers.
+     */
+    public function normalizeFundingSource(?string $fundingSource): string
+    {
+        $fundingSource = (string) $fundingSource;
+
+        return array_key_exists($fundingSource, $this->getFundingSources()) ? $fundingSource : self::FUNDING_SOURCE_PAYPAL;
     }
 
     /**
