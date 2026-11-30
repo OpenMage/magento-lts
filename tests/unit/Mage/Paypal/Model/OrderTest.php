@@ -49,33 +49,28 @@ final class OrderTest extends OpenMageTest
      *
      * No synthetic "Rounding Adjustment" line items may be appended.
      *
-     * @param list<array{float, float, int}> $items
+     * @param list<array{float, int}> $items
      * @dataProvider provideRoundingScenarios
      * @group Model
      */
-    public function testReconcileCartForPaypalBalances(array $items, ?float $shipping, float $grandTotal, string $currency): void
+    public function testReconcileCartForPaypalBalances(array $items, float $tax, ?float $shipping, float $grandTotal, string $currency): void
     {
         $helper = Mage::helper('paypal');
         $itemObjects = [];
         $sumItems = 0.0;
-        $sumTax = 0.0;
 
-        foreach ($items as [$price, $tax, $qty]) {
-            $builder = ItemBuilder::init(
+        foreach ($items as [$price, $qty]) {
+            $itemObjects[] = ItemBuilder::init(
                 'Test item',
                 MoneyBuilder::init($currency, $helper->formatPrice($price, $currency))->build(),
                 (string) $qty,
-            );
-            if ($tax > 0) {
-                $builder->tax(MoneyBuilder::init($currency, $helper->formatPrice($tax, $currency))->build());
-            }
-
-            $itemObjects[] = $builder->build();
+            )->build();
             $sumItems += $price * $qty;
-            $sumTax   += $tax * $qty;
         }
 
-        $totals = [];
+        $totals = [
+            Mage_Paypal_Model_Cart::TOTAL_TAX => MoneyBuilder::init($currency, $helper->formatPrice($tax, $currency))->build(),
+        ];
         if ($shipping !== null) {
             $totals[Mage_Paypal_Model_Cart::TOTAL_SHIPPING] = MoneyBuilder::init(
                 $currency,
@@ -97,13 +92,13 @@ final class OrderTest extends OpenMageTest
         // No synthetic line items were appended.
         self::assertCount(count($items), $result['items']);
 
-        // Invariant 1: item_total / tax_total are derived from the line items.
+        // Invariant 1: item_total is derived from the line items; tax_total is the quote's tax.
         self::assertSame(
             $helper->formatPrice($sumItems, $currency),
             $totals[Mage_Paypal_Model_Cart::TOTAL_SUBTOTAL]->getValue(),
         );
         self::assertSame(
-            $helper->formatPrice($sumTax, $currency),
+            $helper->formatPrice($tax, $currency),
             $totals[Mage_Paypal_Model_Cart::TOTAL_TAX]->getValue(),
         );
 
@@ -182,6 +177,32 @@ final class OrderTest extends OpenMageTest
         self::assertSame('1 Main St', $address['address_line_1'] ?? null);
         self::assertSame('Apt 2', $address['address_line_2'] ?? null);
         self::assertSame('CA', $address['admin_area_1'] ?? null);
+    }
+
+    /**
+     * A cart or product shortcut starts with an empty billing address, which leaves the payer to PayPal.
+     *
+     * @group Model
+     */
+    public function testBuildPayerFromBillingAddressSkipsAnEmptyAddress(): void
+    {
+        $quote = Mage::getModel('sales/quote');
+        $quote->setBillingAddress(Mage::getModel('sales/quote_address'));
+
+        // Developer mode turns the null-country lookup in validate() into an exception
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
+            return true;
+        }, E_DEPRECATED | E_USER_DEPRECATED);
+        try {
+            $payer = self::$subject->buildPayerFromBillingAddress($quote);
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertNull($payer);
+        self::assertSame([], $deprecations);
     }
 
     /**

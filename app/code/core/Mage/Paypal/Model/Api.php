@@ -23,10 +23,8 @@ use PaypalServerSdkLib\PaypalServerSdkClient;
  */
 class Mage_Paypal_Model_Api extends Varien_Object
 {
-    // API preference constants
     public const PREFER_RETURN_REPRESENTATION = 'return=representation';
 
-    // Error messages
     public const ERROR_INVALID_QUOTE = 'Invalid quote provided';
 
     public const ERROR_EMPTY_ORDER_ID = 'Order ID cannot be empty';
@@ -199,9 +197,8 @@ class Mage_Paypal_Model_Api extends Varien_Object
     /**
      * Refund a captured payment
      *
-     * @param  string                      $captureId    PayPal capture ID
-     * @param  float                       $amount       Amount to refund
-     * @param  string                      $currencyCode Currency code
+     * @param  string                      $captureId PayPal capture ID
+     * @param  float                       $amount    Amount to refund
      * @throws Mage_Paypal_Model_Exception
      */
     public function refundCapturedPayment(

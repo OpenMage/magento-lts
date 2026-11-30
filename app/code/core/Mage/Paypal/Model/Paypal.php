@@ -16,7 +16,6 @@ declare(strict_types=1);
  */
 class Mage_Paypal_Model_Paypal extends Mage_Payment_Model_Method_Abstract
 {
-    // Payment method configuration
     protected $_code = 'paypal';
 
     protected $_formBlockType = 'paypal/form';
@@ -101,8 +100,7 @@ class Mage_Paypal_Model_Paypal extends Mage_Payment_Model_Method_Abstract
     /**
      * Refund payment method
      *
-     * @param  Varien_Object               $payment Payment object
-     * @param  float                       $amount  Refund amount
+     * @param  float                       $amount Refund amount
      * @throws Mage_Paypal_Model_Exception
      */
     #[Override]
@@ -115,8 +113,7 @@ class Mage_Paypal_Model_Paypal extends Mage_Payment_Model_Method_Abstract
     /**
      * Capture payment method
      *
-     * @param  Varien_Object               $payment Payment object
-     * @param  float                       $amount  Capture amount
+     * @param  float                       $amount Capture amount
      * @throws Mage_Paypal_Model_Exception
      */
     #[Override]
@@ -129,7 +126,6 @@ class Mage_Paypal_Model_Paypal extends Mage_Payment_Model_Method_Abstract
     /**
      * Void payment method
      *
-     * @param  Varien_Object               $payment Payment object
      * @throws Mage_Paypal_Model_Exception
      */
     #[Override]
@@ -142,7 +138,6 @@ class Mage_Paypal_Model_Paypal extends Mage_Payment_Model_Method_Abstract
     /**
      * Cancel payment method
      *
-     * @param  Varien_Object               $payment Payment object
      * @throws Mage_Paypal_Model_Exception
      */
     #[Override]

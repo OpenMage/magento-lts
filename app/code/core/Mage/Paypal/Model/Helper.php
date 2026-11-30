@@ -19,7 +19,6 @@ use PaypalServerSdkLib\Http\ApiResponse;
  */
 class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
 {
-    // Error messages
     private const ERROR_ZERO_AMOUNT = 'PayPal does not support processing orders with zero amount. To complete your purchase, proceed to the standard checkout process.';
 
     private const ERROR_UNVERIFIED_PAYMENT = 'Unable to verify the PayPal payment. Please restart PayPal checkout.';
@@ -98,9 +97,6 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
 
     /**
      * Logs an error message and exception details if debugging is enabled.
-     *
-     * @param string    $message   the error message
-     * @param Exception $exception the exception object
      */
     public function logError(string $message, Exception $exception): void
     {
@@ -470,7 +466,6 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
     /**
      * Handle API error response
      *
-     * @param  ApiResponse                 $response       API response
      * @param  string                      $defaultMessage Default error message
      * @throws Mage_Paypal_Model_Exception
      */
@@ -491,8 +486,7 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
     /**
      * Extract comprehensive error message from PayPal API response
      *
-     * @param ApiResponse $response       API response
-     * @param string      $defaultMessage Default error message
+     * @param string $defaultMessage Default error message
      */
     public function extractErrorMessage(ApiResponse $response, string $defaultMessage): string
     {
@@ -866,8 +860,7 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
     /**
      * Add order status comment
      *
-     * @param string      $action        Action performed (captured, authorized, etc.)
-     * @param null|string $transactionId Transaction ID
+     * @param string $action Action performed (captured, authorized, etc.)
      */
     public function addOrderComment(
         Mage_Sales_Model_Order|Mage_Sales_Model_Quote $quote,

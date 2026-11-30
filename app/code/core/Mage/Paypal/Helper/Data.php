@@ -103,8 +103,7 @@ class Mage_Paypal_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Constructs the URL to view a specific transaction in the PayPal merchant dashboard.
      *
-     * @param string $transactionId the transaction ID
-     * @param bool   $sandbox       whether to use the sandbox environment
+     * @param bool $sandbox whether to use the sandbox environment
      */
     public function getTransactionUrl(string $transactionId, bool $sandbox = false): string
     {

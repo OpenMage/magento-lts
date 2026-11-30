@@ -87,11 +87,7 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
                     $this->_getQuote()->getStoreId(),
                 )
             ) {
-                Mage::getSingleton('core/session')->addNotice(
-                    Mage::helper('paypal')->__('To proceed to Checkout, please log in using your email address.'),
-                );
-                $this->_redirectLogin();
-                $this->_getCustomerSession()->setBeforeAuthUrl(Mage::getUrl('*/*/*', ['_current' => true]));
+                $this->_respondLoginRequired();
                 return;
             }
 
@@ -104,6 +100,10 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
             Mage::getSingleton('paypal/helper')->validateShippingMethodForQuote($this->_getQuote());
 
             $result = $this->_getPaypal()->create($this->_getQuote(), $fundingSource, true);
+            if (($result['success'] ?? false) !== true && !isset($result['message'])) {
+                $result['message'] = (string) ($result['error'] ?? Mage::helper('paypal')->__('Unable to initialize Express Checkout.'));
+            }
+
             $this->getResponse()
                 ->setHeader('Content-Type', self::CONTENT_TYPE_JSON)
                 ->setBody(Mage::helper('core')->jsonEncode($result));
@@ -436,7 +436,8 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
             return;
         }
 
-        $postedAgreements = array_keys($this->getRequest()->getPost('agreement', []));
+        $postedAgreementData = $this->getRequest()->getPost('agreement', []);
+        $postedAgreements = is_array($postedAgreementData) ? array_keys($postedAgreementData) : [];
         if (array_diff($requiredAgreements, $postedAgreements) !== []) {
             Mage::throwException(
                 Mage::helper('paypal')->__('Please agree to all the terms and conditions before placing the order.'),
@@ -445,17 +446,24 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
     }
 
     /**
-     * Redirects the user to the customer login page.
+     * payment.js calls this endpoint with fetch(), which would follow an HTTP redirect to the HTML
+     * login page; it navigates to `redirect_url` instead.
      */
-    protected function _redirectLogin(): void
+    private function _respondLoginRequired(): void
     {
-        $this->setFlag('', 'no-dispatch', true);
-        $this->getResponse()->setRedirect(
-            Mage::helper('core/url')->addRequestParam(
-                Mage::helper('customer')->getLoginUrl(),
-                ['context' => 'checkout'],
-            ),
-        );
+        $message = Mage::helper('paypal')->__('To proceed to Checkout, please log in using your email address.');
+        Mage::getSingleton('core/session')->addNotice($message);
+        $this->_getCustomerSession()->setBeforeAuthUrl(Mage::getUrl('checkout/onepage', ['_secure' => true]));
+        $this->getResponse()
+            ->setHeader('Content-Type', self::CONTENT_TYPE_JSON)
+            ->setBody(Mage::helper('core')->jsonEncode([
+                'success' => false,
+                'redirect_url' => Mage::helper('core/url')->addRequestParam(
+                    Mage::helper('customer')->getLoginUrl(),
+                    ['context' => 'checkout'],
+                ),
+                'message' => $message,
+            ]));
     }
 
     /**

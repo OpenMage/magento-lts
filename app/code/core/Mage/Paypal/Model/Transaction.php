@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 use PaypalServerSdkLib\Http\ApiResponse;
 use PaypalServerSdkLib\Models\{
+    PaymentAuthorization,
     Refund,
     PaypalWalletResponse
 };
@@ -21,7 +22,6 @@ use PaypalServerSdkLib\Models\{
  */
 class Mage_Paypal_Model_Transaction extends Mage_Core_Model_Abstract
 {
-    // Payment information transport keys
     public const PAYPAL_PAYMENT_STATUS = 'paypal_payment_status';
 
     public const PAYPAL_PAYMENT_AUTHORIZATION_ID = 'paypal_payment_authorization_id';
@@ -30,9 +30,6 @@ class Mage_Paypal_Model_Transaction extends Mage_Core_Model_Abstract
 
     /**
      * Create refund transaction record
-     *
-     * @param Varien_Object $payment  Payment object
-     * @param ApiResponse   $response API result
      */
     public function createRefundTransaction(Varien_Object $payment, ApiResponse $response): void
     {
@@ -56,10 +53,6 @@ class Mage_Paypal_Model_Transaction extends Mage_Core_Model_Abstract
 
     /**
      * Create capture transaction record
-     *
-     * @param Varien_Object $payment         Payment object
-     * @param ApiResponse   $response        API response
-     * @param string        $authorizationId Authorization ID
      */
     public function createCaptureTransaction(Varien_Object $payment, ApiResponse $response, string $authorizationId): void
     {
@@ -86,10 +79,6 @@ class Mage_Paypal_Model_Transaction extends Mage_Core_Model_Abstract
      *
      * The void is recorded as a child of the authorization transaction (per
      * Magento convention), and the authorization transaction is then closed.
-     *
-     * @param Varien_Object $payment         Payment object
-     * @param ApiResponse   $response        API response
-     * @param string        $authorizationId Authorization transaction ID being voided
      */
     public function createVoidTransaction(Varien_Object $payment, ApiResponse $response, string $authorizationId): void
     {
@@ -117,9 +106,6 @@ class Mage_Paypal_Model_Transaction extends Mage_Core_Model_Abstract
 
     /**
      * Update payment object after successful capture
-     *
-     * @param ApiResponse $response  API result
-     * @param string      $captureId Capture ID
      */
     public function updatePaymentAfterCapture(
         Mage_Sales_Model_Order_Payment|Mage_Sales_Model_Quote_Payment $payment,
@@ -153,8 +139,6 @@ class Mage_Paypal_Model_Transaction extends Mage_Core_Model_Abstract
 
     /**
      * Update payment object after successful authorization
-     *
-     * @param ApiResponse $response API result
      */
     public function updatePaymentAfterAuthorization(Mage_Sales_Model_Quote_Payment $payment, ApiResponse $response): void
     {
@@ -180,10 +164,56 @@ class Mage_Paypal_Model_Transaction extends Mage_Core_Model_Abstract
     }
 
     /**
+     * @throws Mage_Paypal_Model_Exception
+     */
+    public function recordReauthorization(
+        Mage_Sales_Model_Order_Payment $payment,
+        ApiResponse $response,
+        string $previousAuthorizationId
+    ): string {
+        $result = $response->getResult();
+        $authorizationId = $result instanceof PaymentAuthorization ? (string) $result->getId() : '';
+        if ($authorizationId === '') {
+            throw new Mage_Paypal_Model_Exception(
+                Mage::helper('paypal')->__('PayPal did not return the new authorization ID.'),
+            );
+        }
+
+        // Without an expiry from PayPal, keep the previous one: the cron would otherwise count 29 days from now
+        $expirationTime = (string) $result->getExpirationTime();
+        if ($expirationTime === '') {
+            $expirationTime = (string) $payment->getAdditionalInformation(self::PAYPAL_PAYMENT_AUTHORIZATION_EXPIRATION_TIME);
+        }
+
+        $payment->setAdditionalInformation(self::PAYPAL_PAYMENT_STATUS, $result->getStatus())
+            ->setAdditionalInformation(self::PAYPAL_PAYMENT_AUTHORIZATION_ID, $authorizationId)
+            ->setAdditionalInformation(self::PAYPAL_PAYMENT_AUTHORIZATION_EXPIRATION_TIME, $expirationTime)
+            ->setLastTransId($authorizationId);
+
+        $transaction = $this->getTransaction()
+            ->setOrderPaymentObject($payment)
+            ->setTxnId($authorizationId)
+            ->setParentTxnId($previousAuthorizationId)
+            ->setTxnType(Mage_Sales_Model_Order_Payment_Transaction::TYPE_AUTH)
+            ->setIsClosed(0)
+            ->setAdditionalInformation(self::PAYPAL_PAYMENT_AUTHORIZATION_ID, $authorizationId)
+            ->setAdditionalInformation(self::PAYPAL_PAYMENT_AUTHORIZATION_EXPIRATION_TIME, $expirationTime)
+            ->setAdditionalInformation(
+                Mage_Sales_Model_Order_Payment_Transaction::RAW_DETAILS,
+                $this->getHelper()->prepareRawDetails($response->getBody()),
+            );
+        $transaction->save();
+
+        $previous = $this->getTransaction()->setOrderPaymentObject($payment)->loadByTxnId($previousAuthorizationId);
+        if ((int) $previous->getId() > 0) {
+            $previous->setIsClosed(1)->save();
+        }
+
+        return $authorizationId;
+    }
+
+    /**
      * Update payment after refund
-     *
-     * @param Varien_Object $payment Payment object
-     * @param Refund        $result  API result
      */
     public function updatePaymentAfterRefund(Varien_Object $payment, Refund $result): void
     {
@@ -195,10 +225,6 @@ class Mage_Paypal_Model_Transaction extends Mage_Core_Model_Abstract
 
     /**
      * Update payment after authorized capture
-     *
-     * @param Varien_Object $payment         Payment object
-     * @param ApiResponse   $response        API response
-     * @param string        $authorizationId Authorization ID
      */
     public function updatePaymentAfterAuthorizedCapture(Varien_Object $payment, ApiResponse $response, string $authorizationId): void
     {
@@ -233,8 +259,6 @@ class Mage_Paypal_Model_Transaction extends Mage_Core_Model_Abstract
 
     /**
      * Update payment after void
-     *
-     * @param Varien_Object $payment Payment object
      */
     public function updatePaymentAfterVoid(Varien_Object $payment): void
     {
@@ -250,8 +274,6 @@ class Mage_Paypal_Model_Transaction extends Mage_Core_Model_Abstract
 
     /**
      * Update expired transaction record
-     *
-     * @param Varien_Object $payment Payment object
      */
     public function updateExpiredTransaction(Varien_Object $payment): void
     {

@@ -94,7 +94,6 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
     /**
      * Build a complete PayPal order request using SDK builders
      *
-     * @param  null|string $referenceId   Optional reference ID
      * @param  null|string $fundingSource Optional funding source for the order
      * @return object      The built order request object
      */
@@ -366,7 +365,8 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
     {
         $billingAddress = $quote->getBillingAddress();
 
-        if ($billingAddress->validate() !== true) {
+        // A shortcut starts before checkout has an address; validate() would look up a null country
+        if ((string) $billingAddress->getCountryId() === '' || $billingAddress->validate() !== true) {
             return null;
         }
 
@@ -408,10 +408,10 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
      *  - sum(item.unit_amount * qty) == breakdown.item_total
      *  - item_total + tax_total + shipping + handling - discount == amount.value
      *
-     * item_total and tax_total are derived directly from the (already rounded)
-     * line items, so the first invariant always holds. Any remaining difference
-     * against the order grand total — coupon discounts, per-line rounding, fees
-     * — is absorbed by a single field: the discount when the itemised parts
+     * item_total is derived from the (already rounded) line items, so the first
+     * invariant always holds; tax_total is the quote's tax, shipping tax included.
+     * Any remaining difference against the order grand total — coupon discounts,
+     * fees — is absorbed by a single field: the discount when the itemised parts
      * exceed the grand total, or the handling field when the grand total is
      * higher. No synthetic "Rounding Adjustment" line items are added.
      *
@@ -423,33 +423,33 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
         $totals = $cart->getAmounts();
         $items  = $cart->getAllItems();
 
-        $itemsTotal    = 0.00;
-        $itemsTaxTotal = 0.00;
+        $itemsTotal = 0.00;
         foreach ($items as $item) {
             /** @var Item $item */
-            $qty = (int) $item->getQuantity();
-            $itemsTotal    += (float) $item->getUnitAmount()->getValue() * $qty;
-            $itemsTaxTotal += ($item->getTax() ? (float) $item->getTax()->getValue() : 0.00) * $qty;
+            $itemsTotal += (float) $item->getUnitAmount()->getValue() * (int) $item->getQuantity();
         }
+
+        $taxTotal = isset($totals[Mage_Paypal_Model_Cart::TOTAL_TAX])
+            ? (float) $totals[Mage_Paypal_Model_Cart::TOTAL_TAX]->getValue()
+            : 0.00;
 
         $shippingTotal = isset($totals[Mage_Paypal_Model_Cart::TOTAL_SHIPPING])
             ? (float) $totals[Mage_Paypal_Model_Cart::TOTAL_SHIPPING]->getValue()
             : 0.00;
         $grandTotal = (float) $cart->getQuote()->getGrandTotal();
 
-        // Derive item_total / tax_total from the line items themselves.
         $totals[Mage_Paypal_Model_Cart::TOTAL_SUBTOTAL] = MoneyBuilder::init(
             $currency,
             $helper->formatPrice($itemsTotal, $currency),
         )->build();
         $totals[Mage_Paypal_Model_Cart::TOTAL_TAX] = MoneyBuilder::init(
             $currency,
-            $helper->formatPrice($itemsTaxTotal, $currency),
+            $helper->formatPrice($taxTotal, $currency),
         )->build();
 
         // Solve for the single field that balances the breakdown.
         $decimals   = $helper->getCurrencyDecimals($currency);
-        $difference = round($itemsTotal + $itemsTaxTotal + $shippingTotal - $grandTotal, $decimals);
+        $difference = round($itemsTotal + $taxTotal + $shippingTotal - $grandTotal, $decimals);
 
         unset($totals[Mage_Paypal_Model_Cart::TOTAL_DISCOUNT], $totals[Mage_Paypal_Model_Cart::TOTAL_HANDLING]);
         if ($difference > 0) {

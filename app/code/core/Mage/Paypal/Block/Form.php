@@ -43,7 +43,11 @@ class Mage_Paypal_Block_Form extends Mage_Payment_Block_Form
      */
     public function getAmount(): float
     {
-        return (float) $this->getMethod()->getQuote()->getGrandTotal();
+        // Checkout hands the method its quote through the payment info instance
+        $info = $this->getMethod()->getInfoInstance();
+        $quote = $info instanceof Mage_Sales_Model_Quote_Payment ? $info->getQuote() : null;
+
+        return $quote instanceof Mage_Sales_Model_Quote ? (float) $quote->getGrandTotal() : 0.0;
     }
 
     /**

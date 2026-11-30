@@ -22,7 +22,6 @@ use PaypalServerSdkLib\Models\{
  */
 class Mage_Paypal_Model_Payment extends Mage_Core_Model_Abstract
 {
-    // Payment information transport keys
     public const PAYPAL_REQUEST_ID = 'paypal_request_id';
 
     /**
@@ -71,7 +70,6 @@ class Mage_Paypal_Model_Payment extends Mage_Core_Model_Abstract
      */
     public const PAYPAL_REFUNDED_AMOUNT = 'paypal_refunded_amount';
 
-    // Error messages
     private const ERROR_NO_AUTHORIZATION_ID = 'No authorization ID found. Cannot capture payment.';
 
     /**
@@ -137,6 +135,11 @@ class Mage_Paypal_Model_Payment extends Mage_Core_Model_Abstract
         }
 
         $payment = $order->getPayment();
+        if (!$payment instanceof Mage_Sales_Model_Order_Payment) {
+            throw new Mage_Paypal_Model_Exception(Mage::helper('paypal')->__('Reauthorization failed'));
+        }
+
+        $this->getTransactionManager()->recordReauthorization($payment, $response, $orderId);
         $payment->setAdditionalInformation(
             self::PAYPAL_PAYMENT_AUTHORIZATION_REAUTHORIZED,
             true,
@@ -155,8 +158,7 @@ class Mage_Paypal_Model_Payment extends Mage_Core_Model_Abstract
     /**
      * Process refund payment method
      *
-     * @param  Varien_Object               $payment Payment object
-     * @param  float                       $amount  Refund amount
+     * @param  float                       $amount Refund amount
      * @throws Mage_Paypal_Model_Exception
      */
     public function processRefund(Varien_Object $payment, $amount): static
@@ -167,17 +169,20 @@ class Mage_Paypal_Model_Payment extends Mage_Core_Model_Abstract
 
             $this->_assertRefundable($payment, $amount);
 
-            $response = $this->getHelper()->getApi()
-                ->setStore($order->getStore())
-                ->refundCapturedPayment(
-                    $payment->getParentTransactionId(),
-                    $amount,
-                    $order->getOrderCurrencyCode(),
-                    $order,
-                );
+            $response = $this->_requireApiResponse(
+                $this->getHelper()->getApi()
+                    ->setStore($order->getStore())
+                    ->refundCapturedPayment(
+                        $payment->getParentTransactionId(),
+                        $amount,
+                        $order->getOrderCurrencyCode(),
+                        $order,
+                    ),
+                'Refund failed',
+            );
 
             if ($response->isError()) {
-                throw new Mage_Paypal_Model_Exception($response->getResult()->getMessage());
+                $this->getHelper()->handleApiError($response, 'Refund failed');
             }
 
             $result = $response->getResult();
@@ -255,8 +260,7 @@ class Mage_Paypal_Model_Payment extends Mage_Core_Model_Abstract
     /**
      * Process capture payment method
      *
-     * @param  Varien_Object               $payment Payment object
-     * @param  float                       $amount  Capture amount
+     * @param  float                       $amount Capture amount
      * @throws Mage_Paypal_Model_Exception
      */
     public function processCapture(Varien_Object $payment, $amount): static
@@ -291,7 +295,6 @@ class Mage_Paypal_Model_Payment extends Mage_Core_Model_Abstract
     /**
      * Process void payment method
      *
-     * @param  Varien_Object               $payment Payment object
      * @throws Mage_Paypal_Model_Exception
      */
     public function processVoid(Varien_Object $payment): static
@@ -301,12 +304,15 @@ class Mage_Paypal_Model_Payment extends Mage_Core_Model_Abstract
             : $payment->getTransactionId();
 
         try {
-            $response = $this->getHelper()->getApi()
-                ->setStore($payment->getOrder()->getStore())
-                ->voidPayment($transactionId, $payment->getOrder());
+            $response = $this->_requireApiResponse(
+                $this->getHelper()->getApi()
+                    ->setStore($payment->getOrder()->getStore())
+                    ->voidPayment($transactionId, $payment->getOrder()),
+                'Void failed',
+            );
 
             if ($response->isError()) {
-                throw new Mage_Paypal_Model_Exception($response->getResult()->getMessage());
+                $this->getHelper()->handleApiError($response, 'Void failed');
             }
 
             $this->getTransactionManager()->createVoidTransaction($payment, $response, $transactionId);
@@ -326,7 +332,6 @@ class Mage_Paypal_Model_Payment extends Mage_Core_Model_Abstract
     /**
      * Process cancel payment method
      *
-     * @param  Varien_Object               $payment Payment object
      * @throws Mage_Paypal_Model_Exception
      */
     public function processCancel(Varien_Object $payment): static

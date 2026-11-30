@@ -11,6 +11,20 @@
  * @license     https://opensource.org/licenses/afl-3.0.php  Academic Free License (AFL 3.0)
  */
 
+// Prototype.js replaces Array.prototype.entries with its Enumerable alias and then deletes it, leaving none;
+// the PayPal SDK iterates arrays with it when a payment session starts.
+if (typeof Array.prototype.entries !== 'function') {
+    Object.defineProperty(Array.prototype, 'entries', {
+        configurable: true,
+        writable: true,
+        value: function* entries() {
+            for (let i = 0; i < this.length; i++) {
+                yield [i, this[i]];
+            }
+        }
+    });
+}
+
 /**
  * Loads the PayPal JavaScript SDK v6 once per page and renders the eligible
  * PayPal, Pay Later and PayPal Credit buttons into a container.

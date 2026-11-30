@@ -16,38 +16,40 @@ trait OrderTrait
     /**
      * Scenarios for reconcileCartForPaypal().
      *
-     * Each case: a list of line items ([price, tax, qty]), the shipping total
-     * (null means no shipping line is present at all), the order grand total
-     * and the currency code.
+     * Each case: a list of line items ([price, qty]), the quote's tax total, the shipping total
+     * (null means no shipping line is present at all), the order grand total and the currency code.
      *
-     * @return array<string, array{list<array{float, float, int}>, ?float, float, string}>
+     * @return array<string, array{list<array{float, int}>, float, ?float, float, string}>
      */
     public static function provideRoundingScenarios(): array
     {
         return [
             'exact match, no adjustment' => [
-                [[10.00, 0.00, 1]], 0.00, 10.00, 'USD',
+                [[10.00, 1]], 0.00, 0.00, 10.00, 'USD',
             ],
             'no shipping total present' => [
-                [[10.00, 0.00, 1]], null, 10.00, 'USD',
+                [[10.00, 1]], 0.00, null, 10.00, 'USD',
             ],
             'item rounding leaves one cent over' => [
-                [[84.81, 0.00, 3]], 0.00, 254.42, 'USD',
+                [[84.81, 3]], 0.00, 0.00, 254.42, 'USD',
             ],
             'grand total exceeds parts (fee) -> handling' => [
-                [[100.00, 0.00, 1]], 0.00, 100.50, 'USD',
+                [[100.00, 1]], 0.00, 0.00, 100.50, 'USD',
             ],
             'tax and shipping balance exactly' => [
-                [[84.80, 7.00, 1]], 3.53, 95.33, 'USD',
+                [[84.80, 1]], 7.00, 3.53, 95.33, 'USD',
+            ],
+            'tax that does not split per unit, shipping tax included' => [
+                [[10.00, 2]], 2.48, 10.00, 32.48, 'USD',
             ],
             'coupon discount folded into discount field' => [
-                [[100.00, 0.00, 1]], 0.00, 90.00, 'USD',
+                [[100.00, 1]], 0.00, 0.00, 90.00, 'USD',
             ],
             'multiple items with tax' => [
-                [[20.00, 1.65, 2], [9.99, 0.82, 1]], 5.00, 60.93, 'EUR',
+                [[20.00, 2], [9.99, 1]], 4.12, 5.00, 60.93, 'EUR',
             ],
             'zero-decimal currency (JPY)' => [
-                [[1200.00, 0.00, 1]], 0.00, 1200.00, 'JPY',
+                [[1200.00, 1]], 0.00, 0.00, 1200.00, 'JPY',
             ],
         ];
     }

@@ -61,15 +61,21 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
                 $quote = $this->_getQuote();
             }
 
-            if (!$this->_enforceGuestCheckoutAllowed($quote)) {
-                return;
-            }
-
             $this->_getShortcutState()->clear($quote);
 
-            if ($this->_getShortcutContext() === self::SHORTCUT_CONTEXT_PRODUCT) {
+            $isBuyNow = $this->_getShortcutContext() === self::SHORTCUT_CONTEXT_PRODUCT;
+            if ($isBuyNow) {
                 $this->_addProductToQuote();
                 $quote = $this->_getQuote();
+            }
+
+            // Checked on the quote PayPal will charge: guest rules can depend on the Buy Now product
+            if (!$this->_enforceGuestCheckoutAllowed($quote)) {
+                if ($isBuyNow) {
+                    $this->_clearExpressQuoteSession();
+                }
+
+                return;
             }
 
             $this->_prepareQuoteForStart($quote);

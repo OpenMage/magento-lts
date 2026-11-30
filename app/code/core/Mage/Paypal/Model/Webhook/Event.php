@@ -59,6 +59,19 @@ class Mage_Paypal_Model_Webhook_Event extends Mage_Core_Model_Abstract
     }
 
     /**
+     * The column default stamps MySQL's session time zone, but created_at is read as UTC.
+     */
+    #[Override]
+    protected function _beforeSave()
+    {
+        if ($this->isObjectNew() && (string) $this->getData('created_at') === '') {
+            $this->setData('created_at', Varien_Date::now());
+        }
+
+        return parent::_beforeSave();
+    }
+
+    /**
      * Populate this event from a verified PayPal webhook payload.
      *
      * @param array<string, mixed>  $payload

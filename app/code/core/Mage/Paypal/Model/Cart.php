@@ -25,6 +25,8 @@ class Mage_Paypal_Model_Cart
 
     public const TOTAL_HANDLING = 'handling';
 
+    private const ITEM_TEXT_MAX_LENGTH = 127;
+
     protected null|Mage_Sales_Model_Order|Mage_Sales_Model_Quote $_quote = null;
 
     /**
@@ -110,29 +112,33 @@ class Mage_Paypal_Model_Cart
     protected function _prepareItems(): self
     {
         $helper = Mage::helper('paypal');
+        $decimals = $helper->getCurrencyDecimals((string) $this->_currency);
         foreach ($this->_quote->getAllVisibleItems() as $item) {
-            $taxAmount = $item->getData('tax_amount');
-            $qty = $item->getQty();
-            $moneyBuilder = MoneyBuilder::init(
-                $this->_currency,
-                $helper->formatPrice((float) $item->getCalculationPrice(), $this->_currency),
-            );
+            $qty = (float) $item->getQty();
+            $rowTotal = round((float) $item->getRowTotal(), $decimals);
+            $unitPrice = round($rowTotal / $qty, $decimals);
+            $name = (string) $item->getName();
 
-            $taxMoneyBuilder = ($taxAmount > 0)
-                ? MoneyBuilder::init($this->_currency, $helper->formatPrice((float) $taxAmount / $qty, $this->_currency))
-                : null;
-
-            $itemBuilder = ItemBuilder::init($item->getName(), $moneyBuilder->build(), (string) $qty)
-                ->sku($item->getSku())
-                ->category($item->getIsVirtual() ? ItemCategory::DIGITAL_GOODS : ItemCategory::PHYSICAL_GOODS);
-
-            if ($taxMoneyBuilder instanceof MoneyBuilder) {
-                $itemBuilder->tax($taxMoneyBuilder->build());
+            // PayPal takes only a whole quantity and requires unit amount x quantity to add up to item_total,
+            // so a row that cannot be split into equal units goes as one unit of its row total
+            if ($qty !== floor($qty) || round($unitPrice * $qty, $decimals) !== $rowTotal) {
+                $suffix = ' x' . rtrim(rtrim(number_format($qty, 4, '.', ''), '0'), '.');
+                $name = mb_substr($name, 0, self::ITEM_TEXT_MAX_LENGTH - mb_strlen($suffix)) . $suffix;
+                $unitPrice = $rowTotal;
+                $qty = 1.0;
             }
 
-            $description = $item->getDescription();
-            if ($description) {
-                $itemBuilder->description(substr((string) $description, 0, 127));
+            $itemBuilder = ItemBuilder::init(
+                mb_substr($name, 0, self::ITEM_TEXT_MAX_LENGTH),
+                MoneyBuilder::init($this->_currency, $helper->formatPrice($unitPrice, $this->_currency))->build(),
+                (string) (int) $qty,
+            )
+                ->sku(mb_substr((string) $item->getSku(), 0, self::ITEM_TEXT_MAX_LENGTH))
+                ->category($item->getIsVirtual() ? ItemCategory::DIGITAL_GOODS : ItemCategory::PHYSICAL_GOODS);
+
+            $description = (string) $item->getDescription();
+            if ($description !== '') {
+                $itemBuilder->description(mb_substr($description, 0, self::ITEM_TEXT_MAX_LENGTH));
             }
 
             $this->_items[] = $itemBuilder->build();
@@ -146,22 +152,28 @@ class Mage_Paypal_Model_Cart
      */
     protected function _prepareTotals(): self
     {
-        $this->_quote->collectTotals()->save();
-        $shippingAddress = $this->_quote->getShippingAddress();
-        $totalDiscount = abs((float) ($shippingAddress->getDiscountAmount() ?? 0));
+        $quote = $this->_quote;
+        if (!$quote instanceof Mage_Sales_Model_Quote) {
+            throw new Mage_Paypal_Model_Exception(Mage::helper('paypal')->__('Invalid sales entity provided.'));
+        }
+
+        $quote->collectTotals()->save();
+        // A virtual quote keeps its totals on the billing address
+        $address = $quote->isVirtual() ? $quote->getBillingAddress() : $quote->getShippingAddress();
+        $totalDiscount = abs((float) ($address->getDiscountAmount() ?? 0));
         $helper = Mage::helper('paypal');
         $this->_totals = [
             self::TOTAL_SUBTOTAL => MoneyBuilder::init(
                 $this->_currency,
-                $helper->formatPrice((float) $this->_quote->getSubtotal(), $this->_currency),
+                $helper->formatPrice((float) $quote->getSubtotal(), $this->_currency),
             )->build(),
             self::TOTAL_TAX => MoneyBuilder::init(
                 $this->_currency,
-                $helper->formatPrice((float) ($shippingAddress->getTaxAmount() ?? 0), $this->_currency),
+                $helper->formatPrice((float) ($address->getTaxAmount() ?? 0), $this->_currency),
             )->build(),
             self::TOTAL_SHIPPING => MoneyBuilder::init(
                 $this->_currency,
-                $helper->formatPrice((float) ($shippingAddress->getShippingAmount() ?? 0), $this->_currency),
+                $helper->formatPrice((float) ($address->getShippingAmount() ?? 0), $this->_currency),
             )->build(),
             self::TOTAL_DISCOUNT => MoneyBuilder::init(
                 $this->_currency,
