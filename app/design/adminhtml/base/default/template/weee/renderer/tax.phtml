@@ -36,7 +36,7 @@
                 <td <?php if (!$_multiWebsite): ?>style="display:none"<?php endif ?>>
                 <select disabled="no-template" class="<?php echo $_htmlClass ?> required-entry" name="<?php echo $_htmlName ?>[__index__][website_id]" id="#{prefix}_weee_tax_row___index___website">
                     <?php foreach ($this->getWebsites() as $_websiteId => $_info): ?>
-                    <option value="<?php echo $_websiteId ?>"><?php echo $_info['name'] ?><?php if (!empty($_info['currency'])): ?> [<?php echo $_info['currency'] ?>]<?php endif ?></option>
+                    <option value="<?php echo (int) $_websiteId ?>"><?php echo $this->escapeHtml((string) $_info['name']) ?><?php if (!empty($_info['currency'])): ?> [<?php echo $this->escapeHtml((string) $_info['currency']) ?>]<?php endif ?></option>
                     <?php endforeach ?>
                 </select>
                 </td>
@@ -167,7 +167,7 @@
         }
     }
     <?php foreach ($this->getValues() as $_item): ?>
-    weeeTaxControl.addItem('<?php echo $_htmlId ?>', '<?php echo $_item['website_id'] ?>', '<?php echo $_item['country'] ?>', '<?php echo $_item['state'] ?>', '<?php echo sprintf('%.2f', $_item['value']) ?>');
+    weeeTaxControl.addItem(<?php echo $this->getAddItemArguments($_item) ?>);
     <?php endforeach ?>
 
     if (typeof weeeEditorPrefixes == 'undefined') {
