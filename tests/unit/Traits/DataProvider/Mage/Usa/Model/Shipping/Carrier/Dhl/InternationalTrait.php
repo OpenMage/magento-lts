@@ -11,4 +11,14 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Usa\Model\Shipping\Carrier\Dhl;
 
-trait InternationalTrait {}
+use Generator;
+
+trait InternationalTrait
+{
+    public static function provideSetRequestDestStreetData(): Generator
+    {
+        yield 'no street, as in a cart estimate' => ['', null];
+        yield 'two street lines' => ['1 Main StSuite 2', "1 Main St\nSuite 2"];
+        yield 'longer than 35 characters' => [str_repeat('a', 35), str_repeat('a', 40)];
+    }
+}
