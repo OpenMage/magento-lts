@@ -133,6 +133,7 @@ class Mage_Catalog_Model_Product_Option_Value extends Mage_Core_Model_Abstract
      */
     public function saveValues()
     {
+        $this->_checkValueIds($this->getValues());
         foreach ($this->getValues() as $value) {
             $this->setData($value)
                 ->setData('option_id', $this->getOption()->getId())
@@ -157,6 +158,54 @@ class Mage_Catalog_Model_Product_Option_Value extends Mage_Core_Model_Abstract
         }
 
         //eof foreach()
+        return $this;
+    }
+
+    /**
+     * Refuse value rows whose option_type_id is a value of another option
+     *
+     * saveValues() updates the value an option_type_id names, moving it to this option, or with is_delete
+     * deletes it, so the id of another option's value would change or remove another product's option value.
+     * All rows are checked before any is saved or deleted. An option_type_id that names no value is left to
+     * the save as before.
+     *
+     * @param  mixed               $values rows as given to setValues()
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    protected function _checkValueIds($values)
+    {
+        if (!is_iterable($values)) {
+            return $this;
+        }
+
+        $valueIds = [];
+        foreach ($values as $value) {
+            $valueId = is_array($value) ? ($value['option_type_id'] ?? null) : null;
+            if (in_array($valueId, [null, false, '', 0, '0', -1, '-1'], true)) {
+                continue;
+            }
+
+            if (!is_scalar($valueId)) {
+                Mage::throwException(Mage::helper('catalog')->__('Invalid custom option(s).'));
+            }
+
+            $valueIds[] = $valueId;
+        }
+
+        if ($valueIds === []) {
+            return $this;
+        }
+
+        $optionId = (int) $this->getOption()->getId();
+        foreach ($this->getResource()->getOptionIdsByValueIds($valueIds) as $valueId => $ownerId) {
+            if ($ownerId !== $optionId) {
+                Mage::throwException(
+                    Mage::helper('catalog')->__('The custom option value with ID "%s" belongs to another option.', $valueId),
+                );
+            }
+        }
+
         return $this;
     }
 
