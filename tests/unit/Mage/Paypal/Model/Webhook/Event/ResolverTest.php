@@ -11,10 +11,12 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Paypal\Model\Webhook\Event;
 
+use Mage;
 use Mage_Paypal_Model_Webhook_Event;
 use Mage_Paypal_Model_Webhook_Event_Resolver as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Paypal\Model\Webhook\Event\ResolverTrait;
+use ReflectionMethod;
 
 final class ResolverTest extends OpenMageTest
 {
@@ -51,5 +53,47 @@ final class ResolverTest extends OpenMageTest
         $subject = new Subject();
 
         self::assertSame($expectedResult, $subject->extractIncrementIds($payload));
+    }
+
+    /**
+     * A buyer can store any paypal_order_id on an order paid another way; an event must not act on it.
+     *
+     * @group Model
+     */
+    public function testOrderPaidAnotherWayIsNotResolved(): void
+    {
+        $subject = new Subject();
+        $buildResult = new ReflectionMethod($subject, 'buildResult');
+        $order = Mage::getModel('sales/order')->setId(5)->setIncrementId('100000005');
+
+        $offline = $buildResult->invoke($subject, $order, Mage::getModel('sales/order_payment')->setMethod('checkmo'), true);
+        $paypal = $buildResult->invoke($subject, $order, Mage::getModel('sales/order_payment')->setMethod('paypal'), true);
+
+        self::assertFalse($offline->getData('is_authoritative'));
+        self::assertNull($offline->getData('order'));
+        self::assertTrue($paypal->getData('is_authoritative'));
+        self::assertSame($order, $paypal->getData('order'));
+    }
+
+    /**
+     * invoice_id and custom_id are chosen by whoever created the PayPal order, so they only label the event.
+     *
+     * @group Model
+     */
+    public function testIncrementIdAloneDoesNotSelectTheOrder(): void
+    {
+        $order = Mage::getModel('sales/order')->getCollection()->setPageSize(1)->getFirstItem();
+        if ((int) $order->getId() === 0) {
+            self::markTestSkipped('No order in this instance.');
+        }
+
+        $event = new Mage_Paypal_Model_Webhook_Event();
+        $event->setData('payload_json', json_encode(['resource' => ['custom_id' => $order->getIncrementId()]]));
+
+        $result = (new Subject())->resolve($event);
+
+        self::assertFalse($result->getData('is_authoritative'));
+        self::assertNull($result->getData('order'));
+        self::assertSame((string) $order->getIncrementId(), $result->getData('increment_id'));
     }
 }

@@ -158,6 +158,7 @@
 "PayPal payment captured successfully. Capture ID: %s","PayPal payment captured successfully. Capture ID: %s"
 "PayPal payment has been reauthorized. Capture is required.","PayPal payment has been reauthorized. Capture is required."
 "PayPal payment voided successfully. Transaction ID: %s","PayPal payment voided successfully. Transaction ID: %s"
+"PayPal webhook confirmed a capture in another currency than the order. Capture ID: %s. Check the payment before invoicing.","PayPal webhook confirmed a capture in another currency than the order. Capture ID: %s. Check the payment before invoicing."
 "PayPal webhook confirmed a partial capture. Capture ID: %s. Create the invoice manually for the captured items.","PayPal webhook confirmed a partial capture. Capture ID: %s. Create the invoice manually for the captured items."
 "PayPal webhook confirmed capture. Capture ID: %s","PayPal webhook confirmed capture. Capture ID: %s"
 "PayPal webhook recorded an off-platform refund. Refund ID: %s. No Magento credit memo was created.","PayPal webhook recorded an off-platform refund. Refund ID: %s. No Magento credit memo was created."

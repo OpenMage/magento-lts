@@ -47,7 +47,7 @@ final class AbstractTest extends OpenMageTest
             'payment_id', 'entity_id', 'quote_id', 'parent_id', 'quote_payment_id',
             'amount_ordered', 'base_amount_paid', 'amount_refunded', 'base_shipping_captured',
             'last_trans_id', 'cc_trans_id', 'transaction_id', 'cc_number_enc', 'cc_cid_enc',
-            'cc_approval', 'cc_avs_status', 'paypal_payer_id', 'paypal_correlation_id',
+            'cc_approval', 'cc_avs_status', 'paypal_payer_id', 'paypal_correlation_id', 'paypal_order_id',
         ];
         foreach ($keys as $key) {
             yield $key . ' (array)' => [$key, false];

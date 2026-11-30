@@ -21,6 +21,7 @@ use Mage_Paypal_Model_Webhook_Event_Resolver;
 use Mage_Paypal_Model_Webhook_Processor as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Paypal\Model\Webhook\ProcessorTrait;
+use ReflectionMethod;
 
 final class ProcessorTest extends OpenMageTest
 {
@@ -43,6 +44,23 @@ final class ProcessorTest extends OpenMageTest
         $subject = new Subject(self::createStub(Mage_Paypal_Model_Webhook_Event_Resolver::class));
 
         self::assertSame($expectedResult, $subject->getActionForEventType($eventType));
+    }
+
+    /**
+     * A capture signed by PayPal can come from a PayPal order anyone created with the store's public client id;
+     * one in another currency must not pay an order of the same face value.
+     *
+     * @dataProvider provideFullCaptureData
+     * @group Model
+     */
+    public function testOnlyACaptureOfTheGrandTotalInTheOrderCurrencyPaysTheOrder(string $currency, string $value, bool $expectedResult): void
+    {
+        $subject = new Subject(self::createStub(Mage_Paypal_Model_Webhook_Event_Resolver::class));
+        $event = new Mage_Paypal_Model_Webhook_Event();
+        $event->setData('payload_json', json_encode(['resource' => ['amount' => ['currency_code' => $currency, 'value' => $value]]]));
+        $order = Mage::getModel('sales/order')->setOrderCurrencyCode('USD')->setGrandTotal(1000.0);
+
+        self::assertSame($expectedResult, (new ReflectionMethod($subject, 'isFullCaptureOf'))->invoke($subject, $event, $order));
     }
 
     /**

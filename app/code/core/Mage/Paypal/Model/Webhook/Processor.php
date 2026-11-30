@@ -332,8 +332,7 @@ class Mage_Paypal_Model_Webhook_Processor
         // remaining item, which would overstate paid/invoiced totals for a
         // partial capture - those are left for the merchant to invoice.
         $captureAmount = $this->extractCaptureAmount($event);
-        $isFullCapture = $captureAmount !== null
-            && abs($captureAmount - (float) $order->getGrandTotal()) < 0.01;
+        $isFullCapture = $this->isFullCaptureOf($event, $order);
 
         $message = Mage::helper('paypal')->__('PayPal webhook confirmed capture. Capture ID: %s', $captureId);
 
@@ -352,6 +351,12 @@ class Mage_Paypal_Model_Webhook_Processor
                 'PayPal webhook confirmed a partial capture. Capture ID: %s. Create the invoice manually for the captured items.',
                 $captureId,
             );
+            if ($this->extractCaptureCurrency($event) !== (string) $order->getOrderCurrencyCode()) {
+                $message = Mage::helper('paypal')->__(
+                    'PayPal webhook confirmed a capture in another currency than the order. Capture ID: %s. Check the payment before invoicing.',
+                    $captureId,
+                );
+            }
         }
 
         $order->addStatusHistoryComment($message, false)->save();
@@ -365,6 +370,25 @@ class Mage_Paypal_Model_Webhook_Processor
         $amount = $event->getPayload()['resource']['amount']['value'] ?? null;
 
         return is_numeric($amount) ? (float) $amount : null;
+    }
+
+    private function extractCaptureCurrency(Mage_Paypal_Model_Webhook_Event $event): string
+    {
+        $currency = $event->getPayload()['resource']['amount']['currency_code'] ?? '';
+
+        return is_string($currency) ? strtoupper($currency) : '';
+    }
+
+    /**
+     * Only a capture of the order's grand total in the order's currency pays the whole order.
+     */
+    private function isFullCaptureOf(Mage_Paypal_Model_Webhook_Event $event, Mage_Sales_Model_Order $order): bool
+    {
+        $captureAmount = $this->extractCaptureAmount($event);
+
+        return $captureAmount !== null
+            && $this->extractCaptureCurrency($event) === strtoupper((string) $order->getOrderCurrencyCode())
+            && abs($captureAmount - (float) $order->getGrandTotal()) < 0.01;
     }
 
     private function processCaptureDenied(Mage_Paypal_Model_Webhook_Event $event, Mage_Sales_Model_Order $order): void

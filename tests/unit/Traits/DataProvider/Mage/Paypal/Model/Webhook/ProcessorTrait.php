@@ -55,4 +55,20 @@ trait ProcessorTrait
             'refund never places an order' => ['PAYMENT.CAPTURE.REFUNDED', 0, $pastGrace, null],
         ];
     }
+
+    /**
+     * Each case: the capture currency, the capture value, whether it pays a 1000.00 USD order.
+     *
+     * @return array<string, array{0: string, 1: string, 2: bool}>
+     */
+    public static function provideFullCaptureData(): array
+    {
+        return [
+            'grand total in the order currency' => ['USD', '1000.00', true],
+            'currency code in lower case' => ['usd', '1000.00', true],
+            'same figure in another currency' => ['JPY', '1000', false],
+            'part of the grand total' => ['USD', '400.00', false],
+            'no currency' => ['', '1000.00', false],
+        ];
+    }
 }

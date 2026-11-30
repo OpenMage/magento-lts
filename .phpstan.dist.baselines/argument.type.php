@@ -4823,7 +4823,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $payment of method Mage_Paypal_Model_Webhook_Event_Resolver::buildResult() expects Mage_Sales_Model_Order_Payment|null, Mage_Sales_Model_Order_Payment|false given.',
-    'count' => 2,
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Webhook/Event/Resolver.php',
 ];
 $ignoreErrors[] = [

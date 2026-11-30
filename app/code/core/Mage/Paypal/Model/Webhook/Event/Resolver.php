@@ -34,9 +34,11 @@ class Mage_Paypal_Model_Webhook_Event_Resolver
             return $result;
         }
 
-        $result = $this->resolveByIncrementId($this->extractIncrementIds($payload));
-        if ((bool) $result->getData('is_authoritative')) {
-            return $result;
+        // invoice_id and custom_id are whatever the PayPal order's creator chose, so an increment id
+        // only labels the event for the merchant and never selects the order it acts on
+        $hint = $this->resolveIncrementIdHint($this->extractIncrementIds($payload));
+        if ($hint instanceof Varien_Object) {
+            return $hint;
         }
 
         return $this->resolveDebugHint($candidateIds);
@@ -186,18 +188,19 @@ class Mage_Paypal_Model_Webhook_Event_Resolver
     /**
      * @param string[] $incrementIds
      */
-    private function resolveByIncrementId(array $incrementIds): Varien_Object
+    private function resolveIncrementIdHint(array $incrementIds): ?Varien_Object
     {
         foreach ($incrementIds as $incrementId) {
             $order = Mage::getModel('sales/order')->loadByIncrementId($incrementId);
-            if (!$order->getId()) {
-                continue;
+            if ((int) $order->getId() > 0) {
+                return new Varien_Object([
+                    'increment_id'     => (string) $order->getIncrementId(),
+                    'is_authoritative' => false,
+                ]);
             }
-
-            return $this->buildResult($order, $order->getPayment(), true);
         }
 
-        return new Varien_Object(['is_authoritative' => false]);
+        return null;
     }
 
     /**
@@ -229,7 +232,8 @@ class Mage_Paypal_Model_Webhook_Event_Resolver
         ?Mage_Sales_Model_Order_Payment $payment,
         bool $authoritative
     ): Varien_Object {
-        if (!$order->getId()) {
+        // A PayPal id on an order paid another way can only have been planted there
+        if (!$order->getId() || $payment?->getMethod() !== 'paypal') {
             return new Varien_Object(['is_authoritative' => false]);
         }
 
@@ -237,7 +241,7 @@ class Mage_Paypal_Model_Webhook_Event_Resolver
             'order'            => $order,
             'payment'          => $payment,
             'order_id'         => (int) $order->getId(),
-            'payment_id'       => $payment?->getId() ? (int) $payment->getId() : null,
+            'payment_id'       => (int) $payment->getId() > 0 ? (int) $payment->getId() : null,
             'increment_id'     => (string) $order->getIncrementId(),
             'is_authoritative' => $authoritative,
         ]);
