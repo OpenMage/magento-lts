@@ -372,10 +372,20 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
      */
     public function setShippingMethods($methods)
     {
+        if (!is_array($methods)) {
+            $methods = [];
+        }
+
         $addresses = $this->getQuote()->getAllShippingAddresses();
         foreach ($addresses as $address) {
             if (isset($methods[$address->getId()])) {
-                $address->setShippingMethod($methods[$address->getId()]);
+                $method = $methods[$address->getId()];
+                // only a method offered for this address; a carrier error row is listed but not offered
+                if ($address->getSelectableShippingRateByCode($method) === false) {
+                    Mage::throwException(Mage::helper('checkout')->__('Invalid shipping method.'));
+                }
+
+                $address->setShippingMethod($method);
             } elseif (!$address->getShippingMethod()) {
                 Mage::throwException(Mage::helper('checkout')->__('Please select shipping methods for all addresses'));
             }
@@ -492,7 +502,7 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
             }
 
             $method = $address->getShippingMethod();
-            $rate  = $address->getShippingRateByCode($method);
+            $rate  = $address->getSelectableShippingRateByCode($method);
             if (!$method || !$rate) {
                 Mage::throwException(Mage::helper('checkout')->__('Please specify shipping methods for all addresses.'));
             }
@@ -514,6 +524,8 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
     public function createOrders()
     {
         $orderIds = [];
+        // request the shipping rates again: refuse the orders if a method is no longer offered or its price changed
+        Mage::getModel('sales/service_quote', $this->getQuote())->revalidateShippingRates();
         $this->_validate();
         $shippingAddresses = $this->getQuote()->getAllShippingAddresses();
         $orders = [];

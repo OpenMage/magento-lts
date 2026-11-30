@@ -579,9 +579,15 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
      */
     public function estimateUpdatePostAction()
     {
-        $code = (string) $this->getRequest()->getParam('estimate_method');
-        if (!empty($code)) {
-            $this->_getQuote()->getShippingAddress()->setShippingMethod($code)/*->collectTotals()*/->save();
+        $code = $this->getRequest()->getParam('estimate_method');
+        if (is_string($code) && $code !== '') {
+            $address = $this->_getQuote()->getShippingAddress();
+            // only a method offered for the estimated address; a carrier error row is listed but not offered
+            if ($address->getSelectableShippingRateByCode($code) !== false) {
+                $address->setShippingMethod($code)/*->collectTotals()*/->save();
+            } else {
+                $this->_getSession()->addError($this->__('Invalid shipping method.'));
+            }
         }
 
         $this->_goBack();
