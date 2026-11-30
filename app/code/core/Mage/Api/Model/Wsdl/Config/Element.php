@@ -120,7 +120,7 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
             }
         }
 
-        if (!$targetChild instanceof Varien_Simplexml_Element) {
+        if (!$targetChild instanceof Mage_Api_Model_Wsdl_Config_Element) {
             return $this;
         }
 

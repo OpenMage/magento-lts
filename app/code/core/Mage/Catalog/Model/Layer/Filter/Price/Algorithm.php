@@ -463,7 +463,7 @@ class Mage_Catalog_Model_Layer_Filter_Price_Algorithm
 
         $result = [];
 
-        /** @var int|float $tenPower */
+        /** @var float|int $tenPower */
         $tenPower = 10 ** self::TEN_POWER_ROUNDING_FACTOR;
         $roundingFactorCoefficients = [10, 5, 2];
         while ($tenPower >= Mage_Catalog_Model_Resource_Layer_Filter_Price::MIN_POSSIBLE_PRICE) {
