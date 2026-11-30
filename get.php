@@ -53,6 +53,7 @@ $varDirectory = $bp . $ds . Mage_Core_Model_Config_Options::VAR_DIRECTORY;
 $configCacheFile = $varDirectory . $ds . 'resource_config.json';
 $mediaDirectory = null;
 $allowedResources = [];
+$useDatabase = false;
 
 if (file_exists($configCacheFile) && is_readable($configCacheFile)) {
     $config = json_decode(file_get_contents($configCacheFile), true);
@@ -60,23 +61,30 @@ if (file_exists($configCacheFile) && is_readable($configCacheFile)) {
     //checking update time
     if (filemtime($configCacheFile) + $config['update_time'] > Carbon::now()->getTimestamp()) {
         $mediaDirectory = trim(str_replace($bp . $ds, '', $config['media_directory']), $ds);
-        $allowedResources = array_merge($allowedResources, $config['allowed_resources']);
+        $allowedResources = array_merge($allowedResources, (array) ($config['allowed_resources'] ?? []));
+        $useDatabase = ($config['use_database'] ?? false) === true;
     }
 }
 
 $request = new Zend_Controller_Request_Http();
 $pathInfo = str_replace('..', '', ltrim($request->getPathInfo(), '/'));
-$filePath = str_replace('/', $ds, rtrim($bp, $ds) . $ds . $pathInfo);
+$filePath = '';
 $relativeFilename = '';
 
 if ($mediaDirectory) {
-    if (0 !== stripos($pathInfo, $mediaDirectory . '/') || is_dir($filePath)) {
+    $relativeFilename = getRelativeFilename($pathInfo, $mediaDirectory);
+    $filePath = getMediaFilePath($bp, $mediaDirectory, $relativeFilename);
+    if (is_dir($filePath)) {
         sendNotFoundPage();
     }
 
-    $relativeFilename = str_replace($mediaDirectory . '/', '', $pathInfo);
     checkResource($relativeFilename, $allowedResources);
-    sendFile($filePath);
+
+    // Serve a file restored earlier only while database storage is in use. Otherwise (or with a cache written
+    // before use_database existed) the full check below runs, and returns 404 when database storage is off.
+    if ($useDatabase) {
+        sendFile($filePath);
+    }
 }
 
 $mageFilename = 'app/Mage.php';
@@ -110,8 +118,6 @@ if (!$mediaDirectory) {
     $mediaDirectory = str_replace($bp . $ds, '', $config['media_directory']);
     $allowedResources = array_merge($allowedResources, $config['allowed_resources']);
 
-    $relativeFilename = str_replace($mediaDirectory . '/', '', $pathInfo);
-
     $resource = fopen($configCacheFile, 'w');
     if (flock($resource, LOCK_EX | LOCK_NB)) {
         ftruncate($resource, 0);
@@ -121,11 +127,9 @@ if (!$mediaDirectory) {
     flock($resource, LOCK_UN);
     fclose($resource);
 
+    $relativeFilename = getRelativeFilename($pathInfo, $mediaDirectory);
+    $filePath = getMediaFilePath($bp, $mediaDirectory, $relativeFilename);
     checkResource($relativeFilename, $allowedResources);
-}
-
-if (0 !== stripos($pathInfo, $mediaDirectory . '/')) {
-    sendNotFoundPage();
 }
 
 if (substr_count($relativeFilename, '/') > 10) {
@@ -164,27 +168,45 @@ sendNotFoundPage();
 /**
  * Send 404
  */
-function sendNotFoundPage()
+function sendNotFoundPage(): never
 {
     header('HTTP/1.0 404 Not Found');
     exit;
 }
 
 /**
+ * Return the requested path relative to the media directory, or send 404 when it is not below it
+ */
+function getRelativeFilename(string $pathInfo, string $mediaDirectory): string
+{
+    $relativeFilename = Mage_Core_Model_File_Storage::getScriptResourcePath($pathInfo, $mediaDirectory);
+    if ($relativeFilename === null) {
+        sendNotFoundPage();
+    }
+
+    return $relativeFilename;
+}
+
+/**
+ * Return the absolute path of a file in the media directory
+ */
+function getMediaFilePath(string $bp, string $mediaDirectory, string $relativeFilename): string
+{
+    $ds = DIRECTORY_SEPARATOR;
+    return rtrim($bp, $ds) . $ds . trim($mediaDirectory, '/\\') . $ds . str_replace('/', $ds, $relativeFilename);
+}
+
+/**
  * Check resource by whitelist
  *
+ * Files under private media directories (custom options, customer, downloadable, import) are never served.
+ *
  * @param string $resource
+ * @see Mage_Core_Model_File_Storage::isScriptResourceAllowed()
  */
 function checkResource($resource, array $allowedResources)
 {
-    $isResourceAllowed = false;
-    foreach ($allowedResources as $allowedResource) {
-        if (0 === stripos($resource, (string) $allowedResource)) {
-            $isResourceAllowed = true;
-        }
-    }
-
-    if (!$isResourceAllowed) {
+    if (!Mage_Core_Model_File_Storage::isScriptResourceAllowed((string) $resource, $allowedResources)) {
         sendNotFoundPage();
     }
 }
