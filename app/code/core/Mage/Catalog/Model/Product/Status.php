@@ -348,7 +348,14 @@ class Mage_Catalog_Model_Product_Status extends Mage_Core_Model_Abstract
             );
         }
 
-        $collection->getSelect()->order($valueExpr . ' ' . $dir);
+        if ($valueExpr instanceof Zend_Db_Expr) {
+            $direction = strtoupper($dir) === Varien_Db_Select::SQL_DESC
+                ? Varien_Db_Select::SQL_DESC
+                : Varien_Db_Select::SQL_ASC;
+            $collection->getSelect()->order(new Zend_Db_Expr($valueExpr . ' ' . $direction));
+        } else {
+            $collection->getSelect()->order($valueExpr . ' ' . $dir);
+        }
         return $this;
     }
 }
