@@ -97,7 +97,7 @@ class Mage_Paypal_Block_Express_Shortcut extends Mage_Core_Block_Template
     /**
      * Settings for rendering the PayPal SDK v6 buttons; the label fits the page instead of the configured one.
      *
-     * @return array<string, bool|string>
+     * @return array<string, mixed>
      */
     public function getSdkConfig(): array
     {
