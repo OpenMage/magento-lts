@@ -618,7 +618,7 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
         $session = Mage::getSingleton('checkout/session');
 
         try {
-            $item = $cart->getQuote()->getItemById($itemId);
+            $item = $cart->getVisibleItemById($itemId);
             if (!$item) {
                 Mage::throwException(
                     Mage::helper('wishlist')->__("Requested cart item doesn't exist"),
