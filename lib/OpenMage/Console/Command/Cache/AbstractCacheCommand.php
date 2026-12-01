@@ -31,14 +31,24 @@ abstract class AbstractCacheCommand extends AbstractCommand
     protected function configure(): void
     {
         $this
-            ->addOption('reinit', null, InputOption::VALUE_NONE, 'Rebuild the configuration cache afterwards (default)')
-            ->addOption('no-reinit', null, InputOption::VALUE_NONE, 'Do not rebuild the configuration cache afterwards');
+            ->addOption('reinit', null, InputOption::VALUE_NONE, 'Rebuild the configuration cache under the cache save lock, as the admin does (default)')
+            ->addOption('no-reinit', null, InputOption::VALUE_NONE, 'Clean without rebuilding the configuration cache');
     }
 
-    protected function reinitConfig(InputInterface $input): void
+    /**
+     * Runs the cleaner through Mage_Core_Model_Config::cleanAndWarmCache(), unless --no-reinit is given
+     *
+     * @template T
+     * @param  callable(): T $cleaner
+     * @return T
+     */
+    protected function cleanCache(InputInterface $input, callable $cleaner): mixed
     {
-        if ($input->getOption('no-reinit') !== true) {
-            Mage::app()->getConfig()->reinit();
+        if ($input->getOption('no-reinit') === true) {
+            return $cleaner();
         }
+
+        /** @var T */
+        return Mage::app()->getConfig()->cleanAndWarmCache($cleaner);
     }
 }

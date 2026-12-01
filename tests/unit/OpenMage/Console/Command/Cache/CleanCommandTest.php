@@ -57,6 +57,23 @@ final class CleanCommandTest extends TestCase
         self::assertFalse(Mage::app()->loadCache(self::LAYOUT_ENTRY));
     }
 
+    public function testCleaningConfigSavesTheRebuiltConfiguration(): void
+    {
+        $tester = $this->createTester();
+
+        self::assertSame(Command::SUCCESS, $tester->execute(['type' => ['config']]));
+        self::assertFalse(Mage::app()->loadCache(self::CONFIG_ENTRY));
+        self::assertNotFalse(Mage::app()->loadCache(Mage::app()->getConfig()->getCacheId()));
+    }
+
+    public function testNoReinitLeavesTheConfigurationCacheEmpty(): void
+    {
+        $tester = $this->createTester();
+
+        self::assertSame(Command::SUCCESS, $tester->execute(['type' => ['config'], '--no-reinit' => true]));
+        self::assertFalse(Mage::app()->loadCache(Mage::app()->getConfig()->getCacheId()));
+    }
+
     public function testUnknownTypeFailsWithoutCleaning(): void
     {
         $tester = $this->createTester();

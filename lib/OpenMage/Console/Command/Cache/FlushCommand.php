@@ -38,7 +38,8 @@ final class FlushCommand extends AbstractCacheCommand
     #[Override]
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        if (!Mage::app()->getCacheInstance()->flush()) {
+        $flushed = $this->cleanCache($input, static fn(): bool => Mage::app()->getCacheInstance()->flush());
+        if (!$flushed) {
             $this->writeError($output, '<error>The cache storage could not be flushed.</error>');
 
             return Command::FAILURE;
@@ -46,8 +47,6 @@ final class FlushCommand extends AbstractCacheCommand
 
         Mage::dispatchEvent('adminhtml_cache_flush_all');
         $output->writeln('<info>Cache storage flushed</info>');
-
-        $this->reinitConfig($input);
 
         return Command::SUCCESS;
     }

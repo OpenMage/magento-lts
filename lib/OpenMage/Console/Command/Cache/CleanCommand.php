@@ -57,13 +57,13 @@ final class CleanCommand extends AbstractCacheCommand
             return Command::FAILURE;
         }
 
-        foreach ($types === [] ? $knownTypes : $types as $type) {
-            $cache->cleanType($type);
-            Mage::dispatchEvent('adminhtml_cache_refresh_type', ['type' => $type]);
-            $output->writeln(sprintf('<info>Cache type <comment>%s</comment> cleaned</info>', $type));
-        }
-
-        $this->reinitConfig($input);
+        $this->cleanCache($input, static function () use ($cache, $types, $knownTypes, $output): void {
+            foreach ($types === [] ? $knownTypes : $types as $type) {
+                $cache->cleanType($type);
+                Mage::dispatchEvent('adminhtml_cache_refresh_type', ['type' => $type]);
+                $output->writeln(sprintf('<info>Cache type <comment>%s</comment> cleaned</info>', $type));
+            }
+        });
 
         return Command::SUCCESS;
     }

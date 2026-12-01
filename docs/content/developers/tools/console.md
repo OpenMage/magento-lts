@@ -67,7 +67,9 @@ BASE_URL=$(bin/openmage config:get web/unsecure/base_url --format=json)
 
 ### Cache
 
-Both commands rebuild the configuration cache afterwards; `--no-reinit` skips it.
+Both commands clean as the admin flush buttons do: the configuration is rebuilt first, the cache is cleaned under the configuration cache save lock, and the configuration cache is saved before the lock is released.
+Requests that miss the configuration cache meanwhile wait for it instead of rebuilding it.
+`--no-reinit` only cleans.
 `--reinit` is accepted and changes nothing, as in n98-magerun.
 
 ```bash
