@@ -281,20 +281,143 @@ abstract class Mage_Rule_Model_Abstract extends Mage_Core_Model_Abstract
     /**
      * Initialize rule model data from array
      *
+     * The condition and action trees are built only from the posted trees, never from posted serialized values,
+     * and each condition must be a rule condition whose attribute is one the condition offers. An attribute the
+     * condition no longer offers is kept when the rule already had it, so that a rule can still be saved after
+     * an attribute stops being available for promo rule conditions.
+     *
      * @return $this
+     * @throws Mage_Core_Exception
      */
     public function loadPost(array $data)
     {
+        unset($data['conditions_serialized'], $data['actions_serialized']);
+        $storedAttributes = $this->_getStoredConditionAttributes();
+
         $arr = $this->_convertFlatToRecursive($data);
         if (isset($arr['conditions'])) {
             $this->getConditions()->setConditions([])->loadArray($arr['conditions'][1]);
+            $this->_validateConditionTree($this->getConditions(), $storedAttributes);
         }
 
         if (isset($arr['actions'])) {
             $this->getActions()->setActions([])->loadArray($arr['actions'][1], 'actions');
+            $this->_validateConditionTree($this->getActions(), $storedAttributes);
         }
 
         return $this;
+    }
+
+    /**
+     * Get the attributes of the conditions and actions the rule has before a post is loaded, by condition type
+     *
+     * @return array<string, array<string, true>>
+     */
+    protected function _getStoredConditionAttributes(): array
+    {
+        $trees = [];
+        foreach (['conditions' => $this->_conditions, 'actions' => $this->_actions] as $key => $model) {
+            if ($model instanceof Mage_Rule_Model_Condition_Abstract || $model instanceof Mage_Rule_Model_Action_Collection) {
+                $trees[] = $model->asArray();
+            }
+
+            $serialized = $this->getData($key . '_serialized');
+            if (is_string($serialized) && $serialized !== '') {
+                try {
+                    $trees[] = Mage::helper('core/unserializeArray')->unserialize($serialized);
+                } catch (Exception) {
+                    // A stored value that cannot be read grants nothing.
+                }
+            }
+        }
+
+        $attributes = [];
+        while ($trees !== []) {
+            $node = array_pop($trees);
+            if (!is_array($node)) {
+                continue;
+            }
+
+            if (isset($node['type'], $node['attribute']) && is_string($node['type']) && is_string($node['attribute'])) {
+                $attributes[$node['type']][$node['attribute']] = true;
+            }
+
+            foreach (['conditions', 'actions'] as $childKey) {
+                if (isset($node[$childKey]) && is_array($node[$childKey])) {
+                    array_push($trees, ...array_values($node[$childKey]));
+                }
+            }
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * Refuse a posted condition or action tree with a node that is not a rule condition (or, under an action
+     * collection, a rule action), or with an attribute its condition does not offer
+     *
+     * @param  Mage_Rule_Model_Action_Abstract|Mage_Rule_Model_Condition_Abstract $node
+     * @param  array<string, array<string, true>>                                 $storedAttributes from _getStoredConditionAttributes()
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateConditionTree($node, array $storedAttributes): void
+    {
+        $this->_validateConditionAttribute($node, $storedAttributes);
+
+        if ($node instanceof Mage_Rule_Model_Condition_Combine) {
+            $children = $node->getConditions();
+            $childClass = Mage_Rule_Model_Condition_Abstract::class;
+        } elseif ($node instanceof Mage_Rule_Model_Action_Collection) {
+            $children = $node->getActions();
+            $childClass = Mage_Rule_Model_Action_Abstract::class;
+        } else {
+            return;
+        }
+
+        foreach (is_array($children) ? $children : [] as $child) {
+            if (!$child instanceof $childClass || $child instanceof Mage_Rule_Model_Action_Collection) {
+                Mage::throwException(Mage::helper('rule')->__('The rule condition is not valid.'));
+            }
+
+            $this->_validateConditionTree($child, $storedAttributes);
+        }
+    }
+
+    /**
+     * Refuse a condition or action whose attribute is not one of its attribute options
+     *
+     * A condition without attribute options (such as a combination) has nothing to check. An attribute the
+     * rule already had for the same condition type is accepted when it is a plain attribute code.
+     *
+     * @param  Mage_Rule_Model_Action_Abstract|Mage_Rule_Model_Condition_Abstract $node
+     * @param  array<string, array<string, true>>                                 $storedAttributes
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateConditionAttribute($node, array $storedAttributes): void
+    {
+        $options = $node->getAttributeOption();
+        if (!is_array($options) || $options === []) {
+            return;
+        }
+
+        $attribute = $node->getAttribute();
+        if ((is_string($attribute) || is_int($attribute)) && array_key_exists($attribute, $options)) {
+            return;
+        }
+
+        $type = $node->getType();
+        if (is_string($attribute)
+            && is_string($type)
+            && isset($storedAttributes[$type][$attribute])
+            && preg_match('/^[A-Za-z0-9_]+$/D', $attribute) === 1
+        ) {
+            return;
+        }
+
+        Mage::throwException(Mage::helper('rule')->__(
+            'The condition attribute "%s" is not available. Remove the condition and save the rule again.',
+            Mage::helper('core')->escapeHtml(is_scalar($attribute) ? (string) $attribute : ''),
+        ));
     }
 
     /**

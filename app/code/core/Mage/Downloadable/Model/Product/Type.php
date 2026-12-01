@@ -11,6 +11,8 @@
  * Downloadable product type model
  *
  * @package    Mage_Downloadable
+ *
+ * @phpstan-type PreparedRow array{data: array<string, mixed>, type: mixed, files: mixed, sample: null|array{type: mixed, url: null|string, files: mixed}}
  */
 class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Virtual
 {
@@ -135,8 +137,11 @@ class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Ty
     /**
      * Save Product downloadable information (links and samples)
      *
+     * All rows are prepared and checked before any link or sample is saved or deleted, see _prepareRows().
+     *
      * @param  Mage_Catalog_Model_Product $product
      * @return $this
+     * @throws Mage_Core_Exception
      */
     #[Override]
     public function save($product = null)
@@ -144,141 +149,252 @@ class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Ty
         parent::save($product);
 
         $product = $this->getProduct($product);
-        if ($data = $product->getDownloadableData()) {
-            if (isset($data['sample'])) {
-                $_deleteItems = [];
-                foreach ($data['sample'] as $sampleItem) {
-                    if ($sampleItem['is_delete'] == '1') {
-                        if ($sampleItem['sample_id']) {
-                            $_deleteItems[] = $sampleItem['sample_id'];
-                        }
-                    } else {
-                        unset($sampleItem['is_delete']);
-                        if (!$sampleItem['sample_id']) {
-                            unset($sampleItem['sample_id']);
-                        }
+        $data = $product->getDownloadableData();
+        if (!is_array($data) || $data === []) {
+            return $this;
+        }
 
-                        $sampleModel = Mage::getModel('downloadable/sample');
-                        $files = [];
-                        if (isset($sampleItem['file'])) {
-                            $files = Mage::helper('core')->jsonDecode($sampleItem['file']);
-                            unset($sampleItem['file']);
-                        }
+        $samples = isset($data['sample']) ? $this->_prepareRows($data['sample'], 'sample') : null;
+        $links = isset($data['link']) ? $this->_prepareRows($data['link'], 'link') : null;
 
-                        if (isset($sampleItem['sample_url'])) {
-                            $sampleItem['sample_url'] = Mage::helper('core')->escapeUrl($sampleItem['sample_url']);
-                        }
+        if ($samples !== null) {
+            foreach ($samples['save'] as $row) {
+                $sampleModel = Mage::getModel('downloadable/sample');
+                $sampleModel->setData($row['data'])
+                    ->setSampleType($row['type'])
+                    ->setProductId($product->getId())
+                    ->setStoreId($product->getStoreId());
 
-                        $sampleModel->setData($sampleItem)
-                            ->setSampleType($sampleItem['type'])
-                            ->setProductId($product->getId())
-                            ->setStoreId($product->getStoreId());
-
-                        if ($sampleModel->getSampleType() == Mage_Downloadable_Helper_Download::LINK_TYPE_FILE) {
-                            $sampleFileName = Mage::helper('downloadable/file')->moveFileFromTmp(
-                                Mage_Downloadable_Model_Sample::getBaseTmpPath(),
-                                Mage_Downloadable_Model_Sample::getBasePath(),
-                                $files,
-                            );
-                            $sampleModel->setSampleFile($sampleFileName);
-                        }
-
-                        $sampleModel->save();
-                    }
+                if ($sampleModel->getSampleType() == Mage_Downloadable_Helper_Download::LINK_TYPE_FILE) {
+                    $sampleFileName = Mage::helper('downloadable/file')->moveFileFromTmp(
+                        Mage_Downloadable_Model_Sample::getBaseTmpPath(),
+                        Mage_Downloadable_Model_Sample::getBasePath(),
+                        $row['files'],
+                    );
+                    $sampleModel->setSampleFile($sampleFileName);
                 }
 
-                if ($_deleteItems) {
-                    Mage::getResourceModel('downloadable/sample')->deleteItems($_deleteItems);
-                }
+                $sampleModel->save();
             }
 
-            if (isset($data['link'])) {
-                $_deleteItems = [];
-                foreach ($data['link'] as $linkItem) {
-                    if ($linkItem['is_delete'] == '1') {
-                        if ($linkItem['link_id']) {
-                            $_deleteItems[] = $linkItem['link_id'];
-                        }
-                    } else {
-                        unset($linkItem['is_delete']);
-                        if (!$linkItem['link_id']) {
-                            unset($linkItem['link_id']);
-                        }
+            if ($samples['delete'] !== []) {
+                Mage::getResourceModel('downloadable/sample')->deleteItems($samples['delete']);
+            }
+        }
 
-                        $files = [];
-                        if (isset($linkItem['file'])) {
-                            $files = Mage::helper('core')->jsonDecode($linkItem['file']);
-                            unset($linkItem['file']);
-                        }
+        if ($links !== null) {
+            foreach ($links['save'] as $row) {
+                $linkModel = Mage::getModel('downloadable/link')
+                    ->setData($row['data'])
+                    ->setLinkType($row['type'])
+                    ->setProductId($product->getId())
+                    ->setStoreId($product->getStoreId())
+                    ->setWebsiteId($product->getStore()->getWebsiteId())
+                    ->setProductWebsiteIds($product->getWebsiteIds());
+                if ($linkModel->getPrice() === null) {
+                    $linkModel->setPrice(0);
+                }
 
-                        $sample = [];
-                        if (isset($linkItem['sample'])) {
-                            $sample = $linkItem['sample'];
-                            unset($linkItem['sample']);
-                        }
+                if ($linkModel->getIsUnlimited()) {
+                    $linkModel->setNumberOfDownloads(0);
+                }
 
-                        if (isset($linkItem['link_url'])) {
-                            $linkItem['link_url'] = Mage::helper('core')->escapeUrl($linkItem['link_url']);
-                        }
-
-                        $linkModel = Mage::getModel('downloadable/link')
-                            ->setData($linkItem)
-                            ->setLinkType($linkItem['type'])
-                            ->setProductId($product->getId())
-                            ->setStoreId($product->getStoreId())
-                            ->setWebsiteId($product->getStore()->getWebsiteId())
-                            ->setProductWebsiteIds($product->getWebsiteIds());
-                        if ($linkModel->getPrice() === null) {
-                            $linkModel->setPrice(0);
-                        }
-
-                        if ($linkModel->getIsUnlimited()) {
-                            $linkModel->setNumberOfDownloads(0);
-                        }
-
-                        $sampleFile = [];
-                        if ($sample && isset($sample['type'])) {
-                            if ($sample['type'] == 'url' && $sample['url'] != '') {
-                                $linkModel->setSampleUrl(Mage::helper('core')->escapeUrl($sample['url']));
-                            }
-
-                            $linkModel->setSampleType($sample['type']);
-                            $sampleFile = Mage::helper('core')->jsonDecode($sample['file']);
-                        }
-
-                        if ($linkModel->getLinkType() == Mage_Downloadable_Helper_Download::LINK_TYPE_FILE) {
-                            $linkFileName = Mage::helper('downloadable/file')->moveFileFromTmp(
-                                Mage_Downloadable_Model_Link::getBaseTmpPath(),
-                                Mage_Downloadable_Model_Link::getBasePath(),
-                                $files,
-                            );
-                            $linkModel->setLinkFile($linkFileName);
-                        }
-
-                        if ($linkModel->getSampleType() == Mage_Downloadable_Helper_Download::LINK_TYPE_FILE) {
-                            $linkSampleFileName = Mage::helper('downloadable/file')->moveFileFromTmp(
-                                Mage_Downloadable_Model_Link::getBaseSampleTmpPath(),
-                                Mage_Downloadable_Model_Link::getBaseSamplePath(),
-                                $sampleFile,
-                            );
-                            $linkModel->setSampleFile($linkSampleFileName);
-                        }
-
-                        $linkModel->save();
+                if ($row['sample'] !== null) {
+                    $linkModel->setSampleType($row['sample']['type']);
+                    if ($row['sample']['url'] !== null) {
+                        $linkModel->setSampleUrl($row['sample']['url']);
                     }
                 }
 
-                if ($_deleteItems) {
-                    Mage::getResourceModel('downloadable/link')->deleteItems($_deleteItems);
+                if ($linkModel->getLinkType() == Mage_Downloadable_Helper_Download::LINK_TYPE_FILE) {
+                    $linkFileName = Mage::helper('downloadable/file')->moveFileFromTmp(
+                        Mage_Downloadable_Model_Link::getBaseTmpPath(),
+                        Mage_Downloadable_Model_Link::getBasePath(),
+                        $row['files'],
+                    );
+                    $linkModel->setLinkFile($linkFileName);
                 }
 
-                if ($this->getProduct($product)->getLinksPurchasedSeparately()) {
-                    $this->getProduct($product)->setIsCustomOptionChanged();
+                if ($linkModel->getSampleType() == Mage_Downloadable_Helper_Download::LINK_TYPE_FILE) {
+                    $linkSampleFileName = Mage::helper('downloadable/file')->moveFileFromTmp(
+                        Mage_Downloadable_Model_Link::getBaseSampleTmpPath(),
+                        Mage_Downloadable_Model_Link::getBaseSamplePath(),
+                        $row['sample']['files'] ?? [],
+                    );
+                    $linkModel->setSampleFile($linkSampleFileName);
                 }
+
+                $linkModel->save();
+            }
+
+            if ($links['delete'] !== []) {
+                Mage::getResourceModel('downloadable/link')->deleteItems($links['delete']);
+            }
+
+            if ($this->getProduct($product)->getLinksPurchasedSeparately()) {
+                $this->getProduct($product)->setIsCustomOptionChanged();
             }
         }
 
         return $this;
+    }
+
+    /**
+     * Prepare the posted link or sample rows of a product save
+     *
+     * Only the fields of the downloadable_product_save_link or downloadable_product_save_sample fieldset are
+     * copied from a row, see _getRowFields(). The id, type and files come from their own keys, and so does a
+     * link's sample, which is taken from its sample row only. The URL of a row of URL type, and the URL of a
+     * link's sample of URL type, must be an http or https URL. A row is deleted when its is_delete flag is 1.
+     *
+     * @param  mixed                                               $rows
+     * @param  'link'|'sample'                                     $rowType
+     * @return array{save: list<PreparedRow>, delete: list<mixed>}
+     * @throws Mage_Core_Exception
+     */
+    protected function _prepareRows($rows, $rowType)
+    {
+        $idKey = $rowType . '_id';
+        $urlKey = $rowType . '_url';
+        $result = ['save' => [], 'delete' => []];
+        foreach (is_array($rows) ? $rows : [] as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            $id = $row[$idKey] ?? null;
+            $isNew = in_array($id, [null, false, '', 0, '0'], true);
+            if ($this->_isRowDeleted($row)) {
+                if (!$isNew) {
+                    $result['delete'][] = $id;
+                }
+
+                continue;
+            }
+
+            $fields = $this->_getRowFields($row, $rowType);
+            if (!$isNew) {
+                $fields[$idKey] = $id;
+            }
+
+            $type = $row['type'] ?? null;
+            if ($type === Mage_Downloadable_Helper_Download::LINK_TYPE_URL) {
+                $this->_validateRowUrl($fields[$urlKey] ?? null);
+            }
+
+            if (isset($fields[$urlKey])) {
+                $fields[$urlKey] = Mage::helper('core')->escapeUrl($fields[$urlKey]);
+            }
+
+            $sample = null;
+            if ($rowType === 'link' && is_array($row['sample'] ?? null) && isset($row['sample']['type'])) {
+                $sampleUrl = $row['sample']['url'] ?? null;
+                if ($row['sample']['type'] === Mage_Downloadable_Helper_Download::LINK_TYPE_URL
+                    && $sampleUrl !== null && $sampleUrl !== ''
+                ) {
+                    $this->_validateRowUrl($sampleUrl);
+                    $sampleUrl = Mage::helper('core')->escapeUrl($sampleUrl);
+                } else {
+                    $sampleUrl = null;
+                }
+
+                $sample = [
+                    'type' => $row['sample']['type'],
+                    'url' => $sampleUrl,
+                    'files' => Mage::helper('core')->jsonDecode($row['sample']['file'] ?? null),
+                ];
+            }
+
+            $result['save'][] = [
+                'data' => $fields,
+                'type' => $type,
+                'files' => isset($row['file']) ? Mage::helper('core')->jsonDecode($row['file']) : [],
+                'sample' => $sample,
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Whether a posted link or sample row is marked for deletion
+     *
+     * @param array<mixed> $row
+     */
+    protected function _isRowDeleted(array $row): bool
+    {
+        $flag = $row['is_delete'] ?? null;
+
+        return is_scalar($flag) && (string) $flag === '1';
+    }
+
+    /**
+     * Copy the fields a link or sample row may set from a posted row
+     *
+     * The fields are those of the downloadable_product_save_link or downloadable_product_save_sample fieldset
+     * (aspect to_link or to_sample), so that extensions that add columns can add their fields in config.xml.
+     *
+     * @param  array<mixed>         $row
+     * @param  'link'|'sample'      $rowType
+     * @return array<string, mixed>
+     */
+    protected function _getRowFields(array $row, $rowType)
+    {
+        $result = [];
+        $fields = Mage::getConfig()?->getFieldset('downloadable_product_save_' . $rowType);
+        if ($fields === null) {
+            return $result;
+        }
+
+        $aspect = 'to_' . $rowType;
+        foreach ($fields as $code => $node) {
+            $targetCode = (string) $node->$aspect;
+            if ($targetCode === '' || !array_key_exists($code, $row)) {
+                continue;
+            }
+
+            $result[$targetCode === '*' ? $code : $targetCode] = $row[$code];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Refuse a link or sample URL that is not an http or https URL
+     *
+     * @param  mixed               $url
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateRowUrl($url): void
+    {
+        if (!$this->isValidDownloadableUrl($url)) {
+            Mage::throwException(Mage::helper('downloadable')->__(
+                'Please enter a valid http or https URL for each link and sample of URL type.',
+            ));
+        }
+    }
+
+    /**
+     * Check that a link or sample URL is an http or https URL
+     *
+     * @param mixed $url
+     */
+    public function isValidDownloadableUrl($url): bool
+    {
+        if (!is_string($url) || $url === '') {
+            return false;
+        }
+
+        /** @var Mage_Core_Helper_Validate $validator */
+        $validator = Mage::helper('core/validate');
+        if ($validator->validateUrl(value: $url, protocols: ['http', 'https'])->count() > 0) {
+            return false;
+        }
+
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+
+        return is_string($scheme) && in_array(strtolower($scheme), ['http', 'https'], true)
+            && is_string(parse_url($url, PHP_URL_HOST));
     }
 
     /**

@@ -769,6 +769,7 @@
 "The selected shipping method is no longer available. Please select a shipping method again.","The selected shipping method is no longer available. Please select a shipping method again."
 "The shipping cost of your order has changed. Please review the shipping method and place the order again.","The shipping cost of your order has changed. Please review the shipping method and place the order again."
 "The shipping label has been created.","The shipping label has been created."
+"The status code must be 2 to 32 characters long and contain only lowercase letters (a-z), digits (0-9) and underscores (_), starting with a letter.","The status code must be 2 to 32 characters long and contain only lowercase letters (a-z), digits (0-9) and underscores (_), starting with a letter."
 "The transaction ""%s"" (%s) is already closed.","The transaction ""%s"" (%s) is already closed."
 "The transaction ""%s"" cannot be captured yet.","The transaction ""%s"" cannot be captured yet."
 "The value that you entered is not valid.","The value that you entered is not valid."

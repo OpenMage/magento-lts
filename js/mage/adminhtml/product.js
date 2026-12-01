@@ -127,7 +127,10 @@ Product.Gallery.prototype = {
         element.setHasChanges();
     },
     createImageRow: function (image) {
-        var vars = Object.clone(image);
+        var vars = {};
+        $H(image).each(function (pair) {
+            vars[pair.key] = this.escapeTemplateValue(pair.value);
+        }.bind(this));
         vars.id = this.prepareId(image.file);
         var html = this.template.evaluate(vars);
         Element.insert(this.getElement('list'), {
@@ -135,8 +138,33 @@ Product.Gallery.prototype = {
         });
 
         $(vars.id).select('input[type="radio"]').each(function (radio) {
+            // The template value is escaped for the event handlers; the radio posts the file name itself.
+            radio.value = image.file;
             radio.observe('change', this.onChangeRadio);
         }.bind(this));
+    },
+    /**
+     * Escape a value for the row template, which puts values inside single-quoted JavaScript strings in
+     * event handler attributes (loadImage('__file__')) and in other attributes: escape for the JavaScript
+     * string first, then for the HTML attribute that contains it.
+     */
+    escapeTemplateValue: function (value) {
+        if (value === null || typeof value == 'undefined') {
+            return '';
+        }
+        return String(value)
+            .replace(/\\/g, '\\\\')
+            .replace(/'/g, '\\\'')
+            .replace(/"/g, '\\"')
+            .replace(/\r/g, '\\r')
+            .replace(/\n/g, '\\n')
+            .replace(/\u2028/g, '\\u2028')
+            .replace(/\u2029/g, '\\u2029')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     },
     prepareId: function (file) {
         if (typeof this.file2id[file] == 'undefined') {

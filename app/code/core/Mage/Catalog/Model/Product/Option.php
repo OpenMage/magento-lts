@@ -119,6 +119,11 @@ class Mage_Catalog_Model_Product_Option extends Mage_Core_Model_Abstract
     public const OPTION_TYPE_TIME      = 'time';
 
     /**
+     * Config node that lists the custom option groups and their types
+     */
+    public const XML_PATH_CUSTOM_OPTION_GROUPS = 'global/catalog/product/options/custom/groups';
+
+    /**
      * Product instance
      *
      * @var Mage_Catalog_Model_Product
@@ -296,6 +301,46 @@ class Mage_Catalog_Model_Product_Option extends Mage_Core_Model_Abstract
     }
 
     /**
+     * Get the codes of the custom option types configured under global/catalog/product/options/custom/groups
+     *
+     * This is the list the product editor's Input Type drop-down and the custom option API offer. Extensions add
+     * types through the same config node.
+     *
+     * @return list<string>
+     */
+    public function getConfiguredTypes(): array
+    {
+        $types = [];
+        $groups = Mage::getConfig()?->getNode(self::XML_PATH_CUSTOM_OPTION_GROUPS);
+        if (!$groups instanceof Varien_Simplexml_Element) {
+            return $types;
+        }
+
+        foreach ($groups->children() as $group) {
+            $groupTypes = $group->types;
+            if (!$groupTypes instanceof Varien_Simplexml_Element) {
+                continue;
+            }
+
+            foreach ($groupTypes->children() as $type) {
+                $types[] = $type->getName();
+            }
+        }
+
+        return $types;
+    }
+
+    /**
+     * Check that a custom option type is one of the configured option types
+     *
+     * @param mixed $type
+     */
+    public function isConfiguredType($type): bool
+    {
+        return is_string($type) && in_array($type, $this->getConfiguredTypes(), true);
+    }
+
+    /**
      * Group model factory
      *
      * @param  string                                         $type Option type
@@ -440,6 +485,25 @@ class Mage_Catalog_Model_Product_Option extends Mage_Core_Model_Abstract
         }
 
         return $this;
+    }
+
+    /**
+     * Refuse an option whose type is not one of the configured option types
+     *
+     * The product save request, the API and extension code all save options through here. An unknown type has no
+     * group, so nothing else in the save refuses it, and the product editor would print it back.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeSave()
+    {
+        if (!$this->isConfiguredType($this->getDataByKey('type'))) {
+            Mage::throwException(Mage::helper('catalog')->__('The custom option type is not valid.'));
+        }
+
+        return parent::_beforeSave();
     }
 
     /**
