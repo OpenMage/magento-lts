@@ -180,7 +180,7 @@ class Mage_CatalogSearch_Model_Advanced extends Mage_Core_Model_Abstract
                     $this->_addSearchCriteria($attribute, $value);
                 }
             } else {
-                $condition = $this->_prepareCondition($attribute, $value);
+                $condition = $this->_getResource()->prepareCondition($attribute, $value, $this->getProductCollection());
                 if ($condition === false) {
                     continue;
                 }

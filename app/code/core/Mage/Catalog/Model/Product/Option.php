@@ -321,7 +321,13 @@ class Mage_Catalog_Model_Product_Option extends Mage_Core_Model_Abstract
      */
     public function saveOptions()
     {
-        foreach ($this->getOptions() as $option) {
+        // The product's option instance is a singleton, so rows left here would be saved again for the next
+        // product saved in the request, even when this save is refused.
+        $options = $this->getOptions();
+        $this->unsetOptions();
+
+        $this->_checkOptionIds($options);
+        foreach ($options as $option) {
             $this->setData($option)
                 ->setData('product_id', $this->getProduct()->getId())
                 ->setData('store_id', $this->getProduct()->getStoreId());
@@ -392,7 +398,52 @@ class Mage_Catalog_Model_Product_Option extends Mage_Core_Model_Abstract
     }
 
     /**
+     * Refuse option rows whose option_id is a custom option of another product
+     *
+     * saveOptions() updates the option an option_id names, moving it to this product, or with is_delete deletes
+     * it, so the id of another product's option would change or remove that product's option. All rows are
+     * checked before any is saved or deleted. An option_id that names no option is left to the save as before.
+     *
+     * @param  array<mixed>        $options rows as given to setOptions()
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    protected function _checkOptionIds(array $options)
+    {
+        $optionIds = [];
+        foreach ($options as $option) {
+            $optionId = is_array($option) ? ($option['option_id'] ?? null) : null;
+            if (in_array($optionId, [null, false, '', 0, '0'], true)) {
+                continue;
+            }
+
+            if (!is_scalar($optionId)) {
+                Mage::throwException(Mage::helper('catalog')->__('Invalid custom option(s).'));
+            }
+
+            $optionIds[] = $optionId;
+        }
+
+        if ($optionIds === []) {
+            return $this;
+        }
+
+        $productId = (int) $this->getProduct()->getId();
+        foreach ($this->getResource()->getProductIdsByOptionIds($optionIds) as $optionId => $ownerId) {
+            if ($ownerId !== $productId) {
+                Mage::throwException(
+                    Mage::helper('catalog')->__('The custom option with ID "%s" belongs to another product.', $optionId),
+                );
+            }
+        }
+
+        return $this;
+    }
+
+    /**
      * After save
+     *
+     * Saves the value rows. Text, file and date options have none, so a values list sent with one is ignored.
      *
      * @return $this
      * @throws Exception
@@ -402,7 +453,12 @@ class Mage_Catalog_Model_Product_Option extends Mage_Core_Model_Abstract
     protected function _afterSave()
     {
         $this->getValueInstance()->unsetValues();
-        if (is_array($this->getDataByKey('values'))) {
+        $hasNoValues = in_array(
+            $this->getGroupByType($this->getType()),
+            [self::OPTION_GROUP_TEXT, self::OPTION_GROUP_FILE, self::OPTION_GROUP_DATE],
+            true,
+        );
+        if (is_array($this->getDataByKey('values')) && !$hasNoValues) {
             foreach ($this->getDataByKey('values') as $value) {
                 $this->getValueInstance()->addValue($value);
             }

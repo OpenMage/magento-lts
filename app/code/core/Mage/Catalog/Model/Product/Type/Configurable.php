@@ -506,6 +506,16 @@ class Mage_Catalog_Model_Product_Type_Configurable extends Mage_Catalog_Model_Pr
     public function getProductByAttributes($attributesInfo, $product = null)
     {
         if (is_array($attributesInfo) && $attributesInfo !== []) {
+            // The values are compared with an integer column, where MySQL would read '4x' as 4
+            foreach ($attributesInfo as $attributeId => $attributeValue) {
+                $attributeValue = $this->_normalizeOptionId($attributeValue);
+                if ($attributeValue === null) {
+                    return null;
+                }
+
+                $attributesInfo[$attributeId] = $attributeValue;
+            }
+
             $productCollection = $this->getUsedProductCollection($product)->addAttributeToSelect('name');
             foreach ($attributesInfo as $attributeId => $attributeValue) {
                 $productCollection->addAttributeToFilter($attributeId, $attributeValue);
@@ -520,7 +530,7 @@ class Mage_Catalog_Model_Product_Type_Configurable extends Mage_Catalog_Model_Pr
                 $checkRes = true;
                 foreach ($attributesInfo as $attributeId => $attributeValue) {
                     $code = $this->getAttributeById($attributeId, $product)->getAttributeCode();
-                    if ($productObject->getData($code) != $attributeValue) {
+                    if ($this->_normalizeOptionId($productObject->getData($code)) !== $attributeValue) {
                         $checkRes = false;
                     }
                 }
@@ -544,8 +554,8 @@ class Mage_Catalog_Model_Product_Type_Configurable extends Mage_Catalog_Model_Pr
     {
         $attributes = [];
         Varien_Profiler::start('CONFIGURABLE:' . __METHOD__);
-        if ($attributesOption = $this->getProduct($product)->getCustomOption('attributes')) {
-            $data = unserialize($attributesOption->getValue(), ['allowed_classes' => false]);
+        if ($this->getProduct($product)->getCustomOption('attributes')) {
+            $data = $this->getSelectedAttributeValues($product);
             $this->getUsedProductAttributeIds($product);
 
             $usedAttributes = $this->getProduct($product)->getData($this->_usedAttributes);
@@ -568,6 +578,124 @@ class Mage_Catalog_Model_Product_Type_Configurable extends Mage_Catalog_Model_Pr
     }
 
     /**
+     * Retrieve the selected option id of each configurable attribute, from the "attributes" custom option
+     *
+     * A value that is not a plain option id was stored before buy requests were validated. It is
+     * replaced by the value of the child product that is actually in the cart.
+     *
+     * @param  Mage_Catalog_Model_Product  $product
+     * @return array<int|string, null|int> attribute id => option id
+     */
+    public function getSelectedAttributeValues($product = null)
+    {
+        $product = $this->getProduct($product);
+        $attributesOption = $product->getCustomOption('attributes');
+        if ($attributesOption === null) {
+            return [];
+        }
+
+        $data = unserialize((string) $attributesOption->getValue(), ['allowed_classes' => false]);
+        if (!is_array($data)) {
+            return [];
+        }
+
+        $values = [];
+        foreach ($data as $attributeId => $attributeValue) {
+            $values[$attributeId] = $this->_normalizeOptionId($attributeValue)
+                ?? $this->_getChildAttributeValue($attributeId, $product);
+        }
+
+        return $values;
+    }
+
+    /**
+     * Retrieve the option id of a configurable attribute on the child product in the cart
+     *
+     * @param  int|string                 $attributeId
+     * @param  Mage_Catalog_Model_Product $product
+     * @return null|int
+     */
+    protected function _getChildAttributeValue($attributeId, $product)
+    {
+        $simpleOption = $product->getCustomOption('simple_product');
+        $child = $simpleOption?->getProduct();
+        if (!$child instanceof Mage_Catalog_Model_Product || (int) $child->getId() <= 0) {
+            return null;
+        }
+
+        foreach ($this->getConfigurableAttributes($product) as $attributeItem) {
+            if ((string) $attributeItem->getDataByKey('attribute_id') !== (string) $attributeId) {
+                continue;
+            }
+
+            $code = $attributeItem->getProductAttribute()->getAttributeCode();
+            $value = $child->hasData($code)
+                ? $child->getData($code)
+                : $child->getResource()->getAttributeRawValue((int) $child->getId(), $code, $product->getStoreId());
+
+            return $this->_normalizeOptionId($value);
+        }
+
+        return null;
+    }
+
+    /**
+     * Validate the super_attribute values of a buy request
+     *
+     * Only the product's own configurable attributes are kept, and their values must be plain option ids.
+     * MySQL compares '4x' or '4 ' with an integer column as 4, so a malformed value would select a child
+     * while the surcharge lookup in PHP, which uses the stored value, finds nothing.
+     *
+     * @param  mixed                       $attributes
+     * @param  Mage_Catalog_Model_Product  $product
+     * @param  string                      $processMode
+     * @return null|array<int|string, int> null when a value is malformed in strict mode
+     */
+    protected function _normalizeSuperAttributes($attributes, $product, $processMode)
+    {
+        if (!is_array($attributes)) {
+            return [];
+        }
+
+        $isStrict = $this->_isStrictProcessMode($processMode);
+        $normalized = [];
+        foreach ($this->getConfigurableAttributes($product) as $attributeItem) {
+            $attrId = $attributeItem->getDataByKey('attribute_id');
+            if (!isset($attributes[$attrId]) || empty($attributes[$attrId])) {
+                continue;
+            }
+
+            $value = $this->_normalizeOptionId($attributes[$attrId]);
+            if ($value === null) {
+                if ($isStrict) {
+                    return null;
+                }
+
+                continue;
+            }
+
+            $normalized[$attrId] = $value;
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * Return an option id from a buy request as int, or null when it is not a plain positive integer
+     *
+     * @param  mixed    $value
+     * @return null|int
+     */
+    protected function _normalizeOptionId($value)
+    {
+        if (is_string($value) && $value !== '' && ctype_digit($value)) {
+            $value = (int) $value;
+        }
+
+        return is_int($value) && $value > 0 ? $value : null;
+    }
+
+    /**
      * Prepare product and its configuration to be added to some products list.
      * Perform standard preparation process and then add Configurable specific options.
      *
@@ -580,16 +708,9 @@ class Mage_Catalog_Model_Product_Type_Configurable extends Mage_Catalog_Model_Pr
     {
         $attributes = $buyRequest->getSuperAttribute();
         if ($attributes || !$this->_isStrictProcessMode($processMode)) {
-            if (!$this->_isStrictProcessMode($processMode)) {
-                if (is_array($attributes)) {
-                    foreach ($attributes as $key => $val) {
-                        if (empty($val)) {
-                            unset($attributes[$key]);
-                        }
-                    }
-                } else {
-                    $attributes = [];
-                }
+            $attributes = $this->_normalizeSuperAttributes($attributes, $product, $processMode);
+            if ($attributes === null) {
+                return $this->getSpecifyOptionMessage();
             }
 
             $result = parent::_prepareProduct($buyRequest, $product, $processMode);
@@ -614,7 +735,20 @@ class Mage_Catalog_Model_Product_Type_Configurable extends Mage_Catalog_Model_Pr
                 }
 
                 if ($subProduct) {
-                    $product->addCustomOption('attributes', serialize($attributes));
+                    // Store the values of the child that is added, so the surcharge always matches it
+                    foreach ($this->getConfigurableAttributes($product) as $attributeItem) {
+                        $attrId = $attributeItem->getDataByKey('attribute_id');
+                        $childValue = $this->_normalizeOptionId(
+                            $subProduct->getData($attributeItem->getProductAttribute()->getAttributeCode()),
+                        );
+                        if (isset($attributes[$attrId]) && $childValue !== null) {
+                            $attributes[$attrId] = $childValue;
+                        }
+                    }
+
+                    // Stored as strings, as posted ids were before, so the option compares equal to that of an
+                    // item already in the cart and the same configuration is merged into one cart line
+                    $product->addCustomOption('attributes', serialize(array_map(strval(...), $attributes)));
                     $product->addCustomOption('product_qty_' . $subProduct->getId(), 1, $subProduct);
                     $product->addCustomOption('simple_product', $subProduct->getId(), $subProduct);
                     $_result = $subProduct->getTypeInstance(true)->_prepareProduct(

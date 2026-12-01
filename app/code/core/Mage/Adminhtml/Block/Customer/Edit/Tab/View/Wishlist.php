@@ -34,7 +34,6 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_View_Wishlist extends Mage_Adminhtm
     {
         $collection = Mage::getModel('wishlist/item')->getCollection()
             ->addCustomerIdFilter(Mage::registry('current_customer')->getId())
-            ->addDaysInWishlist()
             ->addStoreData()
             ->setInStockFilter();
 
@@ -78,8 +77,9 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_View_Wishlist extends Mage_Adminhtm
 
         $this->addColumn('days', [
             'header'    => Mage::helper('customer')->__('Days in Wishlist'),
-            'index'     => 'days_in_wishlist',
+            'index'     => 'added_at',
             'type'      => 'number',
+            'renderer'  => 'adminhtml/customer_edit_tab_wishlist_grid_renderer_days',
             'width'     => '140px',
         ]);
 
