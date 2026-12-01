@@ -7042,12 +7042,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Db/Adapter/Pdo/Mysql.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method bindParam() on object|resource.',
+    'rawMessage' => 'Cannot call method bindParam() on PDOStatement|null.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Db/Statement/Pdo/Mysql.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method execute() on object|resource.',
+    'rawMessage' => 'Cannot call method execute() on PDOStatement|null.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Db/Statement/Pdo/Mysql.php',
 ];
