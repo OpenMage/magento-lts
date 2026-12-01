@@ -227,6 +227,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Order/Attribute/Backend/Parent.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Foreach overwrites $address with its value variable.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Service/Quote.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Foreach overwrites $tagName with its value variable.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Tag/controllers/IndexController.php',

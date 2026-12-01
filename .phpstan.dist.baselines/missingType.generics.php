@@ -1162,6 +1162,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Model/UrlTest.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Checkout\\Model\\Type\\MultishippingTest::provideRefusedShippingItems() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Checkout/Model/Type/MultishippingTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Checkout\\Model\\Type\\OnepageTest::provideShippingMethods() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Checkout/Model/Type/OnepageTest.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Cms\\Block\\BlockTest::provideNumericString() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Cms/Block/BlockTest.php',
@@ -1465,6 +1475,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Downloadable\\Helper\\FileTest::provideGetFilePathData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Helper/FileTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Eav\\Model\\Entity\\Collection\\AbstractTest::provideAddFieldOrderData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Eav/Model/Entity/Collection/AbstractTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\GiftMessage\\Helper\\MessageTest::provideIsMessagesAvailable() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',

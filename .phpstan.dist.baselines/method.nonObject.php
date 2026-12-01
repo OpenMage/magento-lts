@@ -2047,11 +2047,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getTitle() on Mage_Bundle_Model_Option|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
@@ -2059,11 +2054,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getValue() on Mage_Sales_Model_Quote_Item_Option|null.',
     'count' => 7,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isMultiSelection() on Mage_Bundle_Model_Option|null.',
-    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
 ];
 $ignoreErrors[] = [

@@ -1837,11 +1837,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between mixed and string is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable/Price.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between mixed and int is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Price.php',
@@ -7252,13 +7247,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Filter/Template/Tokenizer/Variable.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between int<min, 99>|int<101, max>|false and int is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between int|false and int is not allowed.',
-    'count' => 1,
+    'count' => 2,
     'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
 ];
 $ignoreErrors[] = [

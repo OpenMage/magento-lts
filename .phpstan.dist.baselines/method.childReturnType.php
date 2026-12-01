@@ -1427,11 +1427,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Mage/Cache/Backend/File.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Return type (array|string) of method Mage_Cache_Backend_File::_path() should be covariant with return type (string) of method Zend_Cache_Backend_File::_path()',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Cache/Backend/File.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Return type (bool|string) of method Mage_Cache_Backend_File::load() should be covariant with return type (string|false) of method Zend_Cache_Backend_File::load()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Mage/Cache/Backend/File.php',

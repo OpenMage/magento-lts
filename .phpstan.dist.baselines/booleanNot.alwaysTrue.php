@@ -38,11 +38,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Negated boolean expression is always true.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Service/Quote.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Negated boolean expression is always true.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/store/tree.phtml',
 ];
