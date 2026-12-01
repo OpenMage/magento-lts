@@ -1135,10 +1135,12 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
             $object = $this->getNewEmptyItem()
                 ->setData($row);
             $this->addItem($object);
-            if (isset($this->_itemsById[$object->getId()])) {
-                $this->_itemsById[$object->getId()][] = $object;
+            // rows without an entity id (aggregated reports) were always keyed '' by PHP's null offset coercion
+            $entityId = $object->getId() ?? '';
+            if (isset($this->_itemsById[$entityId])) {
+                $this->_itemsById[$entityId][] = $object;
             } else {
-                $this->_itemsById[$object->getId()] = [$object];
+                $this->_itemsById[$entityId] = [$object];
             }
         }
 
