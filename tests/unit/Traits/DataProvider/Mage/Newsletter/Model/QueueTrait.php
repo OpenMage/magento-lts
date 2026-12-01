@@ -19,8 +19,8 @@ trait QueueTrait
     {
         yield 'no stores, mail enabled' => [true, null, [], []];
         yield 'no stores, mail disabled' => [false, null, [], [null]];
-        yield 'two stores, mail enabled' => [true, null, [1, 2], []];
-        yield 'two stores, mail disabled in one' => [true, [2], [1, 2], [2]];
-        yield 'two stores, mail disabled in both' => [false, null, [1, 2], [1, 2]];
+        yield 'two stores, mail enabled' => [true, null, [0, 1], []];
+        yield 'two stores, mail disabled in one' => [true, [1], [0, 1], [1]];
+        yield 'two stores, mail disabled in both' => [false, null, [0, 1], [0, 1]];
     }
 }

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Newsletter\Model;
 
 use Mage;
+use Mage_Core_Model_Store;
 use Mage_Newsletter_Model_Queue as Subject;
 use Mage_Newsletter_Model_Resource_Subscriber_Collection;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -54,6 +55,7 @@ final class QueueTest extends OpenMageTest
         $previous = [];
         foreach ($mailDisabledIn as $storeId) {
             $store = Mage::app()->getStore($storeId);
+            self::assertInstanceOf(Mage_Core_Model_Store::class, $store);
             $previous[] = [$store, $store->getConfig('system/smtp/disable')];
             $store->setConfig('system/smtp/disable', '1');
         }
