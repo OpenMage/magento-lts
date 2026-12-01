@@ -16,27 +16,37 @@
  */
 class Mage_Adminhtml_Model_Giftmessage_Save extends Varien_Object
 {
+    /**
+     * Gift message fields a caller may set
+     *
+     * Any other field, such as gift_message_id, would change which message is saved.
+     */
+    protected const GIFTMESSAGE_FIELDS = ['type', 'sender', 'recipient', 'message'];
+
+    /**
+     * Message types of the session quote: the quote itself and its items
+     */
+    protected const QUOTE_TYPES = ['main', 'item'];
+
+    /**
+     * Message types of an order: the order itself and its items
+     */
+    protected const ORDER_TYPES = ['order', 'order_item'];
+
     protected $_saved = false;
 
     /**
      * Save all seted giftmessages
      *
+     * Saves the messages of the session quote and its items only.
+     *
      * @return $this
+     * @throws Mage_Core_Exception when a message is not of the session quote or one of its items
      * @throws Throwable
      */
     public function saveAllInQuote()
     {
-        $giftmessages = $this->getGiftmessages();
-
-        if (!is_array($giftmessages)) {
-            return $this;
-        }
-
-        foreach ($giftmessages as $entityId => $giftmessage) {
-            $this->_saveOne($entityId, $giftmessage);
-        }
-
-        return $this;
+        return $this->_saveAll(static::QUOTE_TYPES);
     }
 
     /**
@@ -48,15 +58,40 @@ class Mage_Adminhtml_Model_Giftmessage_Save extends Varien_Object
     }
 
     /**
+     * Save the messages of an order and its items
+     *
+     * The order and its items are loaded by the posted ids, so the caller must make sure
+     * that every message belongs to the order it acts on.
+     *
      * @return $this
+     * @throws Mage_Core_Exception when a message is not of an order or an order item
      * @throws Throwable
      */
     public function saveAllInOrder()
+    {
+        return $this->_saveAll(static::ORDER_TYPES);
+    }
+
+    /**
+     * Save the posted messages if all of them are of the given types
+     *
+     * @param  list<string>        $types
+     * @return $this
+     * @throws Mage_Core_Exception when a message is of another type
+     * @throws Throwable
+     */
+    protected function _saveAll(array $types)
     {
         $giftmessages = $this->getGiftmessages();
 
         if (!is_array($giftmessages)) {
             return $this;
+        }
+
+        foreach ($giftmessages as $giftmessage) {
+            if (!is_array($giftmessage) || !in_array($giftmessage['type'] ?? null, $types, true)) {
+                Mage::throwException(Mage::helper('giftmessage')->__('An error occurred while saving the gift message.'));
+            }
         }
 
         foreach ($giftmessages as $entityId => $giftmessage) {
@@ -76,8 +111,7 @@ class Mage_Adminhtml_Model_Giftmessage_Save extends Varien_Object
      */
     protected function _saveOne($entityId, $giftmessage)
     {
-        /** @var Mage_GiftMessage_Model_Message $giftmessageModel */
-        $giftmessageModel = Mage::getModel('giftmessage/message');
+        $giftmessageModel = $this->_getGiftmessageModel();
         $entityType = $this->_getMappedType($giftmessage['type']);
 
         $entityModel = match ($entityType) {
@@ -95,7 +129,7 @@ class Mage_Adminhtml_Model_Giftmessage_Save extends Varien_Object
             $giftmessageModel->load($entityModel->getGiftMessageId());
         }
 
-        $giftmessageModel->addData($giftmessage);
+        $giftmessageModel->addData(array_intersect_key($giftmessage, array_flip(static::GIFTMESSAGE_FIELDS)));
 
         if ($giftmessageModel->isMessageEmpty() && $giftmessageModel->getId()) {
             // remove empty giftmessage
@@ -317,6 +351,16 @@ class Mage_Adminhtml_Model_Giftmessage_Save extends Varien_Object
         ];
 
         return $map[$type] ?? null;
+    }
+
+    /**
+     * New gift message model
+     *
+     * @return Mage_GiftMessage_Model_Message
+     */
+    protected function _getGiftmessageModel()
+    {
+        return Mage::getModel('giftmessage/message');
     }
 
     /**

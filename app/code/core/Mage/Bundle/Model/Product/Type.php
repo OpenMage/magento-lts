@@ -253,6 +253,7 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
      *
      * @param  Mage_Catalog_Model_Product $product
      * @return $this
+     * @throws Mage_Core_Exception
      */
     #[Override]
     public function save($product = null)
@@ -265,6 +266,13 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
 
         $options = $product->getBundleOptionsData();
         if ($options) {
+            $selections = $product->getBundleSelectionsData();
+            [$options, $selections] = $this->_checkBundleIds(
+                $product,
+                is_array($options) ? $options : [],
+                is_array($selections) ? $selections : [],
+            );
+
             $product->setIsRelationsChanged(true);
 
             foreach ($options as $key => $option) {
@@ -287,8 +295,7 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
             $usedProductIds      = [];
             $excludeSelectionIds = [];
 
-            $selections = $product->getBundleSelectionsData();
-            if ($selections) {
+            if ($selections !== []) {
                 foreach ($selections as $index => $group) {
                     foreach ($group as $selection) {
                         if (isset($selection['selection_id']) && $selection['selection_id'] == '') {
@@ -327,6 +334,94 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
         }
 
         return $this;
+    }
+
+    /**
+     * Refuse bundle option and selection ids that belong to another product
+     *
+     * save() updates or deletes the option or selection an id names and moves it to this product, so the id
+     * of another product's option or selection would change or remove it. All ids are checked before anything
+     * is saved. They are returned as the integers that were checked, as MySQL compares a string with the
+     * integer id column, and ids that are not scalar are refused. An id that names no option or selection is
+     * left to the save as before.
+     *
+     * @param  array<mixed>                            $options    bundle_options_data rows
+     * @param  array<mixed>                            $selections bundle_selections_data rows, grouped by option
+     * @return array{0: array<mixed>, 1: array<mixed>} the options and selections with integer ids
+     * @throws Mage_Core_Exception
+     */
+    protected function _checkBundleIds(Mage_Catalog_Model_Product $product, array $options, array $selections): array
+    {
+        $optionIds = [];
+        foreach ($options as $key => $option) {
+            $optionId = $this->_getBundleRowId($option, 'option_id');
+            if ($optionId !== null) {
+                $options[$key]['option_id'] = $optionId;
+                $optionIds[] = $optionId;
+            }
+        }
+
+        $selectionIds = [];
+        foreach ($selections as $index => $group) {
+            if (!is_array($group)) {
+                continue;
+            }
+
+            foreach ($group as $key => $selection) {
+                $selectionId = $this->_getBundleRowId($selection, 'selection_id');
+                if ($selectionId !== null) {
+                    $selections[$index][$key]['selection_id'] = $selectionId;
+                    $selectionIds[] = $selectionId;
+                }
+            }
+        }
+
+        $productId = (int) $product->getId();
+        if ($optionIds !== []) {
+            /** @var Mage_Bundle_Model_Resource_Option $optionResource */
+            $optionResource = Mage::getResourceSingleton('bundle/option');
+            foreach ($optionResource->getParentIdsByOptionIds($optionIds) as $optionId => $parentId) {
+                if ($parentId !== $productId) {
+                    Mage::throwException(
+                        Mage::helper('bundle')->__('The bundle option with ID "%s" belongs to another product.', $optionId),
+                    );
+                }
+            }
+        }
+
+        if ($selectionIds !== []) {
+            /** @var Mage_Bundle_Model_Resource_Selection $selectionResource */
+            $selectionResource = Mage::getResourceSingleton('bundle/selection');
+            foreach ($selectionResource->getParentProductIdsBySelectionIds($selectionIds) as $selectionId => $parentId) {
+                if ($parentId !== $productId) {
+                    Mage::throwException(
+                        Mage::helper('bundle')->__('The bundle selection with ID "%s" belongs to another product.', $selectionId),
+                    );
+                }
+            }
+        }
+
+        return [$options, $selections];
+    }
+
+    /**
+     * Get the id of a posted bundle option or selection row, or null for a new row
+     *
+     * @param  mixed               $row
+     * @throws Mage_Core_Exception
+     */
+    protected function _getBundleRowId($row, string $idKey): ?int
+    {
+        $id = is_array($row) ? ($row[$idKey] ?? null) : null;
+        if (in_array($id, [null, false, '', 0, '0'], true)) {
+            return null;
+        }
+
+        if (!is_scalar($id)) {
+            Mage::throwException(Mage::helper('bundle')->__('Invalid bundle option or selection ID.'));
+        }
+
+        return (int) $id;
     }
 
     /**
