@@ -1242,11 +1242,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Customer/Renderer/Region.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getXpath() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Email/Template.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method asArray() on Mage_Core_Model_Config_Element|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
@@ -4585,11 +4580,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setTemplate() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Install/Block/Db/Main.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Install/Block/End.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method loadModulesConfiguration() on Mage_Core_Model_Config|null.',

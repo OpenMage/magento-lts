@@ -1237,16 +1237,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/String.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Helper_Translate::apply() should return string but returns string|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Translate.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Helper_Translate::apply() should return string but returns string|true.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Translate.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Helper_Url::_getSingletonModel() should return Mage_Core_Model_Abstract but returns object|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Url.php',
