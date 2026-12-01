@@ -227,7 +227,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Notification/Curl.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between int and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "==" between int|false and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Notification/Security.php',
 ];
@@ -5717,12 +5717,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Filter/Template/Tokenizer/Variable.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between int and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "==" between int<min, 99>|int<101, max>|false and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between int<min, 99>|int<101, max> and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "==" between int|false and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
 ];
