@@ -17,7 +17,8 @@ trait FormTrait
 {
     public static function providePrepareFormData(): Generator
     {
-        yield 'deprecated event not observed' => [false];
-        yield 'deprecated event observed' => [true];
+        yield 'no observer' => [null, false];
+        yield 'disabled observer only' => ['disabled', false];
+        yield 'enabled observer' => ['model', true];
     }
 }

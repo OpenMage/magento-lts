@@ -329,10 +329,7 @@ class Mage_Adminhtml_Block_System_Store_Edit_Form extends Mage_Adminhtml_Block_W
         $form->setUseContainer(true);
         $this->setForm($form);
 
-        $config = Mage::app()->getConfig();
-        if ((bool) $config->getEventConfig('global', 'adminhtml_store_edit_form_prepare_form')
-            || (bool) $config->getEventConfig('adminhtml', 'adminhtml_store_edit_form_prepare_form')
-        ) {
+        if ($this->hasEnabledObserver('adminhtml_store_edit_form_prepare_form')) {
             trigger_error(
                 'Event "adminhtml_store_edit_form_prepare_form" is deprecated and will be removed in a future version.',
                 E_USER_DEPRECATED,
@@ -341,5 +338,23 @@ class Mage_Adminhtml_Block_System_Store_Edit_Form extends Mage_Adminhtml_Block_W
         }
 
         return parent::_prepareForm();
+    }
+
+    private function hasEnabledObserver(string $eventName): bool
+    {
+        foreach (['global', 'adminhtml'] as $area) {
+            $eventConfig = Mage::app()->getConfig()->getEventConfig($area, $eventName);
+            if (!$eventConfig instanceof Mage_Core_Model_Config_Element || !$eventConfig->observers instanceof Mage_Core_Model_Config_Element) {
+                continue;
+            }
+
+            foreach ($eventConfig->observers->children() as $observerConfig) {
+                if ((string) $observerConfig->type !== 'disabled') {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }
