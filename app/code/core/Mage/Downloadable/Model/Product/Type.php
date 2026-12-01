@@ -137,7 +137,8 @@ class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Ty
     /**
      * Save Product downloadable information (links and samples)
      *
-     * All rows are prepared and checked before any link or sample is saved or deleted, see _prepareRows().
+     * All rows are prepared and checked before any link or sample is saved or deleted, see _prepareRows()
+     * and _checkRowIds().
      *
      * @param  Mage_Catalog_Model_Product $product
      * @return $this
@@ -156,6 +157,13 @@ class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Ty
 
         $samples = isset($data['sample']) ? $this->_prepareRows($data['sample'], 'sample') : null;
         $links = isset($data['link']) ? $this->_prepareRows($data['link'], 'link') : null;
+        if ($samples !== null) {
+            $this->_checkRowIds($product, $samples, 'sample');
+        }
+
+        if ($links !== null) {
+            $this->_checkRowIds($product, $links, 'link');
+        }
 
         if ($samples !== null) {
             foreach ($samples['save'] as $row) {
@@ -247,9 +255,9 @@ class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Ty
      * link's sample, which is taken from its sample row only. The URL of a row of URL type, and the URL of a
      * link's sample of URL type, must be an http or https URL. A row is deleted when its is_delete flag is 1.
      *
-     * @param  mixed                                               $rows
-     * @param  'link'|'sample'                                     $rowType
-     * @return array{save: list<PreparedRow>, delete: list<mixed>}
+     * @param  mixed                                             $rows
+     * @param  'link'|'sample'                                   $rowType
+     * @return array{save: list<PreparedRow>, delete: list<int>}
      * @throws Mage_Core_Exception
      */
     protected function _prepareRows($rows, $rowType)
@@ -264,6 +272,15 @@ class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Ty
 
             $id = $row[$idKey] ?? null;
             $isNew = in_array($id, [null, false, '', 0, '0'], true);
+            if (!$isNew) {
+                if (!is_scalar($id)) {
+                    Mage::throwException(Mage::helper('downloadable')->__('Invalid downloadable link or sample ID.'));
+                }
+
+                // MySQL compares a string with the integer id column as an integer
+                $id = (int) $id;
+            }
+
             if ($this->_isRowDeleted($row)) {
                 if (!$isNew) {
                     $result['delete'][] = $id;
@@ -314,6 +331,54 @@ class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Ty
         }
 
         return $result;
+    }
+
+    /**
+     * Refuse link or sample ids that belong to another product
+     *
+     * save() updates the link or sample an id names, moving it to this product, and deletes the rows marked
+     * for deletion by id, so the id of another product's link or sample would change or remove it. All ids
+     * are checked before anything is saved or deleted. An id that names no link or sample is left to the
+     * save as before.
+     *
+     * @param  array{save: list<PreparedRow>, delete: list<int>} $rows    result of _prepareRows()
+     * @param  'link'|'sample'                                   $rowType
+     * @throws Mage_Core_Exception
+     */
+    protected function _checkRowIds(Mage_Catalog_Model_Product $product, array $rows, $rowType): void
+    {
+        $idKey = $rowType . '_id';
+        $ids = $rows['delete'];
+        foreach ($rows['save'] as $row) {
+            if (isset($row['data'][$idKey])) {
+                $ids[] = $row['data'][$idKey];
+            }
+        }
+
+        if ($ids === []) {
+            return;
+        }
+
+        if ($rowType === 'link') {
+            /** @var Mage_Downloadable_Model_Resource_Link $resource */
+            $resource = Mage::getResourceSingleton('downloadable/link');
+            $owners = $resource->getProductIdsByLinkIds($ids);
+        } else {
+            /** @var Mage_Downloadable_Model_Resource_Sample $resource */
+            $resource = Mage::getResourceSingleton('downloadable/sample');
+            $owners = $resource->getProductIdsBySampleIds($ids);
+        }
+
+        $productId = (int) $product->getId();
+        foreach ($owners as $id => $ownerId) {
+            if ($ownerId === $productId) {
+                continue;
+            }
+
+            Mage::throwException($rowType === 'link'
+                ? Mage::helper('downloadable')->__('The downloadable link with ID "%s" belongs to another product.', $id)
+                : Mage::helper('downloadable')->__('The downloadable sample with ID "%s" belongs to another product.', $id));
+        }
     }
 
     /**
