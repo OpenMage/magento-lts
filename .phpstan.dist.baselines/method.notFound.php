@@ -1412,11 +1412,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Customer/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Sales_Model_Resource_Quote_Item_Collection::setQuoteFilter().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Customer/Collection.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Varien_Data_Collection_Db::getResource().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Event.php',
