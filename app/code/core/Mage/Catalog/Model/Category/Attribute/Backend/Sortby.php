@@ -50,7 +50,22 @@ class Mage_Catalog_Model_Category_Attribute_Backend_Sortby extends Mage_Eav_Mode
         }
 
         if ($attributeCode == 'default_sort_by') {
-            if ($available = $object->getDataByKey('available_sort_by')) {
+            $available = $object->getDataByKey('available_sort_by');
+            $resource = $this->getAttribute()->getEntity();
+            if ($available === false && $resource instanceof Mage_Catalog_Model_Resource_Abstract) {
+                // "Use Default Value" on Available: check against the default-scope list.
+                // An empty list there means "Use All Available Attributes", so any default sort is allowed.
+                $available = $resource->getAttributeRawValue(
+                    $object->getId(),
+                    'available_sort_by',
+                    Mage_Core_Model_App::ADMIN_STORE_ID,
+                );
+                if (!is_string($available) || $available === '') {
+                    return true;
+                }
+            }
+
+            if ($available) {
                 if (!is_array($available)) {
                     $available = explode(',', $available);
                 }
