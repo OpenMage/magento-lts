@@ -11,9 +11,11 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\CatalogSearch\Model;
 
-// use Mage;
-// use Mage_CatalogSearch_Model_Advanced as Subject;
-use Override;
+use Mage_Catalog_Model_Resource_Eav_Attribute;
+use Mage_CatalogSearch_Model_Advanced as Subject;
+use Mage_CatalogSearch_Model_Resource_Advanced;
+use Mage_CatalogSearch_Model_Resource_Advanced_Collection;
+use Mage_Core_Exception;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\CatalogSearch\Model\AdvancedTrait;
 
@@ -21,13 +23,48 @@ final class AdvancedTest extends OpenMageTest
 {
     use AdvancedTrait;
 
-    // private static Subject $subject;
-
-    #[Override]
-    public static function setUpBeforeClass(): void
+    /**
+     * A non-indexable attribute gets its condition from the resource model, not through the deprecated
+     * _prepareCondition()
+     *
+     * @group Model
+     */
+    public function testAddFiltersRaisesNoDeprecation(): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = Mage::getModel('catalogsearch/advanced');
-        self::markTestSkipped('');
+        $attribute = $this->createPartialMock(Mage_Catalog_Model_Resource_Eav_Attribute::class, ['getAttributeCode', 'isIndexable']);
+        $attribute->method('getAttributeCode')->willReturn('name');
+        $attribute->method('isIndexable')->willReturn(false);
+
+        $collection = $this->createMock(Mage_CatalogSearch_Model_Resource_Advanced_Collection::class);
+
+        $resource = $this->createMock(Mage_CatalogSearch_Model_Resource_Advanced::class);
+        $resource->expects(self::once())
+            ->method('prepareCondition')
+            ->with($attribute, 'shirt', $collection)
+            ->willReturn(false);
+
+        $subject = $this->createPartialMock(Subject::class, ['getAttributes', '_getResource', 'getProductCollection']);
+        $subject->method('getAttributes')->willReturn([$attribute]);
+        $subject->method('_getResource')->willReturn($resource);
+        $subject->method('getProductCollection')->willReturn($collection);
+
+        $deprecations = [];
+        $error = null;
+        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
+            $deprecations[] = $errstr;
+            return true;
+        }, E_USER_DEPRECATED | E_DEPRECATED);
+
+        try {
+            $subject->addFilters(['name' => ' shirt ']);
+        } catch (Mage_Core_Exception $mageCoreException) {
+            // no condition was added, so addFilters() asks for a search term
+            $error = $mageCoreException->getMessage();
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame([], $deprecations);
+        self::assertSame('Please specify at least one search term.', $error);
     }
 }

@@ -289,7 +289,7 @@ class Mage_Usa_Model_Shipping_Carrier_Dhl extends Mage_Usa_Model_Shipping_Carrie
         $response->setValue(round($request->getPackageValue(), 2));
         $response->setValueWithDiscount($request->getPackageValueWithDiscount());
         $response->setCustomsValue($request->getPackageCustomsValue());
-        $response->setDestStreet(Mage::helper('core/string')->substr(str_replace("\n", '', $request->getDestStreet()), 0, 35));
+        $response->setDestStreet(Mage::helper('core/string')->substr(str_replace("\n", '', (string) $request->getDestStreet()), 0, 35));
         $response->setDestStreetLine2($request->getDestStreetLine2());
         $response->setDestCity($request->getDestCity());
         $response->setOrigCompanyName($request->getOrigCompanyName());

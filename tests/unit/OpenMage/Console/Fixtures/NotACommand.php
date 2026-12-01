@@ -9,6 +9,6 @@
 
 declare(strict_types=1);
 
-namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\Widget\Grid\Column\Renderer;
+namespace OpenMage\Tests\Unit\OpenMage\Console\Fixtures;
 
-trait OptionsTrait {}
+final class NotACommand {}

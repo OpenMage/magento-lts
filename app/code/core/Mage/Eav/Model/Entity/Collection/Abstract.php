@@ -342,6 +342,30 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     }
 
     /**
+     * Order the select by a field, which can be the SQL expression of a joined attribute
+     *
+     * _getAttributeFieldName() returns a Zend_Db_Expr for an attribute joined with its store and default values,
+     * and Zend_Db_Select::order() refuses a string that looks like a function call, so the direction is added to
+     * the expression. It is limited to ASC or DESC because an expression is not quoted.
+     *
+     * @param  string|Zend_Db_Expr      $field
+     * @param  string                   $dir
+     * @return $this
+     * @throws Zend_Db_Select_Exception
+     */
+    protected function _addFieldOrder($field, $dir)
+    {
+        if ($field instanceof Zend_Db_Expr) {
+            $direction = strtoupper(trim((string) $dir)) === self::SORT_ORDER_DESC ? self::SORT_ORDER_DESC : self::SORT_ORDER_ASC;
+            $this->getSelect()->order(new Zend_Db_Expr($field . ' ' . $direction));
+        } else {
+            $this->getSelect()->order($field . ' ' . $dir);
+        }
+
+        return $this;
+    }
+
+    /**
      * Add attribute to sort order
      *
      * @param  string                   $attribute
@@ -353,8 +377,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     public function addAttributeToSort($attribute, $dir = self::SORT_ORDER_ASC)
     {
         if (isset($this->_joinFields[$attribute])) {
-            $this->getSelect()->order($this->_getAttributeFieldName($attribute) . ' ' . $dir);
-            return $this;
+            return $this->_addFieldOrder($this->_getAttributeFieldName($attribute), $dir);
         }
 
         if (isset($this->_staticFields[$attribute])) {
@@ -386,10 +409,11 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
                 /** @var Mage_Eav_Model_Resource_Helper_Mysql4 $helper */
                 $helper = Mage::getResourceHelper('eav');
                 $orderExpr = $helper->getCastToIntExpression($this->_prepareOrderExpression($orderExpr));
+                $direction = strtoupper($dir) === self::SORT_ORDER_DESC ? self::SORT_ORDER_DESC : self::SORT_ORDER_ASC;
+                $this->getSelect()->order(new Zend_Db_Expr($orderExpr . ' ' . $direction));
+            } else {
+                $this->getSelect()->order($orderExpr . ' ' . $dir);
             }
-
-            $orderExpr .= ' ' . $dir;
-            $this->getSelect()->order($orderExpr);
         }
 
         return $this;
@@ -1111,10 +1135,12 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
             $object = $this->getNewEmptyItem()
                 ->setData($row);
             $this->addItem($object);
-            if (isset($this->_itemsById[$object->getId()])) {
-                $this->_itemsById[$object->getId()][] = $object;
+            // rows without an entity id (aggregated reports) were always keyed '' by PHP's null offset coercion
+            $entityId = $object->getId() ?? '';
+            if (isset($this->_itemsById[$entityId])) {
+                $this->_itemsById[$entityId][] = $object;
             } else {
-                $this->_itemsById[$object->getId()] = [$object];
+                $this->_itemsById[$entityId] = [$object];
             }
         }
 
