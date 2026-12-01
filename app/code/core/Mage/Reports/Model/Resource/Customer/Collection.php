@@ -70,8 +70,7 @@ class Mage_Reports_Model_Resource_Customer_Collection extends Mage_Customer_Mode
             $quote->loadByCustomer($item->getId());
 
             if ($quote instanceof Mage_Sales_Model_Quote) {
-                $totals = $quote->getTotals();
-                $item->setTotal($totals['subtotal']->getValue());
+                $item->setTotal((float) $quote->getBaseSubtotal());
                 $quoteItems = Mage::getResourceModel('sales/quote_item_collection')->setQuote($quote);
                 $quoteItems->load();
                 $item->setItems($quoteItems->count());

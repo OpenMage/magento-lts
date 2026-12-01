@@ -51,8 +51,13 @@ final class CollectionTest extends OpenMageTest
 
         $quote = Mage::getModel('sales/quote');
         self::assertInstanceOf(Mage_Sales_Model_Quote::class, $quote);
-        $quote->setStoreId(1)->setCustomerId($customer->getId())->setIsActive(1);
-        $quote->getShippingAddress()->setSubtotal(12.5);
+        $quote->setStoreId(1)
+            ->setCustomerId($customer->getId())
+            ->setIsActive(1)
+            ->setBaseCurrencyCode('USD')
+            ->setQuoteCurrencyCode('EUR')
+            ->setSubtotal(12.5)
+            ->setBaseSubtotal(20.0);
         $quote->save();
         $this->quote = $quote;
 
@@ -66,6 +71,6 @@ final class CollectionTest extends OpenMageTest
         $item = $subject->getItemById($customer->getId());
         self::assertNotNull($item);
         self::assertSame(0, $item->getData('items'));
-        self::assertEqualsWithDelta(12.5, (float) $item->getData('total'), 0.0001);
+        self::assertEqualsWithDelta(20.0, (float) $item->getData('total'), 0.0001);
     }
 }
