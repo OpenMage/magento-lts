@@ -47,6 +47,14 @@ class Mage_CatalogInventory_Model_Observer
     protected $_stockItemsArray = [];
 
     /**
+     * Product stock_data keys that identify a stock item row rather than a stock setting.
+     * They are never copied onto the stock item: the item saved is always the product's own.
+     *
+     * @var string[]
+     */
+    protected $_stockDataRowKeys = ['item_id', 'product_id', 'stock_id'];
+
+    /**
      * Add stock information to product
      *
      * @param  Varien_Event_Observer $observer
@@ -198,7 +206,19 @@ class Mage_CatalogInventory_Model_Observer
      */
     protected function _prepareItemForSave($item, $product)
     {
-        $item->addData($product->getStockData())
+        $stockData = $product->getStockData();
+        if ($stockData instanceof Varien_Object) {
+            $stockData = $stockData->getData();
+        }
+
+        if (!is_array($stockData)) {
+            $stockData = [];
+        }
+
+        // stock_data comes from API callers too: never let it choose which row is saved or where it points
+        $stockData = array_diff_key($stockData, array_flip($this->_stockDataRowKeys));
+
+        $item->addData($stockData)
             ->setProduct($product)
             ->setProductId($product->getId())
             ->setStockId($item->getStockId());
