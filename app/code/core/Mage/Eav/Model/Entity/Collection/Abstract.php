@@ -349,9 +349,8 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     /**
      * Order the select by a field, which can be the SQL expression of a joined attribute
      *
-     * _getAttributeFieldName() returns a Zend_Db_Expr for an attribute joined with its store and default values,
-     * and Zend_Db_Select::order() refuses a string that looks like a function call, so the direction is added to
-     * the expression. It is limited to ASC or DESC because an expression is not quoted.
+     * Zend_Db_Select::order() requires a Zend_Db_Expr for SQL functions. The direction is limited to ASC or DESC
+     * because an expression is not quoted.
      *
      * @param  string|Zend_Db_Expr      $field
      * @param  string                   $dir
@@ -538,7 +537,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      * For some functions like SUM use groupByAttribute.
      *
      * @param  string              $alias
-     * @param  string              $expression
+     * @param  string|Zend_Db_Expr $expression
      * @param  array|string        $attribute
      * @return $this
      * @throws Mage_Core_Exception
@@ -573,15 +572,17 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
                 }
             }
 
-            $fullExpression = str_replace('{{attribute}}', $attrField, $fullExpression);
+            $fullExpression = str_replace('{{attribute}}', $attrField, (string) $fullExpression);
             $fullExpression = str_replace('{{' . $attributeItem . '}}', $attrField, $fullExpression);
         }
 
         $this->getSelect()->columns([$alias => $fullExpression]);
 
+        // Reuse the selected expression for sorting and grouping while keeping column names quotable.
+        $column = $this->_prepareOrderExpression($alias);
         $this->_joinFields[$alias] = [
             'table' => false,
-            'field' => $fullExpression,
+            'field' => $column instanceof Zend_Db_Expr ? $column : $fullExpression,
         ];
 
         return $this;
