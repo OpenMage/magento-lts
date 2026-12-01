@@ -717,6 +717,7 @@
 "The filters must be an array.","The filters must be an array."
 "The image contents is not valid base64 data.","The image contents is not valid base64 data."
 "The image file name is not valid.","The image file name is not valid."
+"The image file path of the ""%s"" attribute is not valid.","The image file path of the ""%s"" attribute is not valid."
 "The image is not specified.","The image is not specified."
 "The model collection resource name is not defined.","The model collection resource name is not defined."
 "The product %s has been added to comparison list.","The product %s has been added to comparison list."
