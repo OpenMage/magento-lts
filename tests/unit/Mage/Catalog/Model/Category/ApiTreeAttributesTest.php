@@ -17,7 +17,6 @@ use Mage_Catalog_Model_Category_Api as Subject;
 use Mage_Catalog_Model_Category_Api_V2 as SubjectV2;
 use Mage_Catalog_Model_Resource_Eav_Attribute;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionMethod;
 
@@ -59,8 +58,9 @@ final class ApiTreeAttributesTest extends OpenMageTest
 
     /**
      * create() and update() share this check, so create() cannot take a path either.
+     *
+     * @dataProvider provideAttributeCodes
      */
-    #[DataProvider('provideAttributeCodes')]
     public function testIsAllowedAttributeForWrite(string $code, bool $expected): void
     {
         $method = new ReflectionMethod(Subject::class, '_isAllowedAttributeForWrite');

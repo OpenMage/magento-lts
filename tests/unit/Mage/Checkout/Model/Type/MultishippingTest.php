@@ -28,7 +28,6 @@ use Mage_Sales_Model_Quote_Item;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Checkout\Model\Type\MultishippingTrait;
 use OpenMage\Tests\Unit\Traits\ShippingRatesTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -73,10 +72,10 @@ final class MultishippingTest extends OpenMageTest
      * A row is refused before the quote changes: a foreign address used to add its quantity to the cart line
      * (tier price for the larger quantity, stock reduced by it) without shipping it.
      *
+     * @dataProvider provideRefusedShippingItems
      * @param array<mixed> $ship
      * @group Model
      */
-    #[DataProvider('provideRefusedShippingItems')]
     public function testSetShippingItemsInformationRefusesRowBeforeChangingQuote(array $ship, string $message): void
     {
         [$subject, $quote, $item, $child] = $this->createAssignment();
@@ -232,7 +231,7 @@ final class MultishippingTest extends OpenMageTest
      */
     private function createShippingAddress(int $id, string $method, float $baseShippingAmount): Mage_Sales_Model_Quote_Address
     {
-        $address = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote_Address::class, [
+        $address = $this->getPartialMockWithCalledMethods(Mage_Sales_Model_Quote_Address::class, [
             'getId' => $id,
             'validate' => true,
             'getItemsCollection' => new Varien_Data_Collection(),
@@ -260,7 +259,7 @@ final class MultishippingTest extends OpenMageTest
         $quote->method('getAllShippingAddresses')->willReturn($addresses);
         $quote->method('getPayment')->willReturn(new Varien_Object());
         $quote->method('getBillingAddress')->willReturn(
-            $this->getMockWithCalledMethods(Mage_Sales_Model_Quote_Address::class, ['validate' => true]),
+            $this->getPartialMockWithCalledMethods(Mage_Sales_Model_Quote_Address::class, ['validate' => true]),
         );
         $quote->setIsMultiShipping(true);
 
@@ -311,8 +310,8 @@ final class MultishippingTest extends OpenMageTest
         (new ReflectionProperty(Mage_Sales_Model_Quote::class, '_addresses'))->setValue($quote, $addresses);
         $quote->setIsMultiShipping(true);
 
-        $ownAddress = $this->getMockWithCalledMethods(Mage_Customer_Model_Address::class, ['getId' => self::OWN_ADDRESS_ID]);
-        $foreignAddress = $this->getMockWithCalledMethods(Mage_Customer_Model_Address::class, ['getId' => null]);
+        $ownAddress = $this->getPartialMockWithCalledMethods(Mage_Customer_Model_Address::class, ['getId' => self::OWN_ADDRESS_ID]);
+        $foreignAddress = $this->getPartialMockWithCalledMethods(Mage_Customer_Model_Address::class, ['getId' => null]);
         $customer = $this->createPartialMock(Mage_Customer_Model_Customer::class, ['getAddressById']);
         $customer->method('getAddressById')->willReturnCallback(
             static fn($id) => (int) $id === self::OWN_ADDRESS_ID ? $ownAddress : $foreignAddress,

@@ -16,7 +16,6 @@ use Mage_Eav_Exception;
 use Mage_Eav_Model_Entity_Attribute_Set as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Eav\Model\Entity\Attribute\SetTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 final class SetTest extends OpenMageTest
@@ -33,9 +32,9 @@ final class SetTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideNewSetNames
      * @group Model
      */
-    #[DataProvider('provideNewSetNames')]
     public function testNewSetNameIsStrippedOfTags(string $name, string $expected): void
     {
         $subject = Mage::getModel('eav/entity_attribute_set');
@@ -84,9 +83,9 @@ final class SetTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideInvalidSetNames
      * @group Model
      */
-    #[DataProvider('provideInvalidSetNames')]
     public function testInvalidSetNameIsRefused(mixed $name, string $message): void
     {
         $subject = Mage::getModel('eav/entity_attribute_set');

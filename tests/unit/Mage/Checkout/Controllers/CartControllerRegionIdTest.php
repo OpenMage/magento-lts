@@ -21,13 +21,18 @@ use Mage_Core_Model_Config;
 use Mage_Sales_Model_Quote;
 use Mage_Sales_Model_Quote_Address;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 use RuntimeException;
 
 /**
  * The cart shipping estimate keeps the region id as an integer, so it cannot reach the region drop-down script
  * of checkout/cart/shipping.phtml as markup.
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a
+ * session, which the session refuses after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class CartControllerRegionIdTest extends OpenMageTest
 {
@@ -66,9 +71,9 @@ final class CartControllerRegionIdTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideRegionIds
      * @group Controller
      */
-    #[DataProvider('provideRegionIds')]
     public function testEstimatePostStoresIntegerRegionId(mixed $regionId, ?int $expected): void
     {
         $request = new Mage_Core_Controller_Request_Http('http://localhost/checkout/cart/estimatePost');
@@ -100,9 +105,9 @@ final class CartControllerRegionIdTest extends OpenMageTest
     /**
      * Estimates stored in the session before the upgrade may hold any string.
      *
+     * @dataProvider provideRegionIds
      * @group Controller
      */
-    #[DataProvider('provideRegionIds')]
     public function testIndexAppliesIntegerRegionIdFromSession(mixed $regionId, ?int $expected): void
     {
         $session = Mage::getSingleton('checkout/session');

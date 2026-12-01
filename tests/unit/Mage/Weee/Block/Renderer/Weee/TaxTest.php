@@ -14,7 +14,6 @@ namespace OpenMage\Tests\Unit\Mage\Weee\Block\Renderer\Weee;
 use Mage_Weee_Block_Renderer_Weee_Tax as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Weee\Block\Renderer\Weee\TaxTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Varien_Data_Form_Element_Text;
 
 final class TaxTest extends OpenMageTest
@@ -50,10 +49,10 @@ final class TaxTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideItems
      * @group Block
      * @param array<string, mixed> $item
      */
-    #[DataProvider('provideItems')]
     public function testGetAddItemArguments(array $item, string $expected): void
     {
         $subject = new Subject();

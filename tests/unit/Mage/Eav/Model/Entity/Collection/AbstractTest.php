@@ -16,7 +16,6 @@ use Mage_Customer_Model_Resource_Customer_Collection;
 use Mage_Eav_Model_Entity_Attribute;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Eav\Model\Entity\Collection\AbstractTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use Varien_Db_Adapter_Pdo_Mysql;
 use Varien_Db_Select;
@@ -31,9 +30,9 @@ final class AbstractTest extends OpenMageTest
      * Zend_Db_Select::order() refuses a string that looks like a function call, which is what the SQL expression
      * of a joined attribute became when the direction was appended to it
      *
+     * @dataProvider provideAddFieldOrderData
      * @param non-empty-string $expectedOrderBy
      */
-    #[DataProvider('provideAddFieldOrderData')]
     public function testAddFieldOrder(string $expectedOrderBy, string|Zend_Db_Expr $field, string $dir): void
     {
         // the adapter only quotes identifiers here, it never connects

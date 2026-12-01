@@ -14,7 +14,6 @@ namespace OpenMage\Tests\Unit\Mage\Core\Model\File;
 use Mage_Core_Model_File_Storage as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\File\StorageTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 final class StorageTest extends OpenMageTest
 {
@@ -38,9 +37,9 @@ final class StorageTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideScriptResourcePaths
      * @group Model
      */
-    #[DataProvider('provideScriptResourcePaths')]
     public function testGetScriptResourcePath(string $pathInfo, string $mediaDirectory, ?string $expected): void
     {
         self::assertSame($expected, Subject::getScriptResourcePath($pathInfo, $mediaDirectory));
@@ -70,10 +69,10 @@ final class StorageTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideScriptResources
      * @group Model
      * @param array<mixed> $allowedResources
      */
-    #[DataProvider('provideScriptResources')]
     public function testIsScriptResourceAllowed(string $resource, array $allowedResources, bool $expected): void
     {
         self::assertSame($expected, Subject::isScriptResourceAllowed($resource, $allowedResources));

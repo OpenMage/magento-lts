@@ -19,7 +19,6 @@ use Mage_Sales_Model_Quote;
 use Mage_Sales_Model_Quote_Address;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\ShippingRatesTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
 /**
@@ -30,9 +29,9 @@ final class CartControllerShippingMethodTest extends OpenMageTest
     use ShippingRatesTrait;
 
     /**
+     * @dataProvider provideEstimateMethods
      * @group Controller
      */
-    #[DataProvider('provideEstimateMethods')]
     public function testEstimateUpdatePostStoresOnlyOfferedMethod(mixed $method, bool $accepted, bool $error): void
     {
         $address = $this->createPartialMock(Mage_Sales_Model_Quote_Address::class, ['save']);
@@ -48,8 +47,8 @@ final class CartControllerShippingMethodTest extends OpenMageTest
         $request = new Mage_Core_Controller_Request_Http();
         $request->setParam('estimate_method', $method);
 
-        $subject = $this->getMockWithCalledMethods(Subject::class, [
-            '_getQuote' => $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, ['getShippingAddress' => $address]),
+        $subject = $this->getPartialMockWithCalledMethods(Subject::class, [
+            '_getQuote' => $this->getPartialMockWithCalledMethods(Mage_Sales_Model_Quote::class, ['getShippingAddress' => $address]),
             '_getSession' => $session,
             '_goBack' => self::WILL_RETURN_SELF,
         ]);

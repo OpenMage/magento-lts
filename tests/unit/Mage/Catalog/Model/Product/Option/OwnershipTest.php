@@ -19,7 +19,6 @@ use Mage_Catalog_Model_Resource_Product_Option as OptionResource;
 use Mage_Catalog_Model_Resource_Product_Option_Value as ValueResource;
 use Mage_Core_Exception;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionMethod;
 
@@ -36,9 +35,9 @@ final class OwnershipTest extends OpenMageTest
     private const OPTION_ID = 9;
 
     /**
+     * @dataProvider provideForeignOptionRows
      * @param array<string, mixed> $row
      */
-    #[DataProvider('provideForeignOptionRows')]
     public function testSaveOptionsRefusesOptionOfAnotherProduct(array $row): void
     {
         $subject = $this->mockOption([self::OPTION_ID => self::PRODUCT_ID + 1]);
@@ -117,7 +116,9 @@ final class OwnershipTest extends OpenMageTest
         $subject->saveOptions();
     }
 
-    #[DataProvider('provideTypesWithoutValues')]
+    /**
+     * @dataProvider provideTypesWithoutValues
+     */
     public function testAfterSaveIgnoresValuesOfTypesWithoutValues(string $type): void
     {
         $valueInstance = $this->createPartialMock(Value::class, ['saveValues']);
@@ -155,9 +156,9 @@ final class OwnershipTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideForeignValueRows
      * @param array<string, mixed> $row
      */
-    #[DataProvider('provideForeignValueRows')]
     public function testSaveValuesRefusesValueOfAnotherOption(array $row): void
     {
         $subject = $this->mockValue([11 => self::OPTION_ID + 1]);

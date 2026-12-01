@@ -153,7 +153,7 @@ final class QuoteTest extends OpenMageTest
         $quote = $this->createQuote($address, function () use ($address): void {
             $this->recollect($address, [$this->createShippingRate(self::METHOD, 80.0)], 80.0);
         });
-        $item = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote_Item::class, ['isNominal' => false]);
+        $item = $this->getPartialMockWithCalledMethods(Mage_Sales_Model_Quote_Item::class, ['isNominal' => false]);
         $quote->method('getAllVisibleItems')->willReturn([$item]);
         $quote->expects(self::never())->method('getPayment');
 
@@ -172,6 +172,7 @@ final class QuoteTest extends OpenMageTest
         $address = $this->createAddress('tablerate_error', 0.0);
         $this->setShippingRates($address, [$this->createCarrierErrorRate('tablerate')]);
         $quote = $this->createQuote($address, null);
+        $quote->method('getAllVisibleItems')->willReturn([]);
         $quote->setIsSuperMode(true);
 
         $this->expectException(Mage_Core_Exception::class);

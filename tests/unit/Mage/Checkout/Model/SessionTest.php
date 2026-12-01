@@ -44,7 +44,7 @@ final class SessionTest extends OpenMageTest
         parent::setUp();
         $this->previousCustomerSession = Mage::registry(self::CUSTOMER_SESSION_KEY);
 
-        $customerSession = $this->getMockWithCalledMethods(Mage_Customer_Model_Session::class, [
+        $customerSession = $this->getPartialMockWithCalledMethods(Mage_Customer_Model_Session::class, [
             'getCustomerId' => 5,
             'getCustomer' => new Mage_Customer_Model_Customer(),
         ]);
@@ -81,7 +81,7 @@ final class SessionTest extends OpenMageTest
     public function testMergeRequestsNewShippingRates(): void
     {
         SessionTestQuoteFixture::$customerQuoteId = 20;
-        $subject = $this->getMockWithCalledMethods(Subject::class, [
+        $subject = $this->getPartialMockWithCalledMethods(Subject::class, [
             'getQuoteId' => 10,
             'getQuote' => $this->createMock(Mage_Sales_Model_Quote::class),
             'setQuoteId' => self::WILL_RETURN_SELF,
@@ -113,7 +113,7 @@ final class SessionTest extends OpenMageTest
         );
         $guestQuote->method('save')->willReturnSelf();
 
-        $subject = $this->getMockWithCalledMethods(Subject::class, [
+        $subject = $this->getPartialMockWithCalledMethods(Subject::class, [
             'getQuoteId' => 10,
             'getQuote' => $guestQuote,
         ]);

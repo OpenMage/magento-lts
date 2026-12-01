@@ -18,7 +18,6 @@ use Mage_CatalogInventory_Model_Observer as Subject;
 use Mage_CatalogInventory_Model_Stock_Item;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Override;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Varien_Event;
 use Varien_Event_Observer;
 use Varien_Object;
@@ -40,9 +39,9 @@ final class ObserverStockDataIdsTest extends OpenMageTest
     private const VICTIM_PRODUCT_ID = 13;
 
     /**
+     * @dataProvider provideStockDataWithIds
      * @param array<string, mixed> $stockData
      */
-    #[DataProvider('provideStockDataWithIds')]
     public function testNewProductGetsANewItem(array $stockData): void
     {
         $item = $this->createItemSpy($calls);
@@ -58,9 +57,9 @@ final class ObserverStockDataIdsTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideStockDataWithIds
      * @param array<string, mixed> $stockData
      */
-    #[DataProvider('provideStockDataWithIds')]
     public function testExistingProductKeepsItsOwnItem(array $stockData): void
     {
         $item = $this->createItemSpy($calls);
@@ -93,8 +92,9 @@ final class ObserverStockDataIdsTest extends OpenMageTest
     /**
      * stock_data that is not an array (an API caller's scalar, or a Varien_Object set by code) still saves
      * the product's own item instead of failing in addData().
+     *
+     * @dataProvider provideNonArrayStockData
      */
-    #[DataProvider('provideNonArrayStockData')]
     public function testNonArrayStockDataSavesTheProductsOwnItem(mixed $stockData, ?int $expectedQty): void
     {
         $item = $this->createItemSpy($calls);

@@ -15,7 +15,6 @@ use Mage_Adminhtml_Block_Catalog_Product_Edit as Subject;
 use Mage_Catalog_Model_Product;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\Catalog\Product\EditTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 final class EditTest extends OpenMageTest
 {
@@ -45,9 +44,9 @@ final class EditTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideHeaders
      * @group Block
      */
-    #[DataProvider('provideHeaders')]
     public function testGetHeaderEscapesProductAndSetName(?int $productId, string $productName, string $setName, string $expected): void
     {
         $product = $this->createPartialMock(Mage_Catalog_Model_Product::class, ['getId', 'getName']);

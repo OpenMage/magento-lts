@@ -22,6 +22,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 /**
  * The cart only shows top-level items. The items inside a bundle or configurable product are in the
  * quote too, and their ids must not be accepted by the cart update, removal and reconfigure paths.
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a
+ * session, which the session refuses after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class CartTest extends OpenMageTest
 {

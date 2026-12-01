@@ -24,6 +24,12 @@ use Varien_Object;
 /**
  * Value ids of a select option are looked up in an integer column, where MySQL reads '5x' or '5,5,5'
  * as 5. They must be plain, distinct ids, or the price is calculated from a value the lookup never checked.
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a
+ * session, which the session refuses after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class SelectTest extends OpenMageTest
 {

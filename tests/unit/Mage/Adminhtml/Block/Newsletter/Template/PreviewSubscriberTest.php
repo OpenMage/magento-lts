@@ -17,7 +17,6 @@ use Mage_Admin_Model_Session;
 use Mage_Adminhtml_Block_Newsletter_Template_Preview as Subject;
 use Mage_Core_Controller_Request_Http;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -49,9 +48,9 @@ final class PreviewSubscriberTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideSubscriberParam
      * @param string[] $allowed ACL resources the admin holds
      */
-    #[DataProvider('provideSubscriberParam')]
     public function testSubscriberIsLoadedOnlyWithSubscriberPermission(mixed $param, array $allowed, int $expected): void
     {
         $session = $this->createPartialMock(Mage_Admin_Model_Session::class, ['isAllowed']);

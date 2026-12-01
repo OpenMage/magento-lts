@@ -71,8 +71,8 @@ final class ShippingTest extends OpenMageTest
      */
     private function createAddress(string $method, array $rates): Mage_Sales_Model_Quote_Address
     {
-        $product = $this->getMockWithCalledMethods(Mage_Catalog_Model_Product::class, ['isVirtual' => false]);
-        $item = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote_Item::class, [
+        $product = $this->getPartialMockWithCalledMethods(Mage_Catalog_Model_Product::class, ['isVirtual' => false]);
+        $item = $this->getPartialMockWithCalledMethods(Mage_Sales_Model_Quote_Item::class, [
             'getProduct' => $product,
             'getParentItem' => null,
         ]);
@@ -83,9 +83,9 @@ final class ShippingTest extends OpenMageTest
             ->onlyMethods(['convertPrice'])
             ->getMock();
         $store->method('convertPrice')->willReturnArgument(0);
-        $quote = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, ['getStore' => $store]);
+        $quote = $this->getPartialMockWithCalledMethods(Mage_Sales_Model_Quote::class, ['getStore' => $store]);
 
-        $address = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote_Address::class, [
+        $address = $this->getPartialMockWithCalledMethods(Mage_Sales_Model_Quote_Address::class, [
             'getAllNonNominalItems' => [$item],
             'getAllShippingRates' => $rates,
             'getQuote' => $quote,

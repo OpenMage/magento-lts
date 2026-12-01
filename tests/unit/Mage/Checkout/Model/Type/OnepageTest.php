@@ -18,7 +18,6 @@ use Mage_Sales_Model_Quote_Address;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Checkout\Model\Type\OnepageTrait;
 use OpenMage\Tests\Unit\Traits\ShippingRatesTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 final class OnepageTest extends OpenMageTest
 {
@@ -28,9 +27,9 @@ final class OnepageTest extends OpenMageTest
     /**
      * A carrier error row ("Show Method if Not Applicable") is listed at the shipping method step, but cannot be selected.
      *
+     * @dataProvider provideShippingMethods
      * @group Model
      */
-    #[DataProvider('provideShippingMethods')]
     public function testSaveShippingMethodAcceptsOnlyOfferedRates(string $method, bool $accepted): void
     {
         $address = new Mage_Sales_Model_Quote_Address();
@@ -38,9 +37,9 @@ final class OnepageTest extends OpenMageTest
             $this->createShippingRate('flatrate_flatrate', 5.0),
             $this->createCarrierErrorRate('tablerate'),
         ]);
-        $quote = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, ['getShippingAddress' => $address]);
-        $checkout = $this->getMockWithCalledMethods(Mage_Checkout_Model_Session::class, ['setStepData' => self::WILL_RETURN_SELF]);
-        $subject = $this->getMockWithCalledMethods(Subject::class, ['getQuote' => $quote, 'getCheckout' => $checkout]);
+        $quote = $this->getPartialMockWithCalledMethods(Mage_Sales_Model_Quote::class, ['getShippingAddress' => $address]);
+        $checkout = $this->getPartialMockWithCalledMethods(Mage_Checkout_Model_Session::class, ['setStepData' => self::WILL_RETURN_SELF]);
+        $subject = $this->getPartialMockWithCalledMethods(Subject::class, ['getQuote' => $quote, 'getCheckout' => $checkout]);
 
         $result = $subject->saveShippingMethod($method);
 

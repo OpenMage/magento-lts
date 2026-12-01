@@ -17,7 +17,6 @@ use Mage_Core_Exception;
 use Mage_Weee_Model_Attribute_Backend_Weee_Tax as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Weee\Model\Attribute\Backend\Weee\TaxTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 final class TaxTest extends OpenMageTest
 {
@@ -41,10 +40,10 @@ final class TaxTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideValidRows
      * @group Model
      * @param array<string, mixed> $row
      */
-    #[DataProvider('provideValidRows')]
     public function testValidRowsAreAccepted(array $row): void
     {
         $product = $this->createProduct([$row]);
@@ -67,9 +66,9 @@ final class TaxTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideInvalidRows
      * @group Model
      */
-    #[DataProvider('provideInvalidRows')]
     public function testValidateRefusesInvalidRows(mixed $row): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -81,9 +80,9 @@ final class TaxTest extends OpenMageTest
     /**
      * Product saves that skip validate() (imports, extension code) are refused as well.
      *
+     * @dataProvider provideInvalidRows
      * @group Model
      */
-    #[DataProvider('provideInvalidRows')]
     public function testBeforeSaveRefusesInvalidRows(mixed $row): void
     {
         $this->expectException(Mage_Core_Exception::class);

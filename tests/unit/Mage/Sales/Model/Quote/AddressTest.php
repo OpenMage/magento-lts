@@ -217,13 +217,13 @@ final class AddressTest extends OpenMageTest
 
         try {
             // the rate request reads currencies from the database: only the store ids are needed here
-            $requestStore = $this->getMockWithCalledMethods(Mage_Core_Model_Store::class, [
+            $requestStore = $this->getPartialMockWithCalledMethods(Mage_Core_Model_Store::class, [
                 'getId' => $store->getId(),
                 'getWebsiteId' => $store->getWebsiteId(),
                 'getBaseCurrency' => null,
                 'getCurrentCurrency' => null,
             ]);
-            $quote = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, ['getStore' => $requestStore, 'getId' => null]);
+            $quote = $this->getPartialMockWithCalledMethods(Mage_Sales_Model_Quote::class, ['getStore' => $requestStore, 'getId' => null]);
             $address = $this->getMockBuilder(Mage_Sales_Model_Quote_Address::class)
                 ->onlyMethods(['getAllItems', 'getRegionId', 'getRegionCode'])
                 ->getMock();
