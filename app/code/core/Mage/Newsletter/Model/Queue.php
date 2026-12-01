@@ -226,11 +226,21 @@ class Mage_Newsletter_Model_Queue extends Mage_Core_Model_Template
             }
         }
 
-        if (count($collection->getItems()) < $count - 1 || count($collection->getItems()) === 0) {
+        if ((count($collection->getItems()) < $count - 1 || count($collection->getItems()) === 0)
+            && ($disabledStoreIds === [] || !$this->hasUnsentSubscribers())
+        ) {
             $this->_finishQueue();
         }
 
         return $this;
+    }
+
+    protected function hasUnsentSubscribers(): bool
+    {
+        return Mage::getResourceModel('newsletter/subscriber_collection')
+            ->useQueue($this)
+            ->useOnlyUnsent()
+            ->getSize() > 0;
     }
 
     /**

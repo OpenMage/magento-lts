@@ -30,7 +30,7 @@ final class QueueTest extends OpenMageTest
      * @group Model
      */
     #[DataProvider('provideSendPerSubscriberData')]
-    public function testSendPerSubscriber(bool $expectProcessing, ?array $excludedStores, array $stores, array $mailDisabledIn): void
+    public function testSendPerSubscriber(bool $expectProcessing, ?array $excludedStores, array $stores, array $mailDisabledIn, ?bool $unsentLeft = null): void
     {
         $subscribers = $this->createMock(Mage_Newsletter_Model_Resource_Subscriber_Collection::class);
         $subscribers->method('getSize')->willReturn(1);
@@ -45,7 +45,10 @@ final class QueueTest extends OpenMageTest
             ->with('main_table.store_id', ['nin' => $excludedStores])
             ->willReturnSelf();
 
-        $subject = $this->createPartialMock(Subject::class, ['getStores', 'getSubscribersCollection', '_finishQueue']);
+        $subject = $this->createPartialMock(Subject::class, ['getStores', 'getSubscribersCollection', '_finishQueue', 'hasUnsentSubscribers']);
+        $subject->expects($unsentLeft === null ? self::never() : self::once())
+            ->method('hasUnsentSubscribers')
+            ->willReturn((bool) $unsentLeft);
         $subject->method('getStores')->willReturn($stores);
         $subject->method('getSubscribersCollection')->willReturn($subscribers);
         $subject->setData('queue_status', Subject::STATUS_NEVER);
