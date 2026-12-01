@@ -160,7 +160,7 @@ class Mage_Checkout_Helper_Data extends Mage_Core_Helper_Abstract
      */
     public function getBaseSubtotalInclTax($item)
     {
-        $tax = $item->getBaseTaxAmount() + $item->getBaseDiscountTaxCompensation()
+        $tax = $item->getData('base_tax_amount') + $item->getBaseDiscountTaxCompensation()
             - $this->_getWeeeHelper()->getBaseTotalRowTaxAppliedForWeeeTax($item);
         return $item->getBaseRowTotal() + $tax;
     }
