@@ -1,17 +1,7 @@
 {
-    "_hash": "7cd3c6afba6520d9e06f454d66cfb5b51172b59852d63853d7ad70fae225aca9",
+    "_hash": "15b53751a52090cb68ba5077869ad571774cfc0e08a3bfab3df5c57a2ae6b082",
     "patches": {
         "shardj/zf1-future": [
-            {
-                "package": "shardj/zf1-future",
-                "description": "MAG-1.9.3.0",
-                "url": "https://raw.githubusercontent.com/OpenMage/magento-lts/de83e28a673e3c1a249b51433abf6dc93e59063c/.vendor-patches/MAG-1.9.3.0.patch",
-                "sha256": "02e8483ded77ceff2deaf0e1e68276dfd5f4427a2577867fc378b3e5851fc386",
-                "depth": 1,
-                "extra": {
-                    "provenance": "patches-file:patches.json"
-                }
-            },
             {
                 "package": "shardj/zf1-future",
                 "description": "MAG-1.9.3.7 - SUPEE-10415",
@@ -24,9 +14,9 @@
             },
             {
                 "package": "shardj/zf1-future",
-                "description": "OM-918 - Add runtime cache to Zend_Locale_Data",
-                "url": "https://raw.githubusercontent.com/OpenMage/magento-lts/f28ab75b1df7d1497ed775e33b77d7957c9b85c4/.vendor-patches/OM-918.patch",
-                "sha256": "6e9394e95639941d096e6c80cf2106234d864b26d2eee3bb44fa159295629f43",
+                "description": "OM-918 - Add runtime cache to Zend_Locale_Data (rebased for shardj/zf1-future >= 1.26.0)",
+                "url": ".vendor-patches/OM-918-1.26.patch",
+                "sha256": "18773835fc577fa04866c2ed0e89ba8fa98de9df43ce8ae5b3e73ce36be55160",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
@@ -44,9 +34,9 @@
             },
             {
                 "package": "shardj/zf1-future",
-                "description": "OM-2047 - Pass delimiter char to preg_quote",
-                "url": "https://raw.githubusercontent.com/OpenMage/magento-lts/5479577ef5207ace4f5842a2f1a636f689db9194/.vendor-patches/OM-2047.patch",
-                "sha256": "e5398fd3b9cdbe2ccad2fa68b71d34daee0e5f7ae392b3db950326d5a61ec06a",
+                "description": "OM-2047 - Pass delimiter char to preg_quote (rebased for shardj/zf1-future >= 1.27.1)",
+                "url": ".vendor-patches/OM-2047-1.27.1.patch",
+                "sha256": "04d9217be79043b35b55f839fc9ec7662a0f98a75316e208cf6b8fcba99f8958",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
