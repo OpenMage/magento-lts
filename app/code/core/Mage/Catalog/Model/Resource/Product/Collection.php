@@ -1554,8 +1554,7 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
     {
         if ($attribute == 'position') {
             if (isset($this->_joinFields[$attribute])) {
-                $this->getSelect()->order($this->_getAttributeFieldName($attribute) . ' ' . $dir);
-                return $this;
+                return $this->_addFieldOrder($this->_getAttributeFieldName($attribute), $dir);
             }
 
             // optimize if using cat index
@@ -1588,7 +1587,7 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
             if ($column) {
                 $this->getSelect()->order("e.{$column} {$dir}");
             } elseif (isset($this->_joinFields[$attribute])) {
-                $this->getSelect()->order($this->_getAttributeFieldName($attribute) . ' ' . $dir);
+                $this->_addFieldOrder($this->_getAttributeFieldName($attribute), $dir);
             }
 
             return $this;

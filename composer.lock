@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d8388716c609b2b659bec8c1d63898a1",
+    "content-hash": "fafc42065f5952758b0d2d328c51ce21",
     "packages": [
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -3950,16 +3950,16 @@
         },
         {
             "name": "shardj/zf1-future",
-            "version": "1.25.2",
+            "version": "1.27.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Shardj/zf1-future.git",
-                "reference": "f8f050ecc04dc0c3b2e9b97ed61ec040cf1c269d"
+                "reference": "ae00cdf2c841ed0ed06b1731f53ea8580b7c4a30"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Shardj/zf1-future/zipball/f8f050ecc04dc0c3b2e9b97ed61ec040cf1c269d",
-                "reference": "f8f050ecc04dc0c3b2e9b97ed61ec040cf1c269d",
+                "url": "https://api.github.com/repos/Shardj/zf1-future/zipball/ae00cdf2c841ed0ed06b1731f53ea8580b7c4a30",
+                "reference": "ae00cdf2c841ed0ed06b1731f53ea8580b7c4a30",
                 "shasum": ""
             },
             "require": {
@@ -4012,9 +4012,9 @@
             ],
             "support": {
                 "issues": "https://github.com/Shardj/zf1-future/issues",
-                "source": "https://github.com/Shardj/zf1-future/tree/release-1.25.2"
+                "source": "https://github.com/Shardj/zf1-future/tree/release-1.27.2"
             },
-            "time": "2026-08-21T11:43:08+00:00"
+            "time": "2026-11-28T10:10:02+00:00"
         },
         {
             "name": "shipstream/fedex-rest-sdk",

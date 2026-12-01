@@ -522,11 +522,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Bundle_Model_Resource_Bundle::getSelectionsData() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Resource/Bundle.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Bundle_Model_Resource_Price_Index::_getBasePrice() should return float but returns float|true.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Resource/Price/Index.php',
@@ -867,11 +862,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Resource_Category_Flat::_getAttributeTypeValues() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Flat.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Resource_Category_Flat::checkId() should return bool but returns string|false|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Flat.php',
@@ -887,11 +877,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Flat/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Resource_Category_Indexer_Product::_getStoresInfo() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Indexer/Product.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Resource_Category_Tree::getStoreId() should return int but returns int|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Tree.php',
@@ -900,16 +885,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Resource_Collection_Abstract::getStoreId() should return int but returns int|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Collection/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Resource_Config::getAttributesUsedForSortBy() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Config.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Resource_Config::getAttributesUsedInListing() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Config.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Resource_Config::getEntityTypeId() should return int but returns int|string|null.',
@@ -927,9 +902,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Layer/Filter/Price.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Resource_Product_Attribute_Backend_Groupprice_Abstract::loadPriceData() should return array but returns array|null.',
+    'rawMessage' => 'Method Mage_Catalog_Model_Resource_Product_Attribute_Backend_Media::insertGallery() should return string but returns int|string.',
     'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Attribute/Backend/Groupprice/Abstract.php',
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Attribute/Backend/Media.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Resource_Product_Collection::getAdditionalPriceExpression() should return string but returns string|null.',
@@ -982,11 +957,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Indexer/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Resource_Product_Link::getAttributesByType() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Link.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Resource_Product_Type_Configurable::getChildrenIds() should return array<int, non-empty-array> but returns array{array}.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Type/Configurable.php',
@@ -1007,29 +977,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogIndex_Model_Resource_Data_Abstract::getMinimalPrice() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Resource/Data/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogIndex_Model_Resource_Data_Abstract::getTierPrices() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Resource/Data/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogIndex_Model_Resource_Indexer_Minimalprice::getMinimalValue() should return string but returns string|false|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Resource/Indexer/Minimalprice.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogIndex_Model_Resource_Price::getMinimalPrices() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Resource/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogIndex_Model_Resource_Retreiver::getProductTypes() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Resource/Retreiver.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogInventory_Block_Qtyincrements::getProductName() should return string but returns string|null.',
@@ -1040,11 +990,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogInventory_Model_Api2_Stock_Item_Rest::_retrieveCollection() should return array but returns array<int<0, max>|string, array|int>|int.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Api2/Stock/Item/Rest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogInventory_Model_Resource_Stock::getProductsStock() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Stock.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogInventory_Model_Resource_Stock_Item_Collection::_initSelect() should return $this(Mage_CatalogInventory_Model_Resource_Stock_Item_Collection) but returns Varien_Db_Select.',
@@ -1058,16 +1003,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogRule_Model_Resource_Rule::_getRuleProductsStmt() should return Zend_Db_Statement_Interface but returns PDOStatement|Zend_Db_Statement_Interface.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Resource/Rule.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogRule_Model_Resource_Rule::getRulesForProduct() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Resource/Rule.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogRule_Model_Resource_Rule::getRulesFromProduct() should return array but returns array|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Resource/Rule.php',
 ];
@@ -1088,11 +1023,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogSearch_Model_Resource_Fulltext::_getSearchableAttribute() should return Mage_Eav_Model_Entity_Attribute_Abstract but returns Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Fulltext.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogSearch_Model_Resource_Fulltext::_getSearchableProducts() should return array but returns array|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Fulltext.php',
 ];
@@ -1175,11 +1105,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Checkout_Model_Cart_Product_Api_V2::_prepareProductsData() should return array but returns array|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart/Product/Api/V2.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Checkout_Model_Resource_Cart::fetchItems() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Resource/Cart.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Checkout_OnepageController::_getAdditionalHtml() should return string but returns array|string|null.',
@@ -1557,6 +1482,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Layout/Update.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Core_Model_Locale::getCountryTranslationList() should return array but returns array|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Locale.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Locale::getDateFormat() should return string but returns string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Locale.php',
@@ -1573,6 +1503,11 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Locale::getTimeFormat() should return string but returns string|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Locale.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Core_Model_Locale::getTranslationList() should return array but returns array|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Locale.php',
 ];
@@ -1635,11 +1570,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Resource_Design::_checkIntersection() should return string but returns string|false|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource/Design.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Model_Resource_Email_Template::getSystemConfigByPathsAndTemplateId() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource/Email/Template.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Resource_Entity_Table::getTable() should return string but returns array|string|Varien_Simplexml_Config|false.',
@@ -1892,11 +1822,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Adapter/Io.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Dataflow_Model_Resource_Import::loadBySessionId() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Resource/Import.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Directory_Helper_Data::getCountriesWithOptionalZip() should return array|string but returns array|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Directory/Helper/Data.php',
@@ -2097,11 +2022,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Resource/Form/Attribute/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Eav_Model_Resource_Form_Type::getFormTypesByAttribute() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Resource/Form/Type.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Eav_Model_Resource_Helper_Mysql4::getDdlTypeByColumnType() should return string but returns int|string|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Resource/Helper/Mysql4.php',
@@ -2190,11 +2110,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_ImportExport_Model_Resource_Import_Data::getIterator() should return ArrayIterator<int|string, mixed> but returns Traversable<mixed, mixed>.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Resource/Import/Data.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Index_Model_Resource_Event::getUnprocessedEvents() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Index/Model/Resource/Event.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Install_Block_Abstract::getCurrentStep() should return Varien_Object but returns Varien_Object|false.',
@@ -2390,11 +2305,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Rating_Model_Rating::getReviewSummary() should return array but returns array|Mage_Rating_Model_Rating.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rating/Model/Rating.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Rating_Model_Resource_Rating::_getEntitySummaryData() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Rating/Model/Resource/Rating.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Rating_Model_Resource_Rating::getEntityIdByCode() should return string but returns string|false|null.',
@@ -2792,11 +2702,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Tag/Model/Api.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Tag_Model_Resource_Tag::_getAggregationPerStoreView() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Tag/Model/Resource/Tag.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Tax_Block_Adminhtml_Notifications::getInfoUrl() should return string but returns string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Adminhtml/Notifications.php',
@@ -2805,11 +2710,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Tax_Model_Resource_Calculation::_collectPercent() should return int but returns float|int.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Resource/Calculation.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Tax_Model_Resource_Sales_Order_Tax_Item::getTaxItemsByItemId() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Resource/Sales/Order/Tax/Item.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Tax_Model_Sales_Total_Quote_Nominal_Subtotal::fetch() should return array but returns $this(Mage_Tax_Model_Sales_Total_Quote_Nominal_Subtotal)|array.',
@@ -2895,11 +2795,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Usa_Model_Shipping_Carrier_Usps::getCode() should return array<string, mixed>|bool but returns array<string, array<int|string, array<string, list<string>>|string>>|string|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Usps.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Weee_Model_Resource_Attribute_Backend_Weee_Tax::loadProductData() should return array but returns array|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Weee/Model/Resource/Attribute/Backend/Weee/Tax.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Weee_Model_Resource_Tax::fetchOne() should return string but returns string|false|null.',
