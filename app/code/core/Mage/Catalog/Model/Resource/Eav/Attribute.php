@@ -93,6 +93,24 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     }
 
     /**
+     * Give media image attributes without a backend model one that validates their file path
+     *
+     * The image, small_image and thumbnail attributes are installed without a backend model,
+     * so the default is chosen here instead of in a data upgrade.
+     *
+     * @return string
+     */
+    #[Override]
+    protected function _getDefaultBackendModel()
+    {
+        if ($this->getFrontendInput() === 'media_image') {
+            return 'catalog/product_attribute_backend_image';
+        }
+
+        return parent::_getDefaultBackendModel();
+    }
+
+    /**
      * Processing object before save data
      *
      * @return $this

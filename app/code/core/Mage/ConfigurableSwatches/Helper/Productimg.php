@@ -326,6 +326,12 @@ class Mage_ConfigurableSwatches_Helper_Productimg extends Mage_Core_Helper_Abstr
      */
     protected function _resizeSwatchImage($filename, $tag, $width, $height)
     {
+        // The name is joined onto the source directory and the swatch cache directory
+        $mediaConfig = Mage::getSingleton('catalog/product_media_config');
+        if (!$mediaConfig->isValidFile($filename)) {
+            return false;
+        }
+
         // Form full path to where we want to cache resized version
         $destPathArr = [
             self::SWATCH_CACHE_DIR,
@@ -341,13 +347,14 @@ class Mage_ConfigurableSwatches_Helper_Productimg extends Mage_Core_Helper_Abstr
         if (!file_exists(Mage::getBaseDir(Mage_Core_Model_Store::URL_TYPE_MEDIA) . DS . $destPath)) {
             // Check for source image
             if ($tag == 'product') {
-                $sourceFilePath = Mage::getSingleton('catalog/product_media_config')->getBaseMediaPath() . $filename;
+                $sourceDir = $mediaConfig->getBaseMediaPath();
+                $sourceFilePath = $sourceDir . $filename;
             } else {
-                $sourceFilePath = Mage::getBaseDir(Mage_Core_Model_Store::URL_TYPE_MEDIA)
-                    . DS . self::SWATCH_FALLBACK_MEDIA_DIR . DS . $filename;
+                $sourceDir = Mage::getBaseDir(Mage_Core_Model_Store::URL_TYPE_MEDIA) . DS . self::SWATCH_FALLBACK_MEDIA_DIR;
+                $sourceFilePath = $sourceDir . DS . $filename;
             }
 
-            if (!file_exists($sourceFilePath)) {
+            if (!file_exists($sourceFilePath) || !$mediaConfig->isPathInsideDirectory($sourceFilePath, $sourceDir)) {
                 return false;
             }
 

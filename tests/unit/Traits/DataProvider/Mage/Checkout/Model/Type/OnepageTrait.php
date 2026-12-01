@@ -35,4 +35,12 @@ trait OnepageTrait
             Mage_Checkout_Model_Type_Onepage::METHOD_GUEST,
         ];
     }
+
+    public static function provideShippingMethods(): Generator
+    {
+        yield 'offered rate' => ['flatrate_flatrate', true];
+        yield 'carrier error row' => ['tablerate_error', false];
+        yield 'unknown rate' => ['ups_GND', false];
+        yield 'empty' => ['', false];
+    }
 }

@@ -7132,11 +7132,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../get.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Function sendNotFoundPage() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../get.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Archive_Helper_File::_checkFileOpened() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Mage/Archive/Helper/File.php',

@@ -23,6 +23,56 @@ class Mage_Catalog_Model_Resource_Product_Option_Value extends Mage_Core_Model_R
     }
 
     /**
+     * Refuse to save an existing option value under another option
+     *
+     * Saving a value model that has an id updates that value, so an option_id other than the value's own would
+     * move another option's value, possibly another product's.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeSave(Mage_Core_Model_Abstract $object)
+    {
+        if ($object->getId() !== null && $object->hasData('option_id')) {
+            $optionIds = $this->getOptionIdsByValueIds([$object->getId()]);
+            $optionId = reset($optionIds);
+            if ($optionId !== false && $optionId !== (int) $object->getData('option_id')) {
+                Mage::throwException(
+                    Mage::helper('catalog')->__('The custom option value with ID "%s" belongs to another option.', $object->getId()),
+                );
+            }
+        }
+
+        parent::_beforeSave($object);
+        return $this;
+    }
+
+    /**
+     * Get the option of each existing option value
+     *
+     * Ids are compared as integers, as MySQL compares a string with the integer id column. Reads from the
+     * write connection, so the result is that of the current transaction.
+     *
+     * @param  array<mixed>    $valueIds values that are not scalar are skipped
+     * @return array<int, int> option id by option value (option_type_id), for the values that exist
+     */
+    public function getOptionIdsByValueIds(array $valueIds)
+    {
+        $valueIds = array_values(array_unique(array_map(intval(...), array_filter($valueIds, is_scalar(...)))));
+        if ($valueIds === []) {
+            return [];
+        }
+
+        $adapter = $this->_getWriteAdapter();
+        $select = $adapter->select()
+            ->from($this->getMainTable(), ['option_type_id', 'option_id'])
+            ->where('option_type_id IN (?)', $valueIds);
+
+        return array_map(intval(...), $adapter->fetchPairs($select));
+    }
+
+    /**
      * Proceed operations after object is saved
      * Save options store data
      *

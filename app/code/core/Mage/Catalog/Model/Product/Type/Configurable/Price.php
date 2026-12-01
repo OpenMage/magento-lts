@@ -59,10 +59,7 @@ class Mage_Catalog_Model_Product_Type_Configurable_Price extends Mage_Catalog_Mo
 
         $attributes = $productType->getConfigurableAttributes($product);
 
-        $selectedAttributes = [];
-        if ($product->getCustomOption('attributes')) {
-            $selectedAttributes = unserialize($product->getCustomOption('attributes')->getValue(), ['allowed_classes' => false]);
-        }
+        $selectedAttributes = $productType->getSelectedAttributeValues($product);
 
         foreach ($attributes as $attribute) {
             $attributeId = $attribute->getProductAttribute()->getId();
@@ -102,14 +99,26 @@ class Mage_Catalog_Model_Product_Type_Configurable_Price extends Mage_Catalog_Mo
     }
 
     /**
-     * @param  array       $values
-     * @param  string      $index
+     * Find the price of the selected option id
+     *
+     * Only a plain option id matches. A loose comparison never matches '4x', which MySQL reads as 4.
+     *
+     * @param  array           $values
+     * @param  null|int|string $index
      * @return array|false
      */
     protected function _getValueByIndex($values, $index)
     {
+        if (is_string($index) && $index !== '' && ctype_digit($index)) {
+            $index = (int) $index;
+        }
+
+        if (!is_int($index)) {
+            return false;
+        }
+
         foreach ($values as $value) {
-            if ($value['value_index'] == $index) {
+            if ((int) $value['value_index'] === $index) {
                 return $value;
             }
         }
