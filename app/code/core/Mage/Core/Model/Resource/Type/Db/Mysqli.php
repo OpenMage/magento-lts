@@ -10,9 +10,11 @@ declare(strict_types=1);
  */
 
 /**
- * Mysqi Resource
+ * Mysqli Resource
  *
  * @package    Mage_Core
+ * @deprecated unused by OpenMage, which registers only the pdo_mysql connection type
+ *             (Mage_Core_Model_Resource_Type_Db_Pdo_Mysql)
  */
 class Mage_Core_Model_Resource_Type_Db_Mysqli extends Mage_Core_Model_Resource_Type_Db
 {

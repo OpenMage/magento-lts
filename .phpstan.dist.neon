@@ -132,3 +132,5 @@ parameters:
                 - app/design/*/*/template/*
                 - errors/*
                 - lib/Varien/*
+        -
+            identifier: unset.possiblyHookedProperty

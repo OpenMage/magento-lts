@@ -586,6 +586,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
 
         $validAttrCodes  = $this->_getExportAttrCodes();
         $writer          = $this->getWriter();
+        /** @var int $defaultStoreId */
         $defaultStoreId  = Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID;
 
         $memoryLimit = trim(ini_get('memory_limit'));
@@ -648,7 +649,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                     break;
                 }
 
-                if ($defaultStoreId == $storeId) {
+                if ($defaultStoreId === (int) $storeId) {
                     $collection->addCategoryIds()->addWebsiteNamesToResult();
 
                     // tier and group price data getting only once
@@ -684,7 +685,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                                         break;
 
                                     case Mage_Catalog_Model_Resource_Eav_Attribute::SCOPE_GLOBAL:
-                                        if ($storeId != $defaultStoreId) {
+                                        if ($defaultStoreId !== (int) $storeId) {
                                             $attrValue = null;
                                         }
 
@@ -718,7 +719,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                         }
 
                         // do not save value same as default or not existent
-                        if ($storeId != $defaultStoreId
+                        if ($defaultStoreId !== (int) $storeId
                             && isset($dataRows[$itemId][$defaultStoreId][$attrCode])
                             && $dataRows[$itemId][$defaultStoreId][$attrCode] == $attrValue
                         ) {
@@ -739,7 +740,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                         $dataRows[$itemId][$storeId][self::COL_ATTR_SET] = $this->_attrSetIdToName[$attrSetId];
                         $dataRows[$itemId][$storeId][self::COL_TYPE]     = $item->getTypeId();
 
-                        if ($defaultStoreId == $storeId) {
+                        if ($defaultStoreId === (int) $storeId) {
                             $rowWebsites[$itemId]   = $item->getWebsites();
                             $rowCategories[$itemId] = $item->getCategoryIds();
                         }
@@ -828,7 +829,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                     $optionId  = $option['option_id'];
                     $customOptions = $customOptionsDataPre[$productId][$optionId] ?? [];
 
-                    if ($defaultStoreId == $storeId) {
+                    if ($defaultStoreId === (int) $storeId) {
                         $row['_custom_option_type']           = $option['type'];
                         $row['_custom_option_title']          = $option['title'];
                         $row['_custom_option_is_required']    = $option['is_require'];
@@ -846,7 +847,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                         $firstValue = reset($values);
                         $priceType  = $firstValue['price_type'] == 'percent' ? '%' : '';
 
-                        if ($defaultStoreId == $storeId) {
+                        if ($defaultStoreId === (int) $storeId) {
                             $row['_custom_option_row_title'] = $firstValue['title'];
                             $row['_custom_option_row_price'] = $firstValue['price'] . $priceType;
                             $row['_custom_option_row_sku']   = $firstValue['sku'];
@@ -857,7 +858,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                     }
 
                     if ($row !== []) {
-                        if ($defaultStoreId != $storeId) {
+                        if ($defaultStoreId !== (int) $storeId) {
                             $row['_custom_option_store'] = $this->_storeIdToCode[$storeId];
                         }
 
@@ -874,16 +875,13 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                         $row = [];
                         $valuePriceType = $value['price_type'] == 'percent' ? '%' : '';
 
-                        if ($defaultStoreId == $storeId) {
+                        if ($defaultStoreId === (int) $storeId) {
                             $row['_custom_option_row_title'] = $value['title'];
                             $row['_custom_option_row_price'] = $value['price'] . $valuePriceType;
                             $row['_custom_option_row_sku']   = $value['sku'];
                             $row['_custom_option_row_sort']  = $value['sort_order'];
                         } else {
                             $row['_custom_option_row_title'] = $value['title'];
-                        }
-
-                        if ($defaultStoreId != $storeId) {
                             $row['_custom_option_store'] = $this->_storeIdToCode[$storeId];
                         }
 
@@ -948,7 +946,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
 
             foreach ($dataRows as $productId => &$productData) {
                 foreach ($productData as $storeId => &$dataRow) {
-                    if ($defaultStoreId != $storeId) {
+                    if ($defaultStoreId !== (int) $storeId) {
                         $dataRow[self::COL_SKU]      = null;
                         $dataRow[self::COL_ATTR_SET] = null;
                         $dataRow[self::COL_TYPE]     = null;
