@@ -14,9 +14,30 @@
  */
 class Mage_Catalog_Model_Category_Api extends Mage_Catalog_Model_Api_Resource
 {
+    /**
+     * Attributes that place a category in the tree. create() and update() never take them from the caller:
+     * create() places the category under $parentId and move() changes the place, with its own ACL resource.
+     * They are still returned by info().
+     *
+     * @var string[]
+     */
+    protected $_treeAttributeCodes = ['path', 'parent_id', 'level', 'children_count'];
+
     public function __construct()
     {
         $this->_storeIdSessionField = 'category_store_id';
+    }
+
+    /**
+     * Check if the caller may set this attribute in create() or update()
+     *
+     * @param  Mage_Eav_Model_Entity_Attribute_Abstract $attribute
+     * @return bool
+     */
+    protected function _isAllowedAttributeForWrite($attribute)
+    {
+        return $this->_isAllowedAttribute($attribute)
+            && !in_array($attribute->getAttributeCode(), $this->_treeAttributeCodes, true);
     }
 
     /**
@@ -233,7 +254,7 @@ class Mage_Catalog_Model_Category_Api extends Mage_Catalog_Model_Api_Resource
 
         $useConfig = [];
         foreach ($category->getAttributes() as $attribute) {
-            if ($this->_isAllowedAttribute($attribute)
+            if ($this->_isAllowedAttributeForWrite($attribute)
                 && isset($categoryData[$attribute->getAttributeCode()])
             ) {
                 // check whether value is 'use_config'
@@ -296,7 +317,7 @@ class Mage_Catalog_Model_Category_Api extends Mage_Catalog_Model_Api_Resource
         $category = $this->_initCategory($categoryId, $store);
 
         foreach ($category->getAttributes() as $attribute) {
-            if ($this->_isAllowedAttribute($attribute)
+            if ($this->_isAllowedAttributeForWrite($attribute)
                 && isset($categoryData[$attribute->getAttributeCode()])
             ) {
                 $category->setData(
