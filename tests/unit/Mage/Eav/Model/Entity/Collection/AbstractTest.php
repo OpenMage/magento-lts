@@ -11,14 +11,18 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Eav\Model\Entity\Collection;
 
+use Mage;
 use Mage_Catalog_Model_Resource_Product_Collection;
+use Mage_Customer_Model_Resource_Customer_Collection;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Eav\Model\Entity\Collection\AbstractTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
+use ReflectionProperty;
 use Varien_Db_Adapter_Pdo_Mysql;
 use Varien_Db_Select;
 use Zend_Db_Expr;
+use Zend_Db_Select;
 
 final class AbstractTest extends OpenMageTest
 {
@@ -42,5 +46,34 @@ final class AbstractTest extends OpenMageTest
 
         self::assertSame($subject, (new ReflectionMethod($subject, '_addFieldOrder'))->invoke($subject, $field, $dir));
         self::assertStringEndsWith($expectedOrderBy, (string) $select);
+    }
+
+    /**
+     * Aggregated reports load rows without an entity ID; they must not use null as an array offset
+     * (deprecated in PHP 8.5) and keep the '' key PHP used to coerce null to
+     */
+    public function testLoadEntitiesWithoutEntityIdRaisesNoDeprecation(): void
+    {
+        $subject = Mage::getResourceModel('customer/customer_collection');
+        self::assertInstanceOf(Mage_Customer_Model_Resource_Customer_Collection::class, $subject);
+        $subject->getSelect()
+            ->reset(Zend_Db_Select::COLUMNS)
+            ->columns(['customers' => new Zend_Db_Expr('COUNT(*)')]);
+
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
+            $deprecations[] = $errstr;
+            return true;
+        }, E_USER_DEPRECATED | E_DEPRECATED);
+
+        try {
+            $subject->_loadEntities();
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame([], $deprecations);
+        self::assertGreaterThan(0, count($subject->getItems()));
+        self::assertSame([''], array_keys((new ReflectionProperty($subject, '_itemsById'))->getValue($subject)));
     }
 }
