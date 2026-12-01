@@ -1559,11 +1559,12 @@ class Mage_Adminhtml_Block_Widget_Grid extends Mage_Adminhtml_Block_Widget
     }
 
     /**
-     * Grid url getter
+     * Grid url getter, the URL the grid's ajax requests go to
+     *
+     * Grids override it to point at their own action; for the current URL with parameters use getAbsoluteGridUrl()
      *
      * @return string current grid url
      */
-    #[Deprecated(message: 'Use getAbsoluteGridUrl() method instead', since: OpenMageVersionInterface::VERSION_1_3_2_3)]
     public function getGridUrl()
     {
         return $this->getCurrentUrl();
