@@ -22,9 +22,8 @@ class Mage_Checkout_Block_Cart extends Mage_Checkout_Block_Cart_Abstract
 {
     /**
      * Prepare cart items URLs
-     *
-     * @deprecated after 1.7.0.2
      */
+    #[Deprecated(message: 'after 1.7.0.2')]
     public function prepareItemUrls()
     {
         $products = [];
@@ -43,7 +42,7 @@ class Mage_Checkout_Block_Cart extends Mage_Checkout_Block_Cart_Abstract
             }
         }
 
-        if ($products) {
+        if ($products !== []) {
             $products = Mage::getResourceSingleton('catalog/url')
                 ->getRewriteByProductStore($products);
             foreach ($this->getItems() as $item) {
@@ -125,7 +124,7 @@ class Mage_Checkout_Block_Cart extends Mage_Checkout_Block_Cart_Abstract
      */
     public function getContinueShoppingUrl()
     {
-        $url = $this->getData('continue_shopping_url');
+        $url = $this->getDataByKey('continue_shopping_url');
         if (is_null($url)) {
             $url = Mage::getSingleton('checkout/session')->getContinueShoppingUrl(true);
             if (!$url) {
@@ -185,6 +184,7 @@ class Mage_Checkout_Block_Cart extends Mage_Checkout_Block_Cart_Abstract
      *
      * @return Mage_Sales_Model_Quote_Item[]
      */
+    #[Override]
     public function getItems()
     {
         if ($this->getCustomItems()) {

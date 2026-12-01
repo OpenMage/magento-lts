@@ -51,6 +51,7 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
 
     /**
      * Profiles list action
+     * @return void
      */
     public function indexAction()
     {
@@ -92,6 +93,9 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
         $this->renderLayout();
     }
 
+    /**
+     * @return void
+     */
     public function gridAction()
     {
         $this->getResponse()->setBody(
@@ -102,6 +106,7 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
     /**
      * Profile edit action
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function editAction()
@@ -136,6 +141,7 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
 
     /**
      * Create new profile action
+     * @return void
      */
     public function newAction()
     {
@@ -145,6 +151,7 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
     /**
      * Delete profile action
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function deleteAction()
@@ -168,6 +175,7 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
     /**
      * Save profile action
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function saveAction()
@@ -210,6 +218,7 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
     }
 
     /**
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function runAction()
@@ -220,6 +229,7 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
     }
 
     /**
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function batchRunAction()
@@ -245,8 +255,17 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
 
             $batchImportModel = $batchModel->getBatchImportModel();
 
-            /** @var Mage_Catalog_Model_Convert_Adapter_Product $adapter */
-            $adapter = Mage::getModel($batchModel->getAdapter());
+            try {
+                /** @var Mage_Catalog_Model_Convert_Adapter_Product $adapter */
+                $adapter = $batchModel->getAdapterInstance();
+            } catch (Mage_Core_Exception $mageCoreException) {
+                $this->getResponse()->setBody(Mage::helper('core')->jsonEncode([
+                    'savedRows' => 0,
+                    'errors'    => [$mageCoreException->getMessage()],
+                ]));
+                return;
+            }
+
             $adapter->setBatchParams($batchModel->getParams());
 
             $errors = [];
@@ -292,6 +311,7 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
     }
 
     /**
+     * @return void
      * @throws Mage_Core_Exception
      * @throws Throwable
      */
@@ -306,8 +326,8 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
                 $result = [];
                 try {
                     $batchModel->beforeFinish();
-                } catch (Mage_Core_Exception $e) {
-                    $result['error'] = $e->getMessage();
+                } catch (Mage_Core_Exception $mageCoreException) {
+                    $result['error'] = $mageCoreException->getMessage();
                 } catch (Exception) {
                     $result['error'] = Mage::helper('adminhtml')->__('An error occurred while finishing process. Please refresh the cache');
                 }
@@ -321,6 +341,7 @@ class Mage_Adminhtml_System_Convert_ProfileController extends Mage_Adminhtml_Con
     /**
      * Customer orders grid
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function historyAction()

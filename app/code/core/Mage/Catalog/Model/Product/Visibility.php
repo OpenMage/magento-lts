@@ -8,7 +8,7 @@
  */
 
 /**
- * Catalog Product visibilite model and attribute source model
+ * Catalog Product visibility model and attribute source model
  *
  * @package    Mage_Catalog
  */
@@ -42,11 +42,11 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
      * Add visible in catalog filter to collection
      *
      * @return $this
-     * @deprecated
      */
+    #[Deprecated(message: 'use $collection->setVisibility(self::getVisibleInCatalogIds()) instead', since: OpenMageVersionInterface::VERSION_1_3_0_0)]
     public function addVisibleInCatalogFilterToCollection(Mage_Catalog_Model_Resource_Product_Collection $collection)
     {
-        $collection->setVisibility($this->getVisibleInCatalogIds());
+        $collection->setVisibility(self::getVisibleInCatalogIds());
         return $this;
     }
 
@@ -54,11 +54,11 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
      * Add visibility in searchfilter to collection
      *
      * @return $this
-     * @deprecated
      */
+    #[Deprecated(message: 'use $collection->setVisibility(self::getVisibleInSearchIds()) instead', since: OpenMageVersionInterface::VERSION_1_3_0_0)]
     public function addVisibleInSearchFilterToCollection(Mage_Catalog_Model_Resource_Product_Collection $collection)
     {
-        $collection->setVisibility($this->getVisibleInSearchIds());
+        $collection->setVisibility(self::getVisibleInSearchIds());
         return $this;
     }
 
@@ -66,20 +66,20 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
      * Add visibility in site filter to collection
      *
      * @return $this
-     * @deprecated
      */
+    #[Deprecated(message: 'use $collection->setVisibility(self::getVisibleInSiteIds()) instead', since: OpenMageVersionInterface::VERSION_1_3_0_0)]
     public function addVisibleInSiteFilterToCollection(Mage_Catalog_Model_Resource_Product_Collection $collection)
     {
-        $collection->setVisibility($this->getVisibleInSiteIds());
+        $collection->setVisibility(self::getVisibleInSiteIds());
         return $this;
     }
 
     /**
      * Retrieve visible in catalog ids array
      *
-     * @return array
+     * @return array<int, int>
      */
-    public function getVisibleInCatalogIds()
+    public static function getVisibleInCatalogIds()
     {
         return [self::VISIBILITY_IN_CATALOG, self::VISIBILITY_BOTH];
     }
@@ -87,9 +87,9 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Retrieve visible in search ids array
      *
-     * @return array
+     * @return array<int, int>
      */
-    public function getVisibleInSearchIds()
+    public static function getVisibleInSearchIds()
     {
         return [self::VISIBILITY_IN_SEARCH, self::VISIBILITY_BOTH];
     }
@@ -97,9 +97,9 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Retrieve visible in site ids array
      *
-     * @return array
+     * @return array<int, int>
      */
-    public function getVisibleInSiteIds()
+    public static function getVisibleInSiteIds()
     {
         return [self::VISIBILITY_IN_SEARCH, self::VISIBILITY_IN_CATALOG, self::VISIBILITY_BOTH];
     }
@@ -107,7 +107,7 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Retrieve option array
      *
-     * @return array
+     * @return array<int, string>
      */
     public static function getOptionArray()
     {
@@ -201,7 +201,7 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
     /**
      * Retrieve Indexes for Flat
      *
-     * @return array
+     * @return array<void>
      */
     public function getFlatIndexes()
     {
@@ -224,7 +224,7 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
      * Set attribute instance
      *
      * @param  Mage_Catalog_Model_Resource_Eav_Attribute $attribute
-     * @return Mage_Catalog_Model_Product_Visibility
+     * @return $this
      */
     public function setAttribute($attribute)
     {
@@ -252,47 +252,7 @@ class Mage_Catalog_Model_Product_Visibility extends Varien_Object
      */
     public function addValueSortToCollection($collection, $dir = 'asc')
     {
-        $attributeCode  = $this->getAttribute()->getAttributeCode();
-        $attributeId    = $this->getAttribute()->getId();
-        $attributeTable = $this->getAttribute()->getBackend()->getTable();
-
-        if ($this->getAttribute()->isScopeGlobal()) {
-            $tableName = $attributeCode . '_t';
-            $collection->getSelect()
-                ->joinLeft(
-                    [$tableName => $attributeTable],
-                    "e.entity_id={$tableName}.entity_id"
-                        . " AND {$tableName}.attribute_id='{$attributeId}'"
-                        . " AND {$tableName}.store_id='0'",
-                    [],
-                );
-            $valueExpr = $tableName . '.value';
-        } else {
-            $valueTable1 = $attributeCode . '_t1';
-            $valueTable2 = $attributeCode . '_t2';
-            $collection->getSelect()
-                ->joinLeft(
-                    [$valueTable1 => $attributeTable],
-                    "e.entity_id={$valueTable1}.entity_id"
-                        . " AND {$valueTable1}.attribute_id='{$attributeId}'"
-                        . " AND {$valueTable1}.store_id='0'",
-                    [],
-                )
-                ->joinLeft(
-                    [$valueTable2 => $attributeTable],
-                    "e.entity_id={$valueTable2}.entity_id"
-                        . " AND {$valueTable2}.attribute_id='{$attributeId}'"
-                        . " AND {$valueTable2}.store_id='{$collection->getStoreId()}'",
-                    [],
-                );
-            $valueExpr = $collection->getConnection()->getCheckSql(
-                $valueTable2 . '.value_id > 0',
-                $valueTable2 . '.value',
-                $valueTable1 . '.value',
-            );
-        }
-
-        $collection->getSelect()->order($valueExpr . ' ' . $dir);
+        $this->getAttribute()->addValueSortToCollection($collection, $dir);
         return $this;
     }
 }

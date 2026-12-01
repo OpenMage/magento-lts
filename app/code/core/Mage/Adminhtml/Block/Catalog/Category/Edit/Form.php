@@ -32,6 +32,7 @@ class Mage_Adminhtml_Block_Catalog_Category_Edit_Form extends Mage_Adminhtml_Blo
      *
      * @return $this
      */
+    #[Override]
     protected function _prepareLayout()
     {
         $category = $this->getCategory();
@@ -200,7 +201,7 @@ class Mage_Adminhtml_Block_Catalog_Category_Edit_Form extends Mage_Adminhtml_Blo
             }
 
             $parentId = (int) $this->getRequest()->getParam('parent');
-            if ($parentId && ($parentId != Mage_Catalog_Model_Category::TREE_ROOT_ID)) {
+            if ($parentId && ($parentId !== Mage_Catalog_Model_Category::TREE_ROOT_ID)) {
                 return Mage::helper('catalog')->__('New Subcategory');
             }
 
@@ -232,7 +233,7 @@ class Mage_Adminhtml_Block_Catalog_Category_Edit_Form extends Mage_Adminhtml_Blo
     public function getProductsJson()
     {
         $products = $this->getCategory()->getProductsPosition();
-        if (!empty($products)) {
+        if (is_array($products) && $products !== []) {
             return Mage::helper('core')->jsonEncode($products);
         }
 
@@ -241,6 +242,10 @@ class Mage_Adminhtml_Block_Catalog_Category_Edit_Form extends Mage_Adminhtml_Blo
 
     public function isAjax()
     {
-        return Mage::app()->getRequest()->isXmlHttpRequest() || Mage::app()->getRequest()->getParam('isAjax');
+        if (Mage::app()->getRequest()->isXmlHttpRequest()) {
+            return true;
+        }
+
+        return (bool) Mage::app()->getRequest()->getParam('isAjax');
     }
 }

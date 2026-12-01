@@ -11,14 +11,17 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Helper;
 
+use Override;
 use Mage;
 use Mage_Adminhtml_Helper_Data as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 
 final class DataTest extends OpenMageTest
 {
     private static Subject $subject;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -29,6 +32,7 @@ final class DataTest extends OpenMageTest
      * @covers Mage_Adminhtml_Helper_Data::getPageHelpUrl()
      * @group Helper
      */
+    #[IgnoreDeprecations]
     public function testGetPageHelpUrl(): void
     {
         self::assertNull(self::$subject->getPageHelpUrl());
@@ -38,6 +42,7 @@ final class DataTest extends OpenMageTest
      * @covers Mage_Adminhtml_Helper_Data::setPageHelpUrl()
      * @group Helper
      */
+    #[IgnoreDeprecations]
     public function testSetPageHelpUrl(): void
     {
         self::assertInstanceOf(self::$subject::class, self::$subject->setPageHelpUrl());
@@ -47,6 +52,7 @@ final class DataTest extends OpenMageTest
      * @covers Mage_Adminhtml_Helper_Data::addPageHelpUrl()
      * @group Helper
      */
+    #[IgnoreDeprecations]
     public function testAddPageHelpUrl(): void
     {
         self::assertInstanceOf(self::$subject::class, self::$subject->addPageHelpUrl(null));
@@ -55,12 +61,10 @@ final class DataTest extends OpenMageTest
     /**
      * @covers Mage_Adminhtml_Helper_Data::getUrl()
      * @group Helper
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testGetUrl(): void
     {
-        self::assertIsString(self::$subject->getUrl());
+        self::assertIsString(Subject::getUrl());
     }
 
     /**
@@ -69,14 +73,12 @@ final class DataTest extends OpenMageTest
      */
     public function testGetCustomAdminUrl(): void
     {
-        self::assertIsString(self::$subject->getCustomAdminUrl());
+        self::assertIsString(Subject::getCustomAdminUrl());
     }
 
     /**
      * @covers Mage_Adminhtml_Helper_Data::getCurrentUserId()
      * @group Helper
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testGetCurrentUserId(): void
     {

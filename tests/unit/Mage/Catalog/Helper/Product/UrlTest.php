@@ -11,10 +11,13 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Helper\Product;
 
+use Override;
 use Mage;
 use Mage_Catalog_Helper_Product_Url as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Catalog\Helper\Product\UrlTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 
 final class UrlTest extends OpenMageTest
 {
@@ -22,6 +25,7 @@ final class UrlTest extends OpenMageTest
 
     private static Subject $subject;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -45,7 +49,7 @@ final class UrlTest extends OpenMageTest
     public function testGetConvertTableCustom(): void
     {
         $result = self::$subject->getConvertTableCustom();
-        self::assertEmpty($result);
+        self::assertCount(0, $result);
     }
 
     /**
@@ -60,9 +64,10 @@ final class UrlTest extends OpenMageTest
 
     /**
      * @covers Mage_Catalog_Helper_Product_Url::format()
-     * @dataProvider provideFormat
      * @group Helper
      */
+    #[IgnoreDeprecations]
+    #[DataProvider('provideFormat')]
     public function testFormat(string $expectedResult, ?string $string): void
     {
         self::assertSame($expectedResult, self::$subject->format($string));

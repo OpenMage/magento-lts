@@ -11,6 +11,14 @@
  * Store switcher block
  *
  * @package    Mage_Adminhtml
+ *
+ * @method string getDefaultStoreName()
+ * @method bool   getUseAjax()
+ * @method bool   getUseConfirm()
+ * @method $this  setDefaultStoreName(string $value)
+ * @method $this  setSwitchUrl(string $value)
+ * @method $this  setUseAjax(bool $value)
+ * @method $this  setUseConfirm(bool $value)
  */
 class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
 {
@@ -43,8 +51,8 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
     /**
      * @return Mage_Core_Model_Resource_Website_Collection
      * @throws Mage_Core_Exception
-     * @deprecated
      */
+    #[Deprecated(message: 'use getWebsites')]
     public function getWebsiteCollection()
     {
         $collection = Mage::getModel('core/website')->getResourceCollection();
@@ -60,7 +68,7 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
     /**
      * Get websites
      *
-     * @return array
+     * @return Mage_Core_Model_Website[]
      */
     public function getWebsites()
     {
@@ -79,8 +87,8 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
     /**
      * @param  int|Mage_Core_Model_Website|string              $website
      * @return Mage_Core_Model_Resource_Store_Group_Collection
-     * @deprecated
      */
+    #[Deprecated(message: 'use getStoreGroups')]
     public function getGroupCollection($website)
     {
         if (!$website instanceof Mage_Core_Model_Website) {
@@ -94,7 +102,7 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
      * Get store groups for specified website
      *
      * @param  null|int|Mage_Core_Model_Website|string $website
-     * @return array
+     * @return Mage_Core_Model_Store_Group[]
      */
     public function getStoreGroups($website)
     {
@@ -108,8 +116,8 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
     /**
      * @param  int|Mage_Core_Model_Store_Group|string    $group
      * @return Mage_Core_Model_Resource_Store_Collection
-     * @deprecated
      */
+    #[Deprecated(message: 'use getStores')]
     public function getStoreCollection($group)
     {
         if (!$group instanceof Mage_Core_Model_Store_Group) {
@@ -129,7 +137,7 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
      * Get store views for specified store group
      *
      * @param  null|int|Mage_Core_Model_Store_Group|string $group
-     * @return array
+     * @return Mage_Core_Model_Store[]
      */
     public function getStores($group)
     {
@@ -154,7 +162,7 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
      */
     public function getSwitchUrl()
     {
-        if ($url = $this->getData('switch_url')) {
+        if ($url = $this->getDataByKey('switch_url')) {
             return $url;
         }
 
@@ -181,7 +189,7 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
     }
 
     /**
-     * @param  array $storeIds
+     * @param  int[] $storeIds
      * @return $this
      */
     public function setStoreIds($storeIds)
@@ -191,7 +199,7 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
     }
 
     /**
-     * @return array
+     * @return int[]
      */
     public function getStoreIds()
     {
@@ -209,6 +217,7 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
     /**
      * @return string
      */
+    #[Override]
     protected function _toHtml()
     {
         if (!Mage::app()->isSingleStoreMode()) {

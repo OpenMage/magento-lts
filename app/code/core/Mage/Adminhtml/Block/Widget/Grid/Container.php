@@ -12,6 +12,9 @@
  * Adminhtml grid container block
  *
  * @package    Mage_Adminhtml
+ *
+ * @method string getBackUrl()
+ * @method $this  setBackUrl(string $value)
  */
 class Mage_Adminhtml_Block_Widget_Grid_Container extends Mage_Adminhtml_Block_Widget_Container
 {
@@ -31,19 +34,15 @@ class Mage_Adminhtml_Block_Widget_Grid_Container extends Mage_Adminhtml_Block_Wi
      */
     public function __construct()
     {
-        if (is_null($this->_addButtonLabel)) {
-            $this->_addButtonLabel = $this->__('Add New');
-        }
+        $this->_addButtonLabel ??= $this->__('Add New');
 
-        if (is_null($this->_backButtonLabel)) {
-            $this->_backButtonLabel = $this->__('Back');
-        }
+        $this->_backButtonLabel ??= $this->__('Back');
 
         parent::__construct();
 
         $this->setTemplate('widget/grid/container.phtml');
 
-        $this->_addButton('add', [
+        $this->_addButton(self::BUTTON_TYPE_ADD, [
             'label'     => $this->getAddButtonLabel(),
             'onclick'   => Mage::helper('core/js')->getSetLocationJs($this->getCreateUrl()),
             'class'     => 'add',
@@ -53,6 +52,7 @@ class Mage_Adminhtml_Block_Widget_Grid_Container extends Mage_Adminhtml_Block_Wi
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _prepareLayout()
     {
         $this->setChild(
@@ -99,7 +99,7 @@ class Mage_Adminhtml_Block_Widget_Grid_Container extends Mage_Adminhtml_Block_Wi
 
     protected function _addBackButton()
     {
-        $this->_addButton('back', [
+        $this->_addButton(self::BUTTON_TYPE_BACK, [
             'label'     => $this->getBackButtonLabel(),
             'onclick'   => Mage::helper('core/js')->getSetLocationJs($this->getBackUrl()),
             'class'     => 'back',
@@ -109,6 +109,7 @@ class Mage_Adminhtml_Block_Widget_Grid_Container extends Mage_Adminhtml_Block_Wi
     /**
      * @return string
      */
+    #[Override]
     public function getHeaderCssClass()
     {
         return 'icon-head ' . parent::getHeaderCssClass();

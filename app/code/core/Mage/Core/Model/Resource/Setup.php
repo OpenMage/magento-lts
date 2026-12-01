@@ -71,7 +71,7 @@ class Mage_Core_Model_Resource_Setup
     /**
      * Setup Connection
      *
-     * @var Varien_Db_Adapter_Interface|Varien_Db_Adapter_Pdo_Mysql|Zend_Db_Adapter_Pdo_Abstract
+     * @var Varien_Db_Adapter_Interface&Zend_Db_Adapter_Pdo_Abstract
      */
     protected $_conn;
 
@@ -143,7 +143,7 @@ class Mage_Core_Model_Resource_Setup
     /**
      * Get connection object
      *
-     * @return Varien_Db_Adapter_Interface|Varien_Db_Adapter_Pdo_Mysql|Zend_Db_Adapter_Pdo_Abstract
+     * @return Varien_Db_Adapter_Interface&Zend_Db_Adapter_Pdo_Abstract
      */
     public function getConnection()
     {
@@ -172,9 +172,7 @@ class Mage_Core_Model_Resource_Setup
     public function getTable($tableName)
     {
         $cacheKey = $this->_getTableCacheName($tableName);
-        if (!isset($this->_tables[$cacheKey])) {
-            $this->_tables[$cacheKey] = Mage::getSingleton('core/resource')->getTableName($tableName);
-        }
+        $this->_tables[$cacheKey] ??= Mage::getSingleton('core/resource')->getTableName($tableName);
 
         return $this->_tables[$cacheKey];
     }
@@ -226,6 +224,10 @@ class Mage_Core_Model_Resource_Setup
                 $className = $resource->setup->getClassName();
             }
 
+            if (!is_string($className)) {
+                continue;
+            }
+
             /** @var Mage_Core_Model_Resource_Setup $setupClass */
             $setupClass = new $className($resName);
             $setupClass->applyUpdates();
@@ -261,6 +263,10 @@ class Mage_Core_Model_Resource_Setup
             $className = self::class;
             if (isset($resource->setup->class)) {
                 $className = $resource->setup->getClassName();
+            }
+
+            if (!is_string($className)) {
+                continue;
             }
 
             /** @var Mage_Core_Model_Resource_Setup $setupClass */
@@ -304,7 +310,7 @@ class Mage_Core_Model_Resource_Setup
          * Hook queries in adapter, so that in MySQL compatibility mode extensions and custom modules will avoid
          * errors due to changes in database structure
          */
-        if (((string) $this->_moduleConfig->codePool != 'core') && Mage::helper('core')->useDbCompatibleMode()) {
+        if (((string) $this->_moduleConfig->codePool !== 'core') && Mage::helper('core')->useDbCompatibleMode()) {
             $this->_hookQueries();
         }
 
@@ -499,7 +505,7 @@ class Mage_Core_Model_Resource_Setup
 
         $handlerDir->close();
 
-        if (empty($typeFiles) && empty($dbFiles)) {
+        if ($typeFiles === [] && $dbFiles === []) {
             return [];
         }
 
@@ -553,7 +559,7 @@ class Mage_Core_Model_Resource_Setup
             $handlerDir->close();
         }
 
-        if (empty($files)) {
+        if ($files === []) {
             return [];
         }
 
@@ -608,17 +614,11 @@ class Mage_Core_Model_Resource_Setup
             try {
                 switch ($fileType) {
                     case 'php':
-                        $conn   = $this->getConnection();
                         $result = include $fileName;
                         break;
                     case 'sql':
                         $sql = file_get_contents($fileName);
-                        if (!empty($sql)) {
-                            $result = $this->run($sql);
-                        } else {
-                            $result = true;
-                        }
-
+                        $result = $sql ? $this->run($sql) : true;
                         break;
                     default:
                         $result = false;
@@ -628,8 +628,8 @@ class Mage_Core_Model_Resource_Setup
                 if ($result) {
                     $this->_setResourceVersion($actionType, $file['toVersion']);
                 }
-            } catch (Exception $e) {
-                throw Mage::exception('Mage_Core', Mage::helper('core')->__('Error in file: "%s" - %s', $fileName, $e->getMessage()));
+            } catch (Exception $exception) {
+                throw Mage::exception('Mage_Core', Mage::helper('core')->__('Error in file: "%s" - %s', $fileName, $exception->getMessage()));
             }
 
             $version = $file['toVersion'];
@@ -674,7 +674,7 @@ class Mage_Core_Model_Resource_Setup
                     $versionInfo = explode('-', $version);
 
                     // In array must be 2 elements: 0 => version from, 1 => version to
-                    if (count($versionInfo) != 2) {
+                    if (count($versionInfo) !== 2) {
                         continue;
                     }
 
@@ -693,8 +693,6 @@ class Mage_Core_Model_Resource_Setup
                 break;
 
             case self::TYPE_DB_ROLLBACK:
-                break;
-
             case self::TYPE_DB_UNINSTALL:
                 break;
         }
@@ -791,11 +789,7 @@ class Mage_Core_Model_Resource_Setup
             $table = $this->getTable($table);
         }
 
-        if (is_array($field)) {
-            $data = $field;
-        } else {
-            $data = [$field => $value];
-        }
+        $data = is_array($field) ? $field : [$field => $value];
 
         $adapter = $this->getConnection();
         $where = [$adapter->quoteIdentifier($idField) . '=?' => $id];
@@ -820,9 +814,8 @@ class Mage_Core_Model_Resource_Setup
      * @param  Zend_Db_Expr $conditionExpr
      * @param  Zend_Db_Expr $valueExpr
      * @return $this
-     *
-     * @deprecated since 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function updateTable($table, $conditionExpr, $valueExpr)
     {
         if (str_contains($table, '/')) {
@@ -864,8 +857,8 @@ class Mage_Core_Model_Resource_Setup
      * @param  string $label
      * @param  string $default
      * @return $this
-     * @deprecated since 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function addConfigField($path, $label, array $data = [], $default = null)
     {
         return $this;

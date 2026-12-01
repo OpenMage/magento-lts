@@ -168,12 +168,12 @@ class Mage_Payment_Model_Recurring_Profile extends Mage_Core_Model_Abstract
         if ($this->_methodInstance) {
             try {
                 $this->_methodInstance->validateRecurringProfile($this);
-            } catch (Mage_Core_Exception $e) {
-                $this->_errors['payment_method'][] = $e->getMessage();
+            } catch (Mage_Core_Exception $mageCoreException) {
+                $this->_errors['payment_method'][] = $mageCoreException->getMessage();
             }
         }
 
-        return empty($this->_errors);
+        return $this->_errors === [];
     }
 
     /**
@@ -268,11 +268,9 @@ class Mage_Payment_Model_Recurring_Profile extends Mage_Core_Model_Abstract
             $options = $product->getCustomOption(self::PRODUCT_OPTIONS_KEY);
             if ($options) {
                 $options = unserialize($options->getValue(), ['allowed_classes' => false]);
-                if (is_array($options)) {
-                    if (isset($options['start_datetime'])) {
-                        $startDatetime = new Zend_Date($options['start_datetime'], Varien_Date::DATETIME_INTERNAL_FORMAT);
-                        $this->setNearestStartDatetime($startDatetime);
-                    }
+                if (is_array($options) && isset($options['start_datetime'])) {
+                    $startDatetime = new Zend_Date($options['start_datetime'], Varien_Date::DATETIME_INTERNAL_FORMAT);
+                    $this->setNearestStartDatetime($startDatetime);
                 }
             }
 
@@ -316,8 +314,9 @@ class Mage_Payment_Model_Recurring_Profile extends Mage_Core_Model_Abstract
     {
         // TODO: implement proper logic with invoking payment method instance
         $date = $minAllowed;
-        if (!$date || $date->getTimestamp() < Carbon::now()->getTimestamp()) {
-            $date = new Zend_Date(Carbon::now()->getTimestamp());
+        $now = Mage::helper('core/clock')->now();
+        if (!$date instanceof Zend_Date || $date->getTimestamp() < $now->getTimestamp()) {
+            $date = new Zend_Date($now->getTimestamp());
         }
 
         $this->setStartDatetime($date->toString(Varien_Date::DATETIME_INTERNAL_FORMAT));
@@ -613,6 +612,7 @@ class Mage_Payment_Model_Recurring_Profile extends Mage_Core_Model_Abstract
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeSave()
     {
         $this->_validateBeforeSave();

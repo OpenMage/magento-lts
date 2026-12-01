@@ -7,7 +7,9 @@
  */
 
 /** @var Mage_Page_Block_Html_Topmenu_Renderer $this */
+
 /** @var Varien_Data_Tree_Node $menuTree */
+
 /** @var string $childrenWrapClass */
 
 $html = '';
@@ -24,7 +26,7 @@ $itemPositionClassPrefix = $parentPositionClass ? $parentPositionClass . '-' : '
 
 foreach ($children as $child) {
     $child->setLevel($childLevel);
-    $child->setIsFirst($counter == 1);
+    $child->setIsFirst($counter === 1);
     $child->setIsLast($counter == $childrenCount);
     $child->setPositionClass($itemPositionClassPrefix . $counter);
 

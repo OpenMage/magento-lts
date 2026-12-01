@@ -83,6 +83,9 @@ class Mage_Sales_Model_Order_Pdf_Shipment_Packaging extends Mage_Sales_Model_Ord
         $packages = $packaging->getPackages();
 
         $packageNum = 1;
+        $itemCollsX = [];
+        $itemCollsX[0] = 30; //  coordinate for Product name
+        $itemCollsX[1] = 250; // coordinate for Product name
         foreach ($packages as $package) {
             $page->setFillColor(new Zend_Pdf_Color_Rgb(0.93, 0.92, 0.92));
             $page->drawRectangle(25, $this->y + 15, 190, $this->y - 35);
@@ -105,11 +108,7 @@ class Mage_Sales_Model_Order_Pdf_Shipment_Packaging extends Mage_Sales_Model_Ord
                 . $packaging->getContainerTypeByCode($params->getContainer());
             $page->drawText($typeText, 35, $this->y, 'UTF-8');
 
-            if ($params->getLength() != null) {
-                $lengthText = $params->getLength() . ' ' . $dimensionUnits;
-            } else {
-                $lengthText = '--';
-            }
+            $lengthText = $params->getLength() != null ? $params->getLength() . ' ' . $dimensionUnits : '--';
 
             $lengthText = Mage::helper('sales')->__('Length') . ' : ' . $lengthText;
             $page->drawText($lengthText, 200, $this->y, 'UTF-8');
@@ -130,11 +129,7 @@ class Mage_Sales_Model_Order_Pdf_Shipment_Packaging extends Mage_Sales_Model_Ord
                 $page->drawText($customsValueText, 35, $this->y, 'UTF-8');
             }
 
-            if ($params->getWidth() != null) {
-                $widthText = $params->getWidth() . ' ' . $dimensionUnits;
-            } else {
-                $widthText = '--';
-            }
+            $widthText = $params->getWidth() != null ? $params->getWidth() . ' ' . $dimensionUnits : '--';
 
             $widthText = Mage::helper('sales')->__('Width') . ' : ' . $widthText;
             $page->drawText($widthText, 200, $this->y, 'UTF-8');
@@ -158,11 +153,7 @@ class Mage_Sales_Model_Order_Pdf_Shipment_Packaging extends Mage_Sales_Model_Ord
                 . Mage::helper('usa')->getMeasureWeightName($params->getWeightUnits());
             $page->drawText($weightText, 35, $this->y, 'UTF-8');
 
-            if ($params->getHeight() != null) {
-                $heightText = $params->getHeight() . ' ' . $dimensionUnits;
-            } else {
-                $heightText = '--';
-            }
+            $heightText = $params->getHeight() != null ? $params->getHeight() . ' ' . $dimensionUnits : '--';
 
             $heightText = Mage::helper('sales')->__('Height') . ' : ' . $heightText;
             $page->drawText($heightText, 200, $this->y, 'UTF-8');
@@ -191,8 +182,6 @@ class Mage_Sales_Model_Order_Pdf_Shipment_Packaging extends Mage_Sales_Model_Ord
 
             $txtIndent = 5;
             $itemCollsNumber = $packaging->displayCustomsValue() ? 5 : 4;
-            $itemCollsX[0] = 30; //  coordinate for Product name
-            $itemCollsX[1] = 250; // coordinate for Product name
             $itemCollsXEnd = 565;
             $itemCollsXStep = round(($itemCollsXEnd - $itemCollsX[1]) / ($itemCollsNumber - 1));
             // calculate coordinates for all other cells (Weight, Customs Value, Qty Ordered, Qty)
@@ -231,7 +220,6 @@ class Mage_Sales_Model_Order_Pdf_Shipment_Packaging extends Mage_Sales_Model_Ord
             );
             $page->drawText(Mage::helper('sales')->__('Qty'), $itemCollsX[++$i] + $txtIndent, $this->y, 'UTF-8');
 
-            $i = 0;
             foreach ($package->getItems() as $item) {
                 $item = new Varien_Object($item);
                 $i = 0;

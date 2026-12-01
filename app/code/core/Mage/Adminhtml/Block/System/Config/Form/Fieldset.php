@@ -83,9 +83,7 @@ class Mage_Adminhtml_Block_System_Config_Form_Fieldset extends Mage_Adminhtml_Bl
      */
     public function getGroup($element = null)
     {
-        if (is_null($element)) {
-            $element = $this->getElement();
-        }
+        $element ??= $this->getElement();
 
         if ($element && $element->getGroup() instanceof Mage_Core_Model_Config_Element) {
             return $element->getGroup();
@@ -166,8 +164,8 @@ class Mage_Adminhtml_Block_System_Config_Form_Fieldset extends Mage_Adminhtml_Bl
     protected function _getExtraJs($element, $tooltipsExist = false)
     {
         $id = $element->getHtmlId();
-        $js = "Fieldset.applyCollapse('{$id}');";
-        return Mage::helper('adminhtml/js')->getScript($js);
+        $str = "Fieldset.applyCollapse('{$id}');";
+        return Mage::helper('adminhtml/js')->getScript($str);
     }
 
     /**

@@ -24,6 +24,7 @@ class Mage_Rss_Block_Catalog_NotifyStock extends Mage_Rss_Block_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         $this->setCacheTags([self::CACHE_TAG]);
@@ -39,6 +40,7 @@ class Mage_Rss_Block_Catalog_NotifyStock extends Mage_Rss_Block_Abstract
      *
      * @return string
      */
+    #[Override]
     protected function _toHtml()
     {
         $newUrl = Mage::getUrl('rss/catalog/notifystock');
@@ -81,7 +83,7 @@ class Mage_Rss_Block_Catalog_NotifyStock extends Mage_Rss_Block_Abstract
         */
         Mage::getSingleton('core/resource_iterator')->walk(
             $collection->getSelect(),
-            [[$this, 'addNotifyItemXmlCallback']],
+            [$this->addNotifyItemXmlCallback(...)],
             ['rssObj' => $rssObj, 'product' => $product, 'globalQty' => $globalNotifyStockQty],
         );
 
@@ -98,15 +100,19 @@ class Mage_Rss_Block_Catalog_NotifyStock extends Mage_Rss_Block_Abstract
         $product = $args['product'];
         $product->setData($args['row']);
 
-        $url = Mage::helper('adminhtml')->getUrl(
+        $url = Mage::helper('adminhtml')::getUrl(
             'adminhtml/catalog_product/edit/',
             ['id' => $product->getId(), '_secure' => true, '_nosecret' => true],
         );
         $qty = 1 * $product->getQty();
-        $description = Mage::helper('rss')->__('%s has reached a quantity of %s.', $product->getName(), $qty);
+        $description = Mage::helper('rss')->__(
+            '%s has reached a quantity of %s.',
+            $this->escapeHtml($product->getName()),
+            $qty,
+        );
         $rssObj = $args['rssObj'];
         $data = [
-            'title'         => $product->getName(),
+            'title'         => $this->escapeHtml($product->getName()),
             'link'          => $url,
             'description'   => $description,
         ];

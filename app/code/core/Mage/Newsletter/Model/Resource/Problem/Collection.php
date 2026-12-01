@@ -12,10 +12,9 @@
  *
  * @package    Mage_Newsletter
  *
- * @method Mage_Newsletter_Model_Problem[] getItems()
- * @method Mage_Newsletter_Model_Problem[] getItemsByColumnValue(string $column, string $value)
- * @method $this                           setCustomerFirstName(string $value)
- * @method $this                           setCustomerLastName(string $value)
+ * @method $this setCustomerFirstName(string $value)
+ * @method $this setCustomerLastName(string $value)
+ * @extends Mage_Core_Model_Resource_Db_Collection_Abstract<Mage_Newsletter_Model_Problem>
  */
 class Mage_Newsletter_Model_Resource_Problem_Collection extends Mage_Core_Model_Resource_Db_Collection_Abstract
 {
@@ -92,7 +91,7 @@ class Mage_Newsletter_Model_Resource_Problem_Collection extends Mage_Core_Model_
             }
         }
 
-        if (count($customersIds) == 0) {
+        if ($customersIds === []) {
             return;
         }
 
@@ -119,6 +118,7 @@ class Mage_Newsletter_Model_Resource_Problem_Collection extends Mage_Core_Model_
      * @param  bool  $logQuery
      * @return $this
      */
+    #[Override]
     public function load($printQuery = false, $logQuery = false)
     {
         parent::load($printQuery, $logQuery);

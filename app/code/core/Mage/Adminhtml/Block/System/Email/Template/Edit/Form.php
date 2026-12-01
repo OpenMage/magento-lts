@@ -14,12 +14,15 @@
  */
 class Mage_Adminhtml_Block_System_Email_Template_Edit_Form extends Mage_Adminhtml_Block_Widget_Form
 {
+    protected string $_eventPrefix = 'adminhtml_system_email_template_edit_form';
+
     /**
      * Prepare layout.
      * Add files to use dialog windows
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _prepareLayout()
     {
         /** @var Mage_Page_Block_Html_Head $head */
@@ -39,6 +42,7 @@ class Mage_Adminhtml_Block_System_Email_Template_Edit_Form extends Mage_Adminhtm
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _prepareForm()
     {
         $form = new Varien_Data_Form();
@@ -152,7 +156,7 @@ class Mage_Adminhtml_Block_System_Email_Template_Edit_Form extends Mage_Adminhtm
     /**
      * Retrieve variables to insert into email
      *
-     * @return array
+     * @return array<int, mixed>
      */
     public function getVariables()
     {

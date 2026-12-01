@@ -67,8 +67,7 @@ class Mage_CatalogInventory_Model_Stock_Status extends Mage_Core_Model_Abstract
 
             foreach (array_keys(Mage_Catalog_Model_Product_Type::getTypes()) as $typeId) {
                 $productEmulator->setTypeId($typeId);
-                $this->_productTypes[$typeId] = Mage::getSingleton('catalog/product_type')
-                    ->factory($productEmulator);
+                $this->_productTypes[$typeId] = Mage::getSingleton('catalog/product_type')::factory($productEmulator);
             }
         }
 
@@ -95,9 +94,7 @@ class Mage_CatalogInventory_Model_Stock_Status extends Mage_Core_Model_Abstract
      */
     public function getWebsites($websiteId = null)
     {
-        if (is_null($this->_websites)) {
-            $this->_websites = $this->getResource()->getWebsiteStores();
-        }
+        $this->_websites ??= $this->getResource()->getWebsiteStores();
 
         $websites = $this->_websites;
         if (!is_null($websiteId) && isset($this->_websites[$websiteId])) {
@@ -224,9 +221,7 @@ class Mage_CatalogInventory_Model_Stock_Status extends Mage_Core_Model_Abstract
      */
     public function updateStatus($productId, $productType = null, $websiteId = null)
     {
-        if (is_null($productType)) {
-            $productType = $this->getProductType($productId);
-        }
+        $productType ??= $this->getProductType($productId);
 
         $item = $this->getStockItemModel()->loadByProduct($productId);
 
@@ -338,7 +333,7 @@ class Mage_CatalogInventory_Model_Stock_Status extends Mage_Core_Model_Abstract
             $parentIds = array_merge($parentIds, $typeInstance->getParentIdsByChild($productId));
         }
 
-        if (!$parentIds) {
+        if ($parentIds === []) {
             return $this;
         }
 
@@ -436,17 +431,15 @@ class Mage_CatalogInventory_Model_Stock_Status extends Mage_Core_Model_Abstract
      * @param  Mage_Catalog_Model_Resource_Product_Collection $productCollection
      * @param  null|int                                       $websiteId
      * @param  null|int                                       $stockId
-     * @return Mage_CatalogInventory_Model_Stock_Status
+     * @return $this
      */
     public function addStockStatusToProducts($productCollection, $websiteId = null, $stockId = null)
     {
-        if ($stockId === null) {
-            $stockId = Mage_CatalogInventory_Model_Stock::DEFAULT_STOCK_ID;
-        }
+        $stockId ??= Mage_CatalogInventory_Model_Stock::DEFAULT_STOCK_ID;
 
         if ($websiteId === null) {
             $websiteId = Mage::app()->getStore()->getWebsiteId();
-            if ((int) $websiteId == 0 && $productCollection->getStoreId()) {
+            if ((int) $websiteId === 0 && $productCollection->getStoreId()) {
                 $websiteId = Mage::app()->getStore($productCollection->getStoreId())->getWebsiteId();
             }
         }
@@ -457,7 +450,7 @@ class Mage_CatalogInventory_Model_Stock_Status extends Mage_Core_Model_Abstract
             $productIds[] = $product->getId();
         }
 
-        if (!empty($productIds)) {
+        if ($productIds !== []) {
             $stockStatuses = $this->_getResource()->getProductStatus($productIds, $websiteId, $stockId);
             foreach ($stockStatuses as $productId => $status) {
                 if ($product = $productCollection->getItemById($productId)) {
@@ -468,7 +461,7 @@ class Mage_CatalogInventory_Model_Stock_Status extends Mage_Core_Model_Abstract
 
         /* back compatible stock item */
         foreach ($productCollection as $product) {
-            $object = Mage::getModel('cataloginventory/stock_item', ['is_in_stock' => $product->getData('is_salable')]);
+            $object = Mage::getModel('cataloginventory/stock_item', ['is_in_stock' => $product->getDataByKey('is_salable')]);
             $product->setStockItem($object);
         }
 

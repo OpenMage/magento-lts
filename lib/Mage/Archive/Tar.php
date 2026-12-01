@@ -67,7 +67,7 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
     /**
      * Initialize tarball writer
      *
-     * @return Mage_Archive_Tar
+     * @return $this
      */
     protected function _initWriter()
     {
@@ -91,7 +91,7 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
     /**
      * Destroy tarball writer
      *
-     * @return Mage_Archive_Tar
+     * @return $this
      */
     protected function _destroyWriter()
     {
@@ -120,7 +120,7 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
     /**
      * Initialize tarball reader
      *
-     * @return Mage_Archive_Tar
+     * @return $this
      */
     protected function _initReader()
     {
@@ -133,7 +133,7 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
     /**
      * Destroy tarball reader
      *
-     * @return Mage_Archive_Tar
+     * @return $this
      */
     protected function _destroyReader()
     {
@@ -162,8 +162,8 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
     /**
      * Set option that define ability skip first catalog level.
      *
-     * @param  mixed            $skipRoot
-     * @return Mage_Archive_Tar
+     * @param  mixed $skipRoot
+     * @return $this
      */
     protected function _setSkipRoot($skipRoot)
     {
@@ -174,20 +174,20 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
     /**
      * Set file which is packing.
      *
-     * @param  string           $file
-     * @return Mage_Archive_Tar
+     * @param  string $file
+     * @return $this
      */
     protected function _setCurrentFile($file)
     {
-        $this->_currentFile = $file . ((!is_link($file) && is_dir($file) && substr($file, -1) != DS) ? DS : '');
+        $this->_currentFile = $file . ((!is_link($file) && is_dir($file) && substr($file, -1) !== DS) ? DS : '');
         return $this;
     }
 
     /**
      * Set path to file where tarball should be placed
      *
-     * @param  string           $destinationFilePath
-     * @return Mage_Archive_Tar
+     * @param  string $destinationFilePath
+     * @return $this
      */
     protected function _setDestinationFilePath($destinationFilePath)
     {
@@ -208,13 +208,13 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
     /**
      * Set path to file which is packing.
      *
-     * @param  string           $path
-     * @return Mage_Archive_Tar
+     * @param  string $path
+     * @return $this
      */
     protected function _setCurrentPath($path)
     {
         if ($this->_skipRoot && is_dir($path)) {
-            $this->_currentPath = $path . (substr($path, -1) != DS ? DS : '');
+            $this->_currentPath = $path . (substr($path, -1) !== DS ? DS : '');
         } else {
             $this->_currentPath = dirname($path) . DS;
         }
@@ -238,8 +238,8 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
      *
      * @param  bool   $skipRoot
      * @return string
-     * @deprecated after 1.7.0.0
      */
+    #[Deprecated(message: 'after 1.7.0.0')]
     protected function _packToTar($skipRoot = false)
     {
         $file = $this->_getCurrentFile();
@@ -350,7 +350,6 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
         $nameFile = str_replace($path, '', $file);
         $nameFile = str_replace('\\', '/', $nameFile);
 
-        $packedHeader = '';
         $longHeader = '';
         if (!$long && strlen($nameFile) > 100) {
             $longHeader = $this->_composeHeader(true);
@@ -372,9 +371,9 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
         $header['6-magic']        = 'ustar ';
         $header['2-version']      = ' ';
         $a = function_exists('posix_getpwuid') ? posix_getpwuid(fileowner($file)) : ['name' => ''];
-        $header['32-uname']       = $a['name'];
+        $header['32-uname']       = $a === false ? '' : $a['name'];
         $a = function_exists('posix_getgrgid') ? posix_getgrgid(filegroup($file)) : ['name' => ''];
-        $header['32-gname']       = $a['name'];
+        $header['32-gname']       = $a === false ? '' : $a['name'];
         $header['8-devmajor']     = '';
         $header['8-devminor']     = '';
         $header['155-prefix']     = '';
@@ -415,8 +414,12 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
         while (!$archiveReader->eof()) {
             $header = $this->_extractFileHeader();
 
-            if (!$header) {
+            if (!is_array($header)) {
                 continue;
+            }
+
+            if (!$this->_isContainedPath($header['name'])) {
+                throw new Mage_Exception('Archive entry escapes the destination directory: ' . $header['name']);
             }
 
             $currentFile = $destination . $header['name'];
@@ -435,7 +438,7 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
                 $list[] = $currentFile;
             } elseif ($header['type'] == '5') {
                 if (!file_exists($dirname)) {
-                    $mkdirResult = @mkdir($currentFile, $header['mode'], true);
+                    $mkdirResult = @mkdir($currentFile, $header['mode'] & 0777, true);
 
                     if (false === $mkdirResult) {
                         throw new Mage_Exception('Failed to create directory ' . $currentFile);
@@ -444,6 +447,12 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
 
                 $list[] = $currentFile . DS;
             } elseif ($header['type'] == '2') {
+                // A link target outside the destination would let a later entry of the same
+                // name write through it, so such links are skipped like any other failed link.
+                if (!$this->_isContainedPath($header['symlink'])) {
+                    continue;
+                }
+
                 //we do not interrupt unpack process if symlink creation failed as symlinks are not so important
                 @symlink($header['symlink'], $currentFile);
             }
@@ -453,12 +462,40 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
     }
 
     /**
+     * Check that an archive entry name or link target stays below the directory it is resolved from
+     *
+     * Rejects empty and absolute paths, Windows drive and UNC paths, NUL bytes and any ".." segment.
+     * Without ".." or an absolute root every component descends, so neither an entry nor a link
+     * created from the archive can resolve outside the extraction directory.
+     *
+     * @param  string $path
+     * @return bool
+     */
+    protected function _isContainedPath($path)
+    {
+        if (!is_string($path) || $path === '' || str_contains($path, "\0")) {
+            return false;
+        }
+
+        if ($path[0] === '/' || $path[0] === '\\' || preg_match('/^[a-zA-Z]:/', $path) === 1) {
+            return false;
+        }
+
+        $segments = preg_split('#[/\\\\]#', $path);
+        if ($segments === false) {
+            return false;
+        }
+
+        return !in_array('..', $segments, true);
+    }
+
+    /**
      * Get header from TAR string and unpacked it by format.
      *
      * @param  resource    $pointer
      * @return array|false
-     * @deprecated after 1.7.0.0
      */
+    #[Deprecated(message: 'after 1.7.0.0')]
     protected function _parseHeader(&$pointer)
     {
         $firstLine = fread($pointer, 512);
@@ -487,14 +524,15 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
             $checksum += ord(substr($firstLine, $i, 1));
         }
 
-        $isUstar = 'ustar' == strtolower(substr($header['magic'], 0, 5));
-
         $checksumOk = $header['checksum'] == $checksum;
         if (isset($header['name']) && $checksumOk) {
             if ($header['name'] == '././@LongLink' && $header['type'] == 'L') {
                 $realName = substr(fread($pointer, (int) (($header['size'] + 512 - 1) / 512) * 512), 0, $header['size']);
                 $headerMain = $this->_parseHeader($pointer);
-                $headerMain['name'] = $realName;
+                if (is_array($headerMain)) {
+                    $headerMain['name'] = $realName;
+                }
+
                 return $headerMain;
             }
 
@@ -558,7 +596,10 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
             $realName = substr($realNameBlock, 0, $header['size']);
 
             $headerMain = $this->_extractFileHeader();
-            $headerMain['name'] = trim($realName);
+            if (is_array($headerMain)) {
+                $headerMain['name'] = trim($realName);
+            }
+
             return $headerMain;
         }
 
@@ -574,7 +615,7 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
     protected function _extractAndWriteFile($fileHeader, $destination)
     {
         $fileWriter = new Mage_Archive_Helper_File($destination);
-        $fileWriter->open('w', $fileHeader['mode']);
+        $fileWriter->open('w', $fileHeader['mode'] & 0777);
 
         $archiveReader = $this->_getReader();
 
@@ -604,7 +645,7 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
     {
         $this->_setSkipRoot($skipRoot);
         $source = realpath($source);
-        $tarData = $this->_setCurrentPath($source)
+        $this->_setCurrentPath($source)
             ->_setDestinationFilePath($destination)
             ->_setCurrentFile($source);
 
@@ -652,6 +693,11 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
 
         while (!$archiveReader->eof()) {
             $header = $this->_extractFileHeader();
+
+            if (!is_array($header)) {
+                continue;
+            }
+
             if ($header['name'] == $file) {
                 $extractedFile = $destination . basename($header['name']);
                 $this->_extractAndWriteFile($header, $extractedFile);

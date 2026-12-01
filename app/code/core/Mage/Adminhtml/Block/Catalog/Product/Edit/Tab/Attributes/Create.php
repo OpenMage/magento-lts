@@ -11,6 +11,9 @@
  * New attribute panel on product edit page
  *
  * @package    Mage_Adminhtml
+ *
+ * @method bool  getCanShow()
+ * @method $this setCanShow(bool $value)
  */
 class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Attributes_Create extends Mage_Adminhtml_Block_Widget_Button
 {
@@ -28,9 +31,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Attributes_Create extends Ma
      */
     public function getConfig()
     {
-        if (is_null($this->_config)) {
-            $this->_config = new Varien_Object();
-        }
+        $this->_config ??= new Varien_Object();
 
         return $this->_config;
     }
@@ -38,6 +39,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Attributes_Create extends Ma
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeToHtml()
     {
         $this->setId('create_attribute_' . $this->getConfig()->getGroupId())
@@ -66,6 +68,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Attributes_Create extends Ma
     /**
      * @return string
      */
+    #[Override]
     protected function _toHtml()
     {
         $this->setCanShow(true);

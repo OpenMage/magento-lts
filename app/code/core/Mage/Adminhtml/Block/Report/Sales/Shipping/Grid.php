@@ -14,22 +14,32 @@
  */
 class Mage_Adminhtml_Block_Report_Sales_Shipping_Grid extends Mage_Adminhtml_Block_Report_Grid_Abstract
 {
+    protected string $_eventPrefix = 'adminhtml_report_sales_shipping_grid';
+
     protected $_columnGroupBy = 'period';
 
     public function __construct()
     {
         parent::__construct();
-        $this->setCountTotals(true);
-        $this->setCountSubTotals(true);
+        $this->setCountTotals();
+        $this->setCountSubTotals();
     }
 
+    /**
+     * @inheritDoc
+     */
+    #[Override]
     public function getResourceCollectionName()
     {
-        return ($this->getFilterData()->getData('report_type') == 'created_at_shipment')
+        return ($this->getFilterData()->getDataByKey('report_type') === 'created_at_shipment')
             ? 'sales/report_shipping_collection_shipment'
             : 'sales/report_shipping_collection_order';
     }
 
+    /**
+     * @inheritDoc
+     */
+    #[Override]
     protected function _prepareColumns()
     {
         $this->addColumn('period', [

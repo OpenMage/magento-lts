@@ -48,7 +48,7 @@ class Mage_CatalogInventory_Helper_Minsaleqty
                 }
             }
 
-            if (count($data) == 1 && array_key_exists(Mage_Customer_Model_Group::CUST_GROUP_ALL, $data)) {
+            if (count($data) === 1 && array_key_exists(Mage_Customer_Model_Group::CUST_GROUP_ALL, $data)) {
                 return (string) $data[Mage_Customer_Model_Group::CUST_GROUP_ALL];
             }
 
@@ -72,7 +72,7 @@ class Mage_CatalogInventory_Helper_Minsaleqty
             ];
         }
 
-        if (is_string($value) && !empty($value)) {
+        if (is_string($value) && $value !== '') {
             try {
                 return Mage::helper('core/unserializeArray')->unserialize($value);
             } catch (Exception) {
@@ -96,13 +96,7 @@ class Mage_CatalogInventory_Helper_Minsaleqty
         }
 
         unset($value['__empty']);
-        foreach ($value as $row) {
-            if (!is_array($row) || !array_key_exists('customer_group_id', $row) || !array_key_exists('min_sale_qty', $row)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($value, fn($row) => !(!is_array($row) || !array_key_exists('customer_group_id', $row) || !array_key_exists('min_sale_qty', $row)));
     }
 
     /**
@@ -134,7 +128,15 @@ class Mage_CatalogInventory_Helper_Minsaleqty
         $result = [];
         unset($value['__empty']);
         foreach ($value as $row) {
-            if (!is_array($row) || !array_key_exists('customer_group_id', $row) || !array_key_exists('min_sale_qty', $row)) {
+            if (!is_array($row)) {
+                continue;
+            }
+
+            if (!array_key_exists('customer_group_id', $row)) {
+                continue;
+            }
+
+            if (!array_key_exists('min_sale_qty', $row)) {
                 continue;
             }
 

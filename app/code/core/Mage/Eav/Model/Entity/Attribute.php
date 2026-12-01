@@ -37,6 +37,14 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
     public const ATTRIBUTE_CODE_MAX_LENGTH                 = 30;
 
     /**
+     * Format of a new or renamed attribute code
+     *
+     * Static attribute codes are used as column names in SQL, so a code may contain only identifier characters.
+     * The admin attribute editor and the API are stricter and accept only lowercase codes.
+     */
+    public const ATTRIBUTE_CODE_PATTERN = '/^[a-zA-Z][a-zA-Z0-9_]*$/D';
+
+    /**
      * Parameter name in event
      *
      * In observe method you can use $observer->getEvent()->getAttribute() in this case
@@ -54,6 +62,7 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
      *
      * @return string
      */
+    #[Override]
     protected function _getDefaultBackendModel()
     {
         return match ($this->getAttributeCode()) {
@@ -70,6 +79,7 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
      *
      * @return string
      */
+    #[Override]
     protected function _getDefaultFrontendModel()
     {
         return parent::_getDefaultFrontendModel();
@@ -80,6 +90,7 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
      *
      * @return string
      */
+    #[Override]
     protected function _getDefaultSourceModel()
     {
         if ($this->getAttributeCode() == 'store_id') {
@@ -126,6 +137,7 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
      * @throws Mage_Core_Exception
      * @throws Mage_Eav_Exception
      */
+    #[Override]
     protected function _beforeSave()
     {
         /*
@@ -141,8 +153,18 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
             throw Mage::exception('Mage_Eav', Mage::helper('eav')->__('Maximum length of attribute code must be less then %s symbols', self::ATTRIBUTE_CODE_MAX_LENGTH));
         }
 
+        /*
+         * Check the format of a new or changed attribute_code; codes already stored are not checked again
+         */
+        if (isset($this->_data['attribute_code']) && $this->_isAttributeCodeChanged()
+            && (!is_string($this->_data['attribute_code'])
+                || preg_match(self::ATTRIBUTE_CODE_PATTERN, $this->_data['attribute_code']) !== 1)
+        ) {
+            throw Mage::exception('Mage_Eav', Mage::helper('core')->__('Please use only letters (a-z or A-Z), numbers (0-9) or underscore(_) in this field, first character should be a letter.'));
+        }
+
         $defaultValue   = $this->getDefaultValue();
-        $hasDefaultValue = ((string) $defaultValue != '');
+        $hasDefaultValue = ((string) $defaultValue !== '');
 
         if ($this->getBackendType() == 'decimal' && $hasDefaultValue) {
             $locale = Mage::app()->getLocale()->getLocaleCode();
@@ -181,13 +203,24 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
             }
         }
 
-        if ($this->getBackendType() == 'gallery') {
-            if (!$this->getBackendModel()) {
-                $this->setBackendModel('eav/entity_attribute_backend_media');
-            }
+        if ($this->getBackendType() == 'gallery' && !$this->getBackendModel()) {
+            $this->setBackendModel('eav/entity_attribute_backend_media');
         }
 
         return parent::_beforeSave();
+    }
+
+    /**
+     * Whether the attribute is new or its loaded attribute_code was changed
+     */
+    protected function _isAttributeCodeChanged(): bool
+    {
+        if ($this->isObjectNew()) {
+            return true;
+        }
+
+        $origCode = $this->getOrigData('attribute_code');
+        return $origCode !== null && $origCode !== $this->_getData('attribute_code');
     }
 
     /**
@@ -195,6 +228,7 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _afterSave()
     {
         $this->_getResource()->saveInSetIncluding($this);
@@ -280,12 +314,12 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
      */
     public function getStoreLabels()
     {
-        if (!$this->getData('store_labels')) {
+        if (!$this->getDataByKey('store_labels')) {
             $storeLabel = $this->getResource()->getStoreLabelsByAttributeId($this->getId());
             $this->setData('store_labels', $storeLabel);
         }
 
-        return $this->getData('store_labels');
+        return $this->getDataByKey('store_labels');
     }
 
     /**
@@ -298,11 +332,10 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
     public function getStoreLabel($storeId = null)
     {
         if ($this->hasData('store_label')) {
-            return $this->getData('store_label');
+            return $this->getDataByKey('store_label');
         }
 
         $store = Mage::app()->getStore($storeId);
-        $label = false;
         if (!$store->isAdmin()) {
             $labels = $this->getStoreLabels();
             if (isset($labels[$store->getId()])) {

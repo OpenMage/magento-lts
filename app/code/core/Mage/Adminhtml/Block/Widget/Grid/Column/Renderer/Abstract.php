@@ -74,7 +74,11 @@ abstract class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Abstract extends
                 return $row->$getter();
             }
 
-            if (is_callable($getter)) {
+            // Only closures, invokable objects and [object, method] callables: column options can come from
+            // layout XML, where a static ["Class", "method"] callable would call any static method
+            if (is_callable($getter)
+                && (is_object($getter) || (is_array($getter) && is_object($getter[0])))
+            ) {
                 return call_user_func($getter, $row);
             }
 
@@ -115,18 +119,16 @@ abstract class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Abstract extends
         if ($this->getColumn()->getGrid()->getSortable() !== false && $this->getColumn()->getSortable() !== false) {
             $className = 'not-sort';
             $dir = strtolower((string) $this->getColumn()->getDir());
-            $nDir = ($dir == 'asc') ? 'desc' : 'asc';
+            $nDir = ($dir === 'asc') ? 'desc' : 'asc';
             if ($this->getColumn()->getDir()) {
                 $className = 'sort-arrow-' . $dir;
             }
 
-            $out = '<a href="#" name="' . $this->getColumn()->getId() . '" title="' . $nDir . '" class="' . $className . '"><span class="sort-title">'
+            return '<a href="#" name="' . $this->getColumn()->getId() . '" title="' . $nDir . '" class="' . $className . '"><span class="sort-title">'
                    . $this->escapeHtml($this->getColumn()->getHeader()) . '</span></a>';
-        } else {
-            $out = $this->escapeHtml($this->getColumn()->getHeader());
         }
 
-        return $out;
+        return $this->escapeHtml($this->getColumn()->getHeader());
     }
 
     /**
@@ -138,7 +140,7 @@ abstract class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Abstract extends
         $width = $this->_defaultWidth;
 
         if ($this->getColumn()->hasData('width')) {
-            $customWidth = $this->getColumn()->getData('width');
+            $customWidth = $this->getColumn()->getDataByKey('width');
             if (($customWidth === null) || (preg_match('/^\d+%?$/', (string) $customWidth))) {
                 $width = $customWidth;
             } elseif (preg_match('/^(\d+)px$/', $customWidth, $matches)) {

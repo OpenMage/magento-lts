@@ -13,6 +13,7 @@
  * @package    Mage_Admin
  *
  * @method Mage_Admin_Model_Acl  getAcl()
+ * @method null|int              getAclVersion()
  * @method int                   getActiveTabId()
  * @method string                getDeletedPath()
  * @method bool                  getIndirectLogin()
@@ -24,6 +25,7 @@
  * @method bool                  getUserPasswordChanged()
  * @method bool                  hasSyncProcessStopWatch()
  * @method $this                 setAcl(Mage_Admin_Model_Acl $acl)
+ * @method $this                 setAclVersion(int $value)
  * @method $this                 setActiveTabId(int $value)
  * @method $this                 setAttributeData(array|false $data)
  * @method $this                 setDeletedPath(string $value)
@@ -100,6 +102,7 @@ class Mage_Admin_Model_Session extends Mage_Core_Model_Session_Abstract
      * @return $this
      * @see self::login()
      */
+    #[Override]
     public function init($namespace, $sessionName = null)
     {
         parent::init($namespace, $sessionName);
@@ -142,6 +145,7 @@ class Mage_Admin_Model_Session extends Mage_Core_Model_Session_Abstract
 
         $username = new Mage_Core_Model_Security_Obfuscated($username);
         $password = new Mage_Core_Model_Security_Obfuscated($password);
+        $user = null;
 
         try {
             /** @var Mage_Admin_Model_User $user */
@@ -157,6 +161,7 @@ class Mage_Admin_Model_Session extends Mage_Core_Model_Session_Abstract
                 $this->setIsFirstPageAfterLogin(true);
                 $this->setUser($user);
                 $this->setAcl(Mage::getResourceModel('admin/acl')->loadAcl());
+                $this->setAclVersion((int) $user->getAclVersion());
                 if ($backendLocale = $user->getBackendLocale()) {
                     Mage::getSingleton('adminhtml/session')->setLocale($backendLocale);
                 }
@@ -172,44 +177,62 @@ class Mage_Admin_Model_Session extends Mage_Core_Model_Session_Abstract
             } else {
                 Mage::throwException(Mage::helper('adminhtml')->__('Invalid User Name or Password.'));
             }
-        } catch (Mage_Core_Exception $e) {
-            $e->setMessage(
+        } catch (Mage_Core_Exception $mageCoreException) {
+            $mageCoreException->setMessage(
                 Mage::helper('adminhtml')->__('You did not sign in correctly or your account is temporarily disabled.'),
             );
-            $this->_loginFailed($e, $request, $username, $e->getMessage());
-        } catch (Exception $e) {
+            $this->_loginFailed($mageCoreException, $request, $username, $mageCoreException->getMessage());
+        } catch (Exception $exception) {
             $message = Mage::helper('adminhtml')->__('An error occurred while logging in.');
-            $this->_loginFailed($e, $request, $username, $message);
+            $this->_loginFailed($exception, $request, $username, $message);
         }
 
-        return $user ?? null;
+        return $user;
     }
 
     /**
      * Refresh ACL resources stored in session
+     *
+     * The user's `acl_version` changes whenever the user's permissions may have changed (see
+     * Mage_Admin_Model_Resource_User::bumpAclVersion()). The session rebuilds its ACL when the version
+     * differs from the one it was built with, so every session of the user notices the change, not only
+     * the first one.
      *
      * @param  Mage_Admin_Model_User $user
      * @return $this
      */
     public function refreshAcl($user = null)
     {
-        if (is_null($user)) {
-            $user = $this->getUser();
-        }
+        $user ??= $this->getUser();
 
         if (!$user) {
             return $this;
         }
 
-        if (!$this->getAcl() || $user->getReloadAclFlag()) {
-            $this->setAcl(Mage::getResourceModel('admin/acl')->loadAcl());
+        if ((int) $user->getReloadAclFlag() !== 0 && $user->getId()) {
+            // Code that predates the ACL version asks for a reload with reload_acl_flag. Another session
+            // of the user may take the request first, so read the version it moved to either way.
+            $resource = $user->getResource();
+            $resource->takeReloadAclFlag($user);
+            $user->setReloadAclFlag(0)->setOrigData('reload_acl_flag', 0)
+                ->setAclVersion($resource->getAclVersion($user));
         }
 
-        if ($user->getReloadAclFlag()) {
-            $user->getResource()->saveReloadAclFlag($user, 0);
+        $version = (int) $user->getAclVersion();
+        if (!$this->getAcl() || $this->getAclVersion() !== $version) {
+            $this->setAcl($this->_loadAcl());
+            $this->setAclVersion($version);
         }
 
         return $this;
+    }
+
+    /**
+     * Build the ACL from the current roles and rules
+     */
+    protected function _loadAcl(): Mage_Admin_Model_Acl
+    {
+        return Mage::getResourceModel('admin/acl')->loadAcl();
     }
 
     /**
@@ -264,9 +287,7 @@ class Mage_Admin_Model_Session extends Mage_Core_Model_Session_Abstract
      */
     public function isFirstPageAfterLogin()
     {
-        if (is_null($this->_isFirstPageAfterLogin)) {
-            $this->_isFirstPageAfterLogin = $this->getData('is_first_visit', true);
-        }
+        $this->_isFirstPageAfterLogin ??= $this->getData('is_first_visit', true);
 
         return $this->_isFirstPageAfterLogin;
     }
@@ -305,17 +326,17 @@ class Mage_Admin_Model_Session extends Mage_Core_Model_Session_Abstract
     /**
      * Login failed process
      *
-     * @param Exception                              $e
+     * @param Exception                              $exception
      * @param null|Mage_Core_Controller_Request_Http $request
      * @param string                                 $username
      * @param string                                 $message
      */
-    protected function _loginFailed($e, $request, $username, $message)
+    protected function _loginFailed($exception, $request, $username, $message)
     {
         try {
             Mage::dispatchEvent('admin_session_user_login_failed', [
                 'user_name' => $username,
-                'exception' => $e,
+                'exception' => $exception,
             ]);
         } catch (Exception) {
         }

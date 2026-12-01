@@ -159,7 +159,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      *
      * When you use true - all cache will be clean
      *
-     * @var string|true
+     * @inheritDoc
      */
     protected $_cacheTag = 'quote';
 
@@ -217,7 +217,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      * Init mapping array of short fields to
      * its full names
      *
-     * @return Varien_Object
+     * @return $this
      */
     protected function _initOldFieldsMap()
     {
@@ -286,6 +286,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      * @inheritDoc
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeSave()
     {
         /**
@@ -309,11 +310,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
         $globalCurrencyCode  = Mage::app()->getBaseCurrencyCode();
         $baseCurrency = $this->getStore()->getBaseCurrency();
 
-        if ($this->hasForcedCurrency()) {
-            $quoteCurrency = $this->getForcedCurrency();
-        } else {
-            $quoteCurrency = $this->getStore()->getCurrentCurrency();
-        }
+        $quoteCurrency = $this->hasForcedCurrency() ? $this->getForcedCurrency() : $this->getStore()->getCurrentCurrency();
 
         $this->setGlobalCurrencyCode($globalCurrencyCode);
         $this->setBaseCurrencyCode($baseCurrency->getCode());
@@ -346,6 +343,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _afterSave()
     {
         parent::_afterSave();
@@ -374,11 +372,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function loadByCustomer($customer)
     {
-        if ($customer instanceof Mage_Customer_Model_Customer) {
-            $customerId = $customer->getId();
-        } else {
-            $customerId = (int) $customer;
-        }
+        $customerId = $customer instanceof Mage_Customer_Model_Customer ? $customer->getId() : (int) $customer;
 
         $this->_getResource()->loadByCustomerId($this, $customerId);
         $this->_afterLoad();
@@ -516,7 +510,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     public function getCustomerGroupId()
     {
         if ($this->hasData('customer_group_id')) {
-            return $this->getData('customer_group_id');
+            return $this->getDataByKey('customer_group_id');
         }
 
         if ($this->getCustomerId()) {
@@ -535,12 +529,12 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
         * tax class can vary at any time. so instead of using the value from session,
         * we need to retrieve from db every time to get the correct tax class
         */
-        //if (!$this->getData('customer_group_id') && !$this->getData('customer_tax_class_id')) {
+        //if (!$this->getDataByKey('customer_group_id') && !$this->getDataByKey('customer_tax_class_id')) {
         $classId = Mage::getModel('customer/group')->getTaxClassId($this->getCustomerGroupId());
         $this->setCustomerTaxClassId($classId);
         //}
 
-        return $this->getData('customer_tax_class_id');
+        return $this->getDataByKey('customer_tax_class_id');
     }
 
     /**
@@ -820,7 +814,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     public function getItemsCollection($useCache = true)
     {
         if ($this->hasItemsCollection()) {
-            return $this->getData('items_collection');
+            return $this->getDataByKey('items_collection');
         }
 
         if (is_null($this->_items)) {
@@ -918,13 +912,12 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     /**
      * Retrieve item model object by item identifier
      *
-     * @param  int                         $itemId
-     * @return Mage_Sales_Model_Quote_Item
+     * @param  int                              $itemId
+     * @return null|Mage_Sales_Model_Quote_Item
      * @throws Mage_Core_Exception
      */
     public function getItemById($itemId)
     {
-        $quoteItem = null;
         if ($quoteItem = $this->getItemsCollection()->getItemById($itemId)) {
             return $quoteItem;
         }
@@ -935,7 +928,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
             }
         }
 
-        return $quoteItem;
+        return null;
     }
 
     /**
@@ -1066,9 +1059,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function addProductAdvanced(Mage_Catalog_Model_Product $product, $request = null, $processMode = null)
     {
-        if ($request === null) {
-            $request = 1;
-        }
+        $request ??= 1;
 
         if (is_numeric($request)) {
             $request = new Varien_Object(['qty' => $request]);
@@ -1135,7 +1126,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
             }
         }
 
-        if (!empty($errors)) {
+        if ($errors !== []) {
             Mage::throwException(implode("\n", $errors));
         }
 
@@ -1270,13 +1261,14 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
 
             $items = $this->getAllItems();
             foreach ($items as $item) {
-                if (($item->getProductId() == $productId) && ($item->getId() != $resultItem->getId())) {
-                    if ($resultItem->compare($item)) {
-                        // Product configuration is same as in other quote item
-                        $resultItem->setQty($resultItem->getQty() + $item->getQty());
-                        $this->removeItem($item->getId());
-                        break;
-                    }
+                if ($item->getProductId() == $productId
+                    && $item->getId() != $resultItem->getId()
+                    && $resultItem->compare($item)
+                ) {
+                    // Product configuration is same as in other quote item
+                    $resultItem->setQty($resultItem->getQty() + $item->getQty());
+                    $this->removeItem($item->getId());
+                    break;
                 }
             }
         } else {
@@ -1310,7 +1302,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function getItemsSummaryQty()
     {
-        $qty = $this->getData('all_items_qty');
+        $qty = $this->getDataByKey('all_items_qty');
         if (is_null($qty)) {
             $qty = 0;
             foreach ($this->getAllItems() as $item) {
@@ -1339,7 +1331,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function getItemVirtualQty()
     {
-        $qty = $this->getData('virtual_items_qty');
+        $qty = $this->getDataByKey('virtual_items_qty');
         if (is_null($qty)) {
             $qty = 0;
             foreach ($this->getAllItems() as $item) {
@@ -1567,7 +1559,11 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
         $totals = $shippingAddress->getTotals();
         // Going through all quote addresses and merge their totals
         foreach ($this->getAddressesCollection() as $address) {
-            if ($address->isDeleted() || $address === $shippingAddress) {
+            if ($address->isDeleted()) {
+                continue;
+            }
+
+            if ($address === $shippingAddress) {
                 continue;
             }
 
@@ -1581,7 +1577,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
         }
 
         $sortedTotals = [];
-        foreach ($this->getBillingAddress()->getTotalModels() as $total) {
+        foreach ($this->getBillingAddress()->getTotalCollector()->getRetrievers() as $total) {
             /** @var Mage_Sales_Model_Quote_Address_Total_Abstract $total */
             if (isset($totals[$total->getCode()])) {
                 $sortedTotals[$total->getCode()] = $totals[$total->getCode()];
@@ -1598,10 +1594,8 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function addMessage($message, $index = 'error')
     {
-        $messages = $this->getData('messages');
-        if (is_null($messages)) {
-            $messages = [];
-        }
+        $messages = $this->getDataByKey('messages');
+        $messages ??= [];
 
         if (isset($messages[$index])) {
             return $this;
@@ -1623,7 +1617,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function getMessages()
     {
-        $messages = $this->getData('messages');
+        $messages = $this->getDataByKey('messages');
         if (is_null($messages)) {
             $messages = [];
             $this->setData('messages', $messages);
@@ -1635,7 +1629,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     /**
      * Retrieve current quote errors
      *
-     * @return array
+     * @return Mage_Core_Model_Message_Abstract[]
      */
     public function getErrors()
     {
@@ -1707,9 +1701,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function addErrorInfo($type = 'error', $origin = null, $code = null, $message = null, $additionalData = null)
     {
-        if (!isset($this->_errorInfoGroups[$type])) {
-            $this->_errorInfoGroups[$type] = Mage::getModel('sales/status_list');
-        }
+        $this->_errorInfoGroups[$type] ??= Mage::getModel('sales/status_list');
 
         $this->_errorInfoGroups[$type]->addItem($origin, $code, $message, $additionalData);
 
@@ -1777,10 +1769,8 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function removeMessageByText($type, $text)
     {
-        $messages = $this->getData('messages');
-        if (is_null($messages)) {
-            $messages = [];
-        }
+        $messages = $this->getDataByKey('messages');
+        $messages ??= [];
 
         if (!isset($messages[$type])) {
             return $this;
@@ -1881,7 +1871,11 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
         $countItems = 0;
         /** @var Mage_Sales_Model_Quote_Item $item */
         foreach ($this->getItemsCollection() as $item) {
-            if ($item->isDeleted() || $item->getParentItemId()) {
+            if ($item->isDeleted()) {
+                continue;
+            }
+
+            if ($item->getParentItemId()) {
                 continue;
             }
 
@@ -1892,7 +1886,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
             }
         }
 
-        return $countItems == 0 ? false : $isVirtual;
+        return $countItems === 0 ? false : $isVirtual;
     }
 
     /**
@@ -1958,6 +1952,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
                 $newItem = clone $item;
                 $this->addItem($newItem);
                 if ($item->getHasChildren()) {
+                    /** @var Mage_Sales_Model_Quote_Item $child */
                     foreach ($item->getChildren() as $child) {
                         $newChild = clone $child;
                         $newChild->setParentItem($newItem);
@@ -2109,10 +2104,11 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      * @throws Throwable
      * @throws Zend_Db_Adapter_Exception
      */
+    #[Override]
     protected function _afterLoad()
     {
         // collect totals and save me, if required
-        if ($this->getData('trigger_recollect') == 1) {
+        if ($this->getDataByKey('trigger_recollect') == 1) {
             $this->setTriggerRecollect(0)->getResource()->save($this);
             $this->collectTotals()->save();
         }
@@ -2120,9 +2116,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
         return parent::_afterLoad();
     }
 
-    /**
-     * @deprecated after 1.4 beta1 - one page checkout responsibility
-     */
+    #[Deprecated(message: 'after 1.4 beta1 - one page checkout responsibility')]
     public const CHECKOUT_METHOD_REGISTER  = 'register';
 
     public const CHECKOUT_METHOD_GUEST     = 'guest';
@@ -2134,8 +2128,8 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      *
      * @param  bool   $originalMethod if true return defined method from beginning
      * @return string
-     * @deprecated after 1.4 beta1 it is checkout module responsibility
      */
+    #[Deprecated(message: 'after 1.4 beta1 it is checkout module responsibility')]
     public function getCheckoutMethod($originalMethod = false)
     {
         if ($this->getCustomerId() && !$originalMethod) {
@@ -2149,8 +2143,8 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      * Check is allow Guest Checkout
      *
      * @return bool
-     * @deprecated after 1.4 beta1 it is checkout module responsibility
      */
+    #[Deprecated(message: 'after 1.4 beta1 it is checkout module responsibility')]
     public function isAllowedGuestCheckout()
     {
         return Mage::helper('checkout')->isAllowedGuestCheckout($this, $this->getStoreId());
@@ -2172,6 +2166,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      *
      * @inheritDoc
      */
+    #[Override]
     public function save()
     {
         if ($this->_preventSaving) {

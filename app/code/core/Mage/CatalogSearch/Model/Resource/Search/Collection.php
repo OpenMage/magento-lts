@@ -68,32 +68,22 @@ class Mage_CatalogSearch_Model_Resource_Search_Collection extends Mage_Catalog_M
      */
     protected function _isAttributeTextAndSearchable($attribute)
     {
-        if (($attribute->getIsSearchable()
+        return ($attribute->getIsSearchable()
             && !in_array($attribute->getFrontendInput(), ['select', 'multiselect']))
             && (in_array($attribute->getBackendType(), ['varchar', 'text'])
-                || $attribute->getBackendType() == 'static')
-        ) {
-            return true;
-        }
-
-        return false;
+                || $attribute->getBackendType() == 'static');
     }
 
     /**
      * Check attributes has options and searchable
      *
-     * @param  Mage_Catalog_Model_Entity_Attribute $attribute
+     * @param  Mage_Catalog_Model_Entity_Attribute|Varien_Object $attribute
      * @return bool
      */
     protected function _hasAttributeOptionsAndSearchable($attribute)
     {
-        if ($attribute->getIsSearchable()
-            && in_array($attribute->getFrontendInput(), ['select', 'multiselect'])
-        ) {
-            return true;
-        }
-
-        return false;
+        return $attribute->getIsSearchable()
+            && in_array($attribute->getFrontendInput(), ['select', 'multiselect']);
     }
 
     /**
@@ -180,7 +170,7 @@ class Mage_CatalogSearch_Model_Resource_Search_Collection extends Mage_Catalog_M
             }
         }
 
-        if (empty($attributeIds)) {
+        if ($attributeIds === []) {
             return false;
         }
 
@@ -237,7 +227,7 @@ class Mage_CatalogSearch_Model_Resource_Search_Collection extends Mage_Catalog_M
                     }
                 }
 
-                if ($where) {
+                if ($where !== []) {
                     $selects[$frontendInput] = (string) $this->getConnection()->select()
                         ->from($attributeTables[$frontendInput], 'entity_id')
                         ->where(implode(' OR ', $where));
@@ -251,12 +241,10 @@ class Mage_CatalogSearch_Model_Resource_Search_Collection extends Mage_Catalog_M
             $where[] = sprintf('(attribute_id=%d AND value=%d)', $option['attribute_id'], $option['option_id']);
         }
 
-        if ($where) {
-            $selects[] = (string) $this->getConnection()->select()
-                ->from($resource->getTableName('catalogindex/eav'), 'entity_id')
-                ->where(implode(' OR ', $where))
-                ->where("store_id={$storeId}");
-        }
+        $selects[] = (string) $this->getConnection()->select()
+            ->from($resource->getTableName('catalogindex/eav'), 'entity_id')
+            ->where(implode(' OR ', $where))
+            ->where("store_id={$storeId}");
 
         return $this->getConnection()->select()->union($selects, Zend_Db_Select::SQL_UNION_ALL);
     }

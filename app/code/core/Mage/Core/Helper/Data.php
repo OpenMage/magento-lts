@@ -14,6 +14,8 @@ use Carbon\Exceptions\InvalidFormatException;
  * Core data helper
  *
  * @package    Mage_Core
+ *
+ * @phpstan-import-type ConfigStoreId from Mage
  */
 class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
 {
@@ -23,19 +25,36 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
 
     public const XML_PATH_PUBLIC_FILES_VALID_PATHS     = 'general/file/public_files_valid_paths';
 
+    /**
+     * Extensions that stay protected whatever general/file/protected_extensions is set to
+     *
+     * The configured list can only add to these. The configuration default is only a default: a
+     * store with its own saved value would otherwise keep an older, shorter list and lose every
+     * extension added to the default later.
+     */
+    public const PROTECTED_FILE_EXTENSIONS_MINIMUM = [
+        'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'pht', 'phar', 'phps',
+        'pl', 'py', 'cgi', 'sh', 'asp', 'aspx', 'jsp', 'htaccess', 'shtml',
+    ];
+
     public const XML_PATH_ENCRYPTION_MODEL             = 'global/helpers/core/encryption_model';
 
     public const XML_PATH_DEV_ALLOW_IPS                = 'dev/restrict/allow_ips';
 
-    public const XML_PATH_DEV_LOG_ENABLED              = 'dev/log/active';
+    #[Deprecated(message: 'use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_ENABLED instead')]
+    public const XML_PATH_DEV_LOG_ENABLED              = Mage_Core_Helper_Log::XML_PATH_DEV_LOG_ENABLED;
 
-    public const XML_PATH_DEV_LOG_ALLOWED_EXTENSIONS   = 'dev/log/allowedFileExtensions';
+    #[Deprecated(message: 'use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_ALLOWED_EXTENSIONS instead')]
+    public const XML_PATH_DEV_LOG_ALLOWED_EXTENSIONS   = Mage_Core_Helper_Log::XML_PATH_DEV_LOG_ALLOWED_EXTENSIONS;
 
-    public const XML_PATH_DEV_LOG_FILE                 = 'dev/log/file';
+    #[Deprecated(message: 'use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_FILE instead')]
+    public const XML_PATH_DEV_LOG_FILE                 = Mage_Core_Helper_Log::XML_PATH_DEV_LOG_FILE;
 
-    public const XML_PATH_DEV_LOG_EXCEPTION_FILE       = 'dev/log/exception_file';
+    #[Deprecated(message: 'use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_EXCEPTION_FILE instead')]
+    public const XML_PATH_DEV_LOG_EXCEPTION_FILE       = Mage_Core_Helper_Log::XML_PATH_DEV_LOG_EXCEPTION_FILE;
 
-    public const XML_PATH_DEV_LOG_MAX_LEVEL            = 'dev/log/max_level';
+    #[Deprecated(message: 'use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_MAX_LEVEL instead')]
+    public const XML_PATH_DEV_LOG_MAX_LEVEL            = Mage_Core_Helper_Log::XML_PATH_DEV_LOG_MAX_LEVEL;
 
     public const XML_PATH_CACHE_BETA_TYPES             = 'global/cache/betatypes';
 
@@ -92,11 +111,7 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     {
         if ($this->_encryptor === null) {
             $encryptionModel = (string) Mage::getConfig()->getNode(self::XML_PATH_ENCRYPTION_MODEL);
-            if ($encryptionModel) {
-                $this->_encryptor = new $encryptionModel();
-            } else {
-                $this->_encryptor = Mage::getModel('core/encryption');
-            }
+            $this->_encryptor = $encryptionModel ? new $encryptionModel() : Mage::getModel('core/encryption');
 
             $this->_encryptor->setHelper($this);
         }
@@ -120,16 +135,16 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Convert and format price value for specified store
      *
-     * @param  float                     $value
-     * @param  int|Mage_Core_Model_Store $store
-     * @param  bool                      $format
-     * @param  bool                      $includeContainer
-     * @return mixed
+     * @param  float                                                    $value
+     * @param  null|bool|int|Mage_Core_Model_Store|string|Varien_Object $store
+     * @param  bool                                                     $format
+     * @param  bool                                                     $includeContainer
+     * @return float
      */
     public static function currencyByStore($value, $store = null, $format = true, $includeContainer = true)
     {
         try {
-            if (!($store instanceof Mage_Core_Model_Store)) {
+            if (!$store instanceof Mage_Core_Model_Store) {
                 $store = Mage::app()->getStore($store);
             }
 
@@ -230,18 +245,14 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
 
         $locale = Mage::app()->getLocale();
         if (is_null($time)) {
-            $date = $locale->date(Carbon::now()->getTimestamp());
+            $date = $locale->date(Mage::helper('core/clock')->getTimestamp());
         } elseif ($time instanceof Zend_Date) {
             $date = $time;
         } else {
             $date = $locale->date(Carbon::parse($time)->getTimestamp());
         }
 
-        if ($showDate) {
-            $format = $locale->getDateTimeFormat($format);
-        } else {
-            $format = $locale->getTimeFormat($format);
-        }
+        $format = $showDate ? $locale->getDateTimeFormat($format) : $locale->getTimeFormat($format);
 
         return $date->toString($format);
     }
@@ -264,11 +275,18 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Decrypt data using application key
      *
+     * Returns an empty string while a template expression is being evaluated: template content is
+     * edited by admin roles that may not see secrets, and no template needs to decrypt anything.
+     *
      * @param  string $data
      * @return string
      */
     public function decrypt($data)
     {
+        if (Varien_Filter_Template::isProcessingVariable()) {
+            return '';
+        }
+
         if (!Mage::isInstalled()) {
             return $data;
         }
@@ -292,9 +310,7 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
      */
     public function getRandomString($len, $chars = null)
     {
-        if (is_null($chars)) {
-            $chars = self::CHARS_LOWERS . self::CHARS_UPPERS . self::CHARS_DIGITS;
-        }
+        $chars ??= self::CHARS_LOWERS . self::CHARS_UPPERS . self::CHARS_DIGITS;
 
         for ($i = 0, $str = '', $lc = strlen($chars) - 1; $i < $len; $i++) {
             $str .= $chars[random_int(0, $lc)];
@@ -347,7 +363,8 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Get encryption method depending on the presence of the function - password_hash.
      *
-     * @return int
+     * @return Mage_Core_Model_Encryption::HASH_VERSION_*
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function getVersionHash(Mage_Core_Model_Encryption $encryptionModel)
     {
@@ -368,9 +385,9 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     }
 
     /**
-     * @param  string       $string
-     * @param  bool         $german
-     * @return false|string
+     * @param  string $string
+     * @param  bool   $german
+     * @return string
      *
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */
@@ -378,7 +395,9 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     {
         static $replacements;
 
-        if (empty($replacements[$german])) {
+        $arrayKey = $german ? 'true' : 'false';
+
+        if (empty($replacements[$arrayKey])) {
             $subst = [
                 // single ISO-8859-1 letters
                 192 => 'A', 193 => 'A', 194 => 'A', 195 => 'A', 196 => 'A', 197 => 'A', 199 => 'C',
@@ -410,26 +429,26 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
                 ] + $subst;
             }
 
-            $replacements[$german] = [];
-            foreach ($subst as $k => $v) {
-                $replacements[$german][$k < 256 ? chr($k) : '&#' . $k . ';'] = $v;
+            $replacements[$arrayKey] = [];
+            foreach ($subst as $key => $value) {
+                $replacements[$arrayKey][$key < 256 ? chr($key) : '&#' . $key . ';'] = $value;
             }
         }
 
         // convert string from default database format (UTF-8)
         // to encoding which replacement arrays made with (ISO-8859-1)
-        if ($s = @iconv('UTF-8', 'ISO-8859-1', $string)) {
-            $string = $s;
+        if ($str = @iconv('UTF-8', 'ISO-8859-1', $string)) {
+            $string = $str;
         }
 
         // Replace
-        $string = strtr($string, $replacements[$german]);
+        $string = strtr($string, $replacements[$arrayKey]);
 
         return $string;
     }
 
     /**
-     * @param  null|bool|int|Mage_Core_Model_Store|string $storeId
+     * @param  ConfigStoreId $storeId
      * @return bool
      */
     public function isDevAllowed($storeId = null)
@@ -440,8 +459,8 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
         $remoteAddr = Mage::helper('core/http')->getRemoteAddr();
         if (!empty($allowedIps) && !empty($remoteAddr)) {
             $allowedIps = preg_split('#\s*,\s*#', $allowedIps, -1, PREG_SPLIT_NO_EMPTY);
-            if (!in_array($remoteAddr, $allowedIps)
-                && !in_array(Mage::helper('core/http')->getHttpHost(), $allowedIps)
+            if (!in_array($remoteAddr, $allowedIps, true)
+                && !in_array(Mage::helper('core/http')->getHttpHost(), $allowedIps, true)
             ) {
                 $allow = false;
             }
@@ -453,7 +472,7 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Get information about available cache types
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getCacheTypes()
     {
@@ -500,8 +519,8 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
      */
     public function copyFieldset($fieldset, $aspect, $source, $target, $root = 'global')
     {
-        if (!(is_array($source) || $source instanceof Varien_Object)
-            || !(is_array($target) || $target instanceof Varien_Object)
+        if ((!is_array($source) && !($source instanceof Varien_Object))
+            || (!is_array($target) && !($target instanceof Varien_Object))
         ) {
             return false;
         }
@@ -520,14 +539,10 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
                 continue;
             }
 
-            if ($sourceIsArray) {
-                $value = $source[$code] ?? null;
-            } else {
-                $value = $source->getDataUsingMethod($code);
-            }
+            $value = $sourceIsArray ? $source[$code] ?? null : $source->getDataUsingMethod($code);
 
             $targetCode = (string) $node->$aspect;
-            $targetCode = $targetCode == '*' ? $code : $targetCode;
+            $targetCode = $targetCode === '*' ? $code : $targetCode;
 
             if ($targetIsArray) {
                 $target[$targetCode] = $value;
@@ -571,7 +586,7 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     public function decorateArray($array, $prefix = 'decorated_', $forceSetAll = false)
     {
         // check if array or an object to be iterated given
-        if (!(is_array($array) || is_object($array))) {
+        if (!is_array($array) && !is_object($array)) {
             return $array;
         }
 
@@ -649,7 +664,7 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
 
         $xmlstr = <<<XML
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<$rootName></$rootName>
+<{$rootName}></{$rootName}>
 XML;
         $xml = new SimpleXMLElement($xmlstr);
         foreach (array_keys($array) as $key) {
@@ -710,8 +725,8 @@ XML;
         foreach ($xml as $key => $value) {
             if (isset($value->$key)) {
                 $i = 0;
-                foreach ($value->$key as $v) {
-                    $array[$key][$i++] = (string) $v;
+                foreach ($value->$key as $item) {
+                    $array[$key][$i++] = (string) $item;
                 }
             } else {
                 // try to transform it into string value, trimming spaces between elements
@@ -762,34 +777,31 @@ XML;
      */
     public function jsonDecode($encodedValue, $objectDecodeType = Zend_Json::TYPE_ARRAY)
     {
-        switch (true) {
-            case ($encodedValue === null):
-                $encodedValue = 'null';
-                break;
-            case ($encodedValue === true):
-                $encodedValue = 'true';
-                break;
-            case ($encodedValue === false):
-                $encodedValue = 'false';
-                break;
-            case ($encodedValue === ''):
-                $encodedValue = '""';
-                break;
-            default:
-                // do nothing
-        }
+        $encodedValue = match ($encodedValue) {
+            null => 'null',
+            true => 'true',
+            false => 'false',
+            '' => '""',
+            default => $encodedValue
+        };
 
         return Zend_Json::decode($encodedValue, $objectDecodeType);
     }
 
     /**
-     * Generate a hash from unique ID
+     * Generate a random hash, optionally prefixed
+     *
+     * Uses a cryptographically secure RNG (random_bytes) so the result is safe
+     * for security-sensitive tokens (password-reset links, wishlist sharing
+     * codes, newsletter confirmation keys). Output shape is unchanged: the
+     * prefix followed by 32 hexadecimal characters.
+     *
      * @param  string $prefix
      * @return string
      */
     public function uniqHash($prefix = '')
     {
-        return $prefix . md5(uniqid(microtime() . mt_rand(), true));
+        return $prefix . bin2hex(random_bytes(16));
     }
 
     /**
@@ -853,13 +865,13 @@ XML;
 
                     foreach ($srcFiles as $key => $file) {
                         $fileExt = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-                        if (!in_array($fileExt, $extensionsFilter)) {
+                        if (!in_array($fileExt, $extensionsFilter, true)) {
                             unset($srcFiles[$key]);
                         }
                     }
                 }
 
-                if (empty($srcFiles)) {
+                if ($srcFiles === []) {
                     // no translation intentionally
                     throw new Exception('No files to compile.');
                 }
@@ -913,12 +925,55 @@ XML;
     /**
      * Return list with protected file extensions
      *
+     * The configured list (an array of nodes, or a comma separated string when a store has saved
+     * its own value) is returned in the same form, extended by PROTECTED_FILE_EXTENSIONS_MINIMUM.
+     *
      * @param  int|Mage_Core_Model_Store|string $store
-     * @return array
+     * @return array|string
      */
     public function getProtectedFileExtensions($store = null)
     {
-        return Mage::getStoreConfig(self::XML_PATH_PROTECTED_FILE_EXTENSIONS, $store);
+        return $this->_addMinimumProtectedFileExtensions(
+            Mage::getStoreConfig(self::XML_PATH_PROTECTED_FILE_EXTENSIONS, $store),
+        );
+    }
+
+    /**
+     * Add the PROTECTED_FILE_EXTENSIONS_MINIMUM entries missing from a configured extension list
+     *
+     * @param  mixed                           $extensions array of extension nodes or comma separated string
+     * @return array<int|string, mixed>|string
+     */
+    protected function _addMinimumProtectedFileExtensions($extensions)
+    {
+        $configured = [];
+        foreach (is_string($extensions) ? explode(',', $extensions) : (array) $extensions as $extension) {
+            if (is_scalar($extension)) {
+                $configured[] = strtolower(trim((string) $extension));
+            }
+        }
+
+        $missing = array_values(array_diff(self::PROTECTED_FILE_EXTENSIONS_MINIMUM, $configured));
+        if ($missing === []) {
+            return $extensions;
+        }
+
+        if (is_string($extensions)) {
+            return trim($extensions) === ''
+                ? implode(',', $missing)
+                : $extensions . ',' . implode(',', $missing);
+        }
+
+        $extensions = is_array($extensions) ? $extensions : [];
+        foreach ($missing as $extension) {
+            if (isset($extensions[$extension])) {
+                $extensions[] = $extension;
+            } else {
+                $extensions[$extension] = $extension;
+            }
+        }
+
+        return $extensions;
     }
 
     /**
@@ -992,7 +1047,7 @@ XML;
     public function isCountryInEU($countryCode, $storeId = null)
     {
         $euCountries = explode(',', Mage::getStoreConfig(self::XML_PATH_EU_COUNTRIES_LIST, $storeId));
-        return in_array($countryCode, $euCountries);
+        return in_array($countryCode, $euCountries, true);
     }
 
     /**
@@ -1029,7 +1084,7 @@ XML;
                 $value = (string) $value;
 
                 $firstLetter = substr($value, 0, 1);
-                if ($firstLetter && in_array($firstLetter, ['=', '+', '-'])) {
+                if ($firstLetter && in_array($firstLetter, ['=', '+', '-'], true)) {
                     $data[$key] = ' ' . $value;
                 }
             }

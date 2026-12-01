@@ -52,6 +52,7 @@ class Mage_Catalog_Block_Layer_View extends Mage_Core_Block_Template
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         parent::_construct();
@@ -75,8 +76,8 @@ class Mage_Catalog_Block_Layer_View extends Mage_Core_Block_Template
      * Get attribute filter block name
      *
      * @return string
-     * @deprecated after 1.4.1.0
      */
+    #[Deprecated(message: 'after 1.4.1.0')]
     protected function _getAttributeFilterBlockName()
     {
         return 'catalog/layer_filter_attribute';
@@ -88,6 +89,7 @@ class Mage_Catalog_Block_Layer_View extends Mage_Core_Block_Template
      * @inheritDoc
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _prepareLayout()
     {
         $stateBlock = $this->getLayout()->createBlock($this->_stateBlockName)
@@ -142,7 +144,7 @@ class Mage_Catalog_Block_Layer_View extends Mage_Core_Block_Template
      */
     protected function _getFilterableAttributes()
     {
-        $attributes = $this->getData('_filterable_attributes');
+        $attributes = $this->getDataByKey('_filterable_attributes');
         if (is_null($attributes)) {
             $attributes = $this->getLayer()->getFilterableAttributes();
             $this->setData('_filterable_attributes', $attributes);
@@ -219,7 +221,11 @@ class Mage_Catalog_Block_Layer_View extends Mage_Core_Block_Template
      */
     public function canShowBlock()
     {
-        return $this->canShowOptions() || count($this->getLayer()->getState()->getFilters());
+        if ($this->canShowOptions()) {
+            return true;
+        }
+
+        return (bool) count($this->getLayer()->getState()->getFilters());
     }
 
     /**

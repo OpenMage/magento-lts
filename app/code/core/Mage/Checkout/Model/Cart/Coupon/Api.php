@@ -22,7 +22,7 @@ class Mage_Checkout_Model_Cart_Coupon_Api extends Mage_Checkout_Model_Api_Resour
      */
     public function add($quoteId, $couponCode, $store = null)
     {
-        return $this->_applyCoupon($quoteId, $couponCode, $store = null);
+        return $this->_applyCoupon($quoteId, $couponCode, $store);
     }
 
     /**
@@ -76,10 +76,8 @@ class Mage_Checkout_Model_Cart_Coupon_Api extends Mage_Checkout_Model_Api_Resour
             $this->_fault('cannot_apply_coupon_code', $exception->getMessage());
         }
 
-        if ($couponCode) {
-            if (!$couponCode == $quote->getCouponCode()) {
-                $this->_fault('coupon_code_is_not_valid');
-            }
+        if ($couponCode && (!$couponCode == $quote->getCouponCode())) {
+            $this->_fault('coupon_code_is_not_valid');
         }
 
         return true;

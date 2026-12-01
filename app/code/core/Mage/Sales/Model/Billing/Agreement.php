@@ -63,6 +63,7 @@ class Mage_Sales_Model_Billing_Agreement extends Mage_Payment_Model_Billing_Agre
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeSave()
     {
         $date = Mage::getModel('core/date')->gmtDate();
@@ -80,6 +81,7 @@ class Mage_Sales_Model_Billing_Agreement extends Mage_Payment_Model_Billing_Agre
      *
      * @return $this
      */
+    #[Override]
     protected function _afterSave()
     {
         if (!empty($this->_relatedOrders)) {
@@ -141,6 +143,20 @@ class Mage_Sales_Model_Billing_Agreement extends Mage_Payment_Model_Billing_Agre
     }
 
     /**
+     * Check whether the customer may pay with this agreement: it must exist, belong to the customer and be active
+     *
+     * @param  null|int|string $customerId
+     * @return bool
+     */
+    public function canBeUsedByCustomer($customerId)
+    {
+        return (int) $this->getId() > 0
+            && (int) $customerId > 0
+            && (int) $this->getCustomerId() === (int) $customerId
+            && $this->getStatus() === self::STATUS_ACTIVE;
+    }
+
+    /**
      * Create billing agreement
      *
      * @return $this
@@ -186,7 +202,7 @@ class Mage_Sales_Model_Billing_Agreement extends Mage_Payment_Model_Billing_Agre
     /**
      * Retrieve billing agreement statuses array
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getStatusesArray()
     {
@@ -201,6 +217,7 @@ class Mage_Sales_Model_Billing_Agreement extends Mage_Payment_Model_Billing_Agre
      *
      * @return bool
      */
+    #[Override]
     public function isValid()
     {
         $result = parent::isValid();
@@ -212,7 +229,7 @@ class Mage_Sales_Model_Billing_Agreement extends Mage_Payment_Model_Billing_Agre
             $this->_errors[] = Mage::helper('payment')->__('Billing Agreement status is not set.');
         }
 
-        return $result && empty($this->_errors);
+        return $result && $this->_errors === [];
     }
 
     /**
@@ -265,7 +282,7 @@ class Mage_Sales_Model_Billing_Agreement extends Mage_Payment_Model_Billing_Agre
      */
     public function needToCreateForCustomer($customerId)
     {
-        return $customerId ? count($this->getAvailableCustomerBillingAgreements($customerId)) == 0 : false;
+        return $customerId && count($this->getAvailableCustomerBillingAgreements($customerId)) === 0;
     }
 
     /**

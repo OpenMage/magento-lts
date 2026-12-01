@@ -63,7 +63,7 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
         if (count($attributes)) {
             foreach ($attributes as $attribute) {
                 /** @var Mage_Catalog_Model_Product_Type_Configurable_Attribute $attribute */
-                if ($attribute->getData('prices')) {
+                if ($attribute->getDataByKey('prices')) {
                     return true;
                 }
             }
@@ -98,15 +98,15 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
             $this->setAllowProducts($products);
         }
 
-        return $this->getData('allow_products');
+        return $this->getDataByKey('allow_products');
     }
 
     /**
      * retrieve current store
      *
      * @return Mage_Core_Model_Store
-     * @deprecated
      */
+    #[Deprecated]
     public function getCurrentStore()
     {
         return $this->_getHelper()->getCurrentStore();
@@ -115,7 +115,7 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
     /**
      * Returns additional values for js config, con be overridden by descendants
      *
-     * @return array
+     * @return array<string,bool>|array<void>
      */
     protected function _getAdditionalConfig()
     {
@@ -129,16 +129,16 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
      */
     public function getJsonConfig()
     {
-        $attributes = [];
-        $options    = [];
-        $store      = $this->getCurrentStore();
-        $taxHelper  = Mage::helper('tax');
+        $attributes     = [];
+        $options        = [];
+        $store          = $this->_getHelper()->getCurrentStore();
+        $taxHelper      = Mage::helper('tax');
         $currentProduct = $this->getProduct();
+        $defaultValues  = [];
 
         $preconfiguredFlag = $currentProduct->hasPreconfiguredValues();
         if ($preconfiguredFlag) {
             $preconfiguredValues = $currentProduct->getPreconfiguredValues();
-            $defaultValues       = [];
         }
 
         $productStock = [];
@@ -149,20 +149,16 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
                 $productAttribute   = $attribute->getProductAttribute();
                 $productAttributeId = $productAttribute->getId();
                 $attributeValue     = $product->getData($productAttribute->getAttributeCode());
-                if (!isset($options[$productAttributeId])) {
-                    $options[$productAttributeId] = [];
-                }
+                $options[$productAttributeId] ??= [];
 
-                if (!isset($options[$productAttributeId][$attributeValue])) {
-                    $options[$productAttributeId][$attributeValue] = [];
-                }
+                $options[$productAttributeId][$attributeValue] ??= [];
 
                 $options[$productAttributeId][$attributeValue][] = $productId;
             }
         }
 
         $this->_resPrices = [
-            $this->_preparePrice($currentProduct->getFinalPrice()),
+            $this->_getHelper()->preparePrice($this->getProduct(), $currentProduct->getFinalPrice()),
         ];
 
         foreach ($this->getAllowAttributes() as $attribute) {
@@ -175,7 +171,6 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
                 'options'   => [],
             ];
 
-            $optionPrices = [];
             $prices = $attribute->getPrices();
             if (is_array($prices)) {
                 foreach ($prices as $value) {
@@ -184,7 +179,7 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
                     }
 
                     $currentProduct->setConfigurablePrice(
-                        $this->_preparePrice($value['pricing_value'], $value['is_percent']),
+                        $this->_getHelper()->preparePrice($this->getProduct(), $value['pricing_value'], $value['is_percent']),
                     );
                     $currentProduct->setParentId(true);
                     Mage::dispatchEvent(
@@ -209,10 +204,13 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
                         'id'        => $value['value_index'],
                         'label'     => $value['label'],
                         'price'     => $configurablePrice,
-                        'oldPrice'  => $this->_prepareOldPrice($value['pricing_value'], $value['is_percent']),
+                        'oldPrice'  => $this->_getHelper()->prepareOldPrice(
+                            $this->getProduct(),
+                            $value['pricing_value'],
+                            $value['is_percent'],
+                        ),
                         'products'  => $productsIndex,
                     ];
-                    $optionPrices[] = $configurablePrice;
                 }
             }
 
@@ -256,14 +254,18 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
         $config = [
             'attributes'        => $attributes,
             'template'          => str_replace('%s', '#{price}', $store->getCurrentCurrency()->getOutputFormat()),
-            'basePrice'         => $this->_registerJsPrice($this->_convertPrice($currentProduct->getFinalPrice())),
-            'oldPrice'          => $this->_registerJsPrice($this->_convertPrice($currentProduct->getPrice())),
+            'basePrice'         => $this->_getHelper()->registerJsPrice(
+                $this->_getHelper()->convertPrice($currentProduct->getFinalPrice()),
+            ),
+            'oldPrice'          => $this->_getHelper()->registerJsPrice(
+                $this->_getHelper()->convertPrice($currentProduct->getPrice()),
+            ),
             'productId'         => $currentProduct->getId(),
             'chooseText'        => Mage::helper('catalog')->__('Choose an Option...'),
             'taxConfig'         => $taxConfig,
         ];
 
-        if ($preconfiguredFlag && !empty($defaultValues)) {
+        if ($preconfiguredFlag && $defaultValues !== []) {
             $config['defaultValues'] = $defaultValues;
         }
 
@@ -282,11 +284,7 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
      */
     protected function _validateAttributeValue($attributeId, &$value, &$options)
     {
-        if (isset($options[$attributeId][$value['value_index']])) {
-            return true;
-        }
-
-        return false;
+        return isset($options[$attributeId][$value['value_index']]);
     }
 
     /**
@@ -297,21 +295,17 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
      */
     protected function _validateAttributeInfo(&$info)
     {
-        if (count($info['options']) > 0) {
-            return true;
-        }
-
-        return false;
+        return count($info['options']) > 0;
     }
 
     /**
      * Calculation real price
      *
-     * @param  float $price
-     * @param  bool  $isPercent
-     * @return mixed
-     * @deprecated
+     * @param  float  $price
+     * @param  bool   $isPercent
+     * @return string
      */
+    #[Deprecated]
     protected function _preparePrice($price, $isPercent = false)
     {
         return $this->_getHelper()->preparePrice($this->getProduct(), $price, $isPercent);
@@ -320,11 +314,11 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
     /**
      * Calculation price before special price
      *
-     * @param  float $price
-     * @param  bool  $isPercent
-     * @return mixed
-     * @deprecated
+     * @param  float  $price
+     * @param  bool   $isPercent
+     * @return string
      */
+    #[Deprecated]
     protected function _prepareOldPrice($price, $isPercent = false)
     {
         return $this->_getHelper()->prepareOldPrice($this->getProduct(), $price, $isPercent);
@@ -335,8 +329,8 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
      *
      * @param  float  $price
      * @return string
-     * @deprecated
      */
+    #[Deprecated]
     protected function _registerJsPrice($price)
     {
         return $this->_getHelper()->registerJsPrice($price);
@@ -348,8 +342,8 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
      * @param  float $price
      * @param  bool  $round
      * @return float
-     * @deprecated
      */
+    #[Deprecated]
     protected function _convertPrice($price, $round = false)
     {
         return $this->_getHelper()->convertPrice($price, $round);

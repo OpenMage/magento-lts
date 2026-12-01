@@ -91,7 +91,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Sorted children list
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $_sortedChildren = [];
 
@@ -165,7 +165,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Array of block sort priority instructions
      *
-     * @var array
+     * @var array<string, list{string, bool, bool}>
      */
     protected $_sortInstructions = [];
 
@@ -218,7 +218,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     protected function _getFactory()
     {
-        return is_null($this->_factory) ? Mage::getSingleton('core/factory') : $this->_factory;
+        return $this->_factory ?? Mage::getSingleton('core/factory');
     }
 
     /**
@@ -228,7 +228,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     protected function _getApp()
     {
-        return is_null($this->_app) ? Mage::app() : $this->_app;
+        return $this->_app ?? Mage::app();
     }
 
     /**
@@ -728,7 +728,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
         } else {
             $key = array_search($siblingName, $this->_sortedChildren);
             if ($key !== false) {
-                if ($after) {
+                if ($after && is_int($key)) {
                     $key++;
                 }
 
@@ -753,8 +753,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     public function sortChildren($force = false)
     {
-        foreach ($this->_sortInstructions as $name => $list) {
-            [$siblingName, $after, $exists] = $list;
+        foreach ($this->_sortInstructions as $name => [$siblingName, $after, $exists]) {
             if ($exists && !$force) {
                 continue;
             }
@@ -763,14 +762,13 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
 
             $index = array_search($name, $this->_sortedChildren);
             $siblingKey = array_search($siblingName, $this->_sortedChildren);
-
             if ($index === false || $siblingKey === false) {
                 continue;
             }
 
             if ($after) {
                 // insert after block
-                if ($index == $siblingKey + 1) {
+                if ((int) $index === ((int) $siblingKey) + 1) {
                     continue;
                 }
 
@@ -780,7 +778,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
                 array_splice($this->_sortedChildren, $siblingKey + 1, 0, [$name]);
             } else {
                 // insert before block
-                if ($index == $siblingKey - 1) {
+                if ((int) $index === ((int) $siblingKey) - 1) {
                     continue;
                 }
 
@@ -814,9 +812,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     public function addToChildGroup($groupName, Mage_Core_Block_Abstract $child)
     {
-        if (!isset($this->_childGroups[$groupName])) {
-            $this->_childGroups[$groupName] = [];
-        }
+        $this->_childGroups[$groupName] ??= [];
 
         if (!in_array($child->getBlockAlias(), $this->_childGroups[$groupName])) {
             $this->_childGroups[$groupName][] = $child->getBlockAlias();
@@ -908,11 +904,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     public function setFrameTags($openTag, $closeTag = null)
     {
         $this->_frameOpenTag = $openTag;
-        if ($closeTag) {
-            $this->_frameCloseTag = $closeTag;
-        } else {
-            $this->_frameCloseTag = '/' . $openTag;
-        }
+        $this->_frameCloseTag = $closeTag ? $closeTag : '/' . $openTag;
 
         return $this;
     }
@@ -936,7 +928,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
             $translate = Mage::getSingleton('core/translate');
             /** @var Mage_Core_Model_Translate $translate */
             if ($this->hasData('translate_inline')) {
-                $translate->setTranslateInline($this->getData('translate_inline'));
+                $translate->setTranslateInline($this->getDataByKey('translate_inline'));
             }
 
             $this->_beforeToHtml();
@@ -1186,7 +1178,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     public function getModuleName()
     {
-        $module = $this->getData('module_name');
+        $module = $this->getDataByKey('module_name');
         if (is_null($module)) {
             $class = static::class;
             $module = substr($class, 0, strpos($class, '_Block'));
@@ -1213,23 +1205,10 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     }
 
     /**
-     * @param  array|string $data
-     * @param  array        $allowedTags
-     * @return string
-     * @deprecated after 1.4.0.0-rc1
-     * @see self::escapeHtml()
-     */
-    public function htmlEscape($data, $allowedTags = null)
-    {
-        return $this->escapeHtml($data, $allowedTags);
-    }
-
-    /**
      * Escape html entities
-     *
-     * @param  string|string[]      $data
-     * @param  null|array           $allowedTags
-     * @return null|string|string[]
+     * @param  null|string|string[]                        $data
+     * @param  null|string[]                               $allowedTags
+     * @return ($data is array ? array<?string> : ?string)
      */
     public function escapeHtml($data, $allowedTags = null)
     {
@@ -1278,17 +1257,6 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     public function stripTags($data, $allowableTags = null, $allowHtmlEntities = false)
     {
         return $this->helper('core')->stripTags($data, $allowableTags, $allowHtmlEntities);
-    }
-
-    /**
-     * @param  string $data
-     * @return string
-     * @deprecated after 1.4.0.0-rc1
-     * @see self::escapeUrl()
-     */
-    public function urlEscape($data)
-    {
-        return $this->escapeUrl($data);
     }
 
     /**
@@ -1384,7 +1352,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      * Get cache key informative items
      * Provide string array key to share specific info item with FPC placeholder
      *
-     * @return array
+     * @return array<int, string>
      */
     public function getCacheKeyInfo()
     {
@@ -1401,7 +1369,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     public function getCacheKey()
     {
         if ($this->hasData('cache_key')) {
-            $cacheKey = $this->getData('cache_key');
+            $cacheKey = $this->getDataByKey('cache_key');
             if (!str_starts_with($cacheKey, self::CACHE_KEY_PREFIX)) {
                 $cacheKey = self::CACHE_KEY_PREFIX . $cacheKey;
                 $this->setData('cache_key', $cacheKey);
@@ -1433,7 +1401,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
             $tags = json_decode($tagsCache);
         }
 
-        if (!isset($tags) || !is_array($tags) || empty($tags)) {
+        if (!isset($tags) || !is_array($tags) || $tags === []) {
             $tags = $this->hasData(self::CACHE_TAGS_DATA_KEY) ? $this->getData(self::CACHE_TAGS_DATA_KEY) : [];
             if (!in_array(self::CACHE_GROUP, $tags)) {
                 $tags[] = self::CACHE_GROUP;
@@ -1485,7 +1453,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
             return null;
         }
 
-        return $this->getData('cache_lifetime');
+        return $this->getDataByKey('cache_lifetime');
     }
 
     /**
@@ -1577,9 +1545,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     protected function _getSidPlaceholder($cacheKey = null)
     {
-        if (is_null($cacheKey)) {
-            $cacheKey = $this->getCacheKey();
-        }
+        $cacheKey ??= $this->getCacheKey();
 
         return '<!--SID=' . $cacheKey . '-->';
     }
@@ -1621,9 +1587,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
 
     public function isModuleEnabled(?string $moduleName = null, string $helperAlias = 'core'): bool
     {
-        if ($moduleName === null) {
-            $moduleName = $this->getModuleName();
-        }
+        $moduleName ??= $this->getModuleName();
 
         return Mage::helper($helperAlias)->isModuleEnabled($moduleName);
     }
@@ -1636,9 +1600,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     public function isModuleOutputEnabled(?string $moduleName = null, string $helperAlias = 'core'): bool
     {
-        if ($moduleName === null) {
-            $moduleName = $this->getModuleName();
-        }
+        $moduleName ??= $this->getModuleName();
 
         return Mage::helper($helperAlias)->isModuleOutputEnabled($moduleName);
     }

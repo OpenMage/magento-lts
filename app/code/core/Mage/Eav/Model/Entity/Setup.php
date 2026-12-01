@@ -132,12 +132,6 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
             $this->_conn->insert($this->getTable('eav/entity_type'), $data);
         }
 
-        if (!empty($params['default_group'])) {
-            $defaultGroup = $params['default_group'];
-        } else {
-            $defaultGroup = $this->_defaultGroupName;
-        }
-
         $this->addAttributeSet($code, $this->_defaultAttributeSetName);
         $this->addAttributeGroup($code, $this->_defaultGroupName, $this->_generalGroupName);
 
@@ -401,11 +395,7 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
     public function getDefaultAttributeSetId($entityType)
     {
         $bind = ['entity_type' => $entityType];
-        if (is_numeric($entityType)) {
-            $where = 'entity_type_id = :entity_type';
-        } else {
-            $where = 'entity_type_code = :entity_type';
-        }
+        $where = is_numeric($entityType) ? 'entity_type_id = :entity_type' : 'entity_type_code = :entity_type';
 
         $select = $this->getConnection()->select()
             ->from($this->getTable('eav/entity_type'), 'default_attribute_set_id')
@@ -628,8 +618,8 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
     /**
      * Prepare attribute values to save
      *
-     * @param  array $attr
-     * @return array
+     * @param  array                                       $attr
+     * @return array<string, null|bool|int|mixed[]|string>
      */
     protected function _prepareValues($attr)
     {
@@ -753,7 +743,7 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
     }
 
     /**
-     * Add Attribure Option
+     * Add Attribute Option
      *
      * @param  array               $option
      * @throws Mage_Core_Exception
@@ -874,7 +864,7 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
                 }
             }
 
-            if (!$bind) {
+            if ($bind === []) {
                 return $this;
             }
 
@@ -924,7 +914,7 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
                     }
                 }
 
-                if (!$bind) {
+                if ($bind === []) {
                     return $this;
                 }
 
@@ -1234,9 +1224,7 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
     {
         $this->cleanCache();
 
-        if ($entities === null) {
-            $entities = $this->getDefaultEntities();
-        }
+        $entities ??= $this->getDefaultEntities();
 
         foreach ($entities as $entityName => $entity) {
             $this->addEntityType($entityName, $entity);
@@ -1280,7 +1268,6 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
     }
 
     /****************************** CREATE ENTITY TABLES ***********************************/
-
     /**
      * Create entity tables
      *
@@ -1292,8 +1279,8 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
      * @return $this
      * @throws Mage_Core_Exception
      * @throws Zend_Db_Exception
-     * @deprecated Missing unique indexes. To create custom EAV tables, refer to the core:
      */
+    #[Deprecated(message: 'Missing unique indexes. To create custom EAV tables, refer to the core:')]
     public function createEntityTables($baseTableName, array $options = [])
     {
         $isNoCreateMainTable = $this->_getValue($options, 'no-main', false);
@@ -1387,7 +1374,7 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
 
         if (!empty($customTypes)) {
             foreach ($customTypes as $type => $fieldType) {
-                if (count($fieldType) != 2) {
+                if (count($fieldType) !== 2) {
                     throw Mage::exception('Mage_Eav', Mage::helper('eav')->__('Wrong type definition for %s', $type));
                 }
 
@@ -1532,7 +1519,7 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
             }
         }
 
-        if (!$bind) {
+        if ($bind === []) {
             return $this;
         }
 
@@ -1571,7 +1558,7 @@ class Mage_Eav_Model_Entity_Setup extends Mage_Core_Model_Resource_Setup
                 }
             }
 
-            if (!$bind) {
+            if ($bind === []) {
                 return $this;
             }
 

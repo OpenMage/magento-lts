@@ -24,6 +24,7 @@ class Mage_Rss_Block_Catalog_Review extends Mage_Rss_Block_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         $this->setCacheTags([self::CACHE_TAG]);
@@ -39,6 +40,7 @@ class Mage_Rss_Block_Catalog_Review extends Mage_Rss_Block_Abstract
      *
      * @return string
      */
+    #[Override]
     protected function _toHtml()
     {
         $newUrl = Mage::getUrl('rss/catalog/review');
@@ -65,7 +67,7 @@ class Mage_Rss_Block_Catalog_Review extends Mage_Rss_Block_Abstract
 
         Mage::getSingleton('core/resource_iterator')->walk(
             $collection->getSelect(),
-            [[$this, 'addReviewItemXmlCallback']],
+            [$this->addReviewItemXmlCallback(...)],
             ['rssObj' => $rssObj, 'reviewModel' => $reviewModel],
         );
         return $rssObj->createRssXml();
@@ -84,21 +86,21 @@ class Mage_Rss_Block_Catalog_Review extends Mage_Rss_Block_Abstract
         $store = Mage::app()->getStore($row['store_id']);
         $urlModel = Mage::getModel('core/url')->setStore($store);
         $productUrl = $urlModel->getUrl('catalog/product/view', ['id' => $row['entity_id']]);
-        $reviewUrl = Mage::helper('adminhtml')->getUrl(
+        $reviewUrl = Mage::helper('adminhtml')::getUrl(
             'adminhtml/catalog_product_review/edit/',
             ['id' => $row['review_id'], '_secure' => true, '_nosecret' => true],
         );
         $storeName = $store->getName();
 
         $description = '<p>'
-                     . $this->__('Product: <a href="%s">%s</a> <br/>', $productUrl, $row['name'])
-                     . $this->__('Summary of review: %s <br/>', $row['title'])
-                     . $this->__('Review: %s <br/>', $row['detail'])
-                     . $this->__('Store: %s <br/>', $storeName)
-                     . $this->__('click <a href="%s">here</a> to view the review', $reviewUrl)
+                     . $this->__('Product: <a href="%s">%s</a> <br/>', $this->escapeUrl($productUrl), $this->escapeHtml($row['name']))
+                     . $this->__('Summary of review: %s <br/>', $this->escapeHtml($row['title']))
+                     . $this->__('Review: %s <br/>', $this->escapeHtml($row['detail']))
+                     . $this->__('Store: %s <br/>', $this->escapeHtml($storeName))
+                     . $this->__('click <a href="%s">here</a> to view the review', $this->escapeUrl($reviewUrl))
                      . '</p>';
         $data = [
-            'title'         => $this->__('Product: "%s" review By: %s', $row['name'], $row['nickname']),
+            'title'         => $this->__('Product: "%s" review By: %s', $this->escapeHtml($row['name']), $this->escapeHtml($row['nickname'])),
             'link'          => 'test',
             'description'   => $description,
         ];

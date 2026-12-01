@@ -93,8 +93,6 @@ class Mage_Core_Model_Translate
      */
     protected $_canUseInline = true;
 
-    public function __construct() {}
-
     /**
      * Initialization translation data
      *
@@ -165,21 +163,13 @@ class Mage_Core_Model_Translate
     public function setConfig($config)
     {
         $this->_config = $config;
-        if (!isset($this->_config[self::CONFIG_KEY_LOCALE])) {
-            $this->_config[self::CONFIG_KEY_LOCALE] = $this->getLocale();
-        }
+        $this->_config[self::CONFIG_KEY_LOCALE] ??= $this->getLocale();
 
-        if (!isset($this->_config[self::CONFIG_KEY_STORE])) {
-            $this->_config[self::CONFIG_KEY_STORE] = Mage::app()->getStore()->getId();
-        }
+        $this->_config[self::CONFIG_KEY_STORE] ??= Mage::app()->getStore()->getId();
 
-        if (!isset($this->_config[self::CONFIG_KEY_DESIGN_PACKAGE])) {
-            $this->_config[self::CONFIG_KEY_DESIGN_PACKAGE] = Mage::getDesign()->getPackageName();
-        }
+        $this->_config[self::CONFIG_KEY_DESIGN_PACKAGE] ??= Mage::getDesign()->getPackageName();
 
-        if (!isset($this->_config[self::CONFIG_KEY_DESIGN_THEME])) {
-            $this->_config[self::CONFIG_KEY_DESIGN_THEME] = Mage::getDesign()->getTheme('locale');
-        }
+        $this->_config[self::CONFIG_KEY_DESIGN_THEME] ??= Mage::getDesign()->getTheme('locale');
 
         return $this;
     }
@@ -235,15 +225,13 @@ class Mage_Core_Model_Translate
                  * Checking previous value
                  */
                 $scopeKey = $this->_dataScope[$key] . self::SCOPE_SEPARATOR . $key;
-                if (!isset($this->_data[$scopeKey])) {
-                    if (isset($this->_data[$key])) {
-                        $this->_data[$scopeKey] = $this->_data[$key];
-                        /**
-                         * Not allow use translation not related to module
-                         */
-                        if (Mage::getIsDeveloperMode()) {
-                            unset($this->_data[$key]);
-                        }
+                if (!isset($this->_data[$scopeKey]) && isset($this->_data[$key])) {
+                    $this->_data[$scopeKey] = $this->_data[$key];
+                    /**
+                     * Not allow use translation not related to module
+                     */
+                    if (Mage::getIsDeveloperMode()) {
+                        unset($this->_data[$key]);
                     }
                 }
 
@@ -347,9 +335,7 @@ class Mage_Core_Model_Translate
      */
     public function getLocale()
     {
-        if (is_null($this->_locale)) {
-            $this->_locale = Mage::app()->getLocale()->getLocaleCode();
-        }
+        $this->_locale ??= Mage::app()->getLocale()->getLocaleCode();
 
         return $this->_locale;
     }
@@ -381,9 +367,7 @@ class Mage_Core_Model_Translate
      */
     public function getTranslate()
     {
-        if (is_null($this->_translate)) {
-            $this->_translate = new Zend_Translate('array', $this->getData(), $this->getLocale());
-        }
+        $this->_translate ??= new Zend_Translate('array', $this->getData(), $this->getLocale());
 
         return $this->_translate;
     }
@@ -399,7 +383,7 @@ class Mage_Core_Model_Translate
     {
         $text = array_shift($args);
 
-        if (is_string($text) && $text == ''
+        if (is_string($text) && $text === ''
             || is_null($text)
             || is_bool($text) && $text === false
             || is_object($text) && $text->getText() == ''
@@ -413,18 +397,14 @@ class Mage_Core_Model_Translate
             $text = $text->getText();
             $translated = $this->_getTranslatedString($text, $code);
         } else {
-            if (!empty($_REQUEST['theme'])) {
-                $module = 'frontend/default/' . $_REQUEST['theme'];
-            } else {
-                $module = 'frontend/default/default';
-            }
+            $module = empty($_REQUEST['theme']) ? 'frontend/default/default' : 'frontend/default/' . $_REQUEST['theme'];
 
             $code = $module . self::SCOPE_SEPARATOR . $text;
             $translated = $this->_getTranslatedString($text, $code);
         }
 
         try {
-            $result = empty($args) ? false : vsprintf($translated, $args);
+            $result = $args === [] ? false : vsprintf($translated, $args);
         } catch (ValueError) {
             $result = false;
         }
@@ -433,10 +413,11 @@ class Mage_Core_Model_Translate
             $result = $translated;
         }
 
-        if ($this->_translateInline && $this->getTranslateInline()) {
-            if (!str_contains($result, '{{{') || !str_contains($result, '}}}') || !str_contains($result, '}}{{')) {
-                $result = '{{{' . $result . '}}{{' . $translated . '}}{{' . $text . '}}{{' . $module . '}}}';
-            }
+        if ($this->_translateInline
+            && $this->getTranslateInline()
+            && (!str_contains($result, '{{{') || !str_contains($result, '}}}') || !str_contains($result, '}}{{'))
+        ) {
+            return '{{{' . $result . '}}{{' . $translated . '}}{{' . $text . '}}{{' . $module . '}}}';
         }
 
         return $result;

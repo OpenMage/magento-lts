@@ -138,7 +138,7 @@ class Mage_Catalog_Model_Layer_Filter_Price_Algorithm
      */
     protected function _binarySearch($value, $limits = null)
     {
-        if (empty($this->_prices)) {
+        if ($this->_prices === []) {
             return -1;
         }
 
@@ -146,13 +146,9 @@ class Mage_Catalog_Model_Layer_Filter_Price_Algorithm
             $limits = [];
         }
 
-        if (!isset($limits[0])) {
-            $limits[0] = 0;
-        }
+        $limits[0] ??= 0;
 
-        if (!isset($limits[1])) {
-            $limits[1] = count($this->_prices) - 1;
-        }
+        $limits[1] ??= count($this->_prices) - 1;
 
         if ($limits[0] > $limits[1] || $this->_prices[$limits[1]] < $value) {
             return -1;
@@ -445,10 +441,8 @@ class Mage_Catalog_Model_Layer_Filter_Price_Algorithm
 
         if (!is_null($roundingFactor)) {
             // Can't separate if prices are equal
-            if ($lowerPrice >= $upperPrice) {
-                if ($lowerPrice > $upperPrice || $returnEmpty) {
-                    return false;
-                }
+            if ($lowerPrice >= $upperPrice && ($lowerPrice > $upperPrice || $returnEmpty)) {
+                return false;
             }
 
             // round is used for such examples: (1194.32 / 0.02) or (5 / 100000)
@@ -468,10 +462,12 @@ class Mage_Catalog_Model_Layer_Filter_Price_Algorithm
         }
 
         $result = [];
+
+        /** @var float|int $tenPower */
         $tenPower = 10 ** self::TEN_POWER_ROUNDING_FACTOR;
         $roundingFactorCoefficients = [10, 5, 2];
         while ($tenPower >= Mage_Catalog_Model_Resource_Layer_Filter_Price::MIN_POSSIBLE_PRICE) {
-            if ($tenPower == Mage_Catalog_Model_Resource_Layer_Filter_Price::MIN_POSSIBLE_PRICE) {
+            if (abs($tenPower - Mage_Catalog_Model_Resource_Layer_Filter_Price::MIN_POSSIBLE_PRICE) < 0.0001) {
                 $roundingFactorCoefficients[] = 1;
             }
 
@@ -493,7 +489,7 @@ class Mage_Catalog_Model_Layer_Filter_Price_Algorithm
             $tenPower /= 10;
         }
 
-        return empty($result) ? [1 => []] : $result;
+        return $result === [] ? [1 => []] : $result;
     }
 
     /**
@@ -537,7 +533,7 @@ class Mage_Catalog_Model_Layer_Filter_Price_Algorithm
         $result = [];
         $lastCount = 0;
         $intervalFirstPrice = $this->_minPrice;
-        $lastSeparator = is_null($this->_lowerLimit) ? 0 : $this->_lowerLimit;
+        $lastSeparator = $this->_lowerLimit ?? 0;
 
         for ($i = 1; $i < $this->getIntervalsNumber(); ++$i) {
             $separator = $this->_findPriceSeparator($i);
@@ -603,7 +599,7 @@ class Mage_Catalog_Model_Layer_Filter_Price_Algorithm
             $isEqualPrice = ($intervalFirstPrice == $this->_maxPrice) ? $intervalFirstPrice : false;
             $result[$this->getIntervalsNumber()] = [
                 'from'  => $isEqualPrice ? $isEqualPrice : $lastSeparator,
-                'to'    => $isEqualPrice ? $isEqualPrice : (is_null($this->_upperLimit) ? '' : $this->_upperLimit),
+                'to'    => $isEqualPrice ? $isEqualPrice : ($this->_upperLimit ?? ''),
                 'count' => $this->_count - $lastCount,
             ];
         }

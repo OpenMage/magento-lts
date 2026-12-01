@@ -4,6 +4,7 @@
  * @copyright  For copyright and license information, read the COPYING.txt file.
  * @link       /COPYING.txt
  * @license    Open Software License (OSL 3.0)
+ * @package    OpenMage_Tests
  */
 
 declare(strict_types=1);
@@ -48,8 +49,6 @@ final class ObserverTest extends OpenMageTest
     /**
      * @covers Mage_Wishlist_Model_Observer::processAddToCart()
      * @group Model
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testProcessAddToCart(): void
     {
@@ -62,8 +61,6 @@ final class ObserverTest extends OpenMageTest
     /**
      * @covers Mage_Wishlist_Model_Observer::customerLogin()
      * @group Model
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testCustomerLogin(): void
     {
@@ -75,8 +72,6 @@ final class ObserverTest extends OpenMageTest
     /**
      * @covers Mage_Wishlist_Model_Observer::customerLogout()
      * @group Model
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testCustomerLogout(): void
     {

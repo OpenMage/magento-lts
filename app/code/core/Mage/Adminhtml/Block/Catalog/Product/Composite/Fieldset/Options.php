@@ -29,6 +29,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Composite_Fieldset_Options extends Ma
      *
      * @return string
      */
+    #[Override]
     public function getOptionHtml(Mage_Catalog_Model_Product_Option $option)
     {
         if (!empty($option['file_extension'])) {
@@ -38,11 +39,9 @@ class Mage_Adminhtml_Block_Catalog_Product_Composite_Fieldset_Options extends Ma
         $renderer = $this->getOptionRender(
             $this->getGroupOfOption($option->getType()),
         );
-        if (is_null($renderer['renderer'])) {
-            $renderer['renderer'] = $this->getLayout()->createBlock($renderer['block'])
-                ->setTemplate($renderer['template'])
-                ->setSkipJsReloadPrice(1);
-        }
+        $renderer['renderer'] ??= $this->getLayout()->createBlock($renderer['block'])
+            ->setTemplate($renderer['template'])
+            ->setSkipJsReloadPrice(1);
 
         return $renderer['renderer']
             ->setProduct($this->getProduct())

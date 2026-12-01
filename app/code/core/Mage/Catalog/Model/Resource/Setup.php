@@ -20,6 +20,7 @@ class Mage_Catalog_Model_Resource_Setup extends Mage_Eav_Model_Entity_Setup
      * @param  array $attr
      * @return array
      */
+    #[Override]
     protected function _prepareValues($attr)
     {
         $data = parent::_prepareValues($attr);
@@ -51,7 +52,7 @@ class Mage_Catalog_Model_Resource_Setup extends Mage_Eav_Model_Entity_Setup
     /**
      * Default entities and attributes
      *
-     * @return array
+     * @return array<string, non-empty-array<\lowercase-string, mixed>>
      */
     public function getDefaultEntities()
     {
@@ -827,15 +828,13 @@ class Mage_Catalog_Model_Resource_Setup extends Mage_Eav_Model_Entity_Setup
      * Converts old tree to new
      *
      * @return $this
-     * @deprecated since 1.5.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     public function convertOldTreeToNew()
     {
         if (!Mage::getModel('catalog/category')->load(1)->getId()) {
             Mage::getModel('catalog/category')->setId(1)->setPath(1)->save();
         }
-
-        $categories = [];
 
         $select = $this->getConnection()->select();
         $select->from($this->getTable('catalog/category'));
@@ -905,8 +904,8 @@ class Mage_Catalog_Model_Resource_Setup extends Mage_Eav_Model_Entity_Setup
      * Creates level values for categories and saves them
      *
      * @return $this
-     * @deprecated since 1.5.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     public function rebuildCategoryLevels()
     {
         $adapter = $this->getConnection();

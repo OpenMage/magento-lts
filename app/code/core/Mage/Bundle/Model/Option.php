@@ -62,7 +62,7 @@ class Mage_Bundle_Model_Option extends Mage_Core_Model_Abstract
             return false;
         }
 
-        if (!$selections = $this->getData('selections')) {
+        if (!$selections = $this->getDataByKey('selections')) {
             $selections = [];
         }
 
@@ -118,11 +118,11 @@ class Mage_Bundle_Model_Option extends Mage_Core_Model_Abstract
      */
     public function isMultiSelection()
     {
-        if ($this->getType() == 'checkbox' || $this->getType() == 'multi') {
+        if ($this->getType() === 'checkbox') {
             return true;
         }
 
-        return false;
+        return $this->getType() === 'multi';
     }
 
     /**
@@ -152,6 +152,6 @@ class Mage_Bundle_Model_Option extends Mage_Core_Model_Abstract
         while ($i-- && $selections[$i]->getSelectionId() != $selectionId) {
         }
 
-        return $i == -1 ? false : $selections[$i];
+        return $i === -1 ? false : $selections[$i];
     }
 }

@@ -286,17 +286,21 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
     /**
      * @param  null|string $file
      * @return bool
-     * @deprecated
      */
+    #[Deprecated]
     protected function _checkMemory($file = null)
     {
-        return $this->_getMemoryLimit() > ($this->_getMemoryUsage() + $this->_getNeedMemoryForFile($file)) || $this->_getMemoryLimit() == -1;
+        if ($this->_getMemoryLimit() > ($this->_getMemoryUsage() + $this->_getNeedMemoryForFile($file))) {
+            return true;
+        }
+
+        return $this->_getMemoryLimit() == -1;
     }
 
     /**
      * @return int
-     * @deprecated
      */
+    #[Deprecated]
     protected function _getMemoryLimit()
     {
         $memoryLimit = trim(strtoupper(ini_get('memory_limit')));
@@ -310,8 +314,8 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
 
     /**
      * @return int
-     * @deprecated
      */
+    #[Deprecated]
     protected function _getMemoryUsage()
     {
         if (function_exists('memory_get_usage')) {
@@ -324,11 +328,11 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
     /**
      * @param  string    $file
      * @return float|int
-     * @deprecated
      */
+    #[Deprecated]
     protected function _getNeedMemoryForFile($file = null)
     {
-        $file = is_null($file) ? $this->getBaseFile() : $file;
+        $file ??= $this->getBaseFile();
         if (!$file) {
             return 0;
         }
@@ -343,15 +347,9 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
             return 0;
         }
 
-        if (!isset($imageInfo['channels'])) {
-            // if there is no info about this parameter lets set it for maximum
-            $imageInfo['channels'] = 4;
-        }
+        $imageInfo['channels'] ??= 4;
 
-        if (!isset($imageInfo['bits'])) {
-            // if there is no info about this parameter lets set it for maximum
-            $imageInfo['bits'] = 8;
-        }
+        $imageInfo['bits'] ??= 8;
 
         return round(($imageInfo[0] * $imageInfo[1] * $imageInfo['bits'] * $imageInfo['channels'] / 8 + 2 ** 16) * 1.65);
     }
@@ -366,11 +364,7 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
     {
         $result = [];
         foreach ($rgbArray as $value) {
-            if ($value === null) {
-                $result[] = 'null';
-            } else {
-                $result[] = sprintf('%02s', dechex($value));
-            }
+            $result[] = $value === null ? 'null' : sprintf('%02s', dechex($value));
         }
 
         return implode('', $result);
@@ -397,14 +391,12 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
 
         $baseDir = self::$_baseMediaPath;
 
-        if ($file == '/no_selection') {
+        if ($file === '/no_selection') {
             $file = null;
         }
 
-        if ($file) {
-            if ((!$this->_fileExists($baseDir . $file))) {
-                $file = null;
-            }
+        if ($file && !$this->_fileExists($baseDir . $file)) {
+            $file = null;
         }
 
         if (!$file) {
@@ -444,7 +436,7 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
             self::$_baseMediaPath,
             'cache',
             Mage::app()->getStore()->getId(),
-            $path[] = $this->getDestinationSubdir(),
+            $this->getDestinationSubdir(),
         ];
         if ((!empty($this->_width)) || (!empty($this->_height))) {
             $path[] = "{$this->_width}x{$this->_height}";
@@ -837,8 +829,8 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
     public function clearCache()
     {
         $directory = Mage::getBaseDir('media') . DS . 'catalog' . DS . 'product' . DS . 'cache' . DS;
-        $io = new Varien_Io_File();
-        $io->rmdir($directory, true);
+        $ioFile = new Varien_Io_File();
+        $ioFile->rmdir($directory, true);
 
         Mage::helper('core/file_storage_database')->deleteFolder($directory);
     }

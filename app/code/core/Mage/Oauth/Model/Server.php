@@ -7,8 +7,6 @@
  * @package    Mage_Oauth
  */
 
-use Carbon\Carbon;
-
 /**
  * oAuth Server
  *
@@ -472,18 +470,28 @@ class Mage_Oauth_Model_Server
             $this->_throwException('oauth_callback', self::ERR_PARAMETER_REJECTED);
         }
 
-        // Is the callback URL whitelisted?
+        // Out-of-band callback, no redirect is performed
+        if (self::CALLBACK_ESTABLISHED === $this->_protocolParams['oauth_callback']) {
+            return;
+        }
+
+        // Is the callback URL whitelisted by the consumer registration?
         $callbackUrl = $this->_consumer->getCallbackUrl();
-        if ($callbackUrl && str_starts_with($this->_protocolParams['oauth_callback'], $callbackUrl)) {
+        if ($callbackUrl) {
+            /** @var Mage_Oauth_Helper_Data $helper */
+            $helper = Mage::helper('oauth');
+
+            if (!$helper->isCallbackUrlWhitelisted($this->_protocolParams['oauth_callback'], $callbackUrl)) {
+                $this->_throwException('oauth_callback', self::ERR_PARAMETER_REJECTED);
+            }
+
             return;
         }
 
         /** @var Mage_Core_Helper_Validate $validator */
         $validator = Mage::helper('core/validate');
 
-        if (self::CALLBACK_ESTABLISHED !== $this->_protocolParams['oauth_callback']
-            && $validator->validateUrl($this->_protocolParams['oauth_callback'])->count() > 0
-        ) {
+        if ($validator->validateUrl($this->_protocolParams['oauth_callback'])->count() > 0) {
             $this->_throwException('oauth_callback', self::ERR_PARAMETER_REJECTED);
         }
     }
@@ -498,7 +506,7 @@ class Mage_Oauth_Model_Server
     {
         $timestamp = (int) $timestamp;
 
-        if ($timestamp <= 0 || $timestamp > (Carbon::now()->getTimestamp() + self::TIME_DEVIATION)) {
+        if ($timestamp <= 0 || $timestamp > (Mage::helper('core/clock')->getTimestamp() + self::TIME_DEVIATION)) {
             $this->_throwException('', self::ERR_TIMESTAMP_REFUSED);
         }
 
@@ -541,7 +549,7 @@ class Mage_Oauth_Model_Server
         }
 
         // validate consumer key length
-        if (strlen($this->_protocolParams['oauth_consumer_key']) != Mage_Oauth_Model_Consumer::KEY_LENGTH) {
+        if (strlen($this->_protocolParams['oauth_consumer_key']) !== Mage_Oauth_Model_Consumer::KEY_LENGTH) {
             $this->_throwException('', self::ERR_CONSUMER_KEY_REJECTED);
         }
 
@@ -598,7 +606,7 @@ class Mage_Oauth_Model_Server
             $this->_throwException('', self::ERR_TOKEN_REJECTED);
         }
 
-        if (strlen($this->_protocolParams['oauth_token']) != Mage_Oauth_Model_Token::LENGTH_TOKEN) {
+        if (strlen($this->_protocolParams['oauth_token']) !== Mage_Oauth_Model_Token::LENGTH_TOKEN) {
             $this->_throwException('', self::ERR_TOKEN_REJECTED);
         }
     }
@@ -616,7 +624,7 @@ class Mage_Oauth_Model_Server
             $this->_throwException('', self::ERR_VERIFIER_INVALID);
         }
 
-        if (strlen($this->_protocolParams['oauth_verifier']) != Mage_Oauth_Model_Token::LENGTH_VERIFIER) {
+        if (strlen($this->_protocolParams['oauth_verifier']) !== Mage_Oauth_Model_Token::LENGTH_VERIFIER) {
             $this->_throwException('', self::ERR_VERIFIER_INVALID);
         }
     }
@@ -646,7 +654,7 @@ class Mage_Oauth_Model_Server
      */
     public function authorizeToken($userId, $userType)
     {
-        $token = $this->checkAuthorizeRequest();
+        $token = $this->checkAuthorizeRequest(true);
 
         $token->authorize($userId, $userType);
 
@@ -668,17 +676,27 @@ class Mage_Oauth_Model_Server
     /**
      * Check authorize request for validity and return token
      *
+     * @param  bool                   $isPost
      * @return Mage_Oauth_Model_Token
      */
-    public function checkAuthorizeRequest()
+    public function checkAuthorizeRequest($isPost = false)
     {
-        if (!$this->_request->isGet()) {
-            Mage::throwException('Request is not GET');
+        if ($isPost ? !$this->_request->isPost() : !$this->_request->isGet()) {
+            Mage::throwException($isPost ? 'Request is not POST' : 'Request is not GET');
         }
 
         $this->_requestType = self::REQUEST_AUTHORIZE;
 
-        $this->_fetchProtocolParamsFromQuery();
+        if ($isPost) {
+            foreach ($this->_request->getPost() as $paramName => $paramValue) {
+                if ($this->_isProtocolParameter($paramName)) {
+                    $this->_protocolParams[$paramName] = $paramValue;
+                }
+            }
+        } else {
+            $this->_fetchProtocolParamsFromQuery();
+        }
+
         $this->_initToken();
 
         return $this->_token;
@@ -687,7 +705,7 @@ class Mage_Oauth_Model_Server
     /**
      * Retrieve array of supported signature methods
      *
-     * @return array
+     * @return array<int, string>
      */
     public static function getSupportedSignatureMethods()
     {
@@ -717,12 +735,12 @@ class Mage_Oauth_Model_Server
      * @return string
      * @throws Zend_Controller_Response_Exception
      */
-    public function reportProblem(Exception $e, ?Zend_Controller_Response_Http $response = null)
+    public function reportProblem(Exception $exception, ?Zend_Controller_Response_Http $response = null)
     {
-        $eMsg = $e->getMessage();
+        $eMsg = $exception->getMessage();
 
-        if ($e instanceof Mage_Oauth_Exception) {
-            $eCode = $e->getCode();
+        if ($exception instanceof Mage_Oauth_Exception) {
+            $eCode = $exception->getCode();
 
             if (isset($this->_errors[$eCode])) {
                 $errorMsg = $this->_errors[$eCode];
@@ -742,7 +760,7 @@ class Mage_Oauth_Model_Server
             $responseCode = self::HTTP_INTERNAL_ERROR;
         }
 
-        if (!$response) {
+        if (!$response instanceof Zend_Controller_Response_Http) {
             $response = $this->_getResponse();
         }
 

@@ -26,18 +26,16 @@ class Mage_Eav_Model_Entity_Attribute_Source_Boolean extends Mage_Eav_Model_Enti
      */
     public function getAllOptions()
     {
-        if (is_null($this->_options)) {
-            $this->_options = [
-                [
-                    'label' => Mage::helper('eav')->__('Yes'),
-                    'value' => self::VALUE_YES,
-                ],
-                [
-                    'label' => Mage::helper('eav')->__('No'),
-                    'value' => self::VALUE_NO,
-                ],
-            ];
-        }
+        $this->_options ??= [
+            [
+                'label' => Mage::helper('eav')->__('Yes'),
+                'value' => self::VALUE_YES,
+            ],
+            [
+                'label' => Mage::helper('eav')->__('No'),
+                'value' => self::VALUE_NO,
+            ],
+        ];
 
         return $this->_options;
     }
@@ -73,6 +71,7 @@ class Mage_Eav_Model_Entity_Attribute_Source_Boolean extends Mage_Eav_Model_Enti
      * @param  int|string   $value
      * @return false|string
      */
+    #[Override]
     public function getOptionText($value)
     {
         $options = $this->getAllOptions();
@@ -86,10 +85,9 @@ class Mage_Eav_Model_Entity_Attribute_Source_Boolean extends Mage_Eav_Model_Enti
     }
 
     /**
-     * Retrieve flat column definition
-     *
-     * @return array
+     * @inheritDoc
      */
+    #[Override]
     public function getFlatColums()
     {
         $attributeCode = $this->getAttribute()->getAttributeCode();
@@ -113,10 +111,9 @@ class Mage_Eav_Model_Entity_Attribute_Source_Boolean extends Mage_Eav_Model_Enti
     }
 
     /**
-     * Retrieve Indexes(s) for Flat
-     *
-     * @return array
+     * @inheritDoc
      */
+    #[Override]
     public function getFlatIndexes()
     {
         $indexes = [];
@@ -148,6 +145,7 @@ class Mage_Eav_Model_Entity_Attribute_Source_Boolean extends Mage_Eav_Model_Enti
      * @param  int|string  $value
      * @return bool|string
      */
+    #[Override]
     public function getIndexOptionText($value)
     {
         switch ($value) {

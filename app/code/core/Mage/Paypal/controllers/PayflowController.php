@@ -16,6 +16,7 @@ class Mage_Paypal_PayflowController extends Mage_Core_Controller_Front_Action
 {
     /**
      * When a customer cancel payment from payflow gateway.
+     * @return void
      */
     public function cancelPaymentAction()
     {
@@ -28,6 +29,7 @@ class Mage_Paypal_PayflowController extends Mage_Core_Controller_Front_Action
 
     /**
      * When a customer return to website from payflow gateway.
+     * @return void
      */
     public function returnUrlAction()
     {
@@ -64,6 +66,7 @@ class Mage_Paypal_PayflowController extends Mage_Core_Controller_Front_Action
 
     /**
      * Submit transaction to Payflow getaway into iframe
+     * @return void
      */
     public function formAction()
     {
@@ -74,6 +77,7 @@ class Mage_Paypal_PayflowController extends Mage_Core_Controller_Front_Action
 
     /**
      * Get response from PayPal by silent post method
+     * @return void
      */
     public function silentPostAction()
     {
@@ -83,8 +87,8 @@ class Mage_Paypal_PayflowController extends Mage_Core_Controller_Front_Action
             $paymentModel = Mage::getModel('paypal/payflowlink');
             try {
                 $paymentModel->process($data);
-            } catch (Exception $e) {
-                Mage::logException($e);
+            } catch (Exception $exception) {
+                Mage::logException($exception);
             }
         }
     }
@@ -100,6 +104,16 @@ class Mage_Paypal_PayflowController extends Mage_Core_Controller_Front_Action
         $gotoSection = false;
         /** @var Mage_Paypal_Helper_Checkout $helper */
         $helper = Mage::helper('paypal/checkout');
+
+        /**
+         * This is a gateway return URL entered cross-site, so it cannot carry a form key. Only the
+         * nonce minted for the last placed order of this payment method may cancel that order.
+         */
+        $nonce = $this->getRequest()->getParam(Mage_Paypal_Helper_Checkout::CANCEL_NONCE_PARAM);
+        if (!$helper->canCancelLastRealOrder($nonce, Mage_Paypal_Model_Config::METHOD_PAYFLOWLINK)) {
+            return $gotoSection;
+        }
+
         $helper->cancelCurrentOrder($errorMsg);
         if ($helper->restoreQuote()) {
             return 'payment';

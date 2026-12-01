@@ -213,6 +213,7 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
      *
      * @return $this
      */
+    #[Override]
     protected function _beforeSave()
     {
         parent::_beforeSave();
@@ -246,9 +247,7 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
      */
     public function getQuote()
     {
-        if (is_null($this->_quote)) {
-            $this->_quote = Mage::getModel('sales/quote')->load($this->getQuoteId());
-        }
+        $this->_quote ??= Mage::getModel('sales/quote')->load($this->getQuoteId());
 
         return $this->_quote;
     }
@@ -334,7 +333,7 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
      */
     public function getQtyOptions()
     {
-        $qtyOptions = $this->getData('qty_options');
+        $qtyOptions = $this->getDataByKey('qty_options');
         if (is_null($qtyOptions)) {
             $productIds = [];
             $qtyOptions = [];
@@ -424,10 +423,8 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
          * only within same parent item
          */
         $stickWithinParent = $product->getStickWithinParent();
-        if ($stickWithinParent) {
-            if ($this->getParentItem() !== $stickWithinParent) {
-                return false;
-            }
+        if ($stickWithinParent && $this->getParentItem() !== $stickWithinParent) {
+            return false;
         }
 
         // Check options
@@ -438,11 +435,7 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
             return false;
         }
 
-        if (!$this->compareOptions($productOptions, $itemOptions)) {
-            return false;
-        }
-
-        return true;
+        return $this->compareOptions($productOptions, $itemOptions);
     }
 
     /**
@@ -476,7 +469,7 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
     /**
      * Compare item
      *
-     * @param  Mage_Sales_Model_Quote_Item $item
+     * @param  Mage_Sales_Model_Quote_Item_Abstract $item
      * @return bool
      */
     public function compare($item)
@@ -518,8 +511,8 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
                                 unset($itemOptionValue[$key], $optionValue[$key]);
                             }
                         }
-                    } catch (Exception $e) {
-                        Mage::logException($e);
+                    } catch (Exception $exception) {
+                        Mage::logException($exception);
                     }
                 }
 
@@ -567,6 +560,7 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
      *
      * @return array
      */
+    #[Override]
     public function toArray(array $arrAttributes = [])
     {
         $data = parent::toArray($arrAttributes);
@@ -625,12 +619,12 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
         if (is_array($option)) {
             $option = Mage::getModel('sales/quote_item_option')->setData($option)
                 ->setItem($this);
-        } elseif (($option instanceof Varien_Object) && !($option instanceof Mage_Sales_Model_Quote_Item_Option)) {
+        } elseif ($option instanceof Mage_Sales_Model_Quote_Item_Option) {
+            $option->setItem($this);
+        } elseif ($option instanceof Varien_Object) {
             $option = Mage::getModel('sales/quote_item_option')->setData($option->getData())
                 ->setProduct($option->getProduct())
                 ->setItem($this);
-        } elseif ($option instanceof Mage_Sales_Model_Quote_Item_Option) {
-            $option->setItem($this);
         } else {
             Mage::throwException(Mage::helper('sales')->__('Invalid item option format.'));
         }
@@ -722,6 +716,7 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
      *
      * @return bool
      */
+    #[Override]
     protected function _hasModelChanged()
     {
         if (!$this->hasDataChanges()) {
@@ -759,6 +754,7 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
      * Save model plus its options
      * Ensures saving options in case when resource model was not changed
      */
+    #[Override]
     public function save()
     {
         $hasDataChanges = $this->hasDataChanges();
@@ -778,6 +774,7 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _afterSave()
     {
         $this->_saveItemOptions();
@@ -787,6 +784,7 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
     /**
      * Clone quote item
      */
+    #[Override]
     public function __clone()
     {
         parent::__clone();
@@ -808,7 +806,7 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
     public function getBuyRequest()
     {
         $option = $this->getOptionByCode('info_buyRequest');
-        $buyRequest = new Varien_Object($option ? unserialize($option->getValue()) : null);
+        $buyRequest = new Varien_Object($option ? unserialize($option->getValue(), ['allowed_classes' => false]) : null);
 
         // Overwrite standard buy request qty, because item qty could have changed since adding to quote
         $buyRequest->setOriginalQty($buyRequest->getQty())

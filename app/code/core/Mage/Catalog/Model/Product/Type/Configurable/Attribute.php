@@ -53,9 +53,7 @@ class Mage_Catalog_Model_Product_Type_Configurable_Attribute extends Mage_Core_M
     public function addPrice($priceData)
     {
         $data = $this->getPrices();
-        if (is_null($data)) {
-            $data = [];
-        }
+        $data ??= [];
 
         $data[] = $priceData;
         $this->setPrices($data);
@@ -69,15 +67,15 @@ class Mage_Catalog_Model_Product_Type_Configurable_Attribute extends Mage_Core_M
      */
     public function getLabel()
     {
-        if ($this->getData('use_default') && $this->getProductAttribute()) {
+        if ($this->getDataByKey('use_default') && $this->getProductAttribute()) {
             return $this->getProductAttribute()->getStoreLabel();
         }
 
-        if (is_null($this->getData('label')) && $this->getProductAttribute()) {
+        if (is_null($this->getDataByKey('label')) && $this->getProductAttribute()) {
             $this->setData('label', $this->getProductAttribute()->getStoreLabel());
         }
 
-        return $this->getData('label');
+        return $this->getDataByKey('label');
     }
 
     /**
@@ -85,6 +83,7 @@ class Mage_Catalog_Model_Product_Type_Configurable_Attribute extends Mage_Core_M
      *
      * @return $this
      */
+    #[Override]
     protected function _afterSave()
     {
         parent::_afterSave();

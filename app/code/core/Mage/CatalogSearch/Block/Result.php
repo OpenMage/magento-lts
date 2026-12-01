@@ -41,6 +41,7 @@ class Mage_CatalogSearch_Block_Result extends Mage_Core_Block_Template
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _prepareLayout()
     {
         /** @var Mage_CatalogSearch_Helper_Data $helper */
@@ -156,9 +157,7 @@ class Mage_CatalogSearch_Block_Result extends Mage_Core_Block_Template
      */
     protected function _getProductCollection()
     {
-        if (is_null($this->_productCollection)) {
-            $this->_productCollection = $this->getListBlock()->getLoadedProductCollection();
-        }
+        $this->_productCollection ??= $this->getListBlock()->getLoadedProductCollection();
 
         return $this->_productCollection;
     }
@@ -171,13 +170,13 @@ class Mage_CatalogSearch_Block_Result extends Mage_Core_Block_Template
      */
     public function getResultCount()
     {
-        if (!$this->getData('result_count')) {
+        if (!$this->getDataByKey('result_count')) {
             $size = $this->_getProductCollection()->getSize();
             $this->_getQuery()->setNumResults($size);
             $this->setResultCount($size);
         }
 
-        return $this->getData('result_count');
+        return $this->getDataByKey('result_count');
     }
 
     /**

@@ -16,6 +16,7 @@ class Mage_Paypal_Adminhtml_Paypal_ReportsController extends Mage_Adminhtml_Cont
 {
     /**
      * Grid action
+     * @return void
      */
     public function indexAction()
     {
@@ -26,6 +27,7 @@ class Mage_Paypal_Adminhtml_Paypal_ReportsController extends Mage_Adminhtml_Cont
 
     /**
      * Ajax callback for grid actions
+     * @return void
      */
     public function gridAction()
     {
@@ -37,6 +39,7 @@ class Mage_Paypal_Adminhtml_Paypal_ReportsController extends Mage_Adminhtml_Cont
 
     /**
      * View transaction details action
+     * @return void
      */
     public function detailsAction()
     {
@@ -56,12 +59,13 @@ class Mage_Paypal_Adminhtml_Paypal_ReportsController extends Mage_Adminhtml_Cont
 
     /**
      * Forced fetch reports action
+     * @return void
      */
     public function fetchAction()
     {
         try {
-            $reports = Mage::getModel('paypal/report_settlement');
             /** @var Mage_Paypal_Model_Report_Settlement $reports */
+            $reports = Mage::getModel('paypal/report_settlement');
             $credentials = $reports->getSftpCredentials();
             if (empty($credentials)) {
                 Mage::throwException(Mage::helper('paypal')->__('Nothing to fetch because of an empty configuration.'));
@@ -73,17 +77,17 @@ class Mage_Paypal_Adminhtml_Paypal_ReportsController extends Mage_Adminhtml_Cont
                     $this->_getSession()->addSuccess(
                         Mage::helper('paypal')->__("Fetched %s report rows from '%s@%s'.", $fetched, $config['username'], $config['hostname']),
                     );
-                } catch (Exception $e) {
+                } catch (Exception $exception) {
                     $this->_getSession()->addError(
                         Mage::helper('paypal')->__("Failed to fetch reports from '%s@%s'.", $config['username'], $config['hostname']),
                     );
-                    Mage::logException($e);
+                    Mage::logException($exception);
                 }
             }
-        } catch (Mage_Core_Exception $e) {
-            $this->_getSession()->addError($e->getMessage());
-        } catch (Exception $e) {
-            Mage::logException($e);
+        } catch (Mage_Core_Exception $mageCoreException) {
+            $this->_getSession()->addError($mageCoreException->getMessage());
+        } catch (Exception $exception) {
+            Mage::logException($exception);
         }
 
         $this->_redirect('*/*/index');
@@ -107,7 +111,8 @@ class Mage_Paypal_Adminhtml_Paypal_ReportsController extends Mage_Adminhtml_Cont
     /**
      * @inheritDoc
      */
-    protected function _isAllowed()
+    #[Override]
+    protected function _isAllowed(): bool
     {
         $action = strtolower($this->getRequest()->getActionName());
         $aclPath = match ($action) {

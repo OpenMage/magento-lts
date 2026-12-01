@@ -48,7 +48,7 @@ class Mage_ImportExport_Model_Import_Entity_Customer_Address extends Mage_Import
     protected $_attributes = [];
 
     /**
-     * Countrys and its regions.
+     * Country's and their regions.
      *
      * array(
      *   [country_id_lowercased_1] => array(
@@ -329,18 +329,13 @@ class Mage_ImportExport_Model_Import_Entity_Customer_Address extends Mage_Import
      */
     protected function _isRowWithAddress(array $rowData)
     {
-        foreach (array_keys($this->_attributes) as $colName) {
-            if (isset($rowData[$colName]) && strlen($rowData[$colName])) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(array_keys($this->_attributes), fn($colName) => isset($rowData[$colName]) && strlen($rowData[$colName]));
     }
 
     /**
      * Save customer address attributes.
      *
+     * @param  non-empty-array<int, non-empty-array>[] $attributesData
      * @return $this
      */
     protected function _saveAddressAttributes(array $attributesData)
@@ -368,12 +363,12 @@ class Mage_ImportExport_Model_Import_Entity_Customer_Address extends Mage_Import
     /**
      * Update and insert data in entity table.
      *
-     * @param  array $entityRows Rows for insert
+     * @param  array<int, array<string, null|int|string>> $entityRows Rows for insert
      * @return $this
      */
     protected function _saveAddressEntity(array $entityRows)
     {
-        if ($entityRows) {
+        if ($entityRows !== []) {
             if (Mage_ImportExport_Model_Import::BEHAVIOR_APPEND != $this->_customer->getBehavior()) {
                 $customersToClean = [];
 
@@ -396,6 +391,7 @@ class Mage_ImportExport_Model_Import_Entity_Customer_Address extends Mage_Import
     /**
      * Save customer default addresses.
      *
+     * @param  non-empty-array<string, non-empty-array<(int | string), int>>[] $defaults
      * @return $this
      */
     protected function _saveCustomerDefaults(array $defaults)
@@ -459,6 +455,7 @@ class Mage_ImportExport_Model_Import_Entity_Customer_Address extends Mage_Import
      * @param  string $attrCode
      * @return bool
      */
+    #[Override]
     public function isAttributeParticular($attrCode)
     {
         return isset($this->_attributes[$attrCode]) || in_array($attrCode, $this->_particularAttributes);

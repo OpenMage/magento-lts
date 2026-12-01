@@ -28,14 +28,37 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
     protected $_isSectionAllowedFlag = true;
 
     /**
+     * @inheritDoc
+     */
+    #[Override]
+    protected function _isAllowed(): bool
+    {
+        if (!parent::_isAllowed()) {
+            return false;
+        }
+
+        return match (strtolower($this->getRequest()->getActionName())) {
+            // Table rates are part of the Shipping Methods section, and the export has no section parameter
+            'exporttablerates' => Mage::getSingleton('admin/session')->isAllowed('system/config/carriers'),
+            default => true,
+        };
+    }
+
+    /**
      * Controller pre-dispatch method
      * Check if current section is found and is allowed
      *
      * @return $this
      */
+    #[Override]
     public function preDispatch()
     {
         parent::preDispatch();
+
+        // Already denied, redirected or forwarded: the section check would render the denied page a second time
+        if ($this->getFlag('', self::FLAG_NO_DISPATCH) === true) {
+            return $this;
+        }
 
         if ($this->getRequest()->getParam('section')) {
             $this->_isSectionAllowedFlag = $this->_isSectionAllowed($this->getRequest()->getParam('section'));
@@ -46,6 +69,7 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
 
     /**
      * Index action
+     * @return void
      */
     public function indexAction()
     {
@@ -54,6 +78,7 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
 
     /**
      * Edit configuration section
+     * @return void
      */
     public function editAction()
     {
@@ -125,6 +150,7 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
      * Save configuration
      *
      * @SuppressWarnings("PHPMD.Superglobals")
+     * @return void
      */
     public function saveAction()
     {
@@ -184,15 +210,15 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
             if (!empty($groups)) {
                 $session->addSuccess(Mage::helper('adminhtml')->__('The configuration has been saved.'));
             }
-        } catch (Mage_Core_Exception $e) {
-            foreach (explode("\n", $e->getMessage()) as $message) {
+        } catch (Mage_Core_Exception $mageCoreException) {
+            foreach (explode("\n", $mageCoreException->getMessage()) as $message) {
                 $session->addError($message);
             }
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             $session->addException(
-                $e,
+                $exception,
                 Mage::helper('adminhtml')->__('An error occurred while saving this configuration:') . ' '
-                . $e->getMessage(),
+                . $exception->getMessage(),
             );
         }
 
@@ -227,6 +253,7 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
 
     /**
      * Save fieldset state through AJAX
+     * @return void
      */
     public function stateAction()
     {
@@ -245,6 +272,7 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
     /**
      * Export shipping table rates in csv format
      *
+     * @return void
      * @throws Exception
      * @throws Mage_Core_Exception
      */
@@ -278,8 +306,8 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
         try {
             $session = Mage::getSingleton('admin/session');
             $resourceLookup = "admin/system/config/{$section}";
-            if ($session->getData('acl') instanceof Mage_Admin_Model_Acl) {
-                $resourceId = $session->getData('acl')->get($resourceLookup)->getResourceId();
+            if ($session->getDataByKey('acl') instanceof Mage_Admin_Model_Acl) {
+                $resourceId = $session->getDataByKey('acl')->get($resourceLookup)->getResourceId();
                 if (!$session->isAllowed($resourceId)) {
                     throw new Exception('');
                 }
@@ -314,9 +342,7 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
                 $extra = [];
             }
 
-            if (!isset($extra['configState'])) {
-                $extra['configState'] = [];
-            }
+            $extra['configState'] ??= [];
 
             foreach ($configState as $fieldset => $state) {
                 $extra['configState'][$fieldset] = $state;

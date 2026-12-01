@@ -97,10 +97,8 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
         }
 
         // Validate prefix
-        if (isset($this->_options['file_name_prefix'])) {
-            if (!preg_match('~^[a-zA-Z0-9_]+$~D', $this->_options['file_name_prefix'])) {
-                Zend_Cache::throwException('Invalid file_name_prefix : must use only [a-zA-Z0-9_]');
-            }
+        if (isset($this->_options['file_name_prefix']) && !preg_match('~^[\w]+$~D', $this->_options['file_name_prefix'])) {
+            Zend_Cache::throwException('Invalid file_name_prefix : must use only [\w]');
         }
 
         // See #ZF-4422
@@ -122,13 +120,14 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      * @param string $id                     Cache id
      * @param bool   $doNotTestCacheValidity If set to true, the cache validity won't be tested
      *
-     * @return bool|string Cached data or false
+     * @return false|string Cached data or false
      */
+    #[Override]
     public function load($id, $doNotTestCacheValidity = false)
     {
         $file  = $this->_file($id);
         $cache = $this->_getCache($file, true);
-        if (!$cache) {
+        if ($cache === false) {
             return false;
         }
 
@@ -168,25 +167,23 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @return bool In case of success returns true
      */
+    #[Override]
     public function save($data, $id, $tags = [], $specificLifetime = false)
     {
         $file = $this->_file($id);
         $path = $this->_path($id);
-        if ($this->_options['hashed_directory_level'] > 0) {
+        /** @var int $level */
+        $level = $this->_options['hashed_directory_level'];
+        if ($level > 0 && !is_writable($path)) {
+            // maybe, we just have to build the directory structure
+            $this->_recursiveMkdirAndChmod($id);
+            /** @phpstan-ignore function.impossibleType */
             if (!is_writable($path)) {
-                // maybe, we just have to build the directory structure
-                $this->_recursiveMkdirAndChmod($id);
-                if (!is_writable($path)) {
-                    return false;
-                }
+                return false;
             }
         }
 
-        if ($this->_options['read_control']) {
-            $hash = $this->_hash($data, $this->_options['read_control_type']);
-        } else {
-            $hash = '';
-        }
+        $hash = $this->_options['read_control'] ? $this->_hash($data, $this->_options['read_control_type']) : '';
 
         $metadatas = [
             'hash'   => $hash,
@@ -206,11 +203,12 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @return bool In case of success returns true
      */
+    #[Override]
     public function remove($id)
     {
         $file      = $this->_file($id);
         $metadatas = $this->_getCache($file, false);
-        if ($metadatas) {
+        if ($metadatas !== false) {
             $boolRemove = $this->_remove($file);
             $boolTags   = $this->_updateIdsTags([$id], explode(',', $metadatas['tags']), 'diff');
 
@@ -238,6 +236,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @return bool In case of success returns true
      */
+    #[Override]
     public function clean($mode = Zend_Cache::CLEANING_MODE_ALL, $tags = [])
     {
         // We use this protected method to hide the recursive stuff
@@ -255,6 +254,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */
+    #[Override]
     public function getTags()
     {
         $prefix    = $this->_tagFile('');
@@ -276,6 +276,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @return array Array of matching cache ids (string)
      */
+    #[Override]
     public function getIdsMatchingTags($tags = [])
     {
         return $this->_getIdsByTags(Zend_Cache::CLEANING_MODE_MATCHING_TAG, $tags);
@@ -290,6 +291,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @return array Array of not matching cache ids (string)
      */
+    #[Override]
     public function getIdsNotMatchingTags($tags = [])
     {
         return $this->_getIdsByTags(Zend_Cache::CLEANING_MODE_NOT_MATCHING_TAG, $tags);
@@ -304,6 +306,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @return array Array of any matching cache ids (string)
      */
+    #[Override]
     public function getIdsMatchingAnyTags($tags = [])
     {
         return $this->_getIdsByTags(Zend_Cache::CLEANING_MODE_MATCHING_ANY_TAG, $tags);
@@ -321,10 +324,11 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @return array Array of metadatas (false if the cache id is not found)
      */
+    #[Override]
     public function getMetadatas($id)
     {
         $metadatas = $this->_getCache($this->_file($id), false);
-        if ($metadatas) {
+        if ($metadatas !== false) {
             $metadatas['tags'] = explode(',', $metadatas['tags']);
         }
 
@@ -339,11 +343,12 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @return bool In case of success returns true
      */
+    #[Override]
     public function touch($id, $extraLifetime)
     {
         $file  = $this->_file($id);
         $cache = $this->_getCache($file, true);
-        if (!$cache) {
+        if ($cache === false) {
             return false;
         }
 
@@ -365,9 +370,9 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
     /**
      * Get a metadatas record and optionally the data as well
      *
-     * @param  string     $file     Cache file
-     * @param  bool       $withData
-     * @return array|bool
+     * @param  string      $file     Cache file
+     * @param  bool        $withData
+     * @return array|false
      *
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */
@@ -414,8 +419,9 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @param string $id Cache id
      *
-     * @return array|bool Associative array of meta data
+     * @return array|false Associative array of meta data
      */
+    #[Override]
     protected function _getMetadatas($id)
     {
         return $this->_getCache($this->_file($id), false);
@@ -430,6 +436,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @return bool In case of success returns true
      */
+    #[Override]
     protected function _setMetadatas($id, $metadatas, $save = true)
     {
         // TODO - implement for unit tests ___expire method
@@ -444,15 +451,20 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      * @param string $id    Cache id
      * @param bool   $parts If true, returns array of directory parts instead of single string
      *
-     * @return array|string Complete directory path
+     * @return ($parts is true ? string[] : string)
      */
+    #[Override]
     protected function _path($id, $parts = false)
     {
         $partsArray = [];
+        /** @var string $root */
         $root   = $this->_options['cache_dir'];
+        /** @var string $prefix */
         $prefix = $this->_options['file_name_prefix'];
-        if ($this->_options['hashed_directory_level'] > 0) {
-            $root .= $prefix . '--' . substr(md5($id), -$this->_options['hashed_directory_level']) . DIRECTORY_SEPARATOR;
+        /** @var int $level */
+        $level = $this->_options['hashed_directory_level'];
+        if ($level > 0) {
+            $root .= $prefix . '--' . substr(md5($id), -$level) . DIRECTORY_SEPARATOR;
             $partsArray[] = $root;
         }
 
@@ -485,6 +497,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */
+    #[Override]
     protected function _clean($dir, $mode = Zend_Cache::CLEANING_MODE_ALL, $tags = [])
     {
         if (!is_dir($dir)) {
@@ -512,7 +525,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
                 }
 
                 $metadatas = $this->_getCache($file, false);
-                if (!$metadatas) {
+                if ($metadatas === false) {
                     @unlink($file);
                     continue;
                 }
@@ -674,10 +687,11 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
         $path = $this->_options['cache_dir'] . DIRECTORY_SEPARATOR . $this->_options['file_name_prefix'] . '-tags'
                     . DIRECTORY_SEPARATOR;
         if (!$this->_isTagDirChecked) {
-            if (!is_dir($path)) {
-                if (@mkdir($path, $this->_options['use_chmod'] ? $this->_options['directory_mode'] : 0777) && $this->_options['use_chmod']) {
-                    @chmod($path, $this->_options['directory_mode']); // see #ZF-320 (this line is required in some configurations)
-                }
+            if (!is_dir($path)
+                && (@mkdir($path, $this->_options['use_chmod'] ? $this->_options['directory_mode'] : 0777) && $this->_options['use_chmod'])
+            ) {
+                @chmod($path, $this->_options['directory_mode']);
+                // see #ZF-320 (this line is required in some configurations)
             }
 
             $this->_isTagDirChecked = true;
@@ -732,7 +746,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
         foreach ($tags as $tag) {
             $file = $this->_tagFile($tag);
             if (file_exists($file)) {
-                if ($mode == 'diff' || (random_int(1, 100) == 1 && filesize($file) > 4096)) {
+                if ($mode == 'diff' || (random_int(1, 100) === 1 && filesize($file) > 4096)) {
                     $file = $this->_tagFile($tag);
                     if (! ($fd = fopen($file, 'rb+'))) {
                         $result = false;
@@ -743,11 +757,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
                         flock($fd, LOCK_EX);
                     }
 
-                    if ($mode == 'diff') {
-                        $_ids = array_diff($this->_getTagIds($fd), $ids);
-                    } else {
-                        $_ids = array_merge($this->_getTagIds($fd), $ids);
-                    }
+                    $_ids = $mode == 'diff' ? array_diff($this->_getTagIds($fd), $ids) : array_merge($this->_getTagIds($fd), $ids);
 
                     fseek($fd, 0);
                     ftruncate($fd, 0);
@@ -778,6 +788,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */
+    #[Override]
     protected function _filePutContents($file, $string)
     {
         $result = @file_put_contents($file, $string, $this->_options['file_locking'] ? LOCK_EX : 0);
@@ -796,6 +807,7 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */
+    #[Override]
     protected function _recursiveMkdirAndChmod($id)
     {
         if ($this->_options['hashed_directory_level'] <= 0) {
@@ -820,9 +832,12 @@ class Mage_Cache_Backend_File extends Zend_Cache_Backend_File
      *
      * @param $id
      */
+    #[Override]
     public function ___expire($id)
     {
         $metadata = $this->_getMetadatas($id);
-        $this->touch($id, 1 - $metadata['expire']);
+        if ($metadata !== false) {
+            $this->touch($id, 1 - $metadata['expire']);
+        }
     }
 }

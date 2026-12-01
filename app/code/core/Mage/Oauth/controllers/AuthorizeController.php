@@ -37,14 +37,14 @@ class Mage_Oauth_AuthorizeController extends Mage_Core_Controller_Front_Action
         $isException = false;
         try {
             $server->checkAuthorizeRequest();
-        } catch (Mage_Core_Exception $e) {
-            $session->addError($e->getMessage());
-        } catch (Mage_Oauth_Exception $e) {
+        } catch (Mage_Core_Exception $mageCoreException) {
+            $session->addError($mageCoreException->getMessage());
+        } catch (Mage_Oauth_Exception $mageOauthException) {
             $isException = true;
-            $session->addException($e, $this->__('An error occurred. Your authorization request is invalid.'));
-        } catch (Exception $e) {
+            $session->addException($mageOauthException, $this->__('An error occurred. Your authorization request is invalid.'));
+        } catch (Exception $exception) {
             $isException = true;
-            $session->addException($e, $this->__('An error occurred.'));
+            $session->addException($exception, $this->__('An error occurred.'));
         }
 
         $this->loadLayout();
@@ -112,12 +112,12 @@ class Mage_Oauth_AuthorizeController extends Mage_Core_Controller_Front_Action
 
             $block->setVerifier($token->getVerifier());
             $session->addSuccess($this->__('Authorization confirmed.'));
-        } catch (Mage_Core_Exception $e) {
-            $session->addError($e->getMessage());
-        } catch (Mage_Oauth_Exception $e) {
-            $session->addException($e, $this->__('An error occurred. Your authorization request is invalid.'));
-        } catch (Exception $e) {
-            $session->addException($e, $this->__('An error occurred on confirm authorize.'));
+        } catch (Mage_Core_Exception $mageCoreException) {
+            $session->addError($mageCoreException->getMessage());
+        } catch (Mage_Oauth_Exception $mageOauthException) {
+            $session->addException($mageOauthException, $this->__('An error occurred. Your authorization request is invalid.'));
+        } catch (Exception $exception) {
+            $session->addException($exception, $this->__('An error occurred on confirm authorize.'));
         }
 
         $this->_initLayoutMessages($this->_sessionName);
@@ -156,10 +156,10 @@ class Mage_Oauth_AuthorizeController extends Mage_Core_Controller_Front_Action
             }
 
             $session->addNotice($this->__('The application access request is rejected.'));
-        } catch (Mage_Core_Exception $e) {
-            $session->addError($e->getMessage());
-        } catch (Exception $e) {
-            $session->addException($e, $this->__('An error occurred on reject authorize.'));
+        } catch (Mage_Core_Exception $mageCoreException) {
+            $session->addError($mageCoreException->getMessage());
+        } catch (Exception $exception) {
+            $session->addException($exception, $this->__('An error occurred on reject authorize.'));
         }
 
         $this->_initLayoutMessages($this->_sessionName);
@@ -170,6 +170,7 @@ class Mage_Oauth_AuthorizeController extends Mage_Core_Controller_Front_Action
 
     /**
      * Index action.
+     * @return void
      */
     public function indexAction()
     {
@@ -180,6 +181,7 @@ class Mage_Oauth_AuthorizeController extends Mage_Core_Controller_Front_Action
 
     /**
      * OAuth authorize or allow decline access simple page
+     * @return void
      */
     public function simpleAction()
     {
@@ -190,22 +192,35 @@ class Mage_Oauth_AuthorizeController extends Mage_Core_Controller_Front_Action
 
     /**
      * Confirm token authorization action
+     * @return void
      */
     public function confirmAction()
     {
+        if (!$this->getRequest()->isPost() || !$this->_validateFormKey()) {
+            $this->norouteAction();
+            return;
+        }
+
         $this->_initConfirmPage();
     }
 
     /**
      * Confirm token authorization simple page
+     * @return void
      */
     public function confirmSimpleAction()
     {
+        if (!$this->getRequest()->isPost() || !$this->_validateFormKey()) {
+            $this->norouteAction();
+            return;
+        }
+
         $this->_initConfirmPage(true);
     }
 
     /**
      * Reject token authorization action
+     * @return void
      */
     public function rejectAction()
     {
@@ -214,6 +229,7 @@ class Mage_Oauth_AuthorizeController extends Mage_Core_Controller_Front_Action
 
     /**
      * Reject token authorization simple page
+     * @return void
      */
     public function rejectSimpleAction()
     {

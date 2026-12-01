@@ -30,9 +30,7 @@ class Mage_Shell_Log extends Mage_Shell_Abstract
      */
     protected function _getLog()
     {
-        if (is_null($this->_log)) {
-            $this->_log = Mage::getModel('log/log');
-        }
+        $this->_log ??= Mage::getModel('log/log');
 
         return $this->_log;
     }
@@ -161,6 +159,7 @@ class Mage_Shell_Log extends Mage_Shell_Abstract
     /**
      * Retrieve Usage Help Message
      */
+    #[Override]
     public function usageHelp()
     {
         return <<<USAGE

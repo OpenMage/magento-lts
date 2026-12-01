@@ -14,17 +14,11 @@
  */
 class Mage_Install_Model_Installer_Filesystem extends Mage_Install_Model_Installer_Abstract
 {
-    /**
-     * @deprecated since 1.7.1.0
-     */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_7_1_0)]
     public const MODE_WRITE = 'write';
 
-    /**
-     * @deprecated since 1.7.1.0
-     */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_7_1_0)]
     public const MODE_READ  = 'read';
-
-    public function __construct() {}
 
     /**
      * Check and prepare file system
@@ -50,8 +44,8 @@ class Mage_Install_Model_Installer_Filesystem extends Mage_Install_Model_Install
 
         if (is_array($config)) {
             foreach ($config as $item) {
-                $recursive = isset($item['recursive']) ? (bool) $item['recursive'] : false;
-                $existence = isset($item['existence']) ? (bool) $item['existence'] : false;
+                $recursive = isset($item['recursive']) && (bool) $item['recursive'];
+                $existence = isset($item['existence']) && (bool) $item['existence'];
                 $checkRes = $this->_checkFullPath($item['path'], $recursive, $existence);
                 $res = $res && $checkRes;
             }
@@ -68,8 +62,8 @@ class Mage_Install_Model_Installer_Filesystem extends Mage_Install_Model_Install
      * @param  bool   $existence
      * @param  string $mode
      * @return bool
-     * @deprecated since 1.7.1.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_7_1_0)]
     protected function _checkPath($path, $recursive, $existence, $mode)
     {
         return $this->_checkFullPath(dirname(Mage::getRoot()) . $path, $recursive, $existence);
@@ -100,7 +94,7 @@ class Mage_Install_Model_Installer_Filesystem extends Mage_Install_Model_Install
             $skipFileNames = ['.svn', '.htaccess'];
             foreach (new DirectoryIterator($fullPath) as $file) {
                 $fileName = $file->getFilename();
-                if (!$file->isDot() && !in_array($fileName, $skipFileNames)) {
+                if (!$file->isDot() && !in_array($fileName, $skipFileNames, true)) {
                     $res = $this->_checkFullPath($fullPath . DS . $fileName, $recursive, $existence) && $res;
                 }
             }

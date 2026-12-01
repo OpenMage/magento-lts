@@ -4,6 +4,7 @@
  * @copyright  For copyright and license information, read the COPYING.txt file.
  * @link       /COPYING.txt
  * @license    Open Software License (OSL 3.0)
+ * @package    OpenMage_Tests
  */
 
 declare(strict_types=1);
@@ -17,6 +18,7 @@ use Mage_Core_Exception;
 use Mage_Wishlist_Model_Item as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Wishlist\Model\ItemTrait;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Varien_Object;
 
 final class ItemTest extends OpenMageTest
@@ -72,6 +74,7 @@ final class ItemTest extends OpenMageTest
     /**
      * @group Model
      */
+    #[IgnoreDeprecations]
     public function testGetDataForSave(): void
     {
         self::assertIsArray(self::$subject->getDataForSave());

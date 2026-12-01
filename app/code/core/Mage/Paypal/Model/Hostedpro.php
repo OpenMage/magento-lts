@@ -71,6 +71,7 @@ class Mage_Paypal_Model_Hostedpro extends Mage_Paypal_Model_Direct
      *
      * @return bool
      */
+    #[Override]
     public function getAllowedCcTypes()
     {
         return true;
@@ -106,6 +107,7 @@ class Mage_Paypal_Model_Hostedpro extends Mage_Paypal_Model_Direct
      *
      * @return bool
      */
+    #[Override]
     public function validate()
     {
         return true;
@@ -117,6 +119,7 @@ class Mage_Paypal_Model_Hostedpro extends Mage_Paypal_Model_Direct
      * @param string        $paymentAction
      * @param Varien_Object $stateObject
      */
+    #[Override]
     public function initialize($paymentAction, $stateObject)
     {
         switch ($paymentAction) {
@@ -162,9 +165,24 @@ class Mage_Paypal_Model_Hostedpro extends Mage_Paypal_Model_Direct
      */
     protected function _buildFormUrlRequest(Mage_Payment_Model_Info $payment)
     {
-        return $this->_buildBasicRequest()
+        $request = $this->_buildBasicRequest()
             ->setOrder($payment->getOrder())
             ->setPaymentMethod($this);
+
+        /**
+         * The cancel return cancels the customer's last order. Bind it to this order with a nonce
+         * so a forged cross-site request to that URL cannot do the same.
+         */
+        if ((string) $request->getData('cancel_return') !== '' && $payment->getOrder()) {
+            /** @var Mage_Paypal_Helper_Checkout $checkoutHelper */
+            $checkoutHelper = Mage::helper('paypal/checkout');
+            $request->setData('cancel_return', $checkoutHelper->addCancelNonceToUrl(
+                $request->getData('cancel_return'),
+                $payment->getOrder()->getIncrementId(),
+            ));
+        }
+
+        return $request;
     }
 
     /**
@@ -242,7 +260,7 @@ class Mage_Paypal_Model_Hostedpro extends Mage_Paypal_Model_Direct
         $store = Mage::app()->getStore($storeId);
         return Mage::getUrl($path, [
             '_store'   => $store,
-            '_secure'  => is_null($secure) ? $store->isCurrentlySecure() : $secure,
+            '_secure'  => $secure ?? Mage::app()->isCurrentlySecure(),
         ]);
     }
 }

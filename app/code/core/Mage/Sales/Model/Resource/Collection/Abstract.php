@@ -11,6 +11,8 @@
  * Flat sales abstract collection
  *
  * @package    Mage_Sales
+ * @template T of Mage_Core_Model_Abstract
+ * @extends Mage_Core_Model_Resource_Db_Collection_Abstract<T>
  */
 abstract class Mage_Sales_Model_Resource_Collection_Abstract extends Mage_Core_Model_Resource_Db_Collection_Abstract
 {
@@ -120,6 +122,7 @@ abstract class Mage_Sales_Model_Resource_Collection_Abstract extends Mage_Core_M
      * @param  int   $offset
      * @return array
      */
+    #[Override]
     public function getAllIds($limit = null, $offset = null)
     {
         return $this->getConnection()->fetchCol(

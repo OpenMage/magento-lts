@@ -234,8 +234,6 @@ class Mage_Core_Model_App
      */
     protected $_isInstalled = null;
 
-    public function __construct() {}
-
     /**
      * Initialize application without request processing
      *
@@ -261,9 +259,7 @@ class Mage_Core_Model_App
         $this->_config->init($options);
         Varien_Profiler::stop('mage::app::init::config');
 
-        if ($this->_isInstalled === null) {
-            $this->_isInstalled = Mage::isInstalled($options);
-        }
+        $this->_isInstalled ??= Mage::isInstalled($options);
 
         if ($this->_isInstalled) {
             $this->_initCurrentStore($code, $type);
@@ -355,7 +351,7 @@ class Mage_Core_Model_App
         }
 
         // Finish the request explicitly, no output allowed beyond this point
-        if (PHP_SAPI == 'fpm-fcgi' && function_exists('fastcgi_finish_request')) {
+        if (PHP_SAPI === 'fpm-fcgi' && function_exists('fastcgi_finish_request')) {
             fastcgi_finish_request();
         } else {
             flush();
@@ -409,13 +405,10 @@ class Mage_Core_Model_App
     {
         $this->_isCacheLocked = true;
         $options = $this->_config->getNode('global/cache');
-        if ($options) {
-            $options = $options->asArray();
-        } else {
-            $options = [];
-        }
+        $options = $options ? $options->asArray() : [];
 
         $options = array_merge($options, $cacheInitOptions);
+
         $this->_cache = Mage::getModel('core/cache', $options);
         $this->_isCacheLocked = false;
         return $this;
@@ -695,9 +688,7 @@ class Mage_Core_Model_App
 
         foreach ($groupCollection as $group) {
             /** @var Mage_Core_Model_Store_Group $group */
-            if (!isset($groupStores[$group->getId()])) {
-                $groupStores[$group->getId()] = [];
-            }
+            $groupStores[$group->getId()] ??= [];
 
             $group->setStores($groupStores[$group->getId()]);
             $group->setWebsite($websiteCollection->getItemById($group->getWebsiteId()));
@@ -709,13 +700,9 @@ class Mage_Core_Model_App
 
         foreach ($websiteCollection as $website) {
             /** @var Mage_Core_Model_Website $website */
-            if (!isset($websiteGroups[$website->getId()])) {
-                $websiteGroups[$website->getId()] = [];
-            }
+            $websiteGroups[$website->getId()] ??= [];
 
-            if (!isset($websiteStores[$website->getId()])) {
-                $websiteStores[$website->getId()] = [];
-            }
+            $websiteStores[$website->getId()] ??= [];
 
             if ($website->getIsDefault()) {
                 $this->_website = $website;
@@ -736,9 +723,7 @@ class Mage_Core_Model_App
      */
     public function isSingleStoreMode()
     {
-        if ($this->_isInstalled === null) {
-            $this->_isInstalled = Mage::isInstalled();
-        }
+        $this->_isInstalled ??= Mage::isInstalled();
 
         if (!$this->_isInstalled) {
             return false;
@@ -858,9 +843,7 @@ class Mage_Core_Model_App
      */
     public function getArea($code)
     {
-        if (!isset($this->_areas[$code])) {
-            $this->_areas[$code] = new Mage_Core_Model_App_Area($code, $this);
-        }
+        $this->_areas[$code] ??= new Mage_Core_Model_App_Area($code, $this);
 
         return $this->_areas[$code];
     }
@@ -868,16 +851,14 @@ class Mage_Core_Model_App
     /**
      * Retrieve application store object
      *
-     * @param  null|bool|int|Mage_Core_Model_Store|string|Varien_Object $storeId
+     * @param  null|bool|int|Mage_Core_Model_Store|string $storeId
      * @return null|Mage_Core_Model_Store
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */
     public function getStore($storeId = null)
     {
-        if ($this->_isInstalled === null) {
-            $this->_isInstalled = Mage::isInstalled();
-        }
+        $this->_isInstalled ??= Mage::isInstalled();
 
         if (!$this->_isInstalled || $this->getUpdateMode()) {
             return $this->_getDefaultStore();
@@ -1417,9 +1398,7 @@ class Mage_Core_Model_App
      */
     public function addEventArea($area)
     {
-        if (!isset($this->_events[$area])) {
-            $this->_events[$area] = [];
-        }
+        $this->_events[$area] ??= [];
 
         return $this;
     }
@@ -1475,15 +1454,19 @@ class Mage_Core_Model_App
                         break;
                     case 'object':
                     case 'model':
-                        $method = $obs['method'];
                         $observer->addData($args);
                         $object = Mage::getModel($obs['model']);
+
+                        $method = $object instanceof Mage_Core_Observer_Interface ? 'execute' : $obs['method'];
+
                         $this->_callObserverMethod($object, $method, $observer, $obsName);
                         break;
                     default:
-                        $method = $obs['method'];
                         $observer->addData($args);
                         $object = Mage::getSingleton($obs['model']);
+
+                        $method = $object instanceof Mage_Core_Observer_Interface ? 'execute' : $obs['method'];
+
                         $this->_callObserverMethod($object, $method, $observer, $obsName);
                         break;
                 }
@@ -1656,8 +1639,8 @@ class Mage_Core_Model_App
      * Retrieve application installation flag
      *
      * @return bool
-     * @deprecated since 1.2
      */
+    #[Deprecated(message: 'since 1.2')]
     public function isInstalled()
     {
         return Mage::isInstalled();
@@ -1668,8 +1651,8 @@ class Mage_Core_Model_App
      *
      * @param  array $tags
      * @return array
-     * @deprecated after 1.4.0.0-alpha3, functionality implemented in Mage_Core_Model_Cache
      */
+    #[Deprecated(message: 'after 1.4.0.0-alpha3, functionality implemented in Mage_Core_Model_Cache')]
     protected function _getCacheTags($tags = [])
     {
         foreach ($tags as $index => $value) {
@@ -1683,8 +1666,8 @@ class Mage_Core_Model_App
      * Get file name with cache configuration settings
      *
      * @return string
-     * @deprecated after 1.4.0.0-alpha3, functionality implemented in Mage_Core_Model_Cache
      */
+    #[Deprecated(message: 'after 1.4.0.0-alpha3, functionality implemented in Mage_Core_Model_Cache')]
     public function getUseCacheFilename()
     {
         return $this->_config->getOptions()->getEtcDir() . DS . 'use_cache.ser';
@@ -1695,8 +1678,8 @@ class Mage_Core_Model_App
      *
      * @param  string $cacheId
      * @return string
-     * @deprecated after 1.4.0.0-alpha3, functionality implemented in Mage_Core_Model_Cache
      */
+    #[Deprecated(message: 'after 1.4.0.0-alpha3, functionality implemented in Mage_Core_Model_Cache')]
     protected function _getCacheId($cacheId = null)
     {
         if ($cacheId) {
@@ -1711,8 +1694,8 @@ class Mage_Core_Model_App
      *
      * @param  string $cacheId
      * @return string
-     * @deprecated after 1.4.0.0-alpha3, functionality implemented in Mage_Core_Model_Cache
      */
+    #[Deprecated(message: 'after 1.4.0.0-alpha3, functionality implemented in Mage_Core_Model_Cache')]
     public function prepareCacheId($cacheId)
     {
         $cacheId = strtoupper($cacheId);

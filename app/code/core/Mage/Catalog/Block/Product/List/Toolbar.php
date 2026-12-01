@@ -140,6 +140,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         parent::_construct();
@@ -353,7 +354,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
 
         $directions = ['asc', 'desc'];
         $dir = strtolower($this->getRequest()->getParam($this->getDirectionVarName(), ''));
-        if ($dir && in_array($dir, $directions)) {
+        if ($dir && in_array($dir, $directions, true)) {
             if ($dir == $this->_direction) {
                 Mage::getSingleton('catalog/session')->unsSortDirection();
             } else {
@@ -364,7 +365,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
         }
 
         // validate direction
-        if (!$dir || !in_array($dir, $directions)) {
+        if (!$dir || !in_array($dir, $directions, true)) {
             $dir = $this->_direction;
         }
 
@@ -395,7 +396,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
      */
     public function setDefaultDirection($dir)
     {
-        if (in_array(strtolower($dir), ['asc', 'desc'])) {
+        if (in_array(strtolower($dir), ['asc', 'desc'], true)) {
             $this->_direction = strtolower($dir);
         }
 
@@ -474,9 +475,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
      */
     public function getOrderUrl($order, $direction)
     {
-        if (is_null($order)) {
-            $order = $this->getCurrentOrder() ? $this->getCurrentOrder() : $this->_availableOrder[0];
-        }
+        $order ??= $this->getCurrentOrder() ? $this->getCurrentOrder() : $this->_availableOrder[0];
 
         return $this->getPagerUrl([
             $this->getOrderVarName() => $order,
@@ -684,9 +683,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
      */
     public function addPagerLimit($mode, $value, $label = '')
     {
-        if (!isset($this->_availableLimit[$mode])) {
-            $this->_availableLimit[$mode] = [];
-        }
+        $this->_availableLimit[$mode] ??= [];
 
         $this->_availableLimit[$mode][$value] = empty($label) ? $value : $label;
         return $this;
@@ -701,7 +698,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
     public function getAvailableLimit()
     {
         $currentMode = $this->getCurrentMode();
-        if (in_array($currentMode, ['list', 'grid'])) {
+        if (in_array($currentMode, ['list', 'grid'], true)) {
             return $this->_getAvailableLimit($currentMode);
         }
 

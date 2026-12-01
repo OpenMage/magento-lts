@@ -235,8 +235,8 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
                     $attribute->usesSource() && $attribute->getSource();
                     $attribute->getBackend();
                     $this->_attributes[$attributeCode] = $attribute;
-                } catch (Exception $e) {
-                    Mage::logException($e);
+                } catch (Exception $exception) {
+                    Mage::logException($exception);
                 }
             }
         }
@@ -290,7 +290,7 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
     /**
      * Retrieve catalog product flat columns array in old format (used before MMDB support)
      *
-     * @return array
+     * @return array<string, array<string, null|bool|int|string>|array<string, null|bool|string>>
      */
     protected function _getFlatColumnsOldDefinition()
     {
@@ -340,7 +340,7 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
     /**
      * Retrieve catalog product flat columns array in DDL format
      *
-     * @return array
+     * @return array<string, array<string, bool|int|string>|array<string, null|bool|string>>
      */
     protected function _getFlatColumnsDdlDefinition()
     {
@@ -510,13 +510,13 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
     /**
      * Retrieve column definition fragment
      *
+     * Example: `field_name` smallint(5) unsigned NOT NULL default '0'
+     *
      * @param  string $fieldName
      * @param  array  $fieldProp
      * @return string
-     * @deprecated since 1.5.0.0
-     *
-     * Example: `field_name` smallint(5) unsigned NOT NULL default '0'
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     protected function _sqlColunmDefinition($fieldName, $fieldProp)
     {
         $fieldNameQuote = $this->_getWriteAdapter()->quoteIdentifier($fieldName);
@@ -542,13 +542,13 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
     /**
      * Retrieve index definition fragment
      *
+     * Example: INDEX `IDX_NAME` (`field_id`)
+     *
      * @param  string $indexName
      * @param  array  $indexProp
      * @return string
-     * @deprecated since 1.5.0.0
-     *
-     * Example: INDEX `IDX_NAME` (`field_id`)
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     protected function _sqlIndexDefinition($indexName, $indexProp)
     {
         $fields = $indexProp['fields'];
@@ -631,11 +631,7 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
         foreach ($indexProps as $i => $indexProp) {
             $indexName = $adapter->getIndexName($tableName, $indexProp['fields'], $indexProp['type']);
             $indexProp['type'] = strtoupper($indexProp['type']);
-            if ($indexProp['type'] == $upperPrimaryKey) {
-                $indexKey = $upperPrimaryKey;
-            } else {
-                $indexKey = $indexName;
-            }
+            $indexKey = $indexProp['type'] == $upperPrimaryKey ? $upperPrimaryKey : $indexName;
 
             $indexProps[$i] = [
                 'KEY_NAME' => $indexName,
@@ -660,8 +656,8 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
                     $fieldProp['type'],
                     $fieldProp['length'] ?? null,
                     [
-                        'nullable' => isset($fieldProp['nullable']) ? (bool) $fieldProp['nullable'] : false,
-                        'unsigned' => isset($fieldProp['unsigned']) ? (bool) $fieldProp['unsigned'] : false,
+                        'nullable' => isset($fieldProp['nullable']) && (bool) $fieldProp['nullable'],
+                        'unsigned' => isset($fieldProp['unsigned']) && (bool) $fieldProp['unsigned'],
                         'default'  => $fieldProp['default'] ?? false,
                         'primary'  => false,
                     ],
@@ -788,9 +784,7 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
             // Modify columns
             foreach ($modifyColumns as $columnName => $columnProp) {
                 $columnProp = array_change_key_case($columnProp, CASE_UPPER);
-                if (!isset($columnProp['COMMENT'])) {
-                    $columnProp['COMMENT'] = ucwords(str_replace('_', ' ', $columnName));
-                }
+                $columnProp['COMMENT'] ??= ucwords(str_replace('_', ' ', $columnName));
 
                 $adapter->changeColumn($tableName, $columnName, $columnName, $columnProp);
             }
@@ -798,9 +792,7 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
             // Add columns
             foreach ($addColumns as $columnName => $columnProp) {
                 $columnProp = array_change_key_case($columnProp, CASE_UPPER);
-                if (!isset($columnProp['COMMENT'])) {
-                    $columnProp['COMMENT'] = ucwords(str_replace('_', ' ', $columnName));
-                }
+                $columnProp['COMMENT'] ??= ucwords(str_replace('_', ' ', $columnName));
 
                 $adapter->addColumn($tableName, $columnName, $columnProp);
             }
@@ -1078,8 +1070,7 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
 
             foreach (array_keys(Mage_Catalog_Model_Product_Type::getTypes()) as $typeId) {
                 $productEmulator->setTypeId($typeId);
-                $this->_productTypes[$typeId] = Mage::getSingleton('catalog/product_type')
-                    ->factory($productEmulator);
+                $this->_productTypes[$typeId] = Mage::getSingleton('catalog/product_type')::factory($productEmulator);
             }
         }
 
@@ -1406,7 +1397,7 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
     {
         $next = false;
         foreach (array_keys($array) as $k) {
-            if ($next === true) {
+            if ($next) {
                 return $k;
             }
 
@@ -1423,6 +1414,7 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
      *
      * @return $this
      */
+    #[Override]
     public function reindexAll()
     {
         foreach (Mage::app()->getStores() as $storeId => $store) {
@@ -1435,9 +1427,9 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
             try {
                 $this->rebuild($store);
                 $this->commit();
-            } catch (Exception $e) {
+            } catch (Exception $exception) {
                 $this->rollBack();
-                throw $e;
+                throw $exception;
             }
         }
 

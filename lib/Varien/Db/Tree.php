@@ -120,8 +120,8 @@ class Varien_Db_Tree
     /**
      * set name of id field
      *
-     * @param  string         $name
-     * @return Varien_Db_Tree
+     * @param  string $name
+     * @return $this
      */
     public function setIdField($name)
     {
@@ -132,8 +132,8 @@ class Varien_Db_Tree
     /**
      * set name of left field
      *
-     * @param  string         $name
-     * @return Varien_Db_Tree
+     * @param  string $name
+     * @return $this
      */
     public function setLeftField($name)
     {
@@ -144,8 +144,8 @@ class Varien_Db_Tree
     /**
      * set name of right field
      *
-     * @param  string         $name
-     * @return Varien_Db_Tree
+     * @param  string $name
+     * @return $this
      */
     public function setRightField($name)
     {
@@ -156,8 +156,8 @@ class Varien_Db_Tree
     /**
      * set name of level field
      *
-     * @param  string         $name
-     * @return Varien_Db_Tree
+     * @param  string $name
+     * @return $this
      */
     public function setLevelField($name)
     {
@@ -168,8 +168,8 @@ class Varien_Db_Tree
     /**
      * set name of pid Field
      *
-     * @param  string         $name
-     * @return Varien_Db_Tree
+     * @param  string $name
+     * @return $this
      */
     public function setPidField($name)
     {
@@ -180,8 +180,8 @@ class Varien_Db_Tree
     /**
      * set table name
      *
-     * @param  string         $name
-     * @return Varien_Db_Tree
+     * @param  string $name
+     * @return $this
      */
     public function setTable($name)
     {
@@ -189,6 +189,9 @@ class Varien_Db_Tree
         return $this;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getKeys()
     {
         return [
@@ -262,13 +265,13 @@ class Varien_Db_Tree
 
                 $this->_db->insert($this->_table, $data);
                 $this->_db->commit();
-            } catch (PDOException $p) {
+            } catch (PDOException $pdoException) {
                 $this->_db->rollBack();
-                echo $p->getMessage();
+                echo $pdoException->getMessage();
                 exit();
-            } catch (Exception $e) {
+            } catch (Exception $exception) {
                 $this->_db->rollBack();
-                echo $e->getMessage();
+                echo $exception->getMessage();
                 echo $sql;
                 var_dump($data);
                 exit();
@@ -326,11 +329,13 @@ class Varien_Db_Tree
                 $this->_db->query($sql);
                 $this->_db->commit();
                 return new Varien_Db_Tree_Node($info, $this->getKeys());
-            } catch (Exception $e) {
+            } catch (Exception $exception) {
                 $this->_db->rollBack();
-                echo $e->getMessage();
+                echo $exception->getMessage();
             }
         }
+
+        return null;
     }
 
     public function moveNode($eId, $pId, $aId = 0)
@@ -399,11 +404,10 @@ class Varien_Db_Tree
     public function __moveNode($eId, $pId, $aId = 0)
     {
         $eInfo = $this->getNodeInfo($eId);
-        $level = $eInfo[$this->_level];
         $left_key = $eInfo[$this->_left];
         $right_key = $eInfo[$this->_right];
         $right_key_near = 0;
-        $left_key_near = 0;
+        $left_key_near = 0; /** @phpstan-ignore variable.unused */
         $skew_level = 0;
 
         if ($pId != 0) {
@@ -419,7 +423,7 @@ class Varien_Db_Tree
             $right_key_near = $this->_db->fetchOne('SELECT MAX(' . $this->_right . ') FROM ' . $this->_table);
         } elseif (isset($aInfo) && $aId != 0 && $pId == $eInfo[$this->_pid]) { // if we have after ID
             $right_key_near = $aInfo[$this->_right];
-            $left_key_near = $aInfo[$this->_left];
+            $left_key_near = $aInfo[$this->_left]; /** @phpstan-ignore variable.unused */
         } elseif (isset($pInfo) && $aId == 0 && $pId == $eInfo[$this->_pid]) { // if we do not have after ID
             $right_key_near = $pInfo[$this->_left];
         } elseif (isset($pInfo) && $pId != $eInfo[$this->_pid]) {
@@ -456,9 +460,9 @@ class Varien_Db_Tree
                 $this->_db->query($sql);
                 //$afrows = $this->_db->get
                 $this->_db->commit();
-            } catch (Exception $e) {
+            } catch (Exception $exception) {
                 $this->_db->rollBack();
-                echo $e->getMessage();
+                echo $exception->getMessage();
                 echo "<br>\r\n";
                 echo $sql;
                 echo "<br>\r\n";

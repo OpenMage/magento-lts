@@ -25,6 +25,7 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
      *
      * @return Mage_Adminhtml_Model_Session
      */
+    #[Override]
     protected function _getSession()
     {
         return Mage::getSingleton('adminhtml/session');
@@ -63,10 +64,10 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
         /** @var Mage_Widget_Model_Widget_Instance $widgetInstance */
         $widgetInstance = Mage::getModel('widget/widget_instance');
 
-        $instanceId = $this->getRequest()->getParam('instance_id', null);
-        $type       = $this->getRequest()->getParam('type', null);
-        $package    = $this->getRequest()->getParam('package', null);
-        $theme      = $this->getRequest()->getParam('theme', null);
+        $instanceId = $this->getRequest()->getParam('instance_id');
+        $type       = $this->getRequest()->getParam('type');
+        $package    = $this->getRequest()->getParam('package');
+        $theme      = $this->getRequest()->getParam('theme');
 
         if ($instanceId) {
             $widgetInstance->load($instanceId);
@@ -75,9 +76,14 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
                 return false;
             }
         } else {
-            $packageTheme = $package . '/' . $theme == '/' ? null : $package . '/' . $theme;
+            $packageTheme = $package . '/' . $theme === '/' ? null : $package . '/' . $theme;
             $widgetInstance->setType($type)
                 ->setPackageTheme($packageTheme);
+            // No type yet means the Settings tab is shown to pick one; any given type must be declared
+            if ($type !== null && $type !== '' && !$widgetInstance->isTypeDeclared()) {
+                $this->_getSession()->addError(Mage::helper('widget')->__('Wrong widget type specified.'));
+                return false;
+            }
         }
 
         Mage::register('current_widget_instance', $widgetInstance);
@@ -86,6 +92,7 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
 
     /**
      * Widget Instances Grid
+     * @return void
      */
     public function indexAction()
     {
@@ -97,6 +104,7 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
 
     /**
      * New widget instance action (forward to edit action)
+     * @return void
      */
     public function newAction()
     {
@@ -105,6 +113,7 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
 
     /**
      * Edit widget instance action
+     * @return void
      */
     public function editAction()
     {
@@ -112,6 +121,15 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
         if (!$widgetInstance) {
             $this->_redirect('*/*/');
             return;
+        }
+
+        if ($widgetInstance instanceof Mage_Widget_Model_Widget_Instance
+            && $widgetInstance->getId() !== null
+            && !$widgetInstance->isTypeDeclared()
+        ) {
+            $this->_getSession()->addError(Mage::helper('widget')->__(
+                'The type of this widget instance is not declared by any enabled module, so it cannot be saved. Delete it, or enable or reinstall the module that provides this widget type.',
+            ));
         }
 
         $this->_title($widgetInstance->getId() ? $widgetInstance->getTitle() : $this->__('New Instance'));
@@ -133,6 +151,7 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
 
     /**
      * Validate action
+     * @return void
      */
     public function validateAction()
     {
@@ -140,7 +159,9 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
         $response->setError(false);
 
         $widgetInstance = $this->_initWidgetInstance();
-        $result = $widgetInstance->validate();
+        $result = $widgetInstance instanceof Mage_Widget_Model_Widget_Instance
+            ? $widgetInstance->validate()
+            : Mage::helper('widget')->__('Wrong widget type specified.');
         if ($result !== true && is_string($result)) {
             $this->_getSession()->addError($result);
             $this->_initLayoutMessages('adminhtml/session');
@@ -153,6 +174,7 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
 
     /**
      * Save action
+     * @return void
      */
     public function saveAction()
     {
@@ -182,11 +204,11 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
             }
 
             return;
-        } catch (Mage_Core_Exception $e) {
-            $this->_getSession()->addError($e->getMessage());
-        } catch (Exception $e) {
-            Mage::logException($e);
-            $this->_getSession()->addError($this->__('An error occurred during saving a widget: %s', $e->getMessage()));
+        } catch (Mage_Core_Exception $mageCoreException) {
+            $this->_getSession()->addError($mageCoreException->getMessage());
+        } catch (Exception $exception) {
+            Mage::logException($exception);
+            $this->_getSession()->addError($this->__('An error occurred during saving a widget: %s', $exception->getMessage()));
         }
 
         $this->_redirect('*/*/edit', ['_current' => true]);
@@ -194,6 +216,7 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
 
     /**
      * Delete Action
+     * @return void
      * @throws Mage_Core_Exception|Throwable
      */
     public function deleteAction()
@@ -205,8 +228,8 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
                 $this->_getSession()->addSuccess(
                     Mage::helper('widget')->__('The widget instance has been deleted.'),
                 );
-            } catch (Exception $e) {
-                $this->_getSession()->addError($e->getMessage());
+            } catch (Exception $exception) {
+                $this->_getSession()->addError($exception->getMessage());
             }
         }
 
@@ -215,6 +238,7 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
 
     /**
      * Categories chooser Action (Ajax request)
+     * @return void
      */
     public function categoriesAction()
     {
@@ -231,6 +255,7 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
 
     /**
      * Products chooser Action (Ajax request)
+     * @return void
      */
     public function productsAction()
     {
@@ -250,13 +275,18 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
 
     /**
      * Blocks Action (Ajax request)
+     * @return void
      */
     public function blocksAction()
     {
-        /** @var Mage_Widget_Model_Widget_Instance $widgetInstance */
         $widgetInstance = $this->_initWidgetInstance();
+        if (!$widgetInstance instanceof Mage_Widget_Model_Widget_Instance) {
+            $this->setBody('');
+            return;
+        }
+
         $layout = $this->getRequest()->getParam('layout');
-        $selected = $this->getRequest()->getParam('selected', null);
+        $selected = $this->getRequest()->getParam('selected');
         $blocksChooser = $this->getLayout()
             ->createBlock('widget/adminhtml_widget_instance_edit_chooser_block')
             ->setArea($widgetInstance->getArea())
@@ -270,13 +300,18 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
 
     /**
      * Templates Chooser Action (Ajax request)
+     * @return void
      */
     public function templateAction()
     {
-        /** @var Mage_Widget_Model_Widget_Instance $widgetInstance */
         $widgetInstance = $this->_initWidgetInstance();
+        if (!$widgetInstance instanceof Mage_Widget_Model_Widget_Instance) {
+            $this->setBody('');
+            return;
+        }
+
         $block = $this->getRequest()->getParam('block');
-        $selected = $this->getRequest()->getParam('selected', null);
+        $selected = $this->getRequest()->getParam('selected');
         $templateChooser = $this->getLayout()
             ->createBlock('widget/adminhtml_widget_instance_edit_chooser_template')
             ->setSelected($selected)
@@ -289,6 +324,7 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
      *
      * @return Mage_Adminhtml_Controller_Action
      */
+    #[Override]
     public function preDispatch()
     {
         $this->_setForcedFormKeyActions('delete');
@@ -327,14 +363,18 @@ class Mage_Widget_Adminhtml_Widget_InstanceController extends Mage_Adminhtml_Con
             $validatorCustomLayout = Mage::getModel('adminhtml/layoutUpdate_validator');
             foreach ($data['widget_instance'] as $pageGroup) {
                 try {
-                    if (!empty($pageGroup['page_group'])
-                        && !empty($pageGroup[$pageGroup['page_group']]['template'])
-                        && !empty($pageGroup[$pageGroup['page_group']]['block'])
-                        && !$validatorCustomLayout->isValid($widgetInstance->generateLayoutUpdateXml(
-                            $pageGroup[$pageGroup['page_group']]['block'],
-                            $pageGroup[$pageGroup['page_group']]['template'],
-                        ))
-                    ) {
+                    // The same check as on save, so a page group skipped here is skipped there too
+                    $pageGroupData = $widgetInstance->validatePageGroup($pageGroup);
+                    if ($pageGroupData === null) {
+                        continue;
+                    }
+
+                    // Validate the generated XML of every page group, whether or not it sets a template
+                    $layoutXml = $widgetInstance->generateLayoutUpdateXml(
+                        $pageGroupData['block'] ?? '',
+                        $pageGroupData['template'] ?? '',
+                    );
+                    if ($layoutXml !== '' && !$validatorCustomLayout->isValid($layoutXml)) {
                         $errorNo = false;
                     }
                 } catch (Exception $exception) {

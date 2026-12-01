@@ -71,7 +71,7 @@ class Mage_Bundle_Model_Observer
             return $this;
         }
 
-        /** @var Mage_Catalog_Model_Resource_Eav_Mysql4_Product_Link_Product_Collection $collection */
+        /** @var Mage_Catalog_Model_Resource_Product_Link_Product_Collection $collection */
         $collection = $observer->getEvent()->getCollection();
         $limit      = $observer->getEvent()->getLimit();
         if (is_array($limit)) {
@@ -91,7 +91,7 @@ class Mage_Bundle_Model_Observer
         // exclude up-sell product ids
         $bundleIds  = array_diff($bundleIds, $productIds);
 
-        if (!$bundleIds) {
+        if ($bundleIds === []) {
             return $this;
         }
 
@@ -99,10 +99,8 @@ class Mage_Bundle_Model_Observer
             ->addAttributeToSelect(Mage::getSingleton('catalog/config')->getProductAttributes())
             ->addStoreFilter()
             ->addPriceData()
+            ->setVisibility(Mage::getSingleton('catalog/product_visibility')::getVisibleInCatalogIds())
             ->addTaxPercents();
-
-        Mage::getSingleton('catalog/product_visibility')
-            ->addVisibleInCatalogFilterToCollection($bundleCollection);
 
         if (!is_null($limit)) {
             $bundleCollection->setPageSize($limit);
@@ -202,10 +200,10 @@ class Mage_Bundle_Model_Observer
         $i = 0;
         foreach ($optionCollection as $option) {
             $optionRawData[$i] = [
-                'required' => $option->getData('required'),
-                'position' => $option->getData('position'),
-                'type' => $option->getData('type'),
-                'title' => $option->getData('title') ? $option->getData('title') : $option->getData('default_title'),
+                'required' => $option->getDataByKey('required'),
+                'position' => $option->getDataByKey('position'),
+                'type' => $option->getDataByKey('type'),
+                'title' => $option->getDataByKey('title') ? $option->getDataByKey('title') : $option->getDataByKey('default_title'),
                 'delete' => '',
             ];
             foreach ($option->getSelections() as $selection) {
@@ -264,8 +262,8 @@ class Mage_Bundle_Model_Observer
      * Add price index to bundle product after load
      *
      * @return $this
-     * @deprecated since 1.4.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_0)]
     public function catalogProductLoadAfter(Varien_Event_Observer $observer)
     {
         /** @var Mage_Catalog_Model_Product $product */
@@ -282,9 +280,9 @@ class Mage_Bundle_Model_Observer
      * CatalogIndex Indexer after plain reindex process
      *
      * @return $this
-     * @deprecated since 1.4.0.0
      * @see Mage_Bundle_Model_Resource_Indexer_Price
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_0)]
     public function catalogIndexPlainReindexAfter(Varien_Event_Observer $observer)
     {
         $products = $observer->getEvent()->getProducts();

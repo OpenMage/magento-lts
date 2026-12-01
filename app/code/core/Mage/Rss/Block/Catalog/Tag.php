@@ -17,6 +17,7 @@ class Mage_Rss_Block_Catalog_Tag extends Mage_Rss_Block_Catalog_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         /*
@@ -34,13 +35,14 @@ class Mage_Rss_Block_Catalog_Tag extends Mage_Rss_Block_Catalog_Abstract
      * @return string
      * @throws Mage_Core_Model_Store_Exception
      */
+    #[Override]
     protected function _toHtml()
     {
         //store id is store view id
         $storeId = $this->_getStoreId();
         $tagModel = Mage::registry('tag_model');
         $newurl = Mage::getUrl('rss/catalog/tag/tagName/' . $tagModel->getName());
-        $title = Mage::helper('rss')->__('Products tagged with %s', $tagModel->getName());
+        $title = Mage::helper('rss')->__('Products tagged with %s', $this->escapeHtml($tagModel->getName()));
         $lang = Mage::getStoreConfig('general/locale/code');
 
         $rssObj = Mage::getModel('rss/rss');
@@ -56,7 +58,7 @@ class Mage_Rss_Block_Catalog_Tag extends Mage_Rss_Block_Catalog_Abstract
             ->addTagFilter($tagModel->getId())
             ->addStoreFilter($storeId);
 
-        $collection->setVisibility(Mage::getSingleton('catalog/product_visibility')->getVisibleInCatalogIds());
+        $collection->setVisibility(Mage::getSingleton('catalog/product_visibility')::getVisibleInCatalogIds());
 
         $product = Mage::getModel('catalog/product');
 
@@ -64,7 +66,7 @@ class Mage_Rss_Block_Catalog_Tag extends Mage_Rss_Block_Catalog_Abstract
         $resourceHelper = Mage::getResourceHelper('core');
         Mage::getSingleton('core/resource_iterator')->walk(
             $resourceHelper->getQueryUsingAnalyticFunction($collection->getSelect()),
-            [[$this, 'addTaggedItemXml']],
+            [$this->addTaggedItemXml(...)],
             ['rssObj' => $rssObj, 'product' => $product],
             $collection->getSelect()->getAdapter(),
         );
@@ -96,8 +98,8 @@ class Mage_Rss_Block_Catalog_Tag extends Mage_Rss_Block_Catalog_Abstract
         $helper = $this->helper('catalog/image');
 
         $product->unsetData()->load($args['row']['entity_id']);
-        $description = '<table><tr><td><a href="' . $product->getProductUrl() . '">'
-            . '<img src="' . $helper->init($product, 'thumbnail')->resize(75, 75)
+        $description = '<table><tr><td><a href="' . $this->escapeUrl($product->getProductUrl()) . '">'
+            . '<img src="' . $this->escapeUrl($helper->init($product, 'thumbnail')->resize(75, 75))
             . '" border="0" align="left" height="75" width="75"></a></td>'
             . '<td  style="text-decoration:none;">' . $product->getDescription();
 
@@ -109,7 +111,7 @@ class Mage_Rss_Block_Catalog_Tag extends Mage_Rss_Block_Catalog_Abstract
 
         $rssObj = $args['rssObj'];
         $data = [
-            'title'         => $product->getName(),
+            'title'         => $this->escapeHtml($product->getName()),
             'link'          => $product->getProductUrl(),
             'description'   => $description,
         ];

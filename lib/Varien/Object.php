@@ -11,6 +11,7 @@
  * Varien Object
  *
  * @package    Varien_Object
+ * @implements ArrayAccess<string, mixed>
  */
 class Varien_Object implements ArrayAccess
 {
@@ -242,6 +243,7 @@ class Varien_Object implements ArrayAccess
             $this->_data = $key;
             $this->_addFullNames();
         } else {
+            $key ??= '';
             $this->_data[$key] = $value;
             if (isset($this->_syncFieldsMap[$key])) {
                 $fullFieldName = $this->_syncFieldsMap[$key];
@@ -314,12 +316,14 @@ class Varien_Object implements ArrayAccess
      */
     public function getData($key = '', $index = null)
     {
-        if ('' === $key) {
+        if ($key === '') {
             return $this->_data;
         }
 
+        $key ??= '';
+
         $data = $this->_data[$key] ?? null;
-        if ($data === null && $key !== null && str_contains($key, '/')) {
+        if ($data === null && str_contains($key, '/')) {
             /* process a/b/c key as ['a']['b']['c'] */
             $data = $this->getDataByPath($key);
         }
@@ -424,9 +428,7 @@ class Varien_Object implements ArrayAccess
      */
     public function getDataSetDefault($key, $default)
     {
-        if (!isset($this->_data[$key])) {
-            $this->_data[$key] = $default;
-        }
+        $this->_data[$key] ??= $default;
 
         return $this->_data[$key];
     }
@@ -455,17 +457,13 @@ class Varien_Object implements ArrayAccess
      */
     public function __toArray(array $arrAttributes = [])
     {
-        if (empty($arrAttributes)) {
+        if ($arrAttributes === []) {
             return $this->_data;
         }
 
         $arrRes = [];
         foreach ($arrAttributes as $attribute) {
-            if (isset($this->_data[$attribute])) {
-                $arrRes[$attribute] = $this->_data[$attribute];
-            } else {
-                $arrRes[$attribute] = null;
-            }
+            $arrRes[$attribute] = $this->_data[$attribute] ?? null;
         }
 
         return $arrRes;
@@ -490,9 +488,7 @@ class Varien_Object implements ArrayAccess
     protected function _prepareArray(&$arr, array $elements = [])
     {
         foreach ($elements as $element) {
-            if (!isset($arr[$element])) {
-                $arr[$element] = null;
-            }
+            $arr[$element] ??= null;
         }
 
         return $arr;
@@ -521,13 +517,9 @@ class Varien_Object implements ArrayAccess
         $xmlModel = new Varien_Simplexml_Element('<node></node>');
         $arrData = $this->toArray($arrAttributes);
         foreach ($arrData as $fieldName => $fieldValue) {
-            if ($addCdata === true) {
-                $fieldValue = "<![CDATA[$fieldValue]]>";
-            } else {
-                $fieldValue = $xmlModel->xmlentities($fieldValue);
-            }
+            $fieldValue = $addCdata === true ? "<![CDATA[{$fieldValue}]]>" : $xmlModel->xmlentities($fieldValue);
 
-            $xml .= "<$fieldName>$fieldValue</$fieldName>" . "\n";
+            $xml .= "<{$fieldName}>{$fieldValue}</{$fieldName}>" . "\n";
         }
 
         if (!empty($rootName)) {
@@ -596,18 +588,16 @@ class Varien_Object implements ArrayAccess
     public function toString($format = '')
     {
         if (empty($format)) {
-            $str = implode(', ', $this->getData());
-        } else {
-            preg_match_all('/\{\{([a-z0-9_]+)\}\}/is', $format, $matches);
-            foreach ($matches[1] as $var) {
-                $replace = is_null($this->getData($var)) ? '' : $this->getData($var);
-                $format = str_replace('{{' . $var . '}}', $replace, $format);
-            }
-
-            $str = $format;
+            return implode(', ', $this->getData());
         }
 
-        return $str;
+        preg_match_all('/\{\{([a-z0-9_]+)\}\}/is', $format, $matches);
+        foreach ($matches[1] as $var) {
+            $replace = $this->getData($var) ?? '';
+            $format = str_replace('{{' . $var . '}}', $replace, $format);
+        }
+
+        return $format;
     }
 
     /**
@@ -674,11 +664,7 @@ class Varien_Object implements ArrayAccess
      */
     public function isEmpty()
     {
-        if (empty($this->_data)) {
-            return true;
-        }
-
-        return false;
+        return empty($this->_data);
     }
 
     /**
@@ -713,7 +699,11 @@ class Varien_Object implements ArrayAccess
     }
 
     /**
-     * serialize object attributes
+     * Serialize object attributes as HTML attributes (key="value" pairs)
+     *
+     * Each value is HTML-escaped, quotes included, so a value cannot break out of its
+     * attribute. Existing entities are not encoded again, so values that callers have
+     * already escaped are output unchanged.
      *
      * @param  array  $attributes
      * @param  string $valueSeparator
@@ -730,6 +720,7 @@ class Varien_Object implements ArrayAccess
 
         foreach ($this->_data as $key => $value) {
             if (in_array($key, $attributes)) {
+                $value = htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
                 $data[] = $key . $valueSeparator . $quote . $value . $quote;
             }
         }
@@ -786,19 +777,16 @@ class Varien_Object implements ArrayAccess
      * Implementation of ArrayAccess::offsetSet()
      *
      * @link http://www.php.net/manual/en/arrayaccess.offsetset.php
-     * @param string $offset
-     * @param mixed  $value
      */
     public function offsetSet($offset, $value): void
     {
-        $this->_data[$offset] = $value;
+        $this->_data[(string) $offset] = $value;
     }
 
     /**
      * Implementation of ArrayAccess::offsetExists()
      *
      * @link http://www.php.net/manual/en/arrayaccess.offsetexists.php
-     * @param string $offset
      */
     public function offsetExists($offset): bool
     {
@@ -809,7 +797,6 @@ class Varien_Object implements ArrayAccess
      * Implementation of ArrayAccess::offsetUnset()
      *
      * @link http://www.php.net/manual/en/arrayaccess.offsetunset.php
-     * @param string $offset
      */
     public function offsetUnset($offset): void
     {
@@ -820,10 +807,8 @@ class Varien_Object implements ArrayAccess
      * Implementation of ArrayAccess::offsetGet()
      *
      * @link http://www.php.net/manual/en/arrayaccess.offsetget.php
-     * @param  string $offset
-     * @return mixed
      */
-    #[\ReturnTypeWillChange]
+    #[ReturnTypeWillChange]
     public function offsetGet($offset)
     {
         return $this->_data[$offset] ?? null;

@@ -7,8 +7,6 @@
  * @package    Mage_Adminhtml
  */
 
-use Carbon\Carbon;
-
 /**
  * Order create model
  *
@@ -166,8 +164,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     /**
      * Set collect totals flag for quote
      *
-     * @param  bool                                    $flag
-     * @return Mage_Adminhtml_Model_Sales_Order_Create
+     * @param  bool  $flag
+     * @return $this
      */
     public function setRecollect($flag)
     {
@@ -179,7 +177,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      * Recollect totals for customer cart.
      * Set recollect totals flag for quote
      *
-     * @return Mage_Adminhtml_Model_Sales_Order_Create
+     * @return $this
      */
     public function recollectCart()
     {
@@ -313,7 +311,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
         if ($orderShippingAddress) {
             $addressDiff = array_diff_assoc($orderShippingAddress->getData(), $order->getBillingAddress()->getData());
             unset($addressDiff['address_type'], $addressDiff['entity_id']);
-            $orderShippingAddress->setSameAsBilling(empty($addressDiff));
+            $orderShippingAddress->setSameAsBilling($addressDiff === []);
         }
 
         $this->_initBillingAddressFromOrder($order);
@@ -538,7 +536,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      * @param  int|Mage_Sales_Model_Quote_Item_Abstract $item
      * @param  string                                   $moveTo
      * @param  int                                      $qty
-     * @return Mage_Adminhtml_Model_Sales_Order_Create
+     * @return $this
      */
     public function moveQuoteItem($item, $moveTo, $qty)
     {
@@ -606,7 +604,6 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
                     break;
                 case 'wishlist':
-                    $wishlist = null;
                     if (!isset($moveTo[1])) {
                         $wishlist = Mage::getModel('wishlist/wishlist')->loadByCustomer(
                             $this->getSession()->getCustomer(),
@@ -664,7 +661,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     public function applySidebarData($data)
     {
         if (isset($data['add_order_item'])) {
-            foreach ($data['add_order_item'] as $orderItemId => $value) {
+            foreach (array_keys($data['add_order_item']) as $orderItemId) {
                 /** @var Mage_Sales_Model_Order_Item $orderItem */
                 // phpcs:ignore Ecg.Performance.Loop.ModelLSD
                 $orderItem = Mage::getModel('sales/order_item')->load($orderItemId);
@@ -707,7 +704,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             }
         }
 
-        if (isset($data['empty_customer_cart']) && (int) $data['empty_customer_cart'] == 1) {
+        if (isset($data['empty_customer_cart']) && (int) $data['empty_customer_cart'] === 1) {
             $this->getCustomerCart()->removeAllItems()->collectTotals()->save();
         }
 
@@ -717,9 +714,9 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     /**
      * Remove item from some of customer items storage (shopping cart, wishlist etc.)
      *
-     * @param  int                                     $itemId
-     * @param  string                                  $from
-     * @return Mage_Adminhtml_Model_Sales_Order_Create
+     * @param  int    $itemId
+     * @param  string $from
+     * @return $this
      */
     public function removeItem($itemId, $from)
     {
@@ -728,7 +725,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
                 $this->removeQuoteItem($itemId);
                 break;
             case 'cart':
-                if ($cart = $this->getCustomerCart()) {
+                $cart = $this->getCustomerCart();
+                if ($cart) {
                     $cart->removeItem($itemId);
                     $cart->collectTotals()
                         ->save();
@@ -736,16 +734,17 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
                 break;
             case 'wishlist':
-                if ($wishlist = $this->getCustomerWishlist()) {
+                if ($this->getCustomerWishlist()) {
+                    # todo: check load/delete
                     $item = Mage::getModel('wishlist/item')->load($itemId);
                     $item->delete();
                 }
 
                 break;
             case 'compared':
-                $item = Mage::getModel('catalog/product_compare_item')
-                    ->load($itemId)
-                    ->delete();
+                # todo: check load/delete
+                $item = Mage::getModel('catalog/product_compare_item')->load($itemId);
+                $item->delete();
                 break;
         }
 
@@ -755,8 +754,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     /**
      * Remove quote item
      *
-     * @param  int                                     $item
-     * @return Mage_Adminhtml_Model_Sales_Order_Create
+     * @param  int   $item
+     * @return $this
      */
     public function removeQuoteItem($item)
     {
@@ -770,9 +769,9 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      * $product can be either product id or product model
      * $config can be either buyRequest config, or just qty
      *
-     * @param  int|Mage_Catalog_Model_Product          $product
-     * @param  array|float|Varien_Object               $config
-     * @return Mage_Adminhtml_Model_Sales_Order_Create
+     * @param  int|Mage_Catalog_Model_Product $product
+     * @param  array|float|Varien_Object      $config
+     * @return $this
      */
     public function addProduct($product, $config = 1)
     {
@@ -839,10 +838,10 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             $config['qty'] = isset($config['qty']) ? (float) $config['qty'] : 1;
             try {
                 $this->addProduct($productId, $config);
-            } catch (Mage_Core_Exception $e) {
-                $this->getSession()->addError($e->getMessage());
-            } catch (Exception $e) {
-                return $e;
+            } catch (Mage_Core_Exception $mageCoreException) {
+                $this->getSession()->addError($mageCoreException->getMessage());
+            } catch (Exception $exception) {
+                return $exception;
             }
         }
 
@@ -852,8 +851,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     /**
      * Update quantity of order quote items
      *
-     * @param  array                                   $data
-     * @return Mage_Adminhtml_Model_Sales_Order_Create
+     * @param  array $data
+     * @return $this
      */
     public function updateQuoteItems($data)
     {
@@ -878,12 +877,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
                         }
 
                         $itemQty    = $itemQty > 0 ? $itemQty : 1;
-                        if (isset($info['custom_price'])) {
-                            $itemPrice  = $this->_parseCustomPrice($info['custom_price']);
-                        } else {
-                            $itemPrice = null;
-                        }
-
+                        $itemPrice  = isset($info['custom_price']) ? $this->_parseCustomPrice($info['custom_price']) : null;
                         $noDiscount = !isset($info['use_discount']);
 
                         if (empty($info['action']) || !empty($info['configured'])) {
@@ -901,11 +895,11 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
                         }
                     }
                 }
-            } catch (Mage_Core_Exception $e) {
+            } catch (Mage_Core_Exception $mageCoreException) {
                 $this->recollectCart();
-                throw $e;
-            } catch (Exception $e) {
-                Mage::logException($e);
+                throw $mageCoreException;
+            } catch (Exception $exception) {
+                Mage::logException($exception);
             }
 
             $this->recollectCart();
@@ -917,8 +911,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     /**
      * Parse additional options and sync them with product options
      *
-     * @param  string $additionalOptions
-     * @return array
+     * @param  string                 $additionalOptions
+     * @return array<string, mixed[]>
      */
     protected function _parseOptions(Mage_Sales_Model_Quote_Item $item, $additionalOptions)
     {
@@ -1068,7 +1062,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     }
 
     /**
-     * Retrieve oreder quote shipping address
+     * Retrieve order quote shipping address
      *
      * @return Mage_Sales_Model_Quote_Address
      */
@@ -1084,11 +1078,9 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      */
     protected function _getCustomerForm()
     {
-        if (is_null($this->_customerForm)) {
-            $this->_customerForm = Mage::getModel('customer/form')
-                ->setFormCode('adminhtml_checkout')
-                ->ignoreInvisible(false);
-        }
+        $this->_customerForm ??= Mage::getModel('customer/form')
+            ->setFormCode('adminhtml_checkout')
+            ->ignoreInvisible(false);
 
         return $this->_customerForm;
     }
@@ -1100,11 +1092,9 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      */
     protected function _getCustomerAddressForm()
     {
-        if (is_null($this->_customerAddressForm)) {
-            $this->_customerAddressForm = Mage::getModel('customer/form')
-                ->setFormCode('adminhtml_customer_address')
-                ->ignoreInvisible(false);
-        }
+        $this->_customerAddressForm ??= Mage::getModel('customer/form')
+            ->setFormCode('adminhtml_customer_address')
+            ->ignoreInvisible(false);
 
         return $this->_customerAddressForm;
     }
@@ -1279,9 +1269,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
     public function setPaymentData($data)
     {
-        if (!isset($data['method'])) {
-            $data['method'] = $this->getQuote()->getPayment()->getMethod();
-        }
+        $data['method'] ??= $this->getQuote()->getPayment()->getMethod();
 
         $this->getQuote()->getPayment()->importData($data);
         return $this;
@@ -1329,8 +1317,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     /**
      * Parse data retrieved from request
      *
-     * @param  array                                   $data
-     * @return Mage_Adminhtml_Model_Sales_Order_Create
+     * @param  array $data
+     * @return $this
      */
     public function importPostData($data)
     {
@@ -1602,8 +1590,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             }
         }
 
-        /** @var Mage_Sales_Model_Order $order */
-        $order = $service->submit();
+        $order = $service->submitOrder();
         $customer = $quote->getCustomer();
         if ((!$customer->getId() || !$customer->isInStore($this->getSession()->getStore()))
             && !$quote->getCustomerIsGuest()
@@ -1651,21 +1638,19 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
         $items = $this->getQuote()->getAllItems();
 
-        if (count($items) == 0) {
+        if (count($items) === 0) {
             $this->_errors[] = Mage::helper('adminhtml')->__('You need to specify order items.');
         }
 
         foreach ($items as $item) {
             $messages = $item->getMessage(false);
-            if ($item->getHasError() && is_array($messages) && !empty($messages)) {
+            if ($item->getHasError() && is_array($messages) && $messages !== []) {
                 $this->_errors = array_merge($this->_errors, $messages);
             }
         }
 
-        if (!$this->getQuote()->isVirtual()) {
-            if (!$this->getQuote()->getShippingAddress()->getShippingMethod()) {
-                $this->_errors[] = Mage::helper('adminhtml')->__('Shipping method must be specified.');
-            }
+        if (!$this->getQuote()->isVirtual() && !$this->getQuote()->getShippingAddress()->getShippingMethod()) {
+            $this->_errors[] = Mage::helper('adminhtml')->__('Shipping method must be specified.');
         }
 
         if (!$this->getQuote()->getPayment()->getMethod()) {
@@ -1679,8 +1664,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             } else {
                 try {
                     $method->validate();
-                } catch (Mage_Core_Exception $e) {
-                    $this->_errors[] = $e->getMessage();
+                } catch (Mage_Core_Exception $mageCoreException) {
+                    $this->_errors[] = $mageCoreException->getMessage();
                 }
             }
         }
@@ -1709,9 +1694,9 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             $host = $this->getSession()
                 ->getStore()
                 ->getConfig(Mage_Customer_Model_Customer::XML_PATH_DEFAULT_EMAIL_DOMAIN);
-            $account = $customer->getIncrementId() ? $customer->getIncrementId() : Carbon::now()->getTimestamp();
+            $account = $customer->getIncrementId() ? $customer->getIncrementId() : Mage::helper('core/clock')->getTimestamp();
             $email = $account . '@' . $host;
-            $account = $this->getData('account');
+            $account = $this->getDataByKey('account');
             $account['email'] = $email;
             $this->setData('account', $account);
         }
@@ -1721,8 +1706,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
     /**
      * Create customer model and assign it to quote
-     * @deprecated after 1.4.0.0.
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_0)]
     protected function _putCustomerIntoQuote()
     {
         if (!$this->getSession()->getCustomer()->getId()) {
@@ -1730,7 +1715,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             $customer = Mage::getModel('customer/customer');
 
             $customer->addData($this->getBillingAddress()->exportCustomerAddress()->getData())
-                     ->addData($this->getData('account'))
+                     ->addData($this->getDataByKey('account'))
                      ->setPassword($customer->generatePassword())
                      ->setWebsiteId($this->getSession()->getStore()->getWebsiteId())
                      ->setStoreId($this->getSession()->getStore()->getId())
@@ -1743,10 +1728,10 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             $customer->setStore($this->getSession()->getStore())
                 ->save();
             $this->getSession()->setCustomer($customer);
-            $customer->addData($this->getData('account'));
+            $customer->addData($this->getDataByKey('account'));
         } else {
             $customer = $this->getSession()->getCustomer();
-            $customer->addData($this->getData('account'));
+            $customer->addData($this->getDataByKey('account'));
         }
 
         $this->getQuote()->setCustomer($customer);
@@ -1757,8 +1742,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      * Save customer
      *
      * @param Mage_Customer_Model_Customer $order
-     * @deprecated after 1.4.0.0.
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_0)]
     protected function _saveCustomerAfterOrder($order)
     {
         if ($this->_customer) {
@@ -1819,8 +1804,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
     /**
      * @return $this
-     * @deprecated after 1.1.7
      */
+    #[Deprecated(message: 'after 1.1.7')]
     protected function _saveCustomer()
     {
         if (!$this->getSession()->getCustomer()->getId()) {
@@ -1830,7 +1815,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             $billingAddress = $this->getBillingAddress()->exportCustomerAddress();
 
             $customer->addData($billingAddress->getData())
-                ->addData($this->getData('account'))
+                ->addData($this->getDataByKey('account'))
                 ->setPassword($customer->generatePassword())
                 ->setWebsiteId($this->getSession()->getStore()->getWebsiteId())
                 ->setStoreId($this->getSession()->getStore()->getId())
@@ -1883,7 +1868,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
                 $customer->save();
             }
 
-            $customer->addData($this->getData('account'));
+            $customer->addData($this->getDataByKey('account'));
             /**
              * don't save account information, use it only for order creation
              */

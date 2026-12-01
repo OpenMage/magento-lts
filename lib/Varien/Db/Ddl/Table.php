@@ -212,8 +212,8 @@ class Varien_Db_Ddl_Table
     /**
      * Set table name
      *
-     * @param  string              $name
-     * @return Varien_Db_Ddl_Table
+     * @param  string $name
+     * @return $this
      */
     public function setName($name)
     {
@@ -228,8 +228,8 @@ class Varien_Db_Ddl_Table
     /**
      * Set schema name
      *
-     * @param  string              $name
-     * @return Varien_Db_Ddl_Table
+     * @param  string $name
+     * @return $this
      */
     public function setSchema($name)
     {
@@ -240,8 +240,8 @@ class Varien_Db_Ddl_Table
     /**
      * Set comment for table
      *
-     * @param  string              $comment
-     * @return Varien_Db_Ddl_Table
+     * @param  string $comment
+     * @return $this
      */
     public function setComment($comment)
     {
@@ -297,12 +297,12 @@ class Varien_Db_Ddl_Table
      * - 'primary_position', only for column in primary index. Default: count of primary columns + 1.
      * - 'identity' or 'auto_increment'. Default: FALSE.
      *
-     * @param  string              $name    the column name
-     * @param  string              $type    the column data type
-     * @param  array|int|string    $size    the column length
-     * @param  array               $options array of additional options
-     * @param  string              $comment column description
-     * @return Varien_Db_Ddl_Table
+     * @param  string            $name    the column name
+     * @param  string            $type    the column data type
+     * @param  array|int|string  $size    the column length
+     * @param  array             $options array of additional options
+     * @param  string            $comment column description
+     * @return $this
      * @throws Zend_Db_Exception
      */
     public function addColumn($name, $type, $size = null, $options = [], $comment = null)
@@ -345,17 +345,13 @@ class Varien_Db_Ddl_Table
         // Prepare different properties
         switch ($type) {
             case self::TYPE_BOOLEAN:
+            case self::TYPE_DATE:
+            case self::TYPE_DATETIME:
+            case self::TYPE_TIMESTAMP:
                 break;
-
             case self::TYPE_SMALLINT:
             case self::TYPE_INTEGER:
             case self::TYPE_BIGINT:
-                if (!empty($options['unsigned'])) {
-                    $unsigned = true;
-                }
-
-                break;
-
             case self::TYPE_FLOAT:
                 if (!empty($options['unsigned'])) {
                     $unsigned = true;
@@ -371,7 +367,7 @@ class Varien_Db_Ddl_Table
                 $scale      = 0;
                 // parse size value
                 if (is_array($size)) {
-                    if (count($size) == 2) {
+                    if (count($size) === 2) {
                         $size       = array_values($size);
                         $precision  = $size[0];
                         $scale      = $size[1];
@@ -395,10 +391,6 @@ class Varien_Db_Ddl_Table
                 }
 
                 break;
-            case self::TYPE_DATE:
-            case self::TYPE_DATETIME:
-            case self::TYPE_TIMESTAMP:
-                break;
             case self::TYPE_TEXT:
             case self::TYPE_BLOB:
             case self::TYPE_VARBINARY:
@@ -421,9 +413,8 @@ class Varien_Db_Ddl_Table
             if (isset($options['primary_position'])) {
                 $primaryPosition = (int) $options['primary_position'];
             } else {
-                $primaryPosition = 0;
-                foreach ($this->_columns as $v) {
-                    if ($v['PRIMARY']) {
+                foreach ($this->_columns as $column) {
+                    if ($column['PRIMARY']) {
                         $primaryPosition++;
                     }
                 }
@@ -434,9 +425,7 @@ class Varien_Db_Ddl_Table
             $identity = true;
         }
 
-        if ($comment === null) {
-            $comment = ucfirst($name);
-        }
+        $comment ??= ucfirst($name);
 
         $upperName = strtoupper($name);
         $this->_columns[$upperName] = [
@@ -462,13 +451,13 @@ class Varien_Db_Ddl_Table
     /**
      * Add Foreign Key to table
      *
-     * @param  string              $fkName    the foreign key name
-     * @param  string              $column    the foreign key column name
-     * @param  string              $refTable  the reference table name
-     * @param  string              $refColumn the reference table column name
-     * @param  string              $onDelete  the action on delete row
-     * @param  string              $onUpdate  the action on update
-     * @return Varien_Db_Ddl_Table
+     * @param  string            $fkName    the foreign key name
+     * @param  string            $column    the foreign key column name
+     * @param  string            $refTable  the reference table name
+     * @param  string            $refColumn the reference table column name
+     * @param  string            $onDelete  the action on delete row
+     * @param  string            $onUpdate  the action on update
+     * @return $this
      * @throws Zend_Db_Exception
      */
     public function addForeignKey($fkName, $column, $refTable, $refColumn, $onDelete = null, $onUpdate = null)
@@ -515,10 +504,10 @@ class Varien_Db_Ddl_Table
     /**
      * Add index to table
      *
-     * @param  string              $indexName the index name
-     * @param  array|string        $fields    array of columns or column string
-     * @param  array               $options   array of additional options
-     * @return Varien_Db_Ddl_Table
+     * @param  string       $indexName the index name
+     * @param  array|string $fields    array of columns or column string
+     * @param  array        $options   array of additional options
+     * @return $this
      */
     public function addIndex($indexName, $fields, $options = [])
     {
@@ -560,7 +549,7 @@ class Varien_Db_Ddl_Table
             $position++;
         }
 
-        if (empty($columns)) {
+        if ($columns === []) {
             throw new Zend_Db_Exception('Columns for index are not defined');
         }
 
@@ -595,8 +584,8 @@ class Varien_Db_Ddl_Table
     /**
      * Set column, formatted according to DDL Table format, into columns structure
      *
-     * @param  array               $column
-     * @return Varien_Db_Ddl_Table
+     * @param  array $column
+     * @return $this
      */
     public function setColumn($column)
     {
@@ -696,7 +685,7 @@ class Varien_Db_Ddl_Table
      */
     protected function _normalizeIndexColumnPosition($columns)
     {
-        uasort($columns, [$this, '_sortIndexColumnPosition']);
+        uasort($columns, $this->_sortIndexColumnPosition(...));
         $position = 0;
         foreach (array_keys($columns) as $columnId) {
             $columns[$columnId]['POSITION'] = $position;
@@ -714,7 +703,7 @@ class Varien_Db_Ddl_Table
      */
     protected function _normalizeColumnPosition($columns)
     {
-        uasort($columns, [$this, '_sortColumnPosition']);
+        uasort($columns, $this->_sortColumnPosition(...));
         $position = 0;
         foreach (array_keys($columns) as $columnId) {
             $columns[$columnId]['COLUMN_POSITION'] = $position;

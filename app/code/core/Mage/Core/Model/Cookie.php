@@ -7,7 +7,6 @@
  * @package    Mage_Core
  */
 
-use Carbon\Carbon;
 use Mage_Adminhtml_Model_System_Config_Source_Cookie_Samesite as CookieSameSite;
 
 /**
@@ -55,9 +54,7 @@ class Mage_Core_Model_Cookie
      */
     public function getStore()
     {
-        if (is_null($this->_store)) {
-            $this->_store = Mage::app()->getStore();
-        }
+        $this->_store ??= Mage::app()->getStore();
 
         return $this->_store;
     }
@@ -196,11 +193,7 @@ class Mage_Core_Model_Cookie
         }
 
         // Use secure cookie if unsecure base url is actually secure
-        if (str_starts_with($this->getStore()->getBaseUrl(Mage_Core_Model_Store::URL_TYPE_LINK, false), 'https:')) {
-            return true;
-        }
-
-        return false;
+        return str_starts_with($this->getStore()->getBaseUrl(Mage_Core_Model_Store::URL_TYPE_LINK, false), 'https:');
     }
 
     /**
@@ -233,31 +226,17 @@ class Mage_Core_Model_Cookie
             $period = $this->getLifetime();
         }
 
-        if ($period == 0) {
-            $expire = 0;
-        } else {
-            $expire = Carbon::now()->getTimestamp() + $period;
-        }
+        $expire = $period == 0 ? 0 : Mage::helper('core/clock')->getTimestamp() + $period;
 
-        if (is_null($path)) {
-            $path = $this->getPath();
-        }
+        $path ??= $this->getPath();
 
-        if (is_null($domain)) {
-            $domain = $this->getDomain();
-        }
+        $domain ??= $this->getDomain();
 
-        if (is_null($secure)) {
-            $secure = $this->isSecure();
-        }
+        $secure ??= $this->isSecure();
 
-        if (is_null($httponly)) {
-            $httponly = $this->getHttponly();
-        }
+        $httponly ??= $this->getHttponly();
 
-        if (is_null($sameSite)) {
-            $sameSite = $this->getSameSite();
-        }
+        $sameSite ??= $this->getSameSite();
 
         if ($sameSite === CookieSameSite::NONE) {
             // Enforce specification SameSite None requires secure

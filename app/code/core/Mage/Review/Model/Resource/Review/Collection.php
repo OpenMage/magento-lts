@@ -12,7 +12,7 @@
  *
  * @package    Mage_Review
  *
- * @method Mage_Review_Model_Review[] getItems()
+ * @extends Mage_Core_Model_Resource_Db_Collection_Abstract<Mage_Review_Model_Review>
  */
 class Mage_Review_Model_Resource_Review_Collection extends Mage_Core_Model_Resource_Db_Collection_Abstract
 {
@@ -73,8 +73,9 @@ class Mage_Review_Model_Resource_Review_Collection extends Mage_Core_Model_Resou
     /**
      * init select
      *
-     * @return Mage_Review_Model_Resource_Review_Collection
+     * @return $this
      */
+    #[Override]
     protected function _initSelect()
     {
         parent::_initSelect();
@@ -253,6 +254,7 @@ class Mage_Review_Model_Resource_Review_Collection extends Mage_Core_Model_Resou
      * @param  bool  $logQuery
      * @return $this
      */
+    #[Override]
     public function load($printQuery = false, $logQuery = false)
     {
         if ($this->isLoaded()) {
@@ -284,9 +286,7 @@ class Mage_Review_Model_Resource_Review_Collection extends Mage_Core_Model_Resou
                 ->where($inCond);
             $result = $adapter->fetchAll($select);
             foreach ($result as $row) {
-                if (!isset($storesToReviews[$row['review_id']])) {
-                    $storesToReviews[$row['review_id']] = [];
-                }
+                $storesToReviews[$row['review_id']] ??= [];
 
                 $storesToReviews[$row['review_id']][] = $row['store_id'];
             }

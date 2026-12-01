@@ -52,7 +52,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option extends Mage_Bun
     /**
      * Retrieve default values for template
      *
-     * @return array
+     * @return array<int, bool|float|int>
      */
     protected function _getDefaultValues()
     {
@@ -125,7 +125,7 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option extends Mage_Bun
             return ($selection->getSelectionId() == $this->_getSelectedOptions());
         }
 
-        if (is_array($selectedOptions) && !empty($selectedOptions)) {
+        if (is_array($selectedOptions) && $selectedOptions !== []) {
             return in_array($selection->getSelectionId(), $this->_getSelectedOptions());
         }
 
@@ -161,13 +161,14 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option extends Mage_Bun
      *
      * @return Mage_Catalog_Model_Product
      */
+    #[Override]
     public function getProduct()
     {
         if (!$this->hasData('product')) {
             $this->setData('product', Mage::registry('current_product'));
         }
 
-        return $this->getData('product');
+        return $this->getDataByKey('product');
     }
 
     /**

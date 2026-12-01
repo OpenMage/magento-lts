@@ -240,7 +240,7 @@ class Mage_ImportExport_Model_Import_Entity_Customer extends Mage_ImportExport_M
                 }
             }
 
-            if ($idToDelete) {
+            if ($idToDelete !== []) {
                 $this->_connection->query(
                     $this->_connection->quoteInto(
                         "DELETE FROM `{$this->_entityTable}` WHERE `entity_id` IN (?)",
@@ -324,9 +324,7 @@ class Mage_ImportExport_Model_Import_Entity_Customer extends Mage_ImportExport_M
         foreach (Mage::getResourceModel('customer/customer_collection') as $customer) {
             $email = $customer->getEmail();
 
-            if (!isset($this->_oldCustomers[$email])) {
-                $this->_oldCustomers[$email] = [];
-            }
+            $this->_oldCustomers[$email] ??= [];
 
             $this->_oldCustomers[$email][$this->_websiteIdToCode[$customer->getWebsiteId()]] = $customer->getId();
         }
@@ -490,6 +488,7 @@ class Mage_ImportExport_Model_Import_Entity_Customer extends Mage_ImportExport_M
     /**
      * Save customer attributes.
      *
+     * @param  non-empty-array<non-empty-array>[] $attributesData
      * @return $this
      */
     protected function _saveCustomerAttributes(array $attributesData)
@@ -517,17 +516,17 @@ class Mage_ImportExport_Model_Import_Entity_Customer extends Mage_ImportExport_M
     /**
      * Update and insert data in entity table.
      *
-     * @param  array $entityRowsIn Row for insert
-     * @param  array $entityRowsUp Row for update
+     * @param  array<int, array<string, mixed>> $entityRowsIn Row for insert
+     * @param  array<int, array<string, mixed>> $entityRowsUp Row for update
      * @return $this
      */
     protected function _saveCustomerEntity(array $entityRowsIn, array $entityRowsUp)
     {
-        if ($entityRowsIn) {
+        if ($entityRowsIn !== []) {
             $this->_connection->insertMultiple($this->_entityTable, $entityRowsIn);
         }
 
-        if ($entityRowsUp) {
+        if ($entityRowsUp !== []) {
             $this->_connection->insertOnDuplicate(
                 $this->_entityTable,
                 $entityRowsUp,
@@ -579,7 +578,7 @@ class Mage_ImportExport_Model_Import_Entity_Customer extends Mage_ImportExport_M
         if (strlen(trim($rowData[self::COL_EMAIL]))) {
             $scope = self::SCOPE_DEFAULT;
         } elseif ($foundOptions) {
-            $scope = self::SCOPE_OPTIONS;
+            $scope = self::SCOPE_OPTIONS; /** @phpstan-ignore assign.redundant */
         } elseif (strlen(trim($rowData[self::COL_POSTCODE]))) {
             $scope = self::SCOPE_ADDRESS;
         }
@@ -593,9 +592,14 @@ class Mage_ImportExport_Model_Import_Entity_Customer extends Mage_ImportExport_M
      * @param  string $attrCode
      * @return bool
      */
+    #[Override]
     public function isAttributeParticular($attrCode)
     {
-        return parent::isAttributeParticular($attrCode) || $this->_addressEntity->isAttributeParticular($attrCode);
+        if (parent::isAttributeParticular($attrCode)) {
+            return true;
+        }
+
+        return $this->_addressEntity->isAttributeParticular($attrCode);
     }
 
     /**

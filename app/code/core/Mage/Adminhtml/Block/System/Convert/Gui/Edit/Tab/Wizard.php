@@ -41,6 +41,7 @@ class Mage_Adminhtml_Block_System_Convert_Gui_Edit_Tab_Wizard extends Mage_Admin
     /**
      * @return $this
      */
+    #[Override]
     protected function _prepareLayout()
     {
         if ($head = $this->getLayout()->getBlock('head')) {
@@ -85,10 +86,8 @@ class Mage_Adminhtml_Block_System_Convert_Gui_Edit_Tab_Wizard extends Mage_Admin
      */
     public function getValue($key, $default = '', $defaultNew = null)
     {
-        if ($defaultNew !== null) {
-            if ($this->getProfileId() == 0) {
-                $default = $defaultNew;
-            }
+        if ($defaultNew !== null && $this->getProfileId() == 0) {
+            $default = $defaultNew;
         }
 
         $value = $this->getData($key);
@@ -155,7 +154,7 @@ class Mage_Adminhtml_Block_System_Convert_Gui_Edit_Tab_Wizard extends Mage_Admin
      */
     public function getProductTypeFilterOptions()
     {
-        $options = Mage::getSingleton('catalog/product_type')->getOptionArray();
+        $options = Mage::getSingleton('catalog/product_type')::getOptionArray();
         array_splice($options, 0, 0, ['' => $this->__('Any Type')]);
         return $options;
     }
@@ -185,7 +184,7 @@ class Mage_Adminhtml_Block_System_Convert_Gui_Edit_Tab_Wizard extends Mage_Admin
      */
     public function getProductVisibilityFilterOptions()
     {
-        $options = Mage::getSingleton('catalog/product_visibility')->getOptionArray();
+        $options = Mage::getSingleton('catalog/product_visibility')::getOptionArray();
         array_splice($options, 0, 0, ['' => $this->__('Any Visibility')]);
         return $options;
     }
@@ -195,7 +194,7 @@ class Mage_Adminhtml_Block_System_Convert_Gui_Edit_Tab_Wizard extends Mage_Admin
      */
     public function getProductStatusFilterOptions()
     {
-        $options = Mage::getSingleton('catalog/product_status')->getOptionArray();
+        $options = Mage::getSingleton('catalog/product_status')::getOptionArray();
         array_splice($options, 0, 0, ['' => $this->__('Any Status')]);
         return $options;
     }
@@ -247,9 +246,7 @@ class Mage_Adminhtml_Block_System_Convert_Gui_Edit_Tab_Wizard extends Mage_Admin
      */
     protected function _getStoreModel()
     {
-        if (is_null($this->_storeModel)) {
-            $this->_storeModel = Mage::getSingleton('adminhtml/system_store');
-        }
+        $this->_storeModel ??= Mage::getSingleton('adminhtml/system_store');
 
         return $this->_storeModel;
     }

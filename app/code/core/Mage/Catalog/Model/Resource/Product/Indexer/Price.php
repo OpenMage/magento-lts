@@ -206,7 +206,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Price extends Mage_Index_Model
         $pCount = $write->fetchOne($select);
 
         // if affected more 30% of all products - run reindex all products
-        if ($pCount * 0.3 < count($processIds)) {
+        if ((int) $pCount * 0.3 < count($processIds)) {
             return $this->reindexAll();
         }
 
@@ -221,7 +221,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Price extends Mage_Index_Model
         $bCount = $write->fetchOne($select);
 
         // if affected with relations more 30% of all products - run reindex all products
-        if ($pCount * 0.3 < count($processIds) + $aCount + $bCount) {
+        if ((int) $pCount * 0.3 < count($processIds) + $aCount + $bCount) {
             return $this->reindexAll();
         }
 
@@ -271,7 +271,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Price extends Mage_Index_Model
             }
         }
 
-        if (!empty($notCompositeIds)) {
+        if ($notCompositeIds !== []) {
             $select = $write->select()
                 ->from(
                     ['l' => $this->getTable('catalog/product_relation')],
@@ -293,7 +293,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Price extends Mage_Index_Model
             }
         }
 
-        if (!empty($compositeIds)) {
+        if ($compositeIds !== []) {
             $this->_copyRelationIndexData($compositeIds, $notCompositeIds);
         }
 
@@ -317,9 +317,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Price extends Mage_Index_Model
      */
     protected function _getIndexer($productTypeId)
     {
-        if ($productTypeId === null) {
-            $productTypeId = '';
-        }
+        $productTypeId ??= '';
 
         $types = $this->getTypeIndexers();
         if (!isset($types[$productTypeId])) {
@@ -338,7 +336,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Price extends Mage_Index_Model
     {
         if (is_null($this->_indexers)) {
             $this->_indexers = [];
-            $types = Mage::getSingleton('catalog/product_type')->getTypesByPriority();
+            $types = Mage::getSingleton('catalog/product_type')::getTypesByPriority();
             foreach ($types as $typeId => $typeInfo) {
                 $modelName = $typeInfo['price_indexer'] ?? $this->_defaultPriceIndexer;
                 $isComposite = !empty($typeInfo['composite']);
@@ -362,6 +360,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Price extends Mage_Index_Model
      * @throws Mage_Core_Exception
      * @throws Zend_Db_Exception
      */
+    #[Override]
     public function reindexAll()
     {
         $this->useIdxTable(true);
@@ -603,7 +602,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Price extends Mage_Index_Model
             $table = $this->_getWebsiteDateTable();
             $write->delete($table);
 
-            if ($data) {
+            if ($data !== []) {
                 $write->insertMultiple($table, $data);
             }
 
@@ -622,6 +621,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Price extends Mage_Index_Model
      * @param  string $table
      * @return string
      */
+    #[Override]
     public function getIdxTable($table = null)
     {
         if ($this->useIdxTable()) {

@@ -12,10 +12,9 @@
  *
  * @package    Mage_Eav
  *
- * @method Mage_Eav_Model_Entity_Attribute          getFirstItem()
- * @method Mage_Eav_Model_Entity_Attribute          getItemById(int $value)
- * @method Mage_Eav_Model_Entity_Attribute[]        getItems()
  * @method Mage_Eav_Model_Resource_Entity_Attribute getResource()
+ *
+ * @extends Mage_Core_Model_Resource_Db_Collection_Abstract<Mage_Eav_Model_Entity_Attribute>
  */
 class Mage_Eav_Model_Resource_Entity_Attribute_Collection extends Mage_Core_Model_Resource_Db_Collection_Abstract
 {
@@ -44,7 +43,7 @@ class Mage_Eav_Model_Resource_Entity_Attribute_Collection extends Mage_Core_Mode
     /**
      * Return array of fields to load attribute values
      *
-     * @return array
+     * @return array<int, string>
      */
     protected function _getLoadDataFields()
     {
@@ -367,6 +366,7 @@ class Mage_Eav_Model_Resource_Entity_Attribute_Collection extends Mage_Core_Mode
      *
      * @return $this
      */
+    #[Override]
     protected function _afterLoadData()
     {
         $this->_addSetInfo();
@@ -378,8 +378,8 @@ class Mage_Eav_Model_Resource_Entity_Attribute_Collection extends Mage_Core_Mode
      * Load is used in configurable products flag
      *
      * @return $this
-     * @deprecated
      */
+    #[Deprecated]
     public function checkConfigurableProducts()
     {
         return $this;

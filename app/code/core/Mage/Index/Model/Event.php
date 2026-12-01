@@ -7,8 +7,6 @@
  * @package    Mage_Index
  */
 
-use Carbon\Carbon;
-
 /**
  * @package    Mage_Index
  *
@@ -204,7 +202,7 @@ class Mage_Index_Model_Event extends Mage_Core_Model_Abstract
     public function cleanNewData()
     {
         $processIds = $this->getProcessIds();
-        if (!is_array($processIds) || empty($processIds)) {
+        if (!is_array($processIds) || $processIds === []) {
             return $this;
         }
 
@@ -229,10 +227,10 @@ class Mage_Index_Model_Event extends Mage_Core_Model_Abstract
     /**
      * Get event old data array
      *
-     * @param  bool  $useNamespace
-     * @return array
-     * @deprecated since 1.6.2.0
+     * @param  bool        $useNamespace
+     * @return array<void>
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_2_0)]
     public function getOldData($useNamespace = true)
     {
         return [];
@@ -266,8 +264,8 @@ class Mage_Index_Model_Event extends Mage_Core_Model_Abstract
      * @param  array|string $key
      * @param  null|mixed   $value
      * @return $this
-     * @deprecated since 1.6.2.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_2_0)]
     public function addOldData($key, $value = null)
     {
         return $this;
@@ -288,9 +286,7 @@ class Mage_Index_Model_Event extends Mage_Core_Model_Abstract
         }
 
         if ($this->_dataNamespace) {
-            if (!isset($newData[$this->_dataNamespace])) {
-                $newData[$this->_dataNamespace] = [];
-            }
+            $newData[$this->_dataNamespace] ??= [];
 
             $newData[$this->_dataNamespace] = array_merge($newData[$this->_dataNamespace], $key);
         } else {
@@ -328,12 +324,13 @@ class Mage_Index_Model_Event extends Mage_Core_Model_Abstract
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeSave()
     {
         $newData = $this->getNewData(false);
         $this->setNewData(serialize($newData));
         if (!$this->hasCreatedAt()) {
-            $this->setCreatedAt($this->_getResource()->formatDate(Carbon::now()->getTimestamp(), true));
+            $this->setCreatedAt($this->_getResource()->formatDate($this->getClockHelper()->getTimestamp(), true));
         }
 
         return parent::_beforeSave();

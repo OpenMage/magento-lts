@@ -16,6 +16,7 @@ class Mage_Paypal_HostedproController extends Mage_Core_Controller_Front_Action
 {
     /**
      * When a customer return to website from gateway.
+     * @return void
      */
     public function returnAction()
     {
@@ -28,6 +29,7 @@ class Mage_Paypal_HostedproController extends Mage_Core_Controller_Front_Action
 
     /**
      * When a customer cancel payment from gateway.
+     * @return void
      */
     public function cancelAction()
     {
@@ -50,6 +52,16 @@ class Mage_Paypal_HostedproController extends Mage_Core_Controller_Front_Action
         $gotoSection = false;
         /** @var Mage_Paypal_Helper_Checkout $helper */
         $helper = Mage::helper('paypal/checkout');
+
+        /**
+         * This is a gateway return URL entered cross-site, so it cannot carry a form key. Only the
+         * nonce minted for the last placed order of this payment method may cancel that order.
+         */
+        $nonce = $this->getRequest()->getParam(Mage_Paypal_Helper_Checkout::CANCEL_NONCE_PARAM);
+        if (!$helper->canCancelLastRealOrder($nonce, Mage_Paypal_Model_Config::METHOD_HOSTEDPRO)) {
+            return $gotoSection;
+        }
+
         $helper->cancelCurrentOrder($errorMsg);
         if ($helper->restoreQuote()) {
             return 'payment';

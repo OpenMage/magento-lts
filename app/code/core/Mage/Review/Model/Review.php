@@ -42,9 +42,7 @@ class Mage_Review_Model_Review extends Mage_Core_Model_Abstract
      */
     protected $_eventPrefix = 'review';
 
-    /**
-     * @deprecated after 1.3.2.4
-     */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_3_2_4)]
     public const ENTITY_PRODUCT = 1;
 
     /**
@@ -155,7 +153,7 @@ class Mage_Review_Model_Review extends Mage_Core_Model_Abstract
         ));
 
         $errors = $validator->getErrorMessages($violations);
-        if (!$errors) {
+        if (!$errors instanceof ArrayObject) {
             return true;
         }
 
@@ -167,6 +165,7 @@ class Mage_Review_Model_Review extends Mage_Core_Model_Abstract
      *
      * @return $this
      */
+    #[Override]
     protected function _afterDeleteCommit()
     {
         $this->getResource()->afterDeleteCommit($this);
@@ -210,6 +209,7 @@ class Mage_Review_Model_Review extends Mage_Core_Model_Abstract
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeDelete()
     {
         $this->_protectFromNonAdmin();

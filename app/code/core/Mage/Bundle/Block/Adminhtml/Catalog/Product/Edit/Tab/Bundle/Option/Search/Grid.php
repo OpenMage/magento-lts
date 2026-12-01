@@ -18,6 +18,8 @@
  */
 class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search_Grid extends Mage_Adminhtml_Block_Widget_Grid
 {
+    protected string $_eventPrefix = 'bundle_adminhtml_catalog_product_edit_tab_bundle_option_search_grid';
+
     public function __construct()
     {
         parent::__construct();
@@ -32,6 +34,7 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search_
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeToHtml()
     {
         $this->setId($this->getId() . '_' . $this->getIndex());
@@ -42,9 +45,10 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search_
     }
 
     /**
-     * @return $this
+     * @inheritDoc
      * @throws Mage_Core_Model_Store_Exception
      */
+    #[Override]
     protected function _prepareCollection()
     {
         $collection = Mage::getModel('catalog/product')->getCollection()
@@ -61,7 +65,7 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search_
             ]);
 
         if ($products = $this->_getProducts()) {
-            $collection->addIdFilter($this->_getProducts(), true);
+            $collection->addIdFilter($products, true);
         }
 
         if ($this->getFirstShow()) {
@@ -75,10 +79,13 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search_
     }
 
     /**
-     * @return $this
+     * @inheritDoc
+     * @throws Exception
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
+     * @throws Zend_Cache_Exception
      */
+    #[Override]
     protected function _prepareColumns()
     {
         $this->addColumn('id', [
@@ -146,9 +153,10 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search_
     }
 
     /**
-     * @return string
+     * @inheritDoc
      * @throws Exception
      */
+    #[Override]
     public function getGridUrl()
     {
         return $this->getUrl('*/bundle_selection/grid', ['index' => $this->getIndex(), 'productss' => implode(',', $this->_getProducts())]);
@@ -169,11 +177,11 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search_
      */
     protected function _getProducts()
     {
-        if ($products = $this->getRequest()->getPost('products', null)) {
+        if ($products = $this->getRequest()->getPost('products')) {
             return $products;
         }
 
-        if ($productss = $this->getRequest()->getParam('productss', null)) {
+        if ($productss = $this->getRequest()->getParam('productss')) {
             return explode(',', $productss);
         }
 
@@ -182,6 +190,7 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search_
 
     /**
      * @return Mage_Core_Model_Store
+     * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */
     public function getStore()

@@ -16,6 +16,7 @@ class Mage_Core_Model_Input_Filter_MaliciousCode implements Zend_Filter_Interfac
 {
     /**
      * Regular expressions for cutting malicious code
+     * @var string[]
      */
     protected array $_expressions = [
         //comments, must be first
@@ -41,8 +42,8 @@ class Mage_Core_Model_Input_Filter_MaliciousCode implements Zend_Filter_Interfac
     ];
 
     /**
-     * @param  null|array|string $value
-     * @return array|string
+     * @param  null|array|string                          $value
+     * @return ($value is array ? array<string> : string)
      */
     public function filter($value)
     {
@@ -93,7 +94,7 @@ class Mage_Core_Model_Input_Filter_MaliciousCode implements Zend_Filter_Interfac
      */
     public function linkFilter($html, $removeWrapper = true)
     {
-        if (stristr($html, '<a ') === false) {
+        if ($html === '' || stristr($html, '<a ') === false) {
             return $html;
         }
 

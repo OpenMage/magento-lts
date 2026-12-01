@@ -23,6 +23,7 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
      *
      * @return Mage_Adminhtml_Model_Session
      */
+    #[Override]
     protected function _getSession()
     {
         return Mage::getSingleton('adminhtml/session');
@@ -30,6 +31,7 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Display cache management grid
+     * @return void
      */
     public function indexAction()
     {
@@ -42,10 +44,13 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Flush cache storage
+     * @return void
      */
     public function flushAllAction()
     {
-        Mage::app()->getCacheInstance()->flush();
+        Mage::app()->getConfig()->cleanAndWarmCache(static function (): bool {
+            return Mage::app()->getCacheInstance()->flush();
+        });
         Mage::dispatchEvent('adminhtml_cache_flush_all');
         $this->_getSession()->addSuccess(Mage::helper('adminhtml')->__('The cache storage has been flushed.'));
         $this->_redirect('*/*');
@@ -53,21 +58,15 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Flush all magento cache
+     * @return void
      */
     public function flushSystemAction()
     {
-        Mage::app()->getCacheInstance()->banUse('config');
-        Mage::getConfig()->reinit();
-        Mage::getConfig()->getCacheSaveLock(30, true);
-        try {
+        Mage::app()->getConfig()->cleanAndWarmCache(static function (): void {
             Mage::app()->cleanCache();
             Mage_Core_Model_Resource_Setup::applyAllUpdates();
             Mage_Core_Model_Resource_Setup::applyAllDataUpdates();
-            Mage::app()->getCacheInstance()->unbanUse('config');
-            Mage::getConfig()->saveCache();
-        } finally {
-            Mage::getConfig()->releaseCacheSaveLock();
-        }
+        });
 
         Mage::dispatchEvent('adminhtml_cache_flush_system');
         $this->_getSession()->addSuccess(Mage::helper('adminhtml')->__('The OpenMage cache has been flushed and updates applied.'));
@@ -76,6 +75,7 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Mass action for cache enabling
+     * @return void
      */
     public function massEnableAction()
     {
@@ -100,6 +100,7 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Mass action for cache disabling
+     * @return void
      */
     public function massDisableAction()
     {
@@ -113,7 +114,7 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
                 $updatedTypes++;
             }
 
-            $tags = Mage::app()->getCacheInstance()->cleanType($code);
+            Mage::app()->getCacheInstance()->cleanType($code);
         }
 
         if ($updatedTypes > 0) {
@@ -126,14 +127,15 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Mass action for cache refresh
+     * @return void
      */
     public function massRefreshAction()
     {
         $types = $this->getRequest()->getParam('types');
         $updatedTypes = 0;
-        if (!empty($types)) {
+        if (is_array($types) && $types !== []) {
             foreach ($types as $type) {
-                $tags = Mage::app()->getCacheInstance()->cleanType($type);
+                Mage::app()->getCacheInstance()->cleanType($type);
                 Mage::dispatchEvent('adminhtml_cache_refresh_type', ['type' => $type]);
                 $updatedTypes++;
             }
@@ -148,6 +150,7 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Clean JS/css files cache
+     * @return void
      */
     public function cleanMediaAction()
     {
@@ -157,11 +160,11 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
             $this->_getSession()->addSuccess(
                 Mage::helper('adminhtml')->__('The JavaScript/CSS cache has been cleaned.'),
             );
-        } catch (Mage_Core_Exception $e) {
-            $this->_getSession()->addError($e->getMessage());
-        } catch (Exception $e) {
+        } catch (Mage_Core_Exception $mageCoreException) {
+            $this->_getSession()->addError($mageCoreException->getMessage());
+        } catch (Exception $exception) {
             $this->_getSession()->addException(
-                $e,
+                $exception,
                 Mage::helper('adminhtml')->__('An error occurred while clearing the JavaScript/CSS cache.'),
             );
         }
@@ -171,6 +174,7 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Clean catalog files cache
+     * @return void
      */
     public function cleanImagesAction()
     {
@@ -180,11 +184,11 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
             $this->_getSession()->addSuccess(
                 Mage::helper('adminhtml')->__('The image cache was cleaned.'),
             );
-        } catch (Mage_Core_Exception $e) {
-            $this->_getSession()->addError($e->getMessage());
-        } catch (Exception $e) {
+        } catch (Mage_Core_Exception $mageCoreException) {
+            $this->_getSession()->addError($mageCoreException->getMessage());
+        } catch (Exception $exception) {
             $this->_getSession()->addException(
-                $e,
+                $exception,
                 Mage::helper('adminhtml')->__('An error occurred while clearing the image cache.'),
             );
         }
@@ -194,6 +198,7 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
 
     /**
      * Clean configurable swatches files cache
+     * @return void
      */
     public function cleanSwatchesAction()
     {
@@ -203,11 +208,11 @@ class Mage_Adminhtml_CacheController extends Mage_Adminhtml_Controller_Action
             $this->_getSession()->addSuccess(
                 Mage::helper('adminhtml')->__('The configurable swatches image cache was cleaned.'),
             );
-        } catch (Mage_Core_Exception $e) {
-            $this->_getSession()->addError($e->getMessage());
-        } catch (Exception $e) {
+        } catch (Mage_Core_Exception $mageCoreException) {
+            $this->_getSession()->addError($mageCoreException->getMessage());
+        } catch (Exception $exception) {
             $this->_getSession()->addException(
-                $e,
+                $exception,
                 Mage::helper('adminhtml')->__('An error occurred while clearing the configurable swatches image cache.'),
             );
         }

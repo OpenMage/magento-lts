@@ -139,9 +139,9 @@ class Mage_Paypal_Model_Config
     /**
      * Authorization amounts for Account Verification
      *
-     * @deprecated since 1.6.2.0
      * @var int
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_2_0)]
     public const AUTHORIZATION_AMOUNT_ZERO = 0;
 
     public const AUTHORIZATION_AMOUNT_ONE = 1;
@@ -652,7 +652,7 @@ class Mage_Paypal_Model_Config
         if ($params) {
             $method = array_shift($params);
             $this->setMethod($method);
-            if ($params) {
+            if ($params !== []) {
                 $storeId = array_shift($params);
                 $this->setStoreId($storeId);
             }
@@ -706,13 +706,8 @@ class Mage_Paypal_Model_Config
      */
     public function isMethodActive($method)
     {
-        if ($this->isMethodSupportedForCountry($method)
-            && Mage::getStoreConfigFlag("payment/{$method}/active", $this->_storeId)
-        ) {
-            return true;
-        }
-
-        return false;
+        return $this->isMethodSupportedForCountry($method)
+            && Mage::getStoreConfigFlag("payment/{$method}/active", $this->_storeId);
     }
 
     /**
@@ -724,9 +719,7 @@ class Mage_Paypal_Model_Config
      */
     public function isMethodAvailable($methodCode = null)
     {
-        if ($methodCode === null) {
-            $methodCode = $this->getMethodCode();
-        }
+        $methodCode ??= $this->getMethodCode();
 
         $result = true;
 
@@ -821,6 +814,25 @@ class Mage_Paypal_Model_Config
         return $value;
     }
 
+
+    /**
+     * Config field magic isset
+     */
+    public function __isset(string $key): bool
+    {
+        if (array_key_exists($key, $this->_config)) {
+            return true;
+        }
+
+        $underscored = strtolower(preg_replace('/(.)([A-Z])/', '$1_$2', $key));
+        if (array_key_exists($underscored, $this->_config)) {
+            return true;
+        }
+
+        $path = $this->_getSpecificConfigPath($underscored);
+        return $path !== null;
+    }
+
     /**
      * Perform additional config value preparation and return new value if needed
      *
@@ -885,20 +897,12 @@ class Mage_Paypal_Model_Config
      */
     public function isMethodSupportedForCountry($method = null, $countryCode = null)
     {
-        if ($method === null) {
-            $method = $this->getMethodCode();
-        }
+        $method ??= $this->getMethodCode();
 
-        if ($countryCode === null) {
-            $countryCode = $this->getMerchantCountry();
-        }
+        $countryCode ??= $this->getMerchantCountry();
 
         $countryMethods = $this->getCountryMethods($countryCode);
-        if (in_array($method, $countryMethods)) {
-            return true;
-        }
-
-        return false;
+        return in_array($method, $countryMethods);
     }
 
     /**
@@ -1100,6 +1104,7 @@ class Mage_Paypal_Model_Config
     /**
      * PayPal web URL generic getter
      *
+     * @param  array<string, string> $params
      * @return string
      */
     public function getPaypalUrl(array $params = [])
@@ -1107,7 +1112,7 @@ class Mage_Paypal_Model_Config
         return sprintf(
             'https://www.%spaypal.com/cgi-bin/webscr%s',
             $this->sandboxFlag ? 'sandbox.' : '',
-            $params ? '?' . http_build_query($params) : '',
+            $params !== [] ? '?' . http_build_query($params) : '',
         );
     }
 
@@ -1186,9 +1191,7 @@ class Mage_Paypal_Model_Config
             return $this->_getDynamicImageUrl(self::EC_BUTTON_TYPE_MARK, $localeCode, $orderTotal, $pal);
         }
 
-        if ($staticSize === null) {
-            $staticSize = $this->paymentMarkSize;
-        }
+        $staticSize ??= $this->paymentMarkSize;
 
         switch ($staticSize) {
             case self::PAYMENT_MARK_37X23:
@@ -1299,7 +1302,7 @@ class Mage_Paypal_Model_Config
     /**
      * Return supported types for PayPal logo
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getAdditionalOptionsLogoTypes()
     {
@@ -1351,7 +1354,7 @@ class Mage_Paypal_Model_Config
     /**
      * Express Checkout button "flavors" source getter
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getExpressCheckoutButtonFlavors()
     {
@@ -1364,7 +1367,7 @@ class Mage_Paypal_Model_Config
     /**
      * Express Checkout button types source getter
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getExpressCheckoutButtonTypes()
     {
@@ -1377,7 +1380,7 @@ class Mage_Paypal_Model_Config
     /**
      * Payment actions source getter
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getPaymentActions()
     {
@@ -1395,7 +1398,7 @@ class Mage_Paypal_Model_Config
     /**
      * Require Billing Address source getter
      *
-     * @return array
+     * @return array<int, string>
      */
     public function getRequireBillingAddressOptions()
     {
@@ -1424,9 +1427,9 @@ class Mage_Paypal_Model_Config
     /**
      * Returns array of possible Authorization Amounts for Account Verification
      *
-     * @return array
-     * @deprecated since 1.6.2.0
+     * @return array<void>
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_2_0)]
     public function getAuthorizationAmounts()
     {
         return [];
@@ -1437,7 +1440,7 @@ class Mage_Paypal_Model_Config
      * "sole" = "Express Checkout for Auctions" - PayPal allows guest checkout
      * "mark" = "Normal Express Checkout" - PayPal requires to checkout with PayPal buyer account only
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getExpressCheckoutSolutionTypes()
     {
@@ -1450,7 +1453,7 @@ class Mage_Paypal_Model_Config
     /**
      * Retrieve express checkout billing agreement signup options
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getExpressCheckoutBASignupOptions()
     {
@@ -1495,7 +1498,7 @@ class Mage_Paypal_Model_Config
     /**
      * Payment data delivery methods getter for PayPal Standard
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getWpsPaymentDeliveryMethods()
     {
@@ -1567,21 +1570,17 @@ class Mage_Paypal_Model_Config
             return true;
         }
 
-        if ($this->getMerchantCountry() == 'MY' && $code == 'MYR') {
-            return true;
-        }
-
-        return false;
+        return $this->getMerchantCountry() == 'MY' && $code == 'MYR';
     }
 
     /**
      * Export page style current settings to specified object
      */
-    public function exportExpressCheckoutStyleSettings(Varien_Object $to)
+    public function exportExpressCheckoutStyleSettings(Varien_Object $target)
     {
         foreach ($this->_ecStyleConfigMap as $key => $exportKey) {
             if ($this->$key) {
-                $to->setData($exportKey, $this->$key);
+                $target->setData($exportKey, $this->$key);
             }
         }
     }
@@ -1683,9 +1682,7 @@ class Mage_Paypal_Model_Config
             }
         }
 
-        if ($path === null) {
-            $path = $this->_mapGeneralFieldset($fieldName);
-        }
+        $path ??= $this->_mapGeneralFieldset($fieldName);
 
         if ($path === null) {
             return $this->_mapGenericStyleFieldset($fieldName);
@@ -1853,7 +1850,7 @@ class Mage_Paypal_Model_Config
     /**
      * Payment API authentication methods source getter
      *
-     * @return array
+     * @return array<int, string>
      */
     public function getApiAuthenticationMethods()
     {

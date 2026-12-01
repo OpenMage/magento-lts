@@ -11,6 +11,11 @@
  * customers defined options
  *
  * @package    Mage_Adminhtml
+ *
+ * @method bool  getCanEditPrice()
+ * @method bool  getCanReadPrice()
+ * @method $this setCanEditPrice(bool $value)
+ * @method $this setCanReadPrice(bool $value)
  */
 class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Options_Option extends Mage_Adminhtml_Block_Widget
 {
@@ -52,11 +57,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Options_Option extends Mage_
     public function getProduct()
     {
         if (!$this->_productInstance) {
-            if ($product = Mage::registry('product')) {
-                $this->_productInstance = $product;
-            } else {
-                $this->_productInstance = Mage::getSingleton('catalog/product');
-            }
+            $this->_productInstance = ($product = Mage::registry('product')) ? $product : Mage::getSingleton('catalog/product');
         }
 
         return $this->_productInstance;
@@ -98,6 +99,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Options_Option extends Mage_
         return $this->getProduct()->getOptionsReadonly();
     }
 
+    #[Override]
     protected function _prepareLayout()
     {
         $this->setChild(
@@ -251,7 +253,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Options_Option extends Mage_
                             );
                             $value['optionValues'][$i]['scopeTitleDisabled'] = is_null($optionValue->getStoreTitle())
                                 ? 'disabled' : null;
-                            if ($scope == Mage_Core_Model_Store::PRICE_SCOPE_WEBSITE) {
+                            if ($scope === Mage_Core_Model_Store::PRICE_SCOPE_WEBSITE) {
                                 $value['optionValues'][$i]['checkboxScopePrice'] = $this->getCheckboxScopeHtml(
                                     $optionValue->getOptionId(),
                                     'price',
@@ -275,7 +277,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Options_Option extends Mage_
                     $value['image_size_x'] = $option->getImageSizeX();
                     $value['image_size_y'] = $option->getImageSizeY();
                     if ($this->getProduct()->getStoreId() != '0'
-                        && $scope == Mage_Core_Model_Store::PRICE_SCOPE_WEBSITE
+                        && $scope === Mage_Core_Model_Store::PRICE_SCOPE_WEBSITE
                     ) {
                         $value['checkboxScopePrice'] = $this->getCheckboxScopeHtml(
                             $option->getOptionId(),
@@ -335,5 +337,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Options_Option extends Mage_
         if ($type == 'fixed') {
             return number_format($value, 2, null, '');
         }
+
+        return null;
     }
 }

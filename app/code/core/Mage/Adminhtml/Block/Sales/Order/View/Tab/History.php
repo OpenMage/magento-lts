@@ -17,6 +17,7 @@ class Mage_Adminhtml_Block_Sales_Order_View_Tab_History extends Mage_Adminhtml_B
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         parent::_construct();
@@ -112,7 +113,7 @@ class Mage_Adminhtml_Block_Sales_Order_View_Tab_History extends Mage_Adminhtml_B
             );
         }
 
-        usort($history, [self::class, '_sortHistoryByTimestamp']);
+        usort($history, $this->_sortHistoryByTimestamp(...));
         return $history;
     }
 
@@ -182,11 +183,11 @@ class Mage_Adminhtml_Block_Sales_Order_View_Tab_History extends Mage_Adminhtml_B
     /**
      * Map history items as array
      *
-     * @param  string    $label
-     * @param  bool      $notified
-     * @param  Zend_Date $created
-     * @param  string    $comment
-     * @return array
+     * @param  string                               $label
+     * @param  bool                                 $notified
+     * @param  Zend_Date                            $created
+     * @param  string                               $comment
+     * @return array<string, bool|string|Zend_Date>
      */
     protected function _prepareHistoryItem($label, $notified, $created, $comment = '')
     {
@@ -287,7 +288,7 @@ class Mage_Adminhtml_Block_Sales_Order_View_Tab_History extends Mage_Adminhtml_B
      * @return int
      */
     // phpcs:ignore Ecg.PHP.PrivateClassMember.PrivateClassMemberError
-    private static function _sortHistoryByTimestamp($a, $b)
+    private function _sortHistoryByTimestamp($a, $b)
     {
         $createdAtA = $a['created_at'];
         $createdAtB = $b['created_at'];

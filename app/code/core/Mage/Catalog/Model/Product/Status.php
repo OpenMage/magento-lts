@@ -57,8 +57,8 @@ class Mage_Catalog_Model_Product_Status extends Mage_Core_Model_Abstract
      * Add visible filter to Product Collection
      *
      * @return $this
-     * @deprecated remove on new builds
      */
+    #[Deprecated(message: 'remove on new builds')]
     public function addVisibleFilterToCollection(Mage_Eav_Model_Entity_Collection_Abstract $collection)
     {
         return $this;
@@ -68,17 +68,31 @@ class Mage_Catalog_Model_Product_Status extends Mage_Core_Model_Abstract
      * Add saleable filter to Product Collection
      *
      * @return $this
-     * @deprecated remove on new builds
      */
+    #[Deprecated(message: 'remove on new builds')]
     public function addSaleableFilterToCollection(Mage_Eav_Model_Entity_Collection_Abstract $collection)
     {
         return $this;
     }
 
     /**
+     * Add Value Sort To Collection Select
+     *
+     * @param  Mage_Catalog_Model_Resource_Product_Collection $collection
+     * @param  string                                         $dir        direction
+     * @return Mage_Catalog_Model_Product_Status
+     * @throws Mage_Core_Exception
+     */
+    public function addValueSortToCollection($collection, $dir = 'asc')
+    {
+        $this->getAttribute()->addValueSortToCollection($collection, $dir);
+        return $this;
+    }
+
+    /**
      * Retrieve Visible Status Ids
      *
-     * @return array
+     * @return array<int, int>
      */
     public function getVisibleStatusIds()
     {
@@ -89,7 +103,7 @@ class Mage_Catalog_Model_Product_Status extends Mage_Core_Model_Abstract
      * Retrieve Saleable Status Ids
      * Default Product Enable status
      *
-     * @return array
+     * @return array<int, int>
      */
     public function getSaleableStatusIds()
     {
@@ -99,7 +113,7 @@ class Mage_Catalog_Model_Product_Status extends Mage_Core_Model_Abstract
     /**
      * Retrieve option array
      *
-     * @return array
+     * @return array<int, string>
      */
     public static function getOptionArray()
     {
@@ -169,10 +183,10 @@ class Mage_Catalog_Model_Product_Status extends Mage_Core_Model_Abstract
     /**
      * Update status value for product
      *
-     * @param  int                               $productId
-     * @param  int                               $storeId
-     * @param  int                               $value
-     * @return Mage_Catalog_Model_Product_Status
+     * @param  int   $productId
+     * @param  int   $storeId
+     * @param  int   $value
+     * @return $this
      */
     public function updateProductStatus($productId, $storeId, $value)
     {
@@ -279,7 +293,7 @@ class Mage_Catalog_Model_Product_Status extends Mage_Core_Model_Abstract
      * Set attribute instance
      *
      * @param  Mage_Catalog_Model_Resource_Eav_Attribute $attribute
-     * @return Mage_Catalog_Model_Product_Status
+     * @return $this
      */
     public function setAttribute($attribute)
     {
@@ -295,60 +309,5 @@ class Mage_Catalog_Model_Product_Status extends Mage_Core_Model_Abstract
     public function getAttribute()
     {
         return $this->_attribute;
-    }
-
-    /**
-     * Add Value Sort To Collection Select
-     *
-     * @param  Mage_Eav_Model_Entity_Collection_Abstract $collection
-     * @param  string                                    $dir        direction
-     * @return Mage_Catalog_Model_Product_Status
-     * @throws Mage_Core_Exception
-     */
-    public function addValueSortToCollection($collection, $dir = 'asc')
-    {
-        $attributeCode  = $this->getAttribute()->getAttributeCode();
-        $attributeId    = $this->getAttribute()->getId();
-        $attributeTable = $this->getAttribute()->getBackend()->getTable();
-
-        if ($this->getAttribute()->isScopeGlobal()) {
-            $tableName = $attributeCode . '_t';
-            $collection->getSelect()
-                ->joinLeft(
-                    [$tableName => $attributeTable],
-                    "e.entity_id={$tableName}.entity_id"
-                        . " AND {$tableName}.attribute_id='{$attributeId}'"
-                        . " AND {$tableName}.store_id='0'",
-                    [],
-                );
-            $valueExpr = $tableName . '.value';
-        } else {
-            $valueTable1 = $attributeCode . '_t1';
-            $valueTable2 = $attributeCode . '_t2';
-            $collection->getSelect()
-                ->joinLeft(
-                    [$valueTable1 => $attributeTable],
-                    "e.entity_id={$valueTable1}.entity_id"
-                        . " AND {$valueTable1}.attribute_id='{$attributeId}'"
-                        . " AND {$valueTable1}.store_id='0'",
-                    [],
-                )
-                ->joinLeft(
-                    [$valueTable2 => $attributeTable],
-                    "e.entity_id={$valueTable2}.entity_id"
-                        . " AND {$valueTable2}.attribute_id='{$attributeId}'"
-                        . " AND {$valueTable2}.store_id='{$collection->getStoreId()}'",
-                    [],
-                );
-
-            $valueExpr = $collection->getConnection()->getCheckSql(
-                $valueTable2 . '.value_id > 0',
-                $valueTable2 . '.value',
-                $valueTable1 . '.value',
-            );
-        }
-
-        $collection->getSelect()->order($valueExpr . ' ' . $dir);
-        return $this;
     }
 }

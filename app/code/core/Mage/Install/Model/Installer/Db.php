@@ -48,7 +48,7 @@ class Mage_Install_Model_Installer_Db extends Mage_Install_Model_Installer_Abstr
                 }
             }
 
-            if (!empty($absenteeExtensions)) {
+            if ($absenteeExtensions !== []) {
                 Mage::throwException(
                     Mage::helper('install')->__('PHP Extensions "%s" must be loaded.', implode(',', $absenteeExtensions)),
                 );
@@ -59,7 +59,7 @@ class Mage_Install_Model_Installer_Db extends Mage_Install_Model_Installer_Abstr
                 ->getNode(sprintf('install/databases/%s/min_version', $dbModel));
 
             // check DB server version
-            if (version_compare($version, $requiredVersion) == -1) {
+            if (version_compare($version, $requiredVersion) === -1) {
                 Mage::throwException(
                     Mage::helper('install')->__("The database server version doesn't match system requirements (required: %s, actual: %s).", $requiredVersion, $version),
                 );
@@ -73,11 +73,11 @@ class Mage_Install_Model_Installer_Db extends Mage_Install_Model_Installer_Abstr
             }
 
             // TODO: check user roles
-        } catch (Mage_Core_Exception $e) {
-            Mage::logException($e);
-            Mage::throwException(Mage::helper('install')->__($e->getMessage()));
-        } catch (Exception $e) {
-            Mage::logException($e);
+        } catch (Mage_Core_Exception $mageCoreException) {
+            Mage::logException($mageCoreException);
+            Mage::throwException(Mage::helper('install')->__($mageCoreException->getMessage()));
+        } catch (Exception $exception) {
+            Mage::logException($exception);
             Mage::throwException(Mage::helper('install')->__('Database connection error.'));
         }
 
@@ -97,17 +97,15 @@ class Mage_Install_Model_Installer_Db extends Mage_Install_Model_Installer_Abstr
         }
 
         //make all table prefix to lower letter
-        if ($data['db_prefix'] != '') {
+        if (is_string($data['db_prefix']) && $data['db_prefix'] !== '') {
             $data['db_prefix'] = strtolower($data['db_prefix']);
         }
 
         //check table prefix
-        if ($data['db_prefix'] != '') {
-            if (!preg_match('/^[a-z]+[a-z0-9_]*$/', $data['db_prefix'])) {
-                Mage::throwException(
-                    Mage::helper('install')->__('The table prefix should contain only letters (a-z), numbers (0-9) or underscores (_), the first character should be a letter.'),
-                );
-            }
+        if (is_string($data['db_prefix']) && $data['db_prefix'] !== '' && !preg_match('/^[a-z]+[a-z0-9_]*$/', $data['db_prefix'])) {
+            Mage::throwException(
+                Mage::helper('install')->__('The table prefix should contain only letters (a-z), numbers (0-9) or underscores (_), the first character should be a letter.'),
+            );
         }
 
         //set default db model
@@ -117,18 +115,14 @@ class Mage_Install_Model_Installer_Db extends Mage_Install_Model_Installer_Abstr
         }
 
         //set db type according the db model
-        if (!isset($data['db_type'])) {
-            $data['db_type'] = (string) Mage::getConfig()
-                ->getNode(sprintf('install/databases/%s/type', $data['db_model']));
-        }
+        $data['db_type'] ??= (string) Mage::getConfig()
+            ->getNode(sprintf('install/databases/%s/type', $data['db_model']));
 
         $dbResource = $this->_getDbResource($data['db_model']);
         $data['db_pdo_type'] = $dbResource->getPdoType();
 
-        if (!isset($data['db_init_statemants'])) {
-            $data['db_init_statemants'] = (string) Mage::getConfig()
-                ->getNode(sprintf('install/databases/%s/initStatements', $data['db_model']));
-        }
+        $data['db_init_statemants'] ??= (string) Mage::getConfig()
+            ->getNode(sprintf('install/databases/%s/initStatements', $data['db_model']));
 
         return $data;
     }
@@ -161,9 +155,8 @@ class Mage_Install_Model_Installer_Db extends Mage_Install_Model_Installer_Abstr
      * Retrieve Connection Type
      *
      * @return string
-     *
-     * @deprecated since 1.5.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     protected function _getConnenctionType()
     {
         return (string) Mage::getConfig()->getNode('global/resources/default_setup/connection/type');
@@ -173,9 +166,8 @@ class Mage_Install_Model_Installer_Db extends Mage_Install_Model_Installer_Abstr
      * Check database connection
      *
      * @param array $data
-     *
-     * @deprecated since 1.5.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     public function checkDatabase($data)
     {
         $this->checkDbConnectionData($data);

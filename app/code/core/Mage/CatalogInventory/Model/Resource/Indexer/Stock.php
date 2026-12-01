@@ -71,11 +71,7 @@ class Mage_CatalogInventory_Model_Resource_Indexer_Stock extends Mage_Catalog_Mo
         }
 
         $parentIds = $this->getRelationsByChild($productIds);
-        if ($parentIds) {
-            $processIds = array_merge($parentIds, $productIds);
-        } else {
-            $processIds = $productIds;
-        }
+        $processIds = $parentIds ? array_merge($parentIds, $productIds) : $productIds;
 
         // retrieve product types by processIds
         $select = $adapter->select()
@@ -162,7 +158,7 @@ class Mage_CatalogInventory_Model_Resource_Indexer_Stock extends Mage_Catalog_Mo
         $pCount = $adapter->fetchOne($select);
 
         // if affected more 30% of all products - run reindex all products
-        if ($pCount * 0.3 < count($processIds)) {
+        if ((int) $pCount * 0.3 < count($processIds)) {
             return $this->reindexAll();
         }
 
@@ -177,7 +173,7 @@ class Mage_CatalogInventory_Model_Resource_Indexer_Stock extends Mage_Catalog_Mo
         $bCount = $adapter->fetchOne($select);
 
         // if affected with relations more 30% of all products - run reindex all products
-        if ($pCount * 0.3 < count($processIds) + $aCount + $bCount) {
+        if ((int) $pCount * 0.3 < count($processIds) + $aCount + $bCount) {
             return $this->reindexAll();
         }
 
@@ -221,6 +217,7 @@ class Mage_CatalogInventory_Model_Resource_Indexer_Stock extends Mage_Catalog_Mo
      * @return $this
      * @throws Exception
      */
+    #[Override]
     public function reindexAll()
     {
         $this->useIdxTable(true);
@@ -251,7 +248,7 @@ class Mage_CatalogInventory_Model_Resource_Indexer_Stock extends Mage_Catalog_Mo
     {
         if (is_null($this->_indexers)) {
             $this->_indexers = [];
-            $types = Mage::getSingleton('catalog/product_type')->getTypesByPriority();
+            $types = Mage::getSingleton('catalog/product_type')::getTypesByPriority();
             foreach ($types as $typeId => $typeInfo) {
                 $modelName = $typeInfo['stock_indexer'] ?? $this->_defaultIndexer;
                 $isComposite = !empty($typeInfo['composite']);
@@ -312,6 +309,7 @@ class Mage_CatalogInventory_Model_Resource_Indexer_Stock extends Mage_Catalog_Mo
      * @param  string $table
      * @return string
      */
+    #[Override]
     public function getIdxTable($table = null)
     {
         if ($this->useIdxTable()) {

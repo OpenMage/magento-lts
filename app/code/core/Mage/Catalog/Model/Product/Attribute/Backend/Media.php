@@ -25,6 +25,7 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
      * @param  Mage_Catalog_Model_Product $object
      * @return $this
      */
+    #[Override]
     public function afterLoad($object)
     {
         $attrCode = $this->getAttribute()->getAttributeCode();
@@ -67,22 +68,23 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
      * @return bool
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function validate($object)
     {
         if ($this->getAttribute()->getIsRequired()) {
             $value = $object->getData($this->getAttribute()->getAttributeCode());
-            if ($this->getAttribute()->isValueEmpty($value)) {
-                if (!(is_array($value) && $value !== [])) {
-                    return false;
-                }
+            if ($this->getAttribute()->isValueEmpty($value)
+                && !(is_array($value) && $value !== [])
+            ) {
+                return false;
             }
         }
 
-        if ($this->getAttribute()->getIsUnique()) {
-            if (!$this->getAttribute()->getEntity()->checkAttributeUniqueValue($this->getAttribute(), $object)) {
-                $label = $this->getAttribute()->getFrontend()->getLabel();
-                Mage::throwException(Mage::helper('eav')->__('The value of attribute "%s" must be unique.', $label));
-            }
+        if ($this->getAttribute()->getIsUnique()
+            && !$this->getAttribute()->getEntity()->checkAttributeUniqueValue($this->getAttribute(), $object)
+        ) {
+            $label = $this->getAttribute()->getFrontend()->getLabel();
+            Mage::throwException(Mage::helper('eav')->__('The value of attribute "%s" must be unique.', $label));
         }
 
         return true;
@@ -90,15 +92,16 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
 
     /**
      * @param  Mage_Catalog_Model_Product                                  $object
-     * @return $this|Mage_Eav_Model_Entity_Attribute_Backend_Abstract|void
+     * @return null|$this|Mage_Eav_Model_Entity_Attribute_Backend_Abstract
      * @throws Zend_Json_Exception
      */
+    #[Override]
     public function beforeSave($object)
     {
         $attrCode = $this->getAttribute()->getAttributeCode();
         $value = $object->getData($attrCode);
         if (!is_array($value) || !isset($value['images'])) {
-            return;
+            return null;
         }
 
         if (!is_array($value['images']) && (string) $value['images'] !== '') {
@@ -136,7 +139,6 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
             }
         } else {
             // For duplicating we need copy original images.
-            $duplicate = [];
             foreach ($value['images'] as &$image) {
                 if (!isset($image['value_id'])) {
                     continue;
@@ -147,7 +149,6 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
                     'new_file' => $newFile,
                     'label' => $image['label'],
                 ];
-                $duplicate[$image['value_id']] = $newFile;
             }
         }
 
@@ -159,12 +160,14 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
                 continue;
             }
 
-            if (in_array($attrData, $clearImages)) {
+            if (in_array($attrData, $clearImages, true)) {
                 $object->setData($mediaAttrCode, 'no_selection');
             }
         }
 
         foreach ($value['values'] as $mediaAttrCode => $attrData) {
+            $attrData ??= '';
+
             if (array_key_exists($attrData, $newImages)) {
                 $object->setData($mediaAttrCode, $newImages[$attrData]['new_file']);
                 $label = $newImages[$attrData]['label'] === null || !empty($newImages[$attrData]['label_use_default']) ? $newImages[$attrData]['label_default'] : $newImages[$attrData]['label'];
@@ -197,6 +200,7 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
      * @param  Mage_Catalog_Model_Product                            $object
      * @return Mage_Eav_Model_Entity_Attribute_Backend_Abstract|void
      */
+    #[Override]
     public function afterSave($object)
     {
         if ($object->getIsDuplicate() == true) {
@@ -249,13 +253,8 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
                 $image['label_use_default'] = false;
                 $image['position_use_default'] = false;
             } else {
-                if (!isset($image['label_use_default'])) {
-                    $image['label_use_default'] = null;
-                }
-
-                if (!isset($image['position_use_default'])) {
-                    $image['position_use_default'] = null;
-                }
+                $image['label_use_default'] ??= null;
+                $image['position_use_default'] ??= null;
             }
 
             $this->_getResource()->deleteGalleryValueInStore($image['value_id'], $object->getStoreId());
@@ -307,7 +306,7 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
         Mage::dispatchEvent('catalog_product_media_add_image', ['product' => $product, 'image' => $file]);
 
         $pathinfo = pathinfo($file);
-        if (!isset($pathinfo['extension']) || !in_array(strtolower($pathinfo['extension']), Varien_Io_File::ALLOWED_IMAGES_EXTENSIONS)) {
+        if (!isset($pathinfo['extension']) || !in_array(strtolower($pathinfo['extension']), Varien_Io_File::ALLOWED_IMAGES_EXTENSIONS, true)) {
             Mage::throwException(Mage::helper('catalog')->__('Invalid image file type.'));
         }
 
@@ -382,11 +381,11 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
      * Add images with different media attributes.
      * Image will be added only once if the same image is used with different media attributes
      *
-     * @param  array               $fileAndAttributesArray array of arrays of filename and corresponding media attribute
-     * @param  string              $filePath               path, where image cand be found
-     * @param  bool                $move                   if true, it will move source file
-     * @param  bool                $exclude                mark image as disabled in product page view
-     * @return array               array of parallel arrays with original and renamed files
+     * @param  array                  $fileAndAttributesArray array of arrays of filename and corresponding media attribute
+     * @param  string                 $filePath               path, where image cand be found
+     * @param  bool                   $move                   if true, it will move source file
+     * @param  bool                   $exclude                mark image as disabled in product page view
+     * @return array<string, mixed[]> array of parallel arrays with original and renamed files
      * @throws Mage_Core_Exception
      */
     public function addImagesWithDifferentMediaAttributes(
@@ -517,12 +516,12 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
 
         if (is_array($mediaAttribute)) {
             foreach ($mediaAttribute as $attribute) {
-                if (in_array($attribute, $mediaAttributeCodes)) {
-                    $product->setData($attribute, null);
+                if (in_array($attribute, $mediaAttributeCodes, true)) {
+                    $product->setData($attribute);
                 }
             }
-        } elseif (in_array($mediaAttribute, $mediaAttributeCodes)) {
-            $product->setData($mediaAttribute, null);
+        } elseif (in_array($mediaAttribute, $mediaAttributeCodes, true)) {
+            $product->setData($mediaAttribute);
         }
 
         return $this;
@@ -541,11 +540,11 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
 
         if (is_array($mediaAttribute)) {
             foreach ($mediaAttribute as $attribute) {
-                if (in_array($attribute, $mediaAttributeCodes)) {
+                if (in_array($attribute, $mediaAttributeCodes, true)) {
                     $product->setData($attribute, $value);
                 }
             }
-        } elseif (in_array($mediaAttribute, $mediaAttributeCodes)) {
+        } elseif (in_array($mediaAttribute, $mediaAttributeCodes, true)) {
             $product->setData($mediaAttribute, $value);
         }
 
@@ -580,6 +579,8 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
      */
     protected function _moveImageFromTmp($file)
     {
+        $this->_validateImageFile($file);
+
         $ioObject = new Varien_Io_File();
         $destDirectory = dirname($this->_getConfig()->getMediaPath($file));
         try {
@@ -617,6 +618,26 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
     }
 
     /**
+     * Reject a gallery file name that would leave the media directories it is joined onto
+     *
+     * The value comes from the product save request and is appended to the tmp and the product
+     * media directories, so a NUL byte or a parent directory segment must not reach the file system.
+     *
+     * @param  mixed               $file
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateImageFile($file): void
+    {
+        if (!is_string($file)
+            || $file === ''
+            || str_contains($file, chr(0))
+            || preg_match('#(^|[\\\\/])\.\.($|[\\\\/])#', $file) === 1
+        ) {
+            Mage::throwException(Mage::helper('catalog')->__('Detected malicious path or filename input.'));
+        }
+    }
+
+    /**
      * Check whether file to move exists. Getting unique name
      *
      * @param  string $file
@@ -626,17 +647,15 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
     protected function _getUniqueFileName($file, $dirsep)
     {
         if (Mage::helper('core/file_storage_database')->checkDbUsage()) {
-            $destFile = Mage::helper('core/file_storage_database')
+            return Mage::helper('core/file_storage_database')
                 ->getUniqueFilename(
                     Mage::getSingleton('catalog/product_media_config')->getBaseMediaUrlAddition(),
                     $file,
                 );
-        } else {
-            $destFile = dirname($file) . $dirsep
-                . Mage_Core_Model_File_Uploader::getNewFileName($this->_getConfig()->getMediaPath($file));
         }
 
-        return $destFile;
+        return dirname($file) . $dirsep
+            . Mage_Core_Model_File_Uploader::getNewFileName($this->_getConfig()->getMediaPath($file));
     }
 
     /**
@@ -648,6 +667,8 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
      */
     protected function _copyImage($file)
     {
+        $this->_validateImageFile($file);
+
         try {
             $ioObject = new Varien_Io_File();
             $destDirectory = dirname($this->_getConfig()->getMediaPath($file));
@@ -675,11 +696,11 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
             }
         } catch (Exception) {
             $file = $this->_getConfig()->getMediaPath($file);
-            $io = new Varien_Io_File();
+            $ioFile = new Varien_Io_File();
             Mage::throwException(
                 Mage::helper('catalog')->__(
                     'Failed to copy file %s. Please, delete media with non-existing images and try again.',
-                    $io->getFilteredPath($file),
+                    $ioFile->getFilteredPath($file),
                 ),
             );
         }
@@ -724,12 +745,12 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
         $fileTmpMediaName = $dispretionPath . DS
                   . Mage_Core_Model_File_Uploader::getNewFileName($this->_getConfig()->getTmpMediaPath($fileName));
 
-        if ($fileMediaName != $fileTmpMediaName) {
+        if ($fileMediaName !== $fileTmpMediaName) {
             if ($fileMediaName != $fileName) {
                 return $this->_getNotDuplicatedFilename($fileMediaName, $dispretionPath);
             }
 
-            if ($fileTmpMediaName != $fileName) {
+            if ($fileTmpMediaName !== $fileName) {
                 return $this->_getNotDuplicatedFilename($fileTmpMediaName, $dispretionPath);
             }
         }

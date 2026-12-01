@@ -217,9 +217,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
      */
     public function getTreeModelInstance()
     {
-        if (is_null($this->_treeModel)) {
-            $this->_treeModel = Mage::getResourceSingleton('catalog/category_tree');
-        }
+        $this->_treeModel ??= Mage::getResourceSingleton('catalog/category_tree');
 
         return $this->_treeModel;
     }
@@ -227,9 +225,9 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
     /**
      * Move category
      *
-     * @param  int                         $parentId        new parent category id
-     * @param  int                         $afterCategoryId category id after which we have put current category
-     * @return Mage_Catalog_Model_Category
+     * @param  int                 $parentId        new parent category id
+     * @param  int                 $afterCategoryId category id after which we have put current category
+     * @return $this
      * @throws Mage_Core_Exception
      * @throws Throwable
      */
@@ -271,7 +269,6 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
             'prev_parent_id' => $this->getParentId(),
             'parent_id'     => $parentId,
         ];
-        $moveComplete = false;
 
         $this->_getResource()->beginTransaction();
         try {
@@ -289,24 +286,19 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
 
             // Set data for indexer
             $this->setAffectedCategoryIds([$this->getId(), $this->getParentId(), $parentId]);
-
-            $moveComplete = true;
-
             $this->_getResource()->commit();
         } catch (Exception $exception) {
             $this->_getResource()->rollBack();
             throw $exception;
         }
 
-        if ($moveComplete) {
-            Mage::dispatchEvent('category_move', $eventParams);
-            Mage::getSingleton('index/indexer')->processEntityAction(
-                $this,
-                self::ENTITY,
-                Mage_Index_Model_Event::TYPE_SAVE,
-            );
-            Mage::app()->cleanCache([self::CACHE_TAG]);
-        }
+        Mage::dispatchEvent('category_move', $eventParams);
+        Mage::getSingleton('index/indexer')->processEntityAction(
+            $this,
+            self::ENTITY,
+            Mage_Index_Model_Event::TYPE_SAVE,
+        );
+        Mage::app()->cleanCache([self::CACHE_TAG]);
 
         return $this;
     }
@@ -374,7 +366,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
             return [];
         }
 
-        $array = $this->getData('products_position');
+        $array = $this->getDataByKey('products_position');
         if (is_null($array)) {
             $array = $this->getResource()->getProductsPosition($this);
             $this->setData('products_position', $array);
@@ -395,7 +387,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
             return [];
         }
 
-        if ($storeIds = $this->getData('store_ids')) {
+        if ($storeIds = $this->getDataByKey('store_ids')) {
             return $storeIds;
         }
 
@@ -570,7 +562,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
      */
     public function getUrlPath()
     {
-        $path = $this->getData('url_path');
+        $path = $this->getDataByKey('url_path');
         if ($path) {
             return $path;
         }
@@ -628,20 +620,20 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
     /**
      * Retrieve dates for custom design (from & to)
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getCustomDesignDate()
     {
         return [
-            'from' => $this->getData('custom_design_from'),
-            'to' => $this->getData('custom_design_to'),
+            'from' => $this->getDataByKey('custom_design_from'),
+            'to' => $this->getDataByKey('custom_design_to'),
         ];
     }
 
     /**
      * Retrieve design attributes array
      *
-     * @return array
+     * @return Mage_Eav_Model_Entity_Attribute_Abstract[]
      * @throws Mage_Core_Exception
      */
     public function getDesignAttributes()
@@ -665,13 +657,11 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
     private function _getAttribute($attributeCode)
     {
         if (!$this->_useFlatResource) {
-            $attribute = $this->getResource()->getAttribute($attributeCode);
-        } else {
-            $attribute = Mage::getSingleton('catalog/config')
-                ->getAttribute(self::ENTITY, $attributeCode);
+            return $this->getResource()->getAttribute($attributeCode);
         }
 
-        return $attribute;
+        return Mage::getSingleton('catalog/config')
+            ->getAttribute(self::ENTITY, $attributeCode);
     }
 
     /**
@@ -746,7 +736,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
      */
     public function getPathIds()
     {
-        $ids = $this->getData('path_ids');
+        $ids = $this->getDataByKey('path_ids');
         if (is_null($ids)) {
             $ids = explode('/', (string) $this->getPath());
             $this->setData('path_ids', $ids);
@@ -766,7 +756,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
             return count(explode('/', (string) $this->getPath())) - 1;
         }
 
-        return $this->getData('level');
+        return $this->getDataByKey('level');
     }
 
     /**
@@ -820,6 +810,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeDelete()
     {
         $this->_protectFromNonAdmin();
@@ -874,7 +865,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
             $this->setData('product_count', $count);
         }
 
-        return $this->getData('product_count');
+        return $this->getDataByKey('product_count');
     }
 
     /**
@@ -956,7 +947,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
      */
     public function getAvailableSortBy()
     {
-        $available = $this->getData('available_sort_by');
+        $available = $this->getDataByKey('available_sort_by');
         if (empty($available)) {
             return [];
         }
@@ -987,7 +978,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
             }
         }
 
-        if (!$availableSortBy) {
+        if ($availableSortBy === []) {
             return $defaultSortBy;
         }
 
@@ -1002,7 +993,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
      */
     public function getDefaultSortBy()
     {
-        $sortBy = $this->getData('default_sort_by');
+        $sortBy = $this->getDataByKey('default_sort_by');
         $available = $this->getAvailableSortByOptions();
 
         // When not set or not available use default from system config
@@ -1039,6 +1030,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
      * @throws Mage_Core_Exception
      * @throws Throwable
      */
+    #[Override]
     public function afterCommitCallback()
     {
         parent::afterCommitCallback();

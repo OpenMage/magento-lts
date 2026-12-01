@@ -26,6 +26,7 @@ class Mage_Core_Model_Resource_Translate_String extends Mage_Core_Model_Resource
      * @param Mage_Core_Model_Translate_String $object
      * @inheritDoc
      */
+    #[Override]
     public function load(Mage_Core_Model_Abstract $object, $value, $field = null)
     {
         if (is_string($value)) {
@@ -49,6 +50,7 @@ class Mage_Core_Model_Resource_Translate_String extends Mage_Core_Model_Resource
      * @param  Mage_Core_Model_Abstract $object
      * @return Varien_Db_Select
      */
+    #[Override]
     protected function _getLoadSelect($field, $value, $object)
     {
         $select = parent::_getLoadSelect($field, $value, $object);
@@ -62,6 +64,7 @@ class Mage_Core_Model_Resource_Translate_String extends Mage_Core_Model_Resource
      * @param Mage_Core_Model_Translate_String $object
      * @inheritDoc
      */
+    #[Override]
     protected function _afterLoad(Mage_Core_Model_Abstract $object)
     {
         $adapter = $this->_getReadAdapter();
@@ -77,6 +80,7 @@ class Mage_Core_Model_Resource_Translate_String extends Mage_Core_Model_Resource
      * @param Mage_Core_Model_Translate_String $object
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeSave(Mage_Core_Model_Abstract $object)
     {
         $adapter = $this->_getWriteAdapter();
@@ -98,6 +102,7 @@ class Mage_Core_Model_Resource_Translate_String extends Mage_Core_Model_Resource
      * @param Mage_Core_Model_Translate_String $object
      * @inheritDoc
      */
+    #[Override]
     protected function _afterSave(Mage_Core_Model_Abstract $object)
     {
         $adapter = $this->_getWriteAdapter();
@@ -149,9 +154,7 @@ class Mage_Core_Model_Resource_Translate_String extends Mage_Core_Model_Resource
      */
     public function deleteTranslate($string, $locale = null, $storeId = null)
     {
-        if (is_null($locale)) {
-            $locale = Mage::app()->getLocale()->getLocaleCode();
-        }
+        $locale ??= Mage::app()->getLocale()->getLocaleCode();
 
         $where = [
             'locale = ?' => $locale,
@@ -183,13 +186,9 @@ class Mage_Core_Model_Resource_Translate_String extends Mage_Core_Model_Resource
         $write = $this->_getWriteAdapter();
         $table = $this->getMainTable();
 
-        if (is_null($locale)) {
-            $locale = Mage::app()->getLocale()->getLocaleCode();
-        }
+        $locale ??= Mage::app()->getLocale()->getLocaleCode();
 
-        if (is_null($storeId)) {
-            $storeId = Mage::app()->getStore()->getId();
-        }
+        $storeId ??= Mage::app()->getStore()->getId();
 
         $select = $write->select()
             ->from($table, ['key_id', 'translate'])
@@ -207,7 +206,8 @@ class Mage_Core_Model_Resource_Translate_String extends Mage_Core_Model_Resource
         if ($row = $write->fetchRow($select, $bind)) {
             $original = $string;
             if (str_contains($original, '::')) {
-                [$scope, $original] = explode('::', $original);
+                // ignored scope
+                [, $original] = explode('::', $original);
             }
 
             if ($original == $translate) {

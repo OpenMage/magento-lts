@@ -11,6 +11,17 @@
  * Convert profiles run block
  *
  * @package    Mage_Adminhtml
+ *
+ * @method array getBatchConfig()
+ * @method int   getBatchItemsCount()
+ * @method bool  getBatchModelHasAdapter()
+ * @method array getImportData()
+ * @method bool  getShowFinished()
+ * @method $this setBatchConfig(array $value)
+ * @method $this setBatchItemsCount(int $value)
+ * @method $this setBatchModelHasAdapter(bool $value)
+ * @method $this setImportData(array $value)
+ * @method $this setShowFinished(bool $value)
  */
 class Mage_Adminhtml_Block_System_Convert_Profile_Run extends Mage_Adminhtml_Block_Abstract
 {
@@ -137,6 +148,7 @@ class Mage_Adminhtml_Block_System_Convert_Profile_Run extends Mage_Adminhtml_Blo
      * Generating form key
      * @return string
      */
+    #[Override]
     public function getFormKey()
     {
         return Mage::getSingleton('core/session')->getFormKey();
@@ -164,8 +176,8 @@ class Mage_Adminhtml_Block_System_Convert_Profile_Run extends Mage_Adminhtml_Blo
 
         $exceptions = [];
         $this->getProfile()->run();
-        foreach ($this->getProfile()->getExceptions() as $e) {
-            switch ($e->getLevel()) {
+        foreach ($this->getProfile()->getExceptions() as $exception) {
+            switch ($exception->getLevel()) {
                 case Varien_Convert_Exception::FATAL:
                     $img = 'error_msg_icon.gif';
                     $liStyle = 'background-color:#FBB; ';
@@ -188,12 +200,29 @@ class Mage_Adminhtml_Block_System_Convert_Profile_Run extends Mage_Adminhtml_Blo
             $exceptions[] = [
                 'style'     => $liStyle,
                 'src'       => Mage::getDesign()->getSkinUrl('images/' . $img),
-                'message'   => $e->getMessage(),
-                'position'  => $e->getPosition(),
+                'message'   => $exception->getMessage(),
+                'position'  => $exception->getPosition(),
             ];
         }
 
         parent::setExceptions($exceptions);
         return $exceptions;
+    }
+
+    /**
+     * Preserve Dataflow's status links while treating all other message markup as text.
+     */
+    public function purifyExceptionMessage(string $message): string
+    {
+        /** @var Mage_Core_Model_Purifier $purifier */
+        $purifier = Mage::getModel('core/purifier', [
+            'allowedElements' => ['a'],
+            'allowedAttributes' => ['a.href', 'a.target', 'a.rel'],
+            'allowedClasses' => [],
+            'allowedStyleProperties' => [],
+            'escapeInvalidTags' => true,
+        ]);
+
+        return $purifier->purify($message);
     }
 }

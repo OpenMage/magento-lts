@@ -24,14 +24,14 @@ abstract class Mage_Dataflow_Model_Convert_Parser_Abstract extends Mage_Dataflow
     /**
      * Dataflow batch export model
      *
-     * @var null|false|Mage_Dataflow_Model_Batch_Export|string
+     * @var null|string
      */
     protected $_batchExport;
 
     /**
      * Dataflow batch import model
      *
-     * @var null|false|Mage_Dataflow_Model_Batch_Import|string
+     * @var null|string
      */
     protected $_batchImport;
 
@@ -49,9 +49,7 @@ abstract class Mage_Dataflow_Model_Convert_Parser_Abstract extends Mage_Dataflow
      */
     public function getBatchModel()
     {
-        if (is_null($this->_batch)) {
-            $this->_batch = Mage::getSingleton('dataflow/batch');
-        }
+        $this->_batch ??= Mage::getSingleton('dataflow/batch');
 
         return $this->_batch;
     }
@@ -68,7 +66,9 @@ abstract class Mage_Dataflow_Model_Convert_Parser_Abstract extends Mage_Dataflow
             $this->_batchExport = Varien_Object_Cache::singleton()->save($object);
         }
 
-        return Varien_Object_Cache::singleton()->load($this->_batchExport);
+        /** @var Mage_Dataflow_Model_Batch_Export $object */
+        $object = Varien_Object_Cache::singleton()->load($this->_batchExport);
+        return $object;
     }
 
     /**
@@ -83,7 +83,9 @@ abstract class Mage_Dataflow_Model_Convert_Parser_Abstract extends Mage_Dataflow
             $this->_batchImport = Varien_Object_Cache::singleton()->save($object);
         }
 
-        return Varien_Object_Cache::singleton()->load($this->_batchImport);
+        /** @var Mage_Dataflow_Model_Batch_Import $object */
+        $object = Varien_Object_Cache::singleton()->load($this->_batchImport);
+        return $object;
     }
 
     protected function _copy($file)
@@ -97,5 +99,10 @@ abstract class Mage_Dataflow_Model_Convert_Parser_Abstract extends Mage_Dataflow
         $ioAdapter->createDestinationDir($this->getBatchModel()->getIoAdapter()->getPath());
 
         return $ioAdapter->cp($file, $this->getBatchModel()->getIoAdapter()->getFile(true));
+    }
+
+    public function getCopyFile(string $files): string
+    {
+        return Mage::app()->getConfig()->getTempVarDir() . '/import/' . basename(urldecode($files));
     }
 }

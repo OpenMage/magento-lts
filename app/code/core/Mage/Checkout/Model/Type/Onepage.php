@@ -7,8 +7,6 @@
  * @package    Mage_Checkout
  */
 
-use Carbon\Carbon;
-
 /**
  * One page checkout processing model
  *
@@ -116,7 +114,7 @@ class Mage_Checkout_Model_Type_Onepage
         $customerSession = $this->getCustomerSession();
         if (is_array($checkout->getStepData())) {
             foreach (array_keys($checkout->getStepData()) as $step) {
-                if (!($step === 'login' || $customerSession->isLoggedIn() && $step === 'billing')) {
+                if ($step !== 'login' && !($customerSession->isLoggedIn() && $step === 'billing')) {
                     $checkout->setStepData($step, 'allow', false);
                 }
             }
@@ -183,7 +181,7 @@ class Mage_Checkout_Model_Type_Onepage
             return self::METHOD_CUSTOMER;
         }
 
-        if (!$this->getQuote()->getCheckoutMethod()) {
+        if (!$this->getQuoteCheckoutMethod($this->getQuote())) {
             if ($this->_helper->isAllowedGuestCheckout($this->getQuote())) {
                 $this->getQuote()->setCheckoutMethod(self::METHOD_GUEST);
             } else {
@@ -191,18 +189,17 @@ class Mage_Checkout_Model_Type_Onepage
             }
         }
 
-        return $this->getQuote()->getCheckoutMethod();
+        return $this->getQuoteCheckoutMethod($this->getQuote());
     }
 
     /**
-     * Get quote checkout method
-     *
-     * @return string
-     * @deprecated since 1.4.0.1
+     * The quote's checkout method, as the deprecated Mage_Sales_Model_Quote::getCheckoutMethod() returns it
      */
-    public function getCheckoutMehod()
+    protected function getQuoteCheckoutMethod(Mage_Sales_Model_Quote $quote): string
     {
-        return $this->getCheckoutMethod();
+        return $quote->getCustomerId()
+            ? Mage_Sales_Model_Quote::CHECKOUT_METHOD_LOGIN_IN
+            : (string) $quote->getData('checkout_method');
     }
 
     /**
@@ -290,7 +287,7 @@ class Mage_Checkout_Model_Type_Onepage
             //unset billing address attributes which were not shown in form
             foreach ($addressForm->getAttributes() as $attribute) {
                 if (!isset($data[$attribute->getAttributeCode()])) {
-                    $address->setData($attribute->getAttributeCode(), null);
+                    $address->setData($attribute->getAttributeCode());
                 }
             }
 
@@ -315,10 +312,11 @@ class Mage_Checkout_Model_Type_Onepage
             return $result;
         }
 
-        if (!$this->getQuote()->getCustomerId() && self::METHOD_REGISTER == $this->getQuote()->getCheckoutMethod()) {
-            if ($this->_customerEmailExists($address->getEmail(), Mage::app()->getWebsite()->getId())) {
-                return ['error' => 1, 'message' => $this->_customerEmailExistsMessage];
-            }
+        if (!$this->getQuote()->getCustomerId()
+            && self::METHOD_REGISTER === $this->getQuoteCheckoutMethod($this->getQuote())
+            && $this->_customerEmailExists($address->getEmail(), Mage::app()->getWebsite()->getId())
+        ) {
+            return ['error' => 1, 'message' => $this->_customerEmailExistsMessage];
         }
 
         if (!$this->getQuote()->isVirtual()) {
@@ -417,7 +415,7 @@ class Mage_Checkout_Model_Type_Onepage
 
         $customerForm->compactData($customerData);
 
-        if ($quote->getCheckoutMethod() == self::METHOD_REGISTER) {
+        if ($this->getQuoteCheckoutMethod($quote) === self::METHOD_REGISTER) {
             // set customer password
             $customer->setPassword($customerRequest->getParam('customer_password'));
             $customer->setPasswordConfirmation($customerRequest->getParam('confirm_password'));
@@ -439,7 +437,7 @@ class Mage_Checkout_Model_Type_Onepage
             ];
         }
 
-        if ($quote->getCheckoutMethod() == self::METHOD_REGISTER) {
+        if ($this->getQuoteCheckoutMethod($quote) === self::METHOD_REGISTER) {
             // save customer encrypted password in quote
             $quote->setPasswordHash($customer->encryptPassword($customer->getPassword()));
         }
@@ -458,8 +456,8 @@ class Mage_Checkout_Model_Type_Onepage
      * Will return either true or array with error messages
      *
      * @return array|true
-     * @deprecated since 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     protected function _processValidateCustomer(Mage_Sales_Model_Quote_Address $address)
     {
         // set customer date of birth for further usage
@@ -480,7 +478,7 @@ class Mage_Checkout_Model_Type_Onepage
         }
 
         // invoke customer model, if it is registering
-        if (self::METHOD_REGISTER == $this->getQuote()->getCheckoutMethod()) {
+        if (self::METHOD_REGISTER === $this->getQuoteCheckoutMethod($this->getQuote())) {
             // set customer password hash for further usage
             $customer = Mage::getModel('customer/customer');
             $this->getQuote()->setPasswordHash($customer->encryptPassword($address->getCustomerPassword()));
@@ -510,8 +508,8 @@ class Mage_Checkout_Model_Type_Onepage
                     'message' => implode(', ', $validationResult),
                 ];
             }
-        } elseif (self::METHOD_GUEST == $this->getQuote()->getCheckoutMethod()) {
-            $email = $address->getData('email');
+        } elseif (self::METHOD_GUEST === $this->getQuoteCheckoutMethod($this->getQuote())) {
+            $email = $address->getDataByKey('email');
             /** @var Mage_Core_Helper_Validate $validator */
             $validator = Mage::helper('core/validate');
             if ($validator->validateEmail($email)->count() > 0) {
@@ -575,7 +573,7 @@ class Mage_Checkout_Model_Type_Onepage
             // unset shipping address attributes which were not shown in form
             foreach ($addressForm->getAttributes() as $attribute) {
                 if (!isset($data[$attribute->getAttributeCode()])) {
-                    $address->setData($attribute->getAttributeCode(), null);
+                    $address->setData($attribute->getAttributeCode());
                 }
             }
 
@@ -682,7 +680,7 @@ class Mage_Checkout_Model_Type_Onepage
             Mage::throwException(Mage::helper('checkout')->__('Invalid checkout type.'));
         }
 
-        if ($quote->getCheckoutMethod() == self::METHOD_GUEST && !$quote->isAllowedGuestCheckout()) {
+        if ($this->getQuoteCheckoutMethod($quote) === self::METHOD_GUEST && !$this->_helper->isAllowedGuestCheckout($quote, $quote->getStoreId())) {
             Mage::throwException(Mage::helper('checkout')->__('Sorry, guest checkout is not enabled. Please try again or contact store owner.'));
         }
     }
@@ -729,7 +727,7 @@ class Mage_Checkout_Model_Type_Onepage
 
         Mage::helper('core')->copyFieldset('checkout_onepage_quote', 'to_customer', $quote, $customer);
         $customer->setPassword($customer->decryptPassword($quote->getPasswordHash()));
-        $customer->setPasswordCreatedAt(Carbon::now()->getTimestamp());
+        $customer->setPasswordCreatedAt(Mage::helper('core/clock')->getTimestamp());
         $quote->setCustomer($customer)
             ->setCustomerId(true);
         $quote->setPasswordHash('');
@@ -822,8 +820,8 @@ class Mage_Checkout_Model_Type_Onepage
         if ($isNewCustomer) {
             try {
                 $this->_involveNewCustomer();
-            } catch (Exception $e) {
-                Mage::logException($e);
+            } catch (Exception $exception) {
+                Mage::logException($exception);
             }
         }
 
@@ -849,8 +847,8 @@ class Mage_Checkout_Model_Type_Onepage
             if (!$redirectUrl && $order->getCanSendNewEmailFlag()) {
                 try {
                     $order->queueNewOrderEmail();
-                } catch (Exception $e) {
-                    Mage::logException($e);
+                } catch (Exception $exception) {
+                    Mage::logException($exception);
                 }
             }
 
@@ -891,8 +889,8 @@ class Mage_Checkout_Model_Type_Onepage
      * Validate quote state to be able submitted from one page checkout page
      *
      * @throws Mage_Core_Exception
-     * @deprecated after 1.4 - service model doing quote validation
      */
+    #[Deprecated(message: 'after 1.4 - service model doing quote validation')]
     protected function validateOrder()
     {
         if ($this->getQuote()->getIsMultiShipping()) {

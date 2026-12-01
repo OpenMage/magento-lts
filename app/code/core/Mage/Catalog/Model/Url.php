@@ -13,6 +13,8 @@ use Symfony\Component\String\Slugger\AsciiSlugger;
  * Catalog url model
  *
  * @package    Mage_Catalog
+ *
+ * @phpstan-import-type ConfigStoreId from Mage
  */
 class Mage_Catalog_Model_Url extends Varien_Object
 {
@@ -202,9 +204,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
      */
     public function getResource()
     {
-        if (is_null($this->_resourceModel)) {
-            $this->_resourceModel = Mage::getResourceModel('catalog/url');
-        }
+        $this->_resourceModel ??= Mage::getResourceModel('catalog/url');
 
         return $this->_resourceModel;
     }
@@ -267,7 +267,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
     /**
      * Indicate whether to save URL Rewrite History or not (create redirects to old URLs)
      *
-     * @param  null|bool|int|Mage_Core_Model_Store|string $storeId Store View
+     * @param  ConfigStoreId $storeId
      * @return bool
      */
     public function getShouldSaveRewritesHistory($storeId = null)
@@ -426,10 +426,9 @@ class Mage_Catalog_Model_Url extends Varien_Object
     protected function _refreshCategoryProductRewrites(Varien_Object $category)
     {
         $originalRewrites = $this->_rewrites;
-        $process = true;
         $lastEntityId = 0;
         $firstIteration = true;
-        while ($process == true) {
+        while (true) {
             $products = $this->getResource()->getProductsByCategory($category, $lastEntityId);
             if (!$products) {
                 if ($firstIteration) {
@@ -440,7 +439,6 @@ class Mage_Catalog_Model_Url extends Varien_Object
                     );
                 }
 
-                $process = false;
                 break;
             }
 
@@ -539,9 +537,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
             // Add rewrites for all needed categories
             // If product is assigned to any of store's categories -
             // we also should use store root category to create root product url rewrite
-            if (!isset($categories[$storeRootCategoryId])) {
-                $categories[$storeRootCategoryId] = $this->getResource()->getCategory($storeRootCategoryId, $storeId);
-            }
+            $categories[$storeRootCategoryId] ??= $this->getResource()->getCategory($storeRootCategoryId, $storeId);
 
             // Create product url rewrites
             foreach ($categories as $category) {
@@ -582,12 +578,10 @@ class Mage_Catalog_Model_Url extends Varien_Object
         $this->_categories[$storeRootCategoryId] = $this->getResource()->getCategory($storeRootCategoryId, $storeId);
 
         $lastEntityId = 0;
-        $process = true;
 
-        while ($process == true) {
+        while (true) {
             $products = $this->getResource()->getProductsByStore($storeId, $lastEntityId);
             if (!$products) {
-                $process = false;
                 break;
             }
 
@@ -602,7 +596,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
                 }
             }
 
-            if ($loadCategories) {
+            if ($loadCategories !== []) {
                 $categories = $this->getResource()->getCategories($loadCategories, $storeId) ?: [];
                 foreach ($categories as $category) {
                     $this->_categories[$category->getId()] = $category;
@@ -648,22 +642,6 @@ class Mage_Catalog_Model_Url extends Varien_Object
 
         $this->getResource()->clearStoreInvalidRewrites($storeId);
         return $this;
-    }
-
-    /**
-     * Get requestPath that was not used yet.
-     *
-     * Will try to get unique path by adding -1 -2 etc. between url_key and optional url_suffix
-     *
-     * @param  int    $storeId
-     * @param  string $requestPath
-     * @param  string $idPath
-     * @return string
-     * @deprecated use $this->getUnusedPathByUrlKey() instead
-     */
-    public function getUnusedPath($storeId, $requestPath, $idPath)
-    {
-        return $this->getUnusedPathByUrlKey($storeId, $requestPath, $idPath, '');
     }
 
     /**
@@ -723,7 +701,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
             }
 
             $match['prefix'] .= '-';
-            $match['suffix'] = $match['suffix'] ?? '';
+            $match['suffix'] ??= '';
 
             $lastRequestPath = $this->getResource()
                 ->getLastUsedRewriteRequestIncrement($match['prefix'], $match['suffix'], $storeId);

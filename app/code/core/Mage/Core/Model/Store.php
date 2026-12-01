@@ -135,7 +135,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
     /**
      * Cache flag
      *
-     * @var string|true
+     * @inheritDoc
      */
     protected $_cacheTag    = true;
 
@@ -178,6 +178,16 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      * @var null|array
      */
     protected $_configCache = null;
+
+    /**
+     * Config paths read through this store whose value is, or contains, an encrypted config value
+     *
+     * Values are cached decrypted, so they are recorded here to hide them while a template
+     * expression is being evaluated (see Varien_Filter_Template::isProcessingVariable()).
+     *
+     * @var array<string, true>
+     */
+    protected $_encryptedConfigPaths = [];
 
     /**
      * Base nodes of store configuration cache
@@ -283,6 +293,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     public function load($id, $field = null)
     {
         if (!is_numeric($id) && is_null($field)) {
@@ -342,7 +353,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
     public function getConfig($path)
     {
         if (isset($this->_configCache[$path])) {
-            return $this->_configCache[$path];
+            return $this->_isConfigValueHidden($path) ? null : $this->_configCache[$path];
         }
 
         $config = Mage::getConfig();
@@ -377,26 +388,24 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
          */
         if ($this->_configCache === null) {
             $code = $this->getCode();
-            if ($code) {
-                if (Mage::app()->useCache('config')) {
-                    $cacheId = 'store_' . $code . '_config_cache';
-                    $data = Mage::app()->loadCache($cacheId);
-                    if ($data) {
-                        $data = unserialize($data, ['allowed_classes' => false]);
-                    } else {
-                        $data = [];
-                        foreach ($this->_configCacheBaseNodes as $node) {
-                            $data[$node] = $this->getConfig($node);
-                        }
-
-                        Mage::app()->saveCache(serialize($data), $cacheId, [
-                            self::CACHE_TAG,
-                            Mage_Core_Model_Config::CACHE_TAG,
-                        ]);
+            if ($code && Mage::app()->useCache('config')) {
+                $cacheId = 'store_' . $code . '_config_cache';
+                $data = Mage::app()->loadCache($cacheId);
+                if ($data) {
+                    $data = unserialize($data, ['allowed_classes' => false]);
+                } else {
+                    $data = [];
+                    foreach ($this->_configCacheBaseNodes as $node) {
+                        $data[$node] = $this->getConfig($node);
                     }
 
-                    $this->_configCache = $data;
+                    Mage::app()->saveCache(serialize($data), $cacheId, [
+                        self::CACHE_TAG,
+                        Mage_Core_Model_Config::CACHE_TAG,
+                    ]);
                 }
+
+                $this->_configCache = $data;
             }
         }
 
@@ -470,9 +479,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
             return false;
         }
 
-        if (is_null($this->_website)) {
-            $this->_website = Mage::app()->getWebsite($this->getWebsiteId());
-        }
+        $this->_website ??= Mage::app()->getWebsite($this->getWebsiteId());
 
         return $this->_website;
     }
@@ -488,22 +495,45 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
     protected function _processConfigValue($fullPath, $path, $node)
     {
         if (isset($this->_configCache[$path])) {
-            return $this->_configCache[$path];
+            return $this->_isConfigValueHidden($path) ? '' : $this->_configCache[$path];
         }
 
+        $hideSecrets = Varien_Filter_Template::isProcessingVariable();
         if ($node->hasChildren()) {
             $aValue = [];
+            $isCacheable = true;
             foreach ($node->children() as $key => $value) {
-                $aValue[$key] = $this->_processConfigValue($fullPath . '/' . $key, $path . '/' . $key, $value);
+                $childPath = $path . '/' . $key;
+                $aValue[$key] = $this->_processConfigValue($fullPath . '/' . $key, $childPath, $value);
+                if (isset($this->_encryptedConfigPaths[$childPath])) {
+                    $this->_encryptedConfigPaths[$path] = true;
+                }
+
+                // A child that was hidden or not cached would leave a wrong value in the cache
+                $isCacheable = $isCacheable && is_array($this->_configCache) && array_key_exists($childPath, $this->_configCache);
             }
 
-            $this->_configCache[$path] = $aValue;
+            if ($isCacheable && !$this->_isConfigValueHidden($path)) {
+                $this->_configCache[$path] = $aValue;
+            }
+
             return $aValue;
         }
 
         $sValue = (string) $node;
+        $isCacheable = true;
         if (!empty($node['backend_model']) && !empty($sValue)) {
-            $backend = Mage::getModel((string) $node['backend_model']);
+            $backendModel = (string) $node['backend_model'];
+            if ($this->_isEncryptedBackendModel($backendModel)) {
+                $this->_encryptedConfigPaths[$path] = true;
+                if ($hideSecrets) {
+                    return '';
+                }
+            }
+
+            // Decryption returns nothing while a template expression is evaluated, so do not cache what a backend returns then
+            $isCacheable = !$hideSecrets;
+            $backend = Mage::getModel($backendModel);
             $backend->setPath($path)->setValue($sValue)->afterLoad();
             $sValue = $backend->getValue();
         }
@@ -520,9 +550,39 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
             }
         }
 
-        $this->_configCache[$path] = $sValue;
+        if ($isCacheable) {
+            $this->_configCache[$path] = $sValue;
+        }
 
         return $sValue;
+    }
+
+    /**
+     * Whether a cached config value must not be returned because a template expression is being
+     * evaluated and the value is, or contains, an encrypted config value
+     *
+     * Template content is edited by admin roles that may not see the store configuration, and
+     * no template needs a secret, so encrypted values read as empty whichever method a template
+     * reaches them through.
+     */
+    protected function _isConfigValueHidden(string $path): bool
+    {
+        return isset($this->_encryptedConfigPaths[$path]) && Varien_Filter_Template::isProcessingVariable();
+    }
+
+    /**
+     * Whether a config node's backend model (alias or class name) stores the value encrypted
+     */
+    protected function _isEncryptedBackendModel(string $backendModel): bool
+    {
+        $config = Mage::getConfig();
+        if (!$config instanceof Mage_Core_Model_Config) {
+            return true;
+        }
+
+        $className = $config->getModelClassName($backendModel);
+
+        return is_a($className, Mage_Adminhtml_Model_System_Config_Backend_Encrypted::class, true);
     }
 
     /**
@@ -530,8 +590,8 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      *
      * @param  string $value
      * @return string
-     * @deprecated after 1.4.2.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_2_0)]
     public function processSubst($value)
     {
         if (!is_string($value)) {
@@ -600,7 +660,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
         if (!isset($this->_baseUrlCache[$cacheKey])) {
             switch ($type) {
                 case self::URL_TYPE_WEB:
-                    $secure = is_null($secure) ? $this->isCurrentlySecure() : (bool) $secure;
+                    $secure = is_null($secure) ? Mage::app()->isCurrentlySecure() : (bool) $secure;
                     $url = $this->getConfig('web/' . ($secure ? 'secure' : 'unsecure') . '/base_url');
                     break;
 
@@ -619,7 +679,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
 
                 case self::URL_TYPE_SKIN:
                 case self::URL_TYPE_JS:
-                    $secure = is_null($secure) ? $this->isCurrentlySecure() : (bool) $secure;
+                    $secure = is_null($secure) ? Mage::app()->isCurrentlySecure() : (bool) $secure;
                     $url = $this->getConfig('web/' . ($secure ? 'secure' : 'unsecure') . '/base_' . $type . '_url');
                     break;
 
@@ -676,13 +736,13 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      * If we use Database file storage and server doesn't support rewrites (.htaccess in media folder)
      * we have to put name of fetching media script exactly into URL
      *
-     * @param  null|bool $secure
-     * @param  string    $type
+     * @param  null|bool        $secure
+     * @param  self::URL_TYPE_* $type
      * @return string
      */
     protected function _updateMediaPathUseRewrites($secure = null, $type = self::URL_TYPE_MEDIA)
     {
-        $secure = is_null($secure) ? $this->isCurrentlySecure() : (bool) $secure;
+        $secure = is_null($secure) ? Mage::app()->isCurrentlySecure() : (bool) $secure;
         $secureStringFlag = $secure ? 'secure' : 'unsecure';
         $url = $this->getConfig('web/' . $secureStringFlag . '/base_' . $type . '_url');
         if (!$this->getConfig(self::XML_PATH_USE_REWRITES)
@@ -725,6 +785,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      *
      * @return null|int
      */
+    #[Override]
     public function getId()
     {
         $storeId = $this->_getData('store_id');
@@ -748,10 +809,8 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      */
     public function isAdminUrlSecure()
     {
-        if ($this->_isAdminSecure === null) {
-            $this->_isAdminSecure = (bool) (int) (string) Mage::getConfig()
-                ->getNode(Mage_Core_Model_Url::XML_PATH_SECURE_IN_ADMIN);
-        }
+        $this->_isAdminSecure ??= (bool) (int) (string) Mage::getConfig()
+            ->getNode(Mage_Core_Model_Url::XML_PATH_SECURE_IN_ADMIN);
 
         return $this->_isAdminSecure;
     }
@@ -763,12 +822,10 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      */
     public function isFrontUrlSecure()
     {
-        if ($this->_isFrontSecure === null) {
-            $this->_isFrontSecure = Mage::getStoreConfigFlag(
-                Mage_Core_Model_Url::XML_PATH_SECURE_IN_FRONT,
-                $this->getId(),
-            );
-        }
+        $this->_isFrontSecure ??= Mage::getStoreConfigFlag(
+            Mage_Core_Model_Url::XML_PATH_SECURE_IN_FRONT,
+            $this->getId(),
+        );
 
         return $this->_isFrontSecure;
     }
@@ -777,8 +834,8 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      * Check if request was secure
      *
      * @return bool
-     * @deprecated
      */
+    #[Deprecated]
     public function isCurrentlySecure()
     {
         return Mage::app()->isCurrentlySecure();
@@ -811,7 +868,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      */
     public function getBaseCurrency()
     {
-        $currency = $this->getData('base_currency');
+        $currency = $this->getDataByKey('base_currency');
         if (is_null($currency)) {
             $currency = Mage::getModel('directory/currency')->load($this->getBaseCurrencyCode());
             $this->setData('base_currency', $currency);
@@ -838,7 +895,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      */
     public function getDefaultCurrency()
     {
-        $currency = $this->getData('default_currency');
+        $currency = $this->getDataByKey('default_currency');
         if (is_null($currency)) {
             $currency = Mage::getModel('directory/currency')->load($this->getDefaultCurrencyCode());
             $this->setData('default_currency', $currency);
@@ -889,7 +946,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
 
         // take first one of allowed codes
         $codes = array_values($this->getAvailableCurrencyCodes(true));
-        if (empty($codes)) {
+        if ($codes === []) {
             // return default code, if no codes specified at all
             return $this->getDefaultCurrencyCode();
         }
@@ -908,7 +965,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      */
     public function getAvailableCurrencyCodes($skipBaseNotAllowed = false)
     {
-        $codes = $this->getData('available_currency_codes');
+        $codes = $this->getDataByKey('available_currency_codes');
         if (is_null($codes)) {
             $codes = explode(',', $this->getConfig(Mage_Directory_Model_Currency::XML_PATH_CURRENCY_ALLOW));
             // add base currency, if it is not in allowed currencies
@@ -927,7 +984,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
 
         // remove base currency code, if it is not allowed by config (optional)
         if ($skipBaseNotAllowed) {
-            $disallowedBaseCodeIndex = $this->getData('disallowed_base_currency_code_index');
+            $disallowedBaseCodeIndex = $this->getDataByKey('disallowed_base_currency_code_index');
             if ($disallowedBaseCodeIndex !== null) {
                 unset($codes[$disallowedBaseCodeIndex]);
             }
@@ -945,7 +1002,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      */
     public function getCurrentCurrency()
     {
-        $currency = $this->getData('current_currency');
+        $currency = $this->getDataByKey('current_currency');
 
         if (is_null($currency)) {
             $currency     = Mage::getModel('directory/currency')->load($this->getCurrentCurrencyCode());
@@ -1091,9 +1148,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
             return false;
         }
 
-        if (is_null($this->_group)) {
-            $this->_group = Mage::getModel('core/store_group')->load($this->getGroupId());
-        }
+        $this->_group ??= Mage::getModel('core/store_group')->load($this->getGroupId());
 
         return $this->_group;
     }
@@ -1157,7 +1212,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
             ltrim(Mage::app()->getRequest()->getRequestString(), '/'),
         );
 
-        $storeUrl = Mage::app()->getStore()->isCurrentlySecure()
+        $storeUrl = Mage::app()->isCurrentlySecure()
             ? $this->getUrl('', ['_secure' => true])
             : $this->getUrl('');
         // phpcs:ignore Ecg.Security.ForbiddenFunction.Found
@@ -1191,7 +1246,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
         return $storeParsedUrl['scheme'] . '://' . $storeParsedUrl['host']
             . (isset($storeParsedUrl['port']) ? ':' . $storeParsedUrl['port'] : '')
             . $storeParsedUrl['path'] . $requestString
-            . ($storeParsedQuery ? '?' . http_build_query($storeParsedQuery, '', '&amp;') : '');
+            . ($storeParsedQuery !== [] ? '?' . http_build_query($storeParsedQuery, '', '&amp;') : '');
     }
 
     /**
@@ -1221,6 +1276,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      *
      * {@inheritDoc}
      */
+    #[Override]
     protected function _beforeDelete()
     {
         $this->_protectFromNonAdmin();
@@ -1233,6 +1289,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      *
      * @return $this
      */
+    #[Override]
     protected function _afterDelete()
     {
         parent::_afterDelete();
@@ -1246,6 +1303,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      * @return $this
      * @throws Exception
      */
+    #[Override]
     protected function _afterDeleteCommit()
     {
         parent::_afterDeleteCommit();

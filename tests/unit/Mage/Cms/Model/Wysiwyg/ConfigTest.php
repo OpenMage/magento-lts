@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Cms\Model\Wysiwyg;
 
+use Override;
 use Mage;
 use Mage_Cms_Model_Wysiwyg_Config as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -22,6 +23,7 @@ final class ConfigTest extends OpenMageTest
 
     private static Subject $subject;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -30,8 +32,6 @@ final class ConfigTest extends OpenMageTest
 
     /**
      * @group Model
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testGetConfig(): void
     {

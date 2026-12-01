@@ -11,11 +11,14 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use Override;
+use Mage_Core_Model_Store;
 use Generator;
 use Mage;
 use Mage_Core_Exception;
 use Mage_Core_Helper_EnvironmentConfigLoader;
 use OpenMage\Tests\Unit\OpenMageTest;
+use ReflectionProperty;
 use Varien_Simplexml_Config;
 
 /**
@@ -51,6 +54,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         Mage::unregister(Mage_Core_Helper_EnvironmentConfigLoader::REGISTRY_KEY);
     }
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         Mage::app('admin');
@@ -77,8 +81,8 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         foreach (self::$storeData as $stores) {
             foreach ($stores as $storeCode => $data) {
                 $store = Mage::app()->getStore($data['store_id']);
-                self::assertInstanceOf(\Mage_Core_Model_Store::class, $store);
-                self::assertTrue((bool) $store->getIsActive(), "$storeCode is not active");
+                self::assertInstanceOf(Mage_Core_Model_Store::class, $store);
+                self::assertTrue((bool) $store->getIsActive(), "{$storeCode} is not active");
                 self::assertEquals($data['store_id'], (int) $store->getId());
                 self::assertEquals($data['website_id'], (int) $store->getWebsiteId());
             }
@@ -108,7 +112,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         // empty because env flag is not set
         $env = $environmentConfigLoaderHelper->getEnv();
         self::assertIsArray($env);
-        self::assertEmpty($env);
+        self::assertCount(0, $env);
         /** @phpstan-ignore method.internal */
         $environmentConfigLoaderHelper->setEnvStore([
             'OPENMAGE_CONFIG__DEFAULT__GENERAL__STORE_INFORMATION__NAME' => 'some_value',
@@ -117,7 +121,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         // flag is set => feature is enabled
         $env = $environmentConfigLoaderHelper->getEnv();
         self::assertIsArray($env);
-        self::assertNotEmpty($env);
+        self::assertNotCount(0, $env);
     }
 
     /**
@@ -143,7 +147,6 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     }
 
     /**
-     * @runInSeparateProcess
      * @dataProvider envOverridesCorrectConfigKeysDataProvider
      * @group Helper
      *
@@ -176,14 +179,15 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         self::assertNotSame($expected, $actual, 'Default value was not overridden.');
     }
 
-    public function envOverridesCorrectConfigKeysDataProvider(): Generator
+    public static function envOverridesCorrectConfigKeysDataProvider(): Generator
     {
         $defaultPath = 'OPENMAGE_CONFIG__DEFAULT__GENERAL__STORE_INFORMATION__NAME';
         $defaultPathWithDash = 'OPENMAGE_CONFIG__DEFAULT__GENERAL__FOO-BAR__NAME';
         $defaultPathWithUnderscore = 'OPENMAGE_CONFIG__DEFAULT__GENERAL__FOO_BAR__NAME';
+        $defaultPathWithDigitInGroup = 'OPENMAGE_CONFIG__DEFAULT__CARRIERS__FOOBAR6__ACTIVE';
+        $defaultPathWithDigitInSection = 'OPENMAGE_CONFIG__DEFAULT__FOO2__BAR__NAME';
 
         $websitePath = 'OPENMAGE_CONFIG__WEBSITES__BASE__GENERAL__STORE_INFORMATION__NAME';
-        $websiteWithUnderscorePath = 'OPENMAGE_CONFIG__WEBSITES__BASE_CH__GENERAL__STORE_INFORMATION__NAME';
 
         $storeWithDashPath = 'OPENMAGE_CONFIG__STORES__GERMAN-AT__GENERAL__STORE_INFORMATION__NAME';
         $storeWithUnderscorePath = 'OPENMAGE_CONFIG__STORES__GERMAN_CH__GENERAL__STORE_INFORMATION__NAME';
@@ -205,6 +209,18 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
             'case'     => 'DEFAULT',
             'xml_path' => 'default/general/foo_bar/name',
             'env_path' => $defaultPathWithUnderscore,
+            'value'    => 'baz',
+        ]];
+        yield 'Case DEFAULT overrides #4.' => [[
+            'case'     => 'DEFAULT',
+            'xml_path' => 'default/carriers/foobar6/active',
+            'env_path' => $defaultPathWithDigitInGroup,
+            'value'    => '1',
+        ]];
+        yield 'Case DEFAULT overrides #5.' => [[
+            'case'     => 'DEFAULT',
+            'xml_path' => 'default/foo2/bar/name',
+            'env_path' => $defaultPathWithDigitInSection,
             'value'    => 'baz',
         ]];
         yield 'Case STORE overrides #1.' => [[
@@ -234,11 +250,44 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     }
 
     /**
-     * @runInSeparateProcess
+     * @group Helper
+     */
+    public function testOverrideIsAppliedWhenFirstCalledBeforeStoresAreInitialized(): void
+    {
+        $app = Mage::app();
+        $storesProperty = new ReflectionProperty($app, '_stores');
+        $stores = $storesProperty->getValue($app);
+
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+        /** @phpstan-ignore method.internal */
+        $loader->setEnvStore([
+            'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+            'OPENMAGE_CONFIG__DEFAULT__TESTS__ENV_LOADER__BEFORE_INIT_STORES' => 'env_value',
+        ]);
+
+        try {
+            // Same state as a cold cache: Mage_Core_Model_Config::init() runs before Mage_Core_Model_App::_initStores()
+            $storesProperty->setValue($app, []);
+            try {
+                $loader->overrideEnvironment($app->getConfig());
+            } finally {
+                $storesProperty->setValue($app, $stores);
+            }
+
+            self::assertSame('env_value', Mage::getStoreConfig('tests/env_loader/before_init_stores', 'german'));
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            $app->reinitStores();
+        }
+    }
+
+    /**
      * @dataProvider envAsArrayDataProvider
      * @group Helper
      *
-     * @param array<string, array|string> $config
+     * @param array{'env_path': string, 'store': string, 'expected': array<string, int>} $config
      */
     public function testAsArray(array $config): void
     {
@@ -250,12 +299,20 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
             $config['env_path'] => 1,
         ]);
         $store = $config['store'];
+        $wantedStore = $store;
+        // unregister for test
+        if ($wantedStore === '') {
+            $wantedStore = 'default';
+        }
+
+        Mage::unregister("config_env_array_{$wantedStore}");
+
         $actual = $loader->getAsArray($store);
         $expected = $config['expected'];
         self::assertSame($expected, $actual);
     }
 
-    public function envAsArrayDataProvider(): Generator
+    public static function envAsArrayDataProvider(): Generator
     {
         yield 'default' => [
             [
@@ -285,7 +342,6 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     }
 
     /**
-     * @runInSeparateProcess
      * @dataProvider envHasPathDataProvider
      * @group Helper
      *
@@ -305,7 +361,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         self::assertSame($expected, $actual);
     }
 
-    public function envHasPathDataProvider(): Generator
+    public static function envHasPathDataProvider(): Generator
     {
         yield 'hasPath default' => [
             [
@@ -331,7 +387,6 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     }
 
     /**
-     * @runInSeparateProcess
      * @dataProvider envDoesNotOverrideOnWrongConfigKeysDataProvider
      * @group Helper
      *
@@ -382,7 +437,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         self::assertStringNotContainsString((string) $valueAfterCheck, 'value_will_not_be_changed', 'Default value was wrongfully overridden.');
     }
 
-    public function envDoesNotOverrideOnWrongConfigKeysDataProvider(): Generator
+    public static function envDoesNotOverrideOnWrongConfigKeysDataProvider(): Generator
     {
         $defaultPath = 'OPENMAGE_CONFIG__DEFAULT__GENERAL__ST';
         $websitePath = 'OPENMAGE_CONFIG__WEBSITES__BASE__GENERAL__ST';
@@ -467,6 +522,9 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
 XML;
     }
 
+    /**
+     * @return array<string, int>
+     */
     private static function bootstrapTestStore(string $websiteCode, string $storeCode): array
     {
         $website = Mage::getModel('core/website')->load($websiteCode, 'code');
@@ -502,6 +560,8 @@ XML;
 
     private static function cleanupTestWebsite(string $websiteCode): void
     {
+        Mage::unregister('isSecureArea');
+        Mage::register('isSecureArea', true);
         $website = Mage::getModel('core/website')->load($websiteCode, 'code');
         $stores = Mage::getModel('core/store')
             ->getCollection()
@@ -513,6 +573,7 @@ XML;
             $store->delete();
         }
 
+        Mage::unregister('isSecureArea');
         Mage::app()->cleanCache();
         Mage::app()->reinitStores();
     }

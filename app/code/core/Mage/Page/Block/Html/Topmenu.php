@@ -31,6 +31,7 @@ class Mage_Page_Block_Html_Topmenu extends Mage_Core_Block_Template
     /**
      * Init top menu tree structure and cache
      */
+    #[Override]
     protected function _construct()
     {
         $this->_menu = new Varien_Data_Tree_Node([], 'root', new Varien_Data_Tree());
@@ -78,8 +79,8 @@ class Mage_Page_Block_Html_Topmenu extends Mage_Core_Block_Template
      *
      * @param  string $childrenWrapClass
      * @return string
-     * @deprecated since 1.8.2.0 use child block catalog.topnav.renderer instead
      */
+    #[Deprecated(message: 'since 1.8.2.0 use child block catalog.topnav.renderer instead')]
     protected function _getHtml(Varien_Data_Tree_Node $menuTree, $childrenWrapClass)
     {
         $html = '';
@@ -96,7 +97,7 @@ class Mage_Page_Block_Html_Topmenu extends Mage_Core_Block_Template
 
         foreach ($children as $child) {
             $child->setLevel($childLevel);
-            $child->setIsFirst($counter == 1);
+            $child->setIsFirst($counter === 1);
             $child->setIsLast($counter == $childrenCount);
             $child->setPositionClass($itemPositionClassPrefix . $counter);
 
@@ -154,7 +155,7 @@ class Mage_Page_Block_Html_Topmenu extends Mage_Core_Block_Template
     /**
      * Returns array of menu item's attributes
      *
-     * @return array
+     * @return array<string, string>
      */
     protected function _getMenuItemAttributes(Varien_Data_Tree_Node $item)
     {
@@ -167,7 +168,7 @@ class Mage_Page_Block_Html_Topmenu extends Mage_Core_Block_Template
     /**
      * Returns array of menu item's classes
      *
-     * @return array
+     * @return array<int, string>
      */
     protected function _getMenuItemClasses(Varien_Data_Tree_Node $item)
     {
@@ -204,6 +205,7 @@ class Mage_Page_Block_Html_Topmenu extends Mage_Core_Block_Template
      *
      * @return array
      */
+    #[Override]
     public function getCacheKeyInfo()
     {
         $shortCacheId = [

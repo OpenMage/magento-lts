@@ -11,6 +11,8 @@
  * Entity/Attribute/Model - collection abstract
  *
  * @package    Mage_Eav
+ * @template T of Mage_Core_Model_Abstract
+ * @extends Varien_Data_Collection_Db<T>
  */
 abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Collection_Db
 {
@@ -97,7 +99,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     /**
      * Collection constructor
      *
-     * @param  Mage_Core_Model_Resource_Abstract $resource
+     * @param  Mage_Core_Model_Resource_Abstract|Varien_Db_Adapter_Interface $resource
      * @throws Mage_Core_Exception
      * @throws Zend_Exception
      * @phpstan-ignore constructor.unusedParameter
@@ -112,7 +114,9 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     }
 
     /**
-     * @inheritDoc
+     * Collection initialization
+     *
+     * @return void
      */
     protected function _construct() {}
 
@@ -170,9 +174,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     protected function _init($model, $entityModel = null)
     {
         $this->setItemObjectClass(Mage::getConfig()->getModelClassName($model));
-        if ($entityModel === null) {
-            $entityModel = $model;
-        }
+        $entityModel ??= $model;
 
         /** @var Mage_Eav_Model_Entity_Abstract $entity */
         $entity = Mage::getResourceSingleton($entityModel);
@@ -232,7 +234,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     /**
      * Set template object for the collection
      *
-     * @param  Varien_Object $object
+     * @param  string|Varien_Object $object
      * @return $this
      */
     public function setObject($object = null)
@@ -251,6 +253,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      *
      * @inheritDoc
      */
+    #[Override]
     public function addItem(Varien_Object $item)
     {
         if ($item::class !== $this->_itemObjectClass) {
@@ -313,10 +316,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
 
             $conditionSql = '(' . implode(') OR (', $sqlArr) . ')';
         } elseif (is_string($attribute)) {
-            if ($condition === null) {
-                $condition = '';
-            }
-
+            $condition ??= '';
             $conditionSql = $this->_getAttributeConditionSql($attribute, $condition, $joinType);
         }
 
@@ -335,6 +335,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      * @inheritDoc
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function addFieldToFilter($field, $condition = null)
     {
         return $this->addAttributeToFilter($field, $condition);
@@ -385,10 +386,11 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
                 /** @var Mage_Eav_Model_Resource_Helper_Mysql4 $helper */
                 $helper = Mage::getResourceHelper('eav');
                 $orderExpr = $helper->getCastToIntExpression($this->_prepareOrderExpression($orderExpr));
+                $direction = strtoupper($dir) === self::SORT_ORDER_DESC ? self::SORT_ORDER_DESC : self::SORT_ORDER_ASC;
+                $this->getSelect()->order(new Zend_Db_Expr($orderExpr . ' ' . $direction));
+            } else {
+                $this->getSelect()->order($orderExpr . ' ' . $dir);
             }
-
-            $orderExpr .= ' ' . $dir;
-            $this->getSelect()->order($orderExpr);
         }
 
         return $this;
@@ -492,9 +494,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      */
     public function addStaticField($field)
     {
-        if (!isset($this->_staticFields[$field])) {
-            $this->_staticFields[$field] = $field;
-        }
+        $this->_staticFields[$field] ??= $field;
 
         return $this;
     }
@@ -730,9 +730,9 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
         $tableAlias = $this->_getAttributeTableAlias($alias);
 
         // validate bind
-        [$pk, $fk] = explode('=', $bind);
-        $pk = $this->getSelect()->getAdapter()->quoteColumnAs(trim($pk), null);
-        $bindCond = $tableAlias . '.' . trim($pk) . '=' . $this->_getAttributeFieldName(trim($fk));
+        [$privateKey, $foreignKey] = explode('=', $bind);
+        $privateKey = $this->getSelect()->getAdapter()->quoteColumnAs(trim($privateKey), null);
+        $bindCond = $tableAlias . '.' . trim($privateKey) . '=' . $this->_getAttributeFieldName(trim($foreignKey));
 
         // process join type
         $joinMethod = match ($joinType) {
@@ -817,8 +817,8 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
         }
 
         // validate bind
-        [$pk, $fk] = explode('=', $bind);
-        $bindCond = $tableAlias . '.' . $pk . '=' . $this->_getAttributeFieldName($fk);
+        [$privateKey, $foreignKey] = explode('=', $bind);
+        $bindCond = $tableAlias . '.' . $privateKey . '=' . $this->_getAttributeFieldName($foreignKey);
 
         // process join type
         $joinMethod = match ($joinType) {
@@ -887,6 +887,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      * @throws Mage_Eav_Exception
      * @throws Zend_Cache_Exception
      */
+    #[Override]
     public function load($printQuery = false, $logQuery = false)
     {
         if ($this->isLoaded()) {
@@ -951,6 +952,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      * @return array
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function getAllIds($limit = null, $offset = null)
     {
         return $this->getConnection()->fetchCol($this->_getAllIdsSelect($limit, $offset), $this->_bindParams);
@@ -961,8 +963,8 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      *
      * @return Varien_Db_Select
      * @throws Mage_Core_Exception
-     * @deprecated
      */
+    #[Deprecated]
     public function getAllIdsSql()
     {
         $idsSelect = clone $this->getSelect();
@@ -1132,7 +1134,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      */
     public function _loadAttributes($printQuery = false, $logQuery = false)
     {
-        if (empty($this->_items) || empty($this->_itemsById) || empty($this->_selectAttributes)) {
+        if (empty($this->_items) || $this->_itemsById === [] || $this->_selectAttributes === []) {
             return $this;
         }
 
@@ -1148,9 +1150,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
             $attribute = Mage::getSingleton('eav/config')->getAttribute($entity->getType(), $attributeCode);
             if ($attribute && !$attribute->isStatic()) {
                 $tableAttributes[$attribute->getBackendTable()][] = $attributeId;
-                if (!isset($attributeTypes[$attribute->getBackendTable()])) {
-                    $attributeTypes[$attribute->getBackendTable()] = $attribute->getBackendType();
-                }
+                $attributeTypes[$attribute->getBackendTable()] ??= $attribute->getBackendType();
             }
         }
 
@@ -1171,11 +1171,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
         foreach ($selectGroups as $selects) {
             if (!empty($selects)) {
                 try {
-                    if (is_array($selects)) {
-                        $select = implode(' UNION ALL ', $selects);
-                    } else {
-                        $select = $selects;
-                    }
+                    $select = is_array($selects) ? implode(' UNION ALL ', $selects) : $selects;
 
                     $values = $this->getConnection()->fetchAll($select);
                 } catch (Exception $exception) {
@@ -1207,12 +1203,11 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
             $attributeIds = $this->_selectAttributes;
         }
 
-        $helper = Mage::getResourceHelper('eav');
         $entityIdField = $this->getEntity()->getEntityIdField();
         return $this->getConnection()->select()
             ->from($table, [$entityIdField, 'attribute_id'])
             ->where('entity_type_id =?', $this->getEntity()->getTypeId())
-            ->where("$entityIdField IN (?)", array_keys($this->_itemsById))
+            ->where("{$entityIdField} IN (?)", array_keys($this->_itemsById))
             ->where('attribute_id IN (?)', $attributeIds);
     }
 
@@ -1234,7 +1229,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     }
 
     /**
-     * Initialize entity ubject property value
+     * Initialize entity object property value
      *
      * $valueInfo is _getLoadAttributesSelect fetch result row
      *
@@ -1342,30 +1337,28 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
         $attrTable = $this->_getAttributeTableAlias($attributeCode);
         if (isset($this->_joinAttributes[$attributeCode])) {
             $attribute      = $this->_joinAttributes[$attributeCode]['attribute'];
-            $entity         = $attribute->getEntity();
-            $entityIdField  = $entity->getEntityIdField();
             $fkName         = $this->_joinAttributes[$attributeCode]['bind'];
             $fkAttribute    = $this->_joinAttributes[$attributeCode]['bindAttribute'];
             $fkTable        = $this->_getAttributeTableAlias($fkName);
 
             if ($fkAttribute->getBackend()->isStatic()) {
                 if (isset($this->_joinAttributes[$fkName])) {
-                    $fk = $fkTable . '.' . $fkAttribute->getAttributeCode();
+                    $foreignKey = $fkTable . '.' . $fkAttribute->getAttributeCode();
                 } else {
-                    $fk = 'e.' . $fkAttribute->getAttributeCode();
+                    $foreignKey = 'e.' . $fkAttribute->getAttributeCode();
                 }
             } else {
                 $this->_addAttributeJoin($fkAttribute->getAttributeCode(), $joinType);
-                $fk = $fkTable . '.value';
+                $foreignKey = $fkTable . '.value';
             }
 
-            $pk = $attrTable . '.' . $this->_joinAttributes[$attributeCode]['filter'];
+            $privateKey = $attrTable . '.' . $this->_joinAttributes[$attributeCode]['filter'];
         } else {
             $entity         = $this->getEntity();
             $entityIdField  = $entity->getEntityIdField();
             $attribute      = $entity->getAttribute($attributeCode);
-            $fk             = 'e.' . $entityIdField;
-            $pk             = $attrTable . '.' . $entityIdField;
+            $foreignKey     = 'e.' . $entityIdField;
+            $privateKey     = $attrTable . '.' . $entityIdField;
         }
 
         if (!$attribute) {
@@ -1378,13 +1371,13 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
             $attrFieldName = $attrTable . '.value';
         }
 
-        $fk = $adapter->quoteColumnAs($fk, null);
-        $pk = $adapter->quoteColumnAs($pk, null);
+        $foreignKey = $adapter->quoteColumnAs($foreignKey, null);
+        $privateKey = $adapter->quoteColumnAs($privateKey, null);
 
-        $condArr = ["$pk = $fk"];
+        $condArr = ["{$privateKey} = {$foreignKey}"];
         if (!$attribute->getBackend()->isStatic()) {
             $condArr[] = $this->getConnection()->quoteInto(
-                $adapter->quoteColumnAs("$attrTable.attribute_id", null) . ' = ?',
+                $adapter->quoteColumnAs("{$attrTable}.attribute_id", null) . ' = ?',
                 $attribute->getId(),
             );
         }
@@ -1452,26 +1445,19 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
         }
 
         // process linked attribute
-        if (isset($this->_joinAttributes[$attribute])) {
-            $entity      = $this->getAttribute($attribute)->getEntity();
-            $entityTable = $entity->getEntityTable();
-        } else {
-            $entity      = $this->getEntity();
-            $entityTable = 'e';
-        }
+        $entity = isset($this->_joinAttributes[$attribute]) ? $this->getAttribute($attribute)->getEntity() : $this->getEntity();
 
         if ($entity->isAttributeStatic($attribute)) {
-            $conditionSql = $this->_getConditionSql(
+            return $this->_getConditionSql(
                 $this->getConnection()->quoteIdentifier('e.' . $attribute),
                 $condition,
             );
-        } else {
-            $this->_addAttributeJoin($attribute, $joinType);
-            $field = $this->_joinAttributes[$attribute]['condition_alias'] ?? ($this->_getAttributeTableAlias($attribute) . '.value');
-            $conditionSql = $this->_getConditionSql($field, $condition);
         }
 
-        return $conditionSql;
+        $this->_addAttributeJoin($attribute, $joinType);
+        $field = $this->_joinAttributes[$attribute]['condition_alias'] ?? ($this->_getAttributeTableAlias($attribute) . '.value');
+
+        return $this->_getConditionSql($field, $condition);
     }
 
     /**
@@ -1481,17 +1467,18 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      *
      * @inheritDoc
      */
-    public function setOrder($field, $direction = self::SORT_ORDER_ASC)
+    #[Override]
+    public function setOrder($field, $dir = self::SORT_ORDER_ASC)
     {
         if (is_array($field)) {
             foreach ($field as $attr) {
-                parent::setOrder($attr, $direction);
+                parent::setOrder($attr, $dir);
             }
 
             return $this;
         }
 
-        return parent::setOrder($field, $direction);
+        return parent::setOrder($field, $dir);
     }
 
     /**
@@ -1500,6 +1487,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      * @param  array $arrRequiredFields
      * @return array
      */
+    #[Override]
     public function toArray($arrRequiredFields = [])
     {
         $arr = [];
@@ -1515,6 +1503,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      *
      * @return $this
      */
+    #[Override]
     protected function _renderOrders()
     {
         if (!$this->_isOrdersRendered) {
@@ -1533,6 +1522,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      *
      * @return $this
      */
+    #[Override]
     protected function _afterLoad()
     {
         return $this;
@@ -1543,6 +1533,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      *
      * @return $this
      */
+    #[Override]
     protected function _reset()
     {
         parent::_reset();

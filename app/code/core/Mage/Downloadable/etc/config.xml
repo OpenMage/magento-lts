@@ -84,7 +84,6 @@
             </downloadable>
             <downloadable_resource>
                 <class>Mage_Downloadable_Model_Resource</class>
-                <deprecatedNode>downloadable_mysql4</deprecatedNode>
                 <entities>
                     <link>
                         <table>downloadable_link</table>
@@ -125,7 +124,7 @@
             <downloadable_setup>
                 <setup>
                     <module>Mage_Downloadable</module>
-                    <class>Mage_Catalog_Model_Resource_Eav_Mysql4_Setup</class>
+                    <class>Mage_Catalog_Model_Resource_Setup</class>
                 </setup>
             </downloadable_setup>
         </resources>
@@ -373,7 +372,21 @@
                 <links_target_new_window>1</links_target_new_window>
                 <content_disposition>attachment</content_disposition>
                 <disable_guest_checkout>1</disable_guest_checkout>
+                <link_url_allow_private_network>0</link_url_allow_private_network>
+                <link_url_allowed_prefixes></link_url_allowed_prefixes>
             </downloadable>
         </catalog>
     </default>
+    <crontab>
+        <jobs>
+            <downloadable_link_url_audit>
+                <schedule>
+                    <cron_expr>25 * * * *</cron_expr>
+                </schedule>
+                <run>
+                    <model>downloadable/link_urlAudit::run</model>
+                </run>
+            </downloadable_link_url_audit>
+        </jobs>
+    </crontab>
 </config>

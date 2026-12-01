@@ -36,12 +36,10 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Eav extends Mage_Catalog_Model
      */
     public function getIndexers()
     {
-        if (is_null($this->_types)) {
-            $this->_types   = [
-                'source'    => Mage::getResourceModel('catalog/product_indexer_eav_source'),
-                'decimal'   => Mage::getResourceModel('catalog/product_indexer_eav_decimal'),
-            ];
-        }
+        $this->_types ??= [
+            'source'    => Mage::getResourceModel('catalog/product_indexer_eav_source'),
+            'decimal'   => Mage::getResourceModel('catalog/product_indexer_eav_decimal'),
+        ];
 
         return $this->_types;
     }
@@ -153,6 +151,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Eav extends Mage_Catalog_Model
      *
      * @return $this
      */
+    #[Override]
     public function reindexAll()
     {
         $this->useIdxTable(true);
@@ -170,6 +169,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Eav extends Mage_Catalog_Model
      * @param  string $table
      * @return string
      */
+    #[Override]
     public function getIdxTable($table = null)
     {
         if ($this->useIdxTable()) {

@@ -17,6 +17,7 @@
  */
 class Mage_Page_Block_Html_Header extends Mage_Core_Block_Template
 {
+    #[Override]
     protected function _construct()
     {
         $this->setTemplate('page/html/header.phtml');
@@ -92,9 +93,9 @@ class Mage_Page_Block_Html_Header extends Mage_Core_Block_Template
      * Retrieve page welcome message
      *
      * @return mixed
-     * @deprecated after 1.7.0.2
      * @see Mage_Page_Block_Html_Welcome
      */
+    #[Deprecated(message: 'after 1.7.0.2')]
     public function getWelcome()
     {
         if (empty($this->_data['welcome'])) {

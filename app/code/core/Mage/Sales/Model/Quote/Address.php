@@ -78,7 +78,7 @@
  * @method Mage_Sales_Model_Resource_Quote_Address            getResource()
  * @method array                                              getRoundingDeltas()
  * @method float                                              getRowTotal()
- * @method int                                                getSameAsBilling()
+ * @method bool                                               getSameAsBilling()
  * @method int                                                getSaveInAddressBook()
  * @method float                                              getShippingAmount()
  * @method float                                              getShippingAmountForDiscount()
@@ -160,7 +160,7 @@
  * @method $this                                              setRegionId(int $value)
  * @method $this                                              setRoundingDeltas(array $value)
  * @method $this                                              setRowWeight(float $value)
- * @method $this                                              setSameAsBilling(int $value)
+ * @method $this                                              setSameAsBilling(bool $value)
  * @method $this                                              setSaveInAddressBook(int $value)
  * @method $this                                              setShippingAmountForDiscount(float|int $value)
  * @method $this                                              setShippingDescription(string $value)
@@ -246,14 +246,14 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     /**
      * Total amounts
      *
-     * @var array
+     * @var array<string, float>
      */
     protected $_totalAmounts = [];
 
     /**
      * Total base amounts
      *
-     * @var array
+     * @var array<string, float>
      */
     protected $_baseTotalAmounts = [];
 
@@ -288,6 +288,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeSave()
     {
         parent::_beforeSave();
@@ -348,7 +349,11 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
      */
     protected function _isNotRegisteredCustomer()
     {
-        return !$this->getQuote()->getCustomerId() || $this->getCustomerAddressId() === null;
+        if (!$this->getQuote()->getCustomerId()) {
+            return true;
+        }
+
+        return $this->getCustomerAddressId() === null;
     }
 
     /**
@@ -360,9 +365,12 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     protected function _isDefaultShippingNullOrSameAsBillingAddress()
     {
         $customer = $this->getQuote()->getCustomer();
-        return !$customer->getDefaultShippingAddress()
-            || $customer->getDefaultBillingAddress() && $customer->getDefaultShippingAddress()
-                && $customer->getDefaultBillingAddress()->getId() == $customer->getDefaultShippingAddress()->getId();
+        if (!$customer->getDefaultShippingAddress()) {
+            return true;
+        }
+
+        return $customer->getDefaultBillingAddress() && $customer->getDefaultShippingAddress()
+            && $customer->getDefaultBillingAddress()->getId() == $customer->getDefaultShippingAddress()->getId();
     }
 
     /**
@@ -371,6 +379,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _afterSave()
     {
         parent::_afterSave();
@@ -473,6 +482,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
      * @return array
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function toArray(array $arrAttributes = [])
     {
         $arr = parent::toArray($arrAttributes);
@@ -488,7 +498,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     /**
      * Retrieve address items collection
      *
-     * @return Mage_Eav_Model_Entity_Collection_Abstract
+     * @return Mage_Sales_Model_Resource_Quote_Address_Item_Collection
      * @throws Mage_Core_Exception
      */
     public function getItemsCollection()
@@ -661,7 +671,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     public function getItemQty($itemId = 0)
     {
         if ($this->hasData('item_qty')) {
-            return $this->getData('item_qty');
+            return $this->getDataByKey('item_qty');
         }
 
         $qty = 0;
@@ -782,6 +792,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
             $this->getItemsCollection()->addItem($addressItem);
 
             if ($item->getHasChildren()) {
+                /** @var Mage_Sales_Model_Quote_Item $child */
                 foreach ($item->getChildren() as $child) {
                     $addressChildItem = Mage::getModel('sales/quote_address_item')
                         ->setAddress($this)
@@ -790,7 +801,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
                     $this->getItemsCollection()->addItem($addressChildItem);
                 }
             }
-        } else {
+        } elseif ($item instanceof Mage_Sales_Model_Quote_Address_Item) {
             $addressItem = $item;
             $addressItem->setAddress($this);
             if (!$addressItem->getId()) {
@@ -798,7 +809,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
             }
         }
 
-        if ($qty) {
+        if ($qty && isset($addressItem)) {
             $addressItem->setQty($qty);
         }
 
@@ -859,37 +870,27 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
         $rates = [];
         foreach ($this->getShippingRatesCollection() as $rate) {
             if (!$rate->isDeleted() && $rate->getCarrierInstance()) {
-                if (!isset($rates[$rate->getCarrier()])) {
-                    $rates[$rate->getCarrier()] = [];
-                }
+                $rates[$rate->getCarrier()] ??= [];
 
                 $rates[$rate->getCarrier()][] = $rate;
-                $rates[$rate->getCarrier()][0]->carrier_sort_order = $rate->getCarrierInstance()->getSortOrder();
+                $rates[$rate->getCarrier()][0]->setCarrierSortOrder($rate->getCarrierInstance()->getSortOrder());
             }
         }
 
-        uasort($rates, [$this, '_sortRates']);
+        uasort($rates, $this->_sortRates(...));
         return $rates;
     }
 
     /**
      * Sort rates recursive callback
      *
-     * @param  array $a
-     * @param  array $b
+     * @param  Mage_Sales_Model_Quote_Address_Rate[] $a
+     * @param  Mage_Sales_Model_Quote_Address_Rate[] $b
      * @return int
      */
     protected function _sortRates($a, $b)
     {
-        if ((int) $a[0]->carrier_sort_order < (int) $b[0]->carrier_sort_order) {
-            return -1;
-        }
-
-        if ((int) $a[0]->carrier_sort_order > (int) $b[0]->carrier_sort_order) {
-            return 1;
-        }
-
-        return 0;
+        return $a[0]->getCarrierSortOrder() <=> $b[0]->getCarrierSortOrder();
     }
 
     /**
@@ -1001,7 +1002,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     {
         /** @var Mage_Shipping_Model_Rate_Request $request */
         $request = Mage::getModel('shipping/rate_request');
-        $request->setAllItems($item ? [$item] : $this->getAllItems());
+        $request->setAllItems($item instanceof Mage_Sales_Model_Quote_Item_Abstract ? [$item] : $this->getAllItems());
         $request->setDestCountryId($this->getCountryId());
         $request->setDestRegionId($this->getRegionId());
         $request->setDestRegionCode($this->getRegionCode());
@@ -1012,24 +1013,24 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
         $request->setDestStreet($this->getStreet(self::DEFAULT_DEST_STREET));
         $request->setDestCity($this->getCity());
         $request->setDestPostcode($this->getPostcode());
-        $request->setPackageValue($item ? $item->getBaseRowTotal() : $this->getBaseSubtotal());
+        $request->setPackageValue($item instanceof Mage_Sales_Model_Quote_Item_Abstract ? $item->getBaseRowTotal() : $this->getBaseSubtotal());
 
-        $packageValueWithDiscount = $item
+        $packageValueWithDiscount = $item instanceof Mage_Sales_Model_Quote_Item_Abstract
             ? $item->getBaseRowTotal() - $item->getBaseDiscountAmount()
             : $this->getBaseSubtotalWithDiscount();
         $request->setPackageValueWithDiscount($packageValueWithDiscount);
-        $request->setPackageWeight($item ? $item->getRowWeight() : $this->getWeight());
-        $request->setPackageQty($item ? $item->getQty() : $this->getItemQty());
+        $request->setPackageWeight($item instanceof Mage_Sales_Model_Quote_Item_Abstract ? $item->getRowWeight() : $this->getWeight());
+        $request->setPackageQty($item instanceof Mage_Sales_Model_Quote_Item_Abstract ? $item->getQty() : $this->getItemQty());
 
         /**
          * Need for shipping methods that use insurance based on price of physical products
          */
-        $packagePhysicalValue = $item
+        $packagePhysicalValue = $item instanceof Mage_Sales_Model_Quote_Item_Abstract
             ? $item->getBaseRowTotal()
             : $this->getBaseSubtotal() - $this->getBaseVirtualAmount();
         $request->setPackagePhysicalValue($packagePhysicalValue);
 
-        $request->setFreeMethodWeight($item ? 0 : $this->getFreeMethodWeight());
+        $request->setFreeMethodWeight($item instanceof Mage_Sales_Model_Quote_Item_Abstract ? 0 : $this->getFreeMethodWeight());
 
         /**
          * Store and website identifiers need specify from quote
@@ -1058,12 +1059,12 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
             foreach ($shippingRates as $shippingRate) {
                 $rate = Mage::getModel('sales/quote_address_rate')
                     ->importShippingRate($shippingRate);
-                if (!$item) {
+                if (!$item instanceof Mage_Sales_Model_Quote_Item_Abstract) {
                     $this->addShippingRate($rate);
                 }
 
                 if ($this->getShippingMethod() == $rate->getCode()) {
-                    if ($item) {
+                    if ($item instanceof Mage_Sales_Model_Quote_Item_Abstract) {
                         $item->setBaseShippingAmount($rate->getPrice());
                     } else {
                         /**
@@ -1106,8 +1107,8 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
      *
      * @return array
      * @throws Mage_Core_Exception
-     * @deprecated
      */
+    #[Deprecated]
     public function getTotalModels()
     {
         return $this->getTotalCollector()->getRetrievers();
@@ -1200,11 +1201,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
         }
 
         $amount = Mage::getStoreConfig('sales/minimum_order/amount', $storeId);
-        if ($this->getBaseSubtotalWithDiscount() < $amount) {
-            return false;
-        }
-
-        return true;
+        return $this->getBaseSubtotalWithDiscount() >= $amount;
     }
 
     /**
@@ -1214,7 +1211,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
      */
     public function getAppliedTaxes()
     {
-        $tax = $this->getData('applied_taxes');
+        $tax = $this->getDataByKey('applied_taxes');
         if (empty($tax)) {
             return [];
         }
@@ -1339,7 +1336,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     }
 
     /**
-     * Get total amount value by code in base store curncy
+     * Get total amount value by code in base store currency
      *
      * @param  string $code
      * @return float
@@ -1352,7 +1349,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     /**
      * Get all total amount values
      *
-     * @return array
+     * @return array<string, float>
      */
     public function getAllTotalAmounts()
     {
@@ -1362,7 +1359,7 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     /**
      * Get all total amount values in base currency
      *
-     * @return array
+     * @return array<string, float>
      */
     public function getAllBaseTotalAmounts()
     {

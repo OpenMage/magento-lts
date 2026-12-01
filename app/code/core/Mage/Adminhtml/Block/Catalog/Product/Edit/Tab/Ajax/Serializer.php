@@ -15,6 +15,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Ajax_Serializer extends Mage
     /**
      * @return $this
      */
+    #[Override]
     protected function _construct()
     {
         parent::_construct();
@@ -33,7 +34,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Ajax_Serializer extends Mage
             }
         }
 
-        return $result ? Zend_Json::encode($result) : '{}';
+        return $result !== [] ? Zend_Json::encode($result) : '{}';
     }
 
     /**

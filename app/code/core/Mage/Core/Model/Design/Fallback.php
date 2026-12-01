@@ -91,6 +91,11 @@ class Mage_Core_Model_Design_Fallback
             if ($fallback) {
                 // Fallback to default theme.
                 $theme = (string) Mage::getConfig()->getNode('stores/admin/design/theme/default');
+                // In the admin that is usually the missing theme itself, use the package's default theme then,
+                // so its theme.xml (e.g. the layout updates of openmage/default) is part of the fallback chain
+                if ($area === 'adminhtml' && !is_dir(Mage::getBaseDir('design') . DS . $area . DS . $package . DS . $theme)) {
+                    $theme = Mage_Core_Model_Design_Package::DEFAULT_THEME;
+                }
             }
 
             if ($this->_isInheritanceDefined($area, $package, $theme)) {
@@ -184,7 +189,7 @@ class Mage_Core_Model_Design_Fallback
     /**
      * Get fallback scheme when inheritance is not defined (backward compatibility)
      *
-     * @return array
+     * @return array<int, array<string, string>|mixed[]>
      * @throws Mage_Core_Model_Store_Exception
      */
     protected function _getLegacyFallbackScheme()

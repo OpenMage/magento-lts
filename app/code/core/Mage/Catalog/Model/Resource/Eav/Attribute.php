@@ -86,6 +86,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         $this->_init('catalog/attribute');
@@ -97,13 +98,13 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeSave()
     {
+        $this->_validateFrontendClass();
         $this->setData('modulePrefix', self::MODULE_NAME);
         if (isset($this->_origData['is_global'])) {
-            if (!isset($this->_data['is_global'])) {
-                $this->_data['is_global'] = self::SCOPE_GLOBAL;
-            }
+            $this->_data['is_global'] ??= self::SCOPE_GLOBAL;
 
             if (($this->_data['is_global'] != $this->_origData['is_global'])
                 && $this->_getResource()->isUsedBySuperProducts($this)
@@ -112,19 +113,56 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
             }
         }
 
-        if ($this->getFrontendInput() == 'price') {
-            if (!$this->getBackendModel()) {
-                $this->setBackendModel('catalog/product_attribute_backend_price');
-            }
+        if ($this->getFrontendInput() == 'price' && !$this->getBackendModel()) {
+            $this->setBackendModel('catalog/product_attribute_backend_price');
         }
 
-        if ($this->getFrontendInput() == 'textarea') {
-            if ($this->getIsWysiwygEnabled()) {
-                $this->setIsHtmlAllowedOnFront(1);
-            }
+        if ($this->getFrontendInput() == 'textarea' && $this->getIsWysiwygEnabled()) {
+            $this->setIsHtmlAllowedOnFront(1);
         }
 
         return parent::_beforeSave();
+    }
+
+    /**
+     * Refuse an input validation class that the attribute form does not offer
+     *
+     * The value is printed as the CSS class of the attribute's input in the product
+     * and category editors. The allowed classes are the ones the attribute form lists:
+     * the defaults and those registered for the entity type under
+     * global/eav_frontendclasses in config.xml. A value that is already stored is kept,
+     * and setup scripts may install any value.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateFrontendClass()
+    {
+        $frontendClass = $this->getData('frontend_class');
+        if ($frontendClass === null
+            || $frontendClass === ''
+            || $frontendClass === $this->getOrigData('frontend_class')
+            || Mage::app()->getUpdateMode()
+        ) {
+            return $this;
+        }
+
+        /** @var Mage_Eav_Helper_Data $helper */
+        $helper = Mage::helper('eav');
+        $entityTypeCode = null;
+        if ($this->getEntityTypeId() !== null) {
+            $entityTypeCode = $this->getEntityType()->getEntityTypeCode();
+        }
+
+        $entityTypeCode ??= Mage_Catalog_Model_Product::ENTITY;
+        $allowed = array_column($helper->getFrontendClasses($entityTypeCode), 'value');
+        if (!is_string($frontendClass) || !in_array($frontendClass, $allowed, true)) {
+            Mage::throwException(
+                Mage::helper('catalog')->__('The selected input validation is not available for this attribute.'),
+            );
+        }
+
+        return $this;
     }
 
     /**
@@ -132,6 +170,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _afterSave()
     {
         /**
@@ -147,6 +186,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeDelete()
     {
         if ($this->_getResource()->isUsedBySuperProducts($this)) {
@@ -167,6 +207,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
      * @return $this
      * @throws Exception
      */
+    #[Override]
     protected function _afterDeleteCommit()
     {
         parent::_afterDeleteCommit();
@@ -182,6 +223,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
      *
      * @return int
      */
+    #[Override]
     public function getIsGlobal()
     {
         return $this->_getData('is_global');
@@ -218,6 +260,59 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     }
 
     /**
+     * Add a sort using the attribute's value for the collection's store.
+     * @param Mage_Catalog_Model_Resource_Product_Collection $collection
+     * @param string                                         $dir
+     */
+    public function addValueSortToCollection($collection, $dir): void
+    {
+        $attributeCode = $this->getAttributeCode();
+        $attributeId = $this->getId();
+        $attributeTable = $this->getBackend()->getTable();
+        $select = $collection->getSelect();
+
+        if ($this->isScopeGlobal()) {
+            $tableName = $attributeCode . '_t';
+            $select->joinLeft(
+                [$tableName => $attributeTable],
+                "e.entity_id={$tableName}.entity_id"
+                    . " AND {$tableName}.attribute_id='{$attributeId}'"
+                    . " AND {$tableName}.store_id='0'",
+                [],
+            );
+            $select->order($tableName . '.value ' . $dir);
+            return;
+        }
+
+        $valueTable1 = $attributeCode . '_t1';
+        $valueTable2 = $attributeCode . '_t2';
+        $select
+            ->joinLeft(
+                [$valueTable1 => $attributeTable],
+                "e.entity_id={$valueTable1}.entity_id"
+                    . " AND {$valueTable1}.attribute_id='{$attributeId}'"
+                    . " AND {$valueTable1}.store_id='0'",
+                [],
+            )
+            ->joinLeft(
+                [$valueTable2 => $attributeTable],
+                "e.entity_id={$valueTable2}.entity_id"
+                    . " AND {$valueTable2}.attribute_id='{$attributeId}'"
+                    . " AND {$valueTable2}.store_id='{$collection->getStoreId()}'",
+                [],
+            );
+        $valueExpr = $collection->getConnection()->getCheckSql(
+            $valueTable2 . '.value_id > 0',
+            $valueTable2 . '.value',
+            $valueTable1 . '.value',
+        );
+        $direction = strtoupper($dir) === Varien_Db_Select::SQL_DESC
+            ? Varien_Db_Select::SQL_DESC
+            : Varien_Db_Select::SQL_ASC;
+        $select->order(new Zend_Db_Expr($valueExpr . ' ' . $direction));
+    }
+
+    /**
      * Retrieve store id
      *
      * @return null|int
@@ -237,16 +332,19 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
      * Retrieve apply to products array
      * Return empty array if applied to all products
      *
-     * @return array
+     * @inheritDoc
      */
+    #[Override]
     public function getApplyTo()
     {
-        if ($this->getData('apply_to')) {
-            if (is_array($this->getData('apply_to'))) {
-                return $this->getData('apply_to');
+        $applyTo = $this->getDataByKey('apply_to');
+
+        if ($applyTo) {
+            if (is_array($applyTo)) {
+                return $applyTo;
             }
 
-            return explode(',', $this->getData('apply_to'));
+            return explode(',', $applyTo);
         }
 
         return [];
@@ -259,11 +357,11 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
      */
     public function getSourceModel()
     {
-        $model = $this->getData('source_model');
-        if (empty($model)) {
-            if ($this->getBackendType() == 'int' && $this->getFrontendInput() == 'select') {
-                return $this->_getDefaultSourceModel();
-            }
+        $model = $this->getDataByKey('source_model');
+        if (empty($model)
+            && ($this->getBackendType() == 'int' && $this->getFrontendInput() == 'select')
+        ) {
+            return $this->_getDefaultSourceModel();
         }
 
         return $model;
@@ -300,34 +398,21 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     }
 
     /**
-     * Get Attribute translated label for store
-     *
-     * @return string
-     * @deprecated
-     */
-    protected function _getLabelForStore()
-    {
-        return $this->getFrontendLabel();
-    }
-
-    /**
      * Initialize store Labels for attributes
      *
      * @param int $storeId
-     * @deprecated
      */
+    #[Deprecated]
     public static function initLabels($storeId = null)
     {
         if (is_null(self::$_labels)) {
-            if (is_null($storeId)) {
-                $storeId = Mage::app()->getStore()->getId();
-            }
+            $storeId ??= Mage::app()->getStore()->getId();
 
             $attributeLabels = [];
             $attributes = Mage::getResourceSingleton('catalog/product')->getAttributesByCode();
             foreach ($attributes as $attribute) {
-                if ((string) $attribute->getData('frontend_label') !== '') {
-                    $attributeLabels[] = $attribute->getData('frontend_label');
+                if ((string) $attribute->getDataByKey('frontend_label') !== '') {
+                    $attributeLabels[] = $attribute->getDataByKey('frontend_label');
                 }
             }
 
@@ -341,6 +426,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
      *
      * @return string
      */
+    #[Override]
     protected function _getDefaultSourceModel()
     {
         return 'eav/entity_attribute_source_table';
@@ -377,11 +463,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
             return true;
         }
 
-        if ($backendType == 'decimal') {
-            return true;
-        }
-
-        return false;
+        return $backendType == 'decimal';
     }
 
     /**
@@ -409,6 +491,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
      * @throws Mage_Core_Exception
      * @throws Throwable
      */
+    #[Override]
     public function afterCommitCallback()
     {
         parent::afterCommitCallback();

@@ -202,6 +202,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
      *
      * @return $this
      */
+    #[Override]
     protected function _initWebsites()
     {
         foreach (Mage::app()->getWebsites() as $website) {
@@ -218,7 +219,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
      */
     protected function _prepareTierPrices(array $productIds)
     {
-        if (empty($productIds)) {
+        if ($productIds === []) {
             return [];
         }
 
@@ -251,7 +252,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
      */
     protected function _prepareGroupPrices(array $productIds)
     {
-        if (empty($productIds)) {
+        if ($productIds === []) {
             return [];
         }
 
@@ -284,7 +285,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
      */
     protected function _prepareMediaGallery(array $productIds)
     {
-        if (empty($productIds)) {
+        if ($productIds === []) {
             return [];
         }
 
@@ -322,11 +323,12 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
     /**
      * Prepare catalog inventory
      *
+     * @param  int[]|string[] $productIds
      * @return array
      */
     protected function _prepareCatalogInventory(array $productIds)
     {
-        if (empty($productIds)) {
+        if ($productIds === []) {
             return [];
         }
 
@@ -354,11 +356,12 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
     /**
      * Prepare product links
      *
+     * @param  int[]|string[] $productIds
      * @return array
      */
     protected function _prepareLinks(array $productIds)
     {
-        if (empty($productIds)) {
+        if ($productIds === []) {
             return [];
         }
 
@@ -428,12 +431,12 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
      * Prepare configurable product data
      *
      * @return array
-     * @deprecated since 1.6.1.0
      * @see Mage_Catalog_Model_Resource_Product_Type_Configurable::getConfigurableOptions()
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_1_0)]
     protected function _prepareConfigurableProductData(array $productIds)
     {
-        if (empty($productIds)) {
+        if ($productIds === []) {
             return [];
         }
 
@@ -462,12 +465,12 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
      * Prepare configurable product price
      *
      * @return array
-     * @deprecated since 1.6.1.0
      * @see Mage_Catalog_Model_Resource_Product_Type_Configurable::getConfigurableOptions()
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_1_0)]
     protected function _prepareConfigurableProductPrice(array $productIds)
     {
-        if (empty($productIds)) {
+        if ($productIds === []) {
             return [];
         }
 
@@ -522,7 +525,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
             return false;
         }
 
-        $categoryId = array_shift($rowCategories[$productId]);
+        $categoryId = array_shift($rowCategories[$productId]) ?? '';
         if (isset($this->_rootCategories[$categoryId])) {
             $dataRow[self::COL_ROOT_CATEGORY] = $this->_rootCategories[$categoryId];
         }
@@ -538,8 +541,8 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
      * Export process and return contents of temporary file.
      *
      * @return string
-     * @deprecated after ver 1.9.2.4 use $this->exportFile() instead
      */
+    #[Deprecated(message: 'after ver 1.9.2.4 use $this->exportFile() instead')]
     public function export()
     {
         $this->_prepareExport();
@@ -557,7 +560,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
      *     'value' => path to created file
      * )
      *
-     * @return array
+     * @return array<string, int|string>
      */
     public function exportFile()
     {
@@ -583,6 +586,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
 
         $validAttrCodes  = $this->_getExportAttrCodes();
         $writer          = $this->getWriter();
+        /** @var int $defaultStoreId */
         $defaultStoreId  = Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID;
 
         $memoryLimit = trim(ini_get('memory_limit'));
@@ -645,7 +649,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                     break;
                 }
 
-                if ($defaultStoreId == $storeId) {
+                if ($defaultStoreId === (int) $storeId) {
                     $collection->addCategoryIds()->addWebsiteNamesToResult();
 
                     // tier and group price data getting only once
@@ -660,7 +664,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                     $rowIsEmpty = true; // row is empty by default
 
                     foreach ($validAttrCodes as &$attrCode) { // go through all valid attribute codes
-                        $attrValue = $item->getData($attrCode);
+                        $attrValue = $item->getData($attrCode) ?? '';
 
                         if (!empty($this->_attributeValues[$attrCode])) {
                             if ($this->_attributeTypes[$attrCode] == 'multiselect') {
@@ -681,7 +685,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                                         break;
 
                                     case Mage_Catalog_Model_Resource_Eav_Attribute::SCOPE_GLOBAL:
-                                        if ($storeId != $defaultStoreId) {
+                                        if ($defaultStoreId !== (int) $storeId) {
                                             $attrValue = null;
                                         }
 
@@ -715,7 +719,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                         }
 
                         // do not save value same as default or not existent
-                        if ($storeId != $defaultStoreId
+                        if ($defaultStoreId !== (int) $storeId
                             && isset($dataRows[$itemId][$defaultStoreId][$attrCode])
                             && $dataRows[$itemId][$defaultStoreId][$attrCode] == $attrValue
                         ) {
@@ -736,13 +740,13 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                         $dataRows[$itemId][$storeId][self::COL_ATTR_SET] = $this->_attrSetIdToName[$attrSetId];
                         $dataRows[$itemId][$storeId][self::COL_TYPE]     = $item->getTypeId();
 
-                        if ($defaultStoreId == $storeId) {
+                        if ($defaultStoreId === (int) $storeId) {
                             $rowWebsites[$itemId]   = $item->getWebsites();
                             $rowCategories[$itemId] = $item->getCategoryIds();
                         }
                     }
 
-                    $item = null;
+                    $item = null; /** @phpstan-ignore assign.overwritten */
                 }
 
                 $collection->clear();
@@ -825,7 +829,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                     $optionId  = $option['option_id'];
                     $customOptions = $customOptionsDataPre[$productId][$optionId] ?? [];
 
-                    if ($defaultStoreId == $storeId) {
+                    if ($defaultStoreId === (int) $storeId) {
                         $row['_custom_option_type']           = $option['type'];
                         $row['_custom_option_title']          = $option['title'];
                         $row['_custom_option_is_required']    = $option['is_require'];
@@ -834,9 +838,6 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                         $row['_custom_option_sku']            = $option['sku'];
                         $row['_custom_option_max_characters'] = $option['max_characters'];
                         $row['_custom_option_sort_order']     = $option['sort_order'];
-
-                        // remember default title for later comparisons
-                        $defaultTitles[$option['option_id']] = $option['title'];
                     } elseif ($option['title'] != $customOptions[0]['_custom_option_title']) {
                         $row['_custom_option_title'] = $option['title'];
                     }
@@ -846,20 +847,18 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                         $firstValue = reset($values);
                         $priceType  = $firstValue['price_type'] == 'percent' ? '%' : '';
 
-                        if ($defaultStoreId == $storeId) {
+                        if ($defaultStoreId === (int) $storeId) {
                             $row['_custom_option_row_title'] = $firstValue['title'];
                             $row['_custom_option_row_price'] = $firstValue['price'] . $priceType;
                             $row['_custom_option_row_sku']   = $firstValue['sku'];
                             $row['_custom_option_row_sort']  = $firstValue['sort_order'];
-
-                            $defaultValueTitles[$firstValue['option_type_id']] = $firstValue['title'];
                         } elseif ($firstValue['title'] != $customOptions[0]['_custom_option_row_title']) {
                             $row['_custom_option_row_title'] = $firstValue['title'];
                         }
                     }
 
-                    if ($row) {
-                        if ($defaultStoreId != $storeId) {
+                    if ($row !== []) {
+                        if ($defaultStoreId !== (int) $storeId) {
                             $row['_custom_option_store'] = $this->_storeIdToCode[$storeId];
                         }
 
@@ -876,28 +875,23 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                         $row = [];
                         $valuePriceType = $value['price_type'] == 'percent' ? '%' : '';
 
-                        if ($defaultStoreId == $storeId) {
+                        if ($defaultStoreId === (int) $storeId) {
                             $row['_custom_option_row_title'] = $value['title'];
                             $row['_custom_option_row_price'] = $value['price'] . $valuePriceType;
                             $row['_custom_option_row_sku']   = $value['sku'];
                             $row['_custom_option_row_sort']  = $value['sort_order'];
                         } else {
                             $row['_custom_option_row_title'] = $value['title'];
+                            $row['_custom_option_store'] = $this->_storeIdToCode[$storeId];
                         }
 
-                        if ($row) {
-                            if ($defaultStoreId != $storeId) {
-                                $row['_custom_option_store'] = $this->_storeIdToCode[$storeId];
-                            }
-
-                            $customOptionsDataPre[$option['product_id']][$option['option_id']][] = $row;
-                        }
+                        $customOptionsDataPre[$option['product_id']][$option['option_id']][] = $row;
                     }
 
-                    $option = null;
+                    $option = null; /** @phpstan-ignore assign.overwritten */
                 }
 
-                $options = null;
+                $options = null; /** @phpstan-ignore assign.overwritten */
             }
 
             unset($storeId);
@@ -914,7 +908,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
 
             unset($customOptionsDataPre);
 
-            if ($offsetProducts == 1) {
+            if ($offsetProducts === 1) {
                 // create export file
                 $headerCols = array_merge(
                     [
@@ -952,7 +946,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
 
             foreach ($dataRows as $productId => &$productData) {
                 foreach ($productData as $storeId => &$dataRow) {
-                    if ($defaultStoreId != $storeId) {
+                    if ($defaultStoreId !== (int) $storeId) {
                         $dataRow[self::COL_SKU]      = null;
                         $dataRow[self::COL_ATTR_SET] = null;
                         $dataRow[self::COL_TYPE]     = null;
@@ -1115,6 +1109,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
      *
      * @return Mage_Eav_Model_Resource_Entity_Attribute_Collection
      */
+    #[Override]
     public function filterAttributeCollection(Mage_Eav_Model_Resource_Entity_Attribute_Collection $collection)
     {
         $validTypes = array_keys($this->_productTypeModels);
@@ -1123,7 +1118,7 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
             $attrApplyTo = $attribute->getApplyTo();
             $attrApplyTo = $attrApplyTo ? array_intersect($attrApplyTo, $validTypes) : $validTypes;
 
-            if ($attrApplyTo) {
+            if ($attrApplyTo !== []) {
                 foreach ($attrApplyTo as $productType) { // override attributes by its product type model
                     if ($this->_productTypeModels[$productType]->overrideAttribute($attribute)) {
                         break;

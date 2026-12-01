@@ -14,6 +14,8 @@
  */
 class Mage_Adminhtml_Block_Sales_Order_Status_New_Form extends Mage_Adminhtml_Block_Widget_Form
 {
+    protected string $_eventPrefix = 'adminhtml_sales_order_status_new_form';
+
     public function __construct()
     {
         parent::__construct();
@@ -25,6 +27,7 @@ class Mage_Adminhtml_Block_Sales_Order_Status_New_Form extends Mage_Adminhtml_Bl
      *
      * @return $this
      */
+    #[Override]
     protected function _prepareForm()
     {
         $model  = Mage::registry('current_status');
@@ -32,7 +35,7 @@ class Mage_Adminhtml_Block_Sales_Order_Status_New_Form extends Mage_Adminhtml_Bl
 
         $form   = new Varien_Data_Form([
             'id'        => 'edit_form',
-            'action'    => $this->getData('action'),
+            'action'    => $this->getDataByKey('action'),
             'method'    => 'post',
         ]);
 
@@ -81,7 +84,7 @@ class Mage_Adminhtml_Block_Sales_Order_Status_New_Form extends Mage_Adminhtml_Bl
             ]);
             foreach ($website->getGroups() as $group) {
                 $stores = $group->getStores();
-                if (count($stores) == 0) {
+                if (count($stores) === 0) {
                     continue;
                 }
 

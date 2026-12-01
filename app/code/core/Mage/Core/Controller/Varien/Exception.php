@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @copyright  For copyright and license information, read the COPYING.txt file.
  * @link       /COPYING.txt
@@ -37,9 +39,7 @@ class Mage_Core_Controller_Varien_Exception extends Exception
     public function prepareForward($actionName = null, $controllerName = null, $moduleName = null, array $params = [])
     {
         $this->_resultCallback = self::RESULT_FORWARD;
-        if ($actionName === null) {
-            $actionName = $this->_defaultActionName;
-        }
+        $actionName ??= $this->_defaultActionName;
 
         $this->_resultCallbackParams = [$actionName, $controllerName, $moduleName, $params];
         return $this;
@@ -67,9 +67,7 @@ class Mage_Core_Controller_Varien_Exception extends Exception
      */
     public function prepareFork($actionName = null)
     {
-        if ($actionName === null) {
-            $actionName = $this->_defaultActionName;
-        }
+        $actionName ??= $this->_defaultActionName;
 
         $this->_resultCallback = $actionName;
         return $this;
@@ -102,7 +100,7 @@ class Mage_Core_Controller_Varien_Exception extends Exception
     /**
      * Return results as callback for a controller
      *
-     * @return array
+     * @return array<int, mixed>
      */
     public function getResultCallback()
     {

@@ -15,6 +15,7 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * @package    Mage_Admin
  *
  * @method Mage_Admin_Model_Resource_User            _getResource()
+ * @method int                                       getAclVersion()
  * @method string                                    getCreated()
  * @method string                                    getEmail()
  * @method array                                     getExtra()
@@ -39,6 +40,7 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * @method bool                                      hasNewPassword()
  * @method bool                                      hasPassword()
  * @method bool                                      hasPasswordConfirmation()
+ * @method $this                                     setAclVersion(int $value)
  * @method $this                                     setCreated(string $value)
  * @method $this                                     setEmail(string $value)
  * @method $this                                     setExtra(string $value)
@@ -80,8 +82,8 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
 
     /**
      * Minimum length of admin password
-     * @deprecated Use getMinAdminPasswordLength() method instead
      */
+    #[Deprecated(message: 'Use getMinAdminPasswordLength() method instead')]
     public const MIN_PASSWORD_LENGTH = 14;
 
     /**
@@ -131,6 +133,7 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeSave()
     {
         $data = [
@@ -290,6 +293,7 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
      *
      * @return Mage_Admin_Model_Resource_User_Collection
      */
+    #[Override]
     public function getCollection()
     {
         return Mage::getResourceModel('admin/user_collection');
@@ -299,8 +303,8 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
      * Send email with new user password
      *
      * @return $this
-     * @deprecated deprecated since version 1.6.1.0
      */
+    #[Deprecated(message: 'deprecated since version 1.6.1.0')]
     public function sendNewPasswordEmail()
     {
         return $this;
@@ -348,6 +352,7 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
      *
      * @return int
      */
+    #[Override]
     public function getId()
     {
         return $this->getUserId();
@@ -556,19 +561,6 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
      * Find admin start page url
      *
      * @return string
-     * @deprecated Please use getStartupPageUrl() method instead
-     * @see getStartupPageUrl()
-     * @codeCoverageIgnore
-     */
-    public function getStatrupPageUrl()
-    {
-        return $this->getStartupPageUrl();
-    }
-
-    /**
-     * Find admin start page url
-     *
-     * @return string
      */
     public function getStartupPageUrl()
     {
@@ -714,7 +706,7 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
      */
     public function changeResetPasswordLinkToken($newResetPasswordLinkToken)
     {
-        if (!is_string($newResetPasswordLinkToken) || empty($newResetPasswordLinkToken)) {
+        if (!is_string($newResetPasswordLinkToken) || $newResetPasswordLinkToken === '') {
             throw Mage::exception('Mage_Core', Mage::helper('adminhtml')->__('Invalid password reset token.'));
         }
 
@@ -749,11 +741,7 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
         }
 
         $hoursDifference = floor(($currentTimestamp - $tokenTimestamp) / (60 * 60));
-        if ($hoursDifference >= $tokenExpirationPeriod) {
-            return true;
-        }
-
-        return false;
+        return $hoursDifference >= $tokenExpirationPeriod;
     }
 
     /**
@@ -763,10 +751,10 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
      */
     public function cleanPasswordsValidationData()
     {
-        $this->setData('password', null);
-        $this->setData('current_password', null);
-        $this->setData('new_password', null);
-        $this->setData('password_confirmation', null);
+        $this->setData('password');
+        $this->setData('current_password');
+        $this->setData('new_password');
+        $this->setData('password_confirmation');
         return $this;
     }
 

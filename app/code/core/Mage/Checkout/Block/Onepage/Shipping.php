@@ -24,6 +24,7 @@ class Mage_Checkout_Block_Onepage_Shipping extends Mage_Checkout_Block_Onepage_A
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         $this->getCheckout()->setStepData('shipping', [
@@ -51,9 +52,7 @@ class Mage_Checkout_Block_Onepage_Shipping extends Mage_Checkout_Block_Onepage_A
      */
     public function getAddress()
     {
-        if (is_null($this->_address)) {
-            $this->_address = $this->getQuote()->getShippingAddress();
-        }
+        $this->_address ??= $this->getQuote()->getShippingAddress();
 
         return $this->_address;
     }
@@ -63,6 +62,7 @@ class Mage_Checkout_Block_Onepage_Shipping extends Mage_Checkout_Block_Onepage_A
      *
      * @return bool
      */
+    #[Override]
     public function isShow()
     {
         return !$this->getQuote()->isVirtual();

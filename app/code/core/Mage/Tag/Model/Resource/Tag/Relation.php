@@ -7,8 +7,6 @@
  * @package    Mage_Tag
  */
 
-use Carbon\Carbon;
-
 /**
  * Tag Relation resource model
  *
@@ -162,7 +160,7 @@ class Mage_Tag_Model_Resource_Tag_Relation extends Mage_Core_Model_Resource_Db_A
         $insert = array_diff($addedIds, $oldRelationIds);
         $delete = array_diff($oldRelationIds, $addedIds);
 
-        if (!empty($insert)) {
+        if ($insert !== []) {
             $insertData = [];
             foreach ($insert as $value) {
                 $insertData[] = [
@@ -170,14 +168,14 @@ class Mage_Tag_Model_Resource_Tag_Relation extends Mage_Core_Model_Resource_Db_A
                     'store_id'      => $model->getStoreId(),
                     'product_id'    => $value,
                     'customer_id'   => $model->getCustomerId(),
-                    'created_at'    => $this->formatDate(Carbon::now()->getTimestamp()),
+                    'created_at'    => $this->formatDate(Mage::helper('core/clock')->getTimestamp()),
                 ];
             }
 
             $write->insertMultiple($this->getMainTable(), $insertData);
         }
 
-        if (!empty($delete)) {
+        if ($delete !== []) {
             $write->delete($this->getMainTable(), [
                 'product_id IN (?)' => $delete,
                 'store_id = ?'      => $model->getStoreId(),

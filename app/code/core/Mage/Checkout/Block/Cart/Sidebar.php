@@ -34,7 +34,7 @@ class Mage_Checkout_Block_Cart_Sidebar extends Mage_Checkout_Block_Cart_Minicart
      */
     public function getItemCount()
     {
-        $count = $this->getData('item_count');
+        $count = $this->getDataByKey('item_count');
         if (is_null($count)) {
             $count = Mage::getStoreConfig(self::XML_PATH_CHECKOUT_SIDEBAR_COUNT);
             $this->setData('item_count', $count);
@@ -55,9 +55,7 @@ class Mage_Checkout_Block_Cart_Sidebar extends Mage_Checkout_Block_Cart_Minicart
             return [];
         }
 
-        if ($count === null) {
-            $count = $this->getItemCount();
-        }
+        $count ??= $this->getItemCount();
 
         return array_slice(array_reverse($this->getItems()), 0, $count);
     }
@@ -77,11 +75,7 @@ class Mage_Checkout_Block_Cart_Sidebar extends Mage_Checkout_Block_Cart_Minicart
         $config = Mage::getSingleton('tax/config');
         if (isset($totals['subtotal'])) {
             if ($config->displayCartSubtotalBoth()) {
-                if ($skipTax) {
-                    $subtotal = $totals['subtotal']->getValueExclTax();
-                } else {
-                    $subtotal = $totals['subtotal']->getValueInclTax();
-                }
+                $subtotal = $skipTax ? $totals['subtotal']->getValueExclTax() : $totals['subtotal']->getValueInclTax();
             } elseif ($config->displayCartSubtotalInclTax()) {
                 $subtotal = $totals['subtotal']->getValueInclTax();
             } else {
@@ -173,6 +167,7 @@ class Mage_Checkout_Block_Cart_Sidebar extends Mage_Checkout_Block_Cart_Minicart
      *
      * @return array
      */
+    #[Override]
     public function getItems()
     {
         if ($this->getCustomQuote()) {
@@ -187,6 +182,7 @@ class Mage_Checkout_Block_Cart_Sidebar extends Mage_Checkout_Block_Cart_Minicart
      *
      * @return array
      */
+    #[Override]
     public function getTotalsCache()
     {
         if (empty($this->_totals)) {
@@ -202,6 +198,7 @@ class Mage_Checkout_Block_Cart_Sidebar extends Mage_Checkout_Block_Cart_Minicart
      *
      * @return array
      */
+    #[Override]
     public function getCacheKeyInfo()
     {
         $cacheKeyInfo = parent::getCacheKeyInfo();
@@ -237,11 +234,19 @@ class Mage_Checkout_Block_Cart_Sidebar extends Mage_Checkout_Block_Cart_Minicart
         }
 
         $renders = explode('|', $renders);
-        while (!empty($renders)) {
+        while ($renders !== []) {
             $template = array_pop($renders);
             $block = array_pop($renders);
             $type = array_pop($renders);
-            if (!$template || !$block || !$type) {
+            if (!$template) {
+                continue;
+            }
+
+            if (!$block) {
+                continue;
+            }
+
+            if (!$type) {
                 continue;
             }
 
@@ -256,6 +261,7 @@ class Mage_Checkout_Block_Cart_Sidebar extends Mage_Checkout_Block_Cart_Minicart
      *
      * @return array
      */
+    #[Override]
     public function getCacheTags()
     {
         $quoteTags = $this->getQuote()->getCacheIdTags();
@@ -279,6 +285,7 @@ class Mage_Checkout_Block_Cart_Sidebar extends Mage_Checkout_Block_Cart_Minicart
      * @param  string $html
      * @return string
      */
+    #[Override]
     protected function _afterToHtml($html)
     {
         $html = parent::_afterToHtml($html);

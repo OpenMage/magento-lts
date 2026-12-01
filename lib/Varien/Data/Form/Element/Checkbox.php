@@ -28,8 +28,9 @@ class Varien_Data_Form_Element_Checkbox extends Varien_Data_Form_Element_Abstrac
     }
 
     /**
-     * @return array
+     * @return array<int, string>
      */
+    #[Override]
     public function getHtmlAttributes()
     {
         return ['type', 'title', 'class', 'style', 'checked', 'onclick', 'onchange', 'disabled', 'tabindex'];
@@ -38,9 +39,10 @@ class Varien_Data_Form_Element_Checkbox extends Varien_Data_Form_Element_Abstrac
     /**
      * @return string
      */
+    #[Override]
     public function getElementHtml()
     {
-        if ($checked = $this->getChecked()) {
+        if ($this->getChecked()) {
             $this->setData('checked', true);
         } else {
             $this->unsetData('checked');
@@ -52,8 +54,8 @@ class Varien_Data_Form_Element_Checkbox extends Varien_Data_Form_Element_Abstrac
     /**
      * Set check status of checkbox
      *
-     * @param  bool                              $value
-     * @return Varien_Data_Form_Element_Checkbox
+     * @param  bool  $value
+     * @return $this
      */
     public function setIsChecked($value = false)
     {
@@ -68,6 +70,6 @@ class Varien_Data_Form_Element_Checkbox extends Varien_Data_Form_Element_Abstrac
      */
     public function getIsChecked()
     {
-        return $this->getData('checked');
+        return $this->getDataByKey('checked');
     }
 }

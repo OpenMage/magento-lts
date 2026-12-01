@@ -42,6 +42,7 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_View_Sales extends Mage_Adminhtml_B
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */
+    #[Override]
     protected function _beforeToHtml()
     {
         $this->_currency = Mage::getModel('directory/currency')
@@ -100,8 +101,8 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_View_Sales extends Mage_Adminhtml_B
     /**
      * @param  float  $price
      * @return string
-     * @deprecated after 1.4.0.0-rc1
      */
+    #[Deprecated(message: 'after 1.4.0.0-rc1')]
     public function getPriceFormatted($price)
     {
         return $this->_currency->format($price);

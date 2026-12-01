@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Cms\Helper;
 
+use Override;
 use Mage;
 use Mage_Cms_Helper_Data as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -22,6 +23,7 @@ final class DataTest extends OpenMageTest
 
     private static Subject $subject;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -50,13 +52,5 @@ final class DataTest extends OpenMageTest
     public function testGetPageTemplateProcessor(): void
     {
         self::assertInstanceOf(Varien_Filter_Template::class, self::$subject->getPageTemplateProcessor());
-    }
-
-    /**
-     * @group Helper
-     */
-    public function testIsSwfDisabled(): void
-    {
-        self::assertTrue(self::$subject->isSwfDisabled());
     }
 }

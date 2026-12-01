@@ -19,16 +19,17 @@ class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Options extends Mage_Admi
      *
      * @return string
      */
+    #[Override]
     public function render(Varien_Object $row)
     {
         $options = $this->getColumn()->getOptions();
         $showMissingOptionValues = (bool) $this->getColumn()->getShowMissingOptionValues();
-        if (!empty($options) && is_array($options)) {
+        if (is_array($options)) {
             $value = $row->getData($this->getColumn()->getIndex());
             if (is_array($value)) {
                 $res = [];
                 foreach ($value as $item) {
-                    if (isset($options[$item])) {
+                    if (!is_null($item) && isset($options[$item])) {
                         $res[] = $this->escapeHtml($options[$item]);
                     } elseif ($showMissingOptionValues) {
                         $res[] = $this->escapeHtml($item);
@@ -38,11 +39,11 @@ class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Options extends Mage_Admi
                 return implode(', ', $res);
             }
 
-            if (isset($options[$value])) {
+            if (!is_null($value) && isset($options[$value])) {
                 return $this->escapeHtml($options[$value]);
             }
 
-            if (in_array($value, $options)) {
+            if (($showMissingOptionValues && !is_null($value)) || in_array($value, $options)) {
                 return $this->escapeHtml($value);
             }
         }

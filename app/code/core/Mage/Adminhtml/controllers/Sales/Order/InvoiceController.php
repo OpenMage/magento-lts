@@ -34,7 +34,6 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
         $this->_title($this->__('Sales'))->_title($this->__('Invoices'));
 
         $invoice = false;
-        $itemsToInvoice = 0;
         $invoiceId = $this->getRequest()->getParam('invoice_id');
         $orderId = $this->getRequest()->getParam('order_id');
         if ($invoiceId) {
@@ -44,6 +43,12 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
                 return false;
             }
         } elseif ($orderId) {
+            // _isAllowed() reads the request the same way; this guards every other caller
+            if (!$this->_isCreateAllowed()) {
+                $this->_getSession()->addError($this->__('Access denied.'));
+                return false;
+            }
+
             $order = Mage::getModel('sales/order')->load($orderId);
             /**
              * Check order existing
@@ -75,8 +80,8 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
     /**
      * Save data for invoice and related order
      *
-     * @param  Mage_Sales_Model_Order_Invoice               $invoice
-     * @return Mage_Adminhtml_Sales_Order_InvoiceController
+     * @param  Mage_Sales_Model_Order_Invoice $invoice
+     * @return $this
      * @throws Exception
      */
     protected function _saveInvoice($invoice)
@@ -122,8 +127,10 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
     /**
      * Invoice information page
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function viewAction()
     {
         $invoice = $this->_initInvoice();
@@ -145,6 +152,7 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
 
     /**
      * Start create invoice action
+     * @return void
      */
     public function startAction()
     {
@@ -158,6 +166,7 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
     /**
      * Invoice create page
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function newAction()
@@ -180,6 +189,7 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
 
     /**
      * Update items qty action
+     * @return void
      */
     public function updateQtyAction()
     {
@@ -212,10 +222,11 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
     /**
      * Save invoice
      * We can save only new invoice. Existing invoices are not editable
+     * @return void
      */
     public function saveAction()
     {
-        $data = $this->getRequest()->getPost('invoice');
+        $data = $this->_filterInvoiceData((array) $this->getRequest()->getPost('invoice'));
         $orderId = $this->getRequest()->getParam('order_id');
 
         if (!empty($data['comment_text'])) {
@@ -308,6 +319,7 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
     /**
      * Capture invoice action
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function captureAction()
@@ -332,6 +344,7 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
     /**
      * Cancel invoice action
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function cancelAction()
@@ -356,6 +369,7 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
     /**
      * Void invoice action
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function voidAction()
@@ -377,6 +391,9 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
         }
     }
 
+    /**
+     * @return void
+     */
     public function addCommentAction()
     {
         try {
@@ -386,7 +403,12 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
                 Mage::throwException($this->__('The Comment Text field cannot be empty.'));
             }
 
-            $invoice = $this->_initInvoice();
+            // Without an invoice id _initInvoice() would prepare a new invoice from the order
+            $invoice = (int) $this->getRequest()->getParam('id') > 0 ? $this->_initInvoice() : false;
+            if (!$invoice instanceof Mage_Sales_Model_Order_Invoice) {
+                Mage::throwException($this->__('The invoice no longer exists.'));
+            }
+
             $invoice->addComment(
                 $data['comment'],
                 isset($data['is_customer_notified']),
@@ -423,8 +445,8 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
      * @param  array                       $qtys
      * @return bool
      * @throws Mage_Core_Exception
-     * @deprecated after 1.4, Mage_Sales_Model_Service_Order used
      */
+    #[Deprecated(message: 'after 1.4, Mage_Sales_Model_Service_Order used')]
     protected function _needToAddDummy($item, $qtys)
     {
         if ($item->getHasChildren()) {
@@ -438,11 +460,7 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
         }
 
         if ($item->getParentItem()) {
-            if (isset($qtys[$item->getParentItem()->getId()]) && $qtys[$item->getParentItem()->getId()] > 0) {
-                return true;
-            }
-
-            return false;
+            return isset($qtys[$item->getParentItem()->getId()]) && $qtys[$item->getParentItem()->getId()] > 0;
         }
 
         return false;
@@ -457,8 +475,8 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
      * @param  array                       $qtys
      * @return bool
      * @throws Mage_Core_Exception
-     * @deprecated after 1.4, Mage_Sales_Model_Service_Order used
      */
+    #[Deprecated(message: 'after 1.4, Mage_Sales_Model_Service_Order used')]
     protected function _needToAddDummyForShipment($item, $qtys)
     {
         if ($item->getHasChildren()) {
@@ -472,11 +490,7 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
                 }
             }
 
-            if ($item->isShipSeparately()) {
-                return true;
-            }
-
-            return false;
+            return $item->isShipSeparately();
         }
 
         if ($item->getParentItem()) {
@@ -484,11 +498,7 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
                 return false;
             }
 
-            if (isset($qtys[$item->getParentItem()->getId()]) && $qtys[$item->getParentItem()->getId()] > 0) {
-                return true;
-            }
-
-            return false;
+            return isset($qtys[$item->getParentItem()->getId()]) && $qtys[$item->getParentItem()->getId()] > 0;
         }
 
         return false;
@@ -497,11 +507,80 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
     /**
      * Create pdf for current invoice
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function printAction()
     {
         $this->_initInvoice();
         parent::printAction();
+    }
+
+    /**
+     * Creating, capturing, cancelling and voiding an invoice need the order action that shows
+     * its button, on top of the Invoices permission every action needs
+     *
+     * Without an invoice id the actions prepare a new invoice from the order, which is creating
+     * one. addComment takes the invoice id from its id param. Voiding cancels the invoice too, so
+     * it needs Cancel. Viewing, printing and commenting on an existing invoice need only the
+     * Invoices permission.
+     */
+    #[Override]
+    protected function _isAllowed(): bool
+    {
+        if (!parent::_isAllowed()) {
+            return false;
+        }
+
+        $request = $this->getRequest();
+        $action = strtolower($request->getActionName());
+        $aclResource = match ($action) {
+            'start', 'new', 'updateqty', 'save' => 'sales/order/actions/invoice',
+            'capture' => 'sales/order/actions/capture',
+            'cancel', 'void' => 'sales/order/actions/cancel',
+            default => null,
+        };
+        if ($aclResource !== null && !Mage::getSingleton('admin/session')->isAllowed($aclResource)) {
+            return false;
+        }
+
+        $invoiceId = (int) $request->getParam($action === 'addcomment' ? 'id' : 'invoice_id');
+        if ($invoiceId === 0 && (int) $request->getParam('order_id') > 0) {
+            return $this->_isCreateAllowed();
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether the current admin may create an invoice
+     */
+    protected function _isCreateAllowed(): bool
+    {
+        return Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/invoice');
+    }
+
+    /**
+     * Remove the invoice options the current admin may not use
+     *
+     * The invoice form offers the capture choice only to the Capture permission and the
+     * Create Shipment option only to the Ship permission.
+     *
+     * @param  array<string, mixed> $data posted invoice data
+     * @return array<string, mixed>
+     */
+    protected function _filterInvoiceData(array $data): array
+    {
+        $session = Mage::getSingleton('admin/session');
+        if (!$session->isAllowed('sales/order/actions/capture')) {
+            unset($data['capture_case']);
+        }
+
+        if (!$session->isAllowed('sales/order/actions/ship')) {
+            unset($data['do_shipment']);
+        }
+
+        return $data;
     }
 }

@@ -151,7 +151,7 @@ class Mage_Api2_Model_Resource_Validator_Eav extends Mage_Api2_Model_Resource_Va
             }
         }
 
-        return $errors ? $errors : true;
+        return $errors !== [] ? $errors : true;
     }
 
     /**
@@ -207,7 +207,7 @@ class Mage_Api2_Model_Resource_Validator_Eav extends Mage_Api2_Model_Resource_Va
 
         $this->_setErrors($errors);
 
-        return !$errors;
+        return $errors === [];
     }
 
     /**
@@ -215,6 +215,7 @@ class Mage_Api2_Model_Resource_Validator_Eav extends Mage_Api2_Model_Resource_Va
      *
      * @return array
      */
+    #[Override]
     public function getErrors()
     {
         // business asked to avoid additional validation message, so we filter it here

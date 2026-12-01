@@ -176,10 +176,8 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
     {
         if (!isset($this->_priceBlock[$productTypeId])) {
             $block = $this->_block;
-            if (isset($this->_priceBlockTypes[$productTypeId])) {
-                if ($this->_priceBlockTypes[$productTypeId]['block'] != '') {
-                    $block = $this->_priceBlockTypes[$productTypeId]['block'];
-                }
+            if (isset($this->_priceBlockTypes[$productTypeId]) && $this->_priceBlockTypes[$productTypeId]['block'] != '') {
+                $block = $this->_priceBlockTypes[$productTypeId]['block'];
             }
 
             $this->_priceBlock[$productTypeId] = $this->getLayout()->createBlock($block);
@@ -196,10 +194,8 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
      */
     protected function _getPriceBlockTemplate($productTypeId)
     {
-        if (isset($this->_priceBlockTypes[$productTypeId])) {
-            if ($this->_priceBlockTypes[$productTypeId]['template'] != '') {
-                return $this->_priceBlockTypes[$productTypeId]['template'];
-            }
+        if (isset($this->_priceBlockTypes[$productTypeId]) && $this->_priceBlockTypes[$productTypeId]['template'] != '') {
+            return $this->_priceBlockTypes[$productTypeId]['template'];
         }
 
         return $this->_priceBlockDefaultTemplate;
@@ -331,7 +327,7 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
             $this->setData('product', Mage::registry('product'));
         }
 
-        return $this->getData('product');
+        return $this->getDataByKey('product');
     }
 
     /**
@@ -345,7 +341,7 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
             return $this->_tierPriceDefaultTemplate;
         }
 
-        return $this->getData('tier_price_template');
+        return $this->getDataByKey('tier_price_template');
     }
 
     /**
@@ -357,9 +353,7 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
      */
     public function getTierPriceHtml($product = null, $parent = null)
     {
-        if (is_null($product)) {
-            $product = $this->getProduct();
-        }
+        $product ??= $this->getProduct();
 
         return $this->_getPriceBlock($product->getTypeId())
             ->setTemplate($this->getTierPriceTemplate())
@@ -391,9 +385,7 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
      */
     public function getTierPrices($product = null)
     {
-        if (is_null($product)) {
-            $product = $this->getProduct();
-        }
+        $product ??= $this->getProduct();
 
         $prices = $product->getFormatedTierPrice();
 
@@ -473,9 +465,7 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
      */
     public function getImageLabel($product = null, $mediaAttributeCode = 'image')
     {
-        if (is_null($product)) {
-            $product = $this->getProduct();
-        }
+        $product ??= $this->getProduct();
 
         $label = $product->getData($mediaAttributeCode . '_label');
         if (empty($label)) {
@@ -495,9 +485,7 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
     public function getProductUrl($product, $additional = [])
     {
         if ($this->hasProductUrl($product)) {
-            if (!isset($additional['_escape'])) {
-                $additional['_escape'] = true;
-            }
+            $additional['_escape'] ??= true;
 
             return $product->getUrlModel()->getUrl($product, $additional);
         }
@@ -513,11 +501,7 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
      */
     public function hasProductUrl($product)
     {
-        if ($product->getVisibleInSiteVisibilities()) {
-            return true;
-        }
-
-        return false;
+        return (bool) $product->getVisibleInSiteVisibilities();
     }
 
     /**
@@ -659,6 +643,7 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
      *
      * @return $this
      */
+    #[Override]
     protected function _prepareLayout()
     {
         parent::_prepareLayout();
@@ -703,13 +688,9 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
             );
         }
 
-        if (!isset($additional['_escape'])) {
-            $additional['_escape'] = true;
-        }
+        $additional['_escape'] ??= true;
 
-        if (!isset($additional['_query'])) {
-            $additional['_query'] = [];
-        }
+        $additional['_query'] ??= [];
 
         $additional['_query']['options'] = 'cart';
         return $this->getProductUrl($product, $additional);
@@ -727,7 +708,7 @@ abstract class Mage_Catalog_Block_Product_Abstract extends Mage_Core_Block_Templ
      */
     public function getSubmitUrlCustom($product, $additional = [], $addFormKey = true)
     {
-        $submitRouteData = $this->getData('submit_route_data');
+        $submitRouteData = $this->getDataByKey('submit_route_data');
         if ($submitRouteData) {
             $route = $submitRouteData['route'];
             $params = $submitRouteData['params'] ?? [];

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use OpenMage\Rector\Migration;
+use OpenMage\Rector\Rector\ReplaceArgumentValueRector;
 use Rector\Carbon\Rector as Carbon;
 use Rector\Caching\ValueObject\Storage\FileCacheStorage;
 use Rector\CodeQuality\Rector as CodeQuality;
@@ -23,8 +25,6 @@ use Rector\Php85\Rector as Php85;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
 use Rector\Privatization\Rector as Privatization;
 use Rector\Renaming\Rector as Renaming;
-use Rector\Renaming\Rector\ClassConstFetch\RenameClassConstFetchRector;
-use Rector\Renaming\ValueObject\RenameClassAndConstFetch;
 use Rector\Strict\Rector as Strict;
 use Rector\Transform\Rector as Transform;
 use Rector\TypeDeclaration\Rector as TypeDeclaration;
@@ -33,102 +33,13 @@ try {
     return RectorConfig::configure()
         ->withFileExtensions(['php', 'phtml'])
         ->withCache(
-            cacheDirectory: '.rector.result.cache',
+            cacheDirectory: __DIR__ . '/.cache/.rector.result.cache',
             cacheClass: FileCacheStorage::class,
         )
+        ->withImportNames(removeUnusedImports: true)
         ->withPhpSets(
             php81: true,
         )
-        ->withPaths([
-            __DIR__,
-        ])
-        ->withSkipPath(__DIR__ . '/vendor')
-        ->withRules([
-            Php85\ArrayDimFetch\ArrayFirstLastRector::class,
-        ])
-        ->withConfiguredRule(RenameClassConstFetchRector::class, [
-            new RenameClassAndConstFetch('Zend_Measure_Length', 'CENTIMETER', 'Mage_Core_Helper_Measure_Length', 'CENTIMETER'),
-            new RenameClassAndConstFetch('Zend_Measure_Length', 'INCH', 'Mage_Core_Helper_Measure_Length', 'INCH'),
-            new RenameClassAndConstFetch('Zend_Measure_Weight', 'KILOGRAM', 'Mage_Core_Helper_Measure_Weight', 'KILOGRAM'),
-            new RenameClassAndConstFetch('Zend_Measure_Weight', 'OUNCE', 'Mage_Core_Helper_Measure_Weight', 'OUNCE'),
-            new RenameClassAndConstFetch('Zend_Measure_Weight', 'POUND', 'Mage_Core_Helper_Measure_Weight', 'POUND'),
-        ])
-        ->withSkip([
-            Carbon\FuncCall\DateFuncCallToCarbonRector::class => [
-                __DIR__ . '/tests/unit/Base/CarbonTest.php',
-            ],
-           Carbon\FuncCall\TimeFuncCallToCarbonRector::class => [
-                __DIR__ . '/tests/unit/Base/CarbonTest.php',
-            ],
-            CodeQuality\BooleanNot\SimplifyDeMorganBinaryRector::class,
-            # skip: causes issues with Mage_Api2_Model_Auth_Adapter_Oauth::getUserParams()
-            CodeQuality\Catch_\ThrowWithPreviousExceptionRector::class => [
-                __DIR__ . '/app/code/core/Mage/Api2/Model/Auth/Adapter/Oauth.php',
-            ],
-            CodeQuality\Class_\CompleteDynamicPropertiesRector::class, # todo: TMP (!?!)
-            CodeQuality\Class_\InlineConstructorDefaultToPropertyRector::class, # todo: TMP
-            CodeQuality\ClassMethod\ExplicitReturnNullRector::class, # todo: TMP
-            CodeQuality\Empty_\SimplifyEmptyCheckOnEmptyArrayRector::class, # todo: TMP
-            CodeQuality\Equal\UseIdenticalOverEqualWithSameTypeRector::class, # todo: TMP
-            CodeQuality\Expression\TernaryFalseExpressionToIfRector::class, # todo: TMP (!?!)
-            CodeQuality\Foreach_\ForeachItemsAssignToEmptyArrayToAssignRector::class, # todo: TMP
-            CodeQuality\Identical\SimplifyBoolIdenticalTrueRector::class, # todo: TMP
-            CodeQuality\If_\CombineIfRector::class, # todo: TMP<
-            CodeQuality\If_\CompleteMissingIfElseBracketRector::class, # todo: TMP  (!?!)
-            CodeQuality\If_\ExplicitBoolCompareRector::class, # todo: TMP
-            CodeQuality\If_\SimplifyIfElseToTernaryRector::class,
-            CodeQuality\If_\SimplifyIfReturnBoolRector::class,
-            CodeQuality\Include_\AbsolutizeRequireAndIncludePathRector::class, # todo: TMP
-            CodeQuality\Isset_\IssetOnPropertyObjectToPropertyExistsRector::class, # todo: TMP
-            CodeQuality\Ternary\TernaryEmptyArrayArrayDimFetchToCoalesceRector::class, # todo: TMP
-            CodingStyle\ClassMethod\FuncGetArgsToVariadicParamRector::class, # todo: TMP
-            CodingStyle\Encapsed\EncapsedStringsToSprintfRector::class, # todo: TMP
-            CodingStyle\Encapsed\WrapEncapsedVariableInCurlyBracesRector::class, # todo: TMP
-            CodingStyle\FuncCall\StrictArraySearchRector::class, # todo: TMP
-            CodingStyle\If_\NullableCompareToNullRector::class, # todo: TMP
-            CodingStyle\PostInc\PostIncDecToPreIncDecRector::class, # todo: TMP
-            DeadCode\Assign\RemoveUnusedVariableAssignRector::class, # todo: TMP
-            DeadCode\Cast\RecastingRemovalRector::class, # todo: TMP  (!?!)
-            DeadCode\ClassMethod\RemoveUnusedConstructorParamRector::class, # todo: TMP (!?!)
-            DeadCode\ClassMethod\RemoveEmptyClassMethodRector::class, # todo: TMP
-            DeadCode\If_\RemoveAlwaysTrueIfConditionRector::class, # todo: TMP
-            DeadCode\MethodCall\RemoveNullArgOnNullDefaultParamRector::class, # todo: TMP
-            DeadCode\Plus\RemoveDeadZeroAndOneOperationRector::class, # todo: TMP  (!?!)
-            DeadCode\PropertyProperty\RemoveNullPropertyInitializationRector::class, # todo: TMP
-            DeadCode\Switch_\RemoveDuplicatedCaseInSwitchRector::class, # todo: TMP  (!?!)
-            DeadCode\Ternary\TernaryToBooleanOrFalseToBooleanAndRector::class, # todo: TMP
-            DeadCode\TryCatch\RemoveDeadTryCatchRector::class, # todo: TMP  (!?!)
-            EarlyReturn\Foreach_\ChangeNestedForeachIfsToEarlyContinueRector::class, # todo: TMP
-            EarlyReturn\If_\ChangeIfElseValueAssignToEarlyReturnRector::class, # todo: TMP
-            EarlyReturn\If_\ChangeNestedIfsToEarlyReturnRector::class, # todo: TMP
-            EarlyReturn\If_\ChangeOrIfContinueToMultiContinueRector::class, # todo: TMP
-            EarlyReturn\Return_\ReturnBinaryOrToEarlyReturnRector::class, # todo: TMP
-            EarlyReturn\Return_\PreparedValueToEarlyReturnRector::class, # todo: TMP
-            # skip: may conflict with phpstan strict rules
-            Php53\Ternary\TernaryToElvisRector::class,
-            Php71\FuncCall\RemoveExtraParametersRector::class, # todo: check later
-            # skip: causes issues with some tests
-            Php74\Closure\ClosureToArrowFunctionRector::class,
-            # skip: causes issues
-            Php74\Assign\NullCoalescingOperatorRector::class,
-            Php80\Class_\ClassPropertyAssignToConstructorPromotionRector::class, # todo: wait for php80
-            Php80\Class_\StringableForToStringRector::class, # todo: wait for php80
-            # see https://github.com/OpenMage/magento-lts/pull/5040
-            Php80\ClassMethod\AddParamBasedOnParentClassMethodRector::class => [
-                __DIR__ . '/lib/Varien/Directory/Collection.php',
-            ],
-            Php81\Array_\ArrayToFirstClassCallableRector::class, # todo: TMP
-            Php81\FuncCall\NullToStrictStringFuncCallArgRector::class, # todo: check later
-            Strict\Empty_\DisallowedEmptyRuleFixerRector::class, # todo: TMP
-            TypeDeclaration\BooleanAnd\BinaryOpNullableToInstanceofRector::class, # todo: TMP
-            TypeDeclaration\ClassMethod\ReturnNeverTypeRector::class,
-            # skip: cannot be applied to OpenMage codebase - yet
-            TypeDeclaration\StmtsAwareInterface\DeclareStrictTypesRector::class,
-            # skip: use static methods
-            PreferPHPUnitThisCallRector::class,
-            __DIR__ . '/shell/translations.php',
-            __DIR__ . '/tests/unit/Mage/Reports/Model/Resource/Report/CollectionTest.php',
-        ])
         ->withPreparedSets(
             deadCode: true,
             codeQuality: true,
@@ -138,14 +49,119 @@ try {
             naming: false,
             instanceOf: true,
             earlyReturn: true,
-            strictBooleans: false,
             carbon: true,
             rectorPreset: true,
             phpunitCodeQuality: true,
             doctrineCodeQuality: false,
             symfonyCodeQuality: false,
             symfonyConfigs: false,
-        );
+        )
+        ->withPaths([
+            __DIR__,
+        ])
+        ->withSkipPath(__DIR__ . '/vendor')
+        ->withRules(Migration\TypeDeclarationDocblocks::getRules())
+        ->withConfiguredRule(Renaming\ClassConstFetch\RenameClassConstFetchRector::class, Migration\Zend\Log::renameClassConst())
+        ->withConfiguredRule(Renaming\ClassConstFetch\RenameClassConstFetchRector::class, Migration\Zend\Measure::renameClassConst())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Admin::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Adminhtml::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Bundle::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Catalog::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\CatalogSearch::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\ConfigurableSwatches::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Checkout::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Core::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Eav::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Paypal::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Shipping::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Sitemap::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Tag::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Tax::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Usa::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Wishlist::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Zend\Acl::renameMethod())
+        ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Zend\Captcha::renameMethod())
+        ->withConfiguredRule(ReplaceArgumentValueRector::class, Migration\Mage\Adminhtml::replaceArgumentValue())
+        ->withConfiguredRule(TypeDeclaration\ClassMethod\AddReturnTypeDeclarationRector::class, Migration\Mage\Adminhtml::addReturnTypeDeclaration())
+        # skip: do not apply
+        ->withSkip([
+            # skip avoid renaming of methods in tests
+            Carbon\FuncCall\DateFuncCallToCarbonRector::class => [
+                __DIR__ . '/tests/unit/Base/CarbonTest.php',
+                __DIR__ . '/errors/report.php',
+            ],
+            # skip avoid renaming of methods in tests
+            Carbon\FuncCall\TimeFuncCallToCarbonRector::class => [
+                __DIR__ . '/tests/unit/Base/CarbonTest.php',
+            ],
+            # skip classes that throw an exception as a return value, which is not supported by Rector yet
+            # see https://github.com/rectorphp/rector/issues/9719
+            CodeQuality\ClassMethod\ExplicitReturnNullRector::class => [
+                __DIR__ . '/app/code/core/Mage/Catalog/Model/Product/Option/Type/Default.php',
+                __DIR__ . '/app/code/core/Mage/Catalog/Model/Product/Option/Type/File.php',
+                __DIR__ . '/app/code/core/Mage/Cms/Model/Wysiwyg/Images/Storage.php',
+                __DIR__ . '/app/code/core/Mage/ImportExport/Model/Export.php',
+                __DIR__ . '/app/code/core/Mage/Oauth/Model/Token.php',
+                __DIR__ . '/app/code/core/Mage/Paygate/Model/Authorizenet.php',
+                __DIR__ . '/app/code/core/Mage/Sales/Model/Order/Payment.php',
+                __DIR__ . '/app/code/core/Mage/Usa/Model/Shipping/Carrier/Abstract/Backend/Abstract.php',
+            ],
+            # changes method signature
+            CodingStyle\ClassMethod\FuncGetArgsToVariadicParamRector::class,
+            # skip: conflicts with phpstan strict rules
+            Php53\Ternary\TernaryToElvisRector::class,
+            # skip: changes method signature
+            Php80\Class_\ClassPropertyAssignToConstructorPromotionRector::class,
+            # skip: changes method signature
+            TypeDeclaration\ClassMethod\ReturnNeverTypeRector::class,
+        ])
+        # skip: ... @todo: check later
+        ->withSkip([
+            # ... causes issues with Mage_Api2_Model_Auth_Adapter_Oauth::getUserParams()
+            CodeQuality\Catch_\ThrowWithPreviousExceptionRector::class => [
+                __DIR__ . '/app/code/core/Mage/Api2/Model/Auth/Adapter/Oauth.php',
+            ],
+            # ... review autoloading at all
+            CodeQuality\Include_\AbsolutizeRequireAndIncludePathRector::class,
+            # ... breaks loading website
+            CodeQuality\Isset_\IssetOnPropertyObjectToPropertyExistsRector::class,
+            # --- wait for phpstan strict rules
+            CodingStyle\FuncCall\StrictArraySearchRector::class,
+            # ... needs closer review
+            DeadCode\ClassMethod\RemoveUnusedConstructorParamRector::class,
+            # ... messes up code
+            DeadCode\If_\RemoveAlwaysTrueIfConditionRector::class => [
+                __DIR__ . '/app/design/adminhtml/base/default/template/system/store/tree.phtml',
+            ],
+            # ... +400 occurrences, needs closer review
+            DeadCode\PropertyProperty\RemoveNullPropertyInitializationRector::class,
+            # SOON
+            CodeQuality\BooleanNot\NegatedAndsToPositiveOrsRector::class,
+            # ... needs closer review
+            DeadCode\TryCatch\RemoveDeadTryCatchRector::class,
+            # ... needs closer review and docblock fixes for magic methods
+            Php71\FuncCall\RemoveExtraParametersRector::class,
+            # ... needs closer review
+            Php74\Closure\ClosureToArrowFunctionRector::class,
+            # ... needs closer review
+            Php80\ClassMethod\AddParamBasedOnParentClassMethodRector::class => [
+                __DIR__ . '/lib/Varien/Directory/Collection.php',
+            ],
+        ])
+        # wait for rector support
+        ->withSkip([
+            # https://github.com/rectorphp/rector/issues/9743
+            Php81\Array_\ArrayToFirstClassCallableRector::class => [
+                __DIR__ . '/app/code/core/Mage/Paypal/Model/Api/Abstract.php',
+                __DIR__ . '/app/code/core/Mage/Paypal/Model/Info.php',
+            ],
+        ])
+        ->withSkip([
+            # skip: use static methods
+            PreferPHPUnitThisCallRector::class,
+            __DIR__ . '/shell/translations.php',
+            __DIR__ . '/tests/unit/Mage/Reports/Model/Resource/Report/CollectionTest.php',
+        ]);
 } catch (InvalidConfigurationException $exception) {
     echo $exception->getMessage();
     exit(1);

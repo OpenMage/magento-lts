@@ -11,15 +11,18 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\AdminNotification\Helper;
 
+use Override;
 use Mage;
 use Mage_AdminNotification_Helper_Data as Subject;
 use Mage_AdminNotification_Model_Inbox;
 use OpenMage\Tests\Unit\OpenMageTest;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 
 final class DataTest extends OpenMageTest
 {
     private static Subject $subject;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -46,6 +49,7 @@ final class DataTest extends OpenMageTest
      * @covers Mage_AdminNotification_Helper_Data::getPopupObjectUrl()
      * @group Helper
      */
+    #[IgnoreDeprecations]
     public function testGetPopupObjectUrl(): void
     {
         self::assertSame('', self::$subject->getPopupObjectUrl());

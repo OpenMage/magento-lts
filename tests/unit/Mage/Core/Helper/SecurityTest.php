@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use Override;
 use Generator;
 use Mage;
 use Mage_Core_Block_Abstract;
@@ -26,6 +27,7 @@ final class SecurityTest extends OpenMageTest
 {
     private static Subject $subject;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -35,7 +37,7 @@ final class SecurityTest extends OpenMageTest
     /**
      * @group Helper
      */
-    public function validateAgainstBlockMethodBlacklistDataProvider(): Generator
+    public static function validateAgainstBlockMethodBlacklistDataProvider(): Generator
     {
         $topmenu = new Mage_Page_Block_Html_Topmenu_Renderer();
         $template = new Mage_Core_Block_Template();
@@ -67,7 +69,7 @@ final class SecurityTest extends OpenMageTest
         self::$subject->validateAgainstBlockMethodBlacklist($block, $method, $args);
     }
 
-    public function forbiddenBlockMethodsDataProvider(): Generator
+    public static function forbiddenBlockMethodsDataProvider(): Generator
     {
         $topmenu = new Mage_Page_Block_Html_Topmenu_Renderer();
         $template = new Mage_Core_Block_Template();

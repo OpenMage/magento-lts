@@ -26,8 +26,8 @@ class Mage_Checkout_Block_Onepage_Success extends Mage_Core_Block_Template
      * Check order print availability
      *
      * @return bool
-     * @deprecated after 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function canPrint()
     {
         return $this->_getData('can_view_order');
@@ -66,6 +66,7 @@ class Mage_Checkout_Block_Onepage_Success extends Mage_Core_Block_Template
     /**
      * Initialize data and prepare it for output
      */
+    #[Override]
     protected function _beforeToHtml()
     {
         $this->_prepareLastOrder();
@@ -137,7 +138,7 @@ class Mage_Checkout_Block_Onepage_Success extends Mage_Core_Block_Template
                 $profiles[] = $profile;
             }
 
-            if ($profiles) {
+            if ($profiles !== []) {
                 $this->setRecurringProfiles($profiles);
                 if (Mage::getSingleton('customer/session')->isLoggedIn()) {
                     $this->setCanViewProfiles(true);

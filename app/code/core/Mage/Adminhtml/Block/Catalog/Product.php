@@ -27,6 +27,7 @@ class Mage_Adminhtml_Block_Catalog_Product extends Mage_Adminhtml_Block_Widget_C
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _prepareLayout()
     {
         $this->_addButton('add_new', [
@@ -41,8 +42,8 @@ class Mage_Adminhtml_Block_Catalog_Product extends Mage_Adminhtml_Block_Widget_C
 
     /**
      * @return string
-     * @deprecated since 1.3.2
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_3_2_0)]
     public function getAddNewButtonHtml()
     {
         return $this->getChildHtml('add_new_button');
@@ -65,10 +66,6 @@ class Mage_Adminhtml_Block_Catalog_Product extends Mage_Adminhtml_Block_Widget_C
      */
     public function isSingleStoreMode()
     {
-        if (!Mage::app()->isSingleStoreMode()) {
-            return false;
-        }
-
-        return true;
+        return Mage::app()->isSingleStoreMode();
     }
 }

@@ -54,8 +54,8 @@ abstract class Mage_Core_Helper_Abstract
     /**
      * Loading cache data
      *
-     * @param  string $id
-     * @return mixed
+     * @param  string       $id
+     * @return false|string
      */
     protected function _loadCache($id)
     {
@@ -65,11 +65,11 @@ abstract class Mage_Core_Helper_Abstract
     /**
      * Saving cache
      *
-     * @param  mixed                     $data
-     * @param  string                    $id
-     * @param  array                     $tags
-     * @param  null|false|int            $lifeTime
-     * @return Mage_Core_Helper_Abstract
+     * @param  mixed          $data
+     * @param  string         $id
+     * @param  array          $tags
+     * @param  null|false|int $lifeTime
+     * @return $this
      */
     protected function _saveCache($data, $id, $tags = [], $lifeTime = false)
     {
@@ -80,8 +80,8 @@ abstract class Mage_Core_Helper_Abstract
     /**
      * Removing cache
      *
-     * @param  string                    $id
-     * @return Mage_Core_Helper_Abstract
+     * @param  string $id
+     * @return $this
      */
     protected function _removeCache($id)
     {
@@ -92,8 +92,8 @@ abstract class Mage_Core_Helper_Abstract
     /**
      * Cleaning cache
      *
-     * @param  array                     $tags
-     * @return Mage_Core_Helper_Abstract
+     * @param  array $tags
+     * @return $this
      */
     protected function _cleanCache($tags = [])
     {
@@ -124,9 +124,7 @@ abstract class Mage_Core_Helper_Abstract
      */
     public function isModuleOutputEnabled($moduleName = null)
     {
-        if ($moduleName === null) {
-            $moduleName = $this->_getModuleName();
-        }
+        $moduleName ??= $this->_getModuleName();
 
         if (!$this->isModuleEnabled($moduleName)) {
             return false;
@@ -143,9 +141,7 @@ abstract class Mage_Core_Helper_Abstract
      */
     public function isModuleEnabled($moduleName = null)
     {
-        if ($moduleName === null) {
-            $moduleName = $this->_getModuleName();
-        }
+        $moduleName ??= $this->_getModuleName();
 
         if (array_key_exists($moduleName, $this->modulesDisabled)) {
             return $this->modulesDisabled[$moduleName];
@@ -156,7 +152,7 @@ abstract class Mage_Core_Helper_Abstract
         }
 
         $isActive = Mage::getConfig()->getNode('modules/' . $moduleName . '/active');
-        if (!$isActive || !in_array((string) $isActive, ['true', '1'])) {
+        if (!$isActive || !in_array((string) $isActive, ['true', '1'], true)) {
             return $this->modulesDisabled[$moduleName] = false;
         }
 
@@ -179,35 +175,23 @@ abstract class Mage_Core_Helper_Abstract
     }
 
     /**
-     * @param  string|string[]      $data
-     * @param  null|array           $allowedTags
-     * @return null|string|string[]
-     *
-     * @deprecated after 1.4.0.0-rc1
-     * @see self::escapeHtml()
-     */
-    public function htmlEscape($data, $allowedTags = null)
-    {
-        return $this->escapeHtml($data, $allowedTags);
-    }
-
-    /**
      * Escape html entities
      *
-     * @param  string|string[]      $data
-     * @param  null|array           $allowedTags
-     * @return null|string|string[]
+     * @template T of mixed|string|string[]
+     * @param  T                                                                 $data
+     * @param  null|string[]                                                     $allowedTags
+     * @return (T is array ? string[] : (T is null|bool|int|string ? T : mixed))
      */
     public function escapeHtml($data, $allowedTags = null)
     {
         if (is_array($data)) {
             $result = [];
             foreach ($data as $item) {
-                $result[] = $this->escapeHtml($item);
+                $result[] = $this->escapeHtml($item, $allowedTags);
             }
         } elseif (is_string($data) && strlen($data)) {
             // process single item
-            if (is_array($allowedTags) && !empty($allowedTags)) {
+            if (is_array($allowedTags) && $allowedTags !== []) {
                 $allowed = implode('|', $allowedTags);
                 $result = preg_replace('/<([\/\s\r\n]*)(' . $allowed . ')([\/\s\r\n]*)>/si', '##$1$2$3##', $data);
                 $result = htmlspecialchars($result, ENT_COMPAT, 'UTF-8', false);
@@ -225,20 +209,29 @@ abstract class Mage_Core_Helper_Abstract
     /**
      * Remove html tags, but leave "<" and ">" signs
      *
+     * The pass is repeated until the output no longer changes, because decoding the entities after
+     * strip_tags() would otherwise turn entity-encoded markup such as "&lt;img ...&gt;" into tags.
+     * Every pass that changes the string makes it shorter, so the loop ends.
+     *
      * @param  string $html
      * @return string
      */
     public function removeTags($html)
     {
-        $html = preg_replace_callback(
-            "# <(?![/a-z]) | (?<=\s)>(?![a-z]) #xi",
-            function ($matches) {
-                return htmlentities($matches[0]);
-            },
-            $html,
-        );
-        $html =  strip_tags($html);
-        return htmlspecialchars_decode($html);
+        $html = (string) $html;
+        do {
+            $previous = $html;
+            $html = (string) preg_replace_callback(
+                "# <(?![/a-z]) | (?<=\s)>(?![a-z]) #xi",
+                function ($matches) {
+                    return htmlentities($matches[0]);
+                },
+                $html,
+            );
+            $html = htmlspecialchars_decode(strip_tags($html));
+        } while ($html !== $previous);
+
+        return $html;
     }
 
     /**
@@ -260,17 +253,6 @@ abstract class Mage_Core_Helper_Abstract
     }
 
     /**
-     * @param  string $data
-     * @return string
-     * @deprecated after 1.4.0.0-rc1
-     * @see self::escapeHtml()
-     */
-    public function urlEscape($data)
-    {
-        return $this->escapeUrl($data);
-    }
-
-    /**
      * Escape html entities in url
      *
      * @param  string $data
@@ -280,7 +262,7 @@ abstract class Mage_Core_Helper_Abstract
     {
         return htmlspecialchars(
             $this->escapeScriptIdentifiers((string) $data),
-            ENT_COMPAT | ENT_HTML5 | ENT_HTML401,
+            ENT_COMPAT | ENT_HTML5,
             'UTF-8',
         );
     }
@@ -320,24 +302,56 @@ abstract class Mage_Core_Helper_Abstract
     }
 
     /**
-     * Escape quotes in java script
+     * Escape a value for use inside a JavaScript string literal delimited by $quote
      *
-     * @param  string|string[] $data
-     * @param  string          $quote
-     * @return string|string[]
+     * Escapes backslashes, the quote, CR, LF, U+2028, U+2029, "</" and "<!--", so the value can end neither
+     * the string literal nor the surrounding script element. A backslash directly followed by "n", "r" or "t"
+     * is kept, so translations can still use those escape sequences for line breaks and tabs.
+     *
+     * @param  string|string[]                      $data
+     * @param  string                               $quote the quote character that delimits the string literal
+     * @return ($data is array ? string[] : string)
      */
     public function jsQuoteEscape($data, $quote = "'")
     {
         if (is_array($data)) {
             $result = [];
             foreach ($data as $item) {
-                $result[] = str_replace($quote, '\\' . $quote, $item);
+                $result[] = $this->escapeJsStringLiteral((string) $item, (string) $quote);
             }
 
             return $result;
         }
 
-        return str_replace($quote, '\\' . $quote, $data);
+        return $this->escapeJsStringLiteral((string) $data, (string) $quote);
+    }
+
+    /**
+     * @see jsQuoteEscape()
+     */
+    private function escapeJsStringLiteral(string $data, string $quote): string
+    {
+        // No /u modifier: U+2028 and U+2029 are matched as bytes, so a value with invalid UTF-8 is still escaped
+        // (with /u, preg_replace_callback() would return null for it).
+        $pattern = '#\\\\(?![nrt])|\r|\n|\xE2\x80\xA8|\xE2\x80\xA9|</|<!--';
+        if ($quote !== '' && $quote !== '\\') {
+            $pattern .= '|' . preg_quote($quote, '#');
+        }
+
+        return (string) preg_replace_callback(
+            $pattern . '#',
+            static fn(array $match): string => match ($match[0]) {
+                '\\' => '\\\\',
+                "\r" => '\r',
+                "\n" => '\n',
+                "\u{2028}" => '\u2028',
+                "\u{2029}" => '\u2029',
+                '</' => '<\/',
+                '<!--' => '\u003C!--',
+                default => '\\' . $match[0],
+            },
+            $data,
+        );
     }
 
     /**
@@ -376,8 +390,8 @@ abstract class Mage_Core_Helper_Abstract
     /**
      * Declare layout
      *
-     * @param  Mage_Core_Model_Layout    $layout
-     * @return Mage_Core_Helper_Abstract
+     * @param  Mage_Core_Model_Layout $layout
+     * @return $this
      */
     public function setLayout($layout)
     {
@@ -440,14 +454,14 @@ abstract class Mage_Core_Helper_Abstract
      */
     public function translateArray($arr = [])
     {
-        foreach ($arr as $k => $v) {
-            if (is_array($v)) {
-                $v = self::translateArray($v);
-            } elseif ($k === 'label') {
-                $v = self::__($v);
+        foreach ($arr as $key => $value) {
+            if (is_array($value)) {
+                $value = self::translateArray($value);
+            } elseif ($key === 'label') {
+                $value = self::__($value);
             }
 
-            $arr[$k] = $v;
+            $arr[$key] = $value;
         }
 
         return $arr;
@@ -465,7 +479,7 @@ abstract class Mage_Core_Helper_Abstract
     {
         if (is_array($data)) {
             foreach ($data as $key => $item) {
-                if ($skipTags && in_array($key, $arrayKeys)) {
+                if ($skipTags && in_array($key, $arrayKeys, true)) {
                     continue;
                 }
 
@@ -476,7 +490,7 @@ abstract class Mage_Core_Helper_Abstract
                 } elseif ((bool) strcmp($item, $this->removeTags($item))
                     || (bool) strcmp($key, $this->removeTags($key))
                 ) {
-                    if (!$skipTags && !in_array($key, $arrayKeys)) {
+                    if (!$skipTags && !in_array($key, $arrayKeys, true)) {
                         continue;
                     }
 
@@ -487,12 +501,6 @@ abstract class Mage_Core_Helper_Abstract
             return false;
         }
 
-        if (is_string($data)) {
-            if ((bool) strcmp($data, $this->removeTags($data))) {
-                return true;
-            }
-        }
-
-        return false;
+        return is_string($data) && (bool) strcmp($data, $this->removeTags($data));
     }
 }

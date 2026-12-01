@@ -19,6 +19,7 @@ class Mage_Sales_OrderController extends Mage_Sales_Controller_Abstract
      *
      * Check customer authentication for some actions
      */
+    #[Override]
     public function preDispatch()
     {
         parent::preDispatch();
@@ -33,6 +34,7 @@ class Mage_Sales_OrderController extends Mage_Sales_Controller_Abstract
 
     /**
      * Customer order history
+     * @return void
      */
     public function historyAction()
     {
@@ -53,8 +55,8 @@ class Mage_Sales_OrderController extends Mage_Sales_Controller_Abstract
      *
      * @param  array $order
      * @return bool
-     * @deprecated after 1.6.0.0
      */
+    #[Deprecated(message: 'after 1.6.0.0')]
     protected function _canViewOscommerceOrder($order)
     {
         return false;
@@ -63,8 +65,9 @@ class Mage_Sales_OrderController extends Mage_Sales_Controller_Abstract
     /**
      * osCommerce Order view page
      *
-     * @deprecated after 1.6.0.0
+     * @return void
      */
+    #[Deprecated(message: 'after 1.6.0.0')]
     public function viewOldAction()
     {
         $this->_forward('noRoute');

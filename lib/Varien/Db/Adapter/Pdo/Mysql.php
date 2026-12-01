@@ -1,5 +1,7 @@
 <?php
 
+use Pdo\Mysql;
+
 /**
  * @copyright  For copyright and license information, read the COPYING.txt file.
  * @link       /COPYING.txt
@@ -9,6 +11,8 @@
 
 /**
  * Mysql PDO DB adapter
+ *
+ * @property null|PDO $_connection
  */
 class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements Varien_Db_Adapter_Interface
 {
@@ -225,6 +229,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @return $this
      * @throws Exception
      */
+    #[Override]
     public function beginTransaction()
     {
         if ($this->_transactionLevel === 0) {
@@ -243,6 +248,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @return $this
      * @throws Exception
      */
+    #[Override]
     public function commit()
     {
         if ($this->_transactionLevel === 1) {
@@ -264,6 +270,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @return $this
      * @throws Exception
      */
+    #[Override]
     public function rollBack()
     {
         if ($this->_transactionLevel === 1) {
@@ -360,6 +367,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @throws Exception
      * @throws Zend_Db_Adapter_Exception
      */
+    #[Override]
     protected function _connect()
     {
         if ($this->_connection) {
@@ -399,7 +407,14 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
 
         if (!$this->_connectionFlagsSet) {
             $this->_connection->setAttribute(PDO::ATTR_EMULATE_PREPARES, true);
-            $this->_connection->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true);
+            // PHP 8.5 compatibility: Check for the new Pdo\Mysql namespace
+            // In PHP 8.5+, MySQL-specific constants may be moved to the Pdo\Mysql namespace
+            if (class_exists(Mysql::class)) {
+                $this->_connection->setAttribute(Mysql::ATTR_USE_BUFFERED_QUERY, true);
+            } else {
+                $this->_connection->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true);
+            }
+
             $this->_connectionFlagsSet = true;
         }
     }
@@ -431,7 +446,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
                 }
 
                 // Check to reconnect
-                if ($tries < 10 && $exception->getMessage() == $lostConnectionMessage) {
+                if ($tries < 10 && $exception->getMessage() === $lostConnectionMessage) {
                     $retry = true;
                     $tries++;
                 } else {
@@ -482,7 +497,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     {
         if (is_string($sql) && $this->getTransactionLevel() > 0) {
             $startSql = strtolower(substr(ltrim($sql), 0, 3));
-            if (in_array($startSql, $this->_ddlRoutines)
+            if (in_array($startSql, $this->_ddlRoutines, true)
                 && (preg_match($this->_tempRoutines, $sql) !== 1)
             ) {
                 throw new Varien_Db_Exception(Varien_Db_Adapter_Interface::ERROR_DDL_MESSAGE);
@@ -500,6 +515,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @throws Exception
      * @throws Zend_Db_Adapter_Exception                                  to re-throw PDOException
      */
+    #[Override]
     public function query($sql, $bind = [])
     {
         $this->_debugTimer();
@@ -512,8 +528,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
 
             // Detect implicit rollback - MySQL SQLSTATE: ER_LOCK_WAIT_TIMEOUT or ER_LOCK_DEADLOCK
             if ($this->_transactionLevel > 0
-                && $exception->getPrevious() && isset($exception->getPrevious()->errorInfo[1])
-                && in_array($exception->getPrevious()->errorInfo[1], [1205, 1213])
+                && $exception->getPrevious() instanceof Throwable && isset($exception->getPrevious()->errorInfo[1])
+                && in_array($exception->getPrevious()->errorInfo[1], [1205, 1213], true)
             ) {
                 if ($this->_debug) {
                     $this->_debugWriteToFile('IMPLICIT ROLLBACK AFTER SQLSTATE: ' . $exception->getPrevious()->errorInfo[1]);
@@ -549,7 +565,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
 
         foreach ($bind as $key => $value) {
             if (!is_int($key) && $key[0] != ':') {
-                $bind[":$key"] = $value;
+                $bind[":{$key}"] = $value;
                 unset($bind[$key]);
             }
         }
@@ -697,8 +713,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     /**
      * Run Multi Query
      *
-     * @param  string               $sql
-     * @return array
+     * @param  string                        $sql
+     * @return Zend_Db_Statement_Interface[]
      * @throws Zend_Cache_Exception
      */
     // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps
@@ -740,51 +756,52 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE,
         );
 
-        $q      = false;
-        $c      = false;
-        $stmts  = [];
-        $s      = '';
+        $stmtsArray  = [];
 
-        foreach ($parts as $i => $part) {
+        $stmtQ = false;
+        $stmtC = false;
+        $stmtS = '';
+
+        foreach ($parts as $index => $part) {
             // strings
-            if (($part === "'" || $part === '"') && ($i === 0 || $parts[$i - 1] !== '\\')) {
-                if ($q === false) {
-                    $q = $part;
-                } elseif ($q === $part) {
-                    $q = false;
+            if (($part === "'" || $part === '"') && ($index === 0 || $parts[$index - 1] !== '\\')) {
+                if ($stmtQ === false) {
+                    $stmtQ = $part;
+                } elseif ($stmtQ === $part) {
+                    $stmtQ = false;
                 }
             }
 
             // single line comments
-            if (($part === '//' || $part === '--') && ($i === 0 || $parts[$i - 1] === "\n")) {
-                $c = $part;
-            } elseif ($part === "\n" && ($c === '//' || $c === '--')) {
-                $c = false;
+            if (($part === '//' || $part === '--') && ($index === 0 || $parts[$index - 1] === "\n")) {
+                $stmtC = $part;
+            } elseif ($part === "\n" && ($stmtC === '//' || $stmtC === '--')) {
+                $stmtC = false;
             }
 
             // multi line comments
-            if ($part === '/*' && $c === false) {
-                $c = '/*';
-            } elseif ($part === '*/' && $c === '/*') {
-                $c = false;
+            if ($part === '/*' && $stmtC === false) {
+                $stmtC = '/*';
+            } elseif ($part === '*/' && $stmtC === '/*') {
+                $stmtC = false;
             }
 
             // statements
-            if ($part === ';' && $q === false && $c === false) {
-                if (trim($s) !== '') {
-                    $stmts[] = trim($s);
-                    $s = '';
+            if ($part === ';' && $stmtQ === false && $stmtC === false) {
+                if (trim($stmtS) !== '') {
+                    $stmtsArray[] = trim($stmtS);
+                    $stmtS = '';
                 }
             } else {
-                $s .= $part;
+                $stmtS .= $part;
             }
         }
 
-        if (trim($s) !== '') {
-            $stmts[] = trim($s);
+        if (trim($stmtS) !== '') {
+            $stmtsArray[] = trim($stmtS);
         }
 
-        return $stmts;
+        return $stmtsArray;
     }
 
     /**
@@ -827,8 +844,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @param  string                           $schemaName
      * @return bool|Zend_Db_Statement_Interface
      * @throws Throwable
-     *@deprecated since 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function dropKey($tableName, $keyName, $schemaName = null)
     {
         return $this->dropIndex($tableName, $keyName, $schemaName);
@@ -853,8 +870,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         $onDelete = Varien_Db_Adapter_Interface::FK_ACTION_CASCADE
     ) {
         $onDelete = strtoupper($onDelete);
-        if ($onDelete == Varien_Db_Adapter_Interface::FK_ACTION_CASCADE
-            || $onDelete == Varien_Db_Adapter_Interface::FK_ACTION_RESTRICT
+        if ($onDelete === Varien_Db_Adapter_Interface::FK_ACTION_CASCADE
+            || $onDelete === Varien_Db_Adapter_Interface::FK_ACTION_RESTRICT
         ) {
             $sql = sprintf(
                 'DELETE p.* FROM %s AS p LEFT JOIN %s AS r ON p.%s = r.%s WHERE r.%s IS NULL',
@@ -865,7 +882,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
                 $this->quoteIdentifier($refColumnName),
             );
             $this->raw_query($sql);
-        } elseif ($onDelete == Varien_Db_Adapter_Interface::FK_ACTION_SET_NULL) {
+        } elseif ($onDelete === Varien_Db_Adapter_Interface::FK_ACTION_SET_NULL) {
             $sql = sprintf(
                 'UPDATE %s AS p LEFT JOIN %s AS r ON p.%s = r.%s SET p.%s = NULL WHERE r.%s IS NULL',
                 $this->quoteIdentifier($tableName),
@@ -894,8 +911,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @param  bool                                                       $purge
      * @return PDOStatement|Zend_Db_Statement|Zend_Db_Statement_Interface
      * @throws Throwable
-     * @deprecated since 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function addConstraint(
         $fkName,
         $tableName,
@@ -1147,8 +1164,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @param  string               $schemaName
      * @return array
      * @throws Zend_Cache_Exception
-     * @deprecated use getIndexList()
      */
+    #[Deprecated(message: 'use getIndexList()')]
     public function getKeyList($tableName, $schemaName = null)
     {
         $keyList   = [];
@@ -1377,11 +1394,11 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
                 $fieldColumn    = 'Column_name';
                 $fieldIndexType = 'Index_type';
 
-                if (strtolower($row[$fieldKeyName]) == Varien_Db_Adapter_Interface::INDEX_TYPE_PRIMARY) {
+                if (strtolower($row[$fieldKeyName]) === Varien_Db_Adapter_Interface::INDEX_TYPE_PRIMARY) {
                     $indexType  = Varien_Db_Adapter_Interface::INDEX_TYPE_PRIMARY;
                 } elseif ($row[$fieldNonUnique] == 0) {
                     $indexType  = Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE;
-                } elseif (strtolower($row[$fieldIndexType]) == Varien_Db_Adapter_Interface::INDEX_TYPE_FULLTEXT) {
+                } elseif (strtolower($row[$fieldIndexType]) === Varien_Db_Adapter_Interface::INDEX_TYPE_FULLTEXT) {
                     $indexType  = Varien_Db_Adapter_Interface::INDEX_TYPE_FULLTEXT;
                 } else {
                     $indexType  = Varien_Db_Adapter_Interface::INDEX_TYPE_INDEX;
@@ -1421,8 +1438,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @param  string                      $schemaName
      * @return Zend_Db_Statement_Interface
      * @throws Zend_Db_Exception
-     * @deprecated since 1.5.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     public function addKey($tableName, $indexName, $fields, $indexType = 'index', $schemaName = null)
     {
         return $this->addIndex($tableName, $indexName, $fields, $indexType, $schemaName);
@@ -1445,7 +1462,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             $where[] = $this->quoteInto($field . '=?', $ids[$index++]);
         }
 
-        if (!$where) {
+        if ($where === []) {
             return $this;
         }
 
@@ -1471,6 +1488,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      *
      * @return Varien_Db_Select
      */
+    #[Override]
     public function select()
     {
         return new Varien_Db_Select($this);
@@ -1553,17 +1571,17 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      *
      * @throws Exception
      */
-    protected function _debugException(Exception $e)
+    protected function _debugException(Exception $exception)
     {
         if (!$this->_debug) {
-            throw $e;
+            throw $exception;
         }
 
         $eol = "\n";
-        $code = 'EXCEPTION ' . $eol . $e . $eol . $eol;
+        $code = 'EXCEPTION ' . $eol . $exception . $eol . $eol;
         $this->_debugWriteToFile($code);
 
-        throw $e;
+        throw $exception;
     }
 
     /**
@@ -1601,6 +1619,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @param  int                                                     $count OPTIONAL count of placeholders to replace
      * @return string                                                  an SQL-safe quoted value placed into the original text
      */
+    #[Override]
     public function quoteInto($text, $value, $type = null, $count = null)
     {
         if ($value === []) {
@@ -1759,7 +1778,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     {
         $matches = [];
         if (preg_match('/^((?:var)?binary)\((\d+)\)/', $tableColumnInfo['DATA_TYPE'], $matches)) {
-            [$fieldFullDescription, $fieldType, $fieldLength] = $matches;
+            [, $fieldType, $fieldLength] = $matches;
             $tableColumnInfo['DATA_TYPE'] = $fieldType;
             $tableColumnInfo['LENGTH'] = $fieldLength;
         }
@@ -1796,16 +1815,14 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @return array
      * @throws Zend_Cache_Exception
      */
+    #[Override]
     public function describeTable($tableName, $schemaName = null)
     {
         $cacheKey = $this->_getTableName($tableName, $schemaName);
         $ddl = $this->loadDdlCache($cacheKey, self::DDL_DESCRIBE);
         if ($ddl === false) {
             $ddl = array_map(
-                [
-                    $this,
-                    'decorateTableInfo',
-                ],
+                $this->decorateTableInfo(...),
                 parent::describeTable($tableName, $schemaName),
             );
             /**
@@ -1814,7 +1831,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
              */
             $affected = ['tinyint', 'smallint', 'mediumint', 'int', 'bigint'];
             foreach ($ddl as $key => $columnData) {
-                if (($columnData['DEFAULT'] === '') && (in_array($columnData['DATA_TYPE'], $affected))) {
+                if (($columnData['DEFAULT'] === '') && (in_array($columnData['DATA_TYPE'], $affected, true))) {
                     $ddl[$key]['DEFAULT'] = null;
                 }
             }
@@ -1829,8 +1846,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * Format described column to definition, ready to be added to ddl table.
      * Return array with keys: name, type, length, options, comment
      *
-     * @param  array $columnData
-     * @return array
+     * @param  array                $columnData
+     * @return array<string, mixed>
      */
     public function getColumnCreateByDescribe($columnData)
     {
@@ -1846,7 +1863,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         }
 
         if ($columnData['NULLABLE'] === false
-            && !($type == Varien_Db_Ddl_Table::TYPE_TEXT && isset($columnData['DEFAULT']) && strlen($columnData['DEFAULT']) != 0)
+            && !($type == Varien_Db_Ddl_Table::TYPE_TEXT && isset($columnData['DEFAULT']) && strlen($columnData['DEFAULT']) !== 0)
         ) {
             $options['nullable'] = false;
         }
@@ -1913,9 +1930,11 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
              * Do not create primary index - it is created with identity column.
              * For reliability check both name and type, because these values can start to differ in future.
              */
-            if (($indexData['KEY_NAME'] == 'PRIMARY')
-                || ($indexData['INDEX_TYPE'] == Varien_Db_Adapter_Interface::INDEX_TYPE_PRIMARY)
-            ) {
+            if ($indexData['KEY_NAME'] == 'PRIMARY') {
+                continue;
+            }
+
+            if ($indexData['INDEX_TYPE'] == Varien_Db_Adapter_Interface::INDEX_TYPE_PRIMARY) {
                 continue;
             }
 
@@ -1979,50 +1998,25 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * Retrieve column data type by data from describe table
      *
      * @param  array       $column
-     * @return string|void
+     * @return null|string
      */
     protected function _getColumnTypeByDdl($column)
     {
-        switch ($column['DATA_TYPE']) {
-            case 'bool':
-                return Varien_Db_Ddl_Table::TYPE_BOOLEAN;
-            case 'tinytext':
-            case 'char':
-            case 'varchar':
-            case 'text':
-            case 'mediumtext':
-            case 'longtext':
-                return Varien_Db_Ddl_Table::TYPE_TEXT;
-            case 'blob':
-            case 'mediumblob':
-            case 'longblob':
-                return Varien_Db_Ddl_Table::TYPE_BLOB;
-            case 'tinyint':
-            case 'tinyint unsigned':
-            case 'smallint':
-            case 'smallint unsigned':
-                return Varien_Db_Ddl_Table::TYPE_SMALLINT;
-            case 'mediumint':
-            case 'int':
-            case 'int unsigned':
-                return Varien_Db_Ddl_Table::TYPE_INTEGER;
-            case 'bigint':
-            case 'bigint unsigned':
-                return Varien_Db_Ddl_Table::TYPE_BIGINT;
-            case 'datetime':
-                return Varien_Db_Ddl_Table::TYPE_DATETIME;
-            case 'timestamp':
-                return Varien_Db_Ddl_Table::TYPE_TIMESTAMP;
-            case 'date':
-                return Varien_Db_Ddl_Table::TYPE_DATE;
-            case 'float':
-                return Varien_Db_Ddl_Table::TYPE_FLOAT;
-            case 'decimal':
-            case 'numeric':
-                return Varien_Db_Ddl_Table::TYPE_DECIMAL;
-            case 'varbinary':
-                return Varien_Db_Ddl_Table::TYPE_VARBINARY;
-        }
+        return match ($column['DATA_TYPE']) {
+            'bool' => Varien_Db_Ddl_Table::TYPE_BOOLEAN,
+            'tinytext', 'char', 'varchar', 'text', 'mediumtext', 'longtext' => Varien_Db_Ddl_Table::TYPE_TEXT,
+            'blob', 'mediumblob', 'longblob' => Varien_Db_Ddl_Table::TYPE_BLOB,
+            'tinyint', 'tinyint unsigned', 'smallint', 'smallint unsigned' => Varien_Db_Ddl_Table::TYPE_SMALLINT,
+            'mediumint', 'int', 'int unsigned' => Varien_Db_Ddl_Table::TYPE_INTEGER,
+            'bigint', 'bigint unsigned' => Varien_Db_Ddl_Table::TYPE_BIGINT,
+            'datetime' => Varien_Db_Ddl_Table::TYPE_DATETIME,
+            'timestamp' => Varien_Db_Ddl_Table::TYPE_TIMESTAMP,
+            'date' => Varien_Db_Ddl_Table::TYPE_DATE,
+            'float' => Varien_Db_Ddl_Table::TYPE_FLOAT,
+            'decimal', 'numeric' => Varien_Db_Ddl_Table::TYPE_DECIMAL,
+            'varbinary' => Varien_Db_Ddl_Table::TYPE_VARBINARY,
+            default => null,
+        };
     }
 
     /**
@@ -2031,8 +2025,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @param  string $tableName
      * @param  string $schemaName
      * @return $this
-     * @deprecated since 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function truncate($tableName, $schemaName = null)
     {
         return $this->truncateTable($tableName, $schemaName);
@@ -2138,29 +2132,31 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         }
 
         $updateFields = [];
-        if (empty($fields)) {
+        if ($fields === []) {
             $fields = $cols;
         }
 
         // quote column names
         //        $cols = array_map(array($this, 'quoteIdentifier'), $cols);
 
+        $format = 'VALUES(%s)';
+
         // prepare ON DUPLICATE KEY conditions
-        foreach ($fields as $k => $v) {
+        foreach ($fields as $key => $val) {
             $field = null;
             $value = null;
-            if (!is_numeric($k)) {
-                $field = $this->quoteIdentifier($k);
-                if ($v instanceof Zend_Db_Expr) {
-                    $value = $v->__toString();
-                } elseif (is_string($v)) {
-                    $value = sprintf('VALUES(%s)', $this->quoteIdentifier($v));
-                } elseif (is_numeric($v)) {
-                    $value = $this->quoteInto('?', $v);
+            if (!is_numeric($key)) {
+                $field = $this->quoteIdentifier($key);
+                if ($val instanceof Zend_Db_Expr) {
+                    $value = $val->__toString();
+                } elseif (is_string($val)) {
+                    $value = sprintf($format, $this->quoteIdentifier($val));
+                } elseif (is_numeric($val)) {
+                    $value = $this->quoteInto('?', $val);
                 }
-            } elseif (is_string($v)) {
-                $value = sprintf('VALUES(%s)', $this->quoteIdentifier($v));
-                $field = $this->quoteIdentifier($v);
+            } elseif (is_string($val)) {
+                $value = sprintf($format, $this->quoteIdentifier($val));
+                $field = $this->quoteIdentifier($val);
             }
 
             if ($field && $value) {
@@ -2169,7 +2165,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         }
 
         $insertSql = $this->_getInsertSqlQuery($table, $cols, $values);
-        if ($updateFields) {
+        if ($updateFields !== []) {
             $insertSql .= ' ON DUPLICATE KEY UPDATE ' . implode(', ', $updateFields);
         }
 
@@ -2220,6 +2216,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * Insert array to table based on columns definition
      *
      * @param  string            $table
+     * @param  int[]|string[]    $columns
+     * @param  array<int, list>  $data
      * @return int
      * @throws Zend_Db_Exception
      */
@@ -2229,7 +2227,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         $bind         = [];
         $columnsCount = count($columns);
         foreach ($data as $row) {
-            if ($columnsCount != count($row)) {
+            if ($columnsCount !== count($row)) {
                 throw new Zend_Db_Exception('Invalid data for insert');
             }
 
@@ -2412,9 +2410,9 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         }
 
         // PRIMARY KEY
-        if (!empty($primary)) {
+        if ($primary !== []) {
             asort($primary, SORT_NUMERIC);
-            $primary      = array_map([$this, 'quoteIdentifier'], array_keys($primary));
+            $primary      = array_map($this->quoteIdentifier(...), array_keys($primary));
             $definition[] = sprintf('  PRIMARY KEY (%s)', implode(', ', $primary));
         }
 
@@ -2502,7 +2500,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     /**
      * Retrieve table options definition array for create table
      *
-     * @return array
+     * @return array<int, string>
      * @throws Zend_Db_Exception
      */
     protected function _getOptionsDefinition(Varien_Db_Ddl_Table $table)
@@ -2573,9 +2571,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         $cIdentity  = false;
 
         // detect and validate column type
-        if ($ddlType === null) {
-            $ddlType = $this->_getDdlType($options);
-        }
+        $ddlType ??= $this->_getDdlType($options);
 
         if (empty($ddlType) || !isset($this->_ddlColumnTypes[$ddlType])) {
             throw new Zend_Db_Exception('Invalid column definition data');
@@ -2615,21 +2611,17 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             case Varien_Db_Ddl_Table::TYPE_TEXT:
             case Varien_Db_Ddl_Table::TYPE_BLOB:
             case Varien_Db_Ddl_Table::TYPE_VARBINARY:
-                if (empty($options['LENGTH'])) {
-                    $length = Varien_Db_Ddl_Table::DEFAULT_TEXT_SIZE;
-                } else {
-                    $length = $this->_parseTextSize($options['LENGTH']);
-                }
+                $length = empty($options['LENGTH']) ? Varien_Db_Ddl_Table::DEFAULT_TEXT_SIZE : $this->_parseTextSize($options['LENGTH']);
 
                 if ($length <= 255) {
-                    $cType = $ddlType == Varien_Db_Ddl_Table::TYPE_TEXT ? 'varchar' : 'varbinary';
+                    $cType = $ddlType === Varien_Db_Ddl_Table::TYPE_TEXT ? 'varchar' : 'varbinary';
                     $cType = sprintf('%s(%d)', $cType, $length);
                 } elseif ($length <= 65536) {
-                    $cType = $ddlType == Varien_Db_Ddl_Table::TYPE_TEXT ? 'text' : 'blob';
+                    $cType = $ddlType === Varien_Db_Ddl_Table::TYPE_TEXT ? 'text' : 'blob';
                 } elseif ($length <= 16777216) {
-                    $cType = $ddlType == Varien_Db_Ddl_Table::TYPE_TEXT ? 'mediumtext' : 'mediumblob';
+                    $cType = $ddlType === Varien_Db_Ddl_Table::TYPE_TEXT ? 'mediumtext' : 'mediumblob';
                 } else {
-                    $cType = $ddlType == Varien_Db_Ddl_Table::TYPE_TEXT ? 'longtext' : 'longblob';
+                    $cType = $ddlType === Varien_Db_Ddl_Table::TYPE_TEXT ? 'longtext' : 'longblob';
                 }
 
                 break;
@@ -2674,11 +2666,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             $cDefault = new Zend_Db_Expr('NULL');
         }
 
-        if (empty($options['COMMENT'])) {
-            $comment = '';
-        } else {
-            $comment = $options['COMMENT'];
-        }
+        $comment = empty($options['COMMENT']) ? '' : $options['COMMENT'];
 
         //set column position
         $after = null;
@@ -2775,12 +2763,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             $this->quote($tableName),
             $fromDbName,
         );
-        $ddl = $this->raw_fetchRow($sql, 'tbl_exists');
-        if ($ddl) {
-            return true;
-        }
-
-        return false;
+        return (bool) $this->raw_fetchRow($sql, 'tbl_exists');
     }
 
     /**
@@ -2825,7 +2808,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      */
     public function renameTablesBatch(array $tablePairs)
     {
-        if (count($tablePairs) == 0) {
+        if ($tablePairs === []) {
             throw new Zend_Db_Exception('Please provide tables for rename');
         }
 
@@ -2910,12 +2893,12 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         $query .= sprintf(' ADD %s (%s)', $condition, $fieldSql);
 
         $cycle = true;
-        while ($cycle === true) {
+        while ($cycle) {
             try {
                 $result = $this->raw_query($query);
                 $cycle  = false;
             } catch (Exception $exception) {
-                if (in_array(strtolower($indexType), ['primary', 'unique'])) {
+                if (in_array(strtolower($indexType), ['primary', 'unique'], true)) {
                     $match = [];
                     if (preg_match('#SQLSTATE\[23000\]: [^:]+: 1062[^\']+\'([\d\-\.]+)\'#', $exception->getMessage(), $match)) {
                         $ids = explode('-', $match[1]);
@@ -2950,7 +2933,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             return true;
         }
 
-        if ($keyName == 'PRIMARY') {
+        if ($keyName === 'PRIMARY') {
             $cond = 'DROP PRIMARY KEY';
         } else {
             $cond = 'DROP KEY ' . $this->quoteIdentifier($indexList[$keyName]['KEY_NAME']);
@@ -3128,21 +3111,22 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         $query = '';
         if (is_array($condition)) {
             $key = key(array_intersect_key($condition, $conditionKeyMap));
+            $key ??= '';
 
             if (isset($condition['from']) || isset($condition['to'])) {
                 if (isset($condition['from'])) {
-                    $from  = $this->_prepareSqlDateCondition($condition, 'from');
-                    $query = $this->_prepareQuotedSqlCondition($conditionKeyMap['from'], $from, $fieldName);
+                    $min   = $this->_prepareSqlDateCondition($condition, 'from');
+                    $query = $this->_prepareQuotedSqlCondition($conditionKeyMap['from'], $min, $fieldName);
                 }
 
                 if (isset($condition['to'])) {
                     $query .= empty($query) ? '' : ' AND ';
-                    $to     = $this->_prepareSqlDateCondition($condition, 'to');
-                    $query .= $this->_prepareQuotedSqlCondition($conditionKeyMap['to'], $to, $fieldName);
+                    $max    = $this->_prepareSqlDateCondition($condition, 'to');
+                    $query .= $this->_prepareQuotedSqlCondition($conditionKeyMap['to'], $max, $fieldName);
                 }
             } elseif (array_key_exists($key, $conditionKeyMap)) {
                 $value = $condition[$key];
-                if (($key == 'seq') || ($key == 'sneq')) {
+                if (($key === 'seq') || ($key === 'sneq')) {
                     $key = $this->_transformStringSqlCondition($key, $value);
                 }
 
@@ -3357,7 +3341,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      */
     public function getConcatSql(array $data, $separator = null)
     {
-        $format = empty($separator) ? 'CONCAT(%s)' : "CONCAT_WS('$separator', %s)";
+        $format = empty($separator) ? 'CONCAT(%s)' : "CONCAT_WS('{$separator}', %s)";
         return new Zend_Db_Expr(sprintf($format, implode(', ', $data)));
     }
 
@@ -3701,15 +3685,15 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         }
 
         $query = sprintf('%s INTO %s', $query, $this->quoteIdentifier($table));
-        if ($fields) {
-            $columns = array_map([$this, 'quoteIdentifier'], $fields);
+        if ($fields !== []) {
+            $columns = array_map($this->quoteIdentifier(...), $fields);
             $query = sprintf('%s (%s)', $query, implode(', ', $columns));
         }
 
         $query = sprintf('%s %s', $query, $select->assemble());
 
         if ($mode == self::INSERT_ON_DUPLICATE) {
-            if (!$fields) {
+            if ($fields === []) {
                 $describe = $this->describeTable($table);
                 foreach ($describe as $column) {
                     if ($column['PRIMARY'] === false) {
@@ -3718,6 +3702,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
                 }
             }
 
+            $format = 'VALUES(%s)';
             $update = [];
             foreach ($fields as $key => $fieldValue) {
                 $field = null;
@@ -3727,12 +3712,12 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
                     if ($fieldValue instanceof Zend_Db_Expr) {
                         $value = $fieldValue->__toString();
                     } elseif (is_string($fieldValue)) {
-                        $value = sprintf('VALUES(%s)', $this->quoteIdentifier($fieldValue));
+                        $value = sprintf($format, $this->quoteIdentifier($fieldValue));
                     } elseif (is_numeric($fieldValue)) {
                         $value = $this->quoteInto('?', $fieldValue);
                     }
                 } elseif (is_string($fieldValue)) {
-                    $value = sprintf('VALUES(%s)', $this->quoteIdentifier($fieldValue));
+                    $value = sprintf($format, $this->quoteIdentifier($fieldValue));
                     $field = $this->quoteIdentifier($fieldValue);
                 }
 
@@ -3741,7 +3726,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
                 }
             }
 
-            if ($update) {
+            if ($update !== []) {
                 $query = sprintf('%s ON DUPLICATE KEY UPDATE %s', $query, implode(', ', $update));
             }
         }
@@ -3754,7 +3739,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      *
      * @param  string                   $rangeField
      * @param  int                      $stepCount
-     * @return array
+     * @return Varien_Db_Select[]
      * @throws Varien_Db_Exception
      * @throws Zend_Db_Select_Exception
      */
@@ -3877,7 +3862,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             $joinConds[] = $join;
         }
 
-        if ($joinConds) {
+        if ($joinConds !== []) {
             $query = sprintf("%s\n%s", $query, implode("\n", $joinConds));
         }
 
@@ -3896,7 +3881,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             $columns[] = sprintf('%s = %s', $this->quoteIdentifier([$tableAlias, $alias]), $column);
         }
 
-        if (!$columns) {
+        if ($columns === []) {
             throw new Varien_Db_Exception('The columns for UPDATE statement are not defined');
         }
 
@@ -4024,13 +4009,15 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     /**
      * Return insert sql query
      *
-     * @param  string $tableName
+     * @param  string         $tableName
+     * @param  int[]|string[] $columns
+     * @param  string[]       $values
      * @return string
      */
     protected function _getInsertSqlQuery($tableName, array $columns, array $values)
     {
         $tableName = $this->quoteIdentifier($tableName, true);
-        $columns   = array_map([$this, 'quoteIdentifier'], $columns);
+        $columns   = array_map($this->quoteIdentifier(...), $columns);
         $columns   = implode(',', $columns);
 
         $values    = implode(', ', $values);
@@ -4082,16 +4069,10 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     protected function _prepareSqlDateCondition($condition, $key)
     {
         if (empty($condition['date'])) {
-            if (empty($condition['datetime'])) {
-                $result = $condition[$key];
-            } else {
-                $result = $this->formatDate($condition[$key]);
-            }
-        } else {
-            $result = $this->formatDate($condition[$key]);
+            return empty($condition['datetime']) ? $condition[$key] : $this->formatDate($condition[$key]);
         }
 
-        return $result;
+        return $this->formatDate($condition[$key]);
     }
 
     /**
@@ -4167,8 +4148,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * or specific date supported by all RDBMS.
      *
      * @return string
-     * @deprecated after 1.5.1.0
      */
+    #[Deprecated(message: 'after 1.5.1.0')]
     public function getSuggestedZeroDate()
     {
         return '0000-00-00 00:00:00';
@@ -4179,8 +4160,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      *
      * @param  string $fkName
      * @return string
-     * @deprecated after 1.6.0.0
      */
+    #[Deprecated(message: 'after 1.6.0.0')]
     protected function _getForeignKeyName($fkName)
     {
         if (!str_starts_with($fkName, 'FK_')) {

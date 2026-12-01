@@ -26,7 +26,9 @@
  * @method string                                              getZipFrom()
  * @method int                                                 getZipIsRange()
  * @method string                                              getZipTo()
+ * @method bool                                                hasTaxCountryId()
  * @method bool                                                hasTaxPostcode()
+ * @method bool                                                hasTaxRegionId()
  * @method $this                                               setCode(string $value)
  * @method $this                                               setRate(string $value)
  * @method $this                                               setRegionName(string $value)
@@ -68,6 +70,7 @@ class Mage_Tax_Model_Calculation_Rate extends Mage_Core_Model_Abstract
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeSave()
     {
         if ($this->getCode() === '' || $this->getTaxCountryId() === '' || $this->getRate() === ''
@@ -127,6 +130,7 @@ class Mage_Tax_Model_Calculation_Rate extends Mage_Core_Model_Abstract
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _afterSave()
     {
         $this->saveTitles();
@@ -140,6 +144,7 @@ class Mage_Tax_Model_Calculation_Rate extends Mage_Core_Model_Abstract
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeDelete()
     {
         if ($this->_isInRule()) {
@@ -155,6 +160,7 @@ class Mage_Tax_Model_Calculation_Rate extends Mage_Core_Model_Abstract
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _afterDelete()
     {
         Mage::dispatchEvent('tax_settings_change_after');
@@ -170,9 +176,7 @@ class Mage_Tax_Model_Calculation_Rate extends Mage_Core_Model_Abstract
      */
     public function saveTitles($titles = null)
     {
-        if (is_null($titles)) {
-            $titles = $this->getTitle();
-        }
+        $titles ??= $this->getTitle();
 
         $this->getTitleModel()->deleteByRateId($this->getId());
         if (is_array($titles) && $titles) {
@@ -196,9 +200,7 @@ class Mage_Tax_Model_Calculation_Rate extends Mage_Core_Model_Abstract
      */
     public function getTitleModel()
     {
-        if (is_null($this->_titleModel)) {
-            $this->_titleModel = Mage::getModel('tax/calculation_rate_title');
-        }
+        $this->_titleModel ??= Mage::getModel('tax/calculation_rate_title');
 
         return $this->_titleModel;
     }
@@ -211,9 +213,7 @@ class Mage_Tax_Model_Calculation_Rate extends Mage_Core_Model_Abstract
      */
     public function getTitles()
     {
-        if (is_null($this->_titles)) {
-            $this->_titles = $this->getTitleModel()->getCollection()->loadByRateId($this->getId());
-        }
+        $this->_titles ??= $this->getTitleModel()->getCollection()->loadByRateId($this->getId());
 
         return $this->_titles;
     }

@@ -60,18 +60,6 @@ class Mage_Sitemap_Model_Resource_Catalog_Category extends Mage_Sitemap_Model_Re
     }
 
     /**
-     * Prepare category
-     *
-     * @return Varien_Object
-     * @throws Mage_Core_Exception
-     * @deprecated after 1.7.0.2
-     */
-    protected function _prepareCategory(array $categoryRow)
-    {
-        return $this->_prepareObject($categoryRow);
-    }
-
-    /**
      * Retrieve entity url
      *
      * @param  array         $row
@@ -98,6 +86,7 @@ class Mage_Sitemap_Model_Resource_Catalog_Category extends Mage_Sitemap_Model_Re
             'entity_type_id' => $attribute->getEntityTypeId(),
             'attribute_id'   => $attribute->getId(),
             'table'          => $attribute->getBackend()->getTable(),
+            /** @phpstan-ignore method.deprecated */
             'is_global'      => $attribute->getIsGlobal(),
             'backend_type'   => $attribute->getBackendType(),
         ];

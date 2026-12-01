@@ -102,14 +102,13 @@ class Mage_Page_Block_Html_Breadcrumbs extends Mage_Core_Block_Template
      *
      * @return array
      */
+    #[Override]
     public function getCacheKeyInfo()
     {
-        if ($this->_cacheKeyInfo === null) {
-            $this->_cacheKeyInfo = parent::getCacheKeyInfo() + [
-                'crumbs' => base64_encode(serialize($this->_crumbs)),
-                'name'   => $this->getNameInLayout(),
-            ];
-        }
+        $this->_cacheKeyInfo ??= parent::getCacheKeyInfo() + [
+            'crumbs' => base64_encode(serialize($this->_crumbs)),
+            'name'   => $this->getNameInLayout(),
+        ];
 
         return $this->_cacheKeyInfo;
     }
@@ -117,6 +116,7 @@ class Mage_Page_Block_Html_Breadcrumbs extends Mage_Core_Block_Template
     /**
      * @return string
      */
+    #[Override]
     protected function _toHtml()
     {
         if (is_array($this->_crumbs)) {

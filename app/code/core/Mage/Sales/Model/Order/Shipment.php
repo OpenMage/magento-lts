@@ -13,7 +13,6 @@
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Order_Shipment            _getResource()
- * @method string                                              getBackUrl()
  * @method int                                                 getBillingAddressId()
  * @method Mage_Sales_Model_Resource_Order_Shipment_Collection getCollection()
  * @method int                                                 getCustomerId()
@@ -225,6 +224,7 @@ class Mage_Sales_Model_Order_Shipment extends Mage_Sales_Model_Abstract
         }
 
         $this->setTotalQty($totalQty);
+        $this->getOrder()->setIsInProcess(true);
 
         return $this;
     }
@@ -612,6 +612,7 @@ class Mage_Sales_Model_Order_Shipment extends Mage_Sales_Model_Abstract
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeSave()
     {
         if ((!$this->getId() || $this->_items !== null) && !count($this->getAllItems())) {
@@ -636,6 +637,7 @@ class Mage_Sales_Model_Order_Shipment extends Mage_Sales_Model_Abstract
      * @inheritDoc
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeDelete()
     {
         $this->_protectFromNonAdmin();
@@ -647,6 +649,7 @@ class Mage_Sales_Model_Order_Shipment extends Mage_Sales_Model_Abstract
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _afterSave()
     {
         if ($this->_items !== null) {
@@ -699,7 +702,7 @@ class Mage_Sales_Model_Order_Shipment extends Mage_Sales_Model_Abstract
      */
     public function getShippingLabel()
     {
-        $label = $this->getData('shipping_label');
+        $label = $this->getDataByKey('shipping_label');
         if ($label) {
             return $this->getResource()->getReadConnection()->decodeVarbinary($label);
         }

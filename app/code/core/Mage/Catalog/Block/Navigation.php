@@ -45,6 +45,7 @@ class Mage_Catalog_Block_Navigation extends Mage_Core_Block_Template
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         $this->addData(['cache_lifetime' => false]);
@@ -60,6 +61,7 @@ class Mage_Catalog_Block_Navigation extends Mage_Core_Block_Template
      * @return array
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function getCacheKeyInfo()
     {
         $shortCacheId = [
@@ -94,11 +96,7 @@ class Mage_Catalog_Block_Navigation extends Mage_Core_Block_Template
     {
         if (!$this->_currentCategoryKey) {
             $category = Mage::registry('current_category');
-            if ($category) {
-                $this->_currentCategoryKey = $category->getPath();
-            } else {
-                $this->_currentCategoryKey = Mage::app()->getStore()->getRootCategoryId();
-            }
+            $this->_currentCategoryKey = $category ? $category->getPath() : Mage::app()->getStore()->getRootCategoryId();
         }
 
         return $this->_currentCategoryKey;
@@ -155,9 +153,7 @@ class Mage_Catalog_Block_Navigation extends Mage_Core_Block_Template
      */
     protected function _getCategoryInstance()
     {
-        if (is_null($this->_categoryInstance)) {
-            $this->_categoryInstance = Mage::getModel('catalog/category');
-        }
+        $this->_categoryInstance ??= Mage::getModel('catalog/category');
 
         return $this->_categoryInstance;
     }
@@ -171,14 +167,12 @@ class Mage_Catalog_Block_Navigation extends Mage_Core_Block_Template
     public function getCategoryUrl($category)
     {
         if ($category instanceof Mage_Catalog_Model_Category) {
-            $url = $category->getUrl();
-        } else {
-            $url = $this->_getCategoryInstance()
-                ->setData($category->getData())
-                ->getUrl();
+            return $category->getUrl();
         }
 
-        return $url;
+        return $this->_getCategoryInstance()
+            ->setData($category->getData())
+            ->getUrl();
     }
 
     /**
@@ -314,8 +308,8 @@ class Mage_Catalog_Block_Navigation extends Mage_Core_Block_Template
             $htmlChildren .= $this->_renderCategoryMenuItemHtml(
                 $child,
                 ($level + 1),
-                ($j == $activeChildrenCount - 1),
-                ($j == 0),
+                ($j === $activeChildrenCount - 1),
+                ($j === 0),
                 false,
                 $outermostItemClass,
                 $childrenWrapClass,
@@ -349,8 +343,8 @@ class Mage_Catalog_Block_Navigation extends Mage_Core_Block_Template
      * @param  bool                        $last     Whether ot not this item is last, affects list item class
      * @return string
      * @throws Mage_Core_Exception
-     * @deprecated deprecated after 1.4
      */
+    #[Deprecated(message: 'deprecated after 1.4')]
     public function drawItem($category, $level = 0, $last = false)
     {
         return $this->_renderCategoryMenuItemHtml($category, $level, $last);
@@ -453,8 +447,8 @@ class Mage_Catalog_Block_Navigation extends Mage_Core_Block_Template
             $html .= $this->_renderCategoryMenuItemHtml(
                 $category,
                 $level,
-                ($j == $activeCategoriesCount - 1),
-                ($j == 0),
+                ($j === $activeCategoriesCount - 1),
+                ($j === 0),
                 true,
                 $outermostItemClass,
                 $childrenWrapClass,

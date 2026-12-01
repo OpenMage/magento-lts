@@ -14,9 +14,7 @@
  */
 abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Resource_Abstract
 {
-    /**
-     * @deprecated since 1.5.0.0
-     */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     public const CHECKSUM_KEY_NAME = 'Checksum';
 
     /**
@@ -69,7 +67,7 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
     protected $_idFieldName;
 
     /**
-     * Primery key auto increment flag
+     * Primary key auto increment flag
      *
      * @var bool
      */
@@ -83,7 +81,7 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
     protected $_useIsObjectNew = false;
 
     /**
-     * Fields List for update in forsedSave
+     * Fields List for update in forcedSave
      *
      * @var array
      */
@@ -106,7 +104,7 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
      *      'title' => 'Field 3 and Field 4 combination should be unique'
      *   )
      * )
-     * or string 'my_field_name' - will be autoconverted to
+     * or string 'my_field_name' - will be auto converted to
      *      array( array( 'field' => 'my_field_name', 'title' => 'my_field_name' ) )
      *
      * @var null|array
@@ -192,9 +190,7 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
             $this->_setMainTable($mainTableArr[1], $idFieldName);
         } else {
             $this->_mainTable = $mainTable;
-            if (is_null($idFieldName)) {
-                $idFieldName = $mainTable . '_id';
-            }
+            $idFieldName ??= $mainTable . '_id';
 
             $this->_idFieldName = $idFieldName;
         }
@@ -254,20 +250,12 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
         }
 
         if (strpos($entityName, '/')) {
-            if (!is_null($entitySuffix)) {
-                $modelEntity = [$entityName, $entitySuffix];
-            } else {
-                $modelEntity = $entityName;
-            }
+            $modelEntity = is_null($entitySuffix) ? $entityName : [$entityName, $entitySuffix];
 
             $this->_tables[$cacheName] = $this->_resources->getTableName($modelEntity);
         } elseif (!empty($this->_resourceModel)) {
             $entityName = sprintf('%s/%s', $this->_resourceModel, $entityName);
-            if (!is_null($entitySuffix)) {
-                $modelEntity = [$entityName, $entitySuffix];
-            } else {
-                $modelEntity = $entityName;
-            }
+            $modelEntity = is_null($entitySuffix) ? $entityName : [$entityName, $entitySuffix];
 
             $this->_tables[$cacheName] = $this->_resources->getTableName($modelEntity);
         } else {
@@ -373,9 +361,7 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
      */
     public function load(Mage_Core_Model_Abstract $object, $value, $field = null)
     {
-        if (is_null($field)) {
-            $field = $this->getIdFieldName();
-        }
+        $field ??= $this->getIdFieldName();
 
         $read = $this->_getReadAdapter();
         if ($read && !is_null($value)) {
@@ -407,7 +393,7 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
         $fields = $this->_getReadAdapter()->describeTable($this->getMainTable());
 
         if (!isset($fields[$field])) {
-            throw new Exception("Column \"$field\" does not exist in table \"{$this->getMainTable()}\"");
+            throw new Exception("Column \"{$field}\" does not exist in table \"{$this->getMainTable()}\"");
         }
 
         $value = $this->_getReadAdapter()->prepareColumnValue($fields[$field], $value);
@@ -485,8 +471,8 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
      * @return $this
      * @throws Mage_Core_Exception
      * @throws Zend_Db_Exception
-     * @deprecated
      */
+    #[Deprecated]
     public function forsedSave(Mage_Core_Model_Abstract $object)
     {
         $this->_beforeSave($object);
@@ -560,7 +546,7 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
     public function unserializeFields(Mage_Core_Model_Abstract $object)
     {
         foreach ($this->_serializableFields as $field => $parameters) {
-            [$serializeDefault, $unserializeDefault] = $parameters;
+            [, $unserializeDefault] = $parameters;
             $this->_unserializeField($object, $field, $unserializeDefault);
         }
     }
@@ -617,13 +603,7 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
         }
 
         $fields = $this->_getReadAdapter()->describeTable($this->getMainTable());
-        foreach (array_keys($fields) as $field) {
-            if ($object->getOrigData($field) != $object->getData($field)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(array_keys($fields), fn($field) => $object->getOrigData($field) != $object->getData($field));
     }
 
     /**
@@ -684,8 +664,8 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
             }
         }
 
-        if (!empty($existent)) {
-            if (count($existent) == 1) {
+        if ($existent !== []) {
+            if (count($existent) === 1) {
                 $error = Mage::helper('core')->__('%s already exists.', $existent[0]);
             } else {
                 $error = Mage::helper('core')->__('%s already exist.', implode(', ', $existent));
@@ -761,7 +741,7 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
     protected function _serializeFields(Mage_Core_Model_Abstract $object)
     {
         foreach ($this->_serializableFields as $field => $parameters) {
-            [$serializeDefault, $unserializeDefault] = $parameters;
+            [$serializeDefault, ] = $parameters;
             $this->_serializeField($object, $field, $serializeDefault, isset($parameters[2]));
         }
     }
@@ -779,7 +759,7 @@ abstract class Mage_Core_Model_Resource_Db_Abstract extends Mage_Core_Model_Reso
         }
 
         $checksum = $this->_getReadAdapter()->getTablesChecksum($table);
-        if (count($checksum) == 1) {
+        if (count($checksum) === 1) {
             return $checksum[$table];
         }
 

@@ -32,8 +32,8 @@ abstract class Varien_Simplexml_Config_Cache_Abstract extends Varien_Object
     /**
      * Add configuration component to stats
      *
-     * @param  string                                 $component Filename of the configuration component file
-     * @return Varien_Simplexml_Config_Cache_Abstract
+     * @param  string $component Filename of the configuration component file
+     * @return $this
      */
     public function addComponent($component)
     {
@@ -59,14 +59,7 @@ abstract class Varien_Simplexml_Config_Cache_Abstract extends Varien_Object
             return false;
         }
 
-        // check that no source files were changed or check file exists
-        foreach ($data as $sourceFile => $stat) {
-            if (empty($stat['mtime']) || !is_file($sourceFile) || filemtime($sourceFile) !== $stat['mtime']) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($data, fn($stat, $sourceFile) => !(!is_array($stat) || empty($stat['mtime']) || !is_file($sourceFile) || filemtime($sourceFile) !== $stat['mtime']));
     }
 
     public function getComponentsHash()

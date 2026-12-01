@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model;
 
+use Override;
 use Mage;
 use Mage_Core_Model_Cookie as Subject;
 use Mage_Core_Model_Store;
@@ -20,6 +21,7 @@ final class CookieTest extends OpenMageTest
 {
     private static Subject $subject;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -108,7 +110,6 @@ final class CookieTest extends OpenMageTest
 
     /**
      * @group Model
-     * @runInSeparateProcess
      */
     public function testSet(): void
     {
@@ -133,7 +134,6 @@ final class CookieTest extends OpenMageTest
 
     /**
      * @group Model
-     * @runInSeparateProcess
      */
     public function testDelete(): void
     {

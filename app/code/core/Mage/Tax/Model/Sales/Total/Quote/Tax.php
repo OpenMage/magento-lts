@@ -138,6 +138,7 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
      *
      * @return $this
      */
+    #[Override]
     public function collect(Mage_Sales_Model_Quote_Address $address)
     {
         parent::collect($address);
@@ -218,31 +219,28 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
             if (isset($taxInfoItem['item'])) {
                 // Item hidden taxes
                 $item = $taxInfoItem['item'];
-                $rateKey = $taxInfoItem['rate_key'];
                 $hiddenTax = $taxInfoItem['value'];
                 $baseHiddenTax = $taxInfoItem['base_value'];
-                $inclTax = $taxInfoItem['incl_tax'];
                 $qty = $taxInfoItem['qty'];
 
                 $hiddenTax = $this->_calculator->round($hiddenTax);
                 $baseHiddenTax = $this->_calculator->round($baseHiddenTax);
+
                 $item->setHiddenTaxAmount(max(0, $qty * $hiddenTax));
                 $item->setBaseHiddenTaxAmount(max(0, $qty * $baseHiddenTax));
+
                 $this->_getAddress()->addTotalAmount('hidden_tax', $item->getHiddenTaxAmount());
                 $this->_getAddress()->addBaseTotalAmount('hidden_tax', $item->getBaseHiddenTaxAmount());
             } else {
                 // Shipping hidden taxes
-                $rateKey = $taxInfoItem['rate_key'];
                 $hiddenTax = $taxInfoItem['value'];
                 $baseHiddenTax = $taxInfoItem['base_value'];
-                $inclTax = $taxInfoItem['incl_tax'];
 
                 $hiddenTax = $this->_calculator->round($hiddenTax);
                 $baseHiddenTax = $this->_calculator->round($baseHiddenTax);
 
                 $this->_getAddress()->addTotalAmount('shipping_hidden_tax', $hiddenTax);
                 $this->_getAddress()->addBaseTotalAmount('shipping_hidden_tax', $baseHiddenTax);
-
                 $this->_getAddress()->setShippingHiddenTaxAmount(max(0, $hiddenTax));
                 $this->_getAddress()->setBaseShippingHiddenTaxAmount(max(0, $baseHiddenTax));
             }
@@ -282,8 +280,6 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         $baseShipping = $address->getBaseShippingTaxable();
         $rateKey = ($taxId == null) ? (string) $rate : $taxId;
 
-        $hiddenTax = null;
-        $baseHiddenTax = null;
         switch ($this->_helper->getCalculationSequence($this->_store)) {
             case Mage_Tax_Model_Calculation::CALC_TAX_BEFORE_DISCOUNT_ON_EXCL:
             case Mage_Tax_Model_Calculation::CALC_TAX_BEFORE_DISCOUNT_ON_INCL:
@@ -483,8 +479,8 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
             $this->_saveAppliedTaxes(
                 $address,
                 $appliedRates,
-                $item->getTaxAmount(),
-                $item->getBaseTaxAmount(),
+                $item->getData('tax_amount'),
+                $item->getData('base_tax_amount'),
                 $rate,
             );
         } else {
@@ -512,11 +508,11 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         }
 
         if ($rate > 0) {
-            $itemTaxGroups[$item->getId()] = $appliedRates;
+            $itemTaxGroups[$item->getId() ?? ''] = $appliedRates;
         }
 
-        $this->_addAmount($item->getTaxAmount());
-        $this->_addBaseAmount($item->getBaseTaxAmount());
+        $this->_addAmount($item->getData('tax_amount'));
+        $this->_addBaseAmount($item->getData('base_tax_amount'));
     }
 
     /**
@@ -545,10 +541,6 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         $isWeeeEnabled = $this->_weeeHelper->isEnabled();
         $isWeeeTaxable = $this->_weeeHelper->isTaxable();
 
-        $hiddenTax = null;
-        $baseHiddenTax = null;
-        $weeeTax = null;
-        $baseWeeeTax = null;
         $unitTaxBeforeDiscount = null;
         $weeeTaxBeforeDiscount = null;
         $baseUnitTaxBeforeDiscount = null;
@@ -655,8 +647,8 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         if (isset($unitTax, $baseUnitTax)) {
             $rowTax = $this->_store->roundPrice(max(0, $qty * $unitTax));
             $baseRowTax = $this->_store->roundPrice(max(0, $qty * $baseUnitTax));
-            $item->setTaxAmount($item->getTaxAmount() + $rowTax);
-            $item->setBaseTaxAmount($item->getBaseTaxAmount() + $baseRowTax);
+            $item->setTaxAmount($item->getData('tax_amount') + $rowTax);
+            $item->setBaseTaxAmount($item->getData('base_tax_amount') + $baseRowTax);
             if (is_array($taxGroups)) {
                 $taxGroups[$rateKey]['tax'] = max(0, $rowTax);
                 $taxGroups[$rateKey]['base_tax'] = max(0, $baseRowTax);
@@ -765,8 +757,8 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
             $this->_saveAppliedTaxes(
                 $address,
                 $appliedRates,
-                $item->getTaxAmount(),
-                $item->getBaseTaxAmount(),
+                $item->getData('tax_amount'),
+                $item->getData('base_tax_amount'),
                 $rate,
             );
         } else {
@@ -794,11 +786,11 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         }
 
         if ($rate > 0) {
-            $itemTaxGroups[$item->getId()] = $appliedRates;
+            $itemTaxGroups[$item->getId() ?? ''] = $appliedRates;
         }
 
-        $this->_addAmount($item->getTaxAmount());
-        $this->_addBaseAmount($item->getBaseTaxAmount());
+        $this->_addAmount($item->getData('tax_amount'));
+        $this->_addBaseAmount($item->getData('base_tax_amount'));
     }
 
     /**
@@ -820,18 +812,12 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
     ) {
         $inclTax = $item->getIsPriceInclTax();
         $subtotal = $item->getTaxableAmount();
-        $taxSubtotal = $subtotal;
         $baseSubtotal = $item->getBaseTaxableAmount();
-        $baseTaxSubtotal = $baseSubtotal;
         $rateKey = ($taxId == null) ? (string) $rate : $taxId;
 
         $isWeeeEnabled = $this->_weeeHelper->isEnabled();
         $isWeeeTaxable = $this->_weeeHelper->isTaxable();
 
-        $hiddenTax = null;
-        $baseHiddenTax = null;
-        $weeeTax = null;
-        $baseWeeeTax = null;
         $rowTaxBeforeDiscount = null;
         $baseRowTaxBeforeDiscount = null;
         $weeeRowTaxBeforeDiscount = null;
@@ -947,8 +933,8 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         }
 
         if (isset($rowTax, $baseRowTax)) {
-            $item->setTaxAmount($item->getTaxAmount() + max(0, $rowTax));
-            $item->setBaseTaxAmount($item->getBaseTaxAmount() + max(0, $baseRowTax));
+            $item->setTaxAmount($item->getData('tax_amount') + max(0, $rowTax));
+            $item->setBaseTaxAmount($item->getData('base_tax_amount') + max(0, $baseRowTax));
             if (is_array($taxGroups)) {
                 $taxGroups[$rateKey]['tax'] = max(0, $rowTax);
                 $taxGroups[$rateKey]['base_tax'] = max(0, $baseRowTax);
@@ -1021,13 +1007,7 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         $address->getQuote()->setTaxesForItems($itemTaxGroups);
 
         foreach ($taxGroups as $taxId => $data) {
-            if ($catalogPriceInclTax) {
-                $rate = (float) $taxId;
-            } else {
-                $rate = $data['applied_rates'][0]['percent'];
-            }
-
-            $inclTax = $data['incl_tax'];
+            $rate = $catalogPriceInclTax ? (float) $taxId : $data['applied_rates'][0]['percent'];
 
             $totalTax = array_sum($data['tax']);
             $baseTotalTax = array_sum($data['base_tax']);
@@ -1097,7 +1077,7 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         }
 
         if ($rate > 0) {
-            $itemTaxGroups[$item->getId()] = $appliedRates;
+            $itemTaxGroups[$item->getId() ?? ''] = $appliedRates;
         }
     }
 
@@ -1174,8 +1154,8 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
                     'base',
                 );
                 $baseRowTax = $baseTaxBeforeDiscountRounded;
-                $item->setTaxAmount($item->getTaxAmount() + max(0, $rowTax));
-                $item->setBaseTaxAmount($item->getBaseTaxAmount() + max(0, $baseRowTax));
+                $item->setTaxAmount($item->getData('tax_amount') + max(0, $rowTax));
+                $item->setBaseTaxAmount($item->getData('base_tax_amount') + max(0, $baseRowTax));
                 break;
             case Mage_Tax_Model_Calculation::CALC_TAX_AFTER_DISCOUNT_ON_EXCL:
             case Mage_Tax_Model_Calculation::CALC_TAX_AFTER_DISCOUNT_ON_INCL:
@@ -1211,8 +1191,8 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
                 $rowTax = $this->_deltaRound($rowTax, $rateKey, $inclTax);
                 $baseRowTax = $this->_deltaRound($baseRowTax, $rateKey, $inclTax, 'base');
 
-                $item->setTaxAmount($item->getTaxAmount() + max(0, $rowTax));
-                $item->setBaseTaxAmount($item->getBaseTaxAmount() + max(0, $baseRowTax));
+                $item->setTaxAmount($item->getData('tax_amount') + max(0, $rowTax));
+                $item->setBaseTaxAmount($item->getData('base_tax_amount') + max(0, $baseRowTax));
 
                 //Calculate the Row taxes before discount
                 $rowTaxBeforeDiscount = $this->_calculator->calcTaxAmount(
@@ -1244,11 +1224,9 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
                     $this->_deltaRound($baseRowTaxBeforeDiscount, $rateKey, $inclTax, 'tax_before_discount_base'),
                 );
 
-                if (!$item->getNoDiscount()) {
-                    if ($item->getWeeeTaxApplied()) {
-                        $item->setDiscountTaxCompensation($item->getDiscountTaxCompensation()
-                        + $taxBeforeDiscountRounded - max(0, $rowTax));
-                    }
+                if (!$item->getNoDiscount() && $item->getWeeeTaxApplied()) {
+                    $item->setDiscountTaxCompensation($item->getDiscountTaxCompensation()
+                    + $taxBeforeDiscountRounded - max(0, $rowTax));
                 }
 
                 if ($inclTax && $discount > 0) {
@@ -1376,9 +1354,6 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         $totalWeeeAmountExclTax = 0;
 
         foreach ($this->_weeeHelper->getApplied($item) as $tax) {
-            $weeeAmountInclTax = 0;
-            $weeeAmountExclTax = 0;
-
             if ($base) {
                 $weeeAmountInclTax = $tax['base_amount_incl_tax'] ?? 0;
                 $weeeAmountExclTax = $tax['base_amount'] ?? 0;
@@ -1433,9 +1408,6 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         $totalWeeeAmountExclTax = 0;
 
         foreach ($this->_weeeHelper->getApplied($item) as $tax) {
-            $weeeAmountInclTax = 0;
-            $weeeAmountExclTax = 0;
-
             if ($base) {
                 $weeeAmountInclTax = $tax['base_row_amount_incl_tax'] ?? 0;
                 $weeeAmountExclTax = $tax['base_row_amount'] ?? 0;
@@ -1480,7 +1452,7 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
      * @param  float                                $discountAmount
      * @param  float                                $weeeAmountIncludingTax
      * @param  float                                $weeeAmountExclTax
-     * @return mixed
+     * @return float|int
      */
     // phpcs:ignore Ecg.PHP.PrivateClassMember.PrivateClassMemberError
     private function _getWeeeTax($rate, $item, $discountAmount, $weeeAmountIncludingTax, $weeeAmountExclTax)
@@ -1538,8 +1510,8 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         $rowTaxAmount = 0;
         $baseRowTaxAmount = 0;
         foreach ($item->getChildren() as $child) {
-            $rowTaxAmount += $child->getTaxAmount();
-            $baseRowTaxAmount += $child->getBaseTaxAmount();
+            $rowTaxAmount += $child->getData('tax_amount');
+            $baseRowTaxAmount += $child->getData('base_tax_amount');
         }
 
         $item->setTaxAmount($rowTaxAmount);
@@ -1608,6 +1580,7 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
      *
      * @return $this
      */
+    #[Override]
     public function fetch(Mage_Sales_Model_Quote_Address $address)
     {
         $applied = $address->getAppliedTaxes();
@@ -1624,10 +1597,8 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
         /*
          * when weee discount is not included in extraTaxAmount, we need to add it to the total tax
          */
-        if ($this->_weeeHelper->isEnabled()) {
-            if (!$this->_weeeHelper->includeInSubtotal()) {
-                $taxAmount += $address->getWeeeDiscount();
-            }
+        if ($this->_weeeHelper->isEnabled() && !$this->_weeeHelper->includeInSubtotal()) {
+            $taxAmount += $address->getWeeeDiscount();
         }
 
         $area = null;
@@ -1676,6 +1647,7 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
      * @param  Mage_Core_Model_Store $store
      * @return array
      */
+    #[Override]
     public function processConfigArray($config, $store)
     {
         $calculationSequence = $this->_helper->getCalculationSequence($store);
@@ -1696,6 +1668,7 @@ class Mage_Tax_Model_Sales_Total_Quote_Tax extends Mage_Sales_Model_Quote_Addres
      *
      * @return string
      */
+    #[Override]
     public function getLabel()
     {
         return Mage::helper('tax')->__('Tax');

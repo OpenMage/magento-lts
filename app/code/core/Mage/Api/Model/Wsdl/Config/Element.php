@@ -19,6 +19,7 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
      * @param  bool                           $overwrite
      * @return $this|Varien_Simplexml_Element
      */
+    #[Override]
     public function extend($source, $overwrite = false)
     {
         if (!$source instanceof Varien_Simplexml_Element) {
@@ -40,8 +41,9 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
      * @param  Varien_Simplexml_Element $source
      * @param  bool                     $overwrite
      * @param  string                   $elmNamespace
-     * @return Varien_Simplexml_Element
+     * @return $this
      */
+    #[Override]
     public function extendChild($source, $overwrite = false, $elmNamespace = '')
     {
         // this will be our new target node
@@ -99,6 +101,10 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
         if (is_null($targetChild)) {
             // if child target is not found create new and descend
             $targetChild = $this->addChild($sourceName, null, $elmNamespace);
+            if (is_null($targetChild)) {
+                return $this;
+            }
+
             $targetChild->setParent($this);
             foreach ($this->getAttributes($source) as $namespace => $attributes) {
                 foreach ($attributes as $key => $value) {
@@ -112,6 +118,10 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
                     $targetChild->addAttribute($key, $this->xmlentities($value), $namespace);
                 }
             }
+        }
+
+        if (!$targetChild instanceof Mage_Api_Model_Wsdl_Config_Element) {
+            return $this;
         }
 
         foreach ($sourceChildren as $elmNamespace => $children) {
@@ -148,7 +158,11 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
         $namespaces = $source->getNamespaces(true);
         $attributes[''] = $source->attributes('');
         foreach ($namespaces as $key => $value) {
-            if ($key == '' || $key == 'soap') {
+            if ($key == '') {
+                continue;
+            }
+
+            if ($key == 'soap') {
                 continue;
             }
 
@@ -161,9 +175,9 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
     /**
      * @param  Varien_Simplexml_Element $source
      * @return array
-     * @deprecated due to conflict with PHP8 parent class update
      */
-    #[\ReturnTypeWillChange]
+    #[ReturnTypeWillChange]
+    #[Deprecated(message: 'due to conflict with PHP8 parent class update')]
     public function getChildren($source = null)
     {
         Mage::log('Use of deprecated method: ' . __METHOD__);
@@ -184,7 +198,11 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
         $isWsi = Mage::helper('api/data')->isComplianceWSI();
 
         foreach ($namespaces as $key => $value) {
-            if ($key == '' || (!$isWsi && $key == 'wsdl')) {
+            if ($key == '') {
+                continue;
+            }
+
+            if (!$isWsi && $key == 'wsdl') {
                 continue;
             }
 
@@ -200,7 +218,8 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
      *
      * @return bool
      */
-    #[\ReturnTypeWillChange]
+    #[ReturnTypeWillChange]
+    #[Override]
     public function hasChildren()
     {
         if (!self::_getChildren($this)) {
@@ -209,7 +228,7 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
 
         // simplexml bug: @attributes is in children() but invisible in foreach
         foreach (self::_getChildren($this) as $children) {
-            foreach ($children as $child) {
+            foreach ($children as $ignored) { /** @phpstan-ignore foreach.unusedValue */
                 return true;
             }
         }
@@ -263,6 +282,7 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
      * @param  string      $namespace
      * @return null|string
      */
+    #[Override]
     public function getAttribute($name, $namespace = '')
     {
         $attrs = $this->attributes($namespace);

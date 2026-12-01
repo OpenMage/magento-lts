@@ -57,39 +57,30 @@ class Mage_Adminhtml_Model_System_Config_Source_Admin_Page
 
     protected function _getUrlModel()
     {
-        if (is_null($this->_url)) {
-            $this->_url = Mage::getModel('adminhtml/url');
-        }
+        $this->_url ??= Mage::getModel('adminhtml/url');
 
         return $this->_url;
     }
 
     protected function _buildMenuArray(?Varien_Simplexml_Element $parent = null, $path = '', $level = 0)
     {
-        if (is_null($parent)) {
-            $parent = Mage::getSingleton('admin/config')->getAdminhtmlConfig()->getNode('menu');
-        }
+        $parent ??= Mage::getSingleton('admin/config')->getAdminhtmlConfig()->getNode('menu');
 
         $parentArr = [];
         $sortOrder = 0;
         foreach ($parent->children() as $childName => $child) {
-            if (((string) $child->disabled === '1')
-                || ($child->depends && !$this->_checkDepends($child->depends))
-            ) {
+            if ((string) $child->disabled === '1') {
+                continue;
+            }
+
+            if ($child->depends && !$this->_checkDepends($child->depends)) {
                 continue;
             }
 
             $menuArr = [];
             $menuArr['label'] = $this->_getHelperValue($child);
-
             $menuArr['sort_order'] = $child->sort_order ? (int) $child->sort_order : $sortOrder;
-
-            if ($child->action) {
-                $menuArr['url'] = (string) $child->action;
-            } else {
-                $menuArr['url'] = '';
-            }
-
+            $menuArr['url'] = $child->action ? (string) $child->action : '';
             $menuArr['level'] = $level;
             $menuArr['path'] = $path . $childName;
 
@@ -102,7 +93,7 @@ class Mage_Adminhtml_Model_System_Config_Source_Admin_Page
             $sortOrder++;
         }
 
-        uasort($parentArr, [$this, '_sortMenu']);
+        uasort($parentArr, $this->_sortMenu(...));
 
         $last = array_key_last($parentArr);
         if (!is_null($last)) {

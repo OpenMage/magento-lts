@@ -59,11 +59,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
     public function __construct($params = [])
     {
         $proInstance = array_shift($params);
-        if ($proInstance instanceof Mage_Paypal_Model_Pro) {
-            $this->_pro = $proInstance;
-        } else {
-            $this->_pro = Mage::getModel('paypal/pro');
-        }
+        $this->_pro = $proInstance instanceof Mage_Paypal_Model_Pro ? $proInstance : Mage::getModel('paypal/pro');
 
         $this->_pro->setMethod($this->_code);
     }
@@ -78,9 +74,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
     public function setStore($value)
     {
         $this->setData('store', $value);
-        if ($value === null) {
-            $value = Mage::app()->getStore()->getId();
-        }
+        $value ??= Mage::app()->getStore()->getId();
 
         $this->_pro->getConfig()->setStoreId(is_object($value) ? $value->getId() : $value);
         return $this;
@@ -109,7 +103,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
     /**
      * Retrieve billing agreement customer details by token
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getBillingAgreementTokenInfo(Mage_Payment_Model_Billing_AgreementAbstract $agreement)
     {
@@ -118,10 +112,10 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
         $api->callGetBillingAgreementCustomerDetails();
 
         $responseData = [
-            'token'         => $api->getData('token'),
-            'email'         => $api->getData('email'),
-            'payer_id'      => $api->getData('payer_id'),
-            'payer_status'  => $api->getData('payer_status'),
+            'token'         => $api->getDataByKey('token'),
+            'email'         => $api->getDataByKey('email'),
+            'payer_id'      => $api->getDataByKey('payer_id'),
+            'payer_status'  => $api->getDataByKey('payer_status'),
         ];
         $agreement->addData($responseData);
         return $responseData;
@@ -138,7 +132,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
             ->setToken($agreement->getToken());
         $api->callCreateBillingAgreement();
 
-        $agreement->setBillingAgreementId($api->getData('billing_agreement_id'));
+        $agreement->setBillingAgreementId($api->getDataByKey('billing_agreement_id'));
         return $this;
     }
 
@@ -176,6 +170,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function authorize(Varien_Object $payment, $amount)
     {
         return $this->_placeOrder($payment, $amount);
@@ -187,6 +182,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
      * @param  Mage_Sales_Model_Order_Payment $payment
      * @return $this
      */
+    #[Override]
     public function void(Varien_Object $payment)
     {
         $this->_pro->void($payment);
@@ -201,6 +197,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function capture(Varien_Object $payment, $amount)
     {
         if ($this->_pro->capture($payment, $amount) === false) {
@@ -217,6 +214,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
      * @param  float                          $amount
      * @return $this
      */
+    #[Override]
     public function refund(Varien_Object $payment, $amount)
     {
         $this->_pro->refund($payment, $amount);
@@ -229,6 +227,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
      * @param  Mage_Sales_Model_Order_Payment $payment
      * @return $this
      */
+    #[Override]
     public function cancel(Varien_Object $payment)
     {
         $this->_pro->cancel($payment);
@@ -241,6 +240,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
      * @param  Mage_Sales_Model_Order_Payment $payment
      * @return bool
      */
+    #[Override]
     public function canReviewPayment(Mage_Payment_Model_Info $payment)
     {
         return parent::canReviewPayment($payment) && $this->_pro->canReviewPayment($payment);
@@ -253,6 +253,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
      * @return bool
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function acceptPayment(Mage_Payment_Model_Info $payment)
     {
         parent::acceptPayment($payment);
@@ -266,6 +267,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
      * @return bool
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function denyPayment(Mage_Payment_Model_Info $payment)
     {
         parent::denyPayment($payment);
@@ -273,11 +275,9 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
     }
 
     /**
-     * Fetch transaction details info
-     *
-     * @param  string $transactionId
-     * @return array
+     * @inheritDoc
      */
+    #[Override]
     public function fetchTransactionInfo(Mage_Payment_Model_Info $payment, $transactionId)
     {
         return $this->_pro->fetchTransactionInfo($payment, $transactionId);
@@ -293,12 +293,15 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
     protected function _placeOrder(Mage_Sales_Model_Order_Payment $payment, $amount)
     {
         $order = $payment->getOrder();
-        /** @var Mage_Sales_Model_Billing_Agreement $billingAgreement */
-        $billingAgreement = Mage::getModel('sales/billing_agreement')->load(
-            $payment->getAdditionalInformation(
-                Mage_Sales_Model_Payment_Method_Billing_AgreementAbstract::TRANSPORT_BILLING_AGREEMENT_ID,
-            ),
+        // The agreement id comes from stored payment data, so check the owner and status again before charging it
+        $billingAgreement = $this->_loadBillingAgreement(
+            $payment->getAdditionalInformation(self::TRANSPORT_BILLING_AGREEMENT_ID),
         );
+        if (!$billingAgreement instanceof Mage_Sales_Model_Billing_Agreement
+            || !$billingAgreement->canBeUsedByCustomer($order->getCustomerId())
+        ) {
+            Mage::throwException(Mage::helper('sales')->__('Wrong billing agreement ID specified.'));
+        }
 
         $proConfig = $this->_pro->getConfig();
         $api = $this->_pro->getApi()
@@ -342,6 +345,7 @@ class Mage_Paypal_Model_Method_Agreement extends Mage_Sales_Model_Payment_Method
      * @return string
      * @see Mage_Sales_Model_Payment::place()
      */
+    #[Override]
     public function getConfigPaymentAction()
     {
         return $this->_pro->getConfig()->getPaymentAction();

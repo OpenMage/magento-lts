@@ -14,10 +14,13 @@
  */
 class Mage_Adminhtml_Block_Permissions_Variable_Edit_Form extends Mage_Adminhtml_Block_Widget_Form
 {
+    protected string $_eventPrefix = 'adminhtml_permissions_variable_edit_form';
+
     /**
      * @return $this
      * @throws Exception
      */
+    #[Override]
     protected function _prepareForm()
     {
         $block = Mage::getModel('admin/variable')->load((int) $this->getRequest()->getParam('variable_id'));

@@ -49,15 +49,12 @@ class Mage_Catalog_Model_Api_Resource extends Mage_Api_Model_Resource_Abstract
      */
     protected function _isAllowedAttribute($attribute, $attributes = null)
     {
-        if (Mage::getSingleton('api/server')->getApiName() == 'rest') {
-            if (!$this->_checkAttributeAcl($attribute)) {
-                return false;
-            }
+        if (Mage::getSingleton('api/server')->getApiName() == 'rest' && !$this->_checkAttributeAcl($attribute)) {
+            return false;
         }
 
         if (is_array($attributes)
-            && !(in_array($attribute->getAttributeCode(), $attributes)
-                  || in_array($attribute->getAttributeId(), $attributes))
+            && (!in_array($attribute->getAttributeCode(), $attributes) && !in_array($attribute->getAttributeId(), $attributes))
         ) {
             return false;
         }
@@ -75,10 +72,8 @@ class Mage_Catalog_Model_Api_Resource extends Mage_Api_Model_Resource_Abstract
      */
     protected function _getStoreId($store = null)
     {
-        if (is_null($store)) {
-            $store = ($this->_getSession()->hasData($this->_storeIdSessionField)
-                        ? $this->_getSession()->getData($this->_storeIdSessionField) : 0);
-        }
+        $store ??= $this->_getSession()->hasData($this->_storeIdSessionField)
+                    ? $this->_getSession()->getData($this->_storeIdSessionField) : 0;
 
         try {
             $storeId = Mage::app()->getStore($store)->getId();

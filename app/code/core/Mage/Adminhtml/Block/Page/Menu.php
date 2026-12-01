@@ -12,8 +12,24 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method array getAdditionalCacheKeyInfo()
- * @method $this setAdditionalCacheKeyInfo(array $cacheKeyInfo)
+ * @phpstan-type Menu array{
+ *     id?: string,
+ *     children?: array,
+ *     title?: string,
+ *     label: string,
+ *     sort_order: int,
+ *     url: string,
+ *     click?: 'return false',
+ *     active: bool,
+ *     level: int,
+ *     target?: Varien_Simplexml_Element,
+ *     last?: true,
+ *  }
+ *
+ * @method string getActive()
+ * @method array  getAdditionalCacheKeyInfo()
+ * @method $this  setActive(string $value)
+ * @method $this  setAdditionalCacheKeyInfo(array $cacheKeyInfo)
  */
 class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
 {
@@ -29,6 +45,7 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         parent::_construct();
@@ -38,10 +55,9 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
     }
 
     /**
-     * Retrieve cache lifetime
-     *
-     * @return int
+     * @inheritDoc
      */
+    #[Override]
     public function getCacheLifetime()
     {
         return 86400;
@@ -52,6 +68,7 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
      *
      * @return array
      */
+    #[Override]
     public function getCacheKeyInfo()
     {
         $cacheKeyInfo = [
@@ -62,7 +79,7 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
         ];
         // Add additional key parameters if needed
         $additionalCacheKeyInfo = $this->getAdditionalCacheKeyInfo();
-        if (is_array($additionalCacheKeyInfo) && !empty($additionalCacheKeyInfo)) {
+        if (is_array($additionalCacheKeyInfo) && $additionalCacheKeyInfo !== []) {
             return array_merge($cacheKeyInfo, $additionalCacheKeyInfo);
         }
 
@@ -72,7 +89,7 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
     /**
      * Retrieve Adminhtml Menu array
      *
-     * @return array
+     * @return Menu[]
      */
     public function getMenuArray()
     {
@@ -101,9 +118,9 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
     /**
      * Recursive Build Menu array
      *
-     * @param  string $path
-     * @param  int    $level
-     * @return array
+     * @param  string              $path
+     * @param  int                 $level
+     * @return array<string, Menu>
      */
     protected function _buildMenuArray(Varien_Simplexml_Element $parent, $path = '', $level = 0)
     {
@@ -115,7 +132,11 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
             }
 
             $aclResource = 'admin/' . ($child->resource ? (string) $child->resource : $path . $childName);
-            if (!$this->_checkAcl($aclResource) || !$this->_isEnabledModuleOutput($child)) {
+            if (!$this->_checkAcl($aclResource)) {
+                continue;
+            }
+
+            if (!$this->_isEnabledModuleOutput($child)) {
                 continue;
             }
 
@@ -156,7 +177,7 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
             $sortOrder++;
         }
 
-        uasort($parentArr, [$this, '_sortMenu']);
+        uasort($parentArr, $this->_sortMenu(...));
 
         $last = array_key_last($parentArr);
         if (!is_null($last)) {
@@ -214,7 +235,7 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
     protected function _checkAcl($resource)
     {
         try {
-            $res =  Mage::getSingleton('admin/session')->isAllowed($resource);
+            $res = Mage::getSingleton('admin/session')->isAllowed($resource);
         } catch (Exception) {
             return false;
         }
@@ -228,15 +249,16 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
      * @param  string $html
      * @return string
      */
+    #[Override]
     protected function _afterToHtml($html)
     {
-        return preg_replace_callback('#' . Mage_Adminhtml_Model_Url::SECRET_KEY_PARAM_NAME . '/\$([^\/].*)/([^\$].*)\$#', [$this, '_callbackSecretKey'], $html);
+        return preg_replace_callback('#' . Mage_Adminhtml_Model_Url::SECRET_KEY_PARAM_NAME . '/\$([^\/].*)/([^\$].*)\$#', $this->_callbackSecretKey(...), $html);
     }
 
     /**
      * Replace Callback Secret Key
      *
-     * @param  array  $match
+     * @param  string[] $match
      * @return string
      */
     protected function _callbackSecretKey($match)
@@ -248,8 +270,8 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
     /**
      * Get menu level HTML code
      *
-     * @param  array  $menu
-     * @param  int    $level
+     * @param  array<string, Menu> $menu
+     * @param  int                 $level
      * @return string
      */
     public function getMenuLevel($menu, $level = 0)
@@ -260,8 +282,7 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
                 continue; // for example hide System/Tools when empty
             }
 
-            $html .= '<li ' . (empty($item['children']) ? '' : 'onmouseover="Element.addClassName(this,\'over\')" '
-                    . 'onmouseout="Element.removeClassName(this,\'over\')"') . ' class="'
+            $html .= '<li class="'
                 . (!$level && !empty($item['active']) ? ' active' : '') . ' '
                 . (empty($item['children']) ? '' : ' parent')
                 . (!empty($level) && !empty($item['last']) ? ' last' : '')

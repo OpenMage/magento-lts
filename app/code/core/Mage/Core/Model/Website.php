@@ -144,6 +144,7 @@ class Mage_Core_Model_Website extends Mage_Core_Model_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     public function load($id, $field = null)
     {
         if (!is_numeric($id) && is_null($field)) {
@@ -157,8 +158,8 @@ class Mage_Core_Model_Website extends Mage_Core_Model_Abstract
     /**
      * Load website configuration
      *
-     * @param  string                  $code
-     * @return Mage_Core_Model_Website
+     * @param  string              $code
+     * @return $this
      * @throws Mage_Core_Exception
      */
     public function loadConfig($code)
@@ -470,10 +471,8 @@ class Mage_Core_Model_Website extends Mage_Core_Model_Abstract
             return false;
         }
 
-        if (is_null($this->_isCanDelete)) {
-            $this->_isCanDelete = (Mage::getModel('core/website')->getCollection()->getSize() > 2)
-                && !$this->getIsDefault();
-        }
+        $this->_isCanDelete ??= (Mage::getModel('core/website')->getCollection()->getSize() > 2)
+            && !$this->getIsDefault();
 
         return $this->_isCanDelete;
     }
@@ -507,6 +506,7 @@ class Mage_Core_Model_Website extends Mage_Core_Model_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeDelete()
     {
         $this->_protectFromNonAdmin();
@@ -519,6 +519,7 @@ class Mage_Core_Model_Website extends Mage_Core_Model_Abstract
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _afterDelete()
     {
         Mage::app()->clearWebsiteCache($this->getId());
@@ -552,7 +553,7 @@ class Mage_Core_Model_Website extends Mage_Core_Model_Abstract
      */
     public function getBaseCurrency()
     {
-        $currency = $this->getData('base_currency');
+        $currency = $this->getDataByKey('base_currency');
         if (is_null($currency)) {
             $currency = Mage::getModel('directory/currency')->load($this->getBaseCurrencyCode());
             $this->setData('base_currency', $currency);

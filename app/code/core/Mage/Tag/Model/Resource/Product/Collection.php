@@ -11,8 +11,6 @@
  * Tagged Product(s) Collection
  *
  * @package    Mage_Tag
- *
- * @method Mage_Catalog_Model_Product[] getItems()
  */
 class Mage_Tag_Model_Resource_Product_Collection extends Mage_Catalog_Model_Resource_Product_Collection
 {
@@ -42,6 +40,7 @@ class Mage_Tag_Model_Resource_Product_Collection extends Mage_Catalog_Model_Reso
      *
      * @return $this
      */
+    #[Override]
     protected function _initSelect()
     {
         parent::_initSelect();
@@ -63,25 +62,12 @@ class Mage_Tag_Model_Resource_Product_Collection extends Mage_Catalog_Model_Reso
      *
      * @param  string $table
      * @return $this
-     * @deprecated after 1.3.2.3
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_3_2_3)]
     public function setJoinFlag($table)
     {
         $this->setFlag($table, true);
         return $this;
-    }
-
-    /**
-     * Get flag's status about joined table.
-     * getFlag method must be used in future.
-     *
-     * @param  string $table
-     * @return bool
-     * @deprecated after 1.3.2.3
-     */
-    public function getJoinFlag($table)
-    {
-        return $this->getFlag($table);
     }
 
     /**
@@ -90,8 +76,8 @@ class Mage_Tag_Model_Resource_Product_Collection extends Mage_Catalog_Model_Reso
      *
      * @param  string $table
      * @return $this
-     * @deprecated after 1.3.2.3
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_3_2_3)]
     public function unsetJoinFlag($table = null)
     {
         $this->setFlag($table, false);
@@ -128,9 +114,7 @@ class Mage_Tag_Model_Resource_Product_Collection extends Mage_Catalog_Model_Reso
                 ->where('tag_id IN(?)', $tagIds);
             $tagsRaw = $this->getConnection()->fetchAll($select);
             foreach ($tagsRaw as $tag) {
-                if (!isset($tagsStores[$tag['tag_id']])) {
-                    $tagsStores[$tag['tag_id']] = [];
-                }
+                $tagsStores[$tag['tag_id']] ??= [];
 
                 $tagsStores[$tag['tag_id']][] = $tag['store_id'];
             }
@@ -164,6 +148,7 @@ class Mage_Tag_Model_Resource_Product_Collection extends Mage_Catalog_Model_Reso
      * @param  array|int $store
      * @return $this
      */
+    #[Override]
     public function addStoreFilter($store = null)
     {
         if (!is_null($store)) {
@@ -388,6 +373,7 @@ class Mage_Tag_Model_Resource_Product_Collection extends Mage_Catalog_Model_Reso
      *
      * @return $this
      */
+    #[Override]
     protected function _afterLoad()
     {
         parent::_afterLoad();
@@ -410,6 +396,7 @@ class Mage_Tag_Model_Resource_Product_Collection extends Mage_Catalog_Model_Reso
      *
      * @return Varien_Db_Select
      */
+    #[Override]
     public function getSelectCountSql()
     {
         $countSelect = clone $this->getSelect();
@@ -420,11 +407,7 @@ class Mage_Tag_Model_Resource_Product_Collection extends Mage_Catalog_Model_Reso
         $countSelect->reset(Zend_Db_Select::LIMIT_OFFSET);
         $countSelect->reset(Zend_Db_Select::GROUP);
 
-        if ($this->getFlag('group_tag')) {
-            $field = 'relation.tag_id';
-        } else {
-            $field = 'e.entity_id';
-        }
+        $field = $this->getFlag('group_tag') ? 'relation.tag_id' : 'e.entity_id';
 
         $expr = new Zend_Db_Expr('COUNT('
             . ($this->getFlag('distinct') ? 'DISTINCT ' : '')
@@ -440,6 +423,7 @@ class Mage_Tag_Model_Resource_Product_Collection extends Mage_Catalog_Model_Reso
      *
      * @return $this
      */
+    #[Override]
     protected function _renderOrders()
     {
         if (!$this->_isOrdersRendered) {

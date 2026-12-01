@@ -14,6 +14,8 @@
  */
 class Mage_Adminhtml_Block_Checkout_Agreement_Edit_Form extends Mage_Adminhtml_Block_Widget_Form
 {
+    protected string $_eventPrefix = 'adminhtml_checkout_agreement_edit_form';
+
     /**
      * Init class
      */
@@ -28,12 +30,13 @@ class Mage_Adminhtml_Block_Checkout_Agreement_Edit_Form extends Mage_Adminhtml_B
     /**
      * return Mage_Adminhtml_Block_Widget_Form
      */
+    #[Override]
     protected function _prepareForm()
     {
         $model  = Mage::registry('checkout_agreement');
         $form   = new Varien_Data_Form([
             'id'        => 'edit_form',
-            'action'    => $this->getData('action'),
+            'action'    => $this->getDataByKey('action'),
             'method'    => 'post',
         ]);
 

@@ -25,6 +25,7 @@ class Mage_Wishlist_Block_Customer_Wishlist extends Mage_Wishlist_Block_Abstract
      * @param  Mage_Wishlist_Model_Resource_Item_Collection $collection
      * @return $this
      */
+    #[Override]
     protected function _prepareCollection($collection)
     {
         $collection->setInStockFilter(true)->setOrder('added_at', 'ASC');
@@ -36,6 +37,7 @@ class Mage_Wishlist_Block_Customer_Wishlist extends Mage_Wishlist_Block_Abstract
      *
      * @return $this
      */
+    #[Override]
     protected function _prepareLayout()
     {
         parent::_prepareLayout();
@@ -62,8 +64,8 @@ class Mage_Wishlist_Block_Customer_Wishlist extends Mage_Wishlist_Block_Abstract
      *
      * @param  null|array $optionCfg
      * @return $this
-     * @deprecated after 1.6.2.0
      */
+    #[Deprecated(message: 'after 1.6.2.0')]
     public function setOptionsRenderCfgs($optionCfg)
     {
         $this->_optionsCfg = $optionCfg;
@@ -74,8 +76,8 @@ class Mage_Wishlist_Block_Customer_Wishlist extends Mage_Wishlist_Block_Abstract
      * Returns all options render configurations
      *
      * @return array
-     * @deprecated after 1.6.2.0
      */
+    #[Deprecated(message: 'after 1.6.2.0')]
     public function getOptionsRenderCfgs()
     {
         return $this->_optionsCfg;
@@ -88,8 +90,8 @@ class Mage_Wishlist_Block_Customer_Wishlist extends Mage_Wishlist_Block_Abstract
      * @param  string      $helperName
      * @param  null|string $template
      * @return $this
-     * @deprecated after 1.6.2.0
      */
+    #[Deprecated(message: 'after 1.6.2.0')]
     public function addOptionsRenderCfg($productType, $helperName, $template = null)
     {
         $this->_optionsCfg[$productType] = ['helper' => $helperName, 'template' => $template];
@@ -101,8 +103,8 @@ class Mage_Wishlist_Block_Customer_Wishlist extends Mage_Wishlist_Block_Abstract
      *
      * @param  string     $productType
      * @return null|array
-     * @deprecated after 1.6.2.0
      */
+    #[Deprecated(message: 'after 1.6.2.0')]
     public function getOptionsRenderCfg($productType)
     {
         return $this->_optionsCfg[$productType] ?? $this->_optionsCfg['default'] ?? null;
@@ -112,8 +114,8 @@ class Mage_Wishlist_Block_Customer_Wishlist extends Mage_Wishlist_Block_Abstract
      * Returns html for showing item options
      *
      * @return string
-     * @deprecated after 1.6.2.0
      */
+    #[Deprecated(message: 'after 1.6.2.0')]
     public function getDetailsHtml(Mage_Wishlist_Model_Item $item)
     {
         $cfg = $this->getOptionsRenderCfg($item->getProduct()->getTypeId());
@@ -151,8 +153,8 @@ class Mage_Wishlist_Block_Customer_Wishlist extends Mage_Wishlist_Block_Abstract
      * Returns qty to show visually to user
      *
      * @return float
-     * @deprecated after 1.6.2.0
      */
+    #[Deprecated(message: 'after 1.6.2.0')]
     public function getAddToCartQty(Mage_Wishlist_Model_Item $item)
     {
         $qty = $this->getQty($item);

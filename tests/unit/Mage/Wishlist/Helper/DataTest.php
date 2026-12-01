@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Wishlist\Helper;
 
+use Override;
 use Mage;
 use Mage_Catalog_Model_Product;
 use Mage_Wishlist_Helper_Data as Subject;
@@ -20,6 +21,7 @@ final class DataTest extends OpenMageTest
 {
     private static Subject $subject;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -28,8 +30,6 @@ final class DataTest extends OpenMageTest
 
     /**
      * @group Helper
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testgGetRemoveUrlCustom(): void
     {
@@ -42,8 +42,6 @@ final class DataTest extends OpenMageTest
 
     /**
      * @group Helper
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testGetAddToCartUrlCustom(): void
     {

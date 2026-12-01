@@ -7,8 +7,8 @@
  * @package    Mage_Core
  */
 
-use Carbon\Carbon;
 use Mage_Adminhtml_Model_System_Config_Source_Cookie_Samesite as CookieSamesite;
+use Monolog\Level;
 
 /**
  * @package    Mage_Core
@@ -62,6 +62,12 @@ class Mage_Core_Model_Session_Abstract_Varien extends Varien_Object
     public function start($sessionName = null)
     {
         if (isset($_SESSION) && !$this->getSkipEmptySessionCheck()) {
+            return $this;
+        }
+
+        if (PHP_SAPI === 'cli' && headers_sent()) {
+            Mage::log('Session not started in CLI: output was already sent', Level::Warning);
+            $_SESSION ??= [];
             return $this;
         }
 
@@ -271,16 +277,6 @@ class Mage_Core_Model_Session_Abstract_Varien extends Varien_Object
     }
 
     /**
-     * Revalidate cookie
-     * @return $this
-     * @deprecated after 1.4 cookie renew moved to session start method
-     */
-    public function revalidateCookie()
-    {
-        return $this;
-    }
-
-    /**
      * Init session with namespace
      *
      * @param  string $namespace
@@ -294,14 +290,11 @@ class Mage_Core_Model_Session_Abstract_Varien extends Varien_Object
             $this->start($sessionName);
         }
 
-        if (!isset($_SESSION[$namespace])) {
-            $_SESSION[$namespace] = [];
-        }
+        $_SESSION[$namespace] ??= [];
 
         $this->_data = &$_SESSION[$namespace];
 
         $this->validate();
-        $this->revalidateCookie();
 
         return $this;
     }
@@ -313,6 +306,7 @@ class Mage_Core_Model_Session_Abstract_Varien extends Varien_Object
      * @param  bool   $clear
      * @return mixed
      */
+    #[Override]
     public function getData($key = '', $clear = false)
     {
         $data = parent::getData($key);
@@ -475,7 +469,7 @@ class Mage_Core_Model_Session_Abstract_Varien extends Varien_Object
     /**
      * Retrieve skip User Agent validation strings (Flash etc)
      *
-     * @return array
+     * @return array<int, string>|array<void>
      */
     public function getValidateHttpUserAgentSkip()
     {
@@ -508,7 +502,7 @@ class Mage_Core_Model_Session_Abstract_Varien extends Varien_Object
 
             // Refresh expire timestamp
             if ($this->useValidateSessionExpire() || $this->useValidateSessionPasswordTimestamp()) {
-                $this->setValidatorSessionRenewTimestamp(Carbon::now()->getTimestamp());
+                $this->setValidatorSessionRenewTimestamp(Mage::helper('core/clock')->getTimestamp());
                 $_SESSION[self::VALIDATOR_KEY][self::VALIDATOR_SESSION_LIFETIME] = $this->getCookie()->getLifetime();
             }
         }
@@ -576,27 +570,23 @@ class Mage_Core_Model_Session_Abstract_Varien extends Varien_Object
             && isset($sessionData[self::VALIDATOR_SESSION_RENEW_TIMESTAMP])
             && isset($sessionData[self::VALIDATOR_SESSION_LIFETIME])
             && ((int) $sessionData[self::VALIDATOR_SESSION_RENEW_TIMESTAMP] + (int) $sessionData[self::VALIDATOR_SESSION_LIFETIME])
-            < Carbon::now()->getTimestamp()
+            < Mage::helper('core/clock')->getTimestamp()
         ) {
             return false;
         }
 
-        if ($this->useValidateSessionPasswordTimestamp()
+        return !(
+            $this->useValidateSessionPasswordTimestamp()
             && isset($validatorData[self::VALIDATOR_PASSWORD_CREATE_TIMESTAMP])
             && isset($sessionData[self::VALIDATOR_SESSION_RENEW_TIMESTAMP])
-            && $validatorData[self::VALIDATOR_PASSWORD_CREATE_TIMESTAMP]
-            > $sessionData[self::VALIDATOR_SESSION_RENEW_TIMESTAMP]
-        ) {
-            return false;
-        }
-
-        return true;
+            && $validatorData[self::VALIDATOR_PASSWORD_CREATE_TIMESTAMP] > $sessionData[self::VALIDATOR_SESSION_RENEW_TIMESTAMP]
+        );
     }
 
     /**
      * Retrieve unique user data for validator
      *
-     * @return array
+     * @return array<string, mixed>
      * @SuppressWarnings("PHPMD.Superglobals")
      */
     public function getValidatorData()

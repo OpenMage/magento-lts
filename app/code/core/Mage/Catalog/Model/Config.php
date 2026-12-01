@@ -59,9 +59,6 @@ class Mage_Catalog_Model_Config extends Mage_Eav_Model_Config
 
     public const XML_PATH_PRODUCT_COLLECTION_ATTRIBUTES = 'frontend/product/collection/attributes';
 
-    /**
-     * @inheritDoc
-     */
     protected function _construct()
     {
         $this->_init('catalog/config');
@@ -230,8 +227,7 @@ class Mage_Catalog_Model_Config extends Mage_Eav_Model_Config
         $productTypeCollection = Mage::getResourceModel('catalog/product_type_collection')
             ->load();
         */
-        $productTypeCollection = Mage::getModel('catalog/product_type')
-            ->getOptionArray();
+        $productTypeCollection = Mage::getModel('catalog/product_type')::getOptionArray();
 
         $this->_productTypesById = [];
         $this->_productTypesByName = [];
@@ -284,7 +280,7 @@ class Mage_Catalog_Model_Config extends Mage_Eav_Model_Config
     public function getSourceOptionId($source, $value)
     {
         foreach ($source->getAllOptions() as $option) {
-            if (strcasecmp($option['label'], $value) == 0 || $option['value'] == $value) {
+            if (strcasecmp($option['label'], $value) === 0 || $option['value'] == $value) {
                 return $option['value'];
             }
         }
@@ -299,9 +295,7 @@ class Mage_Catalog_Model_Config extends Mage_Eav_Model_Config
      */
     public function getProductAttributes()
     {
-        if (is_null($this->_productAttributes)) {
-            $this->_productAttributes = array_keys($this->getAttributesUsedInProductListing());
-        }
+        $this->_productAttributes ??= array_keys($this->getAttributesUsedInProductListing());
 
         return $this->_productAttributes;
     }
@@ -342,7 +336,7 @@ class Mage_Catalog_Model_Config extends Mage_Eav_Model_Config
                 ->getAttributes(Mage_Catalog_Model_Product::ENTITY);
             $this->_usedInProductListing = [];
             foreach ($allAttributes as $attribute) {
-                if ($attribute->getData('used_in_product_listing')) {
+                if ($attribute->getDataByKey('used_in_product_listing')) {
                     $this->_usedInProductListing[$attribute->getAttributeCode()] = $attribute;
                 }
             }
@@ -363,7 +357,7 @@ class Mage_Catalog_Model_Config extends Mage_Eav_Model_Config
                 ->getAttributes(Mage_Catalog_Model_Product::ENTITY);
             $this->_usedForSortBy = [];
             foreach ($allAttributes as $attribute) {
-                if ($attribute->getData('used_for_sort_by')) {
+                if ($attribute->getDataByKey('used_for_sort_by')) {
                     $this->_usedForSortBy[$attribute->getAttributeCode()] = $attribute;
                 }
             }

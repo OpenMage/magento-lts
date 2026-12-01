@@ -118,6 +118,7 @@ class Mage_ImportExport_Model_Import_Entity_Product_Type_Configurable extends Ma
      * @param  array                                                       $attrParams  refined attribute parameters
      * @return Mage_ImportExport_Model_Import_Entity_Product_Type_Abstract
      */
+    #[Override]
     protected function _addAttributeParams($attrSetName, array $attrParams)
     {
         // save super attributes for simpler and quicker search in future
@@ -146,6 +147,7 @@ class Mage_ImportExport_Model_Import_Entity_Product_Type_Configurable extends Ma
      * @param  string $attrCode
      * @return bool
      */
+    #[Override]
     protected function _isAttributeRequiredCheckNeeded($attrCode)
     {
         return !$this->_isAttributeSuper($attrCode); // do not check super attributes
@@ -168,6 +170,7 @@ class Mage_ImportExport_Model_Import_Entity_Product_Type_Configurable extends Ma
      * @param  int  $rowNum
      * @return bool
      */
+    #[Override]
     protected function _isParticularAttributesValid(array $rowData, $rowNum)
     {
         if (!empty($rowData['_super_attribute_code'])) {
@@ -292,7 +295,7 @@ class Mage_ImportExport_Model_Import_Entity_Product_Type_Configurable extends Ma
      */
     protected function _processSuperData(array $superData, array &$superAttributes)
     {
-        if ($superData) {
+        if ($superData !== []) {
             $usedCombs = [];
             // is associated products applicable?
             foreach (array_keys($superData['assoc_ids']) as $assocId) {
@@ -355,6 +358,7 @@ class Mage_ImportExport_Model_Import_Entity_Product_Type_Configurable extends Ma
      * @return Mage_ImportExport_Model_Import_Entity_Product_Type_Abstract
      * @throws Exception
      */
+    #[Override]
     public function saveData()
     {
         $connection      = $this->_entityModel->getConnection();
@@ -449,9 +453,7 @@ class Mage_ImportExport_Model_Import_Entity_Product_Type_Configurable extends Ma
                 if (isset($rowData['_super_attribute_option']) && strlen($rowData['_super_attribute_option'])) {
                     $optionId = $attrParams['options'][strtolower($rowData['_super_attribute_option'])];
 
-                    if (!isset($productSuperData['used_attributes'][$attrParams['id']][$optionId])) {
-                        $productSuperData['used_attributes'][$attrParams['id']][$optionId] = false;
-                    }
+                    $productSuperData['used_attributes'][$attrParams['id']][$optionId] ??= false;
 
                     if (!empty($rowData['_super_attribute_price_corr'])) {
                         $superAttributes['pricing'][] = [
@@ -488,7 +490,7 @@ class Mage_ImportExport_Model_Import_Entity_Product_Type_Configurable extends Ma
                 }
             }
 
-            if ($mainData) {
+            if ($mainData !== []) {
                 $connection->insertOnDuplicate($mainTable, $mainData);
             }
 

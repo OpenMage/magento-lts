@@ -101,9 +101,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
      */
     public function getMail()
     {
-        if (is_null($this->_mail)) {
-            $this->_mail = new Zend_Mail('utf-8');
-        }
+        $this->_mail ??= new Zend_Mail('utf-8');
 
         return $this->_mail;
     }
@@ -203,9 +201,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
      */
     public static function getDefaultTemplates()
     {
-        if (is_null(self::$_defaultTemplates)) {
-            self::$_defaultTemplates = Mage::getConfig()->getNode(self::XML_PATH_TEMPLATE_EMAIL)->asArray();
-        }
+        self::$_defaultTemplates ??= Mage::getConfig()->getNode(self::XML_PATH_TEMPLATE_EMAIL)->asArray();
 
         return self::$_defaultTemplates;
     }
@@ -223,11 +219,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
 
         $idLabel = [];
         foreach (self::getDefaultTemplates() as $templateId => $row) {
-            if (isset($row['@']) && isset($row['@']['module'])) {
-                $module = $row['@']['module'];
-            } else {
-                $module = 'adminhtml';
-            }
+            $module = isset($row['@']) && isset($row['@']['module']) ? $row['@']['module'] : 'adminhtml';
 
             $idLabel[$templateId] = Mage::helper($module)->__($row['label']);
         }
@@ -244,6 +236,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
      * Return template id
      * return int|null
      */
+    #[Override]
     public function getId()
     {
         return $this->getTemplateId();
@@ -254,6 +247,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
      * @param  int   $value
      * @return $this
      */
+    #[Override]
     public function setId($value)
     {
         return $this->setTemplateId($value);
@@ -273,9 +267,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
     }
 
     /**
-     * Getter for template type
-     *
-     * @return int|string
+     * @inheritDoc
      */
     public function getType()
     {
@@ -308,8 +300,8 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
         $variables = $this->_addEmailVariables($variables, $processor->getStoreId());
 
         $processor
-            ->setTemplateProcessor([$this, 'getTemplateByConfigPath'])
-            ->setIncludeProcessor([$this, 'getInclude'])
+            ->setTemplateProcessor($this->getTemplateByConfigPath(...))
+            ->setIncludeProcessor($this->getInclude(...))
             ->setVariables($variables);
 
         try {
@@ -384,9 +376,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
         $names = is_array($name) ? $name : (array) $name;
         $names = array_values($names);
         foreach ($emails as $key => $email) {
-            if (!isset($names[$key])) {
-                $names[$key] = substr($email, 0, strpos($email, '@'));
-            }
+            $names[$key] ??= substr($email, 0, strpos($email, '@'));
         }
 
         $variables['email'] = reset($emails);
@@ -396,7 +386,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
         $text = $this->getProcessedTemplate($variables, true);
         $subject = $this->getProcessedTemplateSubject($variables);
 
-        $setReturnPath = Mage::getStoreConfig(self::XML_PATH_SENDING_SET_RETURN_PATH);
+        $setReturnPath = Mage::getStoreConfigAsInt(self::XML_PATH_SENDING_SET_RETURN_PATH);
         $returnPathEmail = match ($setReturnPath) {
             1 => $this->getSenderEmail(),
             2 => Mage::getStoreConfig(self::XML_PATH_SENDING_RETURN_PATH_EMAIL),
@@ -523,9 +513,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
             $this->setSenderEmail($sender['email']);
         }
 
-        if (!isset($vars['store'])) {
-            $vars['store'] = Mage::app()->getStore($storeId);
-        }
+        $vars['store'] ??= Mage::app()->getStore($storeId);
 
         $this->setSentSuccess($this->send($email, $name, $vars));
         return $this;
@@ -615,7 +603,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
             $variables = Zend_Json::decode($variablesString);
         }
 
-        return $variables;
+        return is_array($variables) ? $variables : [];
     }
 
     /**
@@ -627,12 +615,16 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
     public function getVariablesOptionArray($withGroup = false)
     {
         $optionArray = [];
-        $variables = $this->_parseVariablesString($this->getData('orig_template_variables'));
+        $variables = $this->_parseVariablesString($this->getDataByKey('orig_template_variables'));
         if ($variables) {
             foreach ($variables as $value => $label) {
+                if (!is_scalar($label)) {
+                    continue;
+                }
+
                 $optionArray[] = [
                     'value' => '{{' . $value . '}}',
-                    'label' => Mage::helper('core')->__('%s', $label),
+                    'label' => Mage::helper('core')->__('%s', Mage::helper('core')->escapeHtml((string) $label)),
                 ];
             }
 
@@ -652,6 +644,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
      *
      * {@inheritDoc}
      */
+    #[Override]
     protected function _beforeSave()
     {
         $code = $this->getTemplateCode();

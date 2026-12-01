@@ -68,13 +68,11 @@ class Mage_Cms_Helper_Page extends Mage_Core_Helper_Abstract
         $inRange = Mage::app()->getLocale()
             ->isStoreDateInInterval(null, $page->getCustomThemeFrom(), $page->getCustomThemeTo());
 
-        if ($page->getCustomTheme()) {
-            if ($inRange) {
-                [$package, $theme] = explode('/', $page->getCustomTheme());
-                Mage::getSingleton('core/design_package')
-                    ->setPackageName($package)
-                    ->setTheme($theme);
-            }
+        if ($page->getCustomTheme() && $inRange) {
+            [$package, $theme] = explode('/', $page->getCustomTheme());
+            Mage::getSingleton('core/design_package')
+                ->setPackageName($package)
+                ->setTheme($theme);
         }
 
         $action->getLayout()->getUpdate()
@@ -94,7 +92,7 @@ class Mage_Cms_Helper_Page extends Mage_Core_Helper_Abstract
         $action->loadLayoutUpdates();
         $layoutUpdate = ($page->getCustomLayoutUpdateXml() && $inRange)
             ? $page->getCustomLayoutUpdateXml() : $page->getLayoutUpdateXml();
-        $action->getLayout()->getUpdate()->addUpdate($layoutUpdate);
+        $action->getLayout()->getUpdate()->addUpdate($this->_getValidLayoutUpdate((string) $layoutUpdate, $page));
         $action->generateLayoutXml()->generateLayoutBlocks();
 
         $contentHeadingBlock = $action->getLayout()->getBlock('page_content_heading');
@@ -138,6 +136,26 @@ class Mage_Cms_Helper_Page extends Mage_Core_Helper_Abstract
     public function renderPageExtended(Mage_Core_Controller_Varien_Action $action, $pageId = null, $renderLayout = true)
     {
         return $this->_renderPage($action, $pageId, $renderLayout);
+    }
+
+    /**
+     * Return the page layout update if it passes the custom layout update validator, '' otherwise
+     *
+     * The update is validated when the page is saved, but a stored update saved before a validator
+     * rule existed would otherwise still be applied. Product and category layout updates are
+     * validated at render time in the same way (Mage_Catalog_Model_Design). A refused update is
+     * logged and the page renders without it.
+     */
+    protected function _getValidLayoutUpdate(string $layoutUpdate, ?Mage_Cms_Model_Page $page = null): string
+    {
+        if (trim($layoutUpdate) === '') {
+            return $layoutUpdate;
+        }
+
+        return Mage::getModel('core/layout_validator')->getValidStoredUpdate(
+            $layoutUpdate,
+            $page instanceof Mage_Cms_Model_Page ? 'CMS page ' . $page->getId() : 'a CMS page',
+        );
     }
 
     /**
@@ -229,6 +247,8 @@ class Mage_Cms_Helper_Page extends Mage_Core_Helper_Abstract
             unset($data[$key], $key, $path);
         }
 
+        unset($item);
+
         foreach ($data as $path => $items) {
             $scopes = [];
             foreach ($items as $item) {
@@ -245,5 +265,15 @@ class Mage_Cms_Helper_Page extends Mage_Core_Helper_Abstract
         unset($data, $path, $items, $item, $scopes);
 
         return implode(', ', $messages);
+    }
+
+    /**
+     * Get CMS page identifier without trailing page ID
+     *
+     * @param Mage_Cms_Helper_Page::XML_PATH_* $path
+     */
+    public function getIdentifierFromConfigPath(string $path): string
+    {
+        return explode('|', (string) Mage::getStoreConfig($path))[0];
     }
 }

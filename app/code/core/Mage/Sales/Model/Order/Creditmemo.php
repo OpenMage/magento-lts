@@ -12,30 +12,30 @@
  *
  * @package    Mage_Sales
  *
- * @method Mage_Sales_Model_Resource_Order_Creditmemo _getResource()
- * @method float                                      getAdjustment()
- * @method float                                      getAdjustmentNegative()
- * @method float                                      getAdjustmentPositive()
- * @method float                                      getBaseAdjustment()
- * @method float                                      getBaseAdjustmentNegative()
- * @method float                                      getBaseAdjustmentPositive()
- * @method float                                      getBaseCost()
- * @method string                                     getBaseCurrencyCode()
- * @method float                                      getBaseCustomerBalanceReturnMax()
- * @method float                                      getBaseDiscountAmount()
- * @method float                                      getBaseGrandTotal()
- * @method float                                      getBaseHiddenTaxAmount()
- * @method float                                      getBaseShippingAmount()
- * @method float                                      getBaseShippingHiddenTaxAmount()
- * @method float                                      getBaseShippingInclTax()
- * @method float                                      getBaseShippingTaxAmount()
- * @method float                                      getBaseSubtotal()
- * @method float                                      getBaseSubtotalInclTax()
- * @method float                                      getBaseTaxAmount()
- * @method float                                      getBaseToGlobalRate()
- * @method float                                      getBaseToOrderRate()
- * @method int                                        getBillingAddressId()
- * @method getCanVoidFlag()
+ * @method Mage_Sales_Model_Resource_Order_Creditmemo            _getResource()
+ * @method float                                                 getAdjustment()
+ * @method float                                                 getAdjustmentNegative()
+ * @method float                                                 getAdjustmentPositive()
+ * @method float                                                 getBaseAdjustment()
+ * @method float                                                 getBaseAdjustmentNegative()
+ * @method float                                                 getBaseAdjustmentPositive()
+ * @method float                                                 getBaseCost()
+ * @method string                                                getBaseCurrencyCode()
+ * @method float                                                 getBaseCustomerBalanceReturnMax()
+ * @method float                                                 getBaseDiscountAmount()
+ * @method float                                                 getBaseGrandTotal()
+ * @method float                                                 getBaseHiddenTaxAmount()
+ * @method float                                                 getBaseShippingAmount()
+ * @method float                                                 getBaseShippingHiddenTaxAmount()
+ * @method float                                                 getBaseShippingInclTax()
+ * @method float                                                 getBaseShippingTaxAmount()
+ * @method float                                                 getBaseSubtotal()
+ * @method float                                                 getBaseSubtotalInclTax()
+ * @method float                                                 getBaseTaxAmount()
+ * @method float                                                 getBaseToGlobalRate()
+ * @method float                                                 getBaseToOrderRate()
+ * @method int                                                   getBillingAddressId()
+ * @method bool                                                  getCanVoidFlag()
  * @method Mage_Sales_Model_Resource_Order_Creditmemo_Collection getCollection()
  * @method int                                                   getCreditmemoStatus()
  * @method string                                                getCybersourceToken()
@@ -319,8 +319,8 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
     }
 
     /**
-     * @param  int                 $itemId
-     * @return bool
+     * @param  int                                         $itemId
+     * @return bool|Mage_Sales_Model_Order_Creditmemo_Item
      * @throws Mage_Core_Exception
      */
     public function getItemById($itemId)
@@ -394,9 +394,7 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
     public function roundPrice($price, $type = 'regular', $negative = false)
     {
         if ($price) {
-            if (!isset($this->_calculators[$type])) {
-                $this->_calculators[$type] = Mage::getModel('core/calculator', $this->getStore());
-            }
+            $this->_calculators[$type] ??= Mage::getModel('core/calculator', $this->getStore());
 
             $price = $this->_calculators[$type]->deltaRound($price, $negative);
         }
@@ -410,14 +408,9 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
      */
     public function canRefund()
     {
-        if ($this->getState() != self::STATE_CANCELED
+        return $this->getState() != self::STATE_CANCELED
             && $this->getState() != self::STATE_REFUNDED
-            && $this->getOrder()->getPayment()->canRefund()
-        ) {
-            return true;
-        }
-
-        return false;
+            && $this->getOrder()->getPayment()->canRefund();
     }
 
     /**
@@ -431,7 +424,7 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
     }
 
     /**
-     * Check invice void action availability
+     * Check Creditmemo void action availability
      *
      * @return false
      */
@@ -622,13 +615,11 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
      */
     public static function getStates()
     {
-        if (is_null(self::$_states)) {
-            self::$_states = [
-                self::STATE_OPEN       => Mage::helper('sales')->__('Pending'),
-                self::STATE_REFUNDED   => Mage::helper('sales')->__('Refunded'),
-                self::STATE_CANCELED   => Mage::helper('sales')->__('Canceled'),
-            ];
-        }
+        self::$_states ??= [
+            self::STATE_OPEN       => Mage::helper('sales')->__('Pending'),
+            self::STATE_REFUNDED   => Mage::helper('sales')->__('Refunded'),
+            self::STATE_CANCELED   => Mage::helper('sales')->__('Canceled'),
+        ];
 
         return self::$_states;
     }
@@ -641,9 +632,7 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
      */
     public function getStateName($stateId = null)
     {
-        if (is_null($stateId)) {
-            $stateId = $this->getState();
-        }
+        $stateId ??= $this->getState();
 
         if (is_null(self::$_states)) {
             self::getStates();
@@ -960,6 +949,7 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeDelete()
     {
         $this->_protectFromNonAdmin();
@@ -972,6 +962,7 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
      * @inheritDoc
      * @throws Throwable
      */
+    #[Override]
     protected function _afterSave()
     {
         if ($this->_items != null) {
@@ -995,6 +986,7 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeSave()
     {
         parent::_beforeSave();

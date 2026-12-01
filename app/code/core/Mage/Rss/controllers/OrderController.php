@@ -28,20 +28,22 @@ class Mage_Rss_OrderController extends Mage_Rss_Controller_Abstract
     }
 
     /**
-     * @return $this|void
+     * @return null|$this
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */
     public function customerAction()
     {
         if ($this->checkFeedEnable('order/customer')) {
-            if (Mage::app()->getStore()->isCurrentlySecure()) {
+            if (Mage::app()->isCurrentlySecure()) {
                 Mage::helper('rss')->authFrontend();
             } else {
                 $this->_redirect('rss/order/customer', ['_secure' => true]);
                 return $this;
             }
         }
+
+        return null;
     }
 
     /**
@@ -56,7 +58,7 @@ class Mage_Rss_OrderController extends Mage_Rss_Controller_Abstract
             $order = Mage::helper('rss/order')->getOrderByStatusUrlKey((string) $this->getRequest()->getParam('data'));
             if (!is_null($order)) {
                 Mage::register('current_order', $order);
-                $this->getResponse()->setHeader('Content-type', 'text/xml; charset=UTF-8');
+                $this->_setFeedContentType();
                 $this->loadLayout(false);
                 $this->renderLayout();
                 return;
@@ -71,10 +73,11 @@ class Mage_Rss_OrderController extends Mage_Rss_Controller_Abstract
      *
      * @return $this
      */
+    #[Override]
     public function preDispatch()
     {
         $action = strtolower($this->getRequest()->getActionName());
-        if ($action == 'new' && $this->isFeedEnable('order/new')) {
+        if ($action === 'new' && $this->isFeedEnable('order/new')) {
             $this->_currentArea = 'adminhtml';
             Mage::helper('rss')->authAdmin('sales/order');
         }

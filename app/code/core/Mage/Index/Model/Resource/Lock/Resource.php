@@ -27,6 +27,7 @@ class Mage_Index_Model_Resource_Lock_Resource extends Mage_Core_Model_Resource
      *
      * @return false|Varien_Db_Adapter_Interface
      */
+    #[Override]
     public function getConnection($name, $extendConfigWith = '')
     {
         $index = $name . $extendConfigWith;
@@ -63,7 +64,7 @@ class Mage_Index_Model_Resource_Lock_Resource extends Mage_Core_Model_Resource
         }
 
         $configDiff = array_diff_assoc($connConfig->asArray(), $origConfigParams);
-        if (!$configDiff) {
+        if ($configDiff === []) {
             $index = $name;
             $origName = $connConfig->getParent()->getName();
             if (isset($this->_connections[$origName])) {
@@ -97,6 +98,7 @@ class Mage_Index_Model_Resource_Lock_Resource extends Mage_Core_Model_Resource
      *
      * @return false|Varien_Db_Adapter_Interface
      */
+    #[Override]
     protected function _getDefaultConnection($requiredConnectionName, $extendConfigWith = '')
     {
         if (str_contains($requiredConnectionName, 'read')) {

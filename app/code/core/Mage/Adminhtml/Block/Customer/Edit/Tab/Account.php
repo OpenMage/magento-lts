@@ -14,13 +14,16 @@
  */
 class Mage_Adminhtml_Block_Customer_Edit_Tab_Account extends Mage_Adminhtml_Block_Widget_Form
 {
+    protected string $_eventPrefix = 'adminhtml_customer_edit_tab_account';
+
     /**
      * Initialize form
      *
      * @return $this
      * @throws Mage_Core_Exception
      */
-    public function initForm()
+    #[Override]
+    protected function _prepareForm()
     {
         $form = new Varien_Data_Form();
         $form->setHtmlIdPrefix('_account');
@@ -173,11 +176,14 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_Account extends Mage_Adminhtml_Bloc
                         $confirmationKey = $customer->getRandomConfirmationKey();
                     }
 
-                    $element = $fieldset->addField('confirmation', 'select', [
+                    $fieldset->addField('confirmation', 'select', [
                         'name'  => 'confirmation',
                         'label' => Mage::helper('customer')->__($confirmationAttribute->getFrontendLabel()),
                     ])->setEntityAttribute($confirmationAttribute)
-                        ->setValues(['' => 'Confirmed', $confirmationKey => 'Not confirmed']);
+                        ->setValues([
+                            '' => Mage::helper('customer')->__('Confirmed'),
+                            $confirmationKey => Mage::helper('customer')->__('Not confirmed'),
+                        ]);
 
                     // Prepare send welcome email checkbox if customer is not confirmed
                     // no need to add it, if website ID is empty
@@ -284,14 +290,15 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_Account extends Mage_Adminhtml_Bloc
 
         $form->setValues($customer->getData());
         $this->setForm($form);
-        return $this;
+        return parent::_prepareForm();
     }
 
     /**
      * Return predefined additional element types
      *
-     * @return array
+     * @return array<string, string>
      */
+    #[Override]
     protected function _getAdditionalElementTypes()
     {
         return [

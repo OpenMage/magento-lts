@@ -22,6 +22,7 @@ class Mage_Adminhtml_Block_Newsletter_Subscriber_Grid_Filter_Website extends Mag
     /**
      * @return array[]
      */
+    #[Override]
     protected function _getOptions()
     {
         $result = $this->getCollection()->toOptionArray();
@@ -35,10 +36,8 @@ class Mage_Adminhtml_Block_Newsletter_Subscriber_Grid_Filter_Website extends Mag
      */
     public function getCollection()
     {
-        if (is_null($this->_websiteCollection)) {
-            $this->_websiteCollection = Mage::getResourceModel('core/website_collection')
-                ->load();
-        }
+        $this->_websiteCollection ??= Mage::getResourceModel('core/website_collection')
+            ->load();
 
         Mage::register('website_collection', $this->_websiteCollection);
 
@@ -46,9 +45,10 @@ class Mage_Adminhtml_Block_Newsletter_Subscriber_Grid_Filter_Website extends Mag
     }
 
     /**
-     * @return null|array
+     * @inheritDoc
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function getCondition()
     {
         $id = $this->getValue();

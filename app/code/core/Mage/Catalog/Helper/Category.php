@@ -11,6 +11,8 @@
  * Catalog category helper
  *
  * @package    Mage_Catalog
+ *
+ * @phpstan-import-type ConfigStoreId from Mage
  */
 class Mage_Catalog_Helper_Category extends Mage_Core_Helper_Abstract
 {
@@ -110,28 +112,20 @@ class Mage_Catalog_Helper_Category extends Mage_Core_Helper_Abstract
             return false;
         }
 
-        if (!$category->isInRootCategoryList()) {
-            return false;
-        }
-
-        return true;
+        return (bool) $category->isInRootCategoryList();
     }
 
     /**
-     * Retrieve category rewrite sufix for store
+     * Retrieve category rewrite suffix for store
      *
      * @param  int    $storeId
      * @return string
      */
     public function getCategoryUrlSuffix($storeId = null)
     {
-        if (is_null($storeId)) {
-            $storeId = Mage::app()->getStore()->getId();
-        }
+        $storeId ??= Mage::app()->getStore()->getId();
 
-        if (!isset($this->_categoryUrlSuffix[$storeId])) {
-            $this->_categoryUrlSuffix[$storeId] = Mage::getStoreConfig(self::XML_PATH_CATEGORY_URL_SUFFIX, $storeId);
-        }
+        $this->_categoryUrlSuffix[$storeId] ??= Mage::getStoreConfig(self::XML_PATH_CATEGORY_URL_SUFFIX, $storeId);
 
         return $this->_categoryUrlSuffix[$storeId];
     }
@@ -165,7 +159,7 @@ class Mage_Catalog_Helper_Category extends Mage_Core_Helper_Abstract
     /**
      * Check if <link rel="canonical"> can be used for category
      *
-     * @param  null|bool|int|Mage_Core_Model_Store|string $store
+     * @param  ConfigStoreId $store
      * @return bool
      */
     public function canUseCanonicalTag($store = null)

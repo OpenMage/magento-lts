@@ -14,27 +14,33 @@
  */
 class Mage_Adminhtml_Block_Customer_Edit_Tab_Newsletter_Grid extends Mage_Adminhtml_Block_Widget_Grid
 {
+    protected string $_eventPrefix = 'adminhtml_customer_edit_tab_newsletter_grid';
+
     public function __construct()
     {
         parent::__construct();
         $this->setId('queueGrid');
         $this->setDefaultSort('start_at');
-        $this->setDefaultDir('desc');
-
         $this->setUseAjax(true);
-
         $this->setEmptyText(Mage::helper('customer')->__('No Newsletter Found'));
     }
 
+    /**
+     * @inheritDoc
+     */
+    #[Override]
     public function getGridUrl()
     {
         return $this->getUrl('*/*/newsletter', ['_current' => true]);
     }
 
+    /**
+     * @inheritDoc
+     */
+    #[Override]
     protected function _prepareCollection()
     {
         $collection = Mage::getResourceModel('newsletter/queue_collection')
-            ->addTemplateInfo()
             ->addSubscriberFilter(Mage::registry('subscriber')->getId());
 
         $this->setCollection($collection);
@@ -42,6 +48,11 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_Newsletter_Grid extends Mage_Adminh
         return parent::_prepareCollection();
     }
 
+    /**
+     * @inheritDoc
+     * @throws Exception
+     */
+    #[Override]
     protected function _prepareColumns()
     {
         $this->addColumn('queue_id', [
@@ -77,10 +88,10 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_Newsletter_Grid extends Mage_Adminh
             'default'   =>  ' ---- ',
         ]);
 
-        $this->addColumn('template_subject', [
+        $this->addColumn('newsletter_subject', [
             'header'    => Mage::helper('customer')->__('Subject'),
             'align'     => 'center',
-            'index'     => 'template_subject',
+            'index'     => 'newsletter_subject',
         ]);
 
         $this->addColumn('status', [

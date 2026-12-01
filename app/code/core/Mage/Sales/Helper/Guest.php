@@ -48,6 +48,15 @@ class Mage_Sales_Helper_Guest extends Mage_Core_Helper_Data
             return false;
         }
 
+        // A lookup is about to be attempted. Refuse it outright if this client is
+        // still inside the timeframe of an earlier failure, and do not record a
+        // hit for the refusal itself -- otherwise a blocked client would keep
+        // extending its own block by retrying.
+        if (Mage::helper('core')->isRateLimitExceeded(true, false)) {
+            Mage::app()->getResponse()->setRedirect(Mage::getUrl('sales/guest/form'));
+            return false;
+        }
+
         if (!empty($post) && isset($post['oar_order_id']) && isset($post['oar_type'])) {
             $type           = $post['oar_type'];
             $incrementId    = $post['oar_order_id'];
@@ -66,11 +75,11 @@ class Mage_Sales_Helper_Guest extends Mage_Core_Helper_Data
 
             if ($order->getId()) {
                 $billingAddress = $order->getBillingAddress();
-                if ((strtolower($lastName) != strtolower($billingAddress->getLastname()))
+                if ((strtolower($lastName) !== strtolower($billingAddress->getLastname()))
                     || ($type == 'email'
-                        && strtolower($email) != strtolower($order->getCustomerEmail()))
+                        && strtolower($email) !== strtolower($order->getCustomerEmail()))
                     || ($type == 'zip'
-                        && (strtolower($zip) != strtolower($billingAddress->getPostcode())))
+                        && (strtolower($zip) !== strtolower($billingAddress->getPostcode())))
                 ) {
                     $errors = true;
                 }
@@ -86,6 +95,8 @@ class Mage_Sales_Helper_Guest extends Mage_Core_Helper_Data
             if (!$errors) {
                 $toCookie = base64_encode($order->getProtectCode() . ':' . $incrementId);
                 $cookieModel->set($this->_cookieName, $toCookie, $this->_lifeTime, '/');
+            } else {
+                Mage::helper('core')->recordRateLimitHit();
             }
         } elseif ($cookieModel->get($this->_cookieName)) {
             $cookie = $cookieModel->get($this->_cookieName);
@@ -109,7 +120,7 @@ class Mage_Sales_Helper_Guest extends Mage_Core_Helper_Data
             return true;
         }
 
-        if (!Mage::helper('core')->isRateLimitExceeded(true, false)) {
+        if ($errors) {
             Mage::getSingleton('core/session')->addError($this->__($errorMessage));
         }
 
@@ -152,9 +163,7 @@ class Mage_Sales_Helper_Guest extends Mage_Core_Helper_Data
     protected function _loadOrderByCookie($cookie = null)
     {
         if (!is_null($cookie)) {
-            $cookieData = explode(':', base64_decode($cookie));
-            $protectCode = $cookieData[0] ?? null;
-            $incrementId = $cookieData[1] ?? null;
+            [$protectCode, $incrementId] = explode(':', base64_decode($cookie));
 
             if (!empty($protectCode) && !empty($incrementId)) {
                 /** @var Mage_Sales_Model_Order $order */

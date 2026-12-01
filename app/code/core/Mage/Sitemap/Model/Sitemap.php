@@ -49,26 +49,34 @@ class Mage_Sitemap_Model_Sitemap extends Mage_Core_Model_Abstract
      * @inheritDoc
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeSave()
     {
-        $io = new Varien_Io_File();
-        $realPath = $io->getCleanPath(Mage::getBaseDir() . '/' . $this->getSitemapPath());
+        $ioFile = new Varien_Io_File();
+        $realPath = $ioFile->getCleanPath(Mage::getBaseDir() . '/' . $this->getSitemapPath());
 
         /**
          * Check path is allow
          */
-        if (!$io->allowedPath($realPath, Mage::getBaseDir())) {
+        if (!$ioFile->allowedPath($realPath, Mage::getBaseDir())) {
             Mage::throwException(Mage::helper('sitemap')->__('Please define correct path'));
         }
 
         /**
+         * Check the normalised path, which is the one stored and written to, against the path lists
+         */
+        $sitemapPath = rtrim(str_replace(str_replace('\\', '/', Mage::getBaseDir()), '', $realPath), '/') . '/';
+        $sitemapFilename = (string) $this->getSitemapFilename();
+        $this->_validatePath($sitemapPath, str_ends_with($sitemapFilename, '.xml') ? $sitemapFilename : $sitemapFilename . '.xml');
+
+        /**
          * Check exists and writeable path
          */
-        if (!$io->fileExists($realPath, false)) {
+        if (!$ioFile->fileExists($realPath, false)) {
             Mage::throwException(Mage::helper('sitemap')->__('Please create the specified folder "%s" before saving the sitemap.', Mage::helper('core')->escapeHtml($this->getSitemapPath())));
         }
 
-        if (!$io->isWriteable($realPath)) {
+        if (!$ioFile->isWriteable($realPath)) {
             Mage::throwException(Mage::helper('sitemap')->__('Please make sure that "%s" is writable by web-server.', $this->getSitemapPath()));
         }
 
@@ -83,22 +91,68 @@ class Mage_Sitemap_Model_Sitemap extends Mage_Core_Model_Abstract
             $this->setSitemapFilename($this->getSitemapFilename() . '.xml');
         }
 
-        $this->setSitemapPath(rtrim(str_replace(str_replace('\\', '/', Mage::getBaseDir()), '', $realPath), '/') . '/');
+        $this->setSitemapPath($sitemapPath);
 
         return parent::_beforeSave();
     }
 
     /**
+     * Check that the sitemap file is in a permitted directory
+     *
+     * The admin form validates the path as posted, but the path is normalised before it is
+     * stored, and rows can be written by other code, so the stored path is checked again
+     * wherever the file is written or deleted (GHSA-7w9h-fhg7-6v5q).
+     *
+     * @throws Mage_Core_Exception
+     */
+    public function validatePath(): void
+    {
+        $this->_validatePath((string) $this->getSitemapPath(), (string) $this->getSitemapFilename());
+    }
+
+    /**
+     * Validate a sitemap path and file name against the sitemap path lists
+     *
+     * @throws Mage_Core_Exception
+     */
+    protected function _validatePath(string $path, string $filename): void
+    {
+        /** @var Mage_Core_Model_File_Validator_AvailablePath $validator */
+        $validator = Mage::getModel('core/file_validator_availablePath');
+        /** @var Mage_Adminhtml_Helper_Catalog $helper */
+        $helper = Mage::helper('adminhtml/catalog');
+        $validator->setPaths($helper->getSitemapValidPaths());
+        if (!$validator->isValid(rtrim($path, '\\/') . '/' . $filename)) {
+            Mage::throwException(implode("\n", $validator->getMessages()));
+        }
+    }
+
+    /**
+     * Whether the sitemap file is in a permitted directory
+     */
+    public function isPathAllowed(): bool
+    {
+        try {
+            $this->validatePath();
+        } catch (Mage_Core_Exception) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Return real file path
+     *
+     * Computed on every call so that it always follows the current sitemap_path, which is
+     * the value validatePath() checks.
      *
      * @return string
      */
     protected function getPath()
     {
-        if (is_null($this->_filePath)) {
-            $this->_filePath = str_replace('//', '/', Mage::getBaseDir()
-                . $this->getSitemapPath());
-        }
+        $this->_filePath = str_replace('//', '/', Mage::getBaseDir()
+            . $this->getSitemapPath());
 
         return $this->_filePath;
     }
@@ -121,18 +175,20 @@ class Mage_Sitemap_Model_Sitemap extends Mage_Core_Model_Abstract
      */
     public function generateXml()
     {
-        $io = new Varien_Io_File();
-        $io->setAllowCreateFolders(true);
-        $io->open(['path' => $this->getPath()]);
+        $this->validatePath();
 
-        if ($io->fileExists($this->getSitemapFilename()) && !$io->isWriteable($this->getSitemapFilename())) {
+        $ioFile = new Varien_Io_File();
+        $ioFile->setAllowCreateFolders(true);
+        $ioFile->open(['path' => $this->getPath()]);
+
+        if ($ioFile->fileExists($this->getSitemapFilename()) && !$ioFile->isWriteable($this->getSitemapFilename())) {
             Mage::throwException(Mage::helper('sitemap')->__('File "%s" cannot be saved. Please, make sure the directory "%s" is writeable by web server.', $this->getSitemapFilename(), $this->getPath()));
         }
 
-        $io->streamOpen($this->getSitemapFilename());
+        $ioFile->streamOpen($this->getSitemapFilename());
 
-        $io->streamWrite('<?xml version="1.0" encoding="UTF-8"?>' . "\n");
-        $io->streamWrite('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+        $ioFile->streamWrite('<?xml version="1.0" encoding="UTF-8"?>' . "\n");
+        $ioFile->streamWrite('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
 
         $storeId = $this->getStoreId();
         $date    = Mage::getSingleton('core/date')->gmtDate('Y-m-d');
@@ -153,7 +209,7 @@ class Mage_Sitemap_Model_Sitemap extends Mage_Core_Model_Abstract
         ]);
         foreach ($categories->getItems() as $item) {
             $xml = $this->getSitemapRow($baseUrl . $item->getUrl(), $lastmod, $changefreq, $priority);
-            $io->streamWrite($xml);
+            $ioFile->streamWrite($xml);
         }
 
         unset($collection);
@@ -173,7 +229,7 @@ class Mage_Sitemap_Model_Sitemap extends Mage_Core_Model_Abstract
         ]);
         foreach ($products->getItems() as $item) {
             $xml = $this->getSitemapRow($baseUrl . $item->getUrl(), $lastmod, $changefreq, $priority);
-            $io->streamWrite($xml);
+            $ioFile->streamWrite($xml);
         }
 
         unset($collection);
@@ -181,7 +237,7 @@ class Mage_Sitemap_Model_Sitemap extends Mage_Core_Model_Abstract
         /**
          * Generate cms pages sitemap
          */
-        $homepage = (string) Mage::getStoreConfig('web/default/cms_home_page', $storeId);
+        $homepage = $this->getHomePageIdentifier($storeId);
         $changefreq = (string) Mage::getStoreConfig('sitemap/page/changefreq', $storeId);
         $priority   = (string) Mage::getStoreConfig('sitemap/page/priority', $storeId);
         $lastmod    = Mage::getStoreConfigFlag('sitemap/page/lastmod', $storeId) ? $date : '';
@@ -199,20 +255,20 @@ class Mage_Sitemap_Model_Sitemap extends Mage_Core_Model_Abstract
             }
 
             $xml = $this->getSitemapRow($baseUrl . $url, $lastmod, $changefreq, $priority);
-            $io->streamWrite($xml);
+            $ioFile->streamWrite($xml);
         }
 
         unset($collection);
 
         Mage::dispatchEvent('sitemap_urlset_generating_before', [
-            'file'      => $io ,
+            'file'      => $ioFile ,
             'base_url'  => $baseUrl ,
             'date'      => $date,
             'store_id'  => $storeId,
         ]);
 
-        $io->streamWrite('</urlset>');
-        $io->streamClose();
+        $ioFile->streamWrite('</urlset>');
+        $ioFile->streamClose();
 
         $this->setSitemapTime(
             Mage::getSingleton('core/date')->gmtDate(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT),
@@ -245,5 +301,17 @@ class Mage_Sitemap_Model_Sitemap extends Mage_Core_Model_Abstract
         }
 
         return '<url>' . $row . '</url>';
+    }
+
+    /**
+     * Get the identifier of the store's CMS home page
+     *
+     * The configured value has the page id appended ("home|2") when several CMS pages share the identifier.
+     *
+     * @param int|string $storeId
+     */
+    protected function getHomePageIdentifier($storeId): string
+    {
+        return explode('|', (string) Mage::getStoreConfig(Mage_Cms_Helper_Page::XML_PATH_HOME_PAGE, $storeId))[0];
     }
 }

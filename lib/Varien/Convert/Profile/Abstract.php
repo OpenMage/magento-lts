@@ -28,9 +28,7 @@ abstract class Varien_Convert_Profile_Abstract
 
     public function addAction(?Varien_Convert_Action_Interface $action = null)
     {
-        if (is_null($action)) {
-            $action = new $this->_actionDefaultClass();
-        }
+        $action ??= new $this->_actionDefaultClass();
 
         $this->_actions[] = $action;
         $action->setProfile($this);
@@ -54,9 +52,7 @@ abstract class Varien_Convert_Profile_Abstract
 
     public function getContainer($name = null)
     {
-        if (is_null($name)) {
-            $name = '_default';
-        }
+        $name ??= '_default';
 
         return $this->getContainers()->getItem($name);
     }
@@ -84,19 +80,19 @@ abstract class Varien_Convert_Profile_Abstract
         return $this;
     }
 
-    public function addException(Varien_Convert_Exception $e)
+    public function addException(Varien_Convert_Exception $varienConvertException)
     {
-        $this->_exceptions[] = $e;
+        $this->_exceptions[] = $varienConvertException;
         return $this;
     }
 
     public function run()
     {
         if (!$this->_actions) {
-            $e = new Varien_Convert_Exception('Could not find any actions for this profile');
-            $e->setLevel(Varien_Convert_Exception::FATAL);
-            $this->addException($e);
-            return;
+            $exception = new Varien_Convert_Exception('Could not find any actions for this profile');
+            $exception->setLevel(Varien_Convert_Exception::FATAL);
+            $this->addException($exception);
+            return null;
         }
 
         foreach ($this->_actions as $action) {

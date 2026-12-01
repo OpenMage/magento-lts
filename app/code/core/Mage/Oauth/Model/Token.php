@@ -76,6 +76,7 @@ class Mage_Oauth_Model_Token extends Mage_Core_Model_Abstract
      *
      * @return $this
      */
+    #[Override]
     protected function _afterSave()
     {
         parent::_afterSave();
@@ -198,6 +199,7 @@ class Mage_Oauth_Model_Token extends Mage_Core_Model_Abstract
      * @param  string $format
      * @return string
      */
+    #[Override]
     public function toString($format = '')
     {
         return http_build_query(['oauth_token' => $this->getToken(), 'oauth_token_secret' => $this->getSecret()]);
@@ -206,8 +208,9 @@ class Mage_Oauth_Model_Token extends Mage_Core_Model_Abstract
     /**
      * Before save actions
      *
-     * @return Mage_Oauth_Model_Token
+     * @return $this
      */
+    #[Override]
     protected function _beforeSave()
     {
         $this->validate();
@@ -234,13 +237,23 @@ class Mage_Oauth_Model_Token extends Mage_Core_Model_Abstract
 
         if (Mage_Oauth_Model_Server::CALLBACK_ESTABLISHED !== $callback) {
             $callbackUrl = $this->getConsumer()->getCallbackUrl();
-            $isWhitelisted = $callbackUrl && str_starts_with($callback, $callbackUrl);
-            $violations = $validator->validateUrl(
-                value: $callback,
-                message: 'Invalid URL {{ value }}.',
-            );
-            if (!$isWhitelisted && $violations->count() > 0) {
-                Mage::throwException($violations->get(0)->getMessage());
+
+            if ($callbackUrl) {
+                /** @var Mage_Oauth_Helper_Data $helper */
+                $helper = Mage::helper('oauth');
+
+                // A registered callback URL is the whitelist, nothing else is accepted
+                if (!$helper->isCallbackUrlWhitelisted($callback, $callbackUrl)) {
+                    Mage::throwException($helper->__('Invalid URL "%s".', $callback));
+                }
+            } else {
+                $violations = $validator->validateUrl(
+                    value: $callback,
+                    message: 'Invalid URL {{ value }}.',
+                );
+                if ($violations->count() > 0) {
+                    Mage::throwException($violations->get(0)->getMessage());
+                }
             }
         }
 
@@ -272,13 +285,13 @@ class Mage_Oauth_Model_Token extends Mage_Core_Model_Abstract
      */
     public function getConsumer()
     {
-        if (!$this->getData('consumer')) {
+        if (!$this->getDataByKey('consumer')) {
             /** @var Mage_Oauth_Model_Consumer $consumer */
             $consumer = Mage::getModel('oauth/consumer');
             $consumer->load($this->getConsumerId());
             $this->setData('consumer', $consumer);
         }
 
-        return $this->getData('consumer');
+        return $this->getDataByKey('consumer');
     }
 }

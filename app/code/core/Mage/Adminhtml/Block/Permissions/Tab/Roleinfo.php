@@ -32,17 +32,9 @@ class Mage_Adminhtml_Block_Permissions_Tab_Roleinfo extends Mage_Adminhtml_Block
         return false;
     }
 
-    protected function _beforeToHtml()
+    #[Override]
+    protected function _prepareForm()
     {
-        $this->_initForm();
-
-        return parent::_beforeToHtml();
-    }
-
-    protected function _initForm()
-    {
-        $roleId = $this->getRequest()->getParam('rid');
-
         $form = new Varien_Data_Form();
 
         $fieldset = $form->addFieldset('base_fieldset', ['legend' => Mage::helper('adminhtml')->__('Role Information')]);
@@ -92,5 +84,7 @@ class Mage_Adminhtml_Block_Permissions_Tab_Roleinfo extends Mage_Adminhtml_Block
 
         $form->setValues($this->getRole()->getData());
         $this->setForm($form);
+
+        return parent::_prepareForm();
     }
 }

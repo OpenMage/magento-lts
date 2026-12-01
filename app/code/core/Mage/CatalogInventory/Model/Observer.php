@@ -57,9 +57,7 @@ class Mage_CatalogInventory_Model_Observer
         $product = $observer->getEvent()->getProduct();
         if ($product instanceof Mage_Catalog_Model_Product) {
             $productId = (int) $product->getId();
-            if (!isset($this->_stockItemsArray[$productId])) {
-                $this->_stockItemsArray[$productId] = Mage::getModel('cataloginventory/stock_item');
-            }
+            $this->_stockItemsArray[$productId] ??= Mage::getModel('cataloginventory/stock_item');
 
             $productStockItem = $this->_stockItemsArray[$productId];
             $productStockItem->assignProduct($product);
@@ -179,10 +177,10 @@ class Mage_CatalogInventory_Model_Observer
         $currentStockItem = $currentProduct->getStockItem();
         if ($currentStockItem) {
             $stockData += [
-                'use_config_enable_qty_inc'  => $currentStockItem->getData('use_config_enable_qty_inc'),
-                'enable_qty_increments'             => $currentStockItem->getData('enable_qty_increments'),
-                'use_config_qty_increments'         => $currentStockItem->getData('use_config_qty_increments'),
-                'qty_increments'                    => $currentStockItem->getData('qty_increments'),
+                'use_config_enable_qty_inc'  => $currentStockItem->getDataByKey('use_config_enable_qty_inc'),
+                'enable_qty_increments'             => $currentStockItem->getDataByKey('enable_qty_increments'),
+                'use_config_qty_increments'         => $currentStockItem->getDataByKey('use_config_qty_increments'),
+                'qty_increments'                    => $currentStockItem->getDataByKey('qty_increments'),
             ];
         }
 
@@ -502,12 +500,10 @@ class Mage_CatalogInventory_Model_Observer
             }
 
             $productTypeCustomOption = $quoteItem->getProduct()->getCustomOption('product_type');
-            if (!is_null($productTypeCustomOption)) {
-                // Check if product related to current item is a part of grouped product
-                if ($productTypeCustomOption->getValue() == Mage_Catalog_Model_Product_Type_Grouped::TYPE_CODE) {
-                    $stockItem->setProductName($quoteItem->getProduct()->getName());
-                    $stockItem->setIsChildItem(true);
-                }
+            // Check if product related to current item is a part of grouped product
+            if (!is_null($productTypeCustomOption) && $productTypeCustomOption->getValue() == Mage_Catalog_Model_Product_Type_Grouped::TYPE_CODE) {
+                $stockItem->setProductName($quoteItem->getProduct()->getName());
+                $stockItem->setIsChildItem(true);
             }
 
             $result = $stockItem->checkQuoteItemQty($rowQty, $qtyForCheck, $qty);
@@ -579,8 +575,8 @@ class Mage_CatalogInventory_Model_Observer
      * @param  int         $productId
      * @param  float       $itemQty
      * @return float|mixed
-     * @deprecated after 1.4.2.0-rc1
      */
+    #[Deprecated(message: 'after 1.4.2.0-rc1')]
     protected function _getProductQtyForCheck($productId, $itemQty)
     {
         $qty = $itemQty;
@@ -639,7 +635,7 @@ class Mage_CatalogInventory_Model_Observer
      * Used before order placing to make order save/place transaction smaller
      * Also called after every successful order placement to ensure subtraction of inventory
      *
-     * @return Mage_CatalogInventory_Model_Observer|void
+     * @return null|Mage_CatalogInventory_Model_Observer
      */
     public function subtractQuoteInventory(Varien_Event_Observer $observer)
     {
@@ -649,7 +645,7 @@ class Mage_CatalogInventory_Model_Observer
         // Maybe we've already processed this quote in some event during order placement
         // e.g. call in event 'sales_model_service_quote_submit_before' and later in 'checkout_submit_all_after'
         if ($quote->getInventoryProcessed()) {
-            return;
+            return null;
         }
 
         $items = $this->_getProductsQty($quote->getAllItems());
@@ -983,8 +979,8 @@ class Mage_CatalogInventory_Model_Observer
      * some orders in one time
      * @param  Varien_Event_Observer $observer
      * @return $this
-     * @deprecated after 1.4
      */
+    #[Deprecated(message: 'after 1.4')]
     public function lockOrderInventoryData($observer)
     {
         /** @var Mage_Sales_Model_Order $order */
@@ -1004,7 +1000,7 @@ class Mage_CatalogInventory_Model_Observer
             }
         }
 
-        if (!empty($productIds)) {
+        if ($productIds !== []) {
             Mage::getSingleton('cataloginventory/stock')->lockProductItems($productIds);
         }
 
@@ -1016,8 +1012,8 @@ class Mage_CatalogInventory_Model_Observer
      *
      * @param  Varien_Event_Observer $observer
      * @return $this
-     * @deprecated after 1.4
      */
+    #[Deprecated(message: 'after 1.4')]
     public function createOrderItem($observer)
     {
         /** @var Mage_Sales_Model_Order_Item $item */
@@ -1040,8 +1036,8 @@ class Mage_CatalogInventory_Model_Observer
      *
      * @param  Varien_Event_Observer $observer
      * @return $this
-     * @deprecated after 1.4
      */
+    #[Deprecated(message: 'after 1.4')]
     public function refundOrderItem($observer)
     {
         /** @var Mage_Sales_Model_Order_Creditmemo_Item $item */

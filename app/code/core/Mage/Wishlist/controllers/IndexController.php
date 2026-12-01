@@ -34,9 +34,10 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
     /**
      * Extend preDispatch
      *
-     * @return $this|void
+     * @return null|$this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function preDispatch()
     {
         parent::preDispatch();
@@ -52,7 +53,7 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
 
         if (!Mage::getStoreConfigFlag('wishlist/general/active')) {
             $this->norouteAction();
-            return;
+            return null;
         }
 
         return $this;
@@ -95,7 +96,6 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
             }
 
             if (!$wishlist->getId() || $wishlist->getCustomerId() != $customerId) {
-                $wishlist = null;
                 Mage::throwException(
                     Mage::helper('wishlist')->__("Requested wishlist doesn't exist"),
                 );
@@ -119,7 +119,7 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
     /**
      * Display customer wishlist
      *
-     * @return Mage_Core_Controller_Varien_Action|void
+     * @return $this|void
      * @throws Mage_Core_Exception
      */
     public function indexAction()
@@ -159,7 +159,7 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
     /**
      * Adding new item
      *
-     * @return Mage_Core_Controller_Varien_Action|void
+     * @return $this|void
      * @throws Throwable
      */
     public function addAction()
@@ -327,6 +327,7 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
             return;
         }
 
+        $wishlist = false;
         try {
             $id = (int) $this->getRequest()->getParam('id');
             /** @var Mage_Wishlist_Model_Item $item */
@@ -358,13 +359,17 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
             Mage::logException($exception);
         }
 
-        $this->_redirect('*/*', ['wishlist_id' => $wishlist->getId()]);
+        if ($wishlist !== false) {
+            $this->_redirect('*/*', ['wishlist_id' => $wishlist->getId()]);
+        } else {
+            $this->_redirect('*/*/');
+        }
     }
 
     /**
      * Update wishlist item comments
      *
-     * @return Mage_Core_Controller_Varien_Action|void
+     * @return $this|void
      * @throws Mage_Core_Exception
      */
     public function updateAction()
@@ -461,7 +466,7 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
     /**
      * Remove item
      *
-     * @return Mage_Core_Controller_Varien_Action|void
+     * @return $this|void
      * @throws Mage_Core_Exception
      */
     public function removeAction()
@@ -507,7 +512,7 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
      * If Product has required options - item removed from wishlist and redirect
      * to product view page with message about needed defined required options
      *
-     * @return Mage_Core_Controller_Varien_Action
+     * @return $this
      * @throws Mage_Core_Exception
      */
     public function cartAction()
@@ -599,7 +604,7 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
     /**
      * Add cart item to wishlist and remove from cart
      *
-     * @return Mage_Core_Controller_Varien_Action|void
+     * @return $this|void
      * @throws Mage_Core_Exception
      */
     public function fromcartAction()
@@ -666,7 +671,7 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
     /**
      * Share wishlist
      *
-     * @return Mage_Core_Controller_Varien_Action|void
+     * @return $this|void
      * @throws Mage_Core_Exception
      */
     public function sendAction()
@@ -793,6 +798,13 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
             return;
         }
 
+        /** @var Mage_Wishlist_Model_Item $item */
+        $item = Mage::getModel('wishlist/item')->load($option->getWishlistItemId());
+        if ((int) $item->getId() === 0 || $this->_getWishlist($item->getWishlistId()) === false) {
+            $this->_forward('noRoute');
+            return;
+        }
+
         $optionId = null;
         if (str_starts_with($option->getCode(), Mage_Catalog_Model_Product_Type_Abstract::OPTION_PREFIX)) {
             $optionId = str_replace(Mage_Catalog_Model_Product_Type_Abstract::OPTION_PREFIX, '', $option->getCode());
@@ -815,10 +827,22 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
 
         try {
             $info      = unserialize($option->getValue(), ['allowed_classes' => false]);
+            /** @var Mage_Catalog_Model_Product_Option_Type_File $optionFile */
+            $optionFile = Mage::getModel('catalog/product_option_type_file');
+            if (!is_array($info) || !$optionFile->isValidOptionFilePath($info['quote_path'] ?? null)) {
+                throw new Exception();
+            }
+
             $filePath  = Mage::getBaseDir() . $info['quote_path'];
             $secretKey = $this->getRequest()->getParam('key');
 
-            if ($secretKey == $info['secret_key']) {
+            if (is_string($secretKey)
+                && isset($info['secret_key'])
+                && is_string($info['secret_key'])
+                && hash_equals($info['secret_key'], $secretKey)
+                && is_file($filePath)
+                && hash_equals(substr((string) md5_file($filePath), 0, 20), $secretKey)
+            ) {
                 $this->_prepareDownloadResponse($info['title'], [
                     'value' => $filePath,
                     'type'  => 'filename',

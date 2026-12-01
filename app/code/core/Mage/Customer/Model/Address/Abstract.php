@@ -12,48 +12,48 @@
  *
  * @package    Mage_Customer
  *
- * @method string getCity()
- * @method string getCountryId()
- * @method string getCustomerId()
- * @method string getFirstname()
- * @method bool   getForceProcess()
- * @method bool   getIsCustomerSaveTransaction()
- * @method bool   getIsDefaultBilling()
- * @method bool   getIsDefaultShipping()
- * @method bool   getIsPrimaryBilling()
- * @method bool   getIsPrimaryShipping()
- * @method string getLastname()
- * @method string getMiddlename()
- * @method int    getParentId()
- * @method string getPostcode()
- * @method string getPrefix()
- * @method bool   getShouldIgnoreValidation()
- * @method string getSuffix()
- * @method string getTelephone()
- * @method string getVatId()
- * @method int    getVatIsValid()
- * @method string getVatRequestDate()
- * @method string getVatRequestId()
- * @method int    getVatRequestSuccess()
- * @method $this  setCity(string $value)
- * @method $this  setCountryId(string $value)
- * @method $this  setFirstname(string $value)
- * @method $this  setForceProcess(bool $value)
- * @method $this  setIsCustomerSaveTransaction(bool $value)
- * @method $this  setIsDefaultBilling(bool $value)
- * @method $this  setIsDefaultShipping(bool $value)
- * @method $this  setIsPrimaryBilling(bool $value)
- * @method $this  setIsPrimaryShipping(bool $value)
- * @method $this  setLastname(string $value)
- * @method $this  setMiddlename(string $value)
- * @method $this  setParentId(int $value)
- * @method $this  setPostcode(string $value)
- * @method $this  setPrefix(string $value)
- * @method $this  setRegion(string $value)
- * @method $this  setStoreId(int $value)
- * @method $this  setSuffix(string $value)
- * @method $this  setTelephone(string $value)
- * @method $this  unsRegion()
+ * @method string    getCity()
+ * @method string    getCountryId()
+ * @method string    getCustomerId()
+ * @method string    getFirstname()
+ * @method bool      getForceProcess()
+ * @method bool      getIsCustomerSaveTransaction()
+ * @method null|bool getIsDefaultBilling()
+ * @method null|bool getIsDefaultShipping()
+ * @method bool      getIsPrimaryBilling()
+ * @method bool      getIsPrimaryShipping()
+ * @method string    getLastname()
+ * @method string    getMiddlename()
+ * @method int       getParentId()
+ * @method string    getPostcode()
+ * @method string    getPrefix()
+ * @method bool      getShouldIgnoreValidation()
+ * @method string    getSuffix()
+ * @method string    getTelephone()
+ * @method string    getVatId()
+ * @method int       getVatIsValid()
+ * @method string    getVatRequestDate()
+ * @method string    getVatRequestId()
+ * @method int       getVatRequestSuccess()
+ * @method $this     setCity(string $value)
+ * @method $this     setCountryId(string $value)
+ * @method $this     setFirstname(string $value)
+ * @method $this     setForceProcess(bool $value)
+ * @method $this     setIsCustomerSaveTransaction(bool $value)
+ * @method $this     setIsDefaultBilling(bool $value)
+ * @method $this     setIsDefaultShipping(bool $value)
+ * @method $this     setIsPrimaryBilling(bool $value)
+ * @method $this     setIsPrimaryShipping(bool $value)
+ * @method $this     setLastname(string $value)
+ * @method $this     setMiddlename(string $value)
+ * @method $this     setParentId(int $value)
+ * @method $this     setPostcode(string $value)
+ * @method $this     setPrefix(string $value)
+ * @method $this     setRegion(string $value)
+ * @method $this     setStoreId(int $value)
+ * @method $this     setSuffix(string $value)
+ * @method $this     setTelephone(string $value)
+ * @method $this     unsRegion()
  */
 class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
 {
@@ -183,7 +183,7 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
      */
     public function getStreetFull()
     {
-        return $this->getData('street');
+        return $this->getDataByKey('street');
     }
 
     /**
@@ -231,7 +231,7 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
      */
     public function implodeStreetAddress()
     {
-        $this->setStreet($this->getData('street'));
+        $this->setStreet($this->getDataByKey('street'));
         return $this;
     }
 
@@ -242,14 +242,12 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
      */
     public function getRegion()
     {
-        $regionId = $this->getData('region_id');
-        $region   = $this->getData('region');
+        $regionId = $this->getDataByKey('region_id');
+        $region   = $this->getDataByKey('region');
 
-        if ($regionId) {
-            if ($this->getRegionModel($regionId)->getCountryId() == $this->getCountryId()) {
-                $region = $this->getRegionModel($regionId)->getName();
-                $this->setData('region', $region);
-            }
+        if ($regionId && $this->getRegionModel($regionId)->getCountryId() == $this->getCountryId()) {
+            $region = $this->getRegionModel($regionId)->getName();
+            $this->setData('region', $region);
         }
 
         if (!empty($region) && is_string($region)) {
@@ -265,7 +263,7 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
             }
         }
 
-        return $this->getData('region');
+        return $this->getDataByKey('region');
     }
 
     /**
@@ -273,8 +271,8 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
      */
     public function getRegionCode()
     {
-        $regionId = $this->getData('region_id');
-        $region   = $this->getData('region');
+        $regionId = $this->getDataByKey('region_id');
+        $region   = $this->getDataByKey('region');
 
         if (!$regionId && is_numeric($region)) {
             if ($this->getRegionModel($region)->getCountryId() == $this->getCountryId()) {
@@ -288,7 +286,7 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
             $this->setData('region_code', $region);
         }
 
-        return $this->getData('region_code');
+        return $this->getDataByKey('region_code');
     }
 
     /**
@@ -296,8 +294,8 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
      */
     public function getRegionId()
     {
-        $regionId = $this->getData('region_id');
-        $region   = $this->getData('region');
+        $regionId = $this->getDataByKey('region_id');
+        $region   = $this->getDataByKey('region');
         if (!$regionId) {
             if (is_numeric($region)) {
                 $this->setData('region_id', $region);
@@ -309,7 +307,7 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
             }
         }
 
-        return $this->getData('region_id');
+        return $this->getDataByKey('region_id');
     }
 
     /**
@@ -317,13 +315,13 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
      */
     public function getCountry()
     {
-        /*if ($this->getData('country_id') && !$this->getData('country')) {
+        /*if ($this->getDataByKey('country_id') && !$this->getDataByKey('country')) {
             $this->setData('country', Mage::getModel('directory/country')
-                ->load($this->getData('country_id'))->getIso2Code());
+                ->load($this->getDataByKey('country_id'))->getIso2Code());
         }
-        return $this->getData('country');*/
+        return $this->getDataByKey('country');*/
         $country = $this->getCountryId();
-        return $country ? $country : $this->getData('country');
+        return $country ? $country : $this->getDataByKey('country');
     }
 
     /**
@@ -334,10 +332,8 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
      */
     public function getCountryModel()
     {
-        if (!isset(self::$_countryModels[$this->getCountryId()])) {
-            self::$_countryModels[$this->getCountryId()] = Mage::getModel('directory/country')
-                ->load($this->getCountryId());
-        }
+        self::$_countryModels[$this->getCountryId()] ??= Mage::getModel('directory/country')
+            ->load($this->getCountryId());
 
         return self::$_countryModels[$this->getCountryId()];
     }
@@ -351,20 +347,14 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
      */
     public function getRegionModel($region = null)
     {
-        if (is_null($region)) {
-            $region = $this->getRegionId();
-        }
+        $region ??= $this->getRegionId();
 
-        if (!isset(self::$_regionModels[$region])) {
-            self::$_regionModels[$region] = Mage::getModel('directory/region')->load($region);
-        }
+        self::$_regionModels[$region] ??= Mage::getModel('directory/region')->load($region);
 
         return self::$_regionModels[$region];
     }
 
-    /**
-     * @deprecated for public function format
-     */
+    #[Deprecated(message: 'for public function format')]
     public function getHtmlFormat()
     {
         return $this->getConfig()->getFormatByCode('html');
@@ -373,8 +363,8 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
     /**
      * @param  bool   $html
      * @return string
-     * @deprecated for public function format
      */
+    #[Deprecated(message: 'for public function format')]
     public function getFormated($html = false)
     {
         return $this->format($html ? 'html' : 'text');
@@ -410,6 +400,7 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeSave()
     {
         parent::_beforeSave();

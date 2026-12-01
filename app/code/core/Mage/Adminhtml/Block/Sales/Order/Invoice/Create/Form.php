@@ -19,6 +19,7 @@ class Mage_Adminhtml_Block_Sales_Order_Invoice_Create_Form extends Mage_Adminhtm
      *
      * @return Mage_Sales_Model_Order
      */
+    #[Override]
     public function getOrder()
     {
         return $this->getInvoice()->getOrder();
@@ -44,6 +45,7 @@ class Mage_Adminhtml_Block_Sales_Order_Invoice_Create_Form extends Mage_Adminhtm
         return Mage::registry('current_invoice');
     }
 
+    #[Override]
     protected function _prepareLayout()
     {
         /*  $infoBlock = $this->getLayout()->createBlock('adminhtml/sales_order_view_info')
@@ -74,6 +76,13 @@ class Mage_Adminhtml_Block_Sales_Order_Invoice_Create_Form extends Mage_Adminhtm
 
     public function canCreateShipment()
     {
+        // An order that ships with its invoice still shows the option, checked and disabled
+        if ($this->getForcedShipmentCreate() === 0
+            && !Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/ship')
+        ) {
+            return false;
+        }
+
         foreach ($this->getInvoice()->getAllItems() as $item) {
             if ($item->getOrderItem()->getQtyToShip()) {
                 return true;
@@ -97,11 +106,7 @@ class Mage_Adminhtml_Block_Sales_Order_Invoice_Create_Form extends Mage_Adminhtm
     public function canShipPartiallyItem()
     {
         $value = $this->getOrder()->getCanShipPartiallyItem();
-        if (!is_null($value) && !$value) {
-            return false;
-        }
-
-        return true;
+        return !(!is_null($value) && !$value);
     }
 
     /**

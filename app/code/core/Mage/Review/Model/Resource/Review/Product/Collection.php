@@ -45,6 +45,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         $this->_init('catalog/product');
@@ -58,6 +59,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
      *
      * @return $this
      */
+    #[Override]
     protected function _initSelect()
     {
         parent::_initSelect();
@@ -71,11 +73,10 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
      * @param  mixed $storeId
      * @return $this
      */
+    #[Override]
     public function addStoreFilter($storeId = null)
     {
-        if (is_null($storeId)) {
-            $storeId = $this->getStoreId();
-        }
+        $storeId ??= $this->getStoreId();
 
         parent::addStoreFilter($storeId);
 
@@ -83,11 +84,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
             $storeId = [$storeId];
         }
 
-        if (!empty($this->_storesIds)) {
-            $this->_storesIds = array_intersect($this->_storesIds, $storeId);
-        } else {
-            $this->_storesIds = $storeId;
-        }
+        $this->_storesIds = $this->_storesIds !== [] ? array_intersect($this->_storesIds, $storeId) : $storeId;
 
         return $this;
     }
@@ -108,11 +105,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
             $storeId = [$storeId];
         }
 
-        if (!empty($this->_storesIds)) {
-            $this->_storesIds = array_intersect($this->_storesIds, $storeId);
-        } else {
-            $this->_storesIds = $storeId;
-        }
+        $this->_storesIds = $this->_storesIds !== [] ? array_intersect($this->_storesIds, $storeId) : $storeId;
 
         return $this;
     }
@@ -126,15 +119,13 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
     {
         $adapter = $this->getConnection();
         $storesIds = $this->_storesIds;
-        if (is_null($select)) {
-            $select = $this->getSelect();
-        }
+        $select ??= $this->getSelect();
 
-        if (is_array($storesIds) && (count($storesIds) == 1)) {
+        if (is_array($storesIds) && (count($storesIds) === 1)) {
             $storesIds = array_shift($storesIds);
         }
 
-        if (is_array($storesIds) && !empty($storesIds)) {
+        if (is_array($storesIds) && $storesIds !== []) {
             $inCond = $adapter->prepareSqlCondition('store.store_id', ['in' => $storesIds]);
             $select->join(
                 ['store' => $this->_reviewStoreTable],
@@ -284,6 +275,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
      *
      * @inheritDoc
      */
+    #[Override]
     public function getAllIds($limit = null, $offset = null)
     {
         $idsSelect = clone $this->getSelect();
@@ -300,6 +292,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
      *
      * @return null|Varien_Db_Select
      */
+    #[Override]
     public function getSelectCountSql()
     {
         $select = parent::getSelectCountSql();
@@ -311,13 +304,10 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
     }
 
     /**
-     * Set order to attribute
-     *
-     * @param  string $attribute
-     * @param  string $dir
-     * @return $this
+     * @inheritDoc
      */
-    public function setOrder($attribute, $dir = 'DESC')
+    #[Override]
+    public function setOrder($attribute, $dir = self::SORT_ORDER_DESC)
     {
         switch ($attribute) {
             case 'rt.review_id':
@@ -349,6 +339,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
      * @param  string                                          $joinType
      * @return $this
      */
+    #[Override]
     public function addAttributeToFilter($attribute, $condition = null, $joinType = 'inner')
     {
         switch ($attribute) {
@@ -358,7 +349,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
             case 'rdt.title':
             case 'rdt.nickname':
             case 'rdt.detail':
-                $conditionSql = $this->_getConditionSql($attribute, $condition);
+                $conditionSql = $this->_getConditionSql((string) $attribute, $condition);
                 $this->getSelect()->where($conditionSql);
                 break;
             case 'stores':
@@ -398,6 +389,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
      * @param  string $colName
      * @return array
      */
+    #[Override]
     public function getColumnValues($colName)
     {
         $col = [];
@@ -413,6 +405,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
      *
      * @return $this
      */
+    #[Override]
     protected function _afterLoad()
     {
         parent::_afterLoad();
@@ -441,9 +434,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
                 ->where($storeIdCondition);
             $result = $adapter->fetchAll($select);
             foreach ($result as $row) {
-                if (!isset($storesToReviews[$row['review_id']])) {
-                    $storesToReviews[$row['review_id']] = [];
-                }
+                $storesToReviews[$row['review_id']] ??= [];
 
                 $storesToReviews[$row['review_id']][] = $row['store_id'];
             }
@@ -463,6 +454,7 @@ class Mage_Review_Model_Resource_Review_Product_Collection extends Mage_Catalog_
      *
      * @return $this
      */
+    #[Override]
     protected function _beforeLoad()
     {
         parent::_beforeLoad();

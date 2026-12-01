@@ -26,8 +26,6 @@ final class VisitorTest extends OpenMageTest
 
     /**
      * @group Model
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testInitServerData(): void
     {
@@ -36,18 +34,14 @@ final class VisitorTest extends OpenMageTest
 
     /**
      * @group Model
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testGetOnlineMinutesInterval(): void
     {
-        self::assertIsInt(self::$subject->getOnlineMinutesInterval());
+        self::assertIsInt(Subject::getOnlineMinutesInterval());
     }
 
     /**
      * @group Model
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testGetUrl(): void
     {
@@ -56,8 +50,6 @@ final class VisitorTest extends OpenMageTest
 
     /**
      * @group Model
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testGetFirstVisitAt(): void
     {
@@ -66,8 +58,6 @@ final class VisitorTest extends OpenMageTest
 
     /**
      * @group Model
-     * @group runInSeparateProcess
-     * @runInSeparateProcess
      */
     public function testGetLastVisitAt(): void
     {

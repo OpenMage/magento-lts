@@ -7,8 +7,6 @@
  * @package    Mage_Rss
  */
 
-use Carbon\Carbon;
-
 /**
  * Review form block
  *
@@ -19,6 +17,7 @@ class Mage_Rss_Block_Catalog_Salesrule extends Mage_Rss_Block_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         /*
@@ -33,16 +32,17 @@ class Mage_Rss_Block_Catalog_Salesrule extends Mage_Rss_Block_Abstract
      *
      * @return string
      */
+    #[Override]
     protected function _toHtml()
     {
         $storeId       = $this->_getStoreId();
         $websiteId     = Mage::app()->getStore($storeId)->getWebsiteId();
         $customerGroup = $this->_getCustomerGroupId();
-        $now           = Carbon::now()->format('Y-m-d');
+        $now           = Mage::helper('core/clock')->format('Y-m-d');
         $url           = Mage::getUrl('');
         $newUrl        = Mage::getUrl('rss/catalog/salesrule');
         $lang          = Mage::getStoreConfig('general/locale/code');
-        $title         = Mage::helper('rss')->__('%s - Discounts and Coupons', Mage::app()->getStore($storeId)->getName());
+        $title         = Mage::helper('rss')->__('%s - Discounts and Coupons', $this->escapeHtml(Mage::app()->getStore($storeId)->getName()));
 
         /** @var Mage_Rss_Model_Rss $rssObject */
         $rssObject = Mage::getModel('rss/rss');
@@ -72,7 +72,7 @@ class Mage_Rss_Block_Catalog_Salesrule extends Mage_Rss_Block_Abstract
             . '</td>'
             . '</tr></table>';
             $data = [
-                'title'       => $sr->getName(),
+                'title'       => $this->escapeHtml($sr->getName()),
                 'description' => $description,
                 'link'        => $url,
             ];

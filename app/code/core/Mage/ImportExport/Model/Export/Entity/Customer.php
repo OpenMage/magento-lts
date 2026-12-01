@@ -72,6 +72,7 @@ class Mage_ImportExport_Model_Export_Entity_Customer extends Mage_ImportExport_M
      *
      * @return $this
      */
+    #[Override]
     protected function _initWebsites()
     {
         foreach (Mage::app()->getWebsites(true) as $website) {
@@ -86,6 +87,7 @@ class Mage_ImportExport_Model_Export_Entity_Customer extends Mage_ImportExport_M
      *
      * @return Mage_Eav_Model_Entity_Collection_Abstract
      */
+    #[Override]
     protected function _prepareEntityCollection(Mage_Eav_Model_Entity_Collection_Abstract $collection)
     {
         // forced addition default billing and shipping addresses attributes
@@ -98,8 +100,8 @@ class Mage_ImportExport_Model_Export_Entity_Customer extends Mage_ImportExport_M
      * Export process and return contents of temporary file
      *
      * @return string
-     * @deprecated after ver 1.9.2.4 use $this->exportFile() instead
      */
+    #[Deprecated(message: 'after ver 1.9.2.4 use $this->exportFile() instead')]
     public function export()
     {
         $this->_prepareExport();
@@ -117,7 +119,7 @@ class Mage_ImportExport_Model_Export_Entity_Customer extends Mage_ImportExport_M
      *     'value' => path to created file
      * )
      *
-     * @return array
+     * @return array<string, int|string>
      */
     public function exportFile()
     {
@@ -136,6 +138,9 @@ class Mage_ImportExport_Model_Export_Entity_Customer extends Mage_ImportExport_M
      */
     protected function _prepareExport()
     {
+        /**
+         * @var Mage_Customer_Model_Resource_Customer_Collection $collection
+         */
         $collection = $this->_prepareEntityCollection(Mage::getResourceModel('customer/customer_collection'));
         $validAttrCodes = $this->_getExportAttrCodes();
         $writer         = $this->getWriter();
@@ -318,6 +323,7 @@ class Mage_ImportExport_Model_Export_Entity_Customer extends Mage_ImportExport_M
      *
      * @return Mage_Eav_Model_Resource_Entity_Attribute_Collection
      */
+    #[Override]
     public function filterAttributeCollection(Mage_Eav_Model_Resource_Entity_Attribute_Collection $collection)
     {
         foreach (parent::filterAttributeCollection($collection) as $attribute) {
@@ -358,7 +364,7 @@ class Mage_ImportExport_Model_Export_Entity_Customer extends Mage_ImportExport_M
     /**
      * Get Address Attributes
      *
-     * @param  Mage_Catalog_Model_Resource_Eav_Attribute $attribute
+     * @param  Mage_Eav_Model_Entity_Attribute $attribute
      * @return array
      */
     protected function _getAddressAttributeOptions($attribute)
@@ -396,11 +402,11 @@ class Mage_ImportExport_Model_Export_Entity_Customer extends Mage_ImportExport_M
         // go through all valid attribute codes
         foreach ($validAttrCodes as $attrCode) {
             $attribute = $customer->getAttribute($attrCode);
-            $attrValue = $customer->getData($attrCode);
+            $attrValue = $customer->getData($attrCode) ?? '';
 
             if ($attribute && $attribute->getFrontendInput() == 'multiselect') {
                 $optionText = (array) $attribute->getSource()->getOptionText($attrValue);
-                if ($optionText) {
+                if ($optionText !== []) {
                     $attributeMultiSelect[$attrCode] = $optionText;
                     $attrValue                       = null;
                 }

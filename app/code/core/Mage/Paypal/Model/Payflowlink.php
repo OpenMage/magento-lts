@@ -108,6 +108,7 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
      *
      * @return bool
      */
+    #[Override]
     public function validate()
     {
         return true;
@@ -119,15 +120,12 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
      * @param  null|Mage_Sales_Model_Quote $quote
      * @return bool
      */
+    #[Override]
     public function isAvailable($quote = null)
     {
         $storeId = Mage::app()->getStore($this->getStore())->getId();
         $config = Mage::getModel('paypal/config')->setStoreId($storeId);
-        if (Mage_Payment_Model_Method_Abstract::isAvailable($quote) && $config->isMethodAvailable($this->getCode())) {
-            return true;
-        }
-
-        return false;
+        return Mage_Payment_Model_Method_Abstract::isAvailable($quote) && $config->isMethodAvailable($this->getCode());
     }
 
     /**
@@ -151,6 +149,7 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
      * @param  Varien_Object $stateObject
      * @return $this
      */
+    #[Override]
     public function initialize($paymentAction, $stateObject)
     {
         switch ($paymentAction) {
@@ -213,15 +212,15 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
         }
 
         // process AVS data separately
-        $avsAddr = $this->getResponse()->getData('avsaddr');
-        $avsZip = $this->getResponse()->getData('avszip');
+        $avsAddr = $this->getResponse()->getDataByKey('avsaddr');
+        $avsZip = $this->getResponse()->getDataByKey('avszip');
         if (isset($avsAddr) && isset($avsZip)) {
             $this->getResponse()->setData('avsdata', $avsAddr . $avsZip);
         }
 
         // process Name separately
-        $firstnameParameter = $this->getResponse()->getData('billtofirstname');
-        $lastnameParameter = $this->getResponse()->getData('billtolastname');
+        $firstnameParameter = $this->getResponse()->getDataByKey('billtofirstname');
+        $lastnameParameter = $this->getResponse()->getDataByKey('billtolastname');
         if (isset($firstnameParameter) && isset($lastnameParameter)) {
             $this->getResponse()->setData('name', $firstnameParameter . ' ' . $lastnameParameter);
         }
@@ -384,6 +383,17 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
             ->setInvnum($payment->getOrder()->getIncrementId())
             ->setCustref($payment->getOrder()->getIncrementId())
             ->setPonum($payment->getOrder()->getId());
+
+        /**
+         * The cancel and decline returns cancel the customer's last order. Bind them to this order
+         * with a nonce so a forged cross-site request to those URLs cannot do the same.
+         */
+        /** @var Mage_Paypal_Helper_Checkout $checkoutHelper */
+        $checkoutHelper = Mage::helper('paypal/checkout');
+        $orderIncrementId = $payment->getOrder()->getIncrementId();
+        $request->setCancelurl($checkoutHelper->addCancelNonceToUrl($request->getCancelurl(), $orderIncrementId))
+            ->setErrorurl($checkoutHelper->addCancelNonceToUrl($request->getErrorurl(), $orderIncrementId))
+            ->setReturnurl($checkoutHelper->addCancelNonceToUrl($request->getReturnurl(), $orderIncrementId));
         //This is PaPal issue with taxes and shipping
         //->setSubtotal($this->_formatStr('%.2F', $payment->getOrder()->getBaseSubtotal()))
         //->setTaxamt($this->_formatStr('%.2F', $payment->getOrder()->getBaseTaxAmount()))
@@ -446,6 +456,7 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
      *
      * @return Mage_Paypal_Model_Payflow_Request
      */
+    #[Override]
     protected function _buildBasicRequest(Varien_Object $payment)
     {
         $request = Mage::getModel('paypal/payflow_request');
@@ -559,8 +570,8 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
      *
      * @param Varien_Object $payment
      * @param string        $txnId
-     * @deprecated since 1.6.2.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_2_0)]
     protected function _addTransaction($payment, $txnId) {}
 
     /**
@@ -568,8 +579,8 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
      *
      * @param  mixed $amount
      * @return $this
-     * @deprecated since 1.6.2.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_2_0)]
     protected function _initialize(Varien_Object $payment, $amount)
     {
         return $this;
@@ -579,8 +590,8 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
      * Check whether order review has enough data to initialize
      *
      * @param string $token
-     * @deprecated since 1.6.2.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_2_0)]
     public function prepareOrderReview($token = null) {}
 
     /**
@@ -590,8 +601,8 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
      * @param  Mage_Paypal_Model_Payment_Transaction $transaction
      * @param  string                                $txnId
      * @return $this
-     * @deprecated since 1.6.2.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_2_0)]
     protected function _authorize(Varien_Object $payment, $amount, $transaction, $txnId)
     {
         return $this;
@@ -599,9 +610,8 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
 
     /**
      * Operate with order or quote using information from silent post
-     *
-     * @deprecated since 1.6.2.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_2_0)]
     protected function _process(Varien_Object $document) {}
 
     /**
@@ -610,8 +620,8 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
      * @param  Mage_Paypal_Model_Payment_Transaction $transaction
      * @param  mixed                                 $amount
      * @return $this
-     * @deprecated since 1.6.2.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_2_0)]
     protected function _checkTransaction($transaction, $amount)
     {
         return $this;
@@ -619,9 +629,8 @@ class Mage_Paypal_Model_Payflowlink extends Mage_Paypal_Model_Payflowpro
 
     /**
      * Check response from Payflow gateway.
-     *
-     * @deprecated since 1.6.2.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_6_2_0)]
     protected function _getDocumentFromResponse()
     {
         return null;

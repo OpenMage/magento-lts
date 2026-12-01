@@ -14,6 +14,10 @@
  */
 class Mage_Adminhtml_Block_Widget_Grid_Column_Filter_Massaction extends Mage_Adminhtml_Block_Widget_Grid_Column_Filter_Checkbox
 {
+    /**
+     * @inheritDoc
+     */
+    #[Override]
     public function getCondition()
     {
         if ($this->getValue()) {

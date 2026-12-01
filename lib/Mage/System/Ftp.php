@@ -155,10 +155,8 @@ class Mage_System_Ftp
             $this->login();
         }
 
-        if (isset($params['path'])) {
-            if (!$this->chdir($params['path'])) {
-                throw new Exception("Cannot chdir after login to: {$params['path']}");
-            }
+        if (isset($params['path']) && !$this->chdir($params['path'])) {
+            throw new Exception("Cannot chdir after login to: {$params['path']}");
         }
     }
 
@@ -210,7 +208,7 @@ class Mage_System_Ftp
             return false;
         }
 
-        if ((int) $data[0] != 257) {
+        if ((int) $data[0] !== 257) {
             return false;
         }
 
@@ -439,6 +437,14 @@ class Mage_System_Ftp
     {
         $symbol = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
         $exp = floor(log($bytes) / log(1024));
+        if (!is_finite($exp)) {
+            return '';
+        }
+
+        if ($exp > count($symbol)) {
+            $exp = count($symbol) - 1;
+        }
+
         return sprintf('%.2f ' . $symbol[(string) $exp], ($bytes / 1024 ** floor($exp)));
     }
 
@@ -488,9 +494,9 @@ class Mage_System_Ftp
     /**
      * Get directory contents in PHP array
      *
-     * @param  string    $dir
-     * @param  bool      $recursive
-     * @return array
+     * @param  string               $dir
+     * @param  bool                 $recursive
+     * @return array<string, mixed>
      * @throws Exception
      */
     public function ls($dir = '/', $recursive = false)
@@ -514,12 +520,12 @@ class Mage_System_Ftp
             } elseif (!empty($rawfile)) {
                 $info = preg_split("/[\s]+/", $rawfile, 9);
                 $arraypointer[] = [
-                    'name'   => $info[8],
-                    'dir'  => $info[0][0] == 'd',
-                    'size'   => (int) $info[4],
-                    'chmod'  => self::chmodnum($info[0]),
-                    'rawdata' => $info,
-                    'raw'     => $rawfile,
+                    'name'      => $info[8],
+                    'dir'       => $info[0][0] == 'd',
+                    'size'      => (int) $info[4],
+                    'chmod'     => self::chmodnum($info[0]),
+                    'rawdata'   => $info,
+                    'raw'       => $rawfile,
                 ];
             }
         }

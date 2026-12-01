@@ -11,6 +11,9 @@
  * Adminhtml footer block
  *
  * @package    Mage_Adminhtml
+ *
+ * @method bool  getShowProfiler()
+ * @method $this setShowProfiler(bool $value)
  */
 class Mage_Adminhtml_Block_Page_Footer extends Mage_Adminhtml_Block_Template
 {
@@ -23,6 +26,7 @@ class Mage_Adminhtml_Block_Page_Footer extends Mage_Adminhtml_Block_Template
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         $this->setTemplate('page/footer.phtml');
@@ -79,23 +83,6 @@ class Mage_Adminhtml_Block_Page_Footer extends Mage_Adminhtml_Block_Template
 
     /**
      * @return $this
-     * @deprecated see setReportIssuesUrl()
-     */
-    public function setBugreportUrl(string $url)
-    {
-        return $this->setReportIssuesUrl($url);
-    }
-
-    /**
-     * @deprecated see getReportIssuesUrl()
-     */
-    public function getBugreportUrl(): string
-    {
-        return $this->getReportIssuesUrl();
-    }
-
-    /**
-     * @return $this
      */
     public function setReportIssuesUrl(string $url)
     {
@@ -105,23 +92,6 @@ class Mage_Adminhtml_Block_Page_Footer extends Mage_Adminhtml_Block_Template
     public function getReportIssuesUrl(): string
     {
         return (string) $this->_getData('report_issues_url');
-    }
-
-    /**
-     * @return $this
-     * @deprecated see setOpenMageProjectUrl()
-     */
-    public function setConnectWithMagentoUrl(string $url)
-    {
-        return $this->setOpenMageProjectUrl($url);
-    }
-
-    /**
-     * @deprecated see getOpenMageProjectUrl()
-     */
-    public function getConnectWithMagentoUrl(): string
-    {
-        return $this->getOpenMageProjectUrl();
     }
 
     /**

@@ -31,11 +31,7 @@ class Mage_Catalog_Model_Resource_Product_Compare_Item extends Mage_Core_Model_R
     public function loadByProduct(Mage_Catalog_Model_Product_Compare_Item $object, $product)
     {
         $read = $this->_getReadAdapter();
-        if ($product instanceof Mage_Catalog_Model_Product) {
-            $productId = $product->getId();
-        } else {
-            $productId = $product;
-        }
+        $productId = $product instanceof Mage_Catalog_Model_Product ? $product->getId() : $product;
 
         $select = $read->select()->from($this->getMainTable())
             ->where('product_id = ?', (int) $productId);
@@ -185,7 +181,7 @@ class Mage_Catalog_Model_Resource_Product_Compare_Item extends Mage_Core_Model_R
             }
         }
 
-        if ($delete) {
+        if ($delete !== []) {
             $this->_getWriteAdapter()->delete(
                 $this->getMainTable(),
                 $this->_getWriteAdapter()->quoteInto($this->getIdFieldName() . ' IN(?)', $delete),
@@ -224,7 +220,7 @@ class Mage_Catalog_Model_Resource_Product_Compare_Item extends Mage_Core_Model_R
             $where[] = $this->_getWriteAdapter()->quoteInto('visitor_id = ?', $visitorId);
         }
 
-        if (!$where) {
+        if ($where === []) {
             return $this;
         }
 

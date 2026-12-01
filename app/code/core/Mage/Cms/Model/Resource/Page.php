@@ -33,6 +33,7 @@ class Mage_Cms_Model_Resource_Page extends Mage_Core_Model_Resource_Db_Abstract
      * @inheritDoc
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeDelete(Mage_Core_Model_Abstract $object)
     {
         if ($object instanceof Mage_Cms_Model_Page) {
@@ -64,6 +65,7 @@ class Mage_Cms_Model_Resource_Page extends Mage_Core_Model_Resource_Db_Abstract
      * @inheritDoc
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeSave(Mage_Core_Model_Abstract $object)
     {
         /**
@@ -118,11 +120,12 @@ class Mage_Cms_Model_Resource_Page extends Mage_Core_Model_Resource_Db_Abstract
      * @inheritDoc
      * @throws Zend_Db_Exception
      */
+    #[Override]
     protected function _afterSave(Mage_Core_Model_Abstract $object)
     {
         $oldStores = $this->lookupStoreIds($object->getId());
         $newStores = (array) $object->getStores();
-        if (empty($newStores)) {
+        if ($newStores === []) {
             $newStores = (array) $object->getStoreId();
         }
 
@@ -130,7 +133,7 @@ class Mage_Cms_Model_Resource_Page extends Mage_Core_Model_Resource_Db_Abstract
         $insert = array_diff($newStores, $oldStores);
         $delete = array_diff($oldStores, $newStores);
 
-        if ($delete) {
+        if ($delete !== []) {
             $where = [
                 'page_id = ?' => (int) $object->getId(),
                 'store_id IN (?)' => $delete,
@@ -139,7 +142,7 @@ class Mage_Cms_Model_Resource_Page extends Mage_Core_Model_Resource_Db_Abstract
             $this->_getWriteAdapter()->delete($table, $where);
         }
 
-        if ($insert) {
+        if ($insert !== []) {
             $data = [];
 
             foreach ($insert as $storeId) {
@@ -161,18 +164,47 @@ class Mage_Cms_Model_Resource_Page extends Mage_Core_Model_Resource_Db_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     public function load(Mage_Core_Model_Abstract $object, $value, $field = null)
     {
         if (!is_numeric($value) && is_null($field)) {
             $field = 'identifier';
         }
 
-        return parent::load($object, $value, $field);
+        if ($object->getStoreId() === null) {
+            return parent::load($object, $value, $field);
+        }
+
+        $field ??= $this->getIdFieldName();
+
+        $read = $this->_getReadAdapter();
+
+        if (!is_null($value)) {
+            $data = $read->fetchRow(
+                $this->_getLoadSelectByStore($field, $value, $object, (int) $object->getStoreId()),
+            );
+
+            if ($data === false && (int) $object->getStoreId() !== Mage_Core_Model_App::ADMIN_STORE_ID) {
+                $data = $read->fetchRow(
+                    $this->_getLoadSelectByStore($field, $value, $object, Mage_Core_Model_App::ADMIN_STORE_ID),
+                );
+            }
+
+            if ($data !== false) {
+                $object->setData($data);
+            }
+        }
+
+        $this->unserializeFields($object);
+        $this->_afterLoad($object);
+
+        return $this;
     }
 
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _afterLoad(Mage_Core_Model_Abstract $object)
     {
         if ($object->getId()) {
@@ -185,6 +217,29 @@ class Mage_Cms_Model_Resource_Page extends Mage_Core_Model_Resource_Db_Abstract
     }
 
     /**
+     * Retrieve select object for load object data for a specific store.
+     *
+     * @param  string                                       $field
+     * @param  mixed                                        $value
+     * @param  Mage_Cms_Model_Page|Mage_Core_Model_Abstract $object
+     * @param  int                                          $storeId
+     * @return Zend_Db_Select
+     * @throws Exception
+     */
+    protected function _getLoadSelectByStore($field, $value, $object, $storeId)
+    {
+        return parent::_getLoadSelect($field, $value, $object)
+            ->join(
+                ['cms_page_store' => $this->getTable('cms/page_store')],
+                $this->getMainTable() . '.page_id = cms_page_store.page_id',
+                [],
+            )
+            ->where($this->getMainTable() . '.is_active = ?', 1)
+            ->where('cms_page_store.store_id = ?', (int) $storeId)
+            ->limit(1);
+    }
+
+    /**
      * Retrieve select object for load object data
      *
      * @param  string              $field
@@ -193,6 +248,7 @@ class Mage_Cms_Model_Resource_Page extends Mage_Core_Model_Resource_Db_Abstract
      * @return Zend_Db_Select
      * @throws Exception
      */
+    #[Override]
     protected function _getLoadSelect($field, $value, $object)
     {
         $select = parent::_getLoadSelect($field, $value, $object);
@@ -248,23 +304,15 @@ class Mage_Cms_Model_Resource_Page extends Mage_Core_Model_Resource_Db_Abstract
      */
     public function getIsUniquePageToStores(Mage_Core_Model_Abstract $object)
     {
-        if (!$object->hasStores()) {
-            $stores = [Mage_Core_Model_App::ADMIN_STORE_ID];
-        } else {
-            $stores = (array) $object->getData('stores');
-        }
+        $stores = $object->hasStores() ? (array) $object->getDataByKey('stores') : [Mage_Core_Model_App::ADMIN_STORE_ID];
 
-        $select = $this->_getLoadByIdentifierSelect($object->getData('identifier'), $stores);
+        $select = $this->_getLoadByIdentifierSelect($object->getDataByKey('identifier'), $stores);
 
         if ($object->getId()) {
             $select->where('cps.page_id <> ?', $object->getId());
         }
 
-        if ($this->_getWriteAdapter()->fetchRow($select)) {
-            return false;
-        }
-
-        return true;
+        return !$this->_getWriteAdapter()->fetchRow($select);
     }
 
     /**
@@ -274,7 +322,7 @@ class Mage_Cms_Model_Resource_Page extends Mage_Core_Model_Resource_Db_Abstract
      */
     protected function isNumericPageIdentifier(Mage_Core_Model_Abstract $object)
     {
-        return preg_match('/^\d+$/', $object->getData('identifier'));
+        return preg_match('/^\d+$/', $object->getDataByKey('identifier'));
     }
 
     /**
@@ -284,7 +332,7 @@ class Mage_Cms_Model_Resource_Page extends Mage_Core_Model_Resource_Db_Abstract
      */
     protected function isValidPageIdentifier(Mage_Core_Model_Abstract $object)
     {
-        return preg_match('/^[a-z0-9][a-z0-9_\/-]+(\.[a-z0-9_-]+)?$/', $object->getData('identifier'));
+        return preg_match('/^[a-z0-9][a-z0-9_\/-]+(\.[a-z0-9_-]+)?$/', $object->getDataByKey('identifier'));
     }
 
     public function getUsedInStoreConfigCollection(Mage_Cms_Model_Page $page, ?array $paths = []): Mage_Core_Model_Resource_Db_Collection_Abstract

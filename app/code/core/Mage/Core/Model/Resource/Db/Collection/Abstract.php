@@ -11,6 +11,8 @@
  * Abstract Core Resource Collection
  *
  * @package    Mage_Core
+ * @template T of Mage_Core_Model_Abstract
+ * @extends Varien_Data_Collection_Db<T>
  */
 abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Data_Collection_Db
 {
@@ -33,7 +35,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
     /**
      * Resource instance
      *
-     * @var Mage_Core_Model_Resource_Db_Abstract
+     * @var Mage_Core_Model_Resource_Db_Abstract|Mage_Core_Model_Resource_Db_Collection_Abstract
      */
     protected $_resource = null;
 
@@ -185,6 +187,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
      * @return Varien_Db_Select
      * @throws Zend_Db_Select_Exception
      */
+    #[Override]
     public function getSelect()
     {
         if ($this->_select && $this->_fieldsToSelectChanged) {
@@ -294,9 +297,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
         }
 
         if (is_array($field)) {
-            if ($this->_fieldsToSelect === null) {
-                $this->_fieldsToSelect = $this->_getInitialFieldsToSelect();
-            }
+            $this->_fieldsToSelect ??= $this->_getInitialFieldsToSelect();
 
             foreach ($field as $key => $value) {
                 $this->addFieldToSelect(
@@ -397,9 +398,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
     protected function _init($model, $resourceModel = null)
     {
         $this->setModel($model);
-        if (is_null($resourceModel)) {
-            $resourceModel = $model;
-        }
+        $resourceModel ??= $model;
 
         $this->setResourceModel($resourceModel);
         return $this;
@@ -484,6 +483,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
      * @throws Mage_Core_Exception
      * @throws Zend_Db_Select_Exception
      */
+    #[Override]
     public function getAllIds()
     {
         $idsSelect = clone $this->getSelect();
@@ -500,6 +500,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
      * @return array
      * @throws Zend_Db_Select_Exception
      */
+    #[Override]
     public function getData()
     {
         if ($this->_data === null) {
@@ -578,6 +579,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
      *
      * @return $this
      */
+    #[Override]
     protected function _beforeLoad()
     {
         parent::_beforeLoad();
@@ -610,7 +612,6 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
      */
     public function resetItemsDataChanged()
     {
-        /** @var Varien_Object $item */
         foreach ($this->_items as $item) {
             $item->setDataChanges(false);
         }
@@ -623,10 +624,10 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
      *
      * @return $this
      */
+    #[Override]
     protected function _afterLoad()
     {
         parent::_afterLoad();
-        /** @var Varien_Object $item */
         foreach ($this->_items as $item) {
             $item->setOrigData();
             if ($this->_resetItemsDataChanged) {
@@ -639,6 +640,20 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
             Mage::dispatchEvent($this->_eventPrefix . '_load_after', [
                 $this->_eventObject => $this,
             ]);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Delete all the entities in the collection
+     *
+     * @return $this
+     */
+    public function delete()
+    {
+        foreach ($this->getItems() as $item) {
+            $item->delete();
         }
 
         return $this;
@@ -663,6 +678,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
      *
      * @return bool
      */
+    #[Override]
     protected function _canUseCache()
     {
         return Mage::app()->useCache('collections') && !empty($this->_cacheConf);
@@ -674,6 +690,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
      * @param  Zend_Db_Select $select
      * @return false|string
      */
+    #[Override]
     protected function _loadCache($select)
     {
         return Mage::app()->loadCache($this->_getSelectCacheId($select));
@@ -686,6 +703,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
      * @param  Zend_Db_Select $select
      * @return $this
      */
+    #[Override]
     protected function _saveCache($data, $select)
     {
         Mage::app()->saveCache(serialize($data), $this->_getSelectCacheId($select), $this->_getCacheTags());
@@ -697,6 +715,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
      *
      * @return array
      */
+    #[Override]
     protected function _getCacheTags()
     {
         $tags = parent::_getCacheTags();

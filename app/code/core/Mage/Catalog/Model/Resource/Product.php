@@ -48,8 +48,9 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
     /**
      * Default product attributes
      *
-     * @return array
+     * @return array<int, string>
      */
+    #[Override]
     protected function _getDefaultAttributes()
     {
         return ['entity_id', 'entity_type_id', 'attribute_set_id', 'type_id', 'created_at', 'updated_at'];
@@ -66,11 +67,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
     {
         $adapter = $this->_getReadAdapter();
 
-        if ($product instanceof Mage_Catalog_Model_Product) {
-            $productId = $product->getId();
-        } else {
-            $productId = $product;
-        }
+        $productId = $product instanceof Mage_Catalog_Model_Product ? $product->getId() : $product;
 
         $select = $adapter->select()
             ->from($this->_productWebsiteTable, 'website_id')
@@ -93,9 +90,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
         $productsWebsites = [];
         foreach ($this->_getWriteAdapter()->fetchAll($select) as $productInfo) {
             $productId = $productInfo['product_id'];
-            if (!isset($productsWebsites[$productId])) {
-                $productsWebsites[$productId] = [];
-            }
+            $productsWebsites[$productId] ??= [];
 
             $productsWebsites[$productId][] = $productInfo['website_id'];
         }
@@ -147,6 +142,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
      * @inheritDoc
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeSave(Varien_Object $object)
     {
         /**
@@ -176,6 +172,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
      * @inheritDoc
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _afterSave(Varien_Object $object)
     {
         $this->_saveWebsiteIds($object)
@@ -204,7 +201,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
         $insert = array_diff($websiteIds, $oldWebsiteIds);
         $delete = array_diff($oldWebsiteIds, $websiteIds);
 
-        if (!empty($insert)) {
+        if ($insert !== []) {
             $data = [];
             foreach ($insert as $websiteId) {
                 $data[] = [
@@ -226,7 +223,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
             $adapter->delete($this->_productWebsiteTable, $condition);
         }
 
-        if (!empty($insert) || !empty($delete)) {
+        if ($insert !== [] || $delete !== []) {
             $product->setIsChangedWebsites(true);
         }
 
@@ -257,7 +254,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
         $delete = array_diff($oldCategoryIds, $categoryIds);
 
         $write = $this->_getWriteAdapter();
-        if (!empty($insert)) {
+        if ($insert !== []) {
             $data = [];
             foreach ($insert as $categoryId) {
                 if (empty($categoryId)) {
@@ -271,7 +268,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
                 ];
             }
 
-            if ($data) {
+            if ($data !== []) {
                 $write->insertMultiple($this->_productCategoryTable, $data);
             }
         }
@@ -286,7 +283,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
             $write->delete($this->_productCategoryTable, $where);
         }
 
-        if (!empty($insert) || !empty($delete)) {
+        if ($insert !== [] || $delete !== []) {
             $object->setAffectedCategoryIds(array_merge($insert, $delete));
             $object->setIsChangedCategories(true);
         }
@@ -392,7 +389,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
             $storeId    = $store->getId();
             $websiteId  = $store->getWebsiteId();
 
-            if (is_array($product) && !empty($product)) {
+            if (is_array($product) && $product !== []) {
                 $condition[] = $adapter->quoteInto('product_id IN (?)', $product);
             }
 
@@ -483,7 +480,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
             ->where('t_v_default.store_id = ?', 0)
             ->where(sprintf('%s = ?', $valueCondition), Mage_Catalog_Model_Product_Status::STATUS_ENABLED);
 
-        if (is_array($product) && !empty($product)) {
+        if (is_array($product) && $product !== []) {
             $select->where('t_v_default.entity_id IN (?)', $product);
         }
 
@@ -534,6 +531,7 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
      *
      * @return string
      */
+    #[Override]
     public function getDefaultAttributeSourceModel()
     {
         return 'eav/entity_attribute_source_table';
@@ -568,7 +566,6 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
      */
     public function duplicate($oldId, $newId)
     {
-        $adapter = $this->_getWriteAdapter();
         $eavTables = ['datetime', 'decimal', 'int', 'text', 'varchar'];
         $mediaImageAttributeSkipIds = [];
         $adapter = $this->_getWriteAdapter();
@@ -638,21 +635,25 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
     /**
      * Get SKU through product identifiers
      *
-     * @return array
+     * @param  list<int|string>                            $productIds
+     * @return list<array{entity_id: string, sku: string}>
      */
     public function getProductsSku(array $productIds)
     {
         $select = $this->_getReadAdapter()->select()
             ->from($this->getTable('catalog/product'), ['entity_id', 'sku'])
             ->where('entity_id IN (?)', $productIds);
-        return $this->_getReadAdapter()->fetchAll($select);
+
+        /** @var list<array{entity_id: string, sku: string}> $result */
+        $result = $this->_getReadAdapter()->fetchAll($select);
+        return $result;
     }
 
     /**
      * @param  Mage_Catalog_Model_Product $object
-     * @return array
-     * @deprecated after 1.4.2.0
+     * @return array<void>
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_2_0)]
     public function getParentProductIds($object)
     {
         return [];

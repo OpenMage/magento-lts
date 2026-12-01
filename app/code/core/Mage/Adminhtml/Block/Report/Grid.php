@@ -16,6 +16,8 @@
  */
 class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
 {
+    protected string $_eventPrefix = 'adminhtml_report_grid';
+
     protected $_storeSwitcherVisibility = true;
 
     protected $_dateFilterVisibility = true;
@@ -61,12 +63,13 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
         $this->setPagerVisibility(false);
         $this->setTemplate('report/grid.phtml');
         $this->setUseAjax(false);
-        $this->setCountTotals(true);
+        $this->setCountTotals();
     }
 
     /**
      * @return $this
      */
+    #[Override]
     protected function _prepareLayout()
     {
         $this->setChild(
@@ -93,6 +96,7 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _prepareColumns()
     {
         foreach ($this->_columns as $_column) {
@@ -106,13 +110,12 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
      * @return $this
      * @throws Exception
      */
+    #[Override]
     protected function _prepareCollection()
     {
-        $filter = $this->getParam($this->getVarNameFilter(), null);
+        $filter = $this->getParam($this->getVarNameFilter());
 
-        if (is_null($filter)) {
-            $filter = $this->_defaultFilter;
-        }
+        $filter ??= $this->_defaultFilter;
 
         if (is_string($filter)) {
             $data = [];
@@ -148,10 +151,9 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
              * Validate from and to date
              */
             try {
-                $from = $this->getLocale()->date($this->getFilter('report_from'), Zend_Date::DATE_SHORT, null, false);
-                $to   = $this->getLocale()->date($this->getFilter('report_to'), Zend_Date::DATE_SHORT, null, false);
-
-                $collection->setInterval($from, $to);
+                $dateFrom = $this->getLocale()->date($this->getFilter('report_from'), Zend_Date::DATE_SHORT, null, false);
+                $dateTo   = $this->getLocale()->date($this->getFilter('report_to'), Zend_Date::DATE_SHORT, null, false);
+                $collection->setInterval($dateFrom, $dateTo);
             } catch (Exception) {
                 $this->_errors[] = Mage::helper('reports')->__('Invalid date specified.');
             }
@@ -174,7 +176,7 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
         // And then array_intersect with post data for prevent unauthorized stores reports
         $storeIds = array_intersect($allowedStoreIds, $storeIds);
         // If selected all websites or unauthorized stores use only allowed
-        if (empty($storeIds)) {
+        if ($storeIds === []) {
             $storeIds = $allowedStoreIds;
         }
 
@@ -201,6 +203,7 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
      * @param  array $data
      * @return $this
      */
+    #[Override]
     protected function _setFilterValues($data)
     {
         foreach (array_keys($data) as $name) {
@@ -369,6 +372,7 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
      * @return $this
      * @throws Exception
      */
+    #[Override]
     public function addExportType($url, $label)
     {
         $this->_exportTypes[] = new Varien_Object(
@@ -377,7 +381,7 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
                     $url,
                     [
                         '_current' => true,
-                        'filter' => $this->getParam($this->getVarNameFilter(), null),
+                        'filter' => $this->getParam($this->getVarNameFilter()),
                     ],
                 ),
                 'label' => $label,
@@ -389,20 +393,20 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
     /**
      * @throws Exception
      */
-    public function getReport($from, $to)
+    public function getReport($dateFrom, $dateTo)
     {
-        if ($from == '') {
-            $from = $this->getFilter('report_from');
+        if ($dateFrom == '') {
+            $dateFrom = $this->getFilter('report_from');
         }
 
-        if ($to == '') {
-            $to = $this->getFilter('report_to');
+        if ($dateTo == '') {
+            $dateTo = $this->getFilter('report_to');
         }
 
         $totalObj = Mage::getModel('reports/totals');
-        $this->setTotals($totalObj->countTotals($this, $from, $to));
+        $this->setTotals($totalObj->countTotals($this, $dateFrom, $dateTo));
         $this->addGrandTotals($this->getTotals());
-        return $this->getCollection()->getReport($from, $to);
+        return $this->getCollection()->getReport($dateFrom, $dateTo);
     }
 
     public function addGrandTotals($total)
@@ -452,6 +456,7 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
      * @throws Exception
      * @throws Zend_Date_Exception
      */
+    #[Override]
     public function getCsv()
     {
         $csv = '';
@@ -489,7 +494,7 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
                 foreach ($this->_columns as $column) {
                     $j++;
                     if (!$column->getIsSystem()) {
-                        $data[] = ($j == 1)
+                        $data[] = ($j === 1)
                                 ? '"' . $this->__('Subtotal') . '"'
                                 : '"' . str_replace('"', '""', $column->getRowField($this->getTotals())) . '"';
                     }
@@ -520,6 +525,7 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
      * @throws Exception
      * @throws Zend_Date_Exception
      */
+    #[Override]
     public function getExcel($filename = '')
     {
         $this->_prepareGrid();
@@ -553,7 +559,7 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
                 foreach ($this->_columns as $column) {
                     $j++;
                     if (!$column->getIsSystem()) {
-                        $row[] = ($j == 1) ? $this->__('Subtotal') : $column->getRowField($this->getTotals());
+                        $row[] = ($j === 1) ? $this->__('Subtotal') : $column->getRowField($this->getTotals());
                     }
                 }
 
@@ -599,6 +605,7 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
     /**
      * @return string
      */
+    #[Override]
     public function getEmptyText()
     {
         return $this->__('No records found for this period.');
@@ -607,14 +614,11 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
     /**
      * @return bool
      */
+    #[Override]
     public function getCountTotals()
     {
         $totals = $this->getGrandTotals()->getData();
-        if (parent::getCountTotals() && count($totals)) {
-            return true;
-        }
-
-        return false;
+        return parent::getCountTotals() && count($totals);
     }
 
     /**

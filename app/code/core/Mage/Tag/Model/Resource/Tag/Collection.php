@@ -31,7 +31,7 @@ class Mage_Tag_Model_Resource_Tag_Collection extends Mage_Core_Model_Resource_Db
     /**
      * Mapping for fields
      *
-     * @var array
+     * @inheritDoc
      */
     public $_map               = [
         'fields' => [
@@ -54,6 +54,7 @@ class Mage_Tag_Model_Resource_Tag_Collection extends Mage_Core_Model_Resource_Db
      * @param  bool  $logQuery
      * @return $this
      */
+    #[Override]
     public function load($printQuery = false, $logQuery = false)
     {
         if ($this->isLoaded()) {
@@ -74,25 +75,12 @@ class Mage_Tag_Model_Resource_Tag_Collection extends Mage_Core_Model_Resource_Db
      *
      * @param  string $table
      * @return $this
-     * @deprecated after 1.3.2.3
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_3_2_3)]
     public function setJoinFlag($table)
     {
         $this->setFlag($table, true);
         return $this;
-    }
-
-    /**
-     * Get flag's status about joined table.
-     * getFlag method must be used in future.
-     *
-     * @param  string $table
-     * @return bool
-     * @deprecated after 1.3.2.3
-     */
-    public function getJoinFlag($table)
-    {
-        return $this->getFlag($table);
     }
 
     /**
@@ -101,8 +89,8 @@ class Mage_Tag_Model_Resource_Tag_Collection extends Mage_Core_Model_Resource_Db
      *
      * @param  string $table
      * @return $this
-     * @deprecated after 1.3.2.3
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_3_2_3)]
     public function unsetJoinFlag($table = null)
     {
         $this->setFlag($table, false);
@@ -218,9 +206,7 @@ class Mage_Tag_Model_Resource_Tag_Collection extends Mage_Core_Model_Resource_Db
             $tagsRaw = $this->getConnection()->fetchAll($select);
 
             foreach ($tagsRaw as $tag) {
-                if (!isset($tagsStores[$tag['tag_id']])) {
-                    $tagsStores[$tag['tag_id']] = [];
-                }
+                $tagsStores[$tag['tag_id']] ??= [];
 
                 $tagsStores[$tag['tag_id']][] = $tag['store_id'];
             }
@@ -244,6 +230,7 @@ class Mage_Tag_Model_Resource_Tag_Collection extends Mage_Core_Model_Resource_Db
      * @param  null|array|int|string $condition
      * @return $this
      */
+    #[Override]
     public function addFieldToFilter($field, $condition = null)
     {
         if ($this->getFlag('relation') && $field == 'popularity') {
@@ -267,6 +254,7 @@ class Mage_Tag_Model_Resource_Tag_Collection extends Mage_Core_Model_Resource_Db
      *
      * @return Varien_Db_Select
      */
+    #[Override]
     public function getSelectCountSql()
     {
         $select = parent::getSelectCountSql();

@@ -37,9 +37,8 @@ class Mage_Paypal_Model_Cart
 
     /**
      * Rendered cart items
-     * Array of Varien_Objects
      *
-     * @var array
+     * @var array<void>|Varien_Object[]
      */
     protected $_items = [];
 
@@ -288,7 +287,6 @@ class Mage_Paypal_Model_Cart
         $lastRegularItemKey = array_key_last($this->_items);
 
         // regular totals
-        $shippingDescription = '';
         if ($this->_salesEntity instanceof Mage_Sales_Model_Order) {
             $shippingDescription = $this->_salesEntity->getShippingDescription();
             $this->_totals = [
@@ -332,11 +330,11 @@ class Mage_Paypal_Model_Cart
         }
 
         $shippingItemId = $this->_renderTotalLineItemDescriptions(self::TOTAL_SHIPPING, $shippingDescription);
-        if ($this->_isShippingAsItem && (float) $this->_totals[self::TOTAL_SHIPPING]) {
+        if ($this->_isShippingAsItem && $this->_totals[self::TOTAL_SHIPPING]) {
             $this->addItem(
                 Mage::helper('paypal')->__('Shipping'),
                 1,
-                (float) $this->_totals[self::TOTAL_SHIPPING],
+                $this->_totals[self::TOTAL_SHIPPING],
                 $shippingItemId,
             );
         }
@@ -413,7 +411,7 @@ class Mage_Paypal_Model_Cart
          * see http://php.net/float
          */
         // match sum of all the items and totals to the reference amount
-        if (sprintf('%.4F', $sum) != sprintf('%.4F', $referenceAmount)) {
+        if (sprintf('%.4F', $sum) !== sprintf('%.4F', $referenceAmount)) {
             $adjustment = $sum - $referenceAmount;
             $this->_totals[self::TOTAL_SUBTOTAL] -= $adjustment;
         }

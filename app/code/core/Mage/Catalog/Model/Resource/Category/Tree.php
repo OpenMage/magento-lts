@@ -325,11 +325,7 @@ class Mage_Catalog_Model_Resource_Category_Tree extends Varien_Data_Tree_Dbp
      */
     protected function _getItemIsActive($id)
     {
-        if (!in_array($id, $this->_inactiveItems)) {
-            return true;
-        }
-
-        return false;
+        return !in_array($id, $this->_inactiveItems);
     }
 
     /**
@@ -341,9 +337,7 @@ class Mage_Catalog_Model_Resource_Category_Tree extends Varien_Data_Tree_Dbp
      */
     public function getCollection($sorted = false)
     {
-        if (is_null($this->_collection)) {
-            $this->_collection = $this->_getDefaultCollection($sorted);
-        }
+        $this->_collection ??= $this->_getDefaultCollection($sorted);
 
         return $this->_collection;
     }
@@ -421,6 +415,7 @@ class Mage_Catalog_Model_Resource_Category_Tree extends Varien_Data_Tree_Dbp
      * @throws Exception
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function move($node, $newParent, $prevNode = null)
     {
         $this->_beforeMove($node, $newParent, $prevNode);
@@ -496,7 +491,7 @@ class Mage_Catalog_Model_Resource_Category_Tree extends Varien_Data_Tree_Dbp
                 // phpcs:ignore Ecg.Performance.Loop.ArraySize
                 $pathIds[count($pathIds) - 1] = '%';
                 $path = implode('/', $pathIds);
-                $where["$levelField=$level AND $pathField LIKE '$path'"] = true;
+                $where["{$levelField}={$level} AND {$pathField} LIKE '{$path}'"] = true;
                 array_pop($pathIds);
                 $level--;
             }
@@ -552,16 +547,12 @@ class Mage_Catalog_Model_Resource_Category_Tree extends Varien_Data_Tree_Dbp
         }
 
         $result = [];
-        if (!empty($pathIds)) {
-            if ($addCollectionData) {
-                $select = $this->_createCollectionDataSelect(false);
-            } else {
-                $select = clone $this->_select;
-            }
+        if ($pathIds !== []) {
+            $select = $addCollectionData ? $this->_createCollectionDataSelect(false) : clone $this->_select;
 
             $select
                 ->where('e.entity_id IN(?)', $pathIds)
-                ->order($this->_conn->getLengthSql('e.path') . ' ' . Varien_Db_Select::SQL_ASC);
+                ->order(new Zend_Db_Expr($this->_conn->getLengthSql('e.path') . ' ' . Varien_Db_Select::SQL_ASC));
             $result = $this->_conn->fetchAll($select);
             $this->_updateAnchorProductCount($result);
         }

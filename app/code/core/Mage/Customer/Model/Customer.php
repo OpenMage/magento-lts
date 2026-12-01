@@ -7,6 +7,7 @@
  * @package    Mage_Customer
  */
 
+use Carbon\Carbon;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 
 /**
@@ -22,7 +23,6 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * @method null|int                                         getDefaultBilling()
  * @method null|int                                         getDefaultShipping()
  * @method int                                              getDisableAutoGroupChange()
- * @method null|string                                      getDob()
  * @method string                                           getEmail()
  * @method string                                           getFirstname()
  * @method bool                                             getForceConfirmed()
@@ -53,7 +53,6 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * @method int                                              getTagId()
  * @method string                                           getTaxvat()
  * @method int                                              getWebsiteId()
- * @method bool                                             hasIsChangePassword()
  * @method bool                                             hasIsSubscribed()
  * @method bool                                             hasSkipConfirmationIfEmail()
  * @method bool                                             hasStoreId()
@@ -62,7 +61,6 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * @method $this                                            setCustomerId(null|int $value)
  * @method $this                                            setDefaultBilling(null|int $value)
  * @method $this                                            setDefaultShipping(null|int $value)
- * @method $this                                            setDob(string  $value)
  * @method $this                                            setEmail(string $value)
  * @method $this                                            setFirstname(string $value)
  * @method $this                                            setForceConfirmed(bool $value)
@@ -148,8 +146,8 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
 
     /**
      * Minimum Password Length
-     * @deprecated Use getMinPasswordLength() method instead
      */
+    #[Deprecated(message: 'Use getMinPasswordLength() method instead')]
     public const MINIMUM_PASSWORD_LENGTH = Mage_Core_Model_App::ABSOLUTE_MIN_PASSWORD_LENGTH;
 
     /**
@@ -222,7 +220,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
     /**
      * Model cache tag for clear cache in after save and after delete
      *
-     * @var string
+     * @inheritDoc
      */
     protected $_cacheTag = self::CACHE_TAG;
 
@@ -308,6 +306,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */
+    #[Override]
     protected function _beforeSave()
     {
         parent::_beforeSave();
@@ -474,11 +473,9 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      */
     public function getAttributes()
     {
-        if ($this->_attributes === null) {
-            $this->_attributes = $this->_getResource()
-            ->loadAllAttributes($this)
-            ->getSortedAttributes();
-        }
+        $this->_attributes ??= $this->_getResource()
+        ->loadAllAttributes($this)
+        ->getSortedAttributes();
 
         return $this->_attributes;
     }
@@ -660,7 +657,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
     /**
      * Retrieve ids of default addresses
      *
-     * @return array
+     * @return array<int, int>
      */
     public function getPrimaryAddressIds()
     {
@@ -735,7 +732,11 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
             return false;
         }
 
-        return ($address->getId() == $this->getDefaultBilling()) || ($address->getId() == $this->getDefaultShipping());
+        if ($address->getId() == $this->getDefaultBilling()) {
+            return true;
+        }
+
+        return $address->getId() == $this->getDefaultShipping();
     }
 
     /**
@@ -805,7 +806,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      */
     public function getRandomConfirmationKey()
     {
-        return md5(uniqid());
+        return bin2hex(random_bytes(16));
     }
 
     /**
@@ -959,7 +960,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
             $this->setData('group_id', $groupId);
         }
 
-        return $this->getData('group_id');
+        return $this->getDataByKey('group_id');
     }
 
     /**
@@ -971,11 +972,11 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      */
     public function getTaxClassId()
     {
-        if (!$this->getData('tax_class_id')) {
+        if (!$this->getDataByKey('tax_class_id')) {
             $this->setTaxClassId(Mage::getModel('customer/group')->getTaxClassId($this->getGroupId()));
         }
 
-        return $this->getData('tax_class_id');
+        return $this->getDataByKey('tax_class_id');
     }
 
     /**
@@ -987,11 +988,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      */
     public function isInStore($store)
     {
-        if ($store instanceof Mage_Core_Model_Store) {
-            $storeId = $store->getId();
-        } else {
-            $storeId = $store;
-        }
+        $storeId = $store instanceof Mage_Core_Model_Store ? $store->getId() : $store;
 
         $availableStores = $this->getSharedStoreIds();
         return in_array($storeId, $availableStores);
@@ -1100,7 +1097,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
             message: Mage::helper('customer')->__('Invalid email address "%s".', $email),
         ));
 
-        if (!$this->hasIsChangePassword() || $this->getIsChangePassword()) {
+        if ($this->getIsChangePassword()) {
             $violations->append($this->getPasswordValidator(value: $this->getPassword()));
 
             $violations->append($validator->validateIdentical(
@@ -1112,7 +1109,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
 
         $entityType = Mage::getSingleton('eav/config')->getEntityType('customer');
 
-        $violations->append($validator->validateDate(
+        $violations->append($validator->validateDateTime(
             value: trim((string) $this->getDob()),
             message: Mage::helper('customer')->__('The Date of Birth is not a valid date.'),
             empty: !$this->shouldValidateDob($entityType),
@@ -1134,7 +1131,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
         }
 
         $errors = $validator->getErrorMessages($violations);
-        if (!$errors) {
+        if (!$errors instanceof ArrayObject) {
             return true;
         }
 
@@ -1159,7 +1156,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
         ));
 
         $errors = $validator->getErrorMessages($violations);
-        if (!$errors) {
+        if (!$errors instanceof ArrayObject) {
             return true;
         }
 
@@ -1216,14 +1213,14 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
         }
 
         if (empty($row['entity_id'])) {
-            if ($this->getData('entity_id')) {
+            if ($this->getDataByKey('entity_id')) {
                 $this->addError(Mage::helper('customer')->__(
                     'The customer email (%s) already exists, skipping the record, line: %s',
                     $row['email'],
                     $line,
                 ));
             }
-        } elseif ($row['entity_id'] != $this->getData('entity_id')) {
+        } elseif ($row['entity_id'] != $this->getDataByKey('entity_id')) {
             $this->addError(Mage::helper('customer')->__(
                 'The customer ID and email did not match, skipping the record, line: %s',
                 $line,
@@ -1435,7 +1432,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      *
      * @param  null|string $error
      * @param  string      $line
-     * @return false|void
+     * @return null|false
      * @throws Exception
      */
     public function printError($error, $line = null)
@@ -1453,6 +1450,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
         }
 
         echo '</li>';
+        return null;
     }
 
     /**
@@ -1468,13 +1466,13 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
         $usca   = ['US', 'CA'];
         $prefix = $type ? $type . '_' : '';
 
-        if ($data) {
+        if ($data !== []) {
             foreach ($fields as $field) {
                 if (!isset($data[$prefix . $field])) {
                     return false;
                 }
 
-                if ($field == 'country'
+                if ($field === 'country'
                     && in_array(strtolower($data[$prefix . $field]), $usca)
                 ) {
                     if (!isset($data[$prefix . 'region'])) {
@@ -1502,6 +1500,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      *
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeDelete()
     {
         $this->_protectFromNonAdmin();
@@ -1628,7 +1627,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      */
     public function getEntityTypeId()
     {
-        $entityTypeId = $this->getData('entity_type_id');
+        $entityTypeId = $this->getDataByKey('entity_type_id');
         if (!$entityTypeId) {
             $entityTypeId = $this->getEntityType()->getId();
             $this->setData('entity_type_id', $entityTypeId);
@@ -1667,7 +1666,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      */
     public function changeResetPasswordLinkToken($newResetPasswordLinkToken)
     {
-        if (!is_string($newResetPasswordLinkToken) || empty($newResetPasswordLinkToken)) {
+        if (!is_string($newResetPasswordLinkToken) || $newResetPasswordLinkToken === '') {
             throw Mage::exception(
                 'Mage_Core',
                 Mage::helper('customer')->__('Invalid password reset token.'),
@@ -1691,7 +1690,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      */
     public function changeResetPasswordLinkCustomerId($newResetPasswordLinkCustomerId)
     {
-        if (!is_string($newResetPasswordLinkCustomerId) || empty($newResetPasswordLinkCustomerId)) {
+        if (!is_string($newResetPasswordLinkCustomerId) || $newResetPasswordLinkCustomerId === '') {
             throw Mage::exception(
                 'Mage_Core',
                 Mage::helper('customer')->__('Invalid password reset customer Id.'),
@@ -1738,8 +1737,8 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      */
     public function cleanPasswordsValidationData()
     {
-        $this->setData('password', null);
-        $this->setData('password_confirmation', null);
+        $this->setData('password');
+        $this->setData('password_confirmation');
         return $this;
     }
 
@@ -1787,5 +1786,25 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
         /** @var Mage_Customer_Model_Attribute $model */
         $model = Mage::getModel('customer/attribute');
         return $model;
+    }
+
+    public function setDob(?string $dob)
+    {
+        if (is_string($dob) && $dob !== '') {
+            $dob = Carbon::parse($dob)
+                ->setHour(0)
+                ->setMinute(0)
+                ->setSecond(0)
+                ->toDateTimeString();
+        }
+
+        $this->setData('dob', $dob);
+
+        return $this;
+    }
+
+    public function getDob(): ?string
+    {
+        return $this->getDataByKey('dob');
     }
 }

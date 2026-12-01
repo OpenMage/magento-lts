@@ -43,7 +43,7 @@
         <?php $_prevOptionId = $attributes['option_id'] ?>
         <?php endif ?>
     <?php endif ?>
-    <tr<?php echo (++$_index==$_count && !$_showlastRow)?' class="border"':'' ?>>
+    <tr<?php echo (++$_index === $_count && !$_showlastRow)?' class="border"':'' ?>>
         <?php if (!$_item->getOrderItem()->getParentItem()): ?>
         <td><h5 class="title"><?php echo $this->escapeHtml($_item->getName()) ?></h5>
             <div>
@@ -298,9 +298,9 @@
                     <?php if (isset($option['custom_view']) && $option['custom_view']): ?>
                         <?php echo $option['value'];?>
                     <?php else: ?>
-                        <?php echo Mage::helper('core/string')->truncate($option['value'], 55, '', $_remainder);?>
+                        <?php echo $this->escapeHtml(Mage::helper('core/string')->truncate($option['value'], 55, '', $_remainder));?>
                         <?php if ($_remainder):?>
-                            ... <span id="<?php echo $_id = 'id' . uniqid()?>"><?php echo $_remainder ?></span>
+                            ... <span id="<?php echo $_id = 'id' . uniqid()?>"><?php echo $this->escapeHtml($_remainder) ?></span>
                             <script type="text/javascript">
                             $('<?php echo $_id ?>').hide();
                             $('<?php echo $_id ?>').up().observe('mouseover', function(){$('<?php echo $_id ?>').show();});

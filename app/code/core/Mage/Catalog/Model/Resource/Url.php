@@ -208,7 +208,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
             ->where('request_path IN (?)', $paths);
         $data = $adapter->fetchCol($select, ['store_id' => $storeId]);
         $paths = array_diff($paths, $data);
-        if (empty($paths)) {
+        if ($paths === []) {
             return false;
         }
 
@@ -241,11 +241,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
 
             // Check maybe we request products and root category id is within categoryIds,
             // it's a separate case because root category products are stored with NULL categoryId
-            if ($productIds) {
-                $addNullCategory = in_array($this->getStores($storeId)->getRootCategoryId(), $catIds);
-            } else {
-                $addNullCategory = false;
-            }
+            $addNullCategory = $productIds && in_array($this->getStores($storeId)->getRootCategoryId(), $catIds);
 
             // Compose optimal condition
             if ($addNullCategory) {
@@ -289,20 +285,18 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
             Mage::throwException(Mage::helper('catalog')->__('An error occurred while saving the URL rewrite'));
         }
 
-        if ($rewrite && $rewrite->getId()) {
-            if ($rewriteData['request_path'] != $rewrite->getRequestPath()) {
-                // Update existing rewrites history and avoid chain redirects
-                $where = ['target_path = ?' => $rewrite->getRequestPath()];
-                if ($rewrite->getStoreId()) {
-                    $where['store_id = ?'] = (int) $rewrite->getStoreId();
-                }
-
-                $adapter->update(
-                    $this->getMainTable(),
-                    ['target_path' => $rewriteData['request_path']],
-                    $where,
-                );
+        if ($rewrite && $rewrite->getId() && $rewriteData['request_path'] != $rewrite->getRequestPath()) {
+            // Update existing rewrites history and avoid chain redirects
+            $where = ['target_path = ?' => $rewrite->getRequestPath()];
+            if ($rewrite->getStoreId()) {
+                $where['store_id = ?'] = (int) $rewrite->getStoreId();
             }
+
+            $adapter->update(
+                $this->getMainTable(),
+                ['target_path' => $rewriteData['request_path']],
+                $where,
+            );
         }
 
         unset($rewriteData);
@@ -345,6 +339,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
                 'entity_type_id' => $attribute->getEntityTypeId(),
                 'attribute_id'   => $attribute->getId(),
                 'table'          => $attribute->getBackend()->getTable(),
+                /** @phpstan-ignore method.deprecated */
                 'is_global'      => $attribute->getIsGlobal(),
             ];
             unset($attribute);
@@ -385,7 +380,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
                 ->from($attributeTable)
                 ->where('entity_type_id = ?', (int) $attributeData['entity_type_id'])
                 ->where('attribute_id = ?', (int) $attributeData['attribute_id'])
-                ->where('store_id = ?', (int) $attributeData['store_id'])
+                ->where('store_id = ?', $attributeData['store_id'])
                 ->where('entity_id = ?', (int) $attributeData['entity_id']);
 
             $row = $adapter->fetchRow($select);
@@ -420,6 +415,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
                 'entity_type_id' => $attribute->getEntityTypeId(),
                 'attribute_id'   => $attribute->getId(),
                 'table'          => $attribute->getBackend()->getTable(),
+                /** @phpstan-ignore method.deprecated */
                 'is_global'      => $attribute->getIsGlobal(),
                 'is_static'      => $attribute->isStatic(),
             ];
@@ -476,9 +472,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
 
         unset($rowSet);
         foreach ($categoryIds as $categoryId) {
-            if (!isset($attributes[$categoryId])) {
-                $attributes[$categoryId] = null;
-            }
+            $attributes[$categoryId] ??= null;
         }
 
         return $attributes;
@@ -540,7 +534,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
                 ->from($attributeTable)
                 ->where('entity_type_id = ?', (int) $attributeData['entity_type_id'])
                 ->where('attribute_id = ?', (int) $attributeData['attribute_id'])
-                ->where('store_id = ?', (int) $attributeData['store_id'])
+                ->where('store_id = ?', $attributeData['store_id'])
                 ->where('entity_id = ?', (int) $attributeData['entity_id']);
 
             $row = $adapter->fetchRow($select);
@@ -620,9 +614,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
 
         unset($rowSet);
         foreach ($productIds as $productId) {
-            if (!isset($attributes[$productId])) {
-                $attributes[$productId] = null;
-            }
+            $attributes[$productId] ??= null;
         }
 
         return $attributes;
@@ -659,7 +651,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
             $rootCategoryIds[$rootCategoryId] = $rootCategoryId;
         }
 
-        if ($rootCategoryIds) {
+        if ($rootCategoryIds !== []) {
             $categories = $this->_getCategories($rootCategoryIds);
         }
 
@@ -917,11 +909,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
      */
     public function getProductIdsByCategory($category)
     {
-        if ($category instanceof Varien_Object) {
-            $categoryId = $category->getId();
-        } else {
-            $categoryId = $category;
-        }
+        $categoryId = $category instanceof Varien_Object ? $category->getId() : $category;
 
         $adapter = $this->_getReadAdapter();
         $select = $adapter->select()
@@ -947,10 +935,8 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
         $products   = [];
         $websiteId  = Mage::app()->getStore($storeId)->getWebsiteId();
         $adapter    = $this->_getReadAdapter();
-        if ($productIds !== null) {
-            if (!is_array($productIds)) {
-                $productIds = [$productIds];
-            }
+        if ($productIds !== null && !is_array($productIds)) {
+            $productIds = [$productIds];
         }
 
         $bind = [
@@ -984,7 +970,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
 
         unset($rowSet);
 
-        if ($products) {
+        if ($products !== []) {
             $select = $adapter->select()
                 ->from(
                     $this->getTable('catalog/category_product'),
@@ -1266,7 +1252,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
     {
         $result = [];
 
-        if (empty($products)) {
+        if ($products === []) {
             return $result;
         }
 
@@ -1362,15 +1348,15 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
      *
      * @param string $requestPath
      * @param int    $storeId
-     * @param bool   $rp          whether check rewrite option to be "Redirect = Permanent"
+     * @param bool   $permanent   whether check rewrite option to be "Redirect = Permanent"
      */
-    public function deleteRewriteRecord($requestPath, $storeId, $rp = false)
+    public function deleteRewriteRecord($requestPath, $storeId, $permanent = false)
     {
         $conditions =  [
             'store_id = ?' => $storeId,
             'request_path = ?' => $requestPath,
         ];
-        if ($rp) {
+        if ($permanent) {
             $conditions['options = ?'] = 'RP';
         }
 

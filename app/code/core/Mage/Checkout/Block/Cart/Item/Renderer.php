@@ -131,11 +131,7 @@ class Mage_Checkout_Block_Cart_Item_Renderer extends Mage_Core_Block_Template
             $product = $option->getProduct();
         }
 
-        if ($product->isVisibleInSiteVisibility()) {
-            return true;
-        }
-
-        return false;
+        return $product->isVisibleInSiteVisibility();
     }
 
     /**
@@ -170,7 +166,7 @@ class Mage_Checkout_Block_Cart_Item_Renderer extends Mage_Core_Block_Template
     public function getProductName()
     {
         if ($this->hasProductName()) {
-            return $this->getData('product_name');
+            return $this->getDataByKey('product_name');
         }
 
         return $this->getProduct()->getName();
@@ -230,7 +226,7 @@ class Mage_Checkout_Block_Cart_Item_Renderer extends Mage_Core_Block_Template
     public function getDeleteUrlCustom($addFormKey = true)
     {
         if ($this->hasDeleteUrl()) {
-            return $this->getData('delete_url');
+            return $this->getDataByKey('delete_url');
         }
 
         /** @var Mage_Core_Helper_Url $helper */
@@ -262,7 +258,7 @@ class Mage_Checkout_Block_Cart_Item_Renderer extends Mage_Core_Block_Template
             [
                 'id' => $this->getItem()->getId(),
                 Mage_Core_Controller_Front_Action::PARAM_NAME_URL_ENCODED => $helper->getEncodedUrl(),
-                '_secure' => $this->_getApp()->getStore()->isCurrentlySecure(),
+                '_secure' => $this->_getApp()->isCurrentlySecure(),
             ],
         );
     }
@@ -282,7 +278,7 @@ class Mage_Checkout_Block_Cart_Item_Renderer extends Mage_Core_Block_Template
             [
                 'id' => $this->getItem()->getId(),
                 Mage_Core_Controller_Front_Action::PARAM_NAME_URL_ENCODED => $helper->getEncodedUrl(),
-                '_secure' => $this->_getApp()->getStore()->isCurrentlySecure(),
+                '_secure' => Mage::app()->isCurrentlySecure(),
             ],
         );
     }
@@ -294,7 +290,7 @@ class Mage_Checkout_Block_Cart_Item_Renderer extends Mage_Core_Block_Template
      */
     public function getQty()
     {
-        if (!$this->_strictQtyMode && (string) $this->getItem()->getQty() == '') {
+        if (!$this->_strictQtyMode && (string) $this->getItem()->getQty() === '') {
             return '';
         }
 
@@ -305,17 +301,12 @@ class Mage_Checkout_Block_Cart_Item_Renderer extends Mage_Core_Block_Template
      * Check item is in stock
      *
      * @return bool
-     * @deprecated after 1.4.2.0-beta1
      */
+    #[Deprecated(message: 'after 1.4.2.0-beta1')]
     public function getIsInStock()
     {
-        if ($this->getItem()->getProduct()->isSaleable()) {
-            if ($this->getItem()->getProduct()->getStockItem()->getQty() >= $this->getItem()->getQty()) {
-                return true;
-            }
-        }
-
-        return false;
+        return $this->getItem()->getProduct()->isSaleable()
+            && $this->getItem()->getProduct()->getStockItem()->getQty() >= $this->getItem()->getQty();
     }
 
     /**
@@ -501,6 +492,7 @@ class Mage_Checkout_Block_Cart_Item_Renderer extends Mage_Core_Block_Template
      *
      * @return array
      */
+    #[Override]
     public function getCacheTags()
     {
         $tags = $this->getProduct()->getCacheIdTags();

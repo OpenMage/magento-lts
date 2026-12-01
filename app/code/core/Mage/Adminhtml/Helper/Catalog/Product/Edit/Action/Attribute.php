@@ -61,7 +61,7 @@ class Mage_Adminhtml_Helper_Catalog_Product_Edit_Action_Attribute extends Mage_C
     /**
      * Return array of selected product ids from post or session
      *
-     * @return null|array|string
+     * @return null|list<int|string>|string
      */
     public function getProductIds()
     {
@@ -69,7 +69,7 @@ class Mage_Adminhtml_Helper_Catalog_Product_Edit_Action_Attribute extends Mage_C
         $session = Mage::getSingleton('adminhtml/session');
 
         if ($this->_getRequest()->isPost() && strtolower($this->_getRequest()->getActionName()) === 'edit') {
-            $session->setProductIds($this->_getRequest()->getParam('product', null));
+            $session->setProductIds($this->_getRequest()->getParam('product'));
         }
 
         return $session->getProductIds();
@@ -134,9 +134,9 @@ class Mage_Adminhtml_Helper_Catalog_Product_Edit_Action_Attribute extends Mage_C
     /**
      * Return product ids that not available for selected store
      *
-     * @return array
-     * @deprecated since 1.4.1
+     * @return array<void>
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_1_0)]
     public function getProductsNotInStoreIds()
     {
         return [];

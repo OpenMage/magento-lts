@@ -86,6 +86,7 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Form_Account extends Mage_Adminhtm
      *
      * @return $this
      */
+    #[Override]
     protected function _addAdditionalFormElementData(Varien_Data_Form_Element_Abstract $element)
     {
         if ($element->getId() === 'email') {
@@ -97,21 +98,9 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Form_Account extends Mage_Adminhtm
     }
 
     /**
-     * Return customer data
-     *
-     * @return array
-     * @deprecated since 1.4.0.1
+     * @inheritDoc
      */
-    public function getCustomerData()
-    {
-        return $this->getFormValues();
-    }
-
-    /**
-     * Return Form Elements values
-     *
-     * @return array
-     */
+    #[Override]
     public function getFormValues()
     {
         $data = $this->getCustomer()->getData();

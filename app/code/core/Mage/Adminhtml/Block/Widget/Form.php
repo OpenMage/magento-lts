@@ -11,6 +11,9 @@
  * Admin form widget
  *
  * @package    Mage_Adminhtml
+ *
+ * @method array getFormData()
+ * @method $this setFormData(array $value)
  */
 class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
 {
@@ -21,9 +24,12 @@ class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
      */
     protected $_form;
 
+    protected string $_eventPrefix = '';
+
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         parent::_construct();
@@ -35,10 +41,11 @@ class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
     /**
      * Preparing global layout
      *
-     * You can redefine this method in child classes for changin layout
+     * You can redefine this method in child classes for changing layout
      *
      * @return $this
      */
+    #[Override]
     protected function _prepareLayout()
     {
         $renderer = $this->getLayout()->createBlock('adminhtml/widget_form_renderer_element');
@@ -56,6 +63,18 @@ class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
             Varien_Data_Form::setFieldsetElementRenderer($renderer);
         }
 
+        Mage::dispatchEvent('adminhtml_widget_form_prepare_layout', [
+            'block' => $this,
+            'form'  => $this->getForm(),
+        ]);
+
+        if ($this->_eventPrefix !== '') {
+            Mage::dispatchEvent($this->_eventPrefix . '_prepare_layout', [
+                'block' => $this,
+                'form'  => $this->getForm(),
+            ]);
+        }
+
         return parent::_prepareLayout();
     }
 
@@ -67,18 +86,6 @@ class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
     public function getForm()
     {
         return $this->_form;
-    }
-
-    /**
-     * Get form object
-     *
-     * @return Varien_Data_Form
-     * @deprecated deprecated since version 1.2
-     * @see getForm()
-     */
-    public function getFormObject()
-    {
-        return $this->getForm();
     }
 
     /**
@@ -115,6 +122,18 @@ class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
      */
     protected function _prepareForm()
     {
+        Mage::dispatchEvent('adminhtml_widget_form_prepare_form', [
+            'block' => $this,
+            'form' => $this->getForm(),
+        ]);
+
+        if ($this->_eventPrefix !== '') {
+            Mage::dispatchEvent($this->_eventPrefix . '_prepare_form', [
+                'block' => $this,
+                'form' => $this->getForm(),
+            ]);
+        }
+
         return $this;
     }
 
@@ -123,6 +142,7 @@ class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
      *
      * @return $this
      */
+    #[Override]
     protected function _beforeToHtml()
     {
         $this->_prepareForm();
@@ -160,7 +180,11 @@ class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
         $this->_addElementTypes($fieldset);
         foreach ($attributes as $attribute) {
             /** @var Mage_Eav_Model_Entity_Attribute $attribute */
-            if (!$attribute || ($attribute->hasIsVisible() && !$attribute->getIsVisible())) {
+            if (!$attribute) {
+                continue;
+            }
+
+            if ($attribute->hasIsVisible() && !$attribute->getIsVisible()) {
                 continue;
             }
 
@@ -170,7 +194,7 @@ class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
             ) {
                 $fieldType      = $inputType;
                 $rendererClass  = $attribute->getFrontend()->getInputRendererClass();
-                if (!empty($rendererClass)) {
+                if (is_string($rendererClass) && $rendererClass !== '') {
                     $fieldType  = $inputType . '_' . $attribute->getAttributeCode();
                     $fieldset->addType($fieldType, $rendererClass);
                 }
@@ -226,7 +250,7 @@ class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
     /**
      * Retrieve predefined additional element types
      *
-     * @return array
+     * @return array<string, string>|array<void>
      */
     protected function _getAdditionalElementTypes()
     {

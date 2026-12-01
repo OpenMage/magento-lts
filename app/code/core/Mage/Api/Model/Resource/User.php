@@ -27,6 +27,7 @@ class Mage_Api_Model_Resource_User extends Mage_Core_Model_Resource_Db_Abstract
      *
      * @return $this
      */
+    #[Override]
     protected function _initUniqueFields()
     {
         $this->_uniqueFields = [
@@ -114,7 +115,7 @@ class Mage_Api_Model_Resource_User extends Mage_Core_Model_Resource_Db_Abstract
         $where = [
             $readAdapter->quote(Varien_Date::now()) . ' > ' . $timeSubtract,
         ];
-        if ($user) {
+        if ($user instanceof Mage_Api_Model_User) {
             $where['user_id = ?'] = $user->getId();
         }
 
@@ -180,6 +181,25 @@ class Mage_Api_Model_Resource_User extends Mage_Core_Model_Resource_Db_Abstract
     }
 
     /**
+     * Delete every API session of a user
+     *
+     * Used when the user's credentials stop being valid (API key changed or
+     * account deactivated), so that sessions opened with the old credentials
+     * cannot outlive them.
+     *
+     * @param  int   $userId
+     * @return $this
+     */
+    public function clearByUserId($userId)
+    {
+        $this->_getWriteAdapter()->delete(
+            $this->getTable('api/session'),
+            ['user_id = ?' => (int) $userId],
+        );
+        return $this;
+    }
+
+    /**
      * Retrieve api user role data if it was assigned to role
      *
      * @param  int|Mage_Api_Model_User $user
@@ -213,6 +233,7 @@ class Mage_Api_Model_Resource_User extends Mage_Core_Model_Resource_Db_Abstract
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeSave(Mage_Core_Model_Abstract $object)
     {
         $now = Varien_Date::now();
@@ -232,6 +253,7 @@ class Mage_Api_Model_Resource_User extends Mage_Core_Model_Resource_Db_Abstract
      * @throws Exception
      * @throws Throwable
      */
+    #[Override]
     public function delete(Mage_Core_Model_Abstract $object)
     {
         $dbh = $this->_getWriteAdapter();
@@ -260,7 +282,7 @@ class Mage_Api_Model_Resource_User extends Mage_Core_Model_Resource_Db_Abstract
     public function _saveRelations(Mage_Core_Model_Abstract $user)
     {
         $rolesIds = $user->getRoleIds();
-        if (!is_array($rolesIds) || count($rolesIds) == 0) {
+        if (!is_array($rolesIds) || $rolesIds === []) {
             return $user;
         }
 

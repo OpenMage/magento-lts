@@ -66,9 +66,7 @@ class Mage_Dataflow_Model_Convert_Profile_Collection
 
     public function addProfile($name, ?Mage_Dataflow_Model_Convert_Profile_Interface $profile = null)
     {
-        if (is_null($profile)) {
-            $profile = new $this->_profileDefaultClass();
-        }
+        $profile ??= new $this->_profileDefaultClass();
 
         $this->_profiles[$name] = $profile;
         return $profile;
@@ -101,11 +99,16 @@ class Mage_Dataflow_Model_Convert_Profile_Collection
         $this->_xml = $xml;
 
         foreach ($xml->container as $containerNode) {
-            if (!$containerNode['name'] || !$containerNode['type']) {
+            if (!$containerNode['name']) {
                 continue;
             }
 
-            $class = $this->getClassNameByType((string) $containerNode['type']);
+            if (!$containerNode['type']) {
+                continue;
+            }
+
+            $class = (string) $this->getClassNameByType((string) $containerNode['type']);
+            Mage_Dataflow_Model_Convert_Action_Abstract::validateContainerClass($class);
             $container = $this->addContainer((string) $containerNode['name'], new $class());
             foreach ($containerNode->var as $varNode) {
                 $container->setVar((string) $varNode['name'], (string) $varNode);
@@ -166,12 +169,12 @@ class Mage_Dataflow_Model_Convert_Profile_Collection
                      * Get state name from directory by iso name
                      * (only for US)
                      */
-                    if ($value && (string) $varNode['name'] == 'filter/country') {
+                    if ($value && (string) $varNode['name'] === 'filter/country') {
                         /**
                          * Save country for convert state iso to name (for US only)
                          */
                         $country = $value;
-                    } elseif ($value && (string) $varNode['name'] == 'filter/region' && $country == 'US') {
+                    } elseif ($value && (string) $varNode['name'] === 'filter/region' && $country === 'US') {
                         /**
                          * Get state name by iso for US
                          */

@@ -17,6 +17,7 @@ class Mage_Rss_Block_Catalog_New extends Mage_Rss_Block_Catalog_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct() {}
 
     /**
@@ -25,12 +26,13 @@ class Mage_Rss_Block_Catalog_New extends Mage_Rss_Block_Catalog_Abstract
      * @throws Mage_Core_Model_Store_Exception
      * @throws Zend_Date_Exception
      */
+    #[Override]
     protected function _toHtml()
     {
         $storeId = $this->_getStoreId();
 
         $newurl = Mage::getUrl('rss/catalog/new/store_id/' . $storeId);
-        $title = Mage::helper('rss')->__('New Products from %s', Mage::app()->getStore()->getGroup()->getName());
+        $title = Mage::helper('rss')->__('New Products from %s', $this->escapeHtml(Mage::app()->getStore()->getGroup()->getName()));
         $lang = Mage::getStoreConfig('general/locale/code');
 
         $rssObj = Mage::getModel('rss/rss');
@@ -56,6 +58,7 @@ class Mage_Rss_Block_Catalog_New extends Mage_Rss_Block_Catalog_Abstract
         $products = $product->getCollection()
             ->setStoreId($storeId)
             ->addStoreFilter()
+            ->setVisibility(Mage::getSingleton('catalog/product_visibility')::getVisibleInCatalogIds())
             ->addAttributeToFilter('news_from_date', ['or' => [
                 0 => ['date' => true, 'to' => $todayEndOfDayDate],
                 1 => ['is' => new Zend_Db_Expr('null')]],
@@ -82,15 +85,13 @@ class Mage_Rss_Block_Catalog_New extends Mage_Rss_Block_Catalog_Abstract
             ->applyFrontendPriceLimitations()
         ;
 
-        $products->setVisibility(Mage::getSingleton('catalog/product_visibility')->getVisibleInCatalogIds());
-
         /*
         using resource iterator to load the data one by one
         instead of loading all at the same time. loading all data at the same time can cause the big memory allocation.
         */
         Mage::getSingleton('core/resource_iterator')->walk(
             $products->getSelect(),
-            [[$this, 'addNewItemXmlCallback']],
+            [$this->addNewItemXmlCallback(...)],
             ['rssObj' => $rssObj, 'product' => $product],
         );
 
@@ -122,8 +123,8 @@ class Mage_Rss_Block_Catalog_New extends Mage_Rss_Block_Catalog_Abstract
 
         $product->setData($args['row']);
         $description = '<table><tr>'
-            . '<td><a href="' . $product->getProductUrl() . '"><img src="'
-            . $helper->init($product, 'thumbnail')->resize(75, 75)
+            . '<td><a href="' . $this->escapeUrl($product->getProductUrl()) . '"><img src="'
+            . $this->escapeUrl($helper->init($product, 'thumbnail')->resize(75, 75))
             . '" border="0" align="left" height="75" width="75"></a></td>'
             . '<td  style="text-decoration:none;">' . $product->getDescription();
 
@@ -136,7 +137,7 @@ class Mage_Rss_Block_Catalog_New extends Mage_Rss_Block_Catalog_Abstract
 
         $rssObj = $args['rssObj'];
         $data = [
-            'title'         => $product->getName(),
+            'title'         => $this->escapeHtml($product->getName()),
             'link'          => $product->getProductUrl(),
             'description'   => $description,
         ];

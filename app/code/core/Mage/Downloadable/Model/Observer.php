@@ -19,8 +19,8 @@ class Mage_Downloadable_Model_Observer
     /**
      * Prepare product to save
      *
-     * @param  Varien_Event_Observer            $observer
-     * @return Mage_Downloadable_Model_Observer
+     * @param  Varien_Event_Observer $observer
+     * @return $this
      */
     public function prepareProductSave($observer)
     {
@@ -231,7 +231,7 @@ class Mage_Downloadable_Model_Observer
             }
         }
 
-        if ($downloadableItemsStatuses) {
+        if ($downloadableItemsStatuses !== []) {
             $linkPurchased = Mage::getResourceModel('downloadable/link_purchased_item_collection')
             ->addFieldToFilter('order_item_id', ['in' => array_keys($downloadableItemsStatuses)]);
             /** @var Mage_Downloadable_Model_Link_Purchased_Item $link */

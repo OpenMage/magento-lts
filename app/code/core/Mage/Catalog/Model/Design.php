@@ -18,10 +18,8 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
 
     public const APPLY_FOR_CATEGORY    = 2;
 
-    /**
-     * @deprecated after 1.4.1.0
-     * Category / Custom Design / Apply To constants
-     */
+    // Category / Custom Design / Apply To constants
+    #[Deprecated(message: 'after 1.4.1.0')]
     public const CATEGORY_APPLY_CATEGORY_AND_PRODUCT_RECURSIVE = 1;
 
     public const CATEGORY_APPLY_CATEGORY_ONLY                  = 2;
@@ -36,8 +34,8 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
      * @param  array|Mage_Catalog_Model_Category|Mage_Catalog_Model_Product $object
      * @param  int                                                          $calledFrom
      * @return $this
-     * @deprecated after 1.4.2.0-beta1
      */
+    #[Deprecated(message: 'after 1.4.2.0-beta1')]
     public function applyDesign($object, $calledFrom = 0)
     {
         if ($calledFrom != self::APPLY_FOR_CATEGORY && $calledFrom != self::APPLY_FOR_PRODUCT) {
@@ -71,18 +69,19 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
      * Apply custom design
      *
      * @param  string     $design
-     * @return false|void
+     * @return null|false
      */
     public function applyCustomDesign($design)
     {
         $designInfo = explode('/', $design);
-        if (count($designInfo) != 2) {
+        if (count($designInfo) !== 2) {
             return false;
         }
 
         $package = $designInfo[0];
         $theme   = $designInfo[1];
         $this->_apply($package, $theme);
+        return null;
     }
 
     /**
@@ -92,8 +91,8 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
      * @param  int  $applyTo
      * @param  int  $pass
      * @return bool
-     * @deprecated after 1.4.1.0
      */
+    #[Deprecated(message: 'after 1.4.1.0')]
     protected function _isApplyFor($applyForObject, $applyTo, $pass = 0)
     {
         $hasError = false;
@@ -151,8 +150,8 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
      *
      * @param  string $design
      * @return bool
-     * @deprecated after 1.4.2.0-beta1
      */
+    #[Deprecated(message: 'after 1.4.2.0-beta1')]
     protected function _isApplyDesign($design, array $date)
     {
         if (!array_key_exists('from', $date) || !array_key_exists('to', $date)) {
@@ -160,7 +159,7 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
         }
 
         $designInfo = explode('/', $design);
-        if (count($designInfo) != 2) {
+        if (count($designInfo) !== 2) {
             return false;
         }
 
@@ -184,8 +183,8 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
      * @param int           $calledFrom
      *
      * @return $this
-     * @deprecated after 1.4.2.0-beta1
      */
+    #[Deprecated(message: 'after 1.4.2.0-beta1')]
     protected function _inheritDesign($object, $calledFrom = 0)
     {
         $useParentSettings = false;
@@ -199,14 +198,15 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
             $category = $object->getParentCategory();
 
             $useParentSettings = $object->getCustomUseParentSettings();
-            if ($useParentSettings) {
-                if ($category
+            if ($useParentSettings
+                && (
+                    $category
                     && $category->getId()
                     && $category->getLevel() > 1
                     && $category->getId() != Mage_Catalog_Model_Category::TREE_ROOT_ID
-                ) {
-                    return $this->_inheritDesign($category, $calledFrom);
-                }
+                )
+            ) {
+                return $this->_inheritDesign($category, $calledFrom);
             }
 
             if ($calledFrom == self::APPLY_FOR_PRODUCT) {
@@ -234,8 +234,8 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
      * @param int                                                    $pass
      *
      * @return $this
-     * @deprecated after 1.4.1.0
      */
+    #[Deprecated(message: 'after 1.4.1.0')]
     protected function _applyDesignRecursively($object, $calledFrom = 0, $pass = 0)
     {
         $design  = $object->getCustomDesign();
@@ -266,13 +266,13 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
     }
 
     /**
-     * @param  mixed                     $designUpdateData
-     * @param  int                       $calledFrom
-     * @param  bool                      $loaded
-     * @param  int                       $pass
-     * @return Mage_Catalog_Model_Design
-     * @deprecated after 1.4.2.0-beta1
+     * @param  mixed $designUpdateData
+     * @param  int   $calledFrom
+     * @param  bool  $loaded
+     * @param  int   $pass
+     * @return $this
      */
+    #[Deprecated(message: 'after 1.4.2.0-beta1')]
     protected function _applyDesign($designUpdateData, $calledFrom = 0, $loaded = false, $pass = 0)
     {
         $objects = [];
@@ -329,11 +329,7 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
      */
     public function getDesignSettings($object)
     {
-        if ($object instanceof Mage_Catalog_Model_Product) {
-            $currentCategory = $object->getCategory();
-        } else {
-            $currentCategory = $object;
-        }
+        $currentCategory = $object instanceof Mage_Catalog_Model_Product ? $object->getCategory() : $object;
 
         $category = null;
         if ($currentCategory) {
@@ -370,13 +366,15 @@ class Mage_Catalog_Model_Design extends Mage_Core_Model_Abstract
         ) {
             $customLayout = $object->getCustomLayoutUpdate();
             if ($customLayout) {
-                try {
-                    if (!Mage::getModel('core/layout_validator')->isValid($customLayout)) {
-                        $customLayout = '';
-                    }
-                } catch (Exception) {
-                    $customLayout = '';
-                }
+                // validated again: an update saved before a validator rule existed is skipped
+                $customLayout = Mage::getModel('core/layout_validator')->getValidStoredUpdate(
+                    $customLayout,
+                    sprintf(
+                        '%s %s',
+                        $object instanceof Mage_Catalog_Model_Product ? 'product' : 'category',
+                        (string) $object->getId(),
+                    ),
+                );
             }
 
             $settings->setCustomDesign($object->getCustomDesign())

@@ -11,6 +11,8 @@
  * Flat sales order creditmemo collection
  *
  * @package    Mage_Sales
+ *
+ * @extends Mage_Sales_Model_Resource_Order_Collection_Abstract<Mage_Sales_Model_Order_Creditmemo>
  */
 class Mage_Sales_Model_Resource_Order_Creditmemo_Collection extends Mage_Sales_Model_Resource_Order_Collection_Abstract
 {
@@ -44,6 +46,7 @@ class Mage_Sales_Model_Resource_Order_Creditmemo_Collection extends Mage_Sales_M
      *
      * @return $this
      */
+    #[Override]
     protected function _afterLoad()
     {
         $this->walk('afterLoad');

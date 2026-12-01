@@ -81,8 +81,8 @@ class Mage_Core_Controller_Varien_Front extends Varien_Object
     /**
      * Adding new router
      *
-     * @param  string                            $name
-     * @return Mage_Core_Controller_Varien_Front
+     * @param  string $name
+     * @return $this
      */
     public function addRouter($name, Mage_Core_Controller_Varien_Router_Abstract $router)
     {
@@ -264,9 +264,8 @@ class Mage_Core_Controller_Varien_Front extends Varien_Object
 
     /**
      * Apply configuration rewrites to current url
-     *
-     * @deprecated since 1.7.0.2. Refactored and moved to Mage_Core_Controller_Request_Rewrite
      */
+    #[Deprecated(message: 'Refactored and moved to Mage_Core_Controller_Request_Rewrite', since: OpenMageVersionInterface::VERSION_1_7_0_1)]
     public function rewrite()
     {
         $request = $this->getRequest();
@@ -276,16 +275,20 @@ class Mage_Core_Controller_Varien_Front extends Varien_Object
         }
 
         foreach ($config->children() as $rewrite) {
-            $from = (string) $rewrite->from;
-            $to = (string) $rewrite->to;
-            if (empty($from) || empty($to)) {
+            $rewriteFrom = (string) $rewrite->from;
+            $rewriteTo   = (string) $rewrite->to;
+            if (empty($rewriteFrom)) {
                 continue;
             }
 
-            $from = $this->_processRewriteUrl($from);
-            $to   = $this->_processRewriteUrl($to);
+            if (empty($rewriteTo)) {
+                continue;
+            }
 
-            $pathInfo = preg_replace($from, $to, $request->getPathInfo());
+            $rewriteFrom = $this->_processRewriteUrl($rewriteFrom);
+            $rewriteTo   = $this->_processRewriteUrl($rewriteTo);
+
+            $pathInfo = preg_replace($rewriteFrom, $rewriteTo, $request->getPathInfo());
 
             if (isset($rewrite->complete)) {
                 $request->setPathInfo($pathInfo);
@@ -300,8 +303,8 @@ class Mage_Core_Controller_Varien_Front extends Varien_Object
      *
      * @param  string $url
      * @return string
-     * @deprecated since 1.7.0.2. Refactored and moved to Mage_Core_Controller_Request_Rewrite
      */
+    #[Deprecated(message: 'Refactored and moved to Mage_Core_Controller_Request_Rewrite', since: OpenMageVersionInterface::VERSION_1_7_0_1)]
     protected function _processRewriteUrl($url)
     {
         $startPos = strpos($url, '{');
@@ -329,7 +332,7 @@ class Mage_Core_Controller_Varien_Front extends Varien_Object
      */
     protected function _checkBaseUrl($request)
     {
-        if (!Mage::isInstalled() || $request->getPost() || strtolower($request->getMethod()) == 'post') {
+        if (!Mage::isInstalled() || $request->getPost() || strtolower($request->getMethod()) === 'post') {
             return;
         }
 
@@ -338,7 +341,7 @@ class Mage_Core_Controller_Varien_Front extends Varien_Object
             return;
         }
 
-        if ($redirectCode != 301) {
+        if ($redirectCode !== 301) {
             $redirectCode = 302;
         }
 
@@ -348,7 +351,7 @@ class Mage_Core_Controller_Varien_Front extends Varien_Object
 
         $baseUrl = Mage::getBaseUrl(
             Mage_Core_Model_Store::URL_TYPE_WEB,
-            Mage::app()->getStore()->isCurrentlySecure(),
+            Mage::app()->isCurrentlySecure(),
         );
         if (!$baseUrl) {
             return;

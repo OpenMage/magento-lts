@@ -58,7 +58,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
     /**
      * Encrypted session id cache
      *
-     * @var string
+     * @var null|string
      */
     protected static $_encryptedSessionId;
 
@@ -76,6 +76,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      * @param  string $sessionName
      * @return $this
      */
+    #[Override]
     public function init($namespace, $sessionName = null)
     {
         parent::init($namespace, $sessionName);
@@ -118,6 +119,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      *
      * @return bool
      */
+    #[Override]
     public function useValidateRemoteAddr()
     {
         $use = Mage::getStoreConfig(self::XML_PATH_USE_REMOTE_ADDR);
@@ -133,6 +135,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      *
      * @return bool
      */
+    #[Override]
     public function useValidateHttpVia()
     {
         $use = Mage::getStoreConfig(self::XML_PATH_USE_HTTP_VIA);
@@ -148,6 +151,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      *
      * @return bool
      */
+    #[Override]
     public function useValidateHttpXForwardedFor()
     {
         $use = Mage::getStoreConfig(self::XML_PATH_USE_X_FORWARDED);
@@ -163,6 +167,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      *
      * @return bool
      */
+    #[Override]
     public function useValidateHttpUserAgent()
     {
         $use = Mage::getStoreConfig(self::XML_PATH_USE_USER_AGENT);
@@ -181,14 +186,17 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      */
     public function useSid()
     {
-        return Mage::app()->getStore()->isAdmin() || Mage::getStoreConfig(self::XML_PATH_USE_FRONTEND_SID);
+        if (Mage::app()->getStore()->isAdmin()) {
+            return true;
+        }
+
+        return (bool) Mage::getStoreConfig(self::XML_PATH_USE_FRONTEND_SID);
     }
 
     /**
-     * Retrieve skip User Agent validation strings (Flash etc)
-     *
-     * @return array
+     * @inheritDoc
      */
+    #[Override]
     public function getValidateHttpUserAgentSkip()
     {
         $userAgents = [];
@@ -208,18 +216,18 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      */
     public function getMessages($clear = false)
     {
-        if (!$this->getData('messages')) {
+        if ($this->getDataByKey('messages') === null) {
             $this->setMessages(Mage::getModel('core/message_collection'));
         }
 
         if ($clear) {
-            $messages = clone $this->getData('messages');
-            $this->getData('messages')->clear();
+            $messages = clone $this->getDataByKey('messages');
+            $this->getDataByKey('messages')->clear();
             Mage::dispatchEvent('core_session_abstract_clear_messages');
             return $messages;
         }
 
-        return $this->getData('messages');
+        return $this->getDataByKey('messages');
     }
 
     /**
@@ -324,7 +332,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
             $messages = [$messages];
         }
 
-        if (!$messages) {
+        if ($messages === []) {
             return $this;
         }
 
@@ -372,6 +380,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      * @inheritDoc
      * @SuppressWarnings("PHPMD.Superglobals")
      */
+    #[Override]
     public function setSessionId($id = null)
     {
         if (is_null($id) && $this->useSid()) {
@@ -393,9 +402,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      */
     public function getEncryptedSessionId()
     {
-        if (!self::$_encryptedSessionId) {
-            self::$_encryptedSessionId = $this->getSessionId();
-        }
+        self::$_encryptedSessionId ??= $this->getSessionId();
 
         return self::$_encryptedSessionId;
     }
@@ -449,7 +456,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
         }
 
         $httpHost = Mage::app()->getFrontController()->getRequest()->getHttpHost();
-        if (!$httpHost) {
+        if ($httpHost === false) {
             return '';
         }
 
@@ -494,7 +501,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
     public function isValidForPath($path)
     {
         $cookiePath = trim($this->getCookiePath(), '/') . '/';
-        if ($cookiePath == '/') {
+        if ($cookiePath === '/') {
             return true;
         }
 
@@ -506,18 +513,16 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
     /**
      * Add hostname to session
      *
-     * @param  string $host
+     * @param  bool|string $host
      * @return $this
      */
     public function addHost($host)
     {
         if ($host === true) {
-            if (!$host = Mage::app()->getFrontController()->getRequest()->getHttpHost()) {
-                return $this;
-            }
+            $host = Mage::app()->getFrontController()->getRequest()->getHttpHost();
         }
 
-        if (!$host) {
+        if ($host === '' || $host === false) {
             return $this;
         }
 
@@ -532,6 +537,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      *
      * @return array
      */
+    #[Override]
     public function getSessionHosts()
     {
         return parent::getSessionHosts();
@@ -540,11 +546,12 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
     /**
      * Retrieve session save method
      *
-     * @return false|Mage_Core_Model_Config_Element|string|Varien_Simplexml_Element
+     * @return Mage_Core_Model_Config_Element|string
      */
+    #[Override]
     public function getSessionSaveMethod()
     {
-        if (Mage::isInstalled() && $sessionSave = Mage::getConfig()->getNode(self::XML_NODE_SESSION_SAVE)) {
+        if (Mage::isInstalled() && ($sessionSave = Mage::getConfig()->getNode(self::XML_NODE_SESSION_SAVE))) {
             return $sessionSave;
         }
 
@@ -554,8 +561,9 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
     /**
      * Get session save path
      *
-     * @return false|Mage_Core_Model_Config_Element|string|Varien_Simplexml_Element
+     * @return Mage_Core_Model_Config_Element|string
      */
+    #[Override]
     public function getSessionSavePath()
     {
         if (Mage::isInstalled() && $sessionSavePath = Mage::getConfig()->getNode(self::XML_NODE_SESSION_SAVE_PATH)) {

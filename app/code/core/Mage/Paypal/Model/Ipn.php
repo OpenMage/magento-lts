@@ -89,14 +89,14 @@ class Mage_Paypal_Model_Ipn
         try {
             if (isset($this->_request['txn_type']) && $this->_request['txn_type'] == 'recurring_payment') {
                 $this->_getRecurringProfile();
-                if ($httpAdapter) {
+                if ($httpAdapter instanceof Zend_Http_Client_Adapter_Interface) {
                     $this->_postBack($httpAdapter);
                 }
 
                 $this->_processRecurringProfile();
             } else {
                 $this->_getOrder();
-                if ($httpAdapter) {
+                if ($httpAdapter instanceof Zend_Http_Client_Adapter_Interface) {
                     $this->_postBack($httpAdapter);
                 }
 
@@ -143,11 +143,7 @@ class Mage_Paypal_Model_Ipn
          */
         $responseCode = Zend_Http_Response::extractCode($postbackResult);
         if (empty($postbackResult) || in_array($responseCode, ['500', '502', '503'])) {
-            if (empty($postbackResult)) {
-                $reason = 'Empty response.';
-            } else {
-                $reason = 'Response code: ' . $responseCode . '.';
-            }
+            $reason = empty($postbackResult) ? 'Empty response.' : 'Response code: ' . $responseCode . '.';
 
             $this->_debugData['exception'] = 'PayPal IPN postback failure. ' . $reason;
             throw new Mage_Paypal_UnavailableException($reason);
@@ -155,7 +151,7 @@ class Mage_Paypal_Model_Ipn
 
         $response = preg_split('/^\r?$/m', $postbackResult);
         $response = trim(end($response));
-        if ($response != 'VERIFIED') {
+        if ($response !== 'VERIFIED') {
             $this->_debugData['postback'] = $postbackQuery;
             $this->_debugData['postback_result'] = $postbackResult;
             throw new Exception('PayPal IPN postback failure. See ' . self::DEFAULT_LOG_FILE . ' for details.');
@@ -246,7 +242,7 @@ class Mage_Paypal_Model_Ipn
                 $receiverEmail = $this->getRequestData('receiver_email');
             }
 
-            if (strtolower($merchantEmail) != strtolower($receiverEmail)) {
+            if (strtolower($merchantEmail) !== strtolower($receiverEmail)) {
                 throw new Exception(
                     sprintf(
                         'Requested %s and configured %s merchant emails do not match.',
@@ -376,9 +372,9 @@ class Mage_Paypal_Model_Ipn
         $price = $this->getRequestData('mc_gross') - $this->getRequestData('tax') -  $this->getRequestData('shipping');
         $productItemInfo = new Varien_Object();
         $type = trim($this->getRequestData('period_type'));
-        if ($type == 'Trial') {
+        if ($type === 'Trial') {
             $productItemInfo->setPaymentType(Mage_Sales_Model_Recurring_Profile::PAYMENT_TYPE_TRIAL);
-        } elseif ($type == 'Regular') {
+        } elseif ($type === 'Regular') {
             $productItemInfo->setPaymentType(Mage_Sales_Model_Recurring_Profile::PAYMENT_TYPE_REGULAR);
         }
 
@@ -662,7 +658,7 @@ class Mage_Paypal_Model_Ipn
 
         if ($addToHistory) {
             $message = $this->_order->addStatusHistoryComment($message);
-            $message->setIsCustomerNotified(null);
+            $message->setIsCustomerNotified();
         }
 
         return $message;
@@ -711,7 +707,7 @@ class Mage_Paypal_Model_Ipn
             $fraudFilters[] = $value;
         }
 
-        if ($fraudFilters) {
+        if ($fraudFilters !== []) {
             $from[Mage_Paypal_Model_Info::FRAUD_FILTERS] = $fraudFilters;
         }
 
@@ -724,7 +720,7 @@ class Mage_Paypal_Model_Ipn
          */
         if ($this->_info::isPaymentReviewRequired($payment)) {
             $payment->setIsTransactionPending(true);
-            if ($fraudFilters) {
+            if ($fraudFilters !== []) {
                 $payment->setIsFraudDetected(true);
             }
         }

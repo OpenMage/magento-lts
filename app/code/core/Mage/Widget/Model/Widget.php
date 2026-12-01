@@ -15,6 +15,13 @@
 class Mage_Widget_Model_Widget extends Varien_Object
 {
     /**
+     * Whether each widget type checked so far is declared in a widget.xml, by type
+     *
+     * @var array<string, bool>
+     */
+    protected $_declaredTypes = [];
+
+    /**
      * Load Widgets XML config from widget.xml files and cache it
      *
      * @return Varien_Simplexml_Config
@@ -44,17 +51,58 @@ class Mage_Widget_Model_Widget extends Varien_Object
     /**
      * Return widget XML config element based on its type
      *
+     * The type is compared as a plain string, never interpolated into an XPath expression,
+     * so a type that is not declared in a widget.xml can never resolve to a declared widget.
+     *
      * @param  string                        $type Widget type
      * @return null|Varien_Simplexml_Element
      */
     public function getXmlElementByType($type)
     {
-        $elements = $this->getXmlConfig()->getXpath('*[@type="' . $type . '"]');
-        if (is_array($elements) && isset($elements[0]) && $elements[0] instanceof Varien_Simplexml_Element) {
-            return $elements[0];
+        if (!is_string($type) || $type === '') {
+            return null;
+        }
+
+        $widgets = $this->getXmlConfig()->getNode();
+        if (!$widgets instanceof Varien_Simplexml_Element) {
+            return null;
+        }
+
+        foreach ($widgets->children() as $element) {
+            if ($element->getAttribute('type') === $type) {
+                return $element;
+            }
         }
 
         return null;
+    }
+
+    /**
+     * Check whether a widget type is declared in a widget.xml of an installed module
+     *
+     * The answer for each type is kept for the rest of the request, because saving a widget
+     * instance checks its type once per layout handle; resetDeclaredTypes() forgets them.
+     *
+     * @param string $type Widget type
+     */
+    public function isWidgetTypeDeclared($type): bool
+    {
+        if (!is_string($type) || $type === '') {
+            return false;
+        }
+
+        return $this->_declaredTypes[$type] ??= $this->getXmlElementByType($type) !== null;
+    }
+
+    /**
+     * Forget the answers kept by isWidgetTypeDeclared(), so the next check reads the widget config again
+     *
+     * @return $this
+     */
+    public function resetDeclaredTypes()
+    {
+        $this->_declaredTypes = [];
+        return $this;
     }
 
     /**
@@ -94,7 +142,7 @@ class Mage_Widget_Model_Widget extends Varien_Object
         }
 
         // Correct widget parameters and convert its data to objects
-        $params = $object->getData('parameters');
+        $params = $object->getDataByKey('parameters');
         $newParams = [];
         if (is_array($params)) {
             $sortOrder = 0;
@@ -135,7 +183,7 @@ class Mage_Widget_Model_Widget extends Varien_Object
             }
         }
 
-        uasort($newParams, [$this, '_sortParameters']);
+        uasort($newParams, $this->_sortParameters(...));
         $object->setData('parameters', $newParams);
 
         return $object;
@@ -195,7 +243,7 @@ class Mage_Widget_Model_Widget extends Varien_Object
                 ];
             }
 
-            usort($result, [$this, '_sortWidgets']);
+            usort($result, $this->_sortWidgets(...));
             $this->setData('widgets_array', $result);
         }
 
@@ -205,10 +253,11 @@ class Mage_Widget_Model_Widget extends Varien_Object
     /**
      * Return widget presentation code in WYSIWYG editor
      *
-     * @param  string $type   Widget Type
-     * @param  array  $params Pre-configured Widget Params
-     * @param  bool   $asIs   Return result as widget directive(true) or as placeholder image(false)
-     * @return string Widget directive ready to parse
+     * @param  string    $type   Widget Type
+     * @param  array     $params Pre-configured Widget Params
+     * @param  bool      $asIs   Return result as widget directive(true) or as placeholder image(false)
+     * @return string    Widget directive ready to parse
+     * @throws Exception
      */
     public function getWidgetDeclaration($type, $params = [], $asIs = true)
     {
@@ -218,7 +267,7 @@ class Mage_Widget_Model_Widget extends Varien_Object
             // Retrieve default option value if pre-configured
             if (is_array($value)) {
                 $value = implode(',', $value);
-            } elseif (trim($value) == '') {
+            } elseif (trim($value) === '') {
                 $widget = $this->getConfigAsObject($type);
                 $parameters = $widget->getParameters();
                 if (isset($parameters[$name]) && is_object($parameters[$name])) {
@@ -226,7 +275,7 @@ class Mage_Widget_Model_Widget extends Varien_Object
                 }
             }
 
-            if ($value) {
+            if ($value || $value === '0') {
                 $directive .= sprintf(' %s="%s"', $name, $value);
             }
         }
@@ -239,11 +288,9 @@ class Mage_Widget_Model_Widget extends Varien_Object
 
         $config = Mage::getSingleton('widget/widget_config');
         $imageName = str_replace('/', '__', $type) . '.gif';
-        if (is_file($config->getPlaceholderImagesBaseDir() . DS . $imageName)) {
-            $image = $config->getPlaceholderImagesBaseUrl() . $imageName;
-        } else {
-            $image = $config->getPlaceholderImagesBaseUrl() . 'default.gif';
-        }
+
+        $images = $config->getPlaceholderImages();
+        $image = $images[$imageName] ?? Mage::getDesign()->getSkinUrl('images/widget/default.gif');
 
         return sprintf(
             '<img id="%s" src="%s" title="%s">',
@@ -263,8 +310,8 @@ class Mage_Widget_Model_Widget extends Varien_Object
         $result = [];
         foreach ($this->getWidgetsXml() as $widget) {
             if ($widget->js) {
-                foreach (explode(',', (string) $widget->js) as $js) {
-                    $result[] = $js;
+                foreach (explode(',', (string) $widget->js) as $str) {
+                    $result[] = $str;
                 }
             }
         }
@@ -304,6 +351,6 @@ class Mage_Widget_Model_Widget extends Varien_Object
      */
     protected function _sortParameters($a, $b)
     {
-        return (int) $a->getData('sort_order') <=> (int) $b->getData('sort_order');
+        return (int) $a->getDataByKey('sort_order') <=> (int) $b->getDataByKey('sort_order');
     }
 }

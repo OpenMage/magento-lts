@@ -13,6 +13,7 @@
  * @method Mage_Sales_Model_Resource_Quote_Address_Rate            _getResource()
  * @method int                                                     getAddressId()
  * @method string                                                  getCarrier()
+ * @method int                                                     getCarrierSortOrder()
  * @method string                                                  getCarrierTitle()
  * @method string                                                  getCode()
  * @method Mage_Sales_Model_Resource_Quote_Address_Rate_Collection getCollection()
@@ -25,6 +26,7 @@
  * @method Mage_Sales_Model_Resource_Quote_Address_Rate_Collection getResourceCollection()
  * @method $this                                                   setAddressId(int $value)
  * @method $this                                                   setCarrier(string $value)
+ * @method $this                                                   setCarrierSortOrder(int $value)
  * @method $this                                                   setCarrierTitle(string $value)
  * @method $this                                                   setCode(string $value)
  * @method $this                                                   setErrorMessage(string $value)
@@ -48,6 +50,7 @@ class Mage_Sales_Model_Quote_Address_Rate extends Mage_Shipping_Model_Rate_Abstr
     /**
      * @return $this
      */
+    #[Override]
     protected function _beforeSave()
     {
         parent::_beforeSave();

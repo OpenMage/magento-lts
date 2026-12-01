@@ -12,6 +12,8 @@
  *
  * @package    Mage_Payment
  *
+ * @phpstan-import-type ConfigStoreId from Mage
+ *
  * @method array  getBillingAgreementTokenInfo(Mage_Sales_Model_Billing_Agreement $agreement)
  * @method string getCheckoutRedirectUrl()
  * @method string getInstructions()
@@ -63,6 +65,34 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
     public const CHECK_RECURRING_PROFILES    = 64;
 
     public const CHECK_ZERO_TOTAL            = 128;
+
+    /**
+     * Payment info fields that hold state set by the store, the payment method or the gateway, never by the
+     * customer. assignData() does not copy them from the submitted payment data; a method that needs one of them
+     * sets it in its own assignData() after validating it. Subclasses may extend the list.
+     *
+     * @see Mage_Payment_Model_Method_Abstract::assignData()
+     */
+    public const INTERNAL_INFO_KEYS = [
+        // record ids and links
+        'entity_id', 'payment_id', 'parent_id', 'quote_id', 'quote_payment_id', 'customer_payment_id', 'store_id',
+        'created_at', 'updated_at', 'method_instance',
+        // state kept by the payment method
+        'additional_information', 'additional_data', 'cc_number_enc', 'cc_cid_enc',
+        // amounts
+        'amount_ordered', 'base_amount_ordered', 'amount_authorized', 'base_amount_authorized',
+        'amount_paid', 'base_amount_paid', 'base_amount_paid_online',
+        'amount_refunded', 'base_amount_refunded', 'base_amount_refunded_online',
+        'amount_canceled', 'base_amount_canceled',
+        'shipping_amount', 'base_shipping_amount', 'shipping_captured', 'base_shipping_captured',
+        'shipping_refunded', 'base_shipping_refunded',
+        // transactions and gateway results
+        'last_trans_id', 'cc_trans_id', 'transaction_id', 'parent_transaction_id',
+        'cc_approval', 'cc_avs_status', 'cc_cid_status', 'cc_status', 'cc_status_description', 'cc_secure_verify',
+        'cc_debug_request_body', 'cc_debug_response_body', 'cc_debug_response_serialized',
+        'anet_trans_method', 'account_status', 'address_status', 'protection_eligibility', 'paybox_request_number',
+        'paypal_payer_id', 'paypal_payer_status', 'paypal_correlation_id',
+    ];
 
     protected $_code;
 
@@ -266,10 +296,10 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
     }
 
     /**
-     * Fetch transaction info
+     * Fetch transaction details info
      *
-     * @param  string $transactionId
-     * @return array
+     * @param  string                           $transactionId
+     * @return array<string, mixed>|array<void>
      */
     public function fetchTransactionInfo(Mage_Payment_Model_Info $payment, $transactionId)
     {
@@ -401,7 +431,7 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
     public function getInfoInstance()
     {
         /** @var Mage_Sales_Model_Order_Payment|Mage_Sales_Model_Quote_Payment $instance */
-        $instance = $this->getData('info_instance');
+        $instance = $this->getDataByKey('info_instance');
         if (!$instance instanceof Mage_Payment_Model_Info) {
             Mage::throwException(Mage::helper('payment')->__('Cannot retrieve the payment information object instance.'));
         }
@@ -478,9 +508,9 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
 
     /**
      * Set capture transaction ID to invoice for informational purposes
-     * @param  Mage_Sales_Model_Order_Invoice     $invoice
-     * @param  Mage_Sales_Model_Order_Payment     $payment
-     * @return Mage_Payment_Model_Method_Abstract
+     * @param  Mage_Sales_Model_Order_Invoice $invoice
+     * @param  Mage_Sales_Model_Order_Payment $payment
+     * @return $this
      */
     public function processInvoice($invoice, $payment)
     {
@@ -493,9 +523,9 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
      * Candidate to be deprecated:
      * there can be multiple refunds per payment, thus payment.refund_transaction_id doesn't make big sense
      *
-     * @param  Mage_Sales_Model_Order_Invoice     $invoice
-     * @param  Mage_Sales_Model_Order_Payment     $payment
-     * @return Mage_Payment_Model_Method_Abstract
+     * @param  Mage_Sales_Model_Order_Invoice $invoice
+     * @param  Mage_Sales_Model_Order_Payment $payment
+     * @return $this
      */
     public function processBeforeRefund($invoice, $payment)
     {
@@ -520,9 +550,9 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
 
     /**
      * Set transaction ID into creditmemo for informational purposes
-     * @param  Mage_Sales_Model_Order_Creditmemo  $creditmemo
-     * @param  Mage_Sales_Model_Order_Payment     $payment
-     * @return Mage_Payment_Model_Method_Abstract
+     * @param  Mage_Sales_Model_Order_Creditmemo $creditmemo
+     * @param  Mage_Sales_Model_Order_Payment    $payment
+     * @return $this
      */
     public function processCreditmemo($creditmemo, $payment)
     {
@@ -541,13 +571,14 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
     }
 
     /**
-     * @param  Mage_Sales_Model_Order_Invoice     $invoice
-     * @param  Mage_Sales_Model_Order_Payment     $payment
-     * @return Mage_Payment_Model_Method_Abstract
-     * @deprecated after 1.4.0.0-alpha3
      * this method doesn't make sense, because invoice must not void entire authorization
      * there should be method for invoice cancellation
+     *
+     * @param  Mage_Sales_Model_Order_Invoice $invoice
+     * @param  Mage_Sales_Model_Order_Payment $payment
+     * @return $this
      */
+    #[Deprecated(message: 'after 1.4.0.0-alpha3')]
     public function processBeforeVoid($invoice, $payment)
     {
         $payment->setVoidTransactionId($invoice->getTransactionId());
@@ -621,16 +652,13 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
     /**
      * Retrieve information from payment configuration
      *
-     * @param string                                $field
-     * @param null|int|Mage_Core_Model_Store|string $storeId
-     *
+     * @param  string        $field
+     * @param  ConfigStoreId $storeId
      * @return mixed
      */
     public function getConfigData($field, $storeId = null)
     {
-        if ($storeId === null) {
-            $storeId = $this->getStore();
-        }
+        $storeId ??= $this->getStore();
 
         $path = 'payment/' . $this->getCode() . '/' . $field;
         return Mage::getStoreConfig($path, $storeId);
@@ -639,15 +667,19 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
     /**
      * Assign data to info model instance
      *
+     * Copies the submitted payment data except the fields in INTERNAL_INFO_KEYS.
+     *
      * @param  mixed $data
      * @return $this
      */
     public function assignData($data)
     {
+        if ($data instanceof Varien_Object) {
+            $data = $data->getData();
+        }
+
         if (is_array($data)) {
-            $this->getInfoInstance()->addData($data);
-        } elseif ($data instanceof Varien_Object) {
-            $this->getInfoInstance()->addData($data->getData());
+            $this->getInfoInstance()->addData(array_diff_key($data, array_flip(static::INTERNAL_INFO_KEYS)));
         }
 
         return $this;
@@ -701,34 +733,24 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
      */
     public function isApplicableToQuote($quote, $checksBitMask)
     {
-        if ($checksBitMask & self::CHECK_USE_FOR_COUNTRY) {
-            if (!$this->canUseForCountry($quote->getBillingAddress()->getCountry())) {
-                return false;
-            }
+        if ($checksBitMask & self::CHECK_USE_FOR_COUNTRY && !$this->canUseForCountry($quote->getBillingAddress()->getCountry())) {
+            return false;
         }
 
-        if ($checksBitMask & self::CHECK_USE_FOR_CURRENCY) {
-            if (!$this->canUseForCurrency($quote->getStore()->getBaseCurrencyCode())) {
-                return false;
-            }
+        if ($checksBitMask & self::CHECK_USE_FOR_CURRENCY && !$this->canUseForCurrency($quote->getStore()->getBaseCurrencyCode())) {
+            return false;
         }
 
-        if ($checksBitMask & self::CHECK_USE_CHECKOUT) {
-            if (!$this->canUseCheckout()) {
-                return false;
-            }
+        if ($checksBitMask & self::CHECK_USE_CHECKOUT && !$this->canUseCheckout()) {
+            return false;
         }
 
-        if ($checksBitMask & self::CHECK_USE_FOR_MULTISHIPPING) {
-            if (!$this->canUseForMultishipping()) {
-                return false;
-            }
+        if ($checksBitMask & self::CHECK_USE_FOR_MULTISHIPPING && !$this->canUseForMultishipping()) {
+            return false;
         }
 
-        if ($checksBitMask & self::CHECK_USE_INTERNAL) {
-            if (!$this->canUseInternal()) {
-                return false;
-            }
+        if ($checksBitMask & self::CHECK_USE_INTERNAL && !$this->canUseInternal()) {
+            return false;
         }
 
         if ($checksBitMask & self::CHECK_ORDER_TOTAL_MIN_MAX) {
@@ -740,10 +762,8 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
             }
         }
 
-        if ($checksBitMask & self::CHECK_RECURRING_PROFILES) {
-            if (!$this->canManageRecurringProfiles() && $quote->hasRecurringItems()) {
-                return false;
-            }
+        if ($checksBitMask & self::CHECK_RECURRING_PROFILES && (!$this->canManageRecurringProfiles() && $quote->hasRecurringItems())) {
+            return false;
         }
 
         if ($checksBitMask & self::CHECK_ZERO_TOTAL) {

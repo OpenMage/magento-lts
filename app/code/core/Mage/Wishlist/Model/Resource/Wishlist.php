@@ -44,6 +44,7 @@ class Mage_Wishlist_Model_Resource_Wishlist extends Mage_Core_Model_Resource_Db_
      * @param  mixed          $object
      * @return Zend_Db_Select
      */
+    #[Override]
     protected function _getLoadSelect($field, $value, $object)
     {
         $select = parent::_getLoadSelect($field, $value, $object);
@@ -81,14 +82,12 @@ class Mage_Wishlist_Model_Resource_Wishlist extends Mage_Core_Model_Resource_Db_
      * Retrieve wishlist items count
      *
      * @return int
-     * @deprecated after 1.6.0.0-rc2
      * @see Mage_Wishlist_Model_Wishlist::getItemsCount()
      */
+    #[Deprecated(message: 'after 1.6.0.0-rc2')]
     public function fetchItemsCount(Mage_Wishlist_Model_Wishlist $wishlist)
     {
-        if (is_null($this->_itemsCount)) {
-            $this->_itemsCount = $wishlist->getItemsCount();
-        }
+        $this->_itemsCount ??= $wishlist->getItemsCount();
 
         return $this->_itemsCount;
     }

@@ -10,7 +10,7 @@
 <config>
     <modules>
         <Mage_Widget>
-            <version>1.6.0.1</version>
+            <version>1.6.0.2</version>
         </Mage_Widget>
     </modules>
     <global>
@@ -21,7 +21,6 @@
             </widget>
             <widget_resource>
                 <class>Mage_Widget_Model_Resource</class>
-                <deprecatedNode>widget_mysql4</deprecatedNode>
                 <entities>
                     <widget>
                         <table>widget</table>

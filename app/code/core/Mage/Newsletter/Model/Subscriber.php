@@ -65,9 +65,7 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
 
     public const XML_PATH_ALLOW_GUEST_SUBSCRIBE_FLAG   = 'newsletter/subscription/allow_guest_subscribe';
 
-    /**
-     * @deprecated since 1.4.0.1
-     */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public const XML_PATH_SENDING_SET_RETURN_PATH      = Mage_Core_Model_Email_Template::XML_PATH_SENDING_SET_RETURN_PATH;
 
     /**
@@ -106,6 +104,7 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
      *
      * @return int
      */
+    #[Override]
     public function getId()
     {
         return $this->getSubscriberId();
@@ -117,6 +116,7 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
      * @param  int   $value
      * @return $this
      */
+    #[Override]
     public function setId($value)
     {
         return $this->setSubscriberId($value);
@@ -248,11 +248,7 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
      */
     public function isSubscribed()
     {
-        if ($this->getId() && $this->getStatus() == self::STATUS_SUBSCRIBED) {
-            return true;
-        }
-
-        return false;
+        return $this->getId() && $this->getStatus() == self::STATUS_SUBSCRIBED;
     }
 
     /**
@@ -301,12 +297,10 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
     public function randomSequence($length = 32)
     {
         $str = '';
-        $par = [];
         $char = array_merge(range('a', 'z'), range(0, 9));
         $charLen = count($char) - 1;
         for ($index = 0; $index < $length; $index++) {
-            $disc = mt_rand(0, $charLen);
-            $par[$index] = $char[$disc];
+            $disc = random_int(0, $charLen);
             $str .= $char[$disc];
         }
 
@@ -341,10 +335,10 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
         if (!$this->getId() || $this->getStatus() == self::STATUS_UNSUBSCRIBED
             || $this->getStatus() == self::STATUS_NOT_ACTIVE
         ) {
-            if ($isConfirmNeed === true) {
+            if ($isConfirmNeed) {
                 // if user subscribes own login email - confirmation is not needed
                 $isOwnSubscribes = $isSubscribeOwnEmail;
-                if ($isOwnSubscribes == true) {
+                if ($isOwnSubscribes) {
                     $this->setStatus(self::STATUS_SUBSCRIBED);
                 } else {
                     $this->setStatus(self::STATUS_NOT_ACTIVE);
@@ -369,9 +363,7 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
         $this->setIsStatusChanged(true);
 
         $this->save();
-        if ($isConfirmNeed === true
-            && $isOwnSubscribes === false
-        ) {
+        if ($isConfirmNeed && $isOwnSubscribes === false) {
             $this->sendConfirmationRequestEmail();
         } else {
             $this->sendConfirmationSuccessEmail();
@@ -440,7 +432,7 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
             /**
              * If subscription status has been changed then send email to the customer
              */
-            if ($status != self::STATUS_UNCONFIRMED && $status != $this->getStatus()) {
+            if ($status !== self::STATUS_UNCONFIRMED && $status != $this->getStatus()) {
                 $sendInformationEmail = true;
             }
         } elseif (($this->getStatus() == self::STATUS_UNCONFIRMED) && (is_null($confirmation))) {
@@ -471,7 +463,7 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
         }
 
         $this->save();
-        $sendSubscription = $customer->getData('sendSubscription') || $sendInformationEmail;
+        $sendSubscription = $customer->getDataByKey('sendSubscription') || $sendInformationEmail;
         if ($sendSubscription) {
             if ($this->getIsStatusChanged() && $status == self::STATUS_UNSUBSCRIBED) {
                 $this->sendUnsubscriptionEmail();

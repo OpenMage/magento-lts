@@ -14,6 +14,8 @@
  */
 class Mage_Adminhtml_Block_System_Store_Edit_Form extends Mage_Adminhtml_Block_Widget_Form
 {
+    protected string $_eventPrefix = 'adminhtml_system_store_edit_form';
+
     /**
      * Class constructor
      */
@@ -28,6 +30,7 @@ class Mage_Adminhtml_Block_System_Store_Edit_Form extends Mage_Adminhtml_Block_W
      *
      * return Mage_Adminhtml_Block_Widget_Form
      */
+    #[Override]
     protected function _prepareForm()
     {
         $showWebsiteFieldset    = false;
@@ -54,7 +57,7 @@ class Mage_Adminhtml_Block_System_Store_Edit_Form extends Mage_Adminhtml_Block_W
 
         $form = new Varien_Data_Form([
             'id'        => 'edit_form',
-            'action'    => $this->getData('action'),
+            'action'    => $this->getDataByKey('action'),
             'method'    => 'post',
         ]);
 
@@ -326,6 +329,10 @@ class Mage_Adminhtml_Block_System_Store_Edit_Form extends Mage_Adminhtml_Block_W
         $form->setUseContainer(true);
         $this->setForm($form);
 
+        trigger_error(
+            'Event "adminhtml_store_edit_form_prepare_form" is deprecated and will be removed in a future version.',
+            E_USER_DEPRECATED,
+        );
         Mage::dispatchEvent('adminhtml_store_edit_form_prepare_form', ['block' => $this]);
 
         return parent::_prepareForm();

@@ -25,8 +25,8 @@ class Mage_Centinel_Model_Observer extends Varien_Object
         $payment = $observer->getEvent()->getQuote()->getPayment();
 
         if ($payment->getMethodInstance()->getIsCentinelValidationEnabled()) {
-            $to = [$payment, 'setAdditionalInformation'];
-            $payment->getMethodInstance()->getCentinelValidator()->exportCmpiData($to);
+            $target = [$payment, 'setAdditionalInformation'];
+            $payment->getMethodInstance()->getCentinelValidator()->exportCmpiData($target);
         }
 
         return $this;
@@ -115,8 +115,8 @@ class Mage_Centinel_Model_Observer extends Varien_Object
      *
      * @param  Varien_Object $observer
      * @return $this
-     * @deprecated back compatibility alias for checkoutSubmitAllAfter
      */
+    #[Deprecated(message: 'back compatibility alias for checkoutSubmitAllAfter')]
     public function salesOrderPaymentPlaceEnd($observer)
     {
         $this->checkoutSubmitAllAfter($observer);

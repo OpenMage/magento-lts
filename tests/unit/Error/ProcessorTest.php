@@ -34,6 +34,7 @@ final class ProcessorTest extends TestCase
 
     /**
      * @dataProvider provideGetHostUrl
+     * @param array<string, int|string> $serverVars
      */
     public function testGetHostUrl(string $expectedResult, array $serverVars): void
     {
@@ -44,7 +45,7 @@ final class ProcessorTest extends TestCase
         self::assertSame($expectedResult, $this->subject->getHostUrl());
     }
 
-    public function provideGetHostUrl(): Generator
+    public static function provideGetHostUrl(): Generator
     {
         yield 'default' => [
             'http://localhost',

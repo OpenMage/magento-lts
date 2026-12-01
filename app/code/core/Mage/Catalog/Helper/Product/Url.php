@@ -77,6 +77,9 @@ class Mage_Catalog_Helper_Product_Url extends Mage_Core_Helper_Url
         'צ' => 'c', 'ק' => 'q', 'ר' => 'r', 'ש' => 'w', 'ת' => 't', '™' => 'tm',
     ];
 
+    /**
+     * @var array<string, string>
+     */
     protected array $_convertTableShort = ['@' => 'at', '©' => 'c', '®' => 'r', '™' => 'tm'];
 
     protected array $_convertTableCustom = [];
@@ -121,9 +124,9 @@ class Mage_Catalog_Helper_Product_Url extends Mage_Core_Helper_Url
      *
      * @param  string $string
      * @return string
-     * @deprecated
      * @see Mage_Catalog_Model_Url::formatUrlKey()
      */
+    #[Deprecated]
     public function format($string)
     {
         return $string === null ? '' : strtr($string, $this->getConvertTable());

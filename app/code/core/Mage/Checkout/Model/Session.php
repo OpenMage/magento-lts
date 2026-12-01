@@ -114,6 +114,7 @@ class Mage_Checkout_Model_Session extends Mage_Core_Model_Session_Abstract
     /**
      * Unset all data associated with object
      */
+    #[Override]
     public function unsetAll()
     {
         parent::unsetAll();
@@ -211,11 +212,9 @@ class Mage_Checkout_Model_Session extends Mage_Core_Model_Session_Abstract
                 }
             }
 
-            if ($this->getQuoteId()) {
-                if ($customerSession->isLoggedIn() || $this->_customer) {
-                    $customer = ($this->_customer) ? $this->_customer : $customerSession->getCustomer();
-                    $quote->setCustomer($customer);
-                }
+            if ($this->getQuoteId() && ($customerSession->isLoggedIn() || $this->_customer)) {
+                $customer = ($this->_customer) ? $this->_customer : $customerSession->getCustomer();
+                $quote->setCustomer($customer);
             }
 
             $quote->setStore(Mage::app()->getStore());
@@ -325,10 +324,7 @@ class Mage_Checkout_Model_Session extends Mage_Core_Model_Session_Abstract
                 $steps[$step] = $data;
             }
         } else {
-            if (!isset($steps[$step])) {
-                $steps[$step] = [];
-            }
-
+            $steps[$step] ??= [];
             if (is_string($data)) {
                 $steps[$step][$data] = $value;
             }
@@ -380,13 +376,13 @@ class Mage_Checkout_Model_Session extends Mage_Core_Model_Session_Abstract
      */
     public function getAdditionalMessages($clear = false)
     {
-        $additionalMessages = $this->getData('additional_messages');
+        $additionalMessages = $this->getDataByKey('additional_messages');
         if (!$additionalMessages) {
             return [];
         }
 
         if ($clear) {
-            $this->setData('additional_messages', null);
+            $this->setData('additional_messages');
         }
 
         return $additionalMessages;
@@ -429,9 +425,7 @@ class Mage_Checkout_Model_Session extends Mage_Core_Model_Session_Abstract
     public function addItemAdditionalMessage($itemKey, $message)
     {
         $allMessages = $this->getAdditionalMessages();
-        if (!isset($allMessages[$itemKey])) {
-            $allMessages[$itemKey] = Mage::getModel('core/message_collection');
-        }
+        $allMessages[$itemKey] ??= Mage::getModel('core/message_collection');
 
         $allMessages[$itemKey]->add($message);
         $this->setAdditionalMessages($allMessages);
@@ -467,6 +461,7 @@ class Mage_Checkout_Model_Session extends Mage_Core_Model_Session_Abstract
     /**
      * @return $this
      */
+    #[Override]
     public function clear()
     {
         Mage::dispatchEvent('checkout_quote_destroy', ['quote' => $this->getQuote()]);

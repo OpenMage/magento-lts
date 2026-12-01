@@ -38,6 +38,7 @@ abstract class Mage_Catalog_Model_Api2_Product_Image_Rest extends Mage_Catalog_M
      * @return array
      * @throws Mage_Api2_Exception
      */
+    #[Override]
     protected function _retrieve()
     {
         $imageData = [];
@@ -67,6 +68,7 @@ abstract class Mage_Catalog_Model_Api2_Product_Image_Rest extends Mage_Catalog_M
      *
      * @return array
      */
+    #[Override]
     protected function _retrieveCollection()
     {
         $images = [];
@@ -107,8 +109,8 @@ abstract class Mage_Catalog_Model_Api2_Product_Image_Rest extends Mage_Catalog_M
     /**
      * Create image data representation for API
      *
-     * @param  array $image
-     * @return array
+     * @param  array                $image
+     * @return array<string, mixed>
      */
     protected function _formatImageData($image)
     {
@@ -160,7 +162,7 @@ abstract class Mage_Catalog_Model_Api2_Product_Image_Rest extends Mage_Catalog_M
     {
         $fileName = 'image';
         if (isset($data['file_name']) && $data['file_name']) {
-            $fileName = $data['file_name'];
+            $fileName = Mage_Core_Model_File_Uploader::getCorrectFileName($data['file_name']);
         }
 
         return $fileName . ('.' . $this->_getExtensionByMimeType($data['file_mime_type']));
@@ -192,7 +194,7 @@ abstract class Mage_Catalog_Model_Api2_Product_Image_Rest extends Mage_Catalog_M
     protected function _getImageFileById($imageId)
     {
         $file = null;
-        $mediaGalleryData = $this->_getProduct()->getData('media_gallery');
+        $mediaGalleryData = $this->_getProduct()->getDataByKey('media_gallery');
         if (!isset($mediaGalleryData['images'])) {
             $this->_critical(self::RESOURCE_NOT_FOUND);
         }

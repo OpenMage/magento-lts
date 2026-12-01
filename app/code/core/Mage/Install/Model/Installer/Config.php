@@ -52,9 +52,7 @@ class Mage_Install_Model_Installer_Config extends Mage_Install_Model_Installer_A
     {
         $data = $this->getConfigData();
         foreach (Mage::getModel('core/config')->getDistroServerVars() as $index => $value) {
-            if (!isset($data[$index])) {
-                $data[$index] = $value;
-            }
+            $data[$index] ??= $value;
         }
 
         if (isset($data['unsecure_base_url'])) {
@@ -171,7 +169,7 @@ class Mage_Install_Model_Installer_Config extends Mage_Install_Model_Installer_A
     {
         $stamp    = Carbon::parse((string) $date)->getTimestamp();
         $localXml = file_get_contents($this->_localConfigFile);
-        $localXml = str_replace(self::TMP_INSTALL_DATE_VALUE, Carbon::createFromTimestamp($stamp ? $stamp : Carbon::now()->getTimestamp())->format('r'), $localXml);
+        $localXml = str_replace(self::TMP_INSTALL_DATE_VALUE, Carbon::createFromTimestamp($stamp ? $stamp : Mage::helper('core/clock')->getTimestamp())->format('r'), $localXml);
         file_put_contents($this->_localConfigFile, $localXml);
 
         return $this;

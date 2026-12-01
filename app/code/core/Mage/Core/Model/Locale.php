@@ -32,9 +32,7 @@ class Mage_Core_Model_Locale
 
     public const XML_PATH_DEFAULT_TIMEZONE = 'general/locale/timezone';
 
-    /**
-     * @deprecated since 1.4.1.0
-     */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_1_0)]
     public const XML_PATH_DEFAULT_COUNTRY  = 'general/country/default';
 
     public const XML_PATH_ALLOW_CODES      = 'global/locale/allow/codes';
@@ -96,8 +94,8 @@ class Mage_Core_Model_Locale
     /**
      * Set default locale code
      *
-     * @param  string                 $locale
-     * @return Mage_Core_Model_Locale
+     * @param  string $locale
+     * @return $this
      */
     public function setDefaultLocale($locale)
     {
@@ -127,16 +125,12 @@ class Mage_Core_Model_Locale
     /**
      * Set locale
      *
-     * @param  string                 $locale
-     * @return Mage_Core_Model_Locale
+     * @param  string $locale
+     * @return $this
      */
     public function setLocale($locale = null)
     {
-        if (($locale !== null) && is_string($locale)) {
-            $this->_localeCode = $locale;
-        } else {
-            $this->_localeCode = $this->getDefaultLocale();
-        }
+        $this->_localeCode = $locale !== null && is_string($locale) ? $locale : $this->getDefaultLocale();
 
         Mage::dispatchEvent('core_locale_set_locale', ['locale' => $this]);
         return $this;
@@ -197,8 +191,8 @@ class Mage_Core_Model_Locale
     /**
      * Specify current locale code
      *
-     * @param  string                 $code
-     * @return Mage_Core_Model_Locale
+     * @param  string $code
+     * @return $this
      */
     public function setLocaleCode($code)
     {
@@ -239,8 +233,8 @@ class Mage_Core_Model_Locale
     protected function _getOptionLocales($translatedName = false)
     {
         $options = [];
-        $zendLocales = $this->getLocale()->getLocaleList();
-        $languages = $this->getLocale()->getTranslationList('language', $this->getLocale());
+        $zendLocales = $this->getLocale()::getLocaleList();
+        $languages = $this->getLocale()::getTranslationList('language', $this->getLocale());
         $countries = $this->getCountryTranslationList();
 
         //Zend locale codes for internal allowed locale codes
@@ -267,13 +261,17 @@ class Mage_Core_Model_Locale
                 }
 
                 $data = explode('_', $code);
-                if (!isset($languages[$data[0]]) || !isset($countries[$data[1]])) {
+                if (!isset($languages[$data[0]])) {
+                    continue;
+                }
+
+                if (!isset($countries[$data[1]])) {
                     continue;
                 }
 
                 if ($translatedName) {
-                    $label = ucwords($this->getLocale()->getTranslation($data[0], 'language', $code))
-                        . ' (' . $this->getLocale()->getTranslation($data[1], 'country', $code) . ') / '
+                    $label = ucwords($this->getLocale()::getTranslation($data[0], 'language', $code))
+                        . ' (' . $this->getLocale()::getTranslation($data[1], 'country', $code) . ') / '
                         . $languages[$data[0]] . ' (' . $countries[$data[1]] . ')';
                 } else {
                     $label = $languages[$data[0]] . ' (' . $countries[$data[1]] . ')';
@@ -303,7 +301,7 @@ class Mage_Core_Model_Locale
         foreach ($zones as $code => $name) {
             $name = trim($name);
             $zonesList = explode(' ', $code);
-            if (count($zonesList) == 1) {
+            if (count($zonesList) === 1) {
                 $options[] = [
                     'label' => empty($name) ? $code : $name . ' (' . $code . ')',
                     'value' => $code,
@@ -451,7 +449,6 @@ class Mage_Core_Model_Locale
      */
     public function getAllowCurrencies()
     {
-        $data = [];
         if (Mage::isInstalled()) {
             $data = Mage::app()->getStore()->getConfig(self::XML_PATH_ALLOW_CURRENCIES_INSTALLED);
             return explode(',', $data);
@@ -549,9 +546,7 @@ class Mage_Core_Model_Locale
      */
     public function date($date = null, $part = null, $locale = null, $useTimezone = true)
     {
-        if (is_null($locale)) {
-            $locale = $this->getLocale();
-        }
+        $locale ??= $this->getLocale();
 
         if (!is_int($date) && empty($date)) {
             // $date may be false, but Zend_Date uses strict compare
@@ -559,10 +554,8 @@ class Mage_Core_Model_Locale
         }
 
         $date = new Zend_Date($date, $part, $locale);
-        if ($useTimezone) {
-            if ($timezone = Mage::app()->getStore()->getConfig(self::XML_PATH_DEFAULT_TIMEZONE)) {
-                $date->setTimezone($timezone);
-            }
+        if ($useTimezone && $timezone = Mage::app()->getStore()->getConfig(self::XML_PATH_DEFAULT_TIMEZONE)) {
+            $date->setTimezone($timezone);
         }
 
         return $date;
@@ -727,7 +720,7 @@ class Mage_Core_Model_Locale
      * Functions returns array with price formatting info for js function
      * formatCurrency in js/varien/js.js
      *
-     * @return array
+     * @return array<string, mixed>
      * @throws Zend_Locale_Exception
      */
     public function getJsPriceFormat()
@@ -750,17 +743,13 @@ class Mage_Core_Model_Locale
         }
 
         $requiredPrecision = $totalPrecision;
-        $t = substr($format, $decimalPoint);
-        $pos = strpos($t, '#');
+        $str = substr($format, $decimalPoint);
+        $pos = strpos($str, '#');
         if ($pos !== false) {
-            $requiredPrecision = strlen($t) - $pos - $totalPrecision;
+            $requiredPrecision = strlen($str) - $pos - $totalPrecision;
         }
 
-        if (strrpos($format, ',') !== false) {
-            $group = ($decimalPoint - strrpos($format, ',') - 1);
-        } else {
-            $group = strrpos($format, '.');
-        }
+        $group = strrpos($format, ',') !== false ? $decimalPoint - strrpos($format, ',') - 1 : strrpos($format, '.');
 
         $integerRequired = (strpos($format, '.') - strpos($format, '0'));
 
@@ -818,7 +807,7 @@ class Mage_Core_Model_Locale
      */
     public function getTranslationList($path = null, $value = null)
     {
-        return $this->getLocale()->getTranslationList($path, $this->getLocale(), $value);
+        return $this->getLocale()::getTranslationList($path, $this->getLocale(), $value);
     }
 
     /**
@@ -832,7 +821,7 @@ class Mage_Core_Model_Locale
      */
     public function getTranslation($value = null, $path = null)
     {
-        return $this->getLocale()->getTranslation($value, $path, $this->getLocale());
+        return $this->getLocale()::getTranslation($value, $path, $this->getLocale());
     }
 
     /**
@@ -855,7 +844,7 @@ class Mage_Core_Model_Locale
      */
     public function getCountryTranslation($value)
     {
-        return $this->getLocale()->getTranslation($value, 'country', $this->getLocale());
+        return $this->getLocale()::getTranslation($value, 'country', $this->getLocale());
     }
 
     /**
@@ -866,7 +855,7 @@ class Mage_Core_Model_Locale
      */
     public function getCountryTranslationList()
     {
-        return $this->getLocale()->getTranslationList('territory', $this->getLocale(), '2');
+        return $this->getLocale()::getTranslationList('territory', $this->getLocale(), '2');
     }
 
     /**

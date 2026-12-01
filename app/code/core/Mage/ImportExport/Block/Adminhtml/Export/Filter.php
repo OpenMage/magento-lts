@@ -17,7 +17,7 @@
 class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Block_Widget_Grid
 {
     /**
-     * @var null|Mage_Eav_Model_Resource_Entity_Attribute_Collection
+     * @inheritDoc
      */
     protected $_collection = null;
 
@@ -50,8 +50,8 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
      * Date 'from-to' filter HTML.
      *
      * @return string
-     * @deprecated
      */
+    #[Deprecated]
     protected function _getDateFromToHtml(Mage_Eav_Model_Entity_Attribute $attribute)
     {
         $dateBlock = new Mage_Core_Block_Html_Date([
@@ -71,8 +71,8 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
      * Input text filter HTML.
      *
      * @return string
-     * @deprecated
      */
+    #[Deprecated]
     protected function _getInputHtml(Mage_Eav_Model_Entity_Attribute $attribute)
     {
         return '<input type="text" name="' . $this->getFilterElementName($attribute->getAttributeCode())
@@ -84,8 +84,8 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
      *
      * @return string
      * @throws Mage_Core_Exception
-     * @deprecated
      */
+    #[Deprecated]
     protected function _getMultiSelectHtml(Mage_Eav_Model_Entity_Attribute $attribute)
     {
         if ($attribute->getFilterOptions()) {
@@ -101,7 +101,8 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
             }
         }
 
-        if (($size = count($options))) {
+        $size = count($options);
+        if ($size) {
             $selectBlock = new Mage_Core_Block_Html_Select([
                 'name'         => $this->getFilterElementName($attribute->getAttributeCode()) . '[]',
                 'id'           => $this->getFilterElementId($attribute->getAttributeCode()),
@@ -119,8 +120,8 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
      * Number 'from-to' field filter HTML.
      *
      * @return string
-     * @deprecated
      */
+    #[Deprecated]
     protected function _getNumberFromToHtml(Mage_Eav_Model_Entity_Attribute $attribute)
     {
         $name = $this->getFilterElementName($attribute->getAttributeCode());
@@ -136,8 +137,8 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
      *
      * @return string
      * @throws Mage_Core_Exception
-     * @deprecated
      */
+    #[Deprecated]
     protected function _getSelectHtml(Mage_Eav_Model_Entity_Attribute $attribute)
     {
         if ($attribute->getFilterOptions()) {
@@ -150,7 +151,7 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
             $options = $attribute->getSource()->getAllOptions(false);
         }
 
-        if (($size = count($options))) {
+        if (count($options)) {
             // add empty value option
             $firstOption = reset($options);
 
@@ -189,7 +190,7 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
         ]);
         $fromValue = null;
         $toValue   = null;
-        if (is_array($value) && count($value) == 2) {
+        if (is_array($value) && count($value) === 2) {
             $fromValue = $this->_helper->escapeHtml(reset($value));
             $toValue   = $this->_helper->escapeHtml(next($value));
         }
@@ -239,7 +240,8 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
             }
         }
 
-        if (($size = count($options))) {
+        $size = count($options);
+        if ($size) {
             $selectBlock = new Mage_Core_Block_Html_Select([
                 'name'         => $this->getFilterElementName($attribute->getAttributeCode()) . '[]',
                 'id'           => $this->getFilterElementId($attribute->getAttributeCode()),
@@ -265,7 +267,7 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
         $fromValue = null;
         $toValue = null;
         $name = $this->getFilterElementName($attribute->getAttributeCode());
-        if (is_array($value) && count($value) == 2) {
+        if (is_array($value) && count($value) === 2) {
             $fromValue = $this->_helper->escapeHtml(reset($value));
             $toValue   = $this->_helper->escapeHtml(next($value));
         }
@@ -326,6 +328,7 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
      * @return $this
      * @throws Exception
      */
+    #[Override]
     protected function _prepareColumns()
     {
         parent::_prepareColumns();
@@ -352,7 +355,7 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
             'header'         => Mage::helper('importexport')->__('Filter'),
             'sortable'       => false,
             'filter'         => false,
-            'frame_callback' => [$this, 'decorateFilter'],
+            'frame_callback' => $this->decorateFilter(...),
         ]);
 
         if ($this->hasOperation()) {
@@ -406,7 +409,7 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
      */
     public function getFilterElementId($attributeCode)
     {
-        return Mage_ImportExport_Model_Export::FILTER_ELEMENT_GROUP . "_$attributeCode";
+        return Mage_ImportExport_Model_Export::FILTER_ELEMENT_GROUP . "_{$attributeCode}";
     }
 
     /**
@@ -417,15 +420,14 @@ class Mage_ImportExport_Block_Adminhtml_Export_Filter extends Mage_Adminhtml_Blo
      */
     public function getFilterElementName($attributeCode)
     {
-        return Mage_ImportExport_Model_Export::FILTER_ELEMENT_GROUP . "[$attributeCode]";
+        return Mage_ImportExport_Model_Export::FILTER_ELEMENT_GROUP . "[{$attributeCode}]";
     }
 
     /**
-     * Get row edit URL.
-     *
-     * @param  Mage_Catalog_Model_Resource_Eav_Attribute $row
-     * @return string
+     * @inheritDoc
+     * @param Mage_Catalog_Model_Resource_Eav_Attribute $row
      */
+    #[Override]
     public function getRowUrl($row)
     {
         return '';

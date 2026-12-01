@@ -26,13 +26,14 @@ class Mage_Adminhtml_Block_Customer_Edit_Tabs extends Mage_Adminhtml_Block_Widge
      * @return $this
      * @throws Exception
      */
+    #[Override]
     protected function _beforeToHtml()
     {
         /** @var Mage_Adminhtml_Block_Customer_Edit_Tab_Account $block */
         $block = $this->getLayout()->createBlock('adminhtml/customer_edit_tab_account');
         $this->addTab('account', [
             'label'     => Mage::helper('customer')->__('Account Information'),
-            'content'   => $block->initForm()->toHtml(),
+            'content'   => $block->toHtml(),
             'active'    => !(bool) Mage::registry('current_customer')->getId(),
         ]);
 
@@ -40,7 +41,7 @@ class Mage_Adminhtml_Block_Customer_Edit_Tabs extends Mage_Adminhtml_Block_Widge
         $block = $this->getLayout()->createBlock('adminhtml/customer_edit_tab_addresses');
         $this->addTab('addresses', [
             'label'     => Mage::helper('customer')->__('Addresses'),
-            'content'   => $block->initForm()->toHtml(),
+            'content'   => $block->toHtml(),
         ]);
 
         // load: Orders, Shopping Cart, Wishlist, Product Reviews, Product Tags - with ajax
@@ -77,8 +78,10 @@ class Mage_Adminhtml_Block_Customer_Edit_Tabs extends Mage_Adminhtml_Block_Widge
                 ]);
             }
 
+            // The Reviews and Tags tabs list entries of every status, so they need All Reviews / All Tags,
+            // as their actions do (Mage_Adminhtml_CustomerController::_isAllowed())
             if ($this->isModuleOutputEnabled('Mage_Review')
-                && Mage::getSingleton('admin/session')->isAllowed('catalog/reviews_ratings')
+                && Mage::getSingleton('admin/session')->isAllowed('catalog/reviews_ratings/reviews/all')
             ) {
                 $this->addTab('reviews', [
                     'label'     => Mage::helper('customer')->__('Product Reviews'),
@@ -88,7 +91,7 @@ class Mage_Adminhtml_Block_Customer_Edit_Tabs extends Mage_Adminhtml_Block_Widge
             }
 
             if ($this->isModuleEnabled('Mage_Tag')
-                && Mage::getSingleton('admin/session')->isAllowed('catalog/tag')
+                && Mage::getSingleton('admin/session')->isAllowed('catalog/tag/all')
             ) {
                 $this->addTab('tags', [
                     'label'     => Mage::helper('customer')->__('Product Tags'),

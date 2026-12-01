@@ -30,6 +30,7 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
      *
      * @return Mage_Adminhtml_Model_Session_Quote
      */
+    #[Override]
     protected function _getSession()
     {
         return Mage::getSingleton('adminhtml/session_quote');
@@ -82,7 +83,7 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
         /**
          * Identify guest
          */
-        if ($customerIsGuest = $this->getRequest()->getParam('customer_is_guest')) {
+        if ($this->getRequest()->getParam('customer_is_guest')) {
             $this->_getSession()->setCustomerGroupId(Mage_Customer_Model_Group::NOT_LOGGED_IN_ID);
             $this->_getSession()->setCustomerIsGuest(true);
         }
@@ -328,6 +329,7 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
 
     /**
      * Index page
+     * @return void
      */
     public function indexAction()
     {
@@ -368,19 +370,25 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
 
     /**
      * Loading page block
+     * @return void
      */
     public function loadBlockAction()
     {
+        if (!$this->_isLoadBlockAllowed()) {
+            $this->_forward('denied');
+            return;
+        }
+
         $request = $this->getRequest();
         try {
             $this->_initSession()
                 ->_processData();
-        } catch (Mage_Core_Exception $e) {
+        } catch (Mage_Core_Exception $mageCoreException) {
             $this->_reloadQuote();
-            $this->_getSession()->addError($e->getMessage());
-        } catch (Exception $e) {
+            $this->_getSession()->addError($mageCoreException->getMessage());
+        } catch (Exception $exception) {
             $this->_reloadQuote();
-            $this->_getSession()->addException($e, $e->getMessage());
+            $this->_getSession()->addException($exception, $exception->getMessage());
         }
 
         $asJson = $request->getParam('json');
@@ -395,7 +403,7 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
 
         if ($block) {
             $blocks = explode(',', $block);
-            if ($asJson && !in_array('message', $blocks)) {
+            if ($asJson && !in_array('message', $blocks, true)) {
                 $blocks[] = 'message';
             }
 
@@ -416,6 +424,7 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
 
     /**
      * Adds configured product to quote
+     * @return void
      */
     public function addConfiguredAction()
     {
@@ -444,6 +453,7 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
 
     /**
      * Start order create action
+     * @return void
      */
     public function startAction()
     {
@@ -453,6 +463,7 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
 
     /**
      * Cancel order create
+     * @return void
      */
     public function cancelAction()
     {
@@ -469,6 +480,7 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
 
     /**
      * Saving quote and create order
+     * @return void
      */
     public function saveAction()
     {
@@ -504,23 +516,23 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
             } else {
                 $this->_redirect('*/sales_order/index');
             }
-        } catch (Mage_Payment_Model_Info_Exception $e) {
+        } catch (Mage_Payment_Model_Info_Exception $magePaymentModelInfoException) {
             $this->_getOrderCreateModel()->saveQuote();
-            $message = $e->getMessage();
+            $message = $magePaymentModelInfoException->getMessage();
             if (!empty($message)) {
                 $this->_getSession()->addError($message);
             }
 
             $this->_redirect('*/*/');
-        } catch (Mage_Core_Exception $e) {
-            $message = $e->getMessage();
+        } catch (Mage_Core_Exception $mageCoreException) {
+            $message = $mageCoreException->getMessage();
             if (!empty($message)) {
                 $this->_getSession()->addError($message);
             }
 
             $this->_redirect('*/*/');
-        } catch (Exception $e) {
-            $this->_getSession()->addException($e, $this->__('Order saving error: %s', $e->getMessage()));
+        } catch (Exception $exception) {
+            $this->_getSession()->addException($exception, $this->__('Order saving error: %s', $exception->getMessage()));
             $this->_redirect('*/*/');
         }
     }
@@ -528,29 +540,45 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
     /**
      * @inheritDoc
      */
-    protected function _isAllowed()
-    {
-        return Mage::getSingleton('admin/session')->isAllowed($this->_getAclResourse());
-    }
-
-    /**
-     * Get acl resource
-     *
-     * @return string
-     */
-    protected function _getAclResourse()
+    #[Override]
+    protected function _isAllowed(): bool
     {
         $action = strtolower($this->getRequest()->getActionName());
-        if (in_array($action, ['index', 'save']) && $this->_getSession()->getReordered()) {
-            $action = 'reorder';
+        if ($action === 'loadblock' && !$this->_isLoadBlockAllowed()) {
+            return false;
         }
 
-        return match ($action) {
-            'index', 'save' => 'sales/order/actions/create',
+        // These actions build and submit the quote, for a new order or for a reorder in progress
+        $quoteActions = [
+            'index', 'save', 'loadblock', 'processdata', 'addconfigured',
+            'configureproducttoadd', 'configurequoteitems', 'showupdateresult',
+        ];
+        if (in_array($action, $quoteActions, true)) {
+            // The order edit controller shares the session quote, and its pages call some of these actions here
+            if ($this->_isOrderEditInProgress()) {
+                return $this->_isRequestForEditedOrder()
+                    && Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/edit');
+            }
+
+            if ($this->_getSession()->getReordered()) {
+                // A reorder places the order for the customer and store of the reordered order.
+                // Choosing another one creates a new order, which needs Create as well.
+                return Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/reorder')
+                    && ($this->_isRequestForEditedOrder()
+                        || Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/create'));
+            }
+
+            $action = 'index';
+        }
+
+        $aclPath = match ($action) {
+            'index', 'start' => 'sales/order/actions/create',
             'reorder' => 'sales/order/actions/reorder',
             'cancel' => 'sales/order/actions/cancel',
             default => 'sales/order/actions',
         };
+
+        return Mage::getSingleton('admin/session')->isAllowed($aclPath);
     }
 
     /**
@@ -625,6 +653,7 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
     /**
      * Show item update result from loadBlockAction
      * to prevent popup alert with resend data question
+     * @return null|false
      */
     public function showUpdateResultAction()
     {
@@ -636,15 +665,72 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
             $session->unsUpdateResult();
             return false;
         }
+
+        return null;
     }
 
     /**
      * Process data and display index page
+     * @return void
      */
     public function processDataAction()
     {
         $this->_initSession();
         $this->_processData();
         $this->_forward('index');
+    }
+
+    /**
+     * Whether the session quote holds an order edit (not a new order or a reorder)
+     */
+    protected function _isOrderEditInProgress(): bool
+    {
+        $session = $this->_getSession();
+        return (int) $session->getOrderId() !== 0 && (int) $session->getReordered() === 0;
+    }
+
+    /**
+     * Whether the request keeps the customer and store of the order being edited or reordered
+     *
+     * The edit and reorder forms post the customer and store the session was started with
+     * (initFromOrder() copies them from the order). A request naming another one would move
+     * the order to that customer or store.
+     */
+    protected function _isRequestForEditedOrder(): bool
+    {
+        $session = $this->_getSession();
+        $request = $this->getRequest();
+        foreach (['customer_id' => (int) $session->getCustomerId(), 'store_id' => (int) $session->getStoreId()] as $param => $current) {
+            $requested = $request->getParam($param);
+            if ($requested !== null && $requested !== '' && (int) $requested !== $current) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether the current admin may load every block the loadBlock request names
+     *
+     * The customer grid lists every customer. Only a new order chooses its customer, so it needs
+     * Create in every kind of session, including order edits and reorders, which never offer it.
+     */
+    protected function _isLoadBlockAllowed(): bool
+    {
+        $block = $this->getRequest()->getParam('block');
+        if (!is_scalar($block) && $block !== null) {
+            return false;
+        }
+
+        $blocks = array_map(
+            static fn(string $name): string => strtolower(trim($name)),
+            explode(',', (string) $block),
+        );
+        if (in_array('customer_grid', $blocks, true)) {
+            return Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/create');
+        }
+
+        return true;
     }
 }

@@ -7,8 +7,6 @@
  * @package    Mage_Adminhtml
  */
 
-use Carbon\Carbon;
-
 /**
  * Adminhtml sales order shipment controller
  *
@@ -46,6 +44,12 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
                 return false;
             }
         } elseif ($orderId) {
+            // _isAllowed() reads the request the same way; this guards every other caller
+            if (!$this->_isCreateAllowed()) {
+                $this->_getSession()->addError($this->__('Access denied.'));
+                return false;
+            }
+
             $order      = Mage::getModel('sales/order')->load($orderId);
 
             /**
@@ -114,8 +118,10 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
     /**
      * Shipment information page
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function viewAction()
     {
         $shipment = $this->_initShipment();
@@ -137,6 +143,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
 
     /**
      * Start create shipment action
+     * @return void
      */
     public function startAction()
     {
@@ -149,6 +156,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
     /**
      * Shipment create page
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function newAction()
@@ -173,6 +181,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
      * Save shipment
      * We can save only new shipment. Existing shipments are not editable
      *
+     * @return void
      * @throws Mage_Core_Exception
      */
     public function saveAction()
@@ -255,6 +264,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
 
     /**
      * Send email with shipment data to customer
+     * @return void
      */
     public function emailAction()
     {
@@ -286,6 +296,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
 
     /**
      * Add new tracking number action
+     * @return void
      */
     public function addTrackAction()
     {
@@ -339,12 +350,12 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
 
     /**
      * Remove tracking number from shipment
+     * @return void
      */
     public function removeTrackAction()
     {
-        $trackId    = $this->getRequest()->getParam('track_id');
-        $shipmentId = $this->getRequest()->getParam('shipment_id');
-        $track = Mage::getModel('sales/order_shipment_track')->load($trackId);
+        $trackId = $this->getRequest()->getParam('track_id');
+        $track   = Mage::getModel('sales/order_shipment_track')->load($trackId);
         if ($track->getId()) {
             try {
                 if ($this->_initShipment()) {
@@ -380,12 +391,12 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
 
     /**
      * View shipment tracking information
+     * @return void
      */
     public function viewTrackAction()
     {
-        $trackId    = $this->getRequest()->getParam('track_id');
-        $shipmentId = $this->getRequest()->getParam('shipment_id');
-        $track = Mage::getModel('sales/order_shipment_track')->load($trackId);
+        $trackId = $this->getRequest()->getParam('track_id');
+        $track   = Mage::getModel('sales/order_shipment_track')->load($trackId);
         if ($track->getId()) {
             try {
                 $response = $track->getNumberDetail();
@@ -423,6 +434,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
 
     /**
      * Add comment to shipment history
+     * @return void
      */
     public function addCommentAction()
     {
@@ -436,7 +448,12 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
                 Mage::throwException($this->__('Comment text field cannot be empty.'));
             }
 
-            $shipment = $this->_initShipment();
+            // Without a shipment id _initShipment() would prepare a new shipment from the order
+            $shipment = (int) $this->getRequest()->getParam('id') > 0 ? $this->_initShipment() : false;
+            if (!$shipment instanceof Mage_Sales_Model_Order_Shipment) {
+                Mage::throwException($this->__('The shipment no longer exists.'));
+            }
+
             $shipment->addComment(
                 $data['comment'],
                 isset($data['is_customer_notified']),
@@ -472,8 +489,8 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
      * @param  Mage_Sales_Model_Order_Item $item
      * @param  array                       $qtys
      * @return bool
-     * @deprecated after 1.4, Mage_Sales_Model_Service_Order used
      */
+    #[Deprecated(message: 'after 1.4, Mage_Sales_Model_Service_Order used')]
     protected function _needToAddDummy($item, $qtys)
     {
         if ($item->getHasChildren()) {
@@ -497,13 +514,8 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
                 return false;
             }
 
-            if ((isset($qtys[$item->getParentItem()->getId()]) && $qtys[$item->getParentItem()->getId()] > 0)
-                || (!isset($qtys[$item->getParentItem()->getId()]) && $item->getParentItem()->getQtyToShip())
-            ) {
-                return true;
-            }
-
-            return false;
+            return (isset($qtys[$item->getParentItem()->getId()]) && $qtys[$item->getParentItem()->getId()] > 0)
+                || (!isset($qtys[$item->getParentItem()->getId()]) && $item->getParentItem()->getQtyToShip());
         }
 
         return false;
@@ -565,6 +577,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
 
     /**
      * Create shipping label action for specific shipment
+     * @return void
      */
     public function createLabelAction()
     {
@@ -591,7 +604,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
     /**
      * Print label for one specific shipment
      *
-     * @return Mage_Core_Controller_Varien_Action|void
+     * @return $this|void
      */
     public function printLabelAction()
     {
@@ -599,7 +612,6 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
             $shipment = $this->_initShipment();
             $labelContent = $shipment->getShippingLabel();
             if ($labelContent) {
-                $pdfContent = null;
                 if (stripos($labelContent, '%PDF-') !== false) {
                     $pdfContent = $labelContent;
                 } else {
@@ -635,6 +647,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
     /**
      * Create pdf document with information about packages
      *
+     * @return void
      * @throws Mage_Core_Exception
      * @throws Zend_Pdf_Exception
      */
@@ -658,11 +671,13 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
      * Batch print shipping labels for whole shipments.
      * Push pdf document with shipping labels to user browser
      *
+     * @return void
      * @throws Zend_Pdf_Exception
      */
     public function massPrintShippingLabelAction()
     {
         $request = $this->getRequest();
+        /** @var string[] $ids */
         $ids = $request->getParam('order_ids');
         $createdFromOrders = !empty($ids);
         $shipments = null;
@@ -670,8 +685,8 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
         switch ($request->getParam('massaction_prepare_key')) {
             case 'shipment_ids':
                 $ids = $request->getParam('shipment_ids');
-                $ids = array_filter($ids, \intval(...));
-                if (!empty($ids)) {
+                $ids = array_filter($ids, fn(mixed $value) => (int) $value !== 0);
+                if ($ids !== []) {
                     $shipments = Mage::getResourceModel('sales/order_shipment_collection')
                         ->addFieldToFilter('entity_id', ['in' => $ids]);
                 }
@@ -679,8 +694,8 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
                 break;
             case 'order_ids':
                 $ids = $request->getParam('order_ids');
-                $ids = array_filter($ids, \intval(...));
-                if (!empty($ids)) {
+                $ids = array_filter($ids, fn(mixed $value) => (int) $value !== 0);
+                if ($ids !== []) {
                     $shipments = Mage::getResourceModel('sales/order_shipment_collection')
                         ->setOrderFilter(['in' => $ids]);
                 }
@@ -697,7 +712,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
             }
         }
 
-        if (!empty($labelsContent)) {
+        if ($labelsContent !== []) {
             $outputPdf = $this->_combineLabelsPdf($labelsContent);
             $this->_prepareDownloadResponse('ShippingLabels.pdf', $outputPdf->render(), 'application/pdf');
             return;
@@ -760,7 +775,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
 
         imageinterlace($image, false);
         $tmpFileName = sys_get_temp_dir() . DS . 'shipping_labels_'
-                     . uniqid((string) mt_rand()) . Carbon::now()->getTimestamp() . '.png';
+                     . uniqid((string) mt_rand()) . Mage::helper('core/clock')->getTimestamp() . '.png';
         imagepng($image, $tmpFileName);
         $pdfImage = Zend_Pdf_Image::imageWithPath($tmpFileName);
         $page->drawImage($pdfImage, 0, 0, $xSize, $ySize);
@@ -771,7 +786,7 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
     /**
      * Return grid with shipping items for Ajax request
      *
-     * @return Mage_Core_Controller_Response_Http
+     * @return Mage_Core_Controller_Response_Http|Zend_Controller_Response_Abstract
      * @throws Mage_Core_Exception
      */
     public function getShippingItemsGridAction()
@@ -783,5 +798,41 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
                 ->setIndex($this->getRequest()->getParam('index'))
                 ->toHtml(),
         );
+    }
+
+    /**
+     * Creating a shipment needs the Ship order action that shows the Ship button, on top of
+     * the Shipments permission every action needs
+     *
+     * Without a shipment id the actions prepare a new shipment from the order (adding a
+     * tracking number or a label to it saves it), which is creating one. addComment takes the
+     * shipment id from its id param. Tracking, labels, comments, emails and printing for an
+     * existing shipment need only the Shipments permission.
+     */
+    #[Override]
+    protected function _isAllowed(): bool
+    {
+        if (!parent::_isAllowed()) {
+            return false;
+        }
+
+        $request = $this->getRequest();
+        $action = strtolower($request->getActionName());
+        $shipmentId = (int) $request->getParam($action === 'addcomment' ? 'id' : 'shipment_id');
+        if (in_array($action, ['start', 'new', 'save'], true)
+            || ($shipmentId === 0 && (int) $request->getParam('order_id') > 0)
+        ) {
+            return $this->_isCreateAllowed();
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether the current admin may create a shipment
+     */
+    protected function _isCreateAllowed(): bool
+    {
+        return Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/ship');
     }
 }

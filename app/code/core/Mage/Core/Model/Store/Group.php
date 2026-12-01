@@ -254,8 +254,8 @@ class Mage_Core_Model_Store_Group extends Mage_Core_Model_Abstract
     /**
      * Retrieve list of stores with given locale
      *
-     * @param  string $locale
-     * @return array
+     * @param  string                  $locale
+     * @return Mage_Core_Model_Store[]
      */
     public function getStoresByLocale($locale)
     {
@@ -288,9 +288,7 @@ class Mage_Core_Model_Store_Group extends Mage_Core_Model_Abstract
             return false;
         }
 
-        if (is_null($this->_website)) {
-            $this->_website = Mage::app()->getWebsite($this->getWebsiteId());
-        }
+        $this->_website ??= Mage::app()->getWebsite($this->getWebsiteId());
 
         return $this->_website;
     }
@@ -336,6 +334,7 @@ class Mage_Core_Model_Store_Group extends Mage_Core_Model_Abstract
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeDelete()
     {
         $this->_protectFromNonAdmin();

@@ -196,9 +196,9 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
                 try {
                     $this->_processEventsCollection($eventsCollection, false);
                     $this->_getResource()->commit();
-                } catch (Exception $e) {
+                } catch (Exception $exception) {
                     $this->_getResource()->rollBack();
-                    throw $e;
+                    throw $exception;
                 }
             } else {
                 //Update existing events since we'll do reindexAll
@@ -233,7 +233,7 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
      */
     public function reindexEverything()
     {
-        if ($this->getData('runed_reindexall')) {
+        if ($this->getDataByKey('runed_reindexall')) {
             return $this;
         }
 
@@ -334,10 +334,11 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
         /**
          * Check if process indexer can match entity code and action type
          */
-        if ($entity !== null && $type !== null) {
-            if (!$this->getIndexer()->matchEntityAndType($entity, $type)) {
-                return $this;
-            }
+        if ($entity !== null
+            && $type !== null
+            && !$this->getIndexer()->matchEntityAndType($entity, $type)
+        ) {
+            return $this;
         }
 
         if ($this->getMode() == self::MODE_MANUAL) {
@@ -432,9 +433,7 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
      */
     protected function _getLockInstance()
     {
-        if (is_null($this->_lockInstance)) {
-            $this->_lockInstance = Mage_Index_Model_Lock::getInstance();
-        }
+        $this->_lockInstance ??= Mage_Index_Model_Lock::getInstance();
 
         return $this->_lockInstance;
     }
@@ -504,7 +503,7 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
     /**
      * Get list of process mode options
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getModesOptions()
     {
@@ -517,7 +516,7 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
     /**
      * Get list of process status options
      *
-     * @return array
+     * @return array<string, string>
      */
     public function getStatusesOptions()
     {
@@ -531,7 +530,7 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
     /**
      * Get list of "Update Required" options
      *
-     * @return array
+     * @return array<int, string>
      */
     public function getUpdateRequiredOptions()
     {
@@ -548,7 +547,7 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
      */
     public function getDepends()
     {
-        $depends = $this->getData('depends');
+        $depends = $this->getDataByKey('depends');
         if (is_null($depends)) {
             $depends = [];
             $path = self::XML_PATH_INDEXER_DATA . '/' . $this->getIndexerCode();
@@ -571,8 +570,8 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
      *
      * @param  bool  $value
      * @return $this
-     * @deprecated after 1.6.1.0
      */
+    #[Deprecated(message: 'after 1.6.1.0')]
     public function setAllowTableChanges($value = true)
     {
         $this->_allowTableChanges = $value;

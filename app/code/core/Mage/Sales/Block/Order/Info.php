@@ -19,6 +19,7 @@ class Mage_Sales_Block_Order_Info extends Mage_Core_Block_Template
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         parent::_construct();
@@ -28,6 +29,7 @@ class Mage_Sales_Block_Order_Info extends Mage_Core_Block_Template
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _prepareLayout()
     {
         /** @var Mage_Page_Block_Html_Head $headBlock */
@@ -125,15 +127,19 @@ class Mage_Sales_Block_Order_Info extends Mage_Core_Block_Template
      *
      * @param  Mage_Sales_Model_Order $order
      * @return string
-     * @deprecated after 1.6.0.0, logic moved to new block
      */
+    #[Deprecated(message: 'after 1.6.0.0, logic moved to new block')]
     public function getReorderUrl($order)
     {
+        $params = [
+            'order_id' => $order->getId(),
+            Mage_Core_Model_Url::FORM_KEY => $this->getFormKey(),
+        ];
         if (!Mage::getSingleton('customer/session')->isLoggedIn()) {
-            return $this->getUrl('sales/guest/reorder', ['order_id' => $order->getId()]);
+            return $this->getUrl('sales/guest/reorder', $params);
         }
 
-        return $this->getUrl('sales/order/reorder', ['order_id' => $order->getId()]);
+        return $this->getUrl('sales/order/reorder', $params);
     }
 
     /**
@@ -141,8 +147,8 @@ class Mage_Sales_Block_Order_Info extends Mage_Core_Block_Template
      *
      * @param  Mage_Sales_Model_Order $order
      * @return string
-     * @deprecated after 1.6.0.0, logic moved to new block
      */
+    #[Deprecated(message: 'after 1.6.0.0, logic moved to new block')]
     public function getPrintUrl($order)
     {
         if (!Mage::getSingleton('customer/session')->isLoggedIn()) {

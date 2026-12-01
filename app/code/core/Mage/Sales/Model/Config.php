@@ -15,21 +15,21 @@ class Mage_Sales_Model_Config
     public const XML_PATH_ORDER_STATES = 'global/sales/order/states';
 
     /**
-     * @param  string $type
-     * @return bool
+     * @param  string      $type
+     * @return null|object
      */
     public function getQuoteRuleConditionInstance($type)
     {
-        return Mage::getConfig()->getNodeClassInstance("global/sales/quote/rule/conditions/$type");
+        return Mage::getConfig()->getNodeClassInstance("global/sales/quote/rule/conditions/{$type}");
     }
 
     /**
-     * @param  string $type
-     * @return bool
+     * @param  string      $type
+     * @return null|object
      */
     public function getQuoteRuleActionInstance($type)
     {
-        return Mage::getConfig()->getNodeClassInstance("global/sales/quote/rule/actions/$type");
+        return Mage::getConfig()->getNodeClassInstance("global/sales/quote/rule/actions/{$type}");
     }
 
     /**
@@ -46,8 +46,7 @@ class Mage_Sales_Model_Config
         }
 
         $statuses = [];
-
-        foreach ($states->$state->statuses->children() as $status => $node) {
+        foreach ($states->$state->statuses->children() as $status => $ignored) {
             $statuses[] = $status;
         }
 

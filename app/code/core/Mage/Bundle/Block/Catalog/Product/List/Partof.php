@@ -34,17 +34,15 @@ class Mage_Bundle_Block_Catalog_Product_List_Partof extends Mage_Catalog_Block_P
             ->addAttributeToFilter('status', [
                 'in' => Mage::getSingleton('catalog/product_status')->getSaleableStatusIds(),
             ])
-            ->addMinimalPrice()
+            ->addPriceData()
+            ->setVisibility(Mage::getSingleton('catalog/product_visibility')::getVisibleInCatalogIds())
             ->joinTable('bundle/option', 'parent_id=entity_id', ['option_id' => 'option_id'])
             ->joinTable('bundle/selection', 'option_id=option_id', ['product_id' => 'product_id'], '{{table}}.product_id=' . $this->getProduct()->getId());
 
-        $ids = Mage::getSingleton('checkout/cart')->getProductIds();
-
-        if (count($ids)) {
-            $collection->addIdFilter(Mage::getSingleton('checkout/cart')->getProductIds(), true);
+        if ($ids = Mage::getSingleton('checkout/cart')->getProductIds()) {
+            $collection->addIdFilter($ids, true);
         }
 
-        Mage::getSingleton('catalog/product_visibility')->addVisibleInCatalogFilterToCollection($collection);
         $collection->getSelect()->group('entity_id');
 
         $collection->load();
@@ -56,6 +54,7 @@ class Mage_Bundle_Block_Catalog_Product_List_Partof extends Mage_Catalog_Block_P
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeToHtml()
     {
         $this->_prepareData();
@@ -75,9 +74,7 @@ class Mage_Bundle_Block_Catalog_Product_List_Partof extends Mage_Catalog_Block_P
      */
     public function getItems()
     {
-        if (is_null($this->_items)) {
-            $this->_items = $this->getItemCollection()->getItems();
-        }
+        $this->_items ??= $this->getItemCollection()->getItems();
 
         return $this->_items;
     }
@@ -106,6 +103,7 @@ class Mage_Bundle_Block_Catalog_Product_List_Partof extends Mage_Catalog_Block_P
     /**
      * @return int
      */
+    #[Override]
     public function getColumnCount()
     {
         return $this->_columnCount;
@@ -132,6 +130,7 @@ class Mage_Bundle_Block_Catalog_Product_List_Partof extends Mage_Catalog_Block_P
      *
      * @return Mage_Catalog_Model_Product
      */
+    #[Override]
     public function getProduct()
     {
         if (!$this->_product) {

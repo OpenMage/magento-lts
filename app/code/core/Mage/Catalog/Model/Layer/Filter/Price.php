@@ -71,9 +71,7 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
      */
     protected function _getResource()
     {
-        if (is_null($this->_resource)) {
-            $this->_resource = Mage::getResourceModel('catalog/layer_filter_price');
-        }
+        $this->_resource ??= Mage::getResourceModel('catalog/layer_filter_price');
 
         return $this->_resource;
     }
@@ -86,7 +84,7 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
      */
     public function getPriceRange()
     {
-        $range = $this->getData('price_range');
+        $range = $this->getDataByKey('price_range');
         if (!$range) {
             $currentCategory = Mage::registry('current_category_filter');
             if ($currentCategory) {
@@ -123,7 +121,7 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
      */
     public function getMaxPriceInt()
     {
-        $maxPrice = $this->getData('max_price_int');
+        $maxPrice = $this->getDataByKey('max_price_int');
         if (is_null($maxPrice)) {
             $maxPrice = $this->getLayer()->getProductCollection()->getMaxPrice();
             $maxPrice = floor($maxPrice);
@@ -174,8 +172,8 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
      * @param  float                           $value
      * @return string
      * @throws Mage_Core_Model_Store_Exception
-     * @deprecated since 1.7.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_7_0_0)]
     protected function _renderItemLabel($range, $value)
     {
         $store      = Mage::app()->getStore();
@@ -217,8 +215,8 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
      *
      * @return string
      * @throws Mage_Core_Model_Store_Exception
-     * @deprecated after 1.4
      */
+    #[Deprecated(message: 'after 1.4')]
     protected function _getCacheKey()
     {
         $key = $this->getLayer()->getStateKey()
@@ -299,11 +297,11 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
     }
 
     /**
-     * Get data for build price filter items
-     *
-     * @return array
+     * @inheritDoc
+     * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */
+    #[Override]
     protected function _getItemsData()
     {
         if (Mage::app()->getStore()->getConfig(self::XML_PATH_RANGE_CALCULATION) == self::RANGE_CALCULATION_IMPROVED) {
@@ -357,7 +355,7 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
     protected function _validateFilter($filter)
     {
         $filter = explode('-', $filter);
-        if (count($filter) != 2) {
+        if (count($filter) !== 2) {
             return false;
         }
 
@@ -377,6 +375,7 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
      * @return $this
      * @throws Mage_Core_Model_Store_Exception
      */
+    #[Override]
     public function apply(Zend_Controller_Request_Abstract $request, $filterBlock)
     {
         /**
@@ -394,9 +393,9 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
             return $this;
         }
 
-        [$from, $to] = $filter;
+        [$min, $max] = $filter;
 
-        $this->setInterval([$from, $to]);
+        $this->setInterval([$min, $max]);
 
         $priorFilters = [];
         $counter = count($filterParams);
@@ -411,13 +410,13 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
             }
         }
 
-        if ($priorFilters) {
+        if ($priorFilters !== []) {
             $this->setPriorIntervals($priorFilters);
         }
 
         $this->_applyPriceRange();
         $this->getLayer()->getState()->addFilter($this->_createItem(
-            $this->_renderRangeLabel(empty($from) ? 0 : $from, $to),
+            $this->_renderRangeLabel(empty($min) ? 0 : $min, $max),
             $filter,
         ));
 
@@ -430,8 +429,8 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
      * @param  int   $range
      * @param  int   $index
      * @return $this
-     * @deprecated since 1.7.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_7_0_0)]
     protected function _applyToCollection($range, $index)
     {
         $this->_getResource()->applyFilterToCollection($this, $range, $index);
@@ -473,9 +472,7 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
     public function getCurrencyRate()
     {
         $rate = $this->_getData('currency_rate');
-        if (is_null($rate)) {
-            $rate = Mage::app()->getStore($this->getStoreId())->getCurrentCurrencyRate();
-        }
+        $rate ??= Mage::app()->getStore($this->getStoreId())->getCurrentCurrencyRate();
 
         if (!$rate) {
             return 1;
@@ -543,6 +540,7 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
      * @return false|string
      * @throws Mage_Core_Model_Store_Exception
      */
+    #[Override]
     public function getClearLinkText()
     {
         if (Mage::app()->getStore()->getConfig(self::XML_PATH_RANGE_CALCULATION) == self::RANGE_CALCULATION_IMPROVED

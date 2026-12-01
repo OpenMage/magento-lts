@@ -14,6 +14,7 @@
  *
  * @property Magento_Db_Adapter_Pdo_Mysql $_read
  */
+#[AllowDynamicProperties]
 class Mage_Tag_Model_Entity_Customer_Collection extends Mage_Customer_Model_Entity_Customer_Collection
 {
     protected $_tagTable;
@@ -59,6 +60,7 @@ class Mage_Tag_Model_Entity_Customer_Collection extends Mage_Customer_Model_Enti
      * @throws Mage_Core_Exception
      * @throws Zend_Cache_Exception
      */
+    #[Override]
     public function load($printQuery = false, $logQuery = false)
     {
         parent::load($printQuery, $logQuery);
@@ -94,9 +96,7 @@ class Mage_Tag_Model_Entity_Customer_Collection extends Mage_Customer_Model_Enti
         $tags = [];
         $data = $this->_read->fetchAll($this->getSelect());
         foreach ($data as $row) {
-            if (!isset($tags[ $row['customer_id'] ])) {
-                $tags[ $row['customer_id'] ] = [];
-            }
+            $tags[ $row['customer_id'] ] ??= [];
 
             $tags[ $row['customer_id'] ][] = $row;
         }

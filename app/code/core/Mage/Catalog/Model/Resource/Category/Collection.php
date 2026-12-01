@@ -12,9 +12,7 @@
  *
  * @package    Mage_Catalog
  *
- * @method Mage_Catalog_Model_Category   getFirstItem()
- * @method Mage_Catalog_Model_Category   getItemById(string $value)
- * @method Mage_Catalog_Model_Category[] getItems()
+ * @extends Mage_Catalog_Model_Resource_Collection_Abstract<Mage_Catalog_Model_Category>
  */
 class Mage_Catalog_Model_Resource_Category_Collection extends Mage_Catalog_Model_Resource_Collection_Abstract
 {
@@ -101,20 +99,12 @@ class Mage_Catalog_Model_Resource_Category_Collection extends Mage_Catalog_Model
     public function addIdFilter($categoryIds)
     {
         if (is_array($categoryIds)) {
-            if (empty($categoryIds)) {
-                $condition = '';
-            } else {
-                $condition = ['in' => $categoryIds];
-            }
+            $condition = $categoryIds === [] ? '' : ['in' => $categoryIds];
         } elseif (is_numeric($categoryIds)) {
             $condition = $categoryIds;
         } elseif (is_string($categoryIds)) {
             $ids = explode(',', $categoryIds);
-            if (empty($ids)) {
-                $condition = $categoryIds;
-            } else {
-                $condition = ['in' => $ids];
-            }
+            $condition = $ids === [] ? $categoryIds : ['in' => $ids];
         }
 
         $this->addFieldToFilter('entity_id', $condition);
@@ -138,6 +128,7 @@ class Mage_Catalog_Model_Resource_Category_Collection extends Mage_Catalog_Model
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _beforeLoad()
     {
         Mage::dispatchEvent(
@@ -152,6 +143,7 @@ class Mage_Catalog_Model_Resource_Category_Collection extends Mage_Catalog_Model
      *
      * @inheritDoc
      */
+    #[Override]
     protected function _afterLoad()
     {
         Mage::dispatchEvent(
@@ -181,9 +173,7 @@ class Mage_Catalog_Model_Resource_Category_Collection extends Mage_Catalog_Model
      */
     public function getProductStoreId()
     {
-        if (is_null($this->_productStoreId)) {
-            $this->_productStoreId = Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID;
-        }
+        $this->_productStoreId ??= Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID;
 
         return $this->_productStoreId;
     }
@@ -195,6 +185,7 @@ class Mage_Catalog_Model_Resource_Category_Collection extends Mage_Catalog_Model
      * @param  bool  $logQuery
      * @return $this
      */
+    #[Override]
     public function load($printQuery = false, $logQuery = false)
     {
         if ($this->isLoaded()) {
@@ -248,7 +239,7 @@ class Mage_Catalog_Model_Resource_Category_Collection extends Mage_Catalog_Model
         if ($countRegular) {
             // Retrieve regular categories product counts
             $regularIds = array_keys($regular);
-            if (!empty($regularIds)) {
+            if ($regularIds !== []) {
                 $select = $this->_conn->select();
                 $select->from(
                     ['main_table' => $this->_productTable],
@@ -279,7 +270,7 @@ class Mage_Catalog_Model_Resource_Category_Collection extends Mage_Catalog_Model
         if ($countAnchor) {
             // Retrieve Anchor categories product counts
             foreach ($anchor as $item) {
-                if ($allChildren = $item->getAllChildren()) {
+                if ($item->getAllChildren()) {
                     $bind = [
                         'entity_id' => $item->getId(),
                         'c_path'    => $item->getPath() . '/%',
@@ -424,10 +415,10 @@ class Mage_Catalog_Model_Resource_Category_Collection extends Mage_Catalog_Model
 
         $cond   = [];
         foreach ($paths as $path) {
-            $cond[] = $this->getResource()->getReadConnection()->quoteInto('e.path LIKE ?', "$path%");
+            $cond[] = $this->getResource()->getReadConnection()->quoteInto('e.path LIKE ?', "{$path}%");
         }
 
-        if ($cond) {
+        if ($cond !== []) {
             $this->getSelect()->where(implode(' OR ', $cond));
         }
 
@@ -497,6 +488,7 @@ class Mage_Catalog_Model_Resource_Category_Collection extends Mage_Catalog_Model
      *
      * @return Mage_Catalog_Model_Category
      */
+    #[Override]
     public function getNewEmptyItem()
     {
         return new $this->_itemObjectClass(['disable_flat' => $this->getDisableFlat()]);

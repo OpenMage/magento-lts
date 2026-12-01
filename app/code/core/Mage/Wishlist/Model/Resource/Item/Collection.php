@@ -12,8 +12,7 @@
  *
  * @package    Mage_Wishlist
  *
- * @method Mage_Wishlist_Model_Item   getItemById(int|string $value)
- * @method Mage_Wishlist_Model_Item[] getItems()
+ * @extends Mage_Core_Model_Resource_Db_Collection_Abstract<Mage_Wishlist_Model_Item>
  */
 class Mage_Wishlist_Model_Resource_Item_Collection extends Mage_Core_Model_Resource_Db_Collection_Abstract
 {
@@ -98,6 +97,7 @@ class Mage_Wishlist_Model_Resource_Item_Collection extends Mage_Core_Model_Resou
      *
      * @return $this
      */
+    #[Override]
     protected function _afterLoad()
     {
         parent::_afterLoad();
@@ -169,7 +169,7 @@ class Mage_Wishlist_Model_Resource_Item_Collection extends Mage_Core_Model_Resou
         }
 
         if ($this->_productVisible) {
-            Mage::getSingleton('catalog/product_visibility')->addVisibleInSiteFilterToCollection($productCollection);
+            $productCollection->setVisibility(Mage::getSingleton('catalog/product_visibility')::getVisibleInSiteIds());
         }
 
         $productCollection->addPriceData($this->_customerGroupId, $this->_websiteId)
@@ -281,9 +281,9 @@ class Mage_Wishlist_Model_Resource_Item_Collection extends Mage_Core_Model_Resou
      * @param  string $attribute
      * @param  string $dir
      * @return $this
-     * @deprecated after 1.6.0.0-rc2
      * @see Varien_Data_Collection_Db::setOrder() is used instead
      */
+    #[Deprecated(message: 'after 1.6.0.0-rc2')]
     public function addWishListSortOrder($attribute = 'added_at', $dir = 'desc')
     {
         $this->setOrder($attribute, $dir);
@@ -348,8 +348,8 @@ class Mage_Wishlist_Model_Resource_Item_Collection extends Mage_Core_Model_Resou
      * - this method is useless because we can calculate days in php, and don't use MySQL for it
      *
      * @return $this
-     * @deprecated after 1.4.2.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_2_0)]
     public function addDaysInWishlist()
     {
         $this->_addDaysInWishlist = true;
@@ -401,7 +401,7 @@ class Mage_Wishlist_Model_Resource_Item_Collection extends Mage_Core_Model_Resou
             $filter['from'] = $firstDay;
         }
 
-        if ($filter) {
+        if ($filter !== []) {
             $filter['datetime'] = true;
             $this->addFieldToFilter('added_at', $filter);
         }

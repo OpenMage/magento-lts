@@ -34,6 +34,7 @@ class Mage_Sales_Block_Billing_Agreements extends Mage_Core_Block_Template
      *
      * @return $this
      */
+    #[Override]
     protected function _prepareLayout()
     {
         parent::_prepareLayout();
@@ -52,11 +53,9 @@ class Mage_Sales_Block_Billing_Agreements extends Mage_Core_Block_Template
      */
     public function getBillingAgreements()
     {
-        if (is_null($this->_billingAgreements)) {
-            $this->_billingAgreements = Mage::getResourceModel('sales/billing_agreement_collection')
-                ->addFieldToFilter('customer_id', Mage::getSingleton('customer/session')->getCustomerId())
-                ->setOrder('agreement_id', 'desc');
-        }
+        $this->_billingAgreements ??= Mage::getResourceModel('sales/billing_agreement_collection')
+            ->addFieldToFilter('customer_id', Mage::getSingleton('customer/session')->getCustomerId())
+            ->setOrder('agreement_id', 'desc');
 
         return $this->_billingAgreements;
     }
@@ -134,6 +133,7 @@ class Mage_Sales_Block_Billing_Agreements extends Mage_Core_Block_Template
      *
      * @return string
      */
+    #[Override]
     protected function _toHtml()
     {
         $this->setCreateUrl($this->getUrl('*/billing_agreement/startWizard', ['_secure' => $this->_isSecure()]));

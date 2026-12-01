@@ -8,7 +8,7 @@
  */
 
 /**
- * Billing Agreement abstaract class
+ * Billing Agreement abstract class
  *
  * @package    Mage_Payment
  *
@@ -59,9 +59,7 @@ abstract class Mage_Payment_Model_Billing_AgreementAbstract extends Mage_Core_Mo
      */
     public function getPaymentMethodInstance()
     {
-        if (is_null($this->_paymentMethodInstance)) {
-            $this->_paymentMethodInstance = Mage::helper('payment')->getMethodInstance($this->getMethodCode());
-        }
+        $this->_paymentMethodInstance ??= Mage::helper('payment')->getMethodInstance($this->getMethodCode());
 
         if ($this->_paymentMethodInstance) {
             $this->_paymentMethodInstance->setStore($this->getStoreId());
@@ -86,7 +84,7 @@ abstract class Mage_Payment_Model_Billing_AgreementAbstract extends Mage_Core_Mo
             $this->_errors[] = Mage::helper('payment')->__('Reference ID is not set.');
         }
 
-        return empty($this->_errors);
+        return $this->_errors === [];
     }
 
     /**
@@ -95,6 +93,7 @@ abstract class Mage_Payment_Model_Billing_AgreementAbstract extends Mage_Core_Mo
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     protected function _beforeSave()
     {
         if ($this->isValid()) {

@@ -18,15 +18,13 @@ class Varien_Filter_Object extends Zend_Filter
      * @param  string $column
      * @return $this
      */
+    #[Override]
     public function addFilter(Zend_Filter_Interface $filter, $column = '')
     {
         if ('' === $column) {
             parent::addFilter($filter);
         } else {
-            if (!isset($this->_columnFilters[$column])) {
-                $this->_columnFilters[$column] = new Zend_Filter();
-            }
-
+            $this->_columnFilters[$column] ??= new Zend_Filter();
             $this->_columnFilters[$column]->addFilter($filter);
         }
 
@@ -35,9 +33,10 @@ class Varien_Filter_Object extends Zend_Filter
 
     /**
      * @param  Varien_Object $object
-     * @return mixed
+     * @return Varien_Object
      * @throws Exception
      */
+    #[Override]
     public function filter($object)
     {
         if (!$object instanceof Varien_Object) {

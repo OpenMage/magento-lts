@@ -22,6 +22,7 @@ class Mage_Page_Block_Html_Footer extends Mage_Core_Block_Template
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         $this->addData(['cache_lifetime' => false]);
@@ -34,14 +35,15 @@ class Mage_Page_Block_Html_Footer extends Mage_Core_Block_Template
     /**
      * Get cache key informative items
      *
-     * @return array
+     * @return array<int, mixed>
      */
+    #[Override]
     public function getCacheKeyInfo()
     {
         return [
             'PAGE_FOOTER',
             Mage::app()->getStore()->getId(),
-            (int) Mage::app()->getStore()->isCurrentlySecure(),
+            (int) Mage::app()->isCurrentlySecure(),
             Mage::getDesign()->getPackageName(),
             Mage::getDesign()->getTheme('template'),
             Mage::getSingleton('customer/session')->isLoggedIn(),
@@ -78,6 +80,7 @@ class Mage_Page_Block_Html_Footer extends Mage_Core_Block_Template
      * @param  bool   $sorted
      * @return string
      */
+    #[Override]
     public function getChildHtml($name = '', $useCache = true, $sorted = true)
     {
         return parent::getChildHtml($name, $useCache, $sorted);

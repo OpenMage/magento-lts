@@ -103,7 +103,13 @@ class Mage_Shipping_Model_Resource_Carrier_Tablerate extends Mage_Core_Model_Res
         $select = $adapter->select()
             ->from($this->getMainTable())
             ->where('website_id = :website_id')
-            ->order(['dest_country_id DESC', 'dest_region_id DESC', 'LENGTH(dest_zip) DESC', 'dest_zip DESC', 'condition_value DESC'])
+            ->order([
+                'dest_country_id DESC',
+                'dest_region_id DESC',
+                new Zend_Db_Expr('LENGTH(dest_zip) DESC'),
+                'dest_zip DESC',
+                'condition_value DESC',
+            ])
             ->limit(1);
 
         $conditions = [
@@ -150,7 +156,7 @@ class Mage_Shipping_Model_Resource_Carrier_Tablerate extends Mage_Core_Model_Res
                 $i++;
             }
 
-            if ($orWhere) {
+            if ($orWhere !== []) {
                 $select->where(implode(' OR ', $orWhere));
             }
         } else {
@@ -191,15 +197,15 @@ class Mage_Shipping_Model_Resource_Carrier_Tablerate extends Mage_Core_Model_Res
         $this->_importErrors        = [];
         $this->_importedRows        = 0;
 
-        $io     = new Varien_Io_File();
+        $ioFile = new Varien_Io_File();
         $info   = pathinfo($csvFile);
-        $io->open(['path' => $info['dirname']]);
-        $io->streamOpen($info['basename'], 'r');
+        $ioFile->open(['path' => $info['dirname']]);
+        $ioFile->streamOpen($info['basename'], 'r');
 
         // check and skip headers
-        $headers = $io->streamReadCsv();
+        $headers = $ioFile->streamReadCsv();
         if ($headers === false || count($headers) < 5) {
-            $io->streamClose();
+            $ioFile->streamClose();
             Mage::throwException(Mage::helper('shipping')->__('Invalid Table Rates File Format'));
         }
 
@@ -228,7 +234,7 @@ class Mage_Shipping_Model_Resource_Carrier_Tablerate extends Mage_Core_Model_Res
             ];
             $adapter->delete($this->getMainTable(), $condition);
 
-            while (($csvLine = $io->streamReadCsv()) !== false) {
+            while (($csvLine = $ioFile->streamReadCsv()) !== false) {
                 $rowNumber++;
 
                 if (empty($csvLine)) {
@@ -240,23 +246,23 @@ class Mage_Shipping_Model_Resource_Carrier_Tablerate extends Mage_Core_Model_Res
                     $importData[] = $row;
                 }
 
-                if (count($importData) == 5000) {
+                if (count($importData) === 5000) {
                     $this->_saveImportData($importData);
                     $importData = [];
                 }
             }
 
             $this->_saveImportData($importData);
-            $io->streamClose();
+            $ioFile->streamClose();
             $adapter->commit();
-        } catch (Mage_Core_Exception $e) {
+        } catch (Mage_Core_Exception $mageCoreException) {
             $adapter->rollBack();
-            $io->streamClose();
-            Mage::throwException($e->getMessage());
-        } catch (Exception $e) {
+            $ioFile->streamClose();
+            Mage::throwException($mageCoreException->getMessage());
+        } catch (Exception $exception) {
             $adapter->rollBack();
-            $io->streamClose();
-            Mage::logException($e);
+            $ioFile->streamClose();
+            Mage::logException($exception);
             Mage::throwException(Mage::helper('shipping')->__('An error occurred while import table rates.'));
         }
 
@@ -347,8 +353,8 @@ class Mage_Shipping_Model_Resource_Carrier_Tablerate extends Mage_Core_Model_Res
         }
 
         // strip whitespace from the beginning and end of each row
-        foreach ($row as $k => $v) {
-            $row[$k] = trim($v);
+        foreach ($row as $key => $val) {
+            $row[$key] = trim($val);
         }
 
         // validate country
@@ -374,11 +380,7 @@ class Mage_Shipping_Model_Resource_Carrier_Tablerate extends Mage_Core_Model_Res
         }
 
         // detect zip code
-        if ($row[2] == '*' || $row[2] == '') {
-            $zipCode = '*';
-        } else {
-            $zipCode = $row[2];
-        }
+        $zipCode = $row[2] == '*' || $row[2] == '' ? '*' : $row[2];
 
         // validate condition value
         $value = $this->_parseDecimalValue($row[3]);
@@ -417,11 +419,12 @@ class Mage_Shipping_Model_Resource_Carrier_Tablerate extends Mage_Core_Model_Res
     /**
      * Save import data batch
      *
+     * @param  array<int, mixed[]> $data
      * @return $this
      */
     protected function _saveImportData(array $data)
     {
-        if (!empty($data)) {
+        if ($data !== []) {
             $columns = ['website_id', 'dest_country_id', 'dest_region_id', 'dest_zip',
                 'condition_name', 'condition_value', 'price'];
             $this->_getWriteAdapter()->insertArray($this->getMainTable(), $columns, $data);
@@ -450,18 +453,5 @@ class Mage_Shipping_Model_Resource_Carrier_Tablerate extends Mage_Core_Model_Res
         }
 
         return $value;
-    }
-
-    /**
-     * Parse and validate positive decimal value
-     *
-     * @param  string     $value
-     * @return bool|float
-     * @deprecated since 1.4.1.0
-     * @see self::_parseDecimalValue()
-     */
-    protected function _isPositiveDecimalNumber($value)
-    {
-        return $this->_parseDecimalValue($value);
     }
 }

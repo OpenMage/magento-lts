@@ -25,6 +25,7 @@ class Mage_GiftMessage_Block_Message_Inline extends Mage_Core_Block_Template
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         parent::_construct();
@@ -160,7 +161,7 @@ class Mage_GiftMessage_Block_Message_Inline extends Mage_Core_Block_Template
      */
     public function getItems()
     {
-        if (!$this->getData('items')) {
+        if (!$this->getDataByKey('items')) {
             $items = [];
 
             $entityItems = $this->getEntity()->getAllItems();
@@ -179,7 +180,7 @@ class Mage_GiftMessage_Block_Message_Inline extends Mage_Core_Block_Template
             $this->setData('items', $items);
         }
 
-        return $this->getData('items');
+        return $this->getDataByKey('items');
     }
 
     /**
@@ -241,14 +242,15 @@ class Mage_GiftMessage_Block_Message_Inline extends Mage_Core_Block_Template
     /**
      * Return escaped value
      *
-     * @param  string $value
-     * @param  string $defaultValue
+     * @param  null|string $value
+     * @param  string      $defaultValue
      * @return string
      */
     public function getEscaped($value, $defaultValue = '')
     {
-        if ($value === null || strlen($value) == 0) {
-            return $defaultValue;
+        if ($value === null || (string) $value === '') {
+            // the default is a customer or address name, so it needs escaping as much as a stored value
+            $value = (string) $defaultValue;
         }
 
         return $this->escapeHtml(trim($value));

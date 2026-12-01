@@ -17,6 +17,7 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_View_Grid_Renderer_Item extends Mag
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         parent::_construct();
@@ -69,6 +70,9 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_View_Grid_Renderer_Item extends Mag
     /**
      * Returns list of options and their values for product configuration
      *
+     * Option values are HTML: the product configuration helpers escape them, see
+     * Mage_Catalog_Helper_Product_Configuration::getConfigurableOptions().
+     *
      * @return array
      */
     protected function getOptionList()
@@ -98,6 +102,7 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_View_Grid_Renderer_Item extends Mag
      *
      * @return string
      */
+    #[Override]
     public function render(Varien_Object $item)
     {
         $this->setItem($item);

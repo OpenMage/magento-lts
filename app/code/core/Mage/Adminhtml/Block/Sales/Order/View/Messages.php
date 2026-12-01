@@ -19,20 +19,15 @@ class Mage_Adminhtml_Block_Sales_Order_View_Messages extends Mage_Adminhtml_Bloc
         return Mage::registry('sales_order');
     }
 
+    #[Override]
     protected function _prepareLayout()
     {
         /**
          * Check customer existing
+         *
+         * (rector: keep it for possible observer)
          */
-        $customer = Mage::getModel('customer/customer')->load($this->_getOrder()->getCustomerId());
-
-        /**
-         * Check Item products existing
-         */
-        $productIds = [];
-        foreach ($this->_getOrder()->getAllItems() as $item) {
-            $productIds[] = $item->getProductId();
-        }
+        Mage::getModel('customer/customer')->load($this->_getOrder()->getCustomerId());
 
         return parent::_prepareLayout();
     }

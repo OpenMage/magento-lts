@@ -43,9 +43,7 @@ class Mage_CatalogIndex_Model_Resource_Indexer extends Mage_Core_Model_Resource_
      */
     protected function _loadAttribute($id)
     {
-        if (!isset($this->_attributeCache[$id])) {
-            $this->_attributeCache[$id] = Mage::getModel('eav/entity_attribute')->load($id);
-        }
+        $this->_attributeCache[$id] ??= Mage::getModel('eav/entity_attribute')->load($id);
 
         return $this->_attributeCache[$id];
     }
@@ -100,13 +98,13 @@ class Mage_CatalogIndex_Model_Resource_Indexer extends Mage_Core_Model_Resource_
                 }
             } elseif (is_array($store)) {
                 $resultStores = [];
-                foreach ($store as $s) {
-                    if ($s instanceof Mage_Core_Model_Store) {
-                        $resultStores[] = $s->getId();
-                        $websiteIds[] = $s->getWebsiteId();
-                    } elseif (is_numeric($s)) {
-                        $websiteIds[] = Mage::app()->getStore($s)->getWebsiteId();
-                        $resultStores[] = $s;
+                foreach ($store as $resultStore) {
+                    if ($resultStore instanceof Mage_Core_Model_Store) {
+                        $websiteIds[]   = $resultStore->getWebsiteId();
+                        $resultStores[] = $resultStore->getId();
+                    } elseif (is_numeric($resultStore)) {
+                        $websiteIds[]   = Mage::app()->getStore($resultStore)->getWebsiteId();
+                        $resultStores[] = $resultStore;
                     }
                 }
 
@@ -164,7 +162,7 @@ class Mage_CatalogIndex_Model_Resource_Indexer extends Mage_Core_Model_Resource_
     /**
      * Get tables which are used for index related with price
      *
-     * @return array
+     * @return array<int, string>
      */
     protected function _getPriceTables()
     {
@@ -211,8 +209,7 @@ class Mage_CatalogIndex_Model_Resource_Indexer extends Mage_Core_Model_Resource_
 
         $attributeIndex = $this->getTierData($products, $store);
         foreach ($attributeIndex as $index) {
-            $type = $index['type_id'];
-            $id = (is_null($forcedId) ? $index['entity_id'] : $forcedId);
+            $id = $forcedId ?? $index['entity_id'];
             if ($id && $index['value']) {
                 if ($index['all_groups'] == 1) {
                     foreach (Mage::getSingleton('catalogindex/retreiver')->getCustomerGroups() as $group) {
@@ -280,12 +277,10 @@ class Mage_CatalogIndex_Model_Resource_Indexer extends Mage_Core_Model_Resource_
         foreach ($productTypes as $type => $products) {
             $retreiver = Mage::getSingleton('catalogindex/retreiver')->getRetreiver($type);
             foreach ($products as $product) {
-                if (is_null($forcedId)) {
-                    if ($retreiver->areChildrenIndexable(Mage_CatalogIndex_Model_Retreiver::CHILDREN_FOR_PRICES)) {
-                        $children = $retreiver->getChildProductIds($store, $product);
-                        if ($children) {
-                            $this->reindexFinalPrices($children, $store, $product);
-                        }
+                if (is_null($forcedId) && $retreiver->areChildrenIndexable(Mage_CatalogIndex_Model_Retreiver::CHILDREN_FOR_PRICES)) {
+                    $children = $retreiver->getChildProductIds($store, $product);
+                    if ($children) {
+                        $this->reindexFinalPrices($children, $store, $product);
                     }
                 }
 
@@ -350,9 +345,7 @@ class Mage_CatalogIndex_Model_Resource_Indexer extends Mage_Core_Model_Resource_
 
                 if (is_array($minimal)) {
                     foreach ($minimal as $price) {
-                        if (!isset($price['tax_class_id'])) {
-                            $price['tax_class_id'] = 0;
-                        }
+                        $price['tax_class_id'] ??= 0;
 
                         $this->_insert('catalogindex/minimal_price', [
                             $store->getWebsiteId(),
@@ -420,8 +413,7 @@ class Mage_CatalogIndex_Model_Resource_Indexer extends Mage_Core_Model_Resource_
 
         $attributeIndex = $this->getProductData($products, $attributeIds, $store);
         foreach ($attributeIndex as $index) {
-            $type = $index['type_id'];
-            $id = (is_null($forcedId) ? $index['entity_id'] : $forcedId);
+            $id = $forcedId ?? $index['entity_id'];
 
             if ($id && $index['attribute_id'] && isset($index['value'])) {
                 $attribute = $this->_loadAttribute($index['attribute_id']);
@@ -435,7 +427,7 @@ class Mage_CatalogIndex_Model_Resource_Indexer extends Mage_Core_Model_Resource_
                             $id,
                             $index['attribute_id'],
                             $value,
-                            (is_null($websiteId) ? $store->getId() : $websiteId),
+                            $websiteId ?? $store->getId(),
                         ]);
                     }
                 } else {
@@ -443,7 +435,7 @@ class Mage_CatalogIndex_Model_Resource_Indexer extends Mage_Core_Model_Resource_
                         $id,
                         $index['attribute_id'],
                         $index['value'],
-                        (is_null($websiteId) ? $store->getId() : $websiteId),
+                        $websiteId ?? $store->getId(),
                     ]);
                 }
             }
@@ -628,9 +620,7 @@ class Mage_CatalogIndex_Model_Resource_Indexer extends Mage_Core_Model_Resource_
      */
     public function updateCatalogProductFlat($storeId, $productIds = null, $tableName = null)
     {
-        if (is_null($tableName)) {
-            $tableName = $this->getTable('catalog/product_flat') . '_' . $storeId;
-        }
+        $tableName ??= $this->getTable('catalog/product_flat') . '_' . $storeId;
 
         $addChildData = Mage::helper('catalog/product_flat')->isAddChildData();
 

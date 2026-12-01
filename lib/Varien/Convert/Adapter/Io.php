@@ -14,6 +14,7 @@
  */
 class Varien_Convert_Adapter_Io extends Varien_Convert_Adapter_Abstract
 {
+    #[Override]
     public function getResource()
     {
         if (!$this->_resource) {
@@ -22,8 +23,8 @@ class Varien_Convert_Adapter_Io extends Varien_Convert_Adapter_Abstract
             $this->_resource = new $className();
             try {
                 $this->_resource->open($this->getVars());
-            } catch (Exception $e) {
-                $this->addException('Error occured during file opening: ' . $e->getMessage(), Varien_Convert_Exception::FATAL);
+            } catch (Exception $exception) {
+                $this->addException('Error occured during file opening: ' . $exception->getMessage(), Varien_Convert_Exception::FATAL);
             }
         }
 
@@ -54,7 +55,8 @@ class Varien_Convert_Adapter_Io extends Varien_Convert_Adapter_Abstract
         } else {
             $text = 'Saved successfully: ' . $filename . ' [' . strlen($data) . ' byte(s)]';
             if ($this->getVar('link')) {
-                $text .= ' <a href="' . $this->getVar('link') . '" target="_blank">Link</a>';
+                $text .= ' <a href="' . $this->getVar('link')
+                    . '" target="_blank" rel="noopener noreferrer">Link</a>';
             }
 
             $this->addException($text);

@@ -25,22 +25,6 @@ class Mage_ConfigurableSwatches_Helper_Mediafallback extends Mage_Core_Helper_Ab
      *
      * @param  Mage_Catalog_Model_Product[] $parentProducts
      * @param  int                          $storeId
-     * @return void
-     * @throws Mage_Core_Exception
-     * @deprecated use $this->attachProductChildrenAttributeMapping() instead
-     */
-    public function attachConfigurableProductChildrenAttributeMapping(array $parentProducts, $storeId)
-    {
-        $this->attachProductChildrenAttributeMapping($parentProducts, $storeId);
-    }
-
-    /**
-     * Set child_attribute_label_mapping on products with attribute label -> product mapping
-     * Depends on following product data:
-     * - product must have children products attached
-     *
-     * @param  Mage_Catalog_Model_Product[] $parentProducts
-     * @param  int                          $storeId
      * @param  bool                         $onlyListAttributes
      * @return void
      * @throws Mage_Core_Exception
@@ -98,9 +82,11 @@ class Mage_ConfigurableSwatches_Helper_Mediafallback extends Mage_Core_Helper_Ab
                 foreach ($parentProduct->getChildrenProducts() as $childProduct) {
                     // product has no value for attribute or not available, we can't process it
                     $isInStock = $childProduct->getStockItem()->getIsInStock();
-                    if (!$childProduct->hasData($attribute->getAttributeCode())
-                        || (!$isInStock && !Mage::helper('cataloginventory')->isShowOutOfStock())
-                    ) {
+                    if (!$childProduct->hasData($attribute->getAttributeCode())) {
+                        continue;
+                    }
+
+                    if (!$isInStock && !Mage::helper('cataloginventory')->isShowOutOfStock()) {
                         continue;
                     }
 
@@ -116,11 +102,9 @@ class Mage_ConfigurableSwatches_Helper_Mediafallback extends Mage_Core_Helper_Ab
                     $optionLabel = (string) $optionLabelObject;
 
                     // initialize arrays if not present
-                    if (!isset($mapping[$optionLabel])) {
-                        $mapping[$optionLabel] = [
-                            'product_ids' => [],
-                        ];
-                    }
+                    $mapping[$optionLabel] ??= [
+                        'product_ids' => [],
+                    ];
 
                     $mapping[$optionLabel]['product_ids'][] = $childProduct->getId();
                     $mapping[$optionLabel]['label'] = $optionLabelObject;
@@ -128,7 +112,7 @@ class Mage_ConfigurableSwatches_Helper_Mediafallback extends Mage_Core_Helper_Ab
                     $mapping[$optionLabel]['labels'] = $optionLabels[$optionId];
 
                     if ($attribute->getAttributeId() == $listSwatchAttr->getAttributeId()
-                        && !in_array($mapping[$optionLabel]['label'], $listSwatchValues)
+                        && !in_array($mapping[$optionLabel]['label'], $listSwatchValues, true)
                     ) {
                         $listSwatchValues[$optionId]      = $mapping[$optionLabel]['label'];
                         $listSwatchStockValues[$optionId] = $isInStock;
@@ -160,9 +144,9 @@ class Mage_ConfigurableSwatches_Helper_Mediafallback extends Mage_Core_Helper_Ab
      * - product must have media gallery attached which attaches and differentiates local images and child images
      * - product must have child products attached
      *
-     * @param  string[]                                                                       $imageTypes - image types to select for child products
-     * @param  bool                                                                           $keepFrame
-     * @return array{option_labels: string[], small_image: string[], image: string[]}|array{}
+     * @param  string[]                                                                           $imageTypes - image types to select for child products
+     * @param  bool                                                                               $keepFrame
+     * @return array<void>|array{option_labels: string[], small_image: string[], image: string[]}
      * @throws Mage_Core_Exception
      */
     public function getConfigurableImagesFallbackArray(
@@ -283,7 +267,7 @@ class Mage_ConfigurableSwatches_Helper_Mediafallback extends Mage_Core_Helper_Ab
         if ($hasTypeData || $placeholder || $image) {
             $helper = Mage::helper('catalog/image')
                 ->init($product, $type, $image)
-                ->keepFrame(($hasTypeData || $image) ? $keepFrame : false)  // don't keep frame if placeholder
+                ->keepFrame(($hasTypeData || $image) && $keepFrame)  // don't keep frame if placeholder
             ;
 
             $size = Mage::getStoreConfig(Mage_Catalog_Helper_Image::XML_NODE_PRODUCT_BASE_IMAGE_WIDTH);
@@ -380,17 +364,11 @@ class Mage_ConfigurableSwatches_Helper_Mediafallback extends Mage_Core_Helper_Ab
             $realProductId = $relationship[$image['product_id']];
             $product = $products[$realProductId];
 
-            if (is_null($image['label'])) {
-                $image['label'] = $image['label_default'];
-            }
+            $image['label'] ??= $image['label_default'];
 
-            if (is_null($image['position'])) {
-                $image['position'] = $image['position_default'];
-            }
+            $image['position'] ??= $image['position_default'];
 
-            if (is_null($image['disabled'])) {
-                $image['disabled'] = $image['disabled_default'];
-            }
+            $image['disabled'] ??= $image['disabled_default'];
 
             $value = $product->getData($attrCode);
             if (!$value) {
@@ -457,9 +435,7 @@ class Mage_ConfigurableSwatches_Helper_Mediafallback extends Mage_Core_Helper_Ab
         /** @var Mage_Catalog_Model_Product $childProduct */
         foreach ($collection as $childProduct) {
             foreach ($childProduct->getParentIds() as $parentId) {
-                if (!isset($mapping[$parentId])) {
-                    $mapping[$parentId] = [];
-                }
+                $mapping[$parentId] ??= [];
 
                 $mapping[$parentId][] = $childProduct;
             }

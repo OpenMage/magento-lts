@@ -1,5 +1,7 @@
 <?php
 
+use Monolog\Level;
+
 /**
  * @copyright  For copyright and license information, read the COPYING.txt file.
  * @link       /COPYING.txt
@@ -200,7 +202,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     protected $_cachePartsForSave = [];
 
     /**
-     * Empty configuration object for loading and megring configuration parts
+     * Empty configuration object for loading and merging configuration parts
      *
      * @var Mage_Core_Model_Config_Base
      */
@@ -265,9 +267,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      */
     public function getResourceModel()
     {
-        if (is_null($this->_resourceModel)) {
-            $this->_resourceModel = Mage::getResourceModel('core/config');
-        }
+        $this->_resourceModel ??= Mage::getResourceModel('core/config');
 
         return $this->_resourceModel;
     }
@@ -469,13 +469,13 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
         }
 
         $disableLocalModules = (string) $this->getNode('global/disable_local_modules');
-        if (!empty($disableLocalModules)) {
+        if ($disableLocalModules !== '') {
             $disableLocalModules = (($disableLocalModules === 'true') || ($disableLocalModules === '1'));
         } else {
             $disableLocalModules = false;
         }
 
-        if ($disableLocalModules === true) {
+        if ($disableLocalModules) {
             set_include_path(
                 BP . DS . 'app' . DS . 'code' . DS . 'community' . PS
                 . BP . DS . 'app' . DS . 'code' . DS . 'core' . PS
@@ -505,6 +505,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      *
      * @return Zend_Cache_Core
      */
+    #[Override]
     public function getCache()
     {
         return Mage::app()->getCache();
@@ -542,7 +543,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
                 throw new Exception('Could not get lock on cache save operation.');
             }
 
-            Mage::log(sprintf('Failed to get cache save lock in %d seconds.', $waitTime), \Monolog\Level::Notice);
+            Mage::log(sprintf('Failed to get cache save lock in %d seconds.', $waitTime), Level::Notice);
             require Mage::getBaseDir() . DS . 'errors' . DS . '503.php';
             die();
         }
@@ -568,11 +569,48 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     }
 
     /**
+     * Clean the cache with a configuration rebuilt beforehand, then save it before releasing the lock
+     *
+     * The configuration is rebuilt from the XML files and the database before the cleaner runs.
+     * The cleaner runs and the configuration cache is saved under the cache save lock, so
+     * requests that miss the configuration cache wait for it instead of rebuilding it.
+     *
+     * @param  callable(): mixed $cleaner flushes or cleans the cache
+     * @return mixed             the cleaner's return value
+     */
+    public function cleanAndWarmCache(callable $cleaner)
+    {
+        $cache = Mage::app()->getCacheInstance();
+        if ($cache->canUse('config') !== true) {
+            return $cleaner();
+        }
+
+        $cache->banUse('config');
+        try {
+            $this->reinit();
+        } finally {
+            $cache->unbanUse('config');
+        }
+
+        // getCacheSaveLock() does nothing while the config cache type is banned.
+        $this->getCacheSaveLock(30, true);
+        try {
+            $result = $cleaner();
+            $this->saveCache();
+        } finally {
+            $this->releaseCacheSaveLock();
+        }
+
+        return $result;
+    }
+
+    /**
      * Save configuration cache
      *
-     * @param  array                  $tags cache tags
-     * @return Mage_Core_Model_Config
+     * @param  array $tags cache tags
+     * @return $this
      */
+    #[Override]
     public function saveCache($tags = [])
     {
         if (!Mage::app()->useCache('config')) {
@@ -583,7 +621,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             $tags[] = self::CACHE_TAG;
         }
 
-        if (!empty($this->_cacheSections)) {
+        if ($this->_cacheSections !== []) {
             $xml = clone $this->_xml;
             foreach ($this->_cacheSections as $sectionName => $level) {
                 $this->_saveSectionCache($this->getCacheId(), $sectionName, $xml, $level, $tags);
@@ -613,14 +651,14 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      * @param  Varien_Simplexml_Element $source
      * @param  int                      $recursionLevel
      * @param  array                    $tags
-     * @return Mage_Core_Model_Config
+     * @return $this
      */
     protected function _saveSectionCache($idPrefix, $sectionName, $source, $recursionLevel = 0, $tags = [])
     {
         if ($source && $source->$sectionName) {
             $cacheId = $idPrefix . '_' . $sectionName;
             if ($recursionLevel > 0) {
-                foreach ($source->$sectionName->children() as $subSectionName => $node) {
+                foreach ($source->$sectionName->children() as $subSectionName => $ignored) {
                     $this->_saveSectionCache(
                         $cacheId,
                         $subSectionName,
@@ -663,9 +701,10 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     /**
      * Load cached data by identifier
      *
-     * @param  string $id
-     * @return string
+     * @param  string       $id
+     * @return false|string
      */
+    #[Override]
     protected function _loadCache($id)
     {
         return Mage::app()->loadCache($id);
@@ -680,6 +719,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      * @param  false|int           $lifetime
      * @return Mage_Core_Model_App
      */
+    #[Override]
     protected function _saveCache($data, $id, $tags = [], $lifetime = false)
     {
         return Mage::app()->saveCache($data, $id, $tags, $lifetime);
@@ -691,6 +731,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      * @param  string              $id
      * @return Mage_Core_Model_App
      */
+    #[Override]
     protected function _removeCache($id)
     {
         return Mage::app()->removeCache($id);
@@ -701,6 +742,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      *
      * {@inheritDoc}
      */
+    #[Override]
     public function removeCache()
     {
         Mage::app()->cleanCache([self::CACHE_TAG]);
@@ -766,6 +808,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      * @inheritDoc
      * @return false|Mage_Core_Model_Config_Element
      */
+    #[Override]
     public function getNode($path = null, $scope = '', $scopeCode = null)
     {
         if ($scope !== '') {
@@ -811,6 +854,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      * @param  bool                    $overwrite
      * @return Varien_Simplexml_Config
      */
+    #[Override]
     public function setNode($path, $value, $overwrite = true)
     {
         if ($this->_useCache && ($path !== null)) {
@@ -845,14 +889,14 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             'custom' => [],
         ];
 
-        foreach ($moduleFiles as $v) {
-            $name = explode(DIRECTORY_SEPARATOR, $v);
+        foreach ($moduleFiles as $moduleFile) {
+            $name = explode(DIRECTORY_SEPARATOR, $moduleFile);
             $name = substr($name[count($name) - 1], 0, -4);
 
             if (array_key_exists($name, self::MAGE_MODULES)) {
-                $collectModuleFiles['mage'][self::MAGE_MODULES[$name]] = $v;
+                $collectModuleFiles['mage'][self::MAGE_MODULES[$name]] = $moduleFile;
             } else {
-                $collectModuleFiles['custom'][] = $v;
+                $collectModuleFiles['custom'][] = $moduleFile;
             }
         }
 
@@ -902,13 +946,13 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      * Load declared modules configuration
      *
      * @param  null       $mergeConfig deprecated
-     * @return $this|void
+     * @return null|$this
      */
     protected function _loadDeclaredModules($mergeConfig = null)
     {
         $moduleFiles = $this->_getDeclaredModuleFiles();
         if (!$moduleFiles) {
-            return ;
+            return null;
         }
 
         Varien_Profiler::start('config/load-modules-declaration');
@@ -1036,9 +1080,9 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     {
         if ($this->_moduleNamespaces === null) {
             $this->_moduleNamespaces = [];
-            foreach ($this->_xml->xpath('modules/*') as $m) {
-                if ((string) $m->active == 'true') {
-                    $moduleName = $m->getName();
+            foreach ($this->_xml->xpath('modules/*') as $config) {
+                if ((string) $config->active === 'true') {
+                    $moduleName = $config->getName();
                     $module = strtolower($moduleName);
                     $this->_moduleNamespaces[substr($module, 0, strpos($module, '_'))][$module] = $moduleName;
                 }
@@ -1088,9 +1132,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             $mergeToObject->loadString('<config/>');
         }
 
-        if ($mergeModel === null) {
-            $mergeModel = clone $this->_prototype;
-        }
+        $mergeModel ??= clone $this->_prototype;
 
         $modules = $this->getNode('modules')->children();
         foreach ($modules as $modName => $module) {
@@ -1165,8 +1207,8 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
                 'base_url'  => $baseUrl,
             ];
 
-            foreach ($this->_distroServerVars as $k => $v) {
-                $this->_substServerVars['{{' . $k . '}}'] = $v;
+            foreach ($this->_distroServerVars as $key => $serverVar) {
+                $this->_substServerVars['{{' . $key . '}}'] = $serverVar;
             }
         }
 
@@ -1239,8 +1281,8 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      * @param  string              $type
      * @return string
      * @throws Mage_Core_Exception
-     * @deprecated in favor of Mage_Core_Model_Config_Options
      */
+    #[Deprecated(message: 'in favor of Mage_Core_Model_Config_Options')]
     public function getBaseDir($type = 'base')
     {
         return $this->getOptions()->getDir($type);
@@ -1300,7 +1342,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      */
     public function loadEventObservers($area)
     {
-        $events = $this->getNode("$area/events");
+        $events = $this->getNode("{$area}/events");
         if ($events) {
             $events = $events->children();
         } else {
@@ -1337,8 +1379,8 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      *
      * To be used in blocks, templates, etc.
      *
-     * @param  array|string $args Module name if string
-     * @return array
+     * @param  array|string          $args Module name if string
+     * @return array<string, string>
      */
     public function getPathVars($args = null)
     {
@@ -1364,7 +1406,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
 
         $classArr = explode('/', trim($classId));
         $group = $classArr[0];
-        $class = empty($classArr[1]) ? null : $classArr[1];
+        $class = empty($classArr[1]) ? '' : $classArr[1];
 
         if (isset($this->_classNameCache[$groupRootNode][$group][$class])) {
             return $this->_classNameCache[$groupRootNode][$group][$class];
@@ -1374,19 +1416,8 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
 
         // First - check maybe the entity class was rewritten
         $className = '';
-        if (isset($config->rewrite->$class)) {
+        if ($class !== '' && isset($config->rewrite->$class)) {
             $className = (string) $config->rewrite->$class;
-        } elseif (isset($config->deprecatedNode)) {
-            /**
-             * Backwards compatibility for pre-MMDB extensions.
-             * In MMDB release resource nodes <..._mysql4> were renamed to <..._resource>. So <deprecatedNode> is left
-             * to keep name of previously used nodes, that still may be used by non-updated extensions.
-             */
-            $deprecatedNode = (string) $config->deprecatedNode;
-            $configOld = $this->_xml->global->{$groupType . 's'}->$deprecatedNode;
-            if (isset($configOld->rewrite->$class)) {
-                $className = (string) $configOld->rewrite->$class;
-            }
         }
 
         $className = trim($className);
@@ -1488,9 +1519,9 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      *
      * Will instantiate Mage_Catalog_Model_Resource_Product
      *
-     * @param  string                         $modelClass
-     * @param  array|object                   $constructArguments
-     * @return false|Mage_Core_Model_Abstract
+     * @param  string                                $modelClass
+     * @param  array|object                          $constructArguments
+     * @return false|Mage_Core_Model_Abstract|object
      * @see Mage_Catalog_Model_Resource_Product
      */
     public function getModelInstance($modelClass = '', $constructArguments = [])
@@ -1507,17 +1538,21 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     }
 
     /**
-     * @param  string $path
-     * @return bool
+     * @param  string      $path
+     * @return null|object
      */
     public function getNodeClassInstance($path)
     {
         $config = Mage::getConfig()->getNode($path);
         if (!$config) {
-            return false;
+            return null;
         }
 
         $className = $config->getClassName();
+        if (!is_string($className)) {
+            return null;
+        }
+
         return new $className();
     }
 
@@ -1618,7 +1653,11 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
                     $key = (string) $store->descend('system/store/name');
             }
 
-            if (!isset($key) || $key === false) {
+            if (!isset($key)) {
+                continue;
+            }
+
+            if ($key === false) {
                 continue;
             }
 
@@ -1686,9 +1725,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     public function getEventConfig($area, $eventName)
     {
         //return $this->getNode($area)->events->{$eventName};
-        if (!isset($this->_eventAreas[$area])) {
-            $this->_eventAreas[$area] = $this->getNode($area)->events;
-        }
+        $this->_eventAreas[$area] ??= $this->getNode($area)->events;
 
         return $this->_eventAreas[$area]->{$eventName};
     }
@@ -1713,10 +1750,10 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     /**
      * Delete config value from DB
      *
-     * @param  string                 $path
-     * @param  string                 $scope
-     * @param  int                    $scopeId
-     * @return Mage_Core_Model_Config
+     * @param  string $path
+     * @param  string $scope
+     * @param  int    $scopeId
+     * @return $this
      */
     public function deleteConfig($path, $scope = 'default', $scopeId = 0)
     {
@@ -1785,7 +1822,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     protected function _getResourceModelFactoryClassName($modelClass)
     {
         $classArray = explode('/', $modelClass);
-        if (count($classArray) != 2) {
+        if (count($classArray) !== 2) {
             return false;
         }
 
@@ -1854,6 +1891,6 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      */
     protected function _isNodeNameHasUpperCase(Mage_Core_Model_Config_Element $event)
     {
-        return (strtolower($event->getName()) !== (string) $event->getName());
+        return (strtolower($event->getName()) !== $event->getName());
     }
 }

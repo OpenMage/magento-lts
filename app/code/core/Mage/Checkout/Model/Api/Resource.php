@@ -72,10 +72,8 @@ class Mage_Checkout_Model_Api_Resource extends Mage_Api_Model_Resource_Abstract
      */
     protected function _getStoreId($store = null)
     {
-        if (is_null($store)) {
-            $store = ($this->_getSession()->hasData($this->_storeIdSessionField)
-                        ? $this->_getSession()->getData($this->_storeIdSessionField) : 0);
-        }
+        $store ??= $this->_getSession()->hasData($this->_storeIdSessionField)
+                    ? $this->_getSession()->getData($this->_storeIdSessionField) : 0;
 
         try {
             $storeId = Mage::app()->getStore($store)->getId();
@@ -98,7 +96,7 @@ class Mage_Checkout_Model_Api_Resource extends Mage_Api_Model_Resource_Abstract
         /** @var Mage_Sales_Model_Quote $quote */
         $quote = Mage::getModel('sales/quote');
 
-        if (!(is_string($store) || is_int($store))) {
+        if (!is_string($store) && !is_int($store)) {
             $quote->loadByIdWithoutStore($quoteId);
         } else {
             $storeId = $this->_getStoreId($store);
@@ -183,7 +181,7 @@ class Mage_Checkout_Model_Api_Resource extends Mage_Api_Model_Resource_Abstract
             }
         }
 
-        return $result;
+        return $this->_removeSecrets($result);
     }
 
     /**
@@ -205,12 +203,6 @@ class Mage_Checkout_Model_Api_Resource extends Mage_Api_Model_Resource_Abstract
             return false;
         }
 
-        if (isset($this->_ignoredAttributeCodes[$type])
-            && in_array($attributeCode, $this->_ignoredAttributeCodes[$type])
-        ) {
-            return false;
-        }
-
-        return true;
+        return !(isset($this->_ignoredAttributeCodes[$type]) && in_array($attributeCode, $this->_ignoredAttributeCodes[$type]));
     }
 }

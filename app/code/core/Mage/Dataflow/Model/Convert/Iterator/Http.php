@@ -20,7 +20,7 @@ class Mage_Dataflow_Model_Convert_Iterator_Http extends Mage_Dataflow_Model_Conv
      */
     public function load()
     {
-        if (!$_FILES) {
+        if ($_FILES === []) {
             echo '<form method="post" enctype="multipart/form-data">';
             echo 'File to upload: <input type="file" name="io_file"/> <input type="submit" value="Upload"/>';
             echo '</form>';
@@ -33,12 +33,12 @@ class Mage_Dataflow_Model_Convert_Iterator_Http extends Mage_Dataflow_Model_Conv
             $path = Mage::app()->getConfig()->getTempVarDir() . '/import/';
             $uploader->save($path);
             if ($uploadFile = $uploader->getUploadedFileName()) {
-                $fp = fopen($uploadFile, 'rb');
-                while ($row = fgetcsv($fp, 0, ',', '"', '\\')) {
+                $resource = fopen($uploadFile, 'rb');
+                while (fgetcsv($resource, 0, ',', '"', '\\')) {
                     // check csv
                 }
 
-                fclose($fp);
+                fclose($resource);
             }
         }
 

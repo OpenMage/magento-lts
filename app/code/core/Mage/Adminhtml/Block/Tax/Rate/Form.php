@@ -14,6 +14,8 @@
  */
 class Mage_Adminhtml_Block_Tax_Rate_Form extends Mage_Adminhtml_Block_Widget_Form
 {
+    protected string $_eventPrefix = 'adminhtml_tax_rate_form';
+
     /**
      * Tax titles
      *
@@ -34,6 +36,7 @@ class Mage_Adminhtml_Block_Tax_Rate_Form extends Mage_Adminhtml_Block_Widget_For
      * @inheritDoc
      * @throws Exception
      */
+    #[Override]
     protected function _prepareForm()
     {
         $rateObject = new Varien_Object(Mage::getSingleton('tax/calculation_rate')->getData());
@@ -141,7 +144,13 @@ class Mage_Adminhtml_Block_Tax_Rate_Form extends Mage_Adminhtml_Block_Widget_For
         $form->setMethod('post');
 
         if (!Mage::app()->isSingleStoreMode()) {
-            $form->addElement(Mage::getBlockSingleton('adminhtml/tax_rate_title_fieldset')->setLegend(Mage::helper('tax')->__('Tax Titles')));
+            /**
+             * @var Mage_Adminhtml_Block_Tax_Rate_Title $renderer
+             */
+            $renderer = Mage::getBlockSingleton('adminhtml/tax_rate_title');
+            $form->addFieldset('tax_rate_title_fieldset', ['legend' => Mage::helper('tax')->__('Tax Titles')])
+                ->addField('tax_rate_titles', 'note', ['text' => ''])
+                ->setRenderer($renderer);
         }
 
         $rateData = $rateObject->getData();

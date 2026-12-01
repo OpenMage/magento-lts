@@ -35,8 +35,8 @@ class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Store extends Mage_Adminh
      */
     protected function _getShowAllStoresLabelFlag()
     {
-        return $this->getColumn()->getData('skipAllStoresLabel')
-            ? $this->getColumn()->getData('skipAllStoresLabel')
+        return $this->getColumn()->getDataByKey('skipAllStoresLabel')
+            ? $this->getColumn()->getDataByKey('skipAllStoresLabel')
             : $this->_skipAllStoresLabel;
     }
 
@@ -47,8 +47,8 @@ class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Store extends Mage_Adminh
      */
     protected function _getShowEmptyStoresLabelFlag()
     {
-        return $this->getColumn()->getData('skipEmptyStoresLabel')
-            ? $this->getColumn()->getData('skipEmptyStoresLabel')
+        return $this->getColumn()->getDataByKey('skipEmptyStoresLabel')
+            ? $this->getColumn()->getDataByKey('skipEmptyStoresLabel')
             : $this->_skipEmptyStoresLabel;
     }
 
@@ -57,6 +57,7 @@ class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Store extends Mage_Adminh
      *
      * @return string
      */
+    #[Override]
     public function render(Varien_Object $row)
     {
         $out = '';
@@ -67,7 +68,7 @@ class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Store extends Mage_Adminh
         if (is_null($origStores) && $row->getStoreName()) {
             $scopes = [];
             foreach (explode("\n", $row->getStoreName()) as $k => $label) {
-                $scopes[] = str_repeat('&nbsp;', $k * 3) . $label;
+                $scopes[] = str_repeat('&nbsp;', $k * 3) . $this->escapeHtml($label);
             }
 
             return $out . (implode('<br/>', $scopes) . $this->__(' [deleted]'));
@@ -81,11 +82,11 @@ class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Store extends Mage_Adminh
             $origStores = [$origStores];
         }
 
-        if (empty($origStores)) {
+        if ($origStores === []) {
             return '';
         }
 
-        if (in_array(0, $origStores) && count($origStores) == 1 && !$skipAllStoresLabel) {
+        if (in_array(0, $origStores) && count($origStores) === 1 && !$skipAllStoresLabel) {
             return Mage::helper('adminhtml')->__('All Store Views');
         }
 
@@ -109,6 +110,7 @@ class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Store extends Mage_Adminh
      *
      * @return string
      */
+    #[Override]
     public function renderExport(Varien_Object $row)
     {
         $out = '';

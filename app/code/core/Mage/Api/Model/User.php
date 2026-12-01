@@ -68,9 +68,11 @@ class Mage_Api_Model_User extends Mage_Core_Model_Abstract
     /**
      * @return $this
      */
+    #[Override]
     public function save()
     {
         $this->_beforeSave();
+        $invalidateSessions = $this->_isApiAccessRevokedBySave();
         $data = [
             'firstname' => $this->getFirstname(),
             'lastname'  => $this->getLastname(),
@@ -100,8 +102,50 @@ class Mage_Api_Model_User extends Mage_Core_Model_Abstract
 
         $this->setData($data);
         $this->_getResource()->save($this);
+
+        if ($invalidateSessions) {
+            $this->_getResource()->clearByUserId((int) $this->getId());
+        }
+
         $this->_afterSave();
         return $this;
+    }
+
+    /**
+     * Whether this save takes API access away from an existing user
+     *
+     * True when the account is being deactivated or its API key replaced by a
+     * different one. Sessions opened before such a change must not survive it,
+     * otherwise deactivating a user or rotating a leaked key leaves every
+     * session issued under the old credentials working until it idles out.
+     *
+     * Re-saving the same key (the hash upgrade performed on login by
+     * Mage_Api2_Model_Observer::upgradeApiKey()) is not a change and keeps
+     * the session that the login has just opened.
+     */
+    protected function _isApiAccessRevokedBySave(): bool
+    {
+        if ((int) $this->getId() === 0) {
+            return false;
+        }
+
+        if (!is_null($this->getIsActive()) && (int) $this->getIsActive() !== 1) {
+            return true;
+        }
+
+        $apiKey = (string) $this->getNewApiKey();
+        if ($apiKey === '') {
+            $apiKey = (string) $this->getApiKey();
+        }
+
+        if ($apiKey === '') {
+            return false;
+        }
+
+        $currentHash = (string) $this->getOrigData('api_key');
+
+        return $currentHash === ''
+            || !Mage::helper('core')->validateHash($apiKey, $currentHash);
     }
 
     /**
@@ -110,6 +154,7 @@ class Mage_Api_Model_User extends Mage_Core_Model_Abstract
      * @return $this|Mage_Core_Model_Abstract
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function delete()
     {
         $this->_beforeDelete();
@@ -189,6 +234,7 @@ class Mage_Api_Model_User extends Mage_Core_Model_Abstract
      *
      * @return Mage_Api_Model_Resource_User_Collection|Object
      */
+    #[Override]
     public function getCollection()
     {
         return Mage::getResourceModel('api/user_collection');
@@ -210,6 +256,7 @@ class Mage_Api_Model_User extends Mage_Core_Model_Abstract
      *
      * @return string
      */
+    #[Override]
     public function getId()
     {
         return $this->getUserId();
@@ -252,9 +299,9 @@ class Mage_Api_Model_User extends Mage_Core_Model_Abstract
     /**
      * Login user
      *
-     * @param  string              $username
-     * @param  string              $apiKey
-     * @return Mage_Api_Model_User
+     * @param  string    $username
+     * @param  string    $apiKey
+     * @return $this
      * @throws Exception
      */
     public function login($username, $apiKey)

@@ -60,7 +60,7 @@ abstract class Mage_Reports_Block_Product_Abstract extends Mage_Catalog_Block_Pr
     public function getPageSize()
     {
         if ($this->hasData('page_size')) {
-            return $this->getData('page_size');
+            return $this->getDataByKey('page_size');
         }
 
         return 5;
@@ -69,7 +69,7 @@ abstract class Mage_Reports_Block_Product_Abstract extends Mage_Catalog_Block_Pr
     /**
      * Retrieve product ids, that must not be included in collection
      *
-     * @return array
+     * @return array<void>
      */
     protected function _getProductsToSkip()
     {
@@ -128,7 +128,8 @@ abstract class Mage_Reports_Block_Product_Abstract extends Mage_Catalog_Block_Pr
                     ->setCurPage(1);
 
             /* Price data is added to consider item stock status using price index */
-            $this->_collection->addPriceData();
+            $this->_collection->addPriceData()
+                ->setVisibility(Mage::getSingleton('catalog/product_visibility')::getVisibleInSiteIds());
 
             $ids = $this->getProductIds();
             if (empty($ids)) {
@@ -141,9 +142,6 @@ abstract class Mage_Reports_Block_Product_Abstract extends Mage_Catalog_Block_Pr
             if ($this-> _useProductIdsOrder && is_array($ids)) {
                 $this->_collection->setSortIds($ids);
             }
-
-            Mage::getSingleton('catalog/product_visibility')
-                ->addVisibleInSiteFilterToCollection($this->_collection);
         }
 
         return $this->_collection;
@@ -179,8 +177,8 @@ abstract class Mage_Reports_Block_Product_Abstract extends Mage_Catalog_Block_Pr
      * Get products collection and apply recent events log to it
      *
      * @return Mage_Reports_Model_Resource_Product_Index_Collection_Abstract
-     * @deprecated
      */
+    #[Deprecated]
     protected function _getRecentProductsCollection()
     {
         return $this->getItemsCollection();

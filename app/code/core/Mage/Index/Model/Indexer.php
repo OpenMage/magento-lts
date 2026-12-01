@@ -66,9 +66,7 @@ class Mage_Index_Model_Indexer
      */
     public function getProcessesCollection()
     {
-        if (is_null($this->_processesCollection)) {
-            $this->_processesCollection = Mage::getResourceModel('index/process_collection');
-        }
+        $this->_processesCollection ??= Mage::getResourceModel('index/process_collection');
 
         return $this->_processesCollection;
     }
@@ -153,8 +151,8 @@ class Mage_Index_Model_Indexer
      * Lock indexer actions
      *
      * @return $this
-     * @deprecated after 1.6.1.0
      */
+    #[Deprecated(message: 'after 1.6.1.0')]
     public function lockIndexer()
     {
         $this->_lockFlag = true;
@@ -165,8 +163,8 @@ class Mage_Index_Model_Indexer
      * Unlock indexer actions
      *
      * @return $this
-     * @deprecated after 1.6.1.0
      */
+    #[Deprecated(message: 'after 1.6.1.0')]
     public function unlockIndexer()
     {
         $this->_lockFlag = false;
@@ -177,8 +175,8 @@ class Mage_Index_Model_Indexer
      * Check if object actions are locked
      *
      * @return bool
-     * @deprecated after 1.6.1.0
      */
+    #[Deprecated(message: 'after 1.6.1.0')]
     public function isLocked()
     {
         return $this->_lockFlag;
@@ -188,9 +186,9 @@ class Mage_Index_Model_Indexer
      * Indexing all pending events.
      * Events set can be limited by event entity and type
      *
-     * @param  null|string              $entity
-     * @param  null|string              $type
-     * @return Mage_Index_Model_Indexer
+     * @param  null|string $entity
+     * @param  null|string $type
+     * @return $this
      * @throws Exception
      */
     public function indexEvents($entity = null, $type = null)
@@ -229,7 +227,7 @@ class Mage_Index_Model_Indexer
     /**
      * Index one event by all processes
      *
-     * @return Mage_Index_Model_Indexer
+     * @return $this
      */
     public function indexEvent(Mage_Index_Model_Event $event)
     {
@@ -303,7 +301,7 @@ class Mage_Index_Model_Indexer
             try {
                 $this->indexEvent($event);
                 $resourceModel->commit();
-            } catch (Exception $e) {
+            } catch (Exception $exception) {
                 $resourceModel->rollBack();
                 if ($allowTableChanges) {
                     $this->_allowTableChanges = true;
@@ -311,7 +309,7 @@ class Mage_Index_Model_Indexer
                     $this->_currentEvent = null;
                 }
 
-                throw $e;
+                throw $exception;
             }
 
             if ($allowTableChanges) {
@@ -390,10 +388,11 @@ class Mage_Index_Model_Indexer
             if ($process->getDepends()) {
                 foreach ($process->getDepends() as $processCode) {
                     $dependProcess = $this->getProcessByCode($processCode);
-                    if ($dependProcess && !in_array($processCode, $processed)) {
-                        if ($this->_changeProcessKeyStatus($dependProcess, $enable)) {
-                            $processed[] = $processCode;
-                        }
+                    if ($dependProcess
+                        && !in_array($processCode, $processed)
+                        && $this->_changeProcessKeyStatus($dependProcess, $enable)
+                    ) {
+                        $processed[] = $processCode;
                     }
                 }
             }

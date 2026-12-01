@@ -7,7 +7,6 @@
  * @package    Mage_Customer
  */
 
-use Carbon\Carbon;
 use Mage_Customer_Helper_Data as Helper;
 
 /**
@@ -43,6 +42,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
      *
      * Check customer authentication for some actions
      */
+    #[Override]
     public function preDispatch()
     {
         // @todo a brute-force protection here would be nice
@@ -84,6 +84,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
      *
      * Remove No-referer flag from customer session after each action
      */
+    #[Override]
     public function postDispatch()
     {
         parent::postDispatch();
@@ -93,6 +94,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Default customer account page
+     * @return void
      */
     public function indexAction()
     {
@@ -109,6 +111,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Customer login form page
+     * @return void
      */
     public function loginAction()
     {
@@ -127,6 +130,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Login post action
+     * @return void
      */
     public function loginPostAction()
     {
@@ -144,31 +148,37 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
         if ($this->getRequest()->isPost()) {
             $login = $this->getRequest()->getPost('login');
-            if (!empty($login['username']) && !empty($login['password'])) {
+            // Never trust the shape of the posted data: only plain strings are valid credentials
+            $username = is_array($login) && isset($login['username']) && is_string($login['username'])
+                ? $login['username'] : '';
+            $password = is_array($login) && isset($login['password']) && is_string($login['password'])
+                ? $login['password'] : '';
+            // empty() rather than a strict comparison, to keep the previous semantics for '0'
+            if (!empty($username) && !empty($password)) {
                 try {
-                    $session->login($login['username'], $login['password']);
+                    $session->login($username, $password);
                     if ($session->getCustomer()->getIsJustConfirmed()) {
                         $this->_welcomeCustomer($session->getCustomer(), true);
                     }
-                } catch (Mage_Core_Exception $e) {
-                    switch ($e->getCode()) {
+                } catch (Mage_Core_Exception $mageCoreException) {
+                    switch ($mageCoreException->getCode()) {
                         case Mage_Customer_Model_Customer::EXCEPTION_EMAIL_NOT_CONFIRMED:
                             /** @var Helper $helper */
                             $helper = $this->_getHelper('customer');
-                            $value = $helper->getEmailConfirmationUrl($login['username']);
+                            $value = $helper->getEmailConfirmationUrl($username);
                             $message = $helper->__('This account is not confirmed. <a href="%s">Click here</a> to resend confirmation email.', $value);
                             break;
                         case Mage_Customer_Model_Customer::EXCEPTION_INVALID_EMAIL_OR_PASSWORD:
-                            $message = $e->getMessage();
+                            $message = $mageCoreException->getMessage();
                             break;
                         default:
-                            $message = $e->getMessage();
+                            $message = $mageCoreException->getMessage();
                     }
 
                     $session->addError($message);
-                    $session->setUsername($login['username']);
+                    $session->setUsername($username);
                 } catch (Exception) {
-                    // Mage::logException($e); // PA DSS violation: this exception log can disclose customer password
+                    // PA DSS violation: this exception log can disclose customer password
                 }
             } else {
                 $session->addError($this->__('Login and password are required.'));
@@ -227,6 +237,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Customer logout action
+     * @return void
      */
     public function logoutAction()
     {
@@ -244,6 +255,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Logout success page
+     * @return void
      */
     public function logoutSuccessAction()
     {
@@ -253,6 +265,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Customer register form page
+     * @return void
      */
     public function createAction()
     {
@@ -268,6 +281,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Create customer account action
+     * @return void
      */
     public function createPostAction()
     {
@@ -290,13 +304,14 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
         }
 
         $customer = $this->_getCustomer();
+        $customer->setIsChangePassword(true);
 
         try {
             $errors = $this->_getCustomerErrors($customer);
 
             if (empty($errors)) {
                 $customer->cleanPasswordsValidationData();
-                $customer->setPasswordCreatedAt(Carbon::now()->getTimestamp());
+                $customer->setPasswordCreatedAt(Mage::helper('core/clock')->getTimestamp());
                 $customer->save();
                 $this->_dispatchRegisterSuccess($customer);
                 $this->_successProcessRegistration($customer);
@@ -304,19 +319,19 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
             }
 
             $this->_addSessionError($errors);
-        } catch (Mage_Core_Exception $e) {
+        } catch (Mage_Core_Exception $mageCoreException) {
             $session->setCustomerFormData($this->getRequest()->getPost());
-            if ($e->getCode() === Mage_Customer_Model_Customer::EXCEPTION_EMAIL_EXISTS) {
+            if ($mageCoreException->getCode() === Mage_Customer_Model_Customer::EXCEPTION_EMAIL_EXISTS) {
                 $url = $this->_getUrl('customer/account/forgotpassword');
                 $message = $this->__('There is already an account with this email address. If you are sure that it is your email address, <a href="%s">click here</a> to get your password and access your account.', $url);
             } else {
-                $message = $this->_escapeHtml($e->getMessage());
+                $message = $this->_escapeHtml($mageCoreException->getMessage());
             }
 
             $session->addError($message);
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             $session->setCustomerFormData($this->getRequest()->getPost());
-            $session->addException($e, $this->__('Cannot save the customer.'));
+            $session->addException($exception, $this->__('Cannot save the customer.'));
         }
 
         $this->_redirectError($errUrl);
@@ -524,12 +539,13 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
     }
 
     /**
+     * Get model by path
+     *
      * @param  string                         $path
      * @param  null|array                     $arguments
      * @return false|Mage_Core_Model_Abstract
-     * @deprecated Use Mage::getModel() instead for PHPStan and IDE type hinting.
-     * Get model by path
      */
+    #[Deprecated(message: 'Use Mage::getModel() instead for PHPStan and IDE type hinting.')]
     public function _getModel($path, $arguments = [])
     {
         return Mage::getModel($path, $arguments);
@@ -595,6 +611,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Confirm customer account by id and confirmation key
+     * @return void
      */
     public function confirmAction()
     {
@@ -617,13 +634,13 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
                 if (!$customer->getId()) {
                     throw new Exception('Failed to load customer by id.');
                 }
-            } catch (Exception $e) {
-                throw new Exception($this->__('Wrong customer account specified.'), $e->getCode(), $e);
+            } catch (Exception $exception) {
+                throw new Exception($this->__('Wrong customer account specified.'), $exception->getCode(), $exception);
             }
 
             // check if it is inactive
             if ($customer->getConfirmation()) {
-                if ($customer->getConfirmation() !== $key) {
+                if (!is_string($key) || !hash_equals((string) $customer->getConfirmation(), $key)) {
                     throw new Exception($this->__('Wrong confirmation key.'));
                 }
 
@@ -631,8 +648,8 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
                 try {
                     $customer->setConfirmation(null);
                     $customer->save();
-                } catch (Exception $e) {
-                    throw new Exception($this->__('Failed to confirm customer account.'), $e->getCode(), $e);
+                } catch (Exception $exception) {
+                    throw new Exception($this->__('Failed to confirm customer account.'), $exception->getCode(), $exception);
                 }
 
                 // log in and send greeting email, then die happy
@@ -655,6 +672,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Send confirmation link to specified email
+     * @return void
      */
     public function confirmationAction()
     {
@@ -682,8 +700,8 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
                 $this->_getSession()->setUsername($email);
                 $this->_redirectSuccess($this->_getUrl('*/*/index', ['_secure' => true]));
-            } catch (Exception $e) {
-                $this->_getSession()->addException($e, $this->__('Wrong email.'));
+            } catch (Exception $exception) {
+                $this->_getSession()->addException($exception, $this->__('Wrong email.'));
                 $this->_redirectError($this->_getUrl('*/*/*', ['email' => $email, '_secure' => true]));
             }
 
@@ -714,6 +732,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Forgot customer password page
+     * @return void
      */
     public function forgotPasswordAction()
     {
@@ -730,6 +749,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Forgot customer password action
+     * @return void
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */
@@ -799,6 +819,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Display reset forgotten password form
+     * @return void
      */
     public function changeForgottenAction()
     {
@@ -817,6 +838,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
      * Checks reset forgotten password token
      *
      * User is redirected on this action when he clicks on the corresponding link in password reset confirmation email.
+     * @return void
      */
     public function resetPasswordAction()
     {
@@ -836,6 +858,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
     /**
      * Reset forgotten password
      * Used to handle data received from reset forgotten password form
+     * @return void
      */
     public function resetPasswordPostAction()
     {
@@ -871,7 +894,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
             $errorMessages = array_merge($errorMessages, $validationErrorMessages);
         }
 
-        if (!empty($errorMessages)) {
+        if ($errorMessages !== []) {
             $this->_getSession()->setCustomerFormData($this->getRequest()->getPost());
             foreach ($errorMessages as $errorMessage) {
                 $this->_getSession()->addError($errorMessage);
@@ -886,7 +909,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
             $customer->setRpToken(null);
             $customer->setRpTokenCreatedAt(null);
             $customer->cleanPasswordsValidationData();
-            $customer->setPasswordCreatedAt(Carbon::now()->getTimestamp());
+            $customer->setPasswordCreatedAt(Mage::helper('core/clock')->getTimestamp());
             $customer->setRpCustomerId(null);
             $customer->setConfirmation(null); // Set email is confirmed.
             $customer->save();
@@ -946,13 +969,14 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
         }
 
         $customerToken = $customer->getRpToken();
-        if (is_null($customerToken) || strcmp($customerToken, $resetPasswordLinkToken) !== 0 || $customer->isResetPasswordLinkTokenExpired()) {
+        if (!is_string($customerToken) || !hash_equals($customerToken, $resetPasswordLinkToken) || $customer->isResetPasswordLinkTokenExpired()) {
             throw Mage::exception('Mage_Core', $this->_getHelper('customer')->__('Your password reset link has expired.'));
         }
     }
 
     /**
      * Forgot customer account information page
+     * @return void
      */
     public function editAction()
     {
@@ -982,6 +1006,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
     /**
      * Change customer password action
+     * @return $this|void
      */
     public function editPostAction()
     {
@@ -1004,7 +1029,6 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
                 $errors = array_merge($customerErrors, $errors);
             } else {
                 $customerForm->compactData($customerData);
-                $errors = [];
 
                 if (!$customer->validatePassword($this->getRequest()->getPost('current_password'))) {
                     $errors[] = $this->__('Invalid current password');
@@ -1045,7 +1069,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
                 }
             }
 
-            if (!empty($errors)) {
+            if ($errors !== []) {
                 $this->_getSession()->setCustomerFormData($this->getRequest()->getPost());
                 foreach ($errors as $message) {
                     $this->_getSession()->addError($message);
@@ -1057,7 +1081,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
             try {
                 $customer->cleanPasswordsValidationData();
-                $customer->setPasswordCreatedAt(Carbon::now()->getTimestamp());
+                $customer->setPasswordCreatedAt(Mage::helper('core/clock')->getTimestamp());
 
                 // Reset all password reset tokens if all data was sufficient and correct on email change
                 if ($customer->getIsChangeEmail()) {
@@ -1075,12 +1099,12 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
                 $this->_redirect('customer/account');
                 return;
-            } catch (Mage_Core_Exception $e) {
+            } catch (Mage_Core_Exception $mageCoreException) {
                 $this->_getSession()->setCustomerFormData($this->getRequest()->getPost())
-                    ->addError($e->getMessage());
-            } catch (Exception $e) {
+                    ->addError($mageCoreException->getMessage());
+            } catch (Exception $exception) {
                 $this->_getSession()->setCustomerFormData($this->getRequest()->getPost())
-                    ->addException($e, $this->__('Cannot save the customer.'));
+                    ->addException($exception, $this->__('Cannot save the customer.'));
             }
         }
 
@@ -1114,7 +1138,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
     /**
      * Get restore password params.
      *
-     * @return array array ($customerId, $resetPasswordToken)
+     * @return array<int, int|string> array ($customerId, $resetPasswordToken)
      */
     protected function _getRestorePasswordParameters(Mage_Customer_Model_Session $session)
     {

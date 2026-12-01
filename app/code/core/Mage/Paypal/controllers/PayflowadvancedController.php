@@ -37,6 +37,7 @@ class Mage_Paypal_PayflowadvancedController extends Mage_Paypal_Controller_Expre
 
     /**
      * When a customer cancel payment from payflow gateway.
+     * @return void
      */
     public function cancelPaymentAction()
     {
@@ -49,6 +50,7 @@ class Mage_Paypal_PayflowadvancedController extends Mage_Paypal_Controller_Expre
 
     /**
      * When a customer return to website from payflow gateway.
+     * @return void
      */
     public function returnUrlAction()
     {
@@ -85,6 +87,7 @@ class Mage_Paypal_PayflowadvancedController extends Mage_Paypal_Controller_Expre
 
     /**
      * Submit transaction to Payflow getaway into iframe
+     * @return void
      */
     public function formAction()
     {
@@ -94,6 +97,7 @@ class Mage_Paypal_PayflowadvancedController extends Mage_Paypal_Controller_Expre
 
     /**
      * Get response from PayPal by silent post method
+     * @return void
      */
     public function silentPostAction()
     {
@@ -103,8 +107,8 @@ class Mage_Paypal_PayflowadvancedController extends Mage_Paypal_Controller_Expre
             $paymentModel = Mage::getModel('paypal/payflowadvanced');
             try {
                 $paymentModel->process($data);
-            } catch (Exception $e) {
-                Mage::logException($e);
+            } catch (Exception $exception) {
+                Mage::logException($exception);
             }
         }
     }
@@ -120,6 +124,16 @@ class Mage_Paypal_PayflowadvancedController extends Mage_Paypal_Controller_Expre
         $gotoSection = false;
         /** @var Mage_Paypal_Helper_Checkout $helper */
         $helper = Mage::helper('paypal/checkout');
+
+        /**
+         * This is a gateway return URL entered cross-site, so it cannot carry a form key. Only the
+         * nonce minted for the last placed order of this payment method may cancel that order.
+         */
+        $nonce = $this->getRequest()->getParam(Mage_Paypal_Helper_Checkout::CANCEL_NONCE_PARAM);
+        if (!$helper->canCancelLastRealOrder($nonce, Mage_Paypal_Model_Config::METHOD_PAYFLOWADVANCED)) {
+            return $gotoSection;
+        }
+
         $helper->cancelCurrentOrder($errorMsg);
         if ($helper->restoreQuote()) {
             return 'payment';

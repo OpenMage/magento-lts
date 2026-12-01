@@ -216,13 +216,10 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      * @param  string $currencyCode
      * @return bool
      */
+    #[Override]
     public function canUseForCurrency($currencyCode)
     {
-        if (!in_array($currencyCode, $this->getAcceptedCurrencyCodes())) {
-            return false;
-        }
-
-        return true;
+        return in_array($currencyCode, $this->getAcceptedCurrencyCodes());
     }
 
     /**
@@ -246,6 +243,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      *
      * @return bool
      */
+    #[Override]
     public function canCapture()
     {
         if ($this->_isGatewayActionsLocked($this->getInfoInstance())) {
@@ -274,6 +272,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      *
      * @return bool
      */
+    #[Override]
     public function canRefund()
     {
         if ($this->_isGatewayActionsLocked($this->getInfoInstance())
@@ -300,6 +299,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      *
      * @return bool
      */
+    #[Override]
     public function canVoid(Varien_Object $payment)
     {
         if ($this->_isGatewayActionsLocked($this->getInfoInstance())) {
@@ -349,6 +349,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      * @param  float                          $amount
      * @return $this
      */
+    #[Override]
     public function authorize(Varien_Object $payment, $amount)
     {
         if ($amount <= 0) {
@@ -375,6 +376,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      * @param  float                          $amount
      * @return $this
      */
+    #[Override]
     public function capture(Varien_Object $payment, $amount)
     {
         if ($amount <= 0) {
@@ -400,6 +402,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      * @param  Mage_Sales_Model_Order_Payment $payment
      * @return $this
      */
+    #[Override]
     public function void(Varien_Object $payment)
     {
         $cardsStorage = $this->getCardsStorage($payment);
@@ -412,8 +415,8 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
                 $newTransaction = $this->_voidCardTransaction($payment, $card);
                 $messages[] = $newTransaction->getMessage();
                 $isSuccessful = true;
-            } catch (Exception $e) {
-                $messages[] = $e->getMessage();
+            } catch (Exception $exception) {
+                $messages[] = $exception->getMessage();
                 $isFiled = true;
                 continue;
             }
@@ -435,6 +438,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      * @param  Mage_Sales_Model_Order_Payment $payment
      * @return $this
      */
+    #[Override]
     public function cancel(Varien_Object $payment)
     {
         return $this->void($payment);
@@ -448,6 +452,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      * @return $this
      * @throws Mage_Core_Exception
      */
+    #[Override]
     public function refund(Varien_Object $payment, $requestedAmount)
     {
         $cardsStorage = $this->getCardsStorage($payment);
@@ -474,8 +479,8 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
                     $newTransaction = $this->_refundCardTransaction($payment, $cardAmountForRefund, $card);
                     $messages[] = $newTransaction->getMessage();
                     $isSuccessful = true;
-                } catch (Exception $e) {
-                    $messages[] = $e->getMessage();
+                } catch (Exception $exception) {
+                    $messages[] = $exception->getMessage();
                     $isFiled = true;
                     continue;
                 }
@@ -516,8 +521,8 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
 
         switch ($result->getResponseCode()) {
             case self::RESPONSE_CODE_APPROVED:
-                $payment->setAdditionalInformation($this->_splitTenderIdKey, null);
-                $this->_getSession()->setData($this->_partialAuthorizationChecksumSessionKey, null);
+                $payment->setAdditionalInformation($this->_splitTenderIdKey);
+                $this->_getSession()->setData($this->_partialAuthorizationChecksumSessionKey);
                 $this->getCardsStorage($payment)->flushCards();
                 $this->setPartialAuthorizationLastActionState(self::PARTIAL_AUTH_ALL_CANCELED);
                 return;
@@ -572,7 +577,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
                         $amount,
                     ),
                 );
-                if ($requestType == self::REQUEST_TYPE_AUTH_CAPTURE) {
+                if ($requestType === self::REQUEST_TYPE_AUTH_CAPTURE) {
                     $card->setCapturedAmount($card->getProcessedAmount());
                     $this->getCardsStorage($payment)->updateCard($card);
                 }
@@ -600,7 +605,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
                             $amount,
                         ),
                     );
-                    if ($requestType == self::REQUEST_TYPE_AUTH_CAPTURE) {
+                    if ($requestType === self::REQUEST_TYPE_AUTH_CAPTURE) {
                         $card->setCapturedAmount($card->getProcessedAmount());
                         $this->getCardsStorage()->updateCard($card);
                     }
@@ -696,13 +701,13 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
                     $card->getProcessedAmount(),
                 ),
             );
-            if ($requestType == self::REQUEST_TYPE_AUTH_CAPTURE) {
+            if ($requestType === self::REQUEST_TYPE_AUTH_CAPTURE) {
                 $card->setCapturedAmount($card->getProcessedAmount());
                 $this->getCardsStorage()->updateCard($card);
             }
         }
 
-        $this->_getSession()->setData($this->_partialAuthorizationChecksumSessionKey, null);
+        $this->_getSession()->setData($this->_partialAuthorizationChecksumSessionKey);
         return $this;
     }
 
@@ -763,8 +768,8 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
                     );
                     $messages[] = $newTransaction->getMessage();
                     $isSuccessful = true;
-                } catch (Exception $e) {
-                    $messages[] = $e->getMessage();
+                } catch (Exception $exception) {
+                    $messages[] = $exception->getMessage();
                     $isFiled = true;
                     continue;
                 }
@@ -962,6 +967,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      * Refund the card transaction through gateway
      *
      * @param  Mage_Sales_Model_Order_Payment             $payment
+     * @param  float                                      $amount
      * @param  Varien_Object                              $card
      * @return Mage_Sales_Model_Order_Payment_Transaction
      */
@@ -993,7 +999,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
                      * If it is last amount for refund, transaction with type "capture" will be closed
                      * and card will has last transaction with type "refund"
                      */
-                    if ($this->_formatAmount($card->getCapturedAmount() - $card->getRefundedAmount()) == $amount) {
+                    if (abs($this->_formatAmount($card->getCapturedAmount() - $card->getRefundedAmount()) - $amount) < 0.0001) {
                         $card->setLastTransId($refundTransactionId);
                         $shouldCloseCaptureTransaction = 1;
                     }
@@ -1058,9 +1064,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      */
     public function getCardsStorage($payment = null)
     {
-        if (is_null($payment)) {
-            $payment = $this->getInfoInstance();
-        }
+        $payment ??= $this->getInfoInstance();
 
         if (is_null($this->_cardsStorage)) {
             $this->_initCardsStorage($payment);
@@ -1077,9 +1081,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      */
     public function isPartialAuthorization($payment = null)
     {
-        if (is_null($payment)) {
-            $payment = $this->getInfoInstance();
-        }
+        $payment ??= $this->getInfoInstance();
 
         return $payment->getAdditionalInformation($this->_splitTenderIdKey);
     }
@@ -1087,10 +1089,11 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
     /**
      * Mock capture transaction id in invoice
      *
-     * @param  Mage_Sales_Model_Order_Invoice     $invoice
-     * @param  Mage_Sales_Model_Order_Payment     $payment
-     * @return Mage_Payment_Model_Method_Abstract
+     * @param  Mage_Sales_Model_Order_Invoice $invoice
+     * @param  Mage_Sales_Model_Order_Payment $payment
+     * @return $this
      */
+    #[Override]
     public function processInvoice($invoice, $payment)
     {
         $invoice->setTransactionId(1);
@@ -1099,10 +1102,11 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
 
     /**
      * Set transaction ID into creditmemo for informational purposes
-     * @param  Mage_Sales_Model_Order_Creditmemo  $creditmemo
-     * @param  Mage_Sales_Model_Order_Payment     $payment
-     * @return Mage_Payment_Model_Method_Abstract
+     * @param  Mage_Sales_Model_Order_Creditmemo $creditmemo
+     * @param  Mage_Sales_Model_Order_Payment    $payment
+     * @return $this
      */
+    #[Override]
     public function processCreditmemo($creditmemo, $payment)
     {
         $creditmemo->setTransactionId(1);
@@ -1114,9 +1118,9 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      *
      * Update transaction info if there is one placing transaction only
      *
-     * @param  string $transactionId
-     * @return array
+     * @inheritDoc
      */
+    #[Override]
     public function fetchTransactionInfo(Mage_Payment_Model_Info $payment, $transactionId)
     {
         $data = parent::fetchTransactionInfo($payment, $transactionId);
@@ -1176,7 +1180,6 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
 
         $quotePayment = $orderPayment->getOrder()->getQuote()->getPayment();
         $this->setPartialAuthorizationLastActionState(self::PARTIAL_AUTH_LAST_DECLINED);
-        $exceptionMessage = null;
 
         try {
             switch ($response->getResponseCode()) {
@@ -1270,12 +1273,6 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
 
         switch ($payment->getAnetTransType()) {
             case self::REQUEST_TYPE_AUTH_CAPTURE:
-                $request->setXAllowPartialAuth($this->getConfigData('allow_partial_authorization') ? 'True' : 'False');
-                if ($payment->getAdditionalInformation($this->_splitTenderIdKey)) {
-                    $request->setXSplitTenderId($payment->getAdditionalInformation($this->_splitTenderIdKey));
-                }
-
-                break;
             case self::REQUEST_TYPE_AUTH_ONLY:
                 $request->setXAllowPartialAuth($this->getConfigData('allow_partial_authorization') ? 'True' : 'False');
                 if ($payment->getAdditionalInformation($this->_splitTenderIdKey)) {
@@ -1292,8 +1289,6 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
                 $request->setXTransId($payment->getXTransId());
                 break;
             case self::REQUEST_TYPE_VOID:
-                $request->setXTransId($payment->getXTransId());
-                break;
             case self::REQUEST_TYPE_PRIOR_AUTH_CAPTURE:
                 $request->setXTransId($payment->getXTransId());
                 break;
@@ -1398,32 +1393,31 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
             Mage::throwException($this->_wrapGatewayError($exception->getMessage()));
         }
 
-        $responseBody = $response->getBody();
+        $responseBody       = $response->getBody();
+        $responseBodyArray  = explode(self::RESPONSE_DELIM_CHAR, $responseBody);
 
-        $r = explode(self::RESPONSE_DELIM_CHAR, $responseBody);
-
-        if ($r) {
-            $result->setResponseCode((int) str_replace('"', '', $r[0]))
-                ->setResponseSubcode((int) str_replace('"', '', $r[1]))
-                ->setResponseReasonCode((int) str_replace('"', '', $r[2]))
-                ->setResponseReasonText($r[3])
-                ->setApprovalCode($r[4])
-                ->setAvsResultCode($r[5])
-                ->setTransactionId($r[6])
-                ->setInvoiceNumber($r[7])
-                ->setDescription($r[8])
-                ->setAmount($r[9])
-                ->setMethod($r[10])
-                ->setTransactionType($r[11])
-                ->setCustomerId($r[12])
-                ->setMd5Hash($r[37])
-                ->setCardCodeResponseCode($r[38])
-                ->setCAVVResponseCode($r[39] ?? null)
-                ->setSplitTenderId($r[52])
-                ->setAccNumber($r[50])
-                ->setCardType($r[51])
-                ->setRequestedAmount($r[53])
-                ->setBalanceOnCard($r[54])
+        if ($responseBodyArray !== []) {
+            $result->setResponseCode((int) str_replace('"', '', $responseBodyArray[0]))
+                ->setResponseSubcode((int) str_replace('"', '', $responseBodyArray[1]))
+                ->setResponseReasonCode((int) str_replace('"', '', $responseBodyArray[2]))
+                ->setResponseReasonText($responseBodyArray[3])
+                ->setApprovalCode($responseBodyArray[4])
+                ->setAvsResultCode($responseBodyArray[5])
+                ->setTransactionId($responseBodyArray[6])
+                ->setInvoiceNumber($responseBodyArray[7])
+                ->setDescription($responseBodyArray[8])
+                ->setAmount($responseBodyArray[9])
+                ->setMethod($responseBodyArray[10])
+                ->setTransactionType($responseBodyArray[11])
+                ->setCustomerId($responseBodyArray[12])
+                ->setMd5Hash($responseBodyArray[37])
+                ->setCardCodeResponseCode($responseBodyArray[38])
+                ->setCAVVResponseCode($responseBodyArray[39] ?? null)
+                ->setSplitTenderId($responseBodyArray[52])
+                ->setAccNumber($responseBodyArray[50])
+                ->setCardType($responseBodyArray[51])
+                ->setRequestedAmount($responseBodyArray[53])
+                ->setBalanceOnCard($responseBodyArray[54])
             ;
         } else {
             Mage::throwException(
@@ -1518,6 +1512,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      *
      * @param  string                                          $transactionId
      * @param  string                                          $transactionType
+     * @param  array<string, int>|array<string, mixed>         $transactionDetails
      * @return null|Mage_Sales_Model_Order_Payment_Transaction
      */
     protected function _addTransaction(
@@ -1556,14 +1551,14 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
     /**
      * Round up and cast specified amount to float or string
      *
-     * @param  float|string $amount
-     * @param  bool         $asFloat
-     * @return float|string
+     * @param  float|string                     $amount
+     * @param  bool                             $asFloat
+     * @return ($asFloat is true ? float : int)
      */
     protected function _formatAmount($amount, $asFloat = false)
     {
         $amount = sprintf('%.2F', $amount); // "f" depends on locale, "F" doesn't
-        return $asFloat ? (float) $amount : $amount;
+        return $asFloat ? (float) $amount : (int) $amount;
     }
 
     /**

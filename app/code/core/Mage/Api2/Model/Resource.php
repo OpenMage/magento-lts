@@ -680,7 +680,7 @@ abstract class Mage_Api2_Model_Resource
     /**
      * Retrieve array with critical errors mapped to HTTP codes
      *
-     * @return array
+     * @return array<string, int>
      */
     protected function _getCriticalErrors()
     {
@@ -803,11 +803,7 @@ abstract class Mage_Api2_Model_Resource
             $this->_critical(self::RESOURCE_COLLECTION_FILTERING_ERROR);
         }
 
-        if (method_exists($collection, 'addAttributeToFilter')) {
-            $methodName = 'addAttributeToFilter';
-        } else {
-            $methodName = 'addFieldToFilter';
-        }
+        $methodName = method_exists($collection, 'addAttributeToFilter') ? 'addAttributeToFilter' : 'addFieldToFilter';
 
         $allowedAttributes = $this->getFilter()->getAllowedAttributes(self::OPERATION_ATTRIBUTE_READ);
 
@@ -943,7 +939,7 @@ abstract class Mage_Api2_Model_Resource
     /**
      * Resource specific method to retrieve attributes' codes. May be overridden in child.
      *
-     * @return array
+     * @return array<string, string>|array<void>
      */
     protected function _getResourceAttributes()
     {
@@ -972,9 +968,7 @@ abstract class Mage_Api2_Model_Resource
         }
 
         foreach ($resourceAttrs as $attrCode => $attrLabel) {
-            if (!isset($available[$attrCode])) {
-                $available[$attrCode] = empty($attrLabel) ? $attrCode : $attrLabel;
-            }
+            $available[$attrCode] ??= empty($attrLabel) ? $attrCode : $attrLabel;
         }
 
         foreach (array_keys($available) as $code) {
@@ -1079,9 +1073,9 @@ abstract class Mage_Api2_Model_Resource
     /**
      * Get EAV attributes of working model
      *
-     * @param  bool                $onlyVisible   OPTIONAL Show only the attributes which are visible on frontend
-     * @param  bool                $excludeSystem OPTIONAL Exclude attributes marked as system
-     * @return array
+     * @param  bool                  $onlyVisible   OPTIONAL Show only the attributes which are visible on frontend
+     * @param  bool                  $excludeSystem OPTIONAL Exclude attributes marked as system
+     * @return array<string, string>
      * @throws Exception
      * @throws Mage_Core_Exception
      */
@@ -1125,17 +1119,10 @@ abstract class Mage_Api2_Model_Resource
         try {
             if ($this->getUserType() != Mage_Api2_Model_Auth_User_Admin::USER_TYPE) {
                 // customer or guest role
-                if (!$store) {
-                    $store = Mage::app()->getDefaultStoreView();
-                } else {
-                    $store = Mage::app()->getStore($store);
-                }
+                $store = $store ? Mage::app()->getStore($store) : Mage::app()->getDefaultStoreView();
             } else {
                 // admin role
-                if (is_null($store)) {
-                    $store = Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID;
-                }
-
+                $store ??= Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID;
                 $store = Mage::app()->getStore($store);
             }
         } catch (Mage_Core_Model_Store_Exception) {

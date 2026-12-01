@@ -34,6 +34,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit extends Mage_Adminhtml_Block_Wid
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _prepareLayout()
     {
         if (!$this->getRequest()->getParam('popup')) {
@@ -73,9 +74,9 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit extends Mage_Adminhtml_Block_Wid
                 'save_button',
                 $this->getLayout()->createBlock('adminhtml/widget_button')
                     ->setData([
-                        'label' => Mage::helper('catalog')->__('Save'),
+                        'label'   => Mage::helper('catalog')->__('Save'),
                         'onclick' => 'productForm.submit()',
-                        'class' => 'save',
+                        'class'   => 'save',
                     ]),
             );
         }
@@ -216,9 +217,8 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit extends Mage_Adminhtml_Block_Wid
 
     public function getProductSetId()
     {
-        $setId = false;
         if (!($setId = $this->getProduct()->getAttributeSetId()) && $this->getRequest()) {
-            return $this->getRequest()->getParam('set', null);
+            return $this->getRequest()->getParam('set');
         }
 
         return $setId;
@@ -250,7 +250,6 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit extends Mage_Adminhtml_Block_Wid
      */
     public function getHeader()
     {
-        $header = '';
         if ($this->getProduct()->getId()) {
             $header = $this->escapeHtml($this->getProduct()->getName());
         } else {
@@ -294,7 +293,11 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit extends Mage_Adminhtml_Block_Wid
             }
         }
 
-        return !$product->isConfigurable() || $superAttributes !== false;
+        if (!$product->isConfigurable()) {
+            return true;
+        }
+
+        return $superAttributes !== false;
     }
 
     /**

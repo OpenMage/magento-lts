@@ -1,5 +1,7 @@
 <?php
 
+use Monolog\Level;
+
 /**
  * @copyright  For copyright and license information, read the COPYING.txt file.
  * @link       /COPYING.txt
@@ -27,9 +29,9 @@ function destruct($object)
  * Translator function
  *
  * @return string
- * @deprecated 1.3
  * @SuppressWarnings("PHPMD.ShortMethodName")
  */
+#[Deprecated(message: '1.3')]
 function __()
 {
     return Mage::app()->getTranslator()->translate(func_get_args());
@@ -55,9 +57,9 @@ function uc_words($str, $destSep = '_', $srcSep = '_')
  *
  * @param  bool   $dayOnly
  * @return string
- * @deprecated use equivalent Varien method directly
  * @see Varien_Date::now()
  */
+#[Deprecated(message: 'use equivalent Varien method directly')]
 function now($dayOnly = false)
 {
     return Varien_Date::now($dayOnly);
@@ -110,19 +112,19 @@ function mageCoreErrorHandler($errno, $errstr, $errfile, $errline)
     }
 
     $errno &= error_reporting();
-    if ($errno == 0) {
+    if ($errno === 0) {
         return false;
     }
 
     // PEAR specific message handling
     if (stripos($errfile . $errstr, 'pear') !== false) {
         // ignore strict and deprecated notices
-        if ((PHP_VERSION_ID < 80400 && $errno == E_STRICT) || ($errno == E_DEPRECATED)) {
+        if ((PHP_VERSION_ID < 80400 && $errno === E_STRICT) || ($errno === E_DEPRECATED)) {
             return true;
         }
 
         // ignore attempts to read system files when open_basedir is set
-        if ($errno == E_WARNING && stripos($errstr, 'open_basedir') !== false) {
+        if ($errno === E_WARNING && stripos($errstr, 'open_basedir') !== false) {
             return true;
         }
     }
@@ -145,7 +147,8 @@ function mageCoreErrorHandler($errno, $errstr, $errfile, $errline)
         2048 => $errorMessage .= 'Strict Notice',
         E_RECOVERABLE_ERROR => $errorMessage .= 'Recoverable Error',
         E_DEPRECATED => $errorMessage .= 'Deprecated functionality',
-        default => $errorMessage .= "Unknown error ($errno)",
+        E_USER_DEPRECATED => $errorMessage .= 'User deprecated functionality',
+        default => $errorMessage .= "Unknown error ({$errno})",
     };
 
     $errorMessage .= ": {$errstr}  in {$errfile} on line {$errline}";
@@ -153,7 +156,7 @@ function mageCoreErrorHandler($errno, $errstr, $errfile, $errline)
         throw new Exception($errorMessage);
     }
 
-    Mage::log($errorMessage, \Monolog\Level::Error);
+    Mage::log($errorMessage, Level::Error);
     return null;
 }
 
@@ -167,19 +170,19 @@ function mageCoreErrorHandler($errno, $errstr, $errfile, $errline)
  */
 function mageDebugBacktrace($return = false, $html = true, $showFirst = false)
 {
-    $d = debug_backtrace();
+    $debugBacktrace = debug_backtrace();
     $out = '';
     if ($html) {
         $out .= '<pre>';
     }
 
-    foreach ($d as $i => $r) {
-        if (!$showFirst && $i == 0) {
+    foreach ($debugBacktrace as $index => $value) {
+        if (!$showFirst && $index === 0) {
             continue;
         }
 
         // sometimes there is undefined index 'file'
-        @$out .= "[$i] {$r['file']}:{$r['line']}\n";
+        @$out .= "[{$index}] {$value['file']}:{$value['line']}\n";
     }
 
     if ($html) {
@@ -208,7 +211,7 @@ function mageDelTree($path)
     if (is_dir($path)) {
         $entries = scandir($path);
         foreach ($entries as $entry) {
-            if ($entry != '.' && $entry != '..') {
+            if ($entry !== '.' && $entry !== '..') {
                 mageDelTree($path . DS . $entry);
             }
         }
@@ -225,6 +228,7 @@ function mageDelTree($path)
  * @param  string $enclosure
  * @param  string $escape
  * @return array
+ * @phpstan-ignore function.unusedParameter
  */
 function mageParseCsv($string, $delimiter = ',', $enclosure = '"', $escape = '\\')
 {
@@ -232,7 +236,7 @@ function mageParseCsv($string, $delimiter = ',', $enclosure = '"', $escape = '\\
     $counter = count($elements);
     for ($i = 0; $i < $counter; $i++) {
         $nquotes = substr_count($elements[$i], $enclosure);
-        if ($nquotes % 2 == 1) {
+        if ($nquotes % 2 === 1) {
             for ($j = $i + 1; $j < count($elements); $j++) {
                 if (substr_count($elements[$j], $enclosure) > 0) {
                     // Put the quoted string's pieces back together again
@@ -269,15 +273,15 @@ function isDirWriteable($dir)
 {
     if (is_dir($dir) && is_writable($dir)) {
         if (stripos(PHP_OS, 'win') === 0) {
-            $dir    = ltrim($dir, DIRECTORY_SEPARATOR);
-            $file   = $dir . DIRECTORY_SEPARATOR . uniqid((string) mt_rand()) . '.tmp';
-            $exist  = file_exists($file);
-            $fp     = @fopen($file, 'a');
-            if ($fp === false) {
+            $dir        = ltrim($dir, DIRECTORY_SEPARATOR);
+            $file       = $dir . DIRECTORY_SEPARATOR . uniqid((string) mt_rand()) . '.tmp';
+            $exist      = file_exists($file);
+            $resource   = @fopen($file, 'a');
+            if ($resource === false) {
                 return false;
             }
 
-            fclose($fp);
+            fclose($resource);
             if (!$exist) {
                 unlink($file);
             }
@@ -293,11 +297,6 @@ function isDirWriteable($dir)
 /**
  * @param  string $dir
  * @return bool
- * @deprecated avoid php_codesniffer error
- *
- *     An error occurred during processing; checking has been aborted. The error message was: Undefined index: ^is_dir/i_writeab in
- *     /var/www/html/vendor/squizlabs/php_codesniffer/src/Standards/Generic/Sniffs/PHP/ForbiddenFunctionsSniff.php on line 228
- *     The error originated in the Generic.PHP.ForbiddenFunctions sniff on line 228. (Internal.Exception)
  *
  * @see isDirWriteable()
  */

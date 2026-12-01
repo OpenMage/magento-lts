@@ -16,8 +16,8 @@ class Mage_Tax_Model_Resource_Setup extends Mage_Sales_Model_Resource_Setup
 {
     /**
      * Convert old Tax data
-     * @deprecated since 1.5.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     public function convertOldTaxData()
     {
         $oldRules = $this->_loadTableData('tax_rule');
@@ -30,8 +30,6 @@ class Mage_Tax_Model_Resource_Setup extends Mage_Sales_Model_Resource_Setup
         }
 
         $oldRates = $this->_loadOldRates($oldRateTypes);
-
-        $oldToNewRateIds = [];
 
         foreach ($oldRates as $rate) {
             foreach ($oldRateTypes as $type) {
@@ -58,14 +56,17 @@ class Mage_Tax_Model_Resource_Setup extends Mage_Sales_Model_Resource_Setup
                     $newRateModel = Mage::getModel('tax/calculation_rate');
 
                     $newRateModel->setData($insertData)->save();
-                    $oldToNewRateIds[$rate['tax_rate_id']] = $newRateModel->getId();
                     $ratesByType[$type['type_id']][] = $newRateModel->getId();
                 }
             }
         }
 
         foreach ($oldRules as $rule) {
-            if (!isset($ratesByType[$rule['tax_rate_type_id']]) || $ratesByType[$rule['tax_rate_type_id']] === []) {
+            if (!isset($ratesByType[$rule['tax_rate_type_id']])) {
+                continue;
+            }
+
+            if ($ratesByType[$rule['tax_rate_type_id']] === []) {
                 continue;
             }
 
@@ -112,8 +113,8 @@ class Mage_Tax_Model_Resource_Setup extends Mage_Sales_Model_Resource_Setup
      *
      * @param  array $oldRateTypes
      * @return array
-     * @deprecated since 1.5.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     protected function _loadOldRates($oldRateTypes)
     {
         $table  = $this->getTable('tax_rate');

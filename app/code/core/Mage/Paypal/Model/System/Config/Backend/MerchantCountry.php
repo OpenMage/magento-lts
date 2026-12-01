@@ -16,15 +16,16 @@ class Mage_Paypal_Model_System_Config_Backend_MerchantCountry extends Mage_Core_
 {
     /**
      * Config path to default country
-     * @deprecated since 1.4.1.0
      * @var string
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_1_0)]
     public const XML_PATH_COUNTRY_DEFAULT = 'general/country/default';
 
     /**
      * Substitute empty value with Default country.
      * @return $this
      */
+    #[Override]
     protected function _afterLoad()
     {
         $value = (string) $this->getValue();

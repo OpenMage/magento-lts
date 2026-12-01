@@ -48,11 +48,13 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
      *
      * @return bool
      */
-    protected function _synchronizeHasErrors(
-        Mage_Core_Model_Abstract $sourceModel,
-        Mage_Core_Model_Abstract $destinationModel
-    ) {
-        return $sourceModel->hasErrors() || $destinationModel->hasErrors();
+    protected function _synchronizeHasErrors(Mage_Core_Model_Abstract $sourceModel, Mage_Core_Model_Abstract $destinationModel)
+    {
+        if ($sourceModel->hasErrors()) {
+            return true;
+        }
+
+        return $destinationModel->hasErrors();
     }
 
     /**
@@ -80,9 +82,7 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
      */
     public function getStorageModel($storage = null, $params = [])
     {
-        if (is_null($storage)) {
-            $storage = Mage::helper('core/file_storage')->getCurrentStorageCode();
-        }
+        $storage ??= Mage::helper('core/file_storage')->getCurrentStorageCode();
 
         switch ($storage) {
             case self::STORAGE_MEDIA_FILE_SYSTEM:
@@ -154,7 +154,6 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
 
             $offset = 0;
             while (($dirs = $sourceModel->exportDirectories($offset)) !== false) {
-                $flagData['timeout_reached'] = false;
                 if (!$hasErrors) {
                     $hasErrors = $this->_synchronizeHasErrors($sourceModel, $destinationModel);
                     if ($hasErrors) {
@@ -173,7 +172,6 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
 
             $offset = 0;
             while (($files = $sourceModel->exportFiles($offset, 1)) !== false) {
-                $flagData['timeout_reached'] = false;
                 if (!$hasErrors) {
                     $hasErrors = $this->_synchronizeHasErrors($sourceModel, $destinationModel);
                     if ($hasErrors) {
@@ -197,7 +195,7 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
     /**
      * Return current media directory, allowed resources for get.php script, etc.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public static function getScriptConfig()
     {

@@ -10,8 +10,26 @@
 /**
  * @package    Mage_Adminhtml
  *
+ * @method string getCloseText()
+ * @method string getCriticalText()
+ * @method string getHeaderText()
+ * @method string getMajorText()
+ * @method string getMinorText()
+ * @method string getNoticeMessageText()
+ * @method string getNoticeMessageUrl()
  * @method string getNoticeSeverity()
+ * @method string getNoticeText()
+ * @method string getReadDetailsText()
+ * @method $this  setCloseText(string $value)
+ * @method $this  setCriticalText(string $value)
+ * @method $this  setHeaderText(string $value)
+ * @method $this  setMajorText(string $value)
+ * @method $this  setMinorText(string $value)
+ * @method $this  setNoticeMessageText(string $value)
+ * @method $this  setNoticeMessageUrl(string $value)
  * @method $this  setNoticeSeverity(string $value)
+ * @method $this  setNoticeText(string $value)
+ * @method $this  setReadDetailsText(string $value)
  *
  * @property string $_aclResourcePath
  */
@@ -19,9 +37,8 @@ class Mage_Adminhtml_Block_Notification_Window extends Mage_Adminhtml_Block_Noti
 {
     /**
      * XML path of Severity icons url
-     *
-     * @deprecated
      */
+    #[Deprecated]
     public const XML_SEVERITY_ICONS_URL_PATH  = 'system/adminnotification/severity_icons_url';
 
     /**
@@ -41,6 +58,7 @@ class Mage_Adminhtml_Block_Notification_Window extends Mage_Adminhtml_Block_Noti
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         parent::_construct();
@@ -102,9 +120,7 @@ class Mage_Adminhtml_Block_Notification_Window extends Mage_Adminhtml_Block_Noti
             return false;
         }
 
-        if (is_null($this->_available)) {
-            $this->_available = $this->isShow();
-        }
+        $this->_available ??= $this->isShow();
 
         return $this->_available;
     }
@@ -113,8 +129,8 @@ class Mage_Adminhtml_Block_Notification_Window extends Mage_Adminhtml_Block_Noti
      * Return swf object url
      *
      * @return string
-     * @deprecated v19.4.16
      */
+    #[Deprecated(message: 'v19.4.16')]
     public function getObjectUrl()
     {
         return $this->_getHelper()->getPopupObjectUrl();
@@ -138,15 +154,11 @@ class Mage_Adminhtml_Block_Notification_Window extends Mage_Adminhtml_Block_Noti
      */
     public function getSeverityIconsUrl()
     {
-        if (is_null($this->_severityIconsUrl)) {
-            $this->_severityIconsUrl
-                = sprintf(
-                    '%s/%s.gif',
-                    $this->getSkinUrl('images/severity'),
-                    $this->getSeverityText(),
-                )
-            ;
-        }
+        $this->_severityIconsUrl ??= sprintf(
+            '%s/%s.gif',
+            $this->getSkinUrl('images/severity'),
+            $this->getSeverityText(),
+        );
 
         return $this->_severityIconsUrl;
     }

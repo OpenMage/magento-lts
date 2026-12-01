@@ -32,8 +32,15 @@ class Mage_Customer_Model_Observer
      */
     protected function _isDefaultBilling($address)
     {
-        return ($address->getId() && $address->getId() == $address->getCustomer()->getDefaultBilling())
-            || $address->getIsPrimaryBilling() || $address->getIsDefaultBilling();
+        if ($address->getId() && $address->getId() == $address->getCustomer()->getDefaultBilling()) {
+            return true;
+        }
+
+        if ($address->getIsPrimaryBilling()) {
+            return true;
+        }
+
+        return (bool) $address->getIsDefaultBilling();
     }
 
     /**
@@ -44,8 +51,15 @@ class Mage_Customer_Model_Observer
      */
     protected function _isDefaultShipping($address)
     {
-        return ($address->getId() && $address->getId() == $address->getCustomer()->getDefaultShipping())
-            || $address->getIsPrimaryShipping() || $address->getIsDefaultShipping();
+        if ($address->getId() && $address->getId() == $address->getCustomer()->getDefaultShipping()) {
+            return true;
+        }
+
+        if ($address->getIsPrimaryShipping()) {
+            return true;
+        }
+
+        return (bool) $address->getIsDefaultShipping();
     }
 
     /**
@@ -236,13 +250,7 @@ class Mage_Customer_Model_Observer
             Mage_Core_Model_Encryption::HASH_VERSION_SHA512,
             Mage_Core_Model_Encryption::HASH_VERSION_LATEST,
         ];
-        $currentVersionHash = null;
-        foreach ($hashVersionArray as $hashVersion) {
-            if ($encryptor->validateHashByVersion($password, $model->getPasswordHash(), $hashVersion)) {
-                $currentVersionHash = $hashVersion;
-                break;
-            }
-        }
+        $currentVersionHash = array_find($hashVersionArray, fn($hashVersion) => $encryptor->validateHashByVersion($password, $model->getPasswordHash(), $hashVersion));
 
         if (Mage_Core_Model_Encryption::HASH_VERSION_SHA256 !== $currentVersionHash) {
             $model->changePassword($password, false);

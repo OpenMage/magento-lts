@@ -55,6 +55,7 @@ class Mage_Adminhtml_Block_Widget_Tabs extends Mage_Adminhtml_Block_Widget
     /**
      * @inheritDoc
      */
+    #[Override]
     protected function _construct()
     {
         $this->setTemplate('widget/tabs.phtml');
@@ -207,6 +208,7 @@ class Mage_Adminhtml_Block_Widget_Tabs extends Mage_Adminhtml_Block_Widget
      * @inheritDoc
      * @throws Exception
      */
+    #[Override]
     protected function _beforeToHtml()
     {
         Mage::dispatchEvent('adminhtml_block_widget_tabs_html_before', ['block' => $this]);
@@ -355,16 +357,24 @@ class Mage_Adminhtml_Block_Widget_Tabs extends Mage_Adminhtml_Block_Widget
     }
 
     /**
+     * Retrieve the tab title, escaped for use in an HTML attribute
+     *
+     * Tab titles can come from stored data (the category editor uses attribute group names),
+     * so they are escaped here rather than in each template. Existing entities are not encoded
+     * again, so a template that still escapes the result shows the same text.
+     *
      * @param  Mage_Adminhtml_Block_Widget_Tab_Interface|Varien_Object $tab
      * @return string
      */
     public function getTabTitle($tab)
     {
         if ($tab instanceof Mage_Adminhtml_Block_Widget_Tab_Interface) {
-            return $tab->getTabTitle();
+            $title = $tab->getTabTitle();
+        } else {
+            $title = $tab->getTitle();
         }
 
-        return $tab->getTitle();
+        return (string) $this->quoteEscape((string) $title);
     }
 
     /**
@@ -425,7 +435,7 @@ class Mage_Adminhtml_Block_Widget_Tabs extends Mage_Adminhtml_Block_Widget
     {
         $tabs = [];
         $args = func_get_args();
-        if ((!empty($args)) && (count($args) > 1)) {
+        if (($args !== []) && (count($args) > 1)) {
             foreach ($args as $tabId) {
                 if (isset($this->_tabs[$tabId])) {
                     $tabs[$tabId] = $tabId;
@@ -436,12 +446,12 @@ class Mage_Adminhtml_Block_Widget_Tabs extends Mage_Adminhtml_Block_Widget
             foreach ($tabs as $tabId) {
                 foreach ($tabs as $tabToId) {
                     if ($tabId !== $tabToId) {
-                        if (!$this->_tabs[$tabToId]->getData('shadow_tabs')) {
+                        if (!$this->_tabs[$tabToId]->getDataByKey('shadow_tabs')) {
                             $this->_tabs[$tabToId]->setData('shadow_tabs', []);
                         }
 
                         $this->_tabs[$tabToId]->setData('shadow_tabs', array_merge(
-                            $this->_tabs[$tabToId]->getData('shadow_tabs'),
+                            $this->_tabs[$tabToId]->getDataByKey('shadow_tabs'),
                             [$blockId . '_' . $tabId],
                         ));
                     }
@@ -462,8 +472,8 @@ class Mage_Adminhtml_Block_Widget_Tabs extends Mage_Adminhtml_Block_Widget
         if (!empty($this->_tabs)) {
             $blockId = $this->getId();
             foreach (array_keys($this->_tabs) as $tabId) {
-                if ($this->_tabs[$tabId]->getData('shadow_tabs')) {
-                    $result[$blockId . '_' . $tabId] = $this->_tabs[$tabId]->getData('shadow_tabs');
+                if ($this->_tabs[$tabId]->getDataByKey('shadow_tabs')) {
+                    $result[$blockId . '_' . $tabId] = $this->_tabs[$tabId]->getDataByKey('shadow_tabs');
                 }
             }
         }

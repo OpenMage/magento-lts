@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Cms\Block\Widget;
 
+use Override;
 use Mage_Cms_Block_Widget_Block as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Base\NumericStringTrait;
@@ -21,6 +22,7 @@ final class BlockTest extends OpenMageTest
 
     private static Subject $subject;
 
+    #[Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -33,10 +35,8 @@ final class BlockTest extends OpenMageTest
      */
     public function testGetCacheKeyInfo(string $blockId): void
     {
-        $methods = [
-            'getBlockId' => $blockId,
-        ];
-        $mock = $this->getMockWithCalledMethods(Subject::class, $methods);
+        $mock = $this->createPartialMock(Subject::class, []);
+        $mock->setData('block_id', $blockId);
 
         self::assertInstanceOf(Subject::class, $mock);
         self::assertIsArray($mock->getCacheKeyInfo());

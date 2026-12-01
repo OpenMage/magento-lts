@@ -11,6 +11,8 @@
  * Quote addresses shipping rates collection
  *
  * @package    Mage_Sales
+ *
+ * @extends Mage_Core_Model_Resource_Db_Collection_Abstract<Mage_Sales_Model_Quote_Address_Rate>
  */
 class Mage_Sales_Model_Resource_Quote_Address_Rate_Collection extends Mage_Core_Model_Resource_Db_Collection_Abstract
 {
@@ -65,6 +67,7 @@ class Mage_Sales_Model_Resource_Quote_Address_Rate_Collection extends Mage_Core_
      * @inheritDoc
      * @throws Exception
      */
+    #[Override]
     public function addItem(Varien_Object $rate)
     {
         if ($this->_allowFixedOnly && (!$rate->getCarrierInstance() || !$rate->getCarrierInstance()->isFixed())) {

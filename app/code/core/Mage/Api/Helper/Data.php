@@ -80,7 +80,7 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
             && property_exists($obj, 'key')
             && property_exists($obj, 'value')
         ) {
-            if (count(array_keys(get_object_vars($obj))) == 2) {
+            if (count(array_keys(get_object_vars($obj))) === 2) {
                 $obj = [$obj->key => $obj->value];
                 return true;
             }
@@ -124,7 +124,7 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
             foreach ($mixed as $value) {
                 if (is_object($value)) {
                     $value = get_object_vars($value);
-                    if (count($value) == 2 && isset($value['key']) && isset($value['value'])) {
+                    if (count($value) === 2 && isset($value['key']) && isset($value['value'])) {
                         $tmpArr[$value['key']] = $value['value'];
                     }
                 }
@@ -137,7 +137,7 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
 
         if (is_object($mixed)) {
             $numOfVals = count(get_object_vars($mixed));
-            if ($numOfVals == 2 && isset($mixed->key) && isset($mixed->value)) {
+            if ($numOfVals === 2 && isset($mixed->key) && isset($mixed->value)) {
                 $mixed = get_object_vars($mixed);
                 /*
                  * Processing an associative arrays.
@@ -185,24 +185,14 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
     {
         if (is_array($mixed)) {
             $arrKeys = array_keys($mixed);
-            $isDigit = false;
-            foreach ($arrKeys as $key) {
-                if (is_int($key)) {
-                    $isDigit = true;
-                    break;
-                }
-            }
+            $isDigit = array_any($arrKeys, fn($key) => is_int($key));
 
-            if ($isDigit) {
-                $mixed = $this->packArrayToObject($mixed);
-            } else {
-                $mixed = (object) $mixed;
-            }
+            $mixed = $isDigit ? $this->packArrayToObject($mixed) : (object) $mixed;
         }
 
         if (is_object($mixed) && isset($mixed->complexObjectArray)) {
-            foreach ($mixed->complexObjectArray as $k => $v) {
-                $mixed->complexObjectArray[$k] = $this->wsiArrayPacker($v);
+            foreach ($mixed->complexObjectArray as $index => $value) {
+                $mixed->complexObjectArray[$index] = $this->wsiArrayPacker($value);
             }
         }
 
@@ -305,7 +295,11 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
         $parsedFilters = [];
 
         foreach ($complexFilter as $filter) {
-            if (!isset($filter->key) || !isset($filter->value)) {
+            if (!isset($filter->key)) {
+                continue;
+            }
+
+            if (!isset($filter->value)) {
                 continue;
             }
 
@@ -336,7 +330,7 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
      */
     public function formatFilterConditionValue($conditionOperator, &$conditionValue)
     {
-        if (is_string($conditionOperator) && in_array($conditionOperator, ['in', 'nin', 'finset'])
+        if (is_string($conditionOperator) && in_array($conditionOperator, ['in', 'nin', 'finset'], true)
             && is_string($conditionValue)
         ) {
             $delimiter = ',';
@@ -362,14 +356,13 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
      * @param  bool               $htmlSpecialChars
      * @return string
      * @throws Zend_Uri_Exception
+     * @SuppressWarnings("PHPMD.Superglobals")
      */
     public function getServiceUrl($routePath = null, $routeParams = null, $htmlSpecialChars = false)
     {
         $request = Mage::app()->getRequest();
 
-        if (is_null($routeParams)) {
-            $routeParams = [];
-        }
+        $routeParams ??= [];
 
         $routeParams['_nosid'] = true;
 
@@ -377,13 +370,81 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
         $urlModel = Mage::getSingleton('core/url');
         $url = $urlModel->getUrl($routePath, $routeParams);
         $uri = Zend_Uri_Http::fromString($url);
-        $uri->setHost($request->getHttpHost());
+
+        // The service url determines where the SoapServer instance will load the WSDL from which
+        // should only be a trusted source, so we do not allow it to be manipulated by the Host header.
+        // A Host header naming one of the store's own configured hosts is still honoured, so that
+        // multi-domain installs keep advertising the domain the client used. Developer mode accepts
+        // any host to allow loading from alternate urls that don't match the server config.
+        $requestHost = (string) $request->getHttpHost();
+        if ($requestHost !== ''
+            && (Mage::getIsDeveloperMode() || $this->isConfiguredHost($requestHost))
+        ) {
+            $uri->setHost($requestHost);
+        }
+
         if (!$urlModel->getRouteFrontName()) {
-            $uri->setPath('/' . trim($request->getBasePath() . '/' . basename(getenv('SCRIPT_FILENAME')), '/'));
+            $scriptFilename = (string) ($_SERVER['SCRIPT_FILENAME'] ?? $_SERVER['SCRIPT_NAME'] ?? '');
+            $uri->setPath('/' . trim($request->getBasePath() . '/' . basename($scriptFilename), '/'));
         } else {
             $uri->setPath($request->getBaseUrl() . $request->getPathInfo());
         }
 
         return $htmlSpecialChars === true ? htmlspecialchars($uri) : (string) $uri;
+    }
+
+    /**
+     * Whether the host is one the installation is configured to be served on
+     *
+     * Compares against the secure and unsecure base and link URLs of every store, including
+     * admin, and the custom admin URL. Ports are ignored, as Mage_Core_Controller_Request_Http::getHttpHost()
+     * strips them by default.
+     */
+    public function isConfiguredHost(string $host): bool
+    {
+        $host = strtolower(trim($host, '[]'));
+        return $host !== '' && in_array($host, $this->getConfiguredHosts(), true);
+    }
+
+    /**
+     * Retrieve the hosts the installation is configured to be served on
+     *
+     * @return string[]
+     */
+    public function getConfiguredHosts(): array
+    {
+        $paths = [
+            Mage_Core_Model_Store::XML_PATH_UNSECURE_BASE_URL,
+            Mage_Core_Model_Store::XML_PATH_SECURE_BASE_URL,
+            Mage_Core_Model_Store::XML_PATH_UNSECURE_BASE_LINK_URL,
+            Mage_Core_Model_Store::XML_PATH_SECURE_BASE_LINK_URL,
+        ];
+
+        $stores = Mage::app()->getStores(true);
+        $stores[] = Mage::app()->getStore(Mage_Core_Model_App::ADMIN_STORE_ID);
+
+        $urls = [];
+        foreach ($stores as $store) {
+            foreach ($paths as $path) {
+                $urls[] = (string) $store->getConfig($path);
+            }
+        }
+
+        $config = Mage::getConfig();
+        if ($config instanceof Mage_Core_Model_Config
+            && (int) $config->getNode(Mage_Adminhtml_Helper_Data::XML_PATH_USE_CUSTOM_ADMIN_URL) !== 0
+        ) {
+            $urls[] = (string) $config->getNode(Mage_Adminhtml_Helper_Data::XML_PATH_CUSTOM_ADMIN_URL);
+        }
+
+        $hosts = [];
+        foreach ($urls as $url) {
+            $host = parse_url($url, PHP_URL_HOST);
+            if (is_string($host) && $host !== '') {
+                $hosts[strtolower(trim($host, '[]'))] = true;
+            }
+        }
+
+        return array_keys($hosts);
     }
 }

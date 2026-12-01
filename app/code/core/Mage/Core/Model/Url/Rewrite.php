@@ -65,8 +65,9 @@ class Mage_Core_Model_Url_Rewrite extends Mage_Core_Model_Abstract implements Ma
     /**
      * Clean cache for front-end menu
      *
-     * @return Mage_Core_Model_Url_Rewrite
+     * @return $this
      */
+    #[Override]
     protected function _afterSave()
     {
         if ($this->hasCategoryId()) {
@@ -82,8 +83,8 @@ class Mage_Core_Model_Url_Rewrite extends Mage_Core_Model_Abstract implements Ma
      * Load rewrite information for request
      * If $path is array - we must load possible records and choose one matching earlier record in array
      *
-     * @param  mixed                       $path
-     * @return Mage_Core_Model_Url_Rewrite
+     * @param  mixed               $path
+     * @return $this
      * @throws Mage_Core_Exception
      */
     public function loadByRequestPath($path)
@@ -194,7 +195,8 @@ class Mage_Core_Model_Url_Rewrite extends Mage_Core_Model_Abstract implements Ma
                 $value = $tagKey . '=' . $value;
             }
 
-            if ($key = array_search($value, $curTags)) {
+            $key = array_search($value, $curTags);
+            if ($key !== false) {
                 unset($curTags[$key]);
             }
         }
@@ -211,22 +213,19 @@ class Mage_Core_Model_Url_Rewrite extends Mage_Core_Model_Abstract implements Ma
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      * @throws Zend_Controller_Response_Exception
-     * @deprecated since 1.7.0.2. Refactored and moved to Mage_Core_Controller_Request_Rewrite
      * @SuppressWarnings("PHPMD.Superglobals")
      */
+    #[Deprecated(message: 'Refactored and moved to Mage_Core_Controller_Request_Rewrite', since: OpenMageVersionInterface::VERSION_1_7_0_1)]
     public function rewrite(?Zend_Controller_Request_Http $request = null, ?Zend_Controller_Response_Http $response = null)
     {
         if (!Mage::isInstalled()) {
             return false;
         }
 
-        if (is_null($request)) {
-            $request = Mage::app()->getFrontController()->getRequest();
-        }
+        $request ??= Mage::app()->getFrontController()->getRequest();
 
-        if (is_null($response)) {
-            $response = Mage::app()->getFrontController()->getResponse();
-        }
+        // @phpstan-ignore assign.unused
+        $response ??= Mage::app()->getFrontController()->getResponse();
 
         if (is_null($this->getStoreId()) || $this->getStoreId() === false) {
             $this->setStoreId(Mage::app()->getStore()->getId());
@@ -325,9 +324,9 @@ class Mage_Core_Model_Url_Rewrite extends Mage_Core_Model_Abstract implements Ma
      * Prepare and return QUERY_STRING
      *
      * @return bool|string
-     * @deprecated since 1.7.0.2. Refactored and moved to Mage_Core_Controller_Request_Rewrite
      * @SuppressWarnings("PHPMD.Superglobals")
      */
+    #[Deprecated(message: 'Refactored and moved to Mage_Core_Controller_Request_Rewrite', since: OpenMageVersionInterface::VERSION_1_7_0_1)]
     protected function _getQueryString()
     {
         if (!empty($_SERVER['QUERY_STRING'])) {
@@ -364,9 +363,9 @@ class Mage_Core_Model_Url_Rewrite extends Mage_Core_Model_Abstract implements Ma
      *
      * @param string $url
      * @param bool   $isPermanent
-     * @deprecated since 1.7.0.2. Refactored and moved to Mage_Core_Controller_Request_Rewrite
      * @SuppressWarnings("PHPMD.ExitExpression")
      */
+    #[Deprecated(message: 'Refactored and moved to Mage_Core_Controller_Request_Rewrite', since: OpenMageVersionInterface::VERSION_1_7_0_1)]
     protected function _sendRedirectHeaders($url, $isPermanent = false)
     {
         if ($isPermanent) {

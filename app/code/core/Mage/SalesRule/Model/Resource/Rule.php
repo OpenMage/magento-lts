@@ -45,6 +45,7 @@ class Mage_SalesRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abstra
      *
      * @return $this
      */
+    #[Override]
     protected function _afterLoad(Mage_Core_Model_Abstract $object)
     {
         $object->setData('customer_group_ids', (array) $this->getCustomerGroupIds($object->getId()));
@@ -60,6 +61,7 @@ class Mage_SalesRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abstra
      * @return $this
      * @throws Zend_Date_Exception
      */
+    #[Override]
     protected function _beforeSave(Mage_Core_Model_Abstract $object)
     {
         if (!$object->getDiscountQty()) {
@@ -88,6 +90,7 @@ class Mage_SalesRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abstra
      * @param Mage_SalesRule_Model_Rule $object
      * @inheritDoc
      */
+    #[Override]
     protected function _afterSave(Mage_Core_Model_Abstract $object)
     {
         if ($object->hasStoreLabels()) {
@@ -127,6 +130,80 @@ class Mage_SalesRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abstra
         }
 
         return parent::_afterSave($object);
+    }
+
+    /**
+     * Do not write back an unchanged usage counter of a loaded rule
+     *
+     * The counter is maintained with atomic statements when rules are used or given back. A rule
+     * loaded earlier, for example in the admin, would otherwise overwrite it with its possibly
+     * outdated value and undo concurrent uses. Setting a new value explicitly still writes it.
+     *
+     * @return array<string, mixed>
+     */
+    #[Override]
+    protected function _prepareDataForSave(Mage_Core_Model_Abstract $object)
+    {
+        $data = parent::_prepareDataForSave($object);
+        if ($object->getId() !== null && $object->getOrigData() !== null && !$object->dataHasChangedFor('times_used')) {
+            unset($data['times_used']);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Add to the times_used counter of rules with a single statement
+     *
+     * @param  array<int|string> $ruleIds
+     * @param  int               $delta   1 to count a use, -1 to give one back (never below 0)
+     * @return int               Number of rules updated
+     */
+    public function updateTimesUsed(array $ruleIds, $delta = 1)
+    {
+        $ruleIds = array_values(array_unique(array_filter(array_map(intval(...), $ruleIds), static fn(int $ruleId): bool => $ruleId > 0)));
+        if ($ruleIds === []) {
+            return 0;
+        }
+
+        sort($ruleIds);
+        $where = ['rule_id IN (?)' => $ruleIds];
+        if ($delta < 0) {
+            $where['times_used >= ?'] = -$delta;
+        }
+
+        return $this->_getWriteAdapter()->update(
+            $this->getMainTable(),
+            ['times_used' => new Zend_Db_Expr(sprintf('times_used %s %d', $delta < 0 ? '-' : '+', abs($delta)))],
+            $where,
+        );
+    }
+
+    /**
+     * Retrieve the uses per customer limit of existing rules
+     *
+     * @param  array<int|string> $ruleIds
+     * @return array<int, int>   uses_per_customer by rule id in ascending rule id order, rules that do not exist are omitted
+     */
+    public function getUsesPerCustomer(array $ruleIds)
+    {
+        $ruleIds = array_values(array_unique(array_filter(array_map(intval(...), $ruleIds), static fn(int $ruleId): bool => $ruleId > 0)));
+        if ($ruleIds === []) {
+            return [];
+        }
+
+        $adapter = $this->_getReadAdapter();
+        $select = $adapter->select()
+            ->from($this->getMainTable(), ['rule_id', 'uses_per_customer'])
+            ->where('rule_id IN (?)', $ruleIds)
+            ->order('rule_id ' . Varien_Db_Select::SQL_ASC);
+
+        $usesPerCustomer = [];
+        foreach ($adapter->fetchPairs($select) as $ruleId => $limit) {
+            $usesPerCustomer[(int) $ruleId] = (int) $limit;
+        }
+
+        return $usesPerCustomer;
     }
 
     /**
@@ -171,7 +248,7 @@ class Mage_SalesRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abstra
 
         $adapter->beginTransaction();
         try {
-            if (!empty($data)) {
+            if ($data !== []) {
                 $adapter->insertOnDuplicate(
                     $table,
                     $data,
@@ -179,7 +256,7 @@ class Mage_SalesRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abstra
                 );
             }
 
-            if (!empty($deleteByStoreIds)) {
+            if ($deleteByStoreIds !== []) {
                 $adapter->delete($table, [
                     'rule_id=?'       => $ruleId,
                     'store_id IN (?)' => $deleteByStoreIds,
@@ -229,19 +306,19 @@ class Mage_SalesRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abstra
     /**
      * Return codes of all product attributes currently used in promo rules for specified customer group and website
      *
-     * @param  int   $websiteId
-     * @param  int   $customerGroupId
-     * @return mixed
+     * @param  int        $websiteId
+     * @param  int        $customerGroupId
+     * @return null|array
      */
     public function getActiveAttributes($websiteId, $customerGroupId)
     {
         $read = $this->_getReadAdapter();
+        $distinctAttributeIds = $read->select()
+            ->distinct(true)
+            ->from($this->getTable('salesrule/product_attribute'), 'attribute_id');
         $select = $read->select()
-            ->from(
-                ['a' => $this->getTable('salesrule/product_attribute')],
-                new Zend_Db_Expr('DISTINCT ea.attribute_code'),
-            )
-            ->joinInner(['ea' => $this->getTable('eav/attribute')], 'ea.attribute_id = a.attribute_id', []);
+            ->from(['ea' => $this->getTable('eav/attribute')], ['attribute_code'])
+            ->joinInner(['a' => $distinctAttributeIds], 'ea.attribute_id = a.attribute_id', []);
         return $read->fetchAll($select);
     }
 

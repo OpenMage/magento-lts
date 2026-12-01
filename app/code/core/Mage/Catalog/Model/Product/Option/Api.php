@@ -24,7 +24,7 @@ class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resou
      */
     public function add($productId, $data, $store = null)
     {
-        $product = $this->_getProduct($productId, $store, null);
+        $product = $this->_getProduct($productId, $store);
         if (!(is_array($data['additional_fields']) && count($data['additional_fields']))) {
             $this->_fault('invalid_data');
         }
@@ -33,12 +33,43 @@ class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resou
             $this->_fault('invalid_type');
         }
 
+        $data = $this->_removeExistingIds($data);
         $this->_prepareAdditionalFields(
             $data,
             $product->getOptionInstance()->getGroupByType($data['type']),
         );
         $this->_saveProductCustomOption($product, $data);
         return true;
+    }
+
+    /**
+     * Remove the ids that would make add() save over an existing option or option value
+     *
+     * The option model updates (or with is_delete, deletes) the option or value an id names, whichever
+     * product it belongs to, so add() would change another product's options. The ids are dropped rather
+     * than refused because info() returns value_id for each row, so copying an option to another product
+     * sends them.
+     *
+     * @param  array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    protected function _removeExistingIds(array $data)
+    {
+        unset($data['option_id']);
+        foreach (['additional_fields', 'values'] as $rowsKey) {
+            if (!isset($data[$rowsKey]) || !is_array($data[$rowsKey])) {
+                continue;
+            }
+
+            foreach ($data[$rowsKey] as $index => $row) {
+                if (is_array($row)) {
+                    unset($row['option_id'], $row['option_type_id'], $row['value_id']);
+                    $data[$rowsKey][$index] = $row;
+                }
+            }
+        }
+
+        return $data;
     }
 
     /**
@@ -57,7 +88,7 @@ class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resou
             $this->_fault('option_not_exists');
         }
 
-        $product = $this->_getProduct($option->getProductId(), $store, null);
+        $product = $this->_getProduct($option->getProductId(), $store);
         $option = $product->getOptionById($optionId);
         if (isset($data['type']) && !$this->_isTypeAllowed($data['type'])) {
             $this->_fault('invalid_type');
@@ -190,9 +221,9 @@ class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resou
     /**
      * Get full information about custom option in product
      *
-     * @param  int|string      $optionId
-     * @param  null|int|string $store
-     * @return array
+     * @param  int|string           $optionId
+     * @param  null|int|string      $store
+     * @return array<string, mixed>
      */
     public function info($optionId, $store = null)
     {
@@ -202,7 +233,7 @@ class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resou
             $this->_fault('option_not_exists');
         }
 
-        $product = $this->_getProduct($option->getProductId(), $store, null);
+        $product = $this->_getProduct($option->getProductId(), $store);
         $option = $product->getOptionById($optionId);
         $result = [
             'title' => $option->getTitle(),
@@ -259,7 +290,7 @@ class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resou
     public function items($productId, $store = null)
     {
         $result = [];
-        $product = $this->_getProduct($productId, $store, null);
+        $product = $this->_getProduct($productId, $store);
         /** @var Mage_Catalog_Model_Product_Option $option */
         foreach ($product->getProductOptionsCollection() as $option) {
             $result[] = [
@@ -313,10 +344,6 @@ class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resou
             $allowedTypes[] = $optionType['value'];
         }
 
-        if (!in_array($type, $allowedTypes)) {
-            return false;
-        }
-
-        return true;
+        return in_array($type, $allowedTypes);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+use Pelago\Emogrifier\CssInliner;
+
 /**
  * @copyright  For copyright and license information, read the COPYING.txt file.
  * @link       /COPYING.txt
@@ -14,9 +16,9 @@
  *
  * @method string getInlineCssFile()
  * @method string getTemplateStyles()
- * @method getTemplateText()
- * @method $this setTemplateText(string $value)
- * @method $this setTemplateType(int $value)
+ * @method string getTemplateText()
+ * @method $this  setTemplateText(string $value)
+ * @method $this  setTemplateType(int $type)
  */
 abstract class Mage_Core_Model_Email_Template_Abstract extends Mage_Core_Model_Template
 {
@@ -142,17 +144,11 @@ abstract class Mage_Core_Model_Email_Template_Abstract extends Mage_Core_Model_T
      */
     protected function _addEmailVariables($variables, $storeId)
     {
-        if (!isset($variables['store'])) {
-            $variables['store'] = Mage::app()->getStore($storeId);
-        }
+        $variables['store'] ??= Mage::app()->getStore($storeId);
 
-        if (!isset($variables['logo_url'])) {
-            $variables['logo_url'] = $this->_getLogoUrl($storeId);
-        }
+        $variables['logo_url'] ??= $this->_getLogoUrl($storeId);
 
-        if (!isset($variables['logo_alt'])) {
-            $variables['logo_alt'] = $this->_getLogoAlt($storeId);
-        }
+        $variables['logo_alt'] ??= $this->_getLogoAlt($storeId);
 
         $defaultValuesMap = [
             'logo_width' => self::XML_PATH_DESIGN_EMAIL_LOGO_WIDTH,
@@ -164,9 +160,7 @@ abstract class Mage_Core_Model_Email_Template_Abstract extends Mage_Core_Model_T
         ];
 
         foreach ($defaultValuesMap as $variableName => $configValue) {
-            if (!isset($variables[$variableName])) {
-                $variables[$variableName] = Mage::getStoreConfig($configValue, $storeId);
-            }
+            $variables[$variableName] ??= Mage::getStoreConfig($configValue, $storeId);
         }
 
         // If template is text mode, don't include styles
@@ -192,7 +186,7 @@ abstract class Mage_Core_Model_Email_Template_Abstract extends Mage_Core_Model_T
             // Only run Emogrify if HTML exists
             if (strlen($html) && $inlineCssFile) {
                 $cssToInline = $this->_getCssFileContent($inlineCssFile);
-                $emogrifier = \Pelago\Emogrifier\CssInliner::fromHtml($html)
+                $emogrifier = CssInliner::fromHtml($html)
                     ->inlineCss($cssToInline)
                     ->disableInlineStyleAttributesParsing();
                 $processedHtml = $emogrifier->render();
@@ -232,7 +226,7 @@ abstract class Mage_Core_Model_Email_Template_Abstract extends Mage_Core_Model_T
             ],
         );
 
-        if ($this->validateFileExension($filePath, 'css') && is_readable($filePath)) {
+        if ($this->validateFileExtension($filePath, 'css') && is_readable($filePath)) {
             return (string) file_get_contents($filePath);
         }
 
@@ -240,7 +234,7 @@ abstract class Mage_Core_Model_Email_Template_Abstract extends Mage_Core_Model_T
         return '';
     }
 
-    public function validateFileExension(string $filePath, string $extension): bool
+    public function validateFileExtension(string $filePath, string $extension): bool
     {
         if ($extension === 'css') {
             $extension = ['css' => ['text/css', 'text/plain']];

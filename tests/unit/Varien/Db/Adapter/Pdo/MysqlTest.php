@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Db\Adapter\Pdo;
 
+use Pdo\Mysql;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -153,6 +154,27 @@ final class MysqlTest extends TestCase
         self::assertSame('fe80::1%eth0', $hostInfo->getHostName());
         self::assertNull($hostInfo->getPort());
         self::assertNull($hostInfo->getUnixSocket());
+    }
+
+    /**
+     * Test PHP 8.5 compatibility check for PDO\MYSQL namespace
+     *
+     * This test verifies that the logic for checking the PDO\MYSQL namespace
+     * is correct and will work in both current PHP versions and PHP 8.5+.
+     *
+     * @group Varien_Db
+     */
+    public function testPdoMysqlNamespaceCompatibility(): void
+    {
+        // In PHP < 8.5, PDO\MYSQL class should not exist
+        // In PHP >= 8.5, PDO\MYSQL class may exist
+        if (class_exists(Mysql::class)) {
+            // If the new namespace exists, verify we can access the constant
+            self::assertTrue(defined(Mysql::class . '::ATTR_USE_BUFFERED_QUERY'));
+        } else {
+            // If the new namespace doesn't exist, verify the old constant is available
+            self::assertTrue(defined('PDO::MYSQL_ATTR_USE_BUFFERED_QUERY'));
+        }
     }
 
     private function getHostInfo(string $str): Varien_Object

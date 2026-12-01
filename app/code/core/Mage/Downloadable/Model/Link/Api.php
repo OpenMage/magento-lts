@@ -25,7 +25,7 @@ class Mage_Downloadable_Model_Link_Api extends Mage_Catalog_Model_Api_Resource
     }
 
     /**
-     * Decode file from base64 and upload it to donwloadable 'tmp' folder
+     * Decode file from base64 and upload it to downloadable 'tmp' folder
      *
      * @param  array  $fileInfo
      * @param  string $type
@@ -42,7 +42,6 @@ class Mage_Downloadable_Model_Link_Api extends Mage_Catalog_Model_Api_Resource
             $tmpPath = Mage_Downloadable_Model_Link::getBaseSampleTmpPath();
         }
 
-        $result = [];
         try {
             /** @var Mage_Downloadable_Model_Link_Api_Uploader $uploader */
             $uploader = Mage::getModel('downloadable/link_api_uploader', $fileInfo);
@@ -55,7 +54,7 @@ class Mage_Downloadable_Model_Link_Api extends Mage_Catalog_Model_Api_Resource
                 Mage::helper('core/file_storage_database')->saveFile($fullPath);
             }
         } catch (Exception $exception) {
-            if ($exception->getMessage() != '') {
+            if ($exception->getMessage() !== '') {
                 $this->_fault('upload_failed', $exception->getMessage());
             } else {
                 $this->_fault($exception->getCode());
@@ -128,10 +127,10 @@ class Mage_Downloadable_Model_Link_Api extends Mage_Catalog_Model_Api_Resource
     /**
      * Retrieve downloadable product links
      *
-     * @param  int|string $productId
-     * @param  int|string $store
-     * @param  string     $identifierType ('sku'|'id')
-     * @return array
+     * @param  int|string             $productId
+     * @param  int|string             $store
+     * @param  string                 $identifierType ('sku'|'id')
+     * @return array<string, mixed[]>
      */
     public function items($productId, $store = null, $identifierType = null)
     {
@@ -262,6 +261,7 @@ class Mage_Downloadable_Model_Link_Api extends Mage_Catalog_Model_Api_Resource
      * @param  string                     $identifierType
      * @return Mage_Catalog_Model_Product
      */
+    #[Override]
     protected function _getProduct($productId, $store = null, $identifierType = null)
     {
         $product = parent::_getProduct($productId, $store, $identifierType);
