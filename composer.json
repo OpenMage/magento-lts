@@ -20,7 +20,6 @@
         "ext-json": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
-        "ext-mysqli": "*",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
         "ext-posix": "*",
@@ -184,6 +183,7 @@
         "sort-packages": true
     },
     "suggest": {
+        "ext-mysqli": "Only for a connection configured with the deprecated mysqli adapter (Varien_Db_Adapter_Mysqli); OpenMage connects with pdo_mysql.",
         "n98/magerun": "The n98 magerun cli tools provides some handy tools to work with Magento from command line."
     },
     "scripts": {
