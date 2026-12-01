@@ -83,7 +83,7 @@ final class SessionTest extends OpenMageTest
         SessionTestQuoteFixture::$customerQuoteId = 20;
         $subject = $this->getPartialMockWithCalledMethods(Subject::class, [
             'getQuoteId' => 10,
-            'getQuote' => $this->createMock(Mage_Sales_Model_Quote::class),
+            'getQuote' => self::createStub(Mage_Sales_Model_Quote::class),
             'setQuoteId' => self::WILL_RETURN_SELF,
         ]);
 

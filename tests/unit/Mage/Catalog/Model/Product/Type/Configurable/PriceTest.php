@@ -37,7 +37,7 @@ final class PriceTest extends OpenMageTest
         parent::setUp();
         // The catalog rule observer of the surcharge event needs a configured website
         Mage::unregister(self::CATALOGRULE_OBSERVER_KEY);
-        Mage::register(self::CATALOGRULE_OBSERVER_KEY, $this->createMock(Mage_CatalogRule_Model_Observer::class));
+        Mage::register(self::CATALOGRULE_OBSERVER_KEY, self::createStub(Mage_CatalogRule_Model_Observer::class));
     }
 
     protected function tearDown(): void

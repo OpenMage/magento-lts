@@ -259,7 +259,7 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
                 }
 
                 if (isset($itemsInfo[$item->getId()]['qty'])) {
-                    if ($qty = (int) $itemsInfo[$item->getId()]['qty']) {
+                    if ($qty = $itemsInfo[$item->getId()]['qty']) {
                         $item->setQty($qty);
                         $quote->getBillingAddress()->addItem($item);
                     } else {
@@ -305,7 +305,10 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
 
                 $qty = $this->_getShippingItemQty($data);
                 $quoteItem = $this->getQuote()->getItemById($quoteItemId);
-                if ($quoteItem === null || $quoteItem->isDeleted()) {
+                if ($quoteItem === null) {
+                    continue;
+                }
+                if ($quoteItem->isDeleted()) {
                     continue;
                 }
 
@@ -406,10 +409,12 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
         foreach ($quote->getAllShippingAddresses() as $address) {
             // the address items themselves: getAllItems() is cached, and falls back to the quote items
             foreach ($address->getItemsCollection() as $addressItem) {
-                if ($addressItem->isDeleted() || $this->_isChildItem($addressItem)) {
+                if ($addressItem->isDeleted()) {
                     continue;
                 }
-
+                if ($this->_isChildItem($addressItem)) {
+                    continue;
+                }
                 $quoteItemId = (int) $addressItem->getQuoteItemId();
                 $assignedQty[$quoteItemId] = ($assignedQty[$quoteItemId] ?? 0) + (float) $addressItem->getQty();
             }
@@ -417,10 +422,12 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
 
         foreach ($quote->getAllVisibleItems() as $item) {
             // a child added in this request has its parent, but no parent id yet
-            if ($this->_isChildItem($item) || $item->getProduct()->getIsVirtual()) {
+            if ($this->_isChildItem($item)) {
                 continue;
             }
-
+            if ($item->getProduct()->getIsVirtual()) {
+                continue;
+            }
             if (abs((float) $item->getQty() - ($assignedQty[(int) $item->getId()] ?? 0)) > 0.0001) {
                 $message = Mage::helper('checkout')->__('The quantities assigned to shipping addresses do not match the quantities in your cart. Please check them and try again.');
                 if ($beforeOrder) {

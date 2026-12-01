@@ -323,7 +323,7 @@ final class MultishippingTest extends OpenMageTest
         $subject->method('getQuote')->willReturn($quote);
         $subject->method('getCustomer')->willReturn($customer);
         $subject->method('getCustomerDefaultBillingAddress')->willReturn(null);
-        $subject->method('getCheckoutSession')->willReturn($this->createMock(Mage_Checkout_Model_Session::class));
+        $subject->method('getCheckoutSession')->willReturn(self::createStub(Mage_Checkout_Model_Session::class));
 
         return [$subject, $quote, $item, $child];
     }

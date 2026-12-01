@@ -75,7 +75,7 @@ final class CheckoutShippingRateRefusalTest extends OpenMageTest
     public function testMultishippingOverviewPostReturnsToShippingStep(): void
     {
         $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, ['getPayment']);
-        $quote->method('getPayment')->willReturn($this->createMock(Mage_Sales_Model_Quote_Payment::class));
+        $quote->method('getPayment')->willReturn(self::createStub(Mage_Sales_Model_Quote_Payment::class));
         $checkout = $this->createPartialMock(Mage_Checkout_Model_Type_Multishipping::class, ['getQuote', 'createOrders']);
         $checkout->method('getQuote')->willReturn($quote);
         $checkout->method('createOrders')->willThrowException(new Mage_Sales_Model_Quote_Address_Rate_Exception(self::MESSAGE));

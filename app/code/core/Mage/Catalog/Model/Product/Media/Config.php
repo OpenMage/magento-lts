@@ -246,10 +246,12 @@ class Mage_Catalog_Model_Product_Media_Config implements Mage_Media_Model_Image_
         $segments = [];
         $parts = preg_split('#[\\\\/]+#', $path);
         foreach ($parts === false ? [] : $parts as $segment) {
-            if ($segment === '' || $segment === '.') {
+            if ($segment === '') {
                 continue;
             }
-
+            if ($segment === '.') {
+                continue;
+            }
             if ($segment === '..') {
                 return null;
             }

@@ -36,7 +36,7 @@ final class MultishippingControllerTest extends OpenMageTest
             Mage_Checkout_Model_Type_Multishipping::class,
             ['getCustomerDefaultShippingAddress', 'setShippingItemsInformation'],
         );
-        $checkout->method('getCustomerDefaultShippingAddress')->willReturn($this->createMock(Mage_Customer_Model_Address::class));
+        $checkout->method('getCustomerDefaultShippingAddress')->willReturn(self::createStub(Mage_Customer_Model_Address::class));
         $checkout->expects(self::once())->method('setShippingItemsInformation')->with($ship)
             ->willThrowException(new Mage_Core_Exception('Please check shipping address information.'));
 

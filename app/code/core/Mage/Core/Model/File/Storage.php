@@ -287,7 +287,10 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
             }
 
             $allowedSegments = self::_splitScriptPath($allowedResource);
-            if ($allowedSegments === null || $allowedSegments === []) {
+            if ($allowedSegments === null) {
+                continue;
+            }
+            if ($allowedSegments === []) {
                 continue;
             }
 
