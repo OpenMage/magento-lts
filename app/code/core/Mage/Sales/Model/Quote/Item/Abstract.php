@@ -773,6 +773,24 @@ abstract class Mage_Sales_Model_Quote_Item_Abstract extends Mage_Core_Model_Abst
     }
 
     /**
+     * Fieldset copies (quote item to order item) read tax_amount and base_tax_amount through
+     * getDataUsingMethod(), which would call their deprecated getters
+     *
+     * @param  string $key
+     * @param  mixed  $args
+     * @return mixed
+     */
+    #[Override]
+    public function getDataUsingMethod($key, $args = null)
+    {
+        if ($key === 'tax_amount' || $key === 'base_tax_amount') {
+            return $this->_getData($key);
+        }
+
+        return parent::getDataUsingMethod($key, $args);
+    }
+
+    /**
      * Get item tax amount
      *
      * @return float
