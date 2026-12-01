@@ -518,7 +518,8 @@ class Mage_Core_Model_Url extends Varien_Object
                         continue;
                     }
 
-                    $routePath .= $key . '/' . $value . '/';
+                    $routePath .= $this->_encodeRouteParam((string) $key) . '/'
+                        . $this->_encodeRouteParam((string) $value) . '/';
                 }
             }
 
@@ -530,6 +531,30 @@ class Mage_Core_Model_Url extends Varien_Object
         }
 
         return $this->_getData('route_path');
+    }
+
+    /**
+     * Percent-encode the characters of a route parameter key or value that must not appear raw in a URL path
+     *
+     * The router URL-decodes path parameter values (Mage_Core_Controller_Varien_Router_Standard::match()),
+     * so a value taken from the request, as with "_current", is decoded and must be encoded again. Raw, "&"
+     * lets it form HTML character references once the URL is printed in an HTML attribute (an inline event
+     * handler decodes them before it runs); quotes, angle brackets, backslashes, backticks and whitespace
+     * end attributes or JavaScript strings; and "?" starts a query string.
+     *
+     * Only characters that an already URL-encoded value (urlencode(), rawurlencode(), base64) never
+     * contains are encoded, so such values are not encoded twice, and the router decodes every value back
+     * to what it was. Left as they are: "/", which separates parameters; "%" and "+", which encoded values
+     * use; and "#", "{" and "}", which URL templates filled in by JavaScript use as placeholders ("#{id}",
+     * "{{tab_id}}"). None of these can start a character reference.
+     */
+    protected function _encodeRouteParam(string $value): string
+    {
+        return (string) preg_replace_callback(
+            '/[\x00-\x20"&\'<>?\\\\`\x7F]/',
+            static fn(array $match): string => rawurlencode($match[0]),
+            $value,
+        );
     }
 
     /**
