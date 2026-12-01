@@ -291,10 +291,6 @@ class Mage_CatalogSearch_Model_Advanced extends Mage_Core_Model_Abstract
         if (is_null($this->_productCollection)) {
             $collection = $this->_engine->getAdvancedResultCollection();
             $this->prepareProductCollection($collection);
-            if (!$collection) {
-                return $collection;
-            }
-
             $this->_productCollection = $collection;
         }
 
