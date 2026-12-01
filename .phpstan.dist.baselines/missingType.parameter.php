@@ -1182,11 +1182,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paygate/Model/Authorizenet.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Paygate_Model_Authorizenet::_refundCardTransaction() has parameter $amount with no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paygate/Model/Authorizenet.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Paygate_Model_Authorizenet_Cards::_getAmount() has parameter $key with no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paygate/Model/Authorizenet/Cards.php',

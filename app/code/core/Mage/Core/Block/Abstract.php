@@ -91,7 +91,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Sorted children list
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $_sortedChildren = [];
 
@@ -165,7 +165,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Array of block sort priority instructions
      *
-     * @var array
+     * @var array<string, list{string, bool, bool}>
      */
     protected $_sortInstructions = [];
 
@@ -728,7 +728,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
         } else {
             $key = array_search($siblingName, $this->_sortedChildren);
             if ($key !== false) {
-                if ($after) {
+                if ($after && is_int($key)) {
                     $key++;
                 }
 
@@ -753,8 +753,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     public function sortChildren($force = false)
     {
-        foreach ($this->_sortInstructions as $name => $list) {
-            [$siblingName, $after, $exists] = $list;
+        foreach ($this->_sortInstructions as $name => [$siblingName, $after, $exists]) {
             if ($exists && !$force) {
                 continue;
             }
@@ -763,17 +762,13 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
 
             $index = array_search($name, $this->_sortedChildren);
             $siblingKey = array_search($siblingName, $this->_sortedChildren);
-            if ($index === false) {
-                continue;
-            }
-
-            if ($siblingKey === false) {
+            if ($index === false || $siblingKey === false) {
                 continue;
             }
 
             if ($after) {
                 // insert after block
-                if ($index == $siblingKey + 1) {
+                if ((int) $index === ((int) $siblingKey) + 1) {
                     continue;
                 }
 
@@ -783,7 +778,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
                 array_splice($this->_sortedChildren, $siblingKey + 1, 0, [$name]);
             } else {
                 // insert before block
-                if ($index == $siblingKey - 1) {
+                if ((int) $index === ((int) $siblingKey) - 1) {
                     continue;
                 }
 

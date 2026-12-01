@@ -462,10 +462,12 @@ class Mage_Catalog_Model_Layer_Filter_Price_Algorithm
         }
 
         $result = [];
+
+        /** @var float|int $tenPower */
         $tenPower = 10 ** self::TEN_POWER_ROUNDING_FACTOR;
         $roundingFactorCoefficients = [10, 5, 2];
         while ($tenPower >= Mage_Catalog_Model_Resource_Layer_Filter_Price::MIN_POSSIBLE_PRICE) {
-            if ($tenPower == Mage_Catalog_Model_Resource_Layer_Filter_Price::MIN_POSSIBLE_PRICE) {
+            if (abs($tenPower - Mage_Catalog_Model_Resource_Layer_Filter_Price::MIN_POSSIBLE_PRICE) < 0.0001) {
                 $roundingFactorCoefficients[] = 1;
             }
 

@@ -17,7 +17,7 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
     /**
      * Product collection array
      *
-     * @var array
+     * @var array<Mage_Catalog_Model_Product>
      */
     protected $_products = [];
 
@@ -93,11 +93,16 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
     /**
      * Retrieve product collection array
      *
-     * @return array
+     * @return array<Mage_Catalog_Model_Product>
      */
     public function getProducts()
     {
         return $this->_products;
+    }
+
+    public function isProductsEmpty(): bool
+    {
+        return $this->_products === [];
     }
 
     /**
@@ -114,17 +119,35 @@ abstract class Mage_ProductAlert_Block_Email_Abstract extends Mage_Core_Block_Te
     }
 
     /**
+     * Retrieve unsubscribe url for product
+     *
+     * @param  int    $productId
+     * @return string
+     */
+    abstract public function getProductUnsubscribeUrl($productId);
+
+    /**
+     * Retrieve unsubscribe url for all products
+     *
+     * @return string
+     */
+    abstract public function getUnsubscribeUrl();
+
+    /**
      * Get filtered product short description to be inserted into mail
      *
-     * @return null|string
+     * @return string
      */
     public function _getFilteredProductShortDescription(Mage_Catalog_Model_Product $product)
     {
+        /** @var null|string $shortDescription */
         $shortDescription = $product->getShortDescription();
-        if ($shortDescription) {
-            return Mage::getSingleton('core/input_filter_maliciousCode')->filter($shortDescription);
+        if (is_null($shortDescription) || $shortDescription === '') {
+            return '';
         }
 
-        return $shortDescription;
+        /** @var Mage_Core_Model_Input_Filter_MaliciousCode $filter */
+        $filter = Mage::getSingleton('core/input_filter_maliciousCode');
+        return $filter->filter($shortDescription);
     }
 }
