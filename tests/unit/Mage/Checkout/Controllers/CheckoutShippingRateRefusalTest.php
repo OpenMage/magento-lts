@@ -44,9 +44,10 @@ final class CheckoutShippingRateRefusalTest extends OpenMageTest
 
         $result = null;
         $subject = $this->createPartialMock(Mage_Checkout_OnepageController::class, [
-            'isFormkeyValidationOnCheckoutEnabled', '_expireAjax', 'getOnepage', '_getShippingMethodsHtml', '_prepareDataJSON',
+            'isFormkeyValidationOnCheckoutEnabled', '_validateFormKey', '_expireAjax', 'getOnepage', '_getShippingMethodsHtml', '_prepareDataJSON',
         ]);
         $subject->method('isFormkeyValidationOnCheckoutEnabled')->willReturn(false);
+        $subject->method('_validateFormKey')->willReturn(true);
         $subject->method('_expireAjax')->willReturn(false);
         $subject->method('getOnepage')->willReturn($onepage);
         $subject->method('_getShippingMethodsHtml')->willReturn('<shipping methods>');

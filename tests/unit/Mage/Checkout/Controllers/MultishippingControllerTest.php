@@ -52,9 +52,10 @@ final class MultishippingControllerTest extends OpenMageTest
         $request->setPost('ship', $ship);
 
         $subject = $this->createPartialMock(Subject::class, [
-            'isFormkeyValidationOnCheckoutEnabled', '_getCheckout', '_getState', '_getCheckoutSession', '_redirect',
+            'isFormkeyValidationOnCheckoutEnabled', '_validateFormKey', '_getCheckout', '_getState', '_getCheckoutSession', '_redirect',
         ]);
         $subject->method('isFormkeyValidationOnCheckoutEnabled')->willReturn(false);
+        $subject->method('_validateFormKey')->willReturn(true);
         $subject->method('_getCheckout')->willReturn($checkout);
         $subject->method('_getState')->willReturn($state);
         $subject->method('_getCheckoutSession')->willReturn($session);
