@@ -49,21 +49,10 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
      * own validated input (code, input type, labels, options)
      */
     public const PROTECTED_PROPERTIES = [
-        'attribute_code',
-        'attribute_id',
-        'attribute_model',
-        'backend_model',
-        'backend_table',
-        'backend_type',
+        ...Mage_Catalog_Model_Resource_Eav_Attribute::PROTECTED_PROPERTIES,
         'default',
-        'entity_type_id',
-        'frontend_input',
-        'frontend_input_renderer',
         'frontend_label',
-        'frontend_model',
-        'is_user_defined',
         'option',
-        'source_model',
     ];
 
     /**
@@ -570,23 +559,33 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
     }
 
     /**
-     * Load model by attribute ID or code
+     * Load a product attribute by ID or code
+     *
+     * Codes are looked up among product attributes only, and an ID of another entity type's attribute is treated
+     * as missing, so no method of this API reads or changes the attributes or options of customers, categories or
+     * other entity types.
      *
      * @param  int|string                                $attribute
      * @return Mage_Catalog_Model_Resource_Eav_Attribute
+     * @throws Mage_Api_Exception
      */
     protected function _getAttribute($attribute)
     {
-        $model = Mage::getResourceModel('catalog/eav_attribute')
-            ->setEntityTypeId($this->_entityTypeId);
+        /** @var Mage_Catalog_Model_Resource_Eav_Attribute $model */
+        $model = Mage::getModel('catalog/resource_eav_attribute');
 
+        $attributeId = 0;
         if (is_numeric($attribute)) {
-            $model->load((int) $attribute);
-        } else {
-            $model->load($attribute, 'attribute_code');
+            $attributeId = (int) $attribute;
+        } elseif (is_string($attribute) && $attribute !== '') {
+            $attributeId = (int) $model->getResource()->getIdByCode(Mage_Catalog_Model_Product::ENTITY, $attribute);
         }
 
-        if (!$model->getId()) {
+        if ($attributeId > 0) {
+            $model->load($attributeId);
+        }
+
+        if (!$model->getId() || (int) $model->getEntityTypeId() !== (int) $this->_entityTypeId) {
             $this->_fault('not_exists');
         }
 
