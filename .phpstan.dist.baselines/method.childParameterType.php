@@ -2047,6 +2047,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Db/Select.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Parameter #3 $cond (string) of method Varien_Db_Select::_join() should be contravariant with parameter $cond (string|null) of method Zend_Db_Select::_join()',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Db/Select.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $array (array) of method Varien_Filter_Array::filter() should be contravariant with parameter $value (mixed) of method Zend_Filter::filter()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Filter/Array.php',
@@ -2093,6 +2098,11 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $method (\'1.0\'|\'1.1\'|\'application/x-www…\'|\'basic\'|\'CONNECT\'|\'Content-Length\'|\'Content-Type\'|\'DELETE\'|\'FILE\'|\'GET\'|\'HEAD\'|\'MERGE\'|\'multipart/form-data\'|\'OPTIONS\'|\'PATCH\'|\'POST\'|\'PUT\'|\'SCALAR\'|\'TRACE\') of method Varien_Http_Adapter_Curl::write() should be contravariant with parameter $method (string) of method Zend_Http_Client_Adapter_Interface::write()',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #2 $port (int) of method Varien_Http_Adapter_Curl::connect() should be contravariant with parameter $port (int|string) of method Zend_Http_Client_Adapter_Interface::connect()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
 ];

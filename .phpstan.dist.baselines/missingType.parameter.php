@@ -1797,11 +1797,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Db/Adapter/Pdo/Mysql.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Db_Select::_tableCols() has parameter $correlationName with no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Db/Select.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Varien_Db_Tree::__construct() has parameter $config with no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Db/Tree.php',

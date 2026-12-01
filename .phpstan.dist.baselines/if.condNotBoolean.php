@@ -4737,7 +4737,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource/Design.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, array|null given.',
+    'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource/Email/Queue.php',
 ];
@@ -7282,7 +7282,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Resource/Report/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, array|null given.',
+    'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Resource/Rule.php',
 ];
@@ -10322,7 +10322,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Db/Adapter/Mysqli.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, object|resource|null given.',
+    'rawMessage' => 'Only booleans are allowed in an if condition, mysqli|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Db/Adapter/Mysqli.php',
 ];

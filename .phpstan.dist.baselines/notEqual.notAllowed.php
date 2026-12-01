@@ -2817,7 +2817,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Mage/Archive/Tar.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between string and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|string and mixed is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Mage/Cache/Backend/File.php',
 ];

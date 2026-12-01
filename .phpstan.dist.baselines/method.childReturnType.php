@@ -1357,11 +1357,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Magento/Db/Adapter/Pdo/Mysql.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Return type (array|false) of method Varien_Cache_Backend_Database::getMetadatas() should be covariant with return type (array) of method Zend_Cache_Backend_ExtendedInterface::getMetadatas()',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Cache/Backend/Database.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Return type (int|true) of method Varien_Cache_Backend_Database::touch() should be covariant with return type (bool) of method Zend_Cache_Backend_ExtendedInterface::touch()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Cache/Backend/Database.php',
@@ -1465,11 +1460,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Return type (bool|string) of method Varien_Http_Adapter_Curl::read() should be covariant with return type (string) of method Zend_Http_Client_Adapter_Interface::read()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Return type (array|false) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getMetadatas() should be covariant with return type (array) of method Zend_Cache_Backend_ExtendedInterface::getMetadatas()',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

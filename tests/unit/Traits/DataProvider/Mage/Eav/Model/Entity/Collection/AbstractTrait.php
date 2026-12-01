@@ -11,4 +11,34 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Eav\Model\Entity\Collection;
 
-trait AbstractTrait {}
+use Generator;
+use Zend_Db_Expr;
+
+trait AbstractTrait
+{
+    public static function provideAddFieldOrderData(): Generator
+    {
+        $storeOrDefault = 'IF(at_name.value_id > 0, at_name.value, at_name_default.value)';
+
+        yield 'store or default value, descending' => [
+            'ORDER BY ' . $storeOrDefault . ' DESC',
+            new Zend_Db_Expr($storeOrDefault),
+            'desc',
+        ];
+        yield 'store or default value, ascending' => [
+            'ORDER BY ' . $storeOrDefault . ' ASC',
+            new Zend_Db_Expr($storeOrDefault),
+            'ASC',
+        ];
+        yield 'store or default value, direction that is not ASC or DESC' => [
+            'ORDER BY ' . $storeOrDefault . ' ASC',
+            new Zend_Db_Expr($storeOrDefault),
+            'desc, (SELECT 1)',
+        ];
+        yield 'column' => [
+            'ORDER BY `e`.`sku` DESC',
+            'e.sku',
+            'DESC',
+        ];
+    }
+}
