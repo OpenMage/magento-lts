@@ -2802,6 +2802,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/catalog/product/list.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between string and string is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/persistent/checkout/onepage/login.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between int<1, max> and int<min, -1>|int<1, max> is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/shipment/items.phtml',
