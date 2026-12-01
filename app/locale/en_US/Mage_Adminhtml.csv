@@ -1126,6 +1126,7 @@
 "This attribute shares the same value in all the stores","This attribute shares the same value in all the stores"
 "This block no longer exists.","This block no longer exists."
 "This category is set to only include products matched by rules","This category is set to only include products matched by rules"
+"This configuration path holds an encrypted value and cannot be allowed.","This configuration path holds an encrypted value and cannot be allowed."
 "This is a demo store. Any orders placed through this store will not be honored or fulfilled.","This is a demo store. Any orders placed through this store will not be honored or fulfilled."
 "This is a required field.","This is a required field."
 "This product is currently disabled.","This product is currently disabled."
