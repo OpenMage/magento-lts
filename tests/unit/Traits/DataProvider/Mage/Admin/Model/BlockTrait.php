@@ -18,6 +18,7 @@ trait BlockTrait
     public static function provideValidateAdminBlockData(): Generator
     {
         $errorIncorrectBlockName = 'Block Name is incorrect.';
+        $errorDisallowedBlockName = 'Block Name is disallowed.';
 
         yield 'valid' => [
             true,
@@ -78,6 +79,48 @@ trait BlockTrait
             [
                 'getBlockName' => '12345',
                 'getIsAllowed' => '1',
+            ],
+        ];
+        yield 'errors: extra path segment' => [
+            [$errorIncorrectBlockName],
+            [
+                'block_name' => 'install/end/x',
+                'is_allowed' => '1',
+            ],
+        ];
+        yield 'errors: trailing slash' => [
+            [$errorIncorrectBlockName],
+            [
+                'block_name' => 'install/end/',
+                'is_allowed' => '1',
+            ],
+        ];
+        yield 'errors: disallowed blockname' => [
+            [$errorDisallowedBlockName],
+            [
+                'block_name' => 'install/end',
+                'is_allowed' => '1',
+            ],
+        ];
+        yield 'errors: disallowed blockname, other case' => [
+            [$errorDisallowedBlockName],
+            [
+                'block_name' => 'Install/End',
+                'is_allowed' => '1',
+            ],
+        ];
+        yield 'errors: block on the layout deny list' => [
+            [$errorDisallowedBlockName],
+            [
+                'block_name' => 'rss/order_new',
+                'is_allowed' => '1',
+            ],
+        ];
+        yield 'errors: admin block' => [
+            [$errorDisallowedBlockName],
+            [
+                'block_name' => 'adminhtml/dashboard',
+                'is_allowed' => '1',
             ],
         ];
         yield 'valid: mixed case blockname' => [
