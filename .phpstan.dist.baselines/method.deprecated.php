@@ -178,27 +178,6 @@ after 1.4.0.0-alpha3',
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Payment.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method calcTaxAmount() of class Mage_Sales_Model_Quote_Item_Abstract:
-logic moved to tax totals calculation model',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Tax.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getBaseTaxAmount() of class Mage_Sales_Model_Quote_Item_Abstract.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Tax.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getTaxAmount() of class Mage_Sales_Model_Quote_Item_Abstract.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Tax.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getBaseTaxAmount() of class Mage_Sales_Model_Quote_Item_Abstract.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Recurring/Profile.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to deprecated method addVisibleFilterToCollection() of class Mage_Catalog_Model_Product_Status:
 remove on new builds',
     'count' => 1,
