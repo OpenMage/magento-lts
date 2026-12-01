@@ -13,6 +13,7 @@ namespace OpenMage\Tests\Unit\Mage\Eav\Model;
 
 use Mage;
 use Mage_Eav_Model_Config as Subject;
+use Mage_Eav_Model_Entity_Type;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Eav\Model\ConfigTrait;
 use Override;
@@ -41,5 +42,17 @@ final class ConfigTest extends OpenMageTest
         $attributes = $subject->getAttributes('catalog_product');
 
         self::assertContains('sku', array_map(static fn($attribute) => $attribute->getAttributeCode(), $attributes));
+    }
+
+    /**
+     * @group Model
+     */
+    public function testGetAttributesOfAnEntityTypeNotLoadedYet(): void
+    {
+        $subject = new Subject();
+        $entityType = new Mage_Eav_Model_Entity_Type();
+        $entityType->setId(999999);
+
+        self::assertSame([], $subject->getAttributes($entityType));
     }
 }
