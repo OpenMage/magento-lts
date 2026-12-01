@@ -37,6 +37,12 @@
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
                             <expanded>1</expanded>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
                                 <merchant_country translate="label comment">
                                     <label>Merchant Country</label>
@@ -98,6 +104,12 @@
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
                             <expanded>1</expanded>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
                                 <client_id translate="label comment">
                                     <label>Client ID</label>
@@ -157,6 +169,12 @@
                             <sort_order>30</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
                                 <button_label translate="label comment">
                                     <label>Button Label</label>
@@ -232,6 +250,12 @@
                             <sort_order>40</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
                                 <api_timeout translate="label comment">
                                     <label>API Timeout</label>
@@ -393,6 +417,12 @@
                             <sort_order>50</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
                                 <webhook_enabled translate="label comment">
                                     <label>Enable Webhooks</label>
@@ -486,6 +516,12 @@
                             <sort_order>60</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
+                            <depends>
+                                <active>
+                                    <value>1</value>
+                                    <fieldset>paypal</fieldset>
+                                </active>
+                            </depends>
                             <fields>
                                 <debug translate="label comment">
                                     <label>Debug Mode</label>
