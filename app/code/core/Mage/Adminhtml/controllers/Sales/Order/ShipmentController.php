@@ -236,8 +236,9 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
             Mage::getSingleton('adminhtml/session')->getCommentText(true);
         } catch (Mage_Core_Exception $mageCoreException) {
             if ($isNeedCreateLabel) {
+                // The packaging popup inserts the message as HTML; purify it like session messages.
                 $responseAjax->setError(true);
-                $responseAjax->setMessage($mageCoreException->getMessage());
+                $responseAjax->setMessage(Mage::getSingleton('core/purifier_message')->purify($mageCoreException->getMessage()));
             } else {
                 $this->_getSession()->addError($mageCoreException->getMessage());
                 $this->_redirect('*/*/new', ['order_id' => $this->getRequest()->getParam('order_id')]);
@@ -590,8 +591,9 @@ class Mage_Adminhtml_Sales_Order_ShipmentController extends Mage_Adminhtml_Contr
                 $response->setOk(true);
             }
         } catch (Mage_Core_Exception $mageCoreException) {
+            // The packaging popup inserts the message as HTML; purify it like session messages.
             $response->setError(true);
-            $response->setMessage($mageCoreException->getMessage());
+            $response->setMessage(Mage::getSingleton('core/purifier_message')->purify($mageCoreException->getMessage()));
         } catch (Exception $exception) {
             Mage::logException($exception);
             $response->setError(true);

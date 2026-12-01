@@ -360,11 +360,8 @@ class Mage_Catalog_Model_Product_Option_Api extends Mage_Catalog_Model_Api_Resou
      */
     protected function _isTypeAllowed($type)
     {
-        $allowedTypes = [];
-        foreach ($this->types() as $optionType) {
-            $allowedTypes[] = $optionType['value'];
-        }
-
-        return in_array($type, $allowedTypes);
+        /** @var Mage_Catalog_Model_Product_Option $option */
+        $option = Mage::getModel('catalog/product_option');
+        return $option->isConfiguredType($type);
     }
 }
