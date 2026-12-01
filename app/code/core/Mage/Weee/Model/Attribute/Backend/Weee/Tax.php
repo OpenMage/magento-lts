@@ -104,13 +104,16 @@ class Mage_Weee_Model_Attribute_Backend_Weee_Tax extends Mage_Catalog_Model_Prod
             if (!is_array($tax)) {
                 $this->_throwInvalidTaxRow();
             }
+
             // Rows that afterSave() skips
             if ((bool) ($tax['delete'] ?? false)) {
                 continue;
             }
+
             if (!(bool) ($tax['price'] ?? false)) {
                 continue;
             }
+
             if (!(bool) ($tax['country'] ?? false)) {
                 continue;
             }

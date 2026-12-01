@@ -290,6 +290,7 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
             if ($allowedSegments === null) {
                 continue;
             }
+
             if ($allowedSegments === []) {
                 continue;
             }

@@ -664,6 +664,7 @@ class Mage_Catalog_Model_Product_Type_Configurable extends Mage_Catalog_Model_Pr
             if (!isset($attributes[$attrId])) {
                 continue;
             }
+
             if (empty($attributes[$attrId])) {
                 continue;
             }

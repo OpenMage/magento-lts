@@ -308,6 +308,7 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
                 if ($quoteItem === null) {
                     continue;
                 }
+
                 if ($quoteItem->isDeleted()) {
                     continue;
                 }
@@ -412,9 +413,11 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
                 if ($addressItem->isDeleted()) {
                     continue;
                 }
+
                 if ($this->_isChildItem($addressItem)) {
                     continue;
                 }
+
                 $quoteItemId = (int) $addressItem->getQuoteItemId();
                 $assignedQty[$quoteItemId] = ($assignedQty[$quoteItemId] ?? 0) + (float) $addressItem->getQty();
             }
@@ -425,9 +428,11 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
             if ($this->_isChildItem($item)) {
                 continue;
             }
+
             if ($item->getProduct()->getIsVirtual()) {
                 continue;
             }
+
             if (abs((float) $item->getQty() - ($assignedQty[(int) $item->getId()] ?? 0)) > 0.0001) {
                 $message = Mage::helper('checkout')->__('The quantities assigned to shipping addresses do not match the quantities in your cart. Please check them and try again.');
                 if ($beforeOrder) {
