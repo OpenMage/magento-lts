@@ -11,4 +11,13 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\System\Store\Edit;
 
-trait FormTrait {}
+use Generator;
+
+trait FormTrait
+{
+    public static function providePrepareFormData(): Generator
+    {
+        yield 'deprecated event not observed' => [false];
+        yield 'deprecated event observed' => [true];
+    }
+}
