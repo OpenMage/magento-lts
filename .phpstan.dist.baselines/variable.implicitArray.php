@@ -7,16 +7,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Helper/Form/Wysiwyg/Content.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Implicit array creation is not allowed - variable $actions does not exist.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Newsletter/Template/Grid/Renderer/Action.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Implicit array creation is not allowed - variable $actions might not exist.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Newsletter/Template/Grid/Renderer/Action.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Implicit array creation is not allowed - variable $data does not exist.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Shipment/Packaging.php',

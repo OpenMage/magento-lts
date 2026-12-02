@@ -160,6 +160,19 @@ class Mage_Newsletter_Model_Queue extends Mage_Core_Model_Template
      */
     public function sendPerSubscriber($count = 20, array $additionalVariables = [])
     {
+        $storeIds = array_values($this->getStores());
+        if ($storeIds === []) {
+            $storeIds = [null];
+        }
+
+        $disabledStoreIds = array_values(array_filter(
+            $storeIds,
+            static fn($storeId) => Mage::getStoreConfigFlag('system/smtp/disable', $storeId),
+        ));
+        if ($disabledStoreIds === $storeIds) {
+            return $this;
+        }
+
         if ($this->getQueueStatus() != self::STATUS_SENDING
             && ($this->getQueueStatus() != self::STATUS_NEVER && $this->getQueueStartAt())
         ) {
@@ -175,8 +188,12 @@ class Mage_Newsletter_Model_Queue extends Mage_Core_Model_Template
             ->useOnlyUnsent()
             ->showCustomerInfo()
             ->setPageSize($count)
-            ->setCurPage(1)
-            ->load();
+            ->setCurPage(1);
+        if ($disabledStoreIds !== []) {
+            $collection->addFieldToFilter('main_table.store_id', ['nin' => $disabledStoreIds]);
+        }
+
+        $collection->load();
 
         $sender = Mage::getModel('core/email_template');
         $sender->setSenderName($this->getNewsletterSenderName())
@@ -209,11 +226,21 @@ class Mage_Newsletter_Model_Queue extends Mage_Core_Model_Template
             }
         }
 
-        if (count($collection->getItems()) < $count - 1 || count($collection->getItems()) === 0) {
+        if ((count($collection->getItems()) < $count - 1 || count($collection->getItems()) === 0)
+            && ($disabledStoreIds === [] || !$this->hasUnsentSubscribers())
+        ) {
             $this->_finishQueue();
         }
 
         return $this;
+    }
+
+    protected function hasUnsentSubscribers(): bool
+    {
+        return Mage::getResourceModel('newsletter/subscriber_collection')
+            ->useQueue($this)
+            ->useOnlyUnsent()
+            ->getSize() > 0;
     }
 
     /**
