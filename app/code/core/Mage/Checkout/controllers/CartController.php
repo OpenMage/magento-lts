@@ -76,7 +76,10 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
             if ((strtolower($this->getRequest()->getActionName()) === 'add')
                 && !$this->getRequest()->getParam('in_cart')
             ) {
-                $this->_getSession()->setContinueShoppingUrl($this->_getRefererUrl());
+                $this->_getSession()->setContinueShoppingUrl(
+                    Mage::helper('checkout/cart')->getSafeContinueShoppingUrl($this->_getRefererUrl())
+                        ?? Mage::app()->getStore()->getBaseUrl(),
+                );
             }
 
             $this->_redirect('checkout/cart');
