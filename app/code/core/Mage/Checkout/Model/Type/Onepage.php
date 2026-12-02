@@ -613,7 +613,8 @@ class Mage_Checkout_Model_Type_Onepage
             return ['error' => -1, 'message' => Mage::helper('checkout')->__('Invalid shipping method.')];
         }
 
-        $rate = $this->getQuote()->getShippingAddress()->getShippingRateByCode($shippingMethod);
+        // a carrier error row ("Show Method if Not Applicable") is listed but cannot be selected
+        $rate = $this->getQuote()->getShippingAddress()->getSelectableShippingRateByCode($shippingMethod);
         if (!$rate) {
             return ['error' => -1, 'message' => Mage::helper('checkout')->__('Invalid shipping method.')];
         }

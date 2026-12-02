@@ -78,7 +78,6 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_Wishlist extends Mage_Adminhtml_Blo
     {
         $collection = $this->_createCollection()->addCustomerIdFilter($this->_getCustomer()->getId())
             ->resetSortOrder()
-            ->addDaysInWishlist()
             ->addStoreData();
         $this->setCollection($collection);
 
@@ -126,8 +125,9 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_Wishlist extends Mage_Adminhtml_Blo
 
         $this->addColumn('days', [
             'header'    => Mage::helper('wishlist')->__('Days in Wishlist'),
-            'index'     => 'days_in_wishlist',
+            'index'     => 'added_at',
             'type'      => 'number',
+            'renderer'  => 'adminhtml/customer_edit_tab_wishlist_grid_renderer_days',
         ]);
 
         $this->addColumn('action', [
@@ -194,6 +194,7 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_Wishlist extends Mage_Adminhtml_Blo
         if ($collection) {
             match ($column->getId()) {
                 'product_name' => $collection->setOrderByProductName($column->getDir()),
+                'days' => $collection->setOrder('added_at', $column->getDir() === 'asc' ? 'DESC' : 'ASC'),
                 default => parent::_setCollectionOrder($column),
             };
         }
