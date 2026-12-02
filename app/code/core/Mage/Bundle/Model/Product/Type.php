@@ -627,12 +627,14 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
         /** @var null|array<int, string|string[]> $options */
         $options = $buyRequest->getBundleOption();
         if (is_array($options)) {
-            $options = array_filter($options, fn(mixed $value) => (int) $value !== 0);
             $qtys = $buyRequest->getBundleOptionQty();
-            foreach ($options as $_optionId => $_selections) {
-                if (empty($_selections)) {
-                    unset($options[$_optionId]);
-                }
+
+            $product->getTypeInstance(true)->setStoreFilter($product->getStoreId(), $product);
+            $optionsCollection = $this->getOptionsCollection($product);
+
+            $options = $this->_normalizeBundleOptions($options, $optionsCollection, $isStrictProcessMode);
+            if ($options === null) {
+                return $this->getSpecifyOptionMessage();
             }
 
             $optionIds = array_keys($options);
@@ -641,8 +643,6 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
                 return Mage::helper('bundle')->__('Please select options for product.');
             }
 
-            $product->getTypeInstance(true)->setStoreFilter($product->getStoreId(), $product);
-            $optionsCollection = $this->getOptionsCollection($product);
             if (!$this->getProduct($product)->getSkipCheckRequiredOption() && $isStrictProcessMode) {
                 foreach ($optionsCollection->getItems() as $option) {
                     if ($option->getRequired() && !isset($options[$option->getId()])) {
@@ -655,25 +655,27 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
             // option ids each selection was posted under, so a selection can't stand in for another option
             $postedOptionIds = [];
 
-            foreach ($options as $postedOptionId => $selectionId) {
-                if (!is_array($selectionId)) {
-                    if ($selectionId != '') {
-                        $selectionIds[] = (int) $selectionId;
-                        $postedOptionIds[(int) $selectionId][] = (int) $postedOptionId;
-                    }
-                } else {
-                    foreach ($selectionId as $id) {
-                        if ($id != '') {
-                            $selectionIds[] = (int) $id;
-                            $postedOptionIds[(int) $id][] = (int) $postedOptionId;
-                        }
-                    }
+            foreach ($options as $postedOptionId => $optionSelectionIds) {
+                foreach ($optionSelectionIds as $id) {
+                    $selectionIds[] = $id;
+                    $postedOptionIds[$id][] = $postedOptionId;
                 }
             }
 
             // If product has not been configured yet then $selections array should be empty
             if ($selectionIds !== []) {
                 $selections = $this->getSelectionsByIds($selectionIds, $product);
+
+                // An id that loads nothing (unknown, or not available in this store) would leave its option
+                // without a selection after the required check above has counted the option as selected
+                $loadedSelectionIds = [];
+                foreach ($selections->getItems() as $selection) {
+                    $loadedSelectionIds[] = (int) $selection->getSelectionId();
+                }
+
+                if ($isStrictProcessMode && array_diff($selectionIds, $loadedSelectionIds) !== []) {
+                    return $this->getSpecifyOptionMessage();
+                }
 
                 // Check if added selections are still on sale
                 foreach ($selections->getItems() as $selection) {
@@ -688,11 +690,7 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
                     }
 
                     if (!$selection->isSalable() && !$skipSaleableCheck) {
-                        if (is_array($options[$selectedOption->getId()]) && count($options[$selectedOption->getId()]) > 1) {
-                            $moreSelections = true;
-                        } else {
-                            $moreSelections = false;
-                        }
+                        $moreSelections = count($options[$selectionOptionId] ?? []) > 1;
 
                         if ($selectedOption->getRequired()
                             && (!$selectedOption->isMultiSelection() || ($selectedOption->isMultiSelection() && !$moreSelections))
@@ -803,6 +801,90 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
         }
 
         return $this->getSpecifyOptionMessage();
+    }
+
+    /**
+     * Validate the bundle_option values of a buy request against the options of the bundle
+     *
+     * Returns the selection ids posted for each option of this bundle as plain, distinct integers. Empty values
+     * ('', '0', empty arrays) mean "no selection" and are dropped. A key that is not an option of this bundle,
+     * an id that is not a plain positive integer, a repeated id, or more than one selection for a radio or
+     * drop-down option makes the request invalid in strict mode; in lite mode that option is treated as not
+     * selected.
+     *
+     * @param  array<mixed>                                 $bundleOptions
+     * @param  Mage_Bundle_Model_Resource_Option_Collection $optionsCollection
+     * @param  bool                                         $isStrictProcessMode
+     * @return null|array<int, list<int>>                   null when the request is invalid in strict mode
+     */
+    protected function _normalizeBundleOptions(array $bundleOptions, $optionsCollection, $isStrictProcessMode)
+    {
+        $normalized = [];
+        /** @var Mage_Bundle_Model_Option $option */
+        foreach ($optionsCollection->getItems() as $option) {
+            $optionId = (int) $option->getId();
+            if (!array_key_exists($optionId, $bundleOptions)) {
+                continue;
+            }
+
+            $selectionIds = $this->_normalizeSelectionIds($bundleOptions[$optionId]);
+            unset($bundleOptions[$optionId]);
+
+            if ($selectionIds !== null && count($selectionIds) > 1 && !$option->isMultiSelection()) {
+                $selectionIds = null;
+            }
+
+            if ($selectionIds === null) {
+                if ($isStrictProcessMode) {
+                    return null;
+                }
+
+                continue;
+            }
+
+            if ($selectionIds !== []) {
+                $normalized[$optionId] = $selectionIds;
+            }
+        }
+
+        // Whatever is left was posted under a key that is not an option of this bundle
+        if ($isStrictProcessMode) {
+            foreach ($bundleOptions as $value) {
+                if ($this->_normalizeSelectionIds($value) !== []) {
+                    return null;
+                }
+            }
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * Return the selection ids of one bundle_option value as plain, distinct integers
+     *
+     * @param  mixed          $value a selection id, or a list of them for a checkbox or multiple select option
+     * @return null|list<int> null when an id is malformed or repeated
+     */
+    protected function _normalizeSelectionIds($value)
+    {
+        $selectionIds = [];
+        foreach (is_array($value) ? $value : [$value] as $id) {
+            if (in_array($id, [null, '', '0', 0], true)) {
+                continue;
+            }
+
+            if (is_string($id) && ctype_digit($id)) {
+                $id = (int) $id;
+            }
+
+            if (!is_int($id) || $id <= 0 || in_array($id, $selectionIds, true)) {
+                return null;
+            }
+
+            $selectionIds[] = $id;
+        }
+
+        return $selectionIds;
     }
 
     /**
@@ -1043,6 +1125,8 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
         }
 
         $skipSaleableCheck = Mage::helper('catalog/product')->getSkipSaleableCheck();
+        // selection ids in the cart item per option they belong to
+        $selectedByOption = [];
         foreach ($selectionIds as $selectionId) {
             $selection = $productSelections->getItemById($selectionId);
             if (!$selection || (!$selection->isSalable() && !$skipSaleableCheck)) {
@@ -1050,12 +1134,23 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
                     Mage::helper('bundle')->__('Selected required options are not available.'),
                 );
             }
+
+            $selectedByOption[(int) $selection->getOptionId()][(int) $selection->getSelectionId()] = true;
         }
 
+        // Decide on the selections the item holds rather than on the buy request, so that items added before
+        // the buy request was validated can't be ordered without a required option or with several selections
+        // of a radio or drop-down option
         $product->getTypeInstance(true)->setStoreFilter($product->getStoreId(), $product);
         $optionsCollection = $this->getOptionsCollection($product);
+        /** @var Mage_Bundle_Model_Option $option */
         foreach ($optionsCollection->getItems() as $option) {
-            if ($option->getRequired() && $selectionIds === [] && empty($bundleOption[$option->getId()])) {
+            $selectedCount = count($selectedByOption[(int) $option->getId()] ?? []);
+            if ($selectedCount > 1 && !$option->isMultiSelection()) {
+                Mage::throwException($this->getSpecifyOptionMessage());
+            }
+
+            if ($option->getRequired() && $selectedCount === 0 && !$product->getSkipCheckRequiredOption()) {
                 Mage::throwException(
                     Mage::helper('bundle')->__('Required options are not selected.'),
                 );
