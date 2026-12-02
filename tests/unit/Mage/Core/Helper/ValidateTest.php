@@ -11,14 +11,18 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
-use Mage_Core_Helper_Validate as Subject;
 use ErrorException;
-use PHPUnit\Framework\TestCase;
+use Iterator;
+use Mage_Core_Helper_Validate as Subject;
+use OpenMage\Tests\Unit\OpenMageTest;
+use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Helper\ValidateTrait;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\Length;
 
-final class ValidateTest extends TestCase
+final class ValidateTest extends OpenMageTest
 {
+    use ValidateTrait;
+
     /**
      * @dataProvider provideEmail
      */
@@ -35,16 +39,14 @@ final class ValidateTest extends TestCase
         }
     }
 
-    public static function provideEmail(): array
+    public static function provideEmail(): Iterator
     {
-        return [
-            'ordinary address' => ['customer@example.com', true],
-            'plus addressing' => ['customer+orders@example.com', true],
-            'missing domain' => ['customer@', false],
-            'missing at sign' => ['customer.example.com', false],
-            'empty address' => ['', false],
-            'spaces in local part' => ['first last@example.com', false],
-        ];
+        yield 'ordinary address' => ['customer@example.com', true];
+        yield 'plus addressing' => ['customer+orders@example.com', true];
+        yield 'missing domain' => ['customer@', false];
+        yield 'missing at sign' => ['customer.example.com', false];
+        yield 'empty address' => ['', false];
+        yield 'spaces in local part' => ['first last@example.com', false];
     }
 
     public function testExplicitModeTakesPrecedenceOverOptions(): void
