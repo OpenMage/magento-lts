@@ -77,7 +77,8 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
             $fundingSource = (string) $this->getRequest()->getParam('funding_source') ?: 'paypal';
 
             $customer = $this->_getCustomerSession()->getCustomer();
-            $quoteCheckoutMethod = Mage::getSingleton('checkout/type_onepage')->getCheckoutMethod();
+            // Not the onepage getCheckoutMethod(): it stores 'register' on a method-less quote and so skips this login check
+            $quoteCheckoutMethod = Mage::helper('checkout')->getQuoteCheckoutMethod($this->_getQuote());
             if ($customer && $customer->getId()) {
                 $this->_getQuote()->assignCustomerWithAddressChange($customer, $this->_getQuote()->getBillingAddress(), $this->_getQuote()->getShippingAddress());
             } elseif ((!$quoteCheckoutMethod

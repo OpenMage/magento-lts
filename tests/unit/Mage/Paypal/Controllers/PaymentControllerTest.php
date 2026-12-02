@@ -49,7 +49,6 @@ final class PaymentControllerTest extends OpenMageTest
         $this->register('_helper/checkout', $this->createCheckoutHelper([], true));
         $this->register('_singleton/paypal/helper', $this->createMock(Mage_Paypal_Model_Helper::class));
         $this->register('_singleton/paypal/checkout_placement', $this->createMock(Mage_Paypal_Model_Checkout_Placement::class));
-        $this->register('_singleton/checkout/type_onepage', $this->createMock(Mage_Checkout_Model_Type_Onepage::class));
     }
 
     protected function tearDown(): void
@@ -115,9 +114,30 @@ final class PaymentControllerTest extends OpenMageTest
     }
 
     /**
+     * @group Controller
+     */
+    public function testCreateSendsAGuestWithoutACheckoutMethodToLoginWhenGuestCheckoutIsOff(): void
+    {
+        $this->register('_helper/checkout', $this->createCheckoutHelper([], false));
+        $quote = $this->createQuote();
+        $this->register('_singleton/checkout/type_onepage', (new Mage_Checkout_Model_Type_Onepage())->setQuote($quote));
+
+        $paypal = $this->createMock(Mage_Paypal_Model_Paypal::class);
+        $paypal->method('create')->willReturn(['success' => true]);
+
+        $response = $this->dispatchCreate([], $paypal, $quote);
+
+        $result = $this->decodeBody($response);
+        self::assertIsArray($result);
+        self::assertFalse($result['success']);
+        self::assertStringContainsString('customer/account/login', (string) $result['redirect_url']);
+        self::assertNull($quote->getData('checkout_method'));
+    }
+
+    /**
      * @param array<string, mixed> $post
      */
-    private function dispatchCreate(array $post, ?Mage_Paypal_Model_Paypal $paypal = null): Mage_Core_Controller_Response_Http
+    private function dispatchCreate(array $post, ?Mage_Paypal_Model_Paypal $paypal = null, ?Mage_Sales_Model_Quote $quote = null): Mage_Core_Controller_Response_Http
     {
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $request = new Mage_Core_Controller_Request_Http('http://localhost/paypal/payment/create');
@@ -126,7 +146,7 @@ final class PaymentControllerTest extends OpenMageTest
         $response = new Mage_Core_Controller_Response_Http();
 
         $subject = new Subject($request, $response);
-        (new ReflectionProperty($subject, '_quote'))->setValue($subject, $this->createQuote());
+        (new ReflectionProperty($subject, '_quote'))->setValue($subject, $quote ?? $this->createQuote());
         if ($paypal instanceof Mage_Paypal_Model_Paypal) {
             (new ReflectionProperty($subject, '_paypal'))->setValue($subject, $paypal);
         }
@@ -160,7 +180,9 @@ final class PaymentControllerTest extends OpenMageTest
      */
     private function createCheckoutHelper(array $requiredAgreementIds, bool $allowsGuests): Mage_Checkout_Helper_Data
     {
-        $helper = $this->createMock(Mage_Checkout_Helper_Data::class);
+        $helper = $this->getMockBuilder(Mage_Checkout_Helper_Data::class)
+            ->onlyMethods(['getRequiredAgreementIds', 'isAllowedGuestCheckout'])
+            ->getMock();
         $helper->method('getRequiredAgreementIds')->willReturn($requiredAgreementIds);
         $helper->method('isAllowedGuestCheckout')->willReturn($allowsGuests);
 
