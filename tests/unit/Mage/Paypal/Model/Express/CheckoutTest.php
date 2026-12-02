@@ -21,6 +21,7 @@ use Mage_PaypalUk_Model_Express_Checkout;
 use Mage_Sales_Model_Quote;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Paypal\Model\Express\CheckoutTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Varien_Object;
 
 final class CheckoutTest extends OpenMageTest
@@ -61,5 +62,37 @@ final class CheckoutTest extends OpenMageTest
         $this->expectException(Mage_Core_Exception::class);
         $this->expectExceptionMessage('Unable to place the order: the payment method was not approved by PayPal.');
         $subject->place('EC-TOKEN');
+    }
+
+    /**
+     * @group Model
+     */
+    #[DataProvider('provideGetCheckoutMethodData')]
+    public function testGetCheckoutMethodWithoutDeprecatedQuoteMethod(string $expected, bool $loggedIn, ?string $checkoutMethod, ?int $customerId): void
+    {
+        $session = $this->createMock(Mage_Customer_Model_Session::class);
+        $session->method('isLoggedIn')->willReturn($loggedIn);
+
+        $quote = new Mage_Sales_Model_Quote();
+        $quote->setStoreId(1);
+        $quote->setData('checkout_method', $checkoutMethod);
+        $quote->setCustomerId($customerId);
+
+        $subject = new Subject(['quote' => $quote, 'config' => Mage::getModel('paypal/config'), 'session' => $session]);
+
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
+            $deprecations[] = $errstr;
+            return true;
+        }, E_USER_DEPRECATED | E_DEPRECATED);
+
+        try {
+            $method = $subject->getCheckoutMethod();
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame($expected, $method);
+        self::assertSame([], $deprecations);
     }
 }

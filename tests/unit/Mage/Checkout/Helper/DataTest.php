@@ -11,23 +11,30 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Helper;
 
-// use Mage;
-// use Mage_Checkout_Helper_Data as Subject;
-use Override;
+use Mage;
+use Mage_Checkout_Helper_Data as Subject;
+use Mage_Sales_Model_Quote;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Checkout\Helper\DataTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class DataTest extends OpenMageTest
 {
     use DataTrait;
 
-    // private static Subject $subject;
-
-    #[Override]
-    public static function setUpBeforeClass(): void
+    /**
+     * @group Helper
+     */
+    #[DataProvider('provideGetQuoteCheckoutMethodData')]
+    public function testGetQuoteCheckoutMethod(string $expected, ?string $checkoutMethod, ?int $customerId): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = Mage::helper('checkout/data');
-        self::markTestSkipped('');
+        $subject = Mage::helper('checkout');
+        self::assertInstanceOf(Subject::class, $subject);
+
+        $quote = new Mage_Sales_Model_Quote();
+        $quote->setData('checkout_method', $checkoutMethod);
+        $quote->setCustomerId($customerId);
+
+        self::assertSame($expected, $subject->getQuoteCheckoutMethod($quote));
     }
 }
