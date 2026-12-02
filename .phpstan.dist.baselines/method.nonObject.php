@@ -87,6 +87,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Api/User/Edit/Tab/Roles.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method addCollectionData() on Mage_Catalog_Model_Resource_Category_Tree|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getNodeById() on Mage_Catalog_Model_Resource_Category_Tree|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Abstract.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getChildren() on array|Varien_Data_Tree_Node.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Checkboxes/Tree.php',
@@ -255,6 +265,21 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setCanLoadTinyMce() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Attributes.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method addCollectionData() on Mage_Catalog_Model_Resource_Category_Tree|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Categories.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getNodeById() on Mage_Catalog_Model_Resource_Category_Tree|false.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Categories.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method loadEnsuredNodes() on Mage_Catalog_Model_Resource_Category_Tree|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Categories.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getValue() on Mage_Adminhtml_Block_Widget_Grid_Column_Filter_Abstract|false.',
@@ -4973,6 +4998,16 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Quote/Collection.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Quote/Collection.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Report/Product/Viewed.php',
 ];
@@ -5490,6 +5525,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getWeight() on Mage_Sales_Model_Order_Item|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Recurring/Profile.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Billing/Agreement/Collection.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Billing/Agreement/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
@@ -6560,6 +6605,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getSelectedMethodCode() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/onepage/payment.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSource() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/gender.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getMessage() on string.',
