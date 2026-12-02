@@ -130,6 +130,14 @@ class Mage_Paypal_Model_Webhook_Event extends Mage_Core_Model_Abstract
     }
 
     /**
+     * Only events that did not complete may run again: a processed event would hold the order a second time.
+     */
+    public function isReprocessable(): bool
+    {
+        return in_array((string) $this->getData('status'), [self::STATUS_FAILED, self::STATUS_DEFERRED], true);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function getPayload(): array

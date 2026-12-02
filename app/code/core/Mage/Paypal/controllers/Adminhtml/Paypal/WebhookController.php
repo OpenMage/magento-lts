@@ -66,19 +66,30 @@ class Mage_Paypal_Adminhtml_Paypal_WebhookController extends Mage_Adminhtml_Cont
         }
 
         try {
+            $queued = 0;
             foreach ($eventIds as $eventId) {
-                Mage::getModel('paypal/webhook_event')->load($eventId)
-                    ->setStatus(Mage_Paypal_Model_Webhook_Event::STATUS_VERIFIED)
+                $event = Mage::getModel('paypal/webhook_event')->load($eventId);
+                if (!$event->isReprocessable()) {
+                    continue;
+                }
+
+                $event->setStatus(Mage_Paypal_Model_Webhook_Event::STATUS_VERIFIED)
                     ->setProcessingAttempts(0)
                     ->setLastError(null)
                     ->setProcessedAt(null)
                     ->setUpdatedAt(Varien_Date::now())
                     ->save();
+                $queued++;
             }
 
             $this->_getSession()->addSuccess(
-                $this->__('Total of %d webhook event(s) have been queued for reprocessing.', count($eventIds)),
+                $this->__('Total of %d webhook event(s) have been queued for reprocessing.', $queued),
             );
+            if ($queued < count($eventIds)) {
+                $this->_getSession()->addNotice(
+                    $this->__('%d webhook event(s) were skipped: only failed or deferred events can be reprocessed.', count($eventIds) - $queued),
+                );
+            }
         } catch (Exception $exception) {
             $this->_getSession()->addError($exception->getMessage());
         }

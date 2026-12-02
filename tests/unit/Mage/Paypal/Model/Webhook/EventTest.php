@@ -85,4 +85,32 @@ final class EventTest extends OpenMageTest
             'PAYPAL-TRANSMISSION-ID' => 'transmission-id',
         ]));
     }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function provideReprocessableStatuses(): array
+    {
+        return [
+            'failed'    => [Subject::STATUS_FAILED, true],
+            'deferred'  => [Subject::STATUS_DEFERRED, true],
+            'processed' => [Subject::STATUS_PROCESSED, false],
+            'ignored'   => [Subject::STATUS_IGNORED, false],
+            'verified'  => [Subject::STATUS_VERIFIED, false],
+            'duplicate' => [Subject::STATUS_DUPLICATE, false],
+        ];
+    }
+
+    /**
+     * @dataProvider provideReprocessableStatuses
+     * @group Model
+     */
+    public function testOnlyFailedOrDeferredEventsCanBeReprocessed(string $status, bool $expected): void
+    {
+        /** @var Subject $event */
+        $event = Mage::getModel('paypal/webhook_event');
+        $event->setData('status', $status);
+
+        self::assertSame($expected, $event->isReprocessable());
+    }
 }

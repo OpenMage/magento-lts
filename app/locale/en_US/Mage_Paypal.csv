@@ -1,3 +1,4 @@
+"%d webhook event(s) were skipped: only failed or deferred events can be reprocessed.","%d webhook event(s) were skipped: only failed or deferred events can be reprocessed."
 "3D Secure","3D Secure"
 "3D Secure Card Validation","3D Secure Card Validation"
 "Accept payments with PayPal, Pay Later and PayPal Credit.","Accept payments with PayPal, Pay Later and PayPal Credit."
