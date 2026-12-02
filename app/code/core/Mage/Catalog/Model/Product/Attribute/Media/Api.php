@@ -226,11 +226,10 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
 
             unset($data['file']['content']);
 
-            $ioAdapter = new Varien_Io_File();
             try {
-                $fileName = Mage::getBaseDir('media') . DS . 'catalog' . DS . 'product' . $file;
-                $ioAdapter->open(['path' => dirname($fileName)]);
-                $ioAdapter->write(basename($fileName), $fileContent, 0666);
+                $this->_replaceImageFile((string) $file, $fileContent);
+            } catch (Mage_Core_Exception $mageCoreException) {
+                $this->_fault('not_created', $mageCoreException->getMessage());
             } catch (Exception) {
                 $this->_fault('not_created', Mage::helper('catalog')->__("Can't create image."));
             }
@@ -371,6 +370,52 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
     protected function _getMediaConfig()
     {
         return Mage::getSingleton('catalog/product_media_config');
+    }
+
+    /**
+     * Replace the file of a gallery image with new content
+     *
+     * The file name comes from a gallery row, so it is checked like any stored image value: no NUL
+     * byte or ".." segment, inside the product media directory, with an image extension. The content
+     * is written to a temporary file and checked and re-encoded as an image, as create() does, before
+     * it replaces the gallery file.
+     *
+     * @throws Exception
+     * @throws Mage_Core_Exception
+     */
+    protected function _replaceImageFile(string $file, string $content): void
+    {
+        $mediaConfig = $this->_getMediaConfig();
+        $filePath = $mediaConfig->getMediaPath($file);
+        $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        if (!$mediaConfig->isValidFile($file)
+            || !$mediaConfig->isPathInsideDirectory($filePath, $mediaConfig->getBaseMediaPath())
+            || !in_array($extension, Varien_Io_File::ALLOWED_IMAGES_EXTENSIONS, true)
+        ) {
+            Mage::throwException(Mage::helper('catalog')->__('Detected malicious path or filename input.'));
+        }
+
+        $tmpDirectory = Mage::getBaseDir('var') . DS . 'api';
+        $tmpFile = $tmpDirectory . DS . 'media_update_' . bin2hex(random_bytes(8)) . '.' . $extension;
+        $ioAdapter = new Varien_Io_File();
+        try {
+            $ioAdapter->checkAndCreateFolder($tmpDirectory);
+            // Not Varien_Io_File::write(): it copies the file when the content happens to name a readable path
+            if (file_put_contents($tmpFile, $content) === false) {
+                Mage::throwException(Mage::helper('catalog')->__("Can't create image."));
+            }
+
+            Mage::getModel('core/file_validator_image')->validate($tmpFile);
+
+            $ioAdapter->open(['path' => dirname($filePath)]);
+            if ($ioAdapter->write(basename($filePath), $tmpFile, 0666) === false) {
+                Mage::throwException(Mage::helper('catalog')->__("Can't create image."));
+            }
+        } finally {
+            if (is_file($tmpFile)) {
+                unlink($tmpFile);
+            }
+        }
     }
 
     /**
