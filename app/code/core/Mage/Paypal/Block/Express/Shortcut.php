@@ -126,7 +126,7 @@ class Mage_Paypal_Block_Express_Shortcut extends Mage_Core_Block_Template
             'formKey' => $this->getFormKey(),
             'sdk' => $this->getSdkConfig(),
             'startUrl' => $this->getUrl('paypal/express/start'),
-            'reviewUrl' => $this->getUrl('paypal/express/review'),
+            'approveUrl' => $this->getUrl('paypal/express/approve'),
             'cancelUrl' => $this->getUrl('paypal/express/cancel'),
             'errorMessage' => $this->__('An error occurred while processing your PayPal checkout. Please try again.'),
             'validationMessage' => $this->__('Please specify the required product options.'),

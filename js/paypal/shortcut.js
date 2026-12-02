@@ -133,10 +133,20 @@ class PayPalShortcut {
     }
 
     async onApprove(data) {
-        const reviewUrl = new URL(this.config.reviewUrl, window.location.href);
-        reviewUrl.searchParams.set('token', data.orderId);
-        reviewUrl.searchParams.set('form_key', this.config.formKey);
-        window.location.href = reviewUrl.toString();
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = this.config.approveUrl;
+        form.style.display = 'none';
+        for (const [name, value] of [['token', data.orderId], ['form_key', this.config.formKey]]) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = value;
+            form.appendChild(input);
+        }
+
+        document.body.appendChild(form);
+        form.submit();
     }
 
     onCancel() {

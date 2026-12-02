@@ -110,16 +110,17 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
     }
 
     /**
-     * Render the store-side PayPal Express review page.
+     * Take the buyer's PayPal approval: import the PayPal address, price shipping and bring PayPal's amount in
+     * line with the quote, then send the buyer to the review page.
      */
-    public function reviewAction(): void
+    public function approveAction(): void
     {
         try {
-            if (!$this->_validateFormKey()) {
+            if (!$this->getRequest()->isPost() || !$this->_validateFormKey()) {
                 Mage::throwException(Mage::helper('paypal')->__('Invalid form key.'));
             }
 
-            $orderId = trim((string) $this->getRequest()->getParam('token'));
+            $orderId = trim((string) $this->getRequest()->getPost('token'));
             if ($this->_redirectIfOrderPlaced($orderId)) {
                 return;
             }
@@ -148,6 +149,30 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
             $quote->collectTotals()->save();
 
             $this->_patchStalePaypalAmount($api, $orderId, $quote, $details);
+            $this->_redirectReview($orderId);
+        } catch (Exception $exception) {
+            Mage::logException($exception);
+            $this->_getCheckoutSession()->addError(Mage::helper('paypal')->getBuyerErrorMessage($exception));
+            $this->_redirect('checkout/cart');
+        }
+    }
+
+    /**
+     * Render the store-side PayPal Express review page. It changes nothing: approveAction prepared the quote.
+     */
+    public function reviewAction(): void
+    {
+        try {
+            $orderId = trim((string) $this->getRequest()->getParam('token'));
+            if ($this->_redirectIfOrderPlaced($orderId)) {
+                return;
+            }
+
+            $quote = $this->_getQuote();
+            $this->_getCurrencyLock()->assertHeld($quote);
+            $this->_getCurrencyLock()->applyTo($quote);
+            $this->_validateShortcutAttempt($quote, $orderId);
+            $quote->collectTotals();
 
             $this->loadLayout()
                 ->_initLayoutMessages('checkout/session')
@@ -278,12 +303,13 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
                         Mage::helper('paypal')->__('The order total changed. Please review your order before placing it.'),
                     );
                     $quote->save();
+                    $this->_patchStalePaypalAmount($api, $orderId, $quote, $details);
                     $this->_redirectReview($orderId);
                     return;
                 }
 
                 // Patching an approved order costs us the buyer's approval — PayPal flips it back to
-                // PAYER_ACTION_REQUIRED and the capture is then rejected. reviewAction already patched the
+                // PAYER_ACTION_REQUIRED and the capture is then rejected. approveAction already patched the
                 // shipping in, so re-sending the same amount here buys nothing and breaks the charge. Only
                 // patch when PayPal is actually holding a stale total.
                 $this->_patchStalePaypalAmount($api, $orderId, $quote, $details);
@@ -1048,10 +1074,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
      */
     private function _redirectReview(string $orderId): void
     {
-        $this->_redirect('paypal/express/review', [
-            'token' => $orderId,
-            'form_key' => Mage::getSingleton('core/session')->getFormKey(),
-        ]);
+        $this->_redirect('paypal/express/review', ['token' => $orderId]);
     }
 
     /**
