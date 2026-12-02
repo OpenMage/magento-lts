@@ -46,4 +46,24 @@ final class EventTest extends OpenMageTest
 
         self::assertSame('2026-01-02 03:04:05', $event->getData('created_at'));
     }
+
+    /**
+     * @group Model
+     */
+    public function testAConcurrentCopyOfASavedEventIsReportedAsDuplicate(): void
+    {
+        $payload = ['id' => 'WH-RACE-' . bin2hex(random_bytes(6)), 'event_type' => 'PAYMENT.CAPTURE.COMPLETED', 'resource' => ['id' => 'CAP-1']];
+
+        /** @var Subject $first */
+        $first = Mage::getModel('paypal/webhook_event');
+        /** @var Subject $second */
+        $second = Mage::getModel('paypal/webhook_event');
+
+        try {
+            self::assertTrue($first->populateFromPayload($payload, [])->saveUnlessDuplicate());
+            self::assertFalse($second->populateFromPayload($payload, [])->saveUnlessDuplicate());
+        } finally {
+            $first->delete();
+        }
+    }
 }

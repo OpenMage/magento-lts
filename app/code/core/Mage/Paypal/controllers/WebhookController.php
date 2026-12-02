@@ -67,7 +67,10 @@ class Mage_Paypal_WebhookController extends Mage_Core_Controller_Front_Action
 
         try {
             $event = Mage::getModel('paypal/webhook_event');
-            $event->populateFromPayload($payload, $headers)->save();
+            if (!$event->populateFromPayload($payload, $headers)->saveUnlessDuplicate()) {
+                $this->sendJsonResponse(200, ['status' => Mage_Paypal_Model_Webhook_Event::STATUS_DUPLICATE]);
+                return;
+            }
 
             if ($config->shouldProcessWebhooksAsync()) {
                 $this->sendJsonResponse(202, ['status' => $event->getData('status')]);

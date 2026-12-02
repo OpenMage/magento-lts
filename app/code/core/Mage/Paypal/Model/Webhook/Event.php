@@ -25,6 +25,8 @@ class Mage_Paypal_Model_Webhook_Event extends Mage_Core_Model_Abstract
 
     public const STATUS_DUPLICATE = 'duplicate';
 
+    private const MYSQL_DUPLICATE_KEY = 1062;
+
     private const REDACTED_VALUE = '[redacted]';
 
     private const SENSITIVE_KEYS = [
@@ -105,6 +107,26 @@ class Mage_Paypal_Model_Webhook_Event extends Mage_Core_Model_Abstract
         ]);
 
         return $this;
+    }
+
+    /**
+     * Save a new event; false when a concurrent request already stored the same PayPal event.
+     */
+    public function saveUnlessDuplicate(): bool
+    {
+        try {
+            $this->save();
+        } catch (Exception $exception) {
+            for ($cause = $exception; $cause !== null; $cause = $cause->getPrevious()) {
+                if ($cause instanceof PDOException && (int) ($cause->errorInfo[1] ?? 0) === self::MYSQL_DUPLICATE_KEY) {
+                    return false;
+                }
+            }
+
+            throw $exception;
+        }
+
+        return true;
     }
 
     /**
