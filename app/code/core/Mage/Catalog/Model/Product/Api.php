@@ -75,8 +75,8 @@ class Mage_Catalog_Model_Product_Api extends Mage_Catalog_Model_Api_Resource
             ->addAttributeToSelect('name');
 
         $apiHelper = Mage::helper('api');
-        $filters = $apiHelper->parseFilters($filters, $this->_filtersMap);
         try {
+            $filters = $apiHelper->parseFilters($filters, $this->_filtersMap);
             foreach ($filters as $field => $value) {
                 $collection->addFieldToFilter($field, $value);
             }
