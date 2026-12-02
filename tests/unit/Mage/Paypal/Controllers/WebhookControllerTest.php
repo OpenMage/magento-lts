@@ -14,6 +14,7 @@ namespace OpenMage\Tests\Unit\Mage\Paypal\Controllers;
 use Mage;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
+use Mage_Core_Model_Logger;
 use Mage_Paypal_Model_Config;
 use Mage_Paypal_WebhookController as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -22,6 +23,8 @@ use Override;
 final class WebhookControllerTest extends OpenMageTest
 {
     private const CONFIG_KEY = '_singleton/paypal/config';
+
+    private const LOGGER_KEY = '_singleton/core/logger';
 
     #[Override]
     public static function setUpBeforeClass(): void
@@ -33,6 +36,7 @@ final class WebhookControllerTest extends OpenMageTest
     protected function tearDown(): void
     {
         Mage::unregister(self::CONFIG_KEY);
+        Mage::unregister(self::LOGGER_KEY);
         parent::tearDown();
     }
 
@@ -61,15 +65,19 @@ final class WebhookControllerTest extends OpenMageTest
         $request->method('getRawBody')->willReturn('{"id":"WH-EVENT-1","event_type":"PAYMENT.CAPTURE.COMPLETED"}');
         $request->method('getHeader')->willReturnCallback(static fn(string $name): string => $headers[$name] ?? '');
 
-        $logFile = Mage::getBaseDir('log') . DS . 'paypal.log';
-        $sizeBefore = is_file($logFile) ? (int) filesize($logFile) : 0;
+        $logger = $this->createMock(Mage_Core_Model_Logger::class);
+        $logger->expects(self::once())->method('log')->with(
+            'PayPal webhook refused: Unsupported PayPal webhook signature algorithm.',
+            self::anything(),
+            'paypal.log',
+            true,
+        );
+        Mage::unregister(self::LOGGER_KEY);
+        Mage::register(self::LOGGER_KEY, $logger);
 
         $response = new Mage_Core_Controller_Response_Http();
         (new Subject($request, $response))->indexAction();
 
         self::assertSame(400, $response->getHttpResponseCode());
-        clearstatcache();
-        $logged = (string) file_get_contents($logFile, false, null, $sizeBefore);
-        self::assertStringContainsString('Unsupported PayPal webhook signature algorithm.', $logged);
     }
 }
