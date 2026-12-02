@@ -188,6 +188,11 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
      */
     protected $_calculators = [];
 
+    /**
+     * Whether the save in progress inserts the credit memo (set in _beforeSave(), cleared in _afterSave())
+     */
+    protected bool $_isCreatedInCurrentSave = false;
+
     protected $_eventPrefix = 'sales_order_creditmemo';
 
     protected $_eventObject = 'creditmemo';
@@ -506,11 +511,18 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
     /**
      * Cancel Creditmemo action
      *
+     * Only a credit memo that is still open (pending) can be canceled: cancellation reverses the refunded
+     * quantities and totals the credit memo added to the order.
+     *
      * @return $this
      * @throws Mage_Core_Exception
      */
     public function cancel()
     {
+        if (!$this->canCancel()) {
+            Mage::throwException(Mage::helper('sales')->__('Credit memo cannot be canceled.'));
+        }
+
         $this->setState(self::STATE_CANCELED);
         foreach ($this->getAllItems() as $item) {
             $item->cancel();
@@ -983,7 +995,22 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
             }
         }
 
-        return parent::_afterSave();
+        parent::_afterSave();
+        $this->_isCreatedInCurrentSave = false;
+
+        return $this;
+    }
+
+    /**
+     * Whether the save in progress inserts the credit memo
+     *
+     * True from the start of the save that creates the credit memo until its "_save_after" event has been
+     * dispatched, false for every later save. Observers that must act once per credit memo (such as
+     * returning items to stock) use it instead of reacting to every save.
+     */
+    public function isCreatedInCurrentSave(): bool
+    {
+        return $this->_isCreatedInCurrentSave;
     }
 
     /**
@@ -996,6 +1023,7 @@ class Mage_Sales_Model_Order_Creditmemo extends Mage_Sales_Model_Abstract
     protected function _beforeSave()
     {
         parent::_beforeSave();
+        $this->_isCreatedInCurrentSave = $this->isObjectNew();
 
         if (!$this->getOrderId() && $this->getOrder()) {
             $this->setOrderId($this->getOrder()->getId());

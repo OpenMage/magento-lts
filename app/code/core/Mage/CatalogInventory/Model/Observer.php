@@ -826,12 +826,19 @@ class Mage_CatalogInventory_Model_Observer
     /**
      * Return creditmemo items qty to stock
      *
+     * Runs on every credit memo save, but returns the items only in the save that creates the credit memo:
+     * later saves (cancel, comments, emails) must not return them again.
+     *
      * @param Varien_Event_Observer $observer
      */
     public function refundOrderInventory($observer)
     {
         /** @var Mage_Sales_Model_Order_Creditmemo $creditmemo */
         $creditmemo = $observer->getEvent()->getCreditmemo();
+        if (!$creditmemo->isCreatedInCurrentSave()) {
+            return;
+        }
+
         $items = [];
         foreach ($creditmemo->getAllItems() as $item) {
             /** @var Mage_Sales_Model_Order_Creditmemo_Item $item */

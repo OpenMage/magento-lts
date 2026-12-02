@@ -336,6 +336,10 @@ class Mage_Adminhtml_Sales_Order_CreditmemoController extends Mage_Adminhtml_Con
         $creditmemo = $this->_initCreditmemo();
         if ($creditmemo) {
             try {
+                if (!$creditmemo->canCancel()) {
+                    Mage::throwException(Mage::helper('sales')->__('Credit memo cannot be canceled.'));
+                }
+
                 $creditmemo->cancel();
                 $this->_saveCreditmemo($creditmemo);
                 $this->_getSession()->addSuccess($this->__('The credit memo has been canceled.'));
@@ -360,6 +364,10 @@ class Mage_Adminhtml_Sales_Order_CreditmemoController extends Mage_Adminhtml_Con
         $creditmemo = $this->_initCreditmemo();
         if ($creditmemo) {
             try {
+                if (!$creditmemo->canVoid()) {
+                    Mage::throwException(Mage::helper('sales')->__('Credit memo cannot be voided.'));
+                }
+
                 $creditmemo->void();
                 $this->_saveCreditmemo($creditmemo);
                 $this->_getSession()->addSuccess($this->__('The credit memo has been voided.'));

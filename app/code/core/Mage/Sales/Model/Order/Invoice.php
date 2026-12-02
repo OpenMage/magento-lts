@@ -190,6 +190,11 @@ class Mage_Sales_Model_Order_Invoice extends Mage_Sales_Model_Abstract
     protected $_wasPayCalled = false;
 
     /**
+     * Whether void() is canceling the invoice: a paid invoice can be canceled only that way
+     */
+    protected bool $_isVoidInProgress = false;
+
+    /**
      * Uploader clean on shutdown
      */
     public function destruct()
@@ -392,9 +397,14 @@ class Mage_Sales_Model_Order_Invoice extends Mage_Sales_Model_Abstract
      * Capture invoice
      *
      * @return $this
+     * @throws Mage_Core_Exception
      */
     public function capture()
     {
+        if (!$this->canCapture()) {
+            Mage::throwException(Mage::helper('sales')->__('Invoice cannot be captured.'));
+        }
+
         $this->getOrder()->getPayment()->capture($this);
         if ($this->getIsPaid()) {
             $this->pay();
@@ -447,21 +457,41 @@ class Mage_Sales_Model_Order_Invoice extends Mage_Sales_Model_Abstract
      * Void invoice
      *
      * @return $this
+     * @throws Mage_Core_Exception
      */
     public function void()
     {
+        if (!$this->canVoid()) {
+            Mage::throwException(Mage::helper('sales')->__('Invoice cannot be voided.'));
+        }
+
         $this->getOrder()->getPayment()->void($this);
-        $this->cancel();
+
+        $this->_isVoidInProgress = true;
+        try {
+            $this->cancel();
+        } finally {
+            $this->_isVoidInProgress = false;
+        }
+
         return $this;
     }
 
     /**
      * Cancel invoice action
      *
+     * Only an open (pending) invoice can be canceled, or a paid one through void(), which checks canVoid():
+     * cancellation reverses the invoiced quantities and totals the invoice added to the order.
+     *
      * @return $this
+     * @throws Mage_Core_Exception
      */
     public function cancel()
     {
+        if (!$this->_isVoidInProgress && !$this->canCancel()) {
+            Mage::throwException(Mage::helper('sales')->__('Invoice cannot be canceled.'));
+        }
+
         $order = $this->getOrder();
         $order->getPayment()->cancelInvoice($this);
         foreach ($this->getAllItems() as $item) {
