@@ -126,12 +126,20 @@ class Mage_Adminhtml_System_Email_TemplateController extends Mage_Adminhtml_Cont
                 Mage::throwException(Mage::helper('adminhtml')->__('Invalid template data.'));
             }
 
+            // the original template must be a known default template; keep the stored one otherwise
+            $origTemplateCode = $request->getParam('orig_template_code');
+            if ($origTemplateCode !== null && $origTemplateCode !== ''
+                && !$template->isDefaultTemplateCode($origTemplateCode)
+            ) {
+                $origTemplateCode = $template->getOrigTemplateCode();
+            }
+
             $template->setTemplateSubject($request->getParam('template_subject'))
                 ->setTemplateCode($request->getParam('template_code'))
                 ->setTemplateText($request->getParam('template_text'))
                 ->setTemplateStyles($request->getParam('template_styles'))
                 ->setModifiedAt(Mage::getSingleton('core/date')->gmtDate())
-                ->setOrigTemplateCode($request->getParam('orig_template_code'))
+                ->setOrigTemplateCode($origTemplateCode)
                 ->setOrigTemplateVariables($request->getParam('orig_template_variables'));
 
             if (!$template->getId()) {
@@ -211,6 +219,13 @@ class Mage_Adminhtml_System_Email_TemplateController extends Mage_Adminhtml_Cont
     {
         $template = $this->_initTemplate('id');
         $templateCode = $this->getRequest()->getParam('code');
+        if (!$template->isDefaultTemplateCode($templateCode)) {
+            $this->getResponse()->setBody(Mage::helper('core')->jsonEncode([
+                'error'   => true,
+                'message' => Mage::helper('adminhtml')->__('The requested default email template does not exist.'),
+            ]));
+            return;
+        }
 
         $template->loadDefault($templateCode, $this->getRequest()->getParam('locale'));
         $template->setData('orig_template_code', $templateCode);
