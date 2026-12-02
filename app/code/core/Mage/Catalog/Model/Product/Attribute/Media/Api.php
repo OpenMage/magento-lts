@@ -136,7 +136,7 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
             $ioAdapter->checkAndCreateFolder($tmpDirectory);
             $ioAdapter->open(['path' => $tmpDirectory]);
             // Write image file
-            $ioAdapter->write($fileName, $fileContent, 0666);
+            $ioAdapter->writeContent($fileName, $fileContent, 0666);
             unset($fileContent);
 
             // try to create Image object - it fails with Exception if image is not supported
