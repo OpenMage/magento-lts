@@ -97,6 +97,7 @@ class Mage_Paypal_Model_Api extends Varien_Object
             $request = [
                 'id' => $id,
                 'prefer' => self::PREFER_RETURN_REPRESENTATION,
+                'paypalRequestId' => $this->_newRequestId(),
             ];
 
             $response = $this->getClient()->getOrdersController()->authorizeOrder($request);
@@ -124,6 +125,7 @@ class Mage_Paypal_Model_Api extends Varien_Object
             $request = [
                 'authorizationId' => $id,
                 'prefer' => self::PREFER_RETURN_REPRESENTATION,
+                'paypalRequestId' => $this->_newRequestId(),
             ];
 
             $response = $this->getClient()->getPaymentsController()->reauthorizePayment($request);
@@ -149,6 +151,7 @@ class Mage_Paypal_Model_Api extends Varien_Object
             $request = [
                 'authorizationId' => $id,
                 'prefer' => self::PREFER_RETURN_REPRESENTATION,
+                'paypalRequestId' => $this->_newRequestId(),
             ];
             $response = $this->getClient()->getPaymentsController()->captureAuthorizedPayment($request);
             $this->helper->logDebug('Capture Authorized Payment', $order, $request, $response);
@@ -177,12 +180,8 @@ class Mage_Paypal_Model_Api extends Varien_Object
             $request = [
                 'id' => $id,
                 'prefer' => self::PREFER_RETURN_REPRESENTATION,
+                'paypalRequestId' => ($paypalRequestId !== null && $paypalRequestId !== '') ? $paypalRequestId : $this->_newRequestId(),
             ];
-            // PayPal-Request-Id is an optional idempotency key; the express
-            // shortcut flow does not carry one on the payment at capture time.
-            if ($paypalRequestId !== null && $paypalRequestId !== '') {
-                $request['paypalRequestId'] = $paypalRequestId;
-            }
 
             $response = $this->getClient()->getOrdersController()->captureOrder($request);
 
@@ -214,6 +213,7 @@ class Mage_Paypal_Model_Api extends Varien_Object
             $request = [
                 'captureId' => $captureId,
                 'prefer' => self::PREFER_RETURN_REPRESENTATION,
+                'paypalRequestId' => $this->_newRequestId(),
                 'body' => $this->_buildRefundBody($amount, $currencyCode),
             ];
             $response = $this->getClient()->getPaymentsController()->refundCapturedPayment($request);
@@ -239,6 +239,7 @@ class Mage_Paypal_Model_Api extends Varien_Object
             $request = [
                 'authorizationId' => $authorizationId,
                 'prefer' => self::PREFER_RETURN_REPRESENTATION,
+                'paypalRequestId' => $this->_newRequestId(),
             ];
             $response = $this->getClient()->getPaymentsController()->voidPayment($request);
 
@@ -247,6 +248,14 @@ class Mage_Paypal_Model_Api extends Varien_Object
         } catch (Exception $exception) {
             $this->_logAndThrowError('Void Authorization Error', $exception);
         }
+    }
+
+    /**
+     * One id per logical call: an SDK retry resends the same request, so PayPal can drop the duplicate.
+     */
+    private function _newRequestId(): string
+    {
+        return bin2hex(random_bytes(16));
     }
 
     /**

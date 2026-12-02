@@ -81,8 +81,8 @@ class Mage_Paypal_Model_Payment extends Mage_Core_Model_Abstract
     public function captureOrder(string $orderId, Mage_Sales_Model_Order|Mage_Sales_Model_Quote $quote): void
     {
         $api = $this->getHelper()->getApi()->setStore($quote->getStore());
-        // No PayPal-Request-Id: the create call's id must not be reused here. Callers guard against a repeated
-        // capture by reading the order status first.
+        // The create call's id must not be reused here, so the API sends a fresh one. Callers guard against a
+        // repeated capture by reading the order status first.
         $response = $api->captureOrder($orderId, $quote);
         if ($response->isError()) {
             $this->getHelper()->handleApiError($response, 'Capture order failed');
