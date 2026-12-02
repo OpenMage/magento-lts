@@ -17,6 +17,7 @@ use Mage_Checkout_Helper_Data;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
 use Mage_Paypal_ExpressController as Subject;
+use Mage_Paypal_Model_Api;
 use Mage_Paypal_Model_Express_CurrencyLock;
 use Mage_Paypal_Model_Express_ShortcutState;
 use Mage_Paypal_Model_Helper;
@@ -24,6 +25,7 @@ use Mage_Paypal_Model_Payment;
 use Mage_Sales_Model_Quote;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Override;
+use PaypalServerSdkLib\Http\ApiResponse;
 use ReflectionProperty;
 
 final class ExpressControllerTest extends OpenMageTest
@@ -126,9 +128,11 @@ final class ExpressControllerTest extends OpenMageTest
      */
     public function testReturnFromPaypalRedirectsToAReviewUrlWithoutTheFormKey(): void
     {
-        $this->registerShortcutAttempt('5O190127TN364715T');
+        $this->registerPaypalOrder('5O190127TN364715T', self::approvedOrderDetails());
 
-        $location = $this->getRedirectLocation($this->dispatchGet('return', ['token' => '5O190127TN364715T']));
+        $location = $this->getRedirectLocation(
+            $this->dispatchGet('return', ['token' => '5O190127TN364715T'], $this->createSavelessQuote()),
+        );
 
         self::assertStringContainsString('paypal/express/review', $location);
         self::assertStringContainsString('5O190127TN364715T', $location);
@@ -145,6 +149,105 @@ final class ExpressControllerTest extends OpenMageTest
         $response = $this->dispatchGet('review', ['token' => '5O190127TN364715T']);
 
         self::assertStringNotContainsString('checkout/cart', $this->getRedirectLocation($response));
+    }
+
+    /**
+     * @group Controller
+     */
+    public function testReturnFromReapprovalImportsTheAddressPaypalNowHolds(): void
+    {
+        $api = $this->registerPaypalOrder('5O190127TN364715T', self::approvedOrderDetails());
+        $api->expects(self::once())->method('getOrderDetails')->with('5O190127TN364715T');
+        $quote = $this->createSavelessQuote();
+
+        $location = $this->getRedirectLocation($this->dispatchGet('return', ['token' => '5O190127TN364715T'], $quote));
+
+        self::assertStringContainsString('paypal/express/review', $location);
+        self::assertSame('95131', $quote->getShippingAddress()->getPostcode());
+        self::assertSame('San Jose', $quote->getShippingAddress()->getCity());
+    }
+
+    /**
+     * @group Controller
+     */
+    public function testReturnWithAnotherTokenImportsNothing(): void
+    {
+        $api = $this->registerPaypalOrder('5O190127TN364715T', []);
+        $api->expects(self::never())->method('getOrderDetails');
+        $quote = $this->createSavelessQuote();
+
+        $location = $this->getRedirectLocation($this->dispatchGet('return', ['token' => '9X000000AA0000000'], $quote));
+
+        self::assertStringContainsString('checkout/cart', $location);
+        self::assertNull($quote->getShippingAddress()->getPostcode());
+    }
+
+    /**
+     * @param  array<string, mixed>                                  $details
+     * @return Mage_Paypal_Model_Api&\PHPUnit\Framework\MockObject\MockObject
+     */
+    private function registerPaypalOrder(string $orderId, array $details): Mage_Paypal_Model_Api
+    {
+        $response = $this->createMock(ApiResponse::class);
+        $response->method('isError')->willReturn(false);
+        $response->method('getBody')->willReturn((string) json_encode($details));
+
+        $api = $this->createMock(Mage_Paypal_Model_Api::class);
+        $api->method('setStore')->willReturnSelf();
+        $api->method('getOrderDetails')->willReturn($response);
+
+        $helper = $this->createMock(Mage_Paypal_Model_Helper::class);
+        $helper->method('getApi')->willReturn($api);
+        $state = $this->createMock(Mage_Paypal_Model_Express_ShortcutState::class);
+        $state->method('getOrderId')->willReturn($orderId);
+        $state->method('getReservedOrderId')->willReturn('100000001');
+        $state->method('getLockedCurrency')->willReturn('USD');
+
+        foreach ([
+            '_singleton/paypal/helper' => $helper,
+            '_singleton/paypal/express_shortcutState' => $state,
+            '_singleton/paypal/express_currencyLock' => $this->createMock(Mage_Paypal_Model_Express_CurrencyLock::class),
+        ] as $key => $value) {
+            Mage::unregister($key);
+            Mage::register($key, $value);
+        }
+
+        return $api;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function approvedOrderDetails(): array
+    {
+        return [
+            'id' => '5O190127TN364715T',
+            'status' => 'APPROVED',
+            'payer' => ['email_address' => 'buyer@example.com'],
+            'purchase_units' => [[
+                'invoice_id' => '100000001',
+                'reference_id' => '100000001',
+                'amount' => ['currency_code' => 'USD', 'value' => '0.00'],
+                'shipping' => [
+                    'name' => ['full_name' => 'Jane Buyer'],
+                    'address' => [
+                        'address_line_1' => '2211 North First Street',
+                        'admin_area_2' => 'San Jose',
+                        'admin_area_1' => 'CA',
+                        'postal_code' => '95131',
+                        'country_code' => 'US',
+                    ],
+                ],
+            ]],
+        ];
+    }
+
+    private function createSavelessQuote(): Mage_Sales_Model_Quote
+    {
+        $quote = $this->getMockBuilder(Mage_Sales_Model_Quote::class)->onlyMethods(['save'])->getMock();
+        $quote->setQuoteCurrencyCode('USD');
+
+        return $quote;
     }
 
     private function registerShortcutAttempt(string $orderId): void
@@ -168,7 +271,7 @@ final class ExpressControllerTest extends OpenMageTest
      * @param 'approve'|'return'|'review' $action
      * @param array<string, string>       $query
      */
-    private function dispatchGet(string $action, array $query): Mage_Core_Controller_Response_Http
+    private function dispatchGet(string $action, array $query, ?Mage_Sales_Model_Quote $quote = null): Mage_Core_Controller_Response_Http
     {
         $_SERVER['REQUEST_METHOD'] = 'GET';
         $request = new Mage_Core_Controller_Request_Http('http://localhost/paypal/express/' . $action);
@@ -179,7 +282,7 @@ final class ExpressControllerTest extends OpenMageTest
 
         $response = new Mage_Core_Controller_Response_Http();
         $subject = new Subject($request, $response);
-        $quote = Mage::getModel('sales/quote')->setQuoteCurrencyCode('USD');
+        $quote ??= Mage::getModel('sales/quote')->setQuoteCurrencyCode('USD');
         (new ReflectionProperty($subject, '_quote'))->setValue($subject, $quote);
         match ($action) {
             'approve' => $subject->approveAction(),

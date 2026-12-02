@@ -125,30 +125,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
                 return;
             }
 
-            $quote = $this->_getQuote();
-            $this->_getCurrencyLock()->assertHeld($quote);
-            $this->_getCurrencyLock()->applyTo($quote);
-            $this->_validateShortcutAttempt($quote, $orderId);
-
-            $api = Mage::getSingleton('paypal/helper')->getApi()->setStore($quote->getStore());
-            $response = $api->getOrderDetails($orderId);
-            if ($response->isError()) {
-                Mage::getSingleton('paypal/helper')->handleApiError($response, 'Unable to read PayPal order details.');
-            }
-
-            $details = $this->_assertPaypalOrderBelongsToQuote($quote, $response->getBody());
-            $this->_assertPatchablePaypalStatus($details);
-
-            Mage::getModel('paypal/express_addressImporter')->importFromOrderDetails($quote, $response->getBody());
-            $this->_ignoreAddressValidation($quote);
-            // Pre-apply the guest customer-state that Finalizer::_prepareGuestQuote() would set at placeOrder time.
-            // Without this, customer_group_id shifts between the review collect (default group) and the placeOrder
-            // collect (NOT_LOGGED_IN_ID), which moves tax totals and trips _isPostedGrandTotalCurrent.
-            $this->_normalizeCustomerStateForGuest($quote);
-            $this->_prepareShippingRates($quote);
-            $quote->collectTotals()->save();
-
-            $this->_patchStalePaypalAmount($api, $orderId, $quote, $details);
+            $this->_importApprovedPaypalOrder($orderId);
             $this->_redirectReview($orderId);
         } catch (Exception $exception) {
             Mage::logException($exception);
@@ -158,7 +135,38 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
     }
 
     /**
-     * Render the store-side PayPal Express review page. It changes nothing: approveAction prepared the quote.
+     * Import the PayPal address, price shipping and bring PayPal's amount in line with the quote.
+     */
+    private function _importApprovedPaypalOrder(string $orderId): void
+    {
+        $quote = $this->_getQuote();
+        $this->_getCurrencyLock()->assertHeld($quote);
+        $this->_getCurrencyLock()->applyTo($quote);
+        $this->_validateShortcutAttempt($quote, $orderId);
+
+        $api = Mage::getSingleton('paypal/helper')->getApi()->setStore($quote->getStore());
+        $response = $api->getOrderDetails($orderId);
+        if ($response->isError()) {
+            Mage::getSingleton('paypal/helper')->handleApiError($response, 'Unable to read PayPal order details.');
+        }
+
+        $details = $this->_assertPaypalOrderBelongsToQuote($quote, $response->getBody());
+        $this->_assertPatchablePaypalStatus($details);
+
+        Mage::getModel('paypal/express_addressImporter')->importFromOrderDetails($quote, $response->getBody());
+        $this->_ignoreAddressValidation($quote);
+        // Pre-apply the guest customer-state that Finalizer::_prepareGuestQuote() would set at placeOrder time.
+        // Without this, customer_group_id shifts between the review collect (default group) and the placeOrder
+        // collect (NOT_LOGGED_IN_ID), which moves tax totals and trips _isPostedGrandTotalCurrent.
+        $this->_normalizeCustomerStateForGuest($quote);
+        $this->_prepareShippingRates($quote);
+        $quote->collectTotals()->save();
+
+        $this->_patchStalePaypalAmount($api, $orderId, $quote, $details);
+    }
+
+    /**
+     * Render the store-side PayPal Express review page. It changes nothing: approve and return prepared the quote.
      */
     public function reviewAction(): void
     {
@@ -1150,6 +1158,16 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
             $this->_getCheckoutSession()->addError(
                 Mage::helper('paypal')->__('The PayPal order does not match this checkout session.'),
             );
+            $this->_redirect('checkout/cart');
+            return;
+        }
+
+        try {
+            // The buyer may have changed the shipping address on PayPal's re-approval page.
+            $this->_importApprovedPaypalOrder($token);
+        } catch (Exception $exception) {
+            Mage::logException($exception);
+            $this->_getCheckoutSession()->addError(Mage::helper('paypal')->getBuyerErrorMessage($exception));
             $this->_redirect('checkout/cart');
             return;
         }
