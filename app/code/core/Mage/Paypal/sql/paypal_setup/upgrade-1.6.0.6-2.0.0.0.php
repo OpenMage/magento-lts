@@ -249,13 +249,18 @@ $table = $installer->getConnection()
 $installer->getConnection()->createTable($table);
 
 // A stable, indexed link from a PayPal order to its quote and order. paypal_correlation_id is not enough:
-// it is overwritten with the capture id once the payment is captured.
+// it is overwritten with the capture id once the payment is captured. One PayPal order pays for one order at
+// most; existing payments all hold NULL here, which a unique index allows any number of times.
 foreach (['quote_payment' => 'sales/quote_payment', 'order_payment' => 'sales/order_payment'] as $entity => $paymentTable) {
+    $indexType = $entity === 'order_payment'
+        ? Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE
+        : Varien_Db_Adapter_Interface::INDEX_TYPE_INDEX;
     $installer->addAttribute($entity, 'paypal_order_id', ['type' => Varien_Db_Ddl_Table::TYPE_VARCHAR]);
     $installer->getConnection()->addIndex(
         $installer->getTable($paymentTable),
-        $installer->getIdxName($paymentTable, ['paypal_order_id']),
+        $installer->getIdxName($paymentTable, ['paypal_order_id'], $indexType),
         ['paypal_order_id'],
+        $indexType,
     );
 }
 

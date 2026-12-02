@@ -476,4 +476,30 @@ final class HelperTest extends OpenMageTest
         self::assertSame($expected, self::$subject->getPendingChargePaypalOrderId($quote));
         self::assertSame($expected !== '', self::$subject->hasPendingPaypalCharge($quote));
     }
+
+    /**
+     * @group Model
+     */
+    public function testPaypalOrderLockTakesALongOrderId(): void
+    {
+        $orderId = str_repeat('A', 100);
+
+        self::assertTrue(self::$subject->acquirePaypalOrderLock($orderId, 1));
+        self::$subject->releasePaypalOrderLock($orderId);
+    }
+
+    /**
+     * @group Model
+     */
+    public function testPaypalOrderLockNameIsNotSharedAcrossInstalls(): void
+    {
+        $connection = Mage::getSingleton('core/resource')->getConnection('core_write');
+
+        self::assertTrue(self::$subject->acquirePaypalOrderLock('ORDER-1', 1));
+        try {
+            self::assertSame('1', (string) $connection->fetchOne('SELECT IS_FREE_LOCK(?)', ['paypal_order_ORDER-1']));
+        } finally {
+            self::$subject->releasePaypalOrderLock('ORDER-1');
+        }
+    }
 }

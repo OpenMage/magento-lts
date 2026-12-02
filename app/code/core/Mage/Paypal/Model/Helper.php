@@ -397,9 +397,16 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
         $this->_getWriteConnection()->fetchOne('SELECT RELEASE_LOCK(?)', [$this->_getPaypalOrderLockName($paypalOrderId)]);
     }
 
+    /**
+     * Named locks are server-wide: scope the name to this install and hash it under MySQL's 64-character limit.
+     */
     private function _getPaypalOrderLockName(string $paypalOrderId): string
     {
-        return 'paypal_order_' . $paypalOrderId;
+        $config = Mage::getConfig();
+        $installKey = (string) $config->getNode('global/crypt/key')
+            . '|' . (string) $config->getNode('global/resources/default_setup/connection/dbname');
+
+        return 'paypal_order_' . substr(hash('sha256', $installKey . '|' . $paypalOrderId), 0, 48);
     }
 
     /**
