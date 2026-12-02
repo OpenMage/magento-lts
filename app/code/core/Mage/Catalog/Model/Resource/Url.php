@@ -1099,35 +1099,71 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
     }
 
     /**
+     * Returns the ids of the categories that have rewrites in the store but are not within the store's category tree,
+     * i.e. what clearStoreCategoriesInvalidRewrites() deletes
+     *
+     * The store's categories are its root category and everything below it, as in getRootChildrenIds().
+     * core_url_rewrite.category_id has a foreign key (ON DELETE CASCADE) to catalog_category_entity, so an invalid
+     * category id can only be a category outside that tree. Those are found on the (path, entity_id) index of the
+     * category table, and for each of them a lookup on the (store_id, category_id) index of core_url_rewrite
+     * tells whether the store has rewrites for it. No list of the store's category ids is sent to the database.
+     *
+     * @return null|int[] null if the store or its root category is unknown
+     */
+    public function getStoreInvalidRewriteCategoryIds(int $storeId): ?array
+    {
+        $store = $this->getStores($storeId);
+        if (!$store instanceof Mage_Core_Model_Store) {
+            return null;
+        }
+
+        $rootCategoryId   = (int) $store->getRootCategoryId();
+        $rootCategoryPath = (string) $store->getRootCategoryPath();
+        // Without the root path NOT LIKE would match every category
+        if ($rootCategoryId === 0 || $rootCategoryPath === '') {
+            return null;
+        }
+
+        $adapter = $this->_getReadAdapter();
+        $rewrites = $adapter->select()
+            ->from(['r' => $this->getMainTable()], [new Zend_Db_Expr('1')])
+            ->where('r.store_id = ?', $storeId)
+            ->where('r.category_id = c.entity_id');
+
+        $select = $adapter->select()
+            ->from(['c' => $this->getTable('catalog/category')], ['entity_id'])
+            ->where('c.entity_id <> ?', $rootCategoryId)
+            ->where('c.path NOT LIKE ?', $rootCategoryPath . '/%')
+            ->where('EXISTS (' . $rewrites . ')');
+
+        return array_map(intval(...), $adapter->fetchCol($select));
+    }
+
+    /**
      * Finds and deletes all old category and category/product rewrites for store
      * left from the times when categories/products belonged to store
+     *
+     * It used to delete with "category_id NOT IN (<all category ids of the store>)", which read and locked every
+     * category and category/product rewrite of the store on each category or product save, even when there was
+     * nothing to delete. Now the invalid categories are looked up first, and nothing is written when there are none.
      *
      * @param  int   $storeId
      * @return $this
      */
     public function clearStoreCategoriesInvalidRewrites($storeId)
     {
-        // Form a list of all current store categories ids
-        $store          = $this->getStores($storeId);
-        if (!$store instanceof Mage_Core_Model_Store) {
+        $invalidCategoryIds = $this->getStoreInvalidRewriteCategoryIds((int) $storeId);
+        if ($invalidCategoryIds === null || $invalidCategoryIds === []) {
             return $this;
         }
 
-        $rootCategoryId = $store->getRootCategoryId();
-        if (!$rootCategoryId) {
-            return $this;
+        // Delete in small chunks, so that each statement is a short range on the (store_id, category_id) index
+        foreach (array_chunk($invalidCategoryIds, 200) as $categoryIds) {
+            $this->_getWriteAdapter()->delete($this->getMainTable(), [
+                'store_id = ?'       => (int) $storeId,
+                'category_id IN (?)' => $categoryIds,
+            ]);
         }
-
-        $categoryIds = $this->getRootChildrenIds($rootCategoryId, $store->getRootCategoryPath());
-
-        // Remove all store catalog rewrites that are for some category or category/product not within store categories
-        $where   = [
-            'store_id = ?' => $storeId,
-            'category_id IS NOT NULL', // For sure check that it's a catalog rewrite
-            'category_id NOT IN (?)' => $categoryIds,
-        ];
-
-        $this->_getWriteAdapter()->delete($this->getMainTable(), $where);
 
         return $this;
     }
