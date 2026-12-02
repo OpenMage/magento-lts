@@ -60,7 +60,6 @@ class Mage_Paypal_Model_Webhook_Event_Resolver
             $event?->getData('paypal_refund_id'),
             $resource['id'] ?? null,
             $resource['parent_payment'] ?? null,
-            $resource['invoice_id'] ?? null,
         ];
 
         foreach ($relatedIds as $relatedId) {

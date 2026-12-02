@@ -49,8 +49,16 @@ trait ResolverTrait
                     'AUTH-1',
                     'REFUND-1',
                     'PAYMENT-1',
-                    '100000001',
                 ],
+            ],
+            'an invoice id set by the order creator is never a candidate' => [
+                [
+                    'resource' => [
+                        'invoice_id' => 'CAPTURE-OF-ANOTHER-ORDER',
+                    ],
+                ],
+                [],
+                [],
             ],
         ];
     }
