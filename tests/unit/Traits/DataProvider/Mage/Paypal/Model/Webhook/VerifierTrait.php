@@ -51,4 +51,21 @@ trait VerifierTrait
             'missing status' => [false, []],
         ];
     }
+
+    /**
+     * @return array<string, array{0: array<string, string>, 1?: bool}>
+     */
+    public static function provideHeadersFailingThePrechecks(): array
+    {
+        return [
+            'unknown algorithm'           => [['PAYPAL-AUTH-ALGO' => 'none']],
+            'cert on another host'        => [['PAYPAL-CERT-URL' => 'https://evil.example/certs/CERT-1']],
+            'cert on a lookalike host'    => [['PAYPAL-CERT-URL' => 'https://api.paypal.com.evil.example/certs/CERT-1']],
+            'cert over plain http'        => [['PAYPAL-CERT-URL' => 'http://api-m.paypal.com/v1/notifications/certs/CERT-1']],
+            'live cert on a sandbox store' => [[], true],
+            'transmission time unreadable' => [['PAYPAL-TRANSMISSION-TIME' => 'yesterday-ish']],
+            'transmission time too old'   => [['PAYPAL-TRANSMISSION-TIME' => '2026-05-01T12:00:00Z']],
+            'transmission time in the future' => [['PAYPAL-TRANSMISSION-TIME' => '2026-05-19T13:00:00Z']],
+        ];
+    }
 }

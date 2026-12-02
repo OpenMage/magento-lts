@@ -35,6 +35,10 @@ class Mage_Paypal_Model_Api extends Varien_Object
 
     public const ERROR_INVALID_AMOUNT = 'Amount must be greater than 0';
 
+    public const CACHE_TAG = 'PAYPAL';
+
+    private const ACCESS_TOKEN_EXPIRY_MARGIN_SECONDS = 300;
+
     private readonly Mage_Paypal_Model_Helper $helper;
 
     private readonly Mage_Paypal_Model_Config $config;
@@ -297,11 +301,37 @@ class Mage_Paypal_Model_Api extends Varien_Object
     }
 
     /**
-     * Fetch a PayPal REST access token from the SDK OAuth manager.
+     * Fetch a PayPal REST access token, reusing a cached one until shortly before it expires.
      */
     public function getAccessToken(): string
     {
-        return $this->getClient()->getClientCredentialsAuth()->fetchToken()->getAccessToken();
+        $cacheKey = $this->_getAccessTokenCacheKey();
+        $cached = Mage::app()->loadCache($cacheKey);
+        if (is_string($cached) && $cached !== '') {
+            $token = (string) Mage::helper('core')->decrypt($cached);
+            if ($token !== '') {
+                return $token;
+            }
+        }
+
+        $oauthToken = $this->getClient()->getClientCredentialsAuth()->fetchToken();
+        $token = $oauthToken->getAccessToken();
+        $lifetime = (int) $oauthToken->getExpiresIn() - self::ACCESS_TOKEN_EXPIRY_MARGIN_SECONDS;
+        if ($lifetime > 0) {
+            Mage::app()->saveCache(Mage::helper('core')->encrypt($token), $cacheKey, [self::CACHE_TAG], $lifetime);
+        }
+
+        return $token;
+    }
+
+    private function _getAccessTokenCacheKey(): string
+    {
+        $credentials = $this->config->getApiCredentials();
+
+        return 'paypal_access_token_' . hash(
+            'sha256',
+            $credentials['client_id'] . '|' . ($this->config->isSandbox() ? 'sandbox' : 'live'),
+        );
     }
 
     /**
@@ -355,6 +385,10 @@ class Mage_Paypal_Model_Api extends Varien_Object
         }
 
         if ($statusCode < 200 || $statusCode >= 300) {
+            if ($statusCode === 401) {
+                Mage::app()->removeCache($this->_getAccessTokenCacheKey());
+            }
+
             $message = $decodedResponse['message']
                 ?? $decodedResponse['error_description']
                 ?? $decodedResponse['name']

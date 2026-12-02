@@ -13,11 +13,14 @@ namespace OpenMage\Tests\Unit\Mage\Paypal\Model;
 
 use Mage;
 use Mage_Paypal_Model_Api as Subject;
+use Mage_Paypal_Model_Config;
 use Mage_Sales_Model_Order;
 use OpenMage\Tests\Unit\OpenMageTest;
+use PaypalServerSdkLib\Authentication\ClientCredentialsAuthManager;
 use PaypalServerSdkLib\Controllers\OrdersController;
 use PaypalServerSdkLib\Controllers\PaymentsController;
 use PaypalServerSdkLib\Http\ApiResponse;
+use PaypalServerSdkLib\Models\OAuthToken;
 use PaypalServerSdkLib\PaypalServerSdkClient;
 
 final class ApiTest extends OpenMageTest
@@ -86,5 +89,43 @@ final class ApiTest extends OpenMageTest
         $api->captureOrder('ORDER-1', Mage::getModel('sales/order'), 'REQ-1');
 
         self::assertSame('REQ-1', $sent[0]['paypalRequestId'] ?? null);
+    }
+
+    /**
+     * @group Model
+     */
+    public function testAccessTokenIsFetchedOnceAndCachedEncrypted(): void
+    {
+        $clientId = 'client-' . bin2hex(random_bytes(8));
+        $config = $this->createMock(Mage_Paypal_Model_Config::class);
+        $config->method('getApiCredentials')->willReturn(['client_id' => $clientId, 'client_secret' => 'secret']);
+        $config->method('isSandbox')->willReturn(true);
+        Mage::unregister('_singleton/paypal/config');
+        Mage::register('_singleton/paypal/config', $config);
+
+        $token = new OAuthToken('ACCESS-TOKEN-1', 'Bearer');
+        $token->setExpiresIn(32400);
+        $auth = $this->createMock(ClientCredentialsAuthManager::class);
+        $auth->expects(self::once())->method('fetchToken')->willReturn($token);
+        $client = $this->createMock(PaypalServerSdkClient::class);
+        $client->method('getClientCredentialsAuth')->willReturn($auth);
+
+        try {
+            $first = $this->getMockBuilder(Subject::class)->onlyMethods(['getClient'])->getMock();
+            $first->method('getClient')->willReturn($client);
+            $second = $this->getMockBuilder(Subject::class)->onlyMethods(['getClient'])->getMock();
+            $second->method('getClient')->willReturn($client);
+
+            self::assertSame('ACCESS-TOKEN-1', $first->getAccessToken());
+            self::assertSame('ACCESS-TOKEN-1', $second->getAccessToken());
+
+            $cacheKey = 'paypal_access_token_' . hash('sha256', $clientId . '|sandbox');
+            $cached = Mage::app()->loadCache($cacheKey);
+            self::assertIsString($cached);
+            self::assertStringNotContainsString('ACCESS-TOKEN-1', $cached);
+            Mage::app()->removeCache($cacheKey);
+        } finally {
+            Mage::unregister('_singleton/paypal/config');
+        }
     }
 }

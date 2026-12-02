@@ -9,6 +9,8 @@
 
 declare(strict_types=1);
 
+use Carbon\Carbon;
+
 class Mage_Paypal_Model_Webhook_Verifier
 {
     public const HEADER_AUTH_ALGO = 'PAYPAL-AUTH-ALGO';
@@ -24,6 +26,17 @@ class Mage_Paypal_Model_Webhook_Verifier
     public const VERIFY_ENDPOINT = '/v1/notifications/verify-webhook-signature';
 
     public const VERIFICATION_SUCCESS = 'SUCCESS';
+
+    private const ALLOWED_AUTH_ALGOS = ['SHA256withRSA'];
+
+    private const CERT_HOSTS_LIVE = ['api.paypal.com', 'api-m.paypal.com'];
+
+    private const CERT_HOSTS_SANDBOX = ['api.sandbox.paypal.com', 'api-m.sandbox.paypal.com'];
+
+    // PayPal keeps retrying a delivery for about three days, and may resend the original transmission time.
+    private const MAX_TRANSMISSION_AGE_SECONDS = 4 * 86400;
+
+    private const MAX_TRANSMISSION_CLOCK_SKEW_SECONDS = 600;
 
     /**
      * @var string[]
@@ -60,6 +73,7 @@ class Mage_Paypal_Model_Webhook_Verifier
     public function verify(array $headers, string $rawBody): bool
     {
         $normalizedHeaders = $this->extractRequiredHeaders($headers);
+        $this->assertPlausibleHeaders($normalizedHeaders);
         $webhookId = $this->config->getWebhookId();
         if ($webhookId === '') {
             throw new InvalidArgumentException('PayPal webhook ID is not configured.');
@@ -71,6 +85,39 @@ class Mage_Paypal_Model_Webhook_Verifier
         );
 
         return ($response['verification_status'] ?? null) === self::VERIFICATION_SUCCESS;
+    }
+
+    /**
+     * Cheap local checks, so a forged request does not cost a call to PayPal.
+     *
+     * @param array<string, string> $normalizedHeaders
+     */
+    private function assertPlausibleHeaders(array $normalizedHeaders): void
+    {
+        if (!in_array($normalizedHeaders[self::HEADER_AUTH_ALGO], self::ALLOWED_AUTH_ALGOS, true)) {
+            throw new InvalidArgumentException('Unsupported PayPal webhook signature algorithm.');
+        }
+
+        $certUrl = parse_url($normalizedHeaders[self::HEADER_CERT_URL]);
+        $certHosts = $this->config->isSandbox() ? self::CERT_HOSTS_SANDBOX : self::CERT_HOSTS_LIVE;
+        if (!is_array($certUrl)
+            || ($certUrl['scheme'] ?? '') !== 'https'
+            || !in_array(strtolower($certUrl['host'] ?? ''), $certHosts, true)
+            || isset($certUrl['port']) || isset($certUrl['user'])
+        ) {
+            throw new InvalidArgumentException('PayPal webhook certificate URL is not on a PayPal host.');
+        }
+
+        try {
+            $transmittedAt = Carbon::parse($normalizedHeaders[self::HEADER_TRANSMISSION_TIME])->getTimestamp();
+        } catch (Exception) {
+            throw new InvalidArgumentException('PayPal webhook transmission time is not a valid time.');
+        }
+
+        $age = Carbon::now()->getTimestamp() - $transmittedAt;
+        if ($age > self::MAX_TRANSMISSION_AGE_SECONDS || $age < -self::MAX_TRANSMISSION_CLOCK_SKEW_SECONDS) {
+            throw new InvalidArgumentException('PayPal webhook transmission time is outside the accepted window.');
+        }
     }
 
     /**

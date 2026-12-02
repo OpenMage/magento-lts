@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Paypal\Model\Webhook;
 
+use Carbon\Carbon;
 use InvalidArgumentException;
 use Mage;
 use Mage_Paypal_Model_Api;
@@ -22,6 +23,42 @@ use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Paypal\Model\Webhook\VerifierTr
 final class VerifierTest extends OpenMageTest
 {
     use VerifierTrait;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow('2026-05-19T12:01:00Z');
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    /**
+     * @dataProvider provideHeadersFailingThePrechecks
+     * @param array<string, string> $overrides
+     */
+    public function testVerifyRejectsImplausibleHeadersWithoutCallingPaypal(array $overrides, bool $isSandbox = false): void
+    {
+        $api = $this->createMock(Mage_Paypal_Model_Api::class);
+        $api->expects(self::never())->method('postPaypalRest');
+
+        $config = $this->createMock(Mage_Paypal_Model_Config::class);
+        $config->method('getWebhookId')->willReturn('WH-123');
+        $config->method('isSandbox')->willReturn($isSandbox);
+
+        $this->expectException(InvalidArgumentException::class);
+
+        (new Subject($api, $config))->verify($overrides + [
+            Subject::HEADER_AUTH_ALGO         => 'SHA256withRSA',
+            Subject::HEADER_CERT_URL          => 'https://api-m.paypal.com/v1/notifications/certs/CERT-1',
+            Subject::HEADER_TRANSMISSION_ID   => 'transmission-id',
+            Subject::HEADER_TRANSMISSION_SIG  => 'signature',
+            Subject::HEADER_TRANSMISSION_TIME => '2026-05-19T12:00:00Z',
+        ], '{"id":"WH-EVENT-1"}');
+    }
 
     /**
      * @dataProvider provideRequiredHeadersData
