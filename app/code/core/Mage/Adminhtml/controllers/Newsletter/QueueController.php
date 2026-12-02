@@ -59,6 +59,7 @@ class Mage_Adminhtml_Newsletter_QueueController extends Mage_Adminhtml_Controlle
             $this->getResponse()->setRedirect($this->getUrl('*/newsletter_queue'));
         }
 
+        Mage::helper('adminhtml')->addPreviewSandboxHeader($this->getResponse());
         $this->loadLayout('newsletter_queue_preview');
         $this->renderLayout();
     }

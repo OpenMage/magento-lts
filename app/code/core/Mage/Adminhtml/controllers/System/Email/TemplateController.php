@@ -207,6 +207,7 @@ class Mage_Adminhtml_System_Email_TemplateController extends Mage_Adminhtml_Cont
      */
     public function previewAction()
     {
+        Mage::helper('adminhtml')->addPreviewSandboxHeader($this->getResponse());
         $this->loadLayout('systemPreview');
         $this->renderLayout();
     }

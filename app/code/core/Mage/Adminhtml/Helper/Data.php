@@ -26,6 +26,12 @@ class Mage_Adminhtml_Helper_Data extends Mage_Adminhtml_Helper_Help_Mapping
 
     public const XML_PATH_ADMINHTML_SECURITY_USE_FORM_KEY = 'admin/security/use_form_key';
 
+    /**
+     * Policy for responses that show rendered email or newsletter content: no script, an opaque origin, and
+     * links that may still open in a new window
+     */
+    public const PREVIEW_CONTENT_SECURITY_POLICY = 'sandbox allow-popups allow-popups-to-escape-sandbox';
+
     protected $_moduleName = 'Mage_Adminhtml';
 
     /** @deprecated */
@@ -144,5 +150,16 @@ class Mage_Adminhtml_Helper_Data extends Mage_Adminhtml_Helper_Help_Mapping
     public function isEnabledSecurityKeyUrl()
     {
         return Mage::getStoreConfigFlag(self::XML_PATH_ADMINHTML_SECURITY_USE_FORM_KEY);
+    }
+
+    /**
+     * Sandbox a response that shows rendered email or newsletter content
+     *
+     * Template text, variables, store configuration and CMS blocks all reach a rendered email, so its preview must
+     * not run script with the admin session, wherever the browser loads it (frame, new window or direct URL).
+     */
+    public function addPreviewSandboxHeader(Zend_Controller_Response_Abstract $response): void
+    {
+        $response->setHeader('Content-Security-Policy', self::PREVIEW_CONTENT_SECURITY_POLICY);
     }
 }

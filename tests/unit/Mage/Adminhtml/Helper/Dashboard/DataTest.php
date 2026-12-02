@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Helper\Dashboard;
 
+use Generator;
 use Override;
 use Mage;
 use Mage_Adminhtml_Helper_Dashboard_Data as Subject;
@@ -62,6 +63,37 @@ final class DataTest extends OpenMageTest
             '2y'  => self::$subject->__('2YTD'),
         ];
         self::assertSame($expectedResult, self::$subject->getDatePeriods());
+    }
+
+    /**
+     * The chart type is printed into the dashboard script: only the chart type options are used
+     *
+     * @dataProvider provideChartType
+     * @covers Mage_Adminhtml_Helper_Dashboard_Data::getChartType()
+     * @group Helper
+     */
+    public function testGetChartType(?string $configValue, string $expected): void
+    {
+        $store = Mage::app()->getStore();
+        $previous = $store->getConfig(Subject::XML_PATH_CHART_TYPE);
+        $store->setConfig(Subject::XML_PATH_CHART_TYPE, $configValue);
+
+        try {
+            self::assertSame($expected, self::$subject->getChartType());
+        } finally {
+            $store->setConfig(Subject::XML_PATH_CHART_TYPE, $previous);
+        }
+    }
+
+    public static function provideChartType(): Generator
+    {
+        yield 'bar' => ['bar', 'bar'];
+        yield 'line' => ['line', 'line'];
+        yield 'not set' => [null, 'bar'];
+        yield 'empty' => ['', 'bar'];
+        yield 'unknown type' => ['pie', 'bar'];
+        yield 'quote' => ['bar",x:alert(1),y:"', 'bar'];
+        yield 'script end tag' => ['bar</script><script>alert(1)</script>', 'bar'];
     }
 
     /**
