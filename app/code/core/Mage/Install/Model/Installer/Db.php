@@ -97,12 +97,12 @@ class Mage_Install_Model_Installer_Db extends Mage_Install_Model_Installer_Abstr
         }
 
         //make all table prefix to lower letter
-        if ($data['db_prefix'] != '') {
+        if (is_string($data['db_prefix']) && $data['db_prefix'] !== '') {
             $data['db_prefix'] = strtolower($data['db_prefix']);
         }
 
         //check table prefix
-        if ($data['db_prefix'] != '' && !preg_match('/^[a-z]+[a-z0-9_]*$/', $data['db_prefix'])) {
+        if (is_string($data['db_prefix']) && $data['db_prefix'] !== '' && !preg_match('/^[a-z]+[a-z0-9_]*$/', $data['db_prefix'])) {
             Mage::throwException(
                 Mage::helper('install')->__('The table prefix should contain only letters (a-z), numbers (0-9) or underscores (_), the first character should be a letter.'),
             );
@@ -115,18 +115,14 @@ class Mage_Install_Model_Installer_Db extends Mage_Install_Model_Installer_Abstr
         }
 
         //set db type according the db model
-        if (!isset($data['db_type'])) {
-            $data['db_type'] = (string) Mage::getConfig()
-                ->getNode(sprintf('install/databases/%s/type', $data['db_model']));
-        }
+        $data['db_type'] ??= (string) Mage::getConfig()
+            ->getNode(sprintf('install/databases/%s/type', $data['db_model']));
 
         $dbResource = $this->_getDbResource($data['db_model']);
         $data['db_pdo_type'] = $dbResource->getPdoType();
 
-        if (!isset($data['db_init_statemants'])) {
-            $data['db_init_statemants'] = (string) Mage::getConfig()
-                ->getNode(sprintf('install/databases/%s/initStatements', $data['db_model']));
-        }
+        $data['db_init_statemants'] ??= (string) Mage::getConfig()
+            ->getNode(sprintf('install/databases/%s/initStatements', $data['db_model']));
 
         return $data;
     }

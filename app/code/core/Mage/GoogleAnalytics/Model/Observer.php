@@ -67,7 +67,7 @@ class Mage_GoogleAnalytics_Model_Observer
             }
         }
 
-        if ($addedQty || $removedQty) {
+        if ($addedQty > 0 || $removedQty > 0) {
             $product = $item->getProduct();
             $attribute = $product->getResource()->getAttribute('manufacturer');
             $manufacturer = $attribute ? $attribute->getFrontend()->getValue($product) : '';
@@ -75,19 +75,19 @@ class Mage_GoogleAnalytics_Model_Observer
                 'id' => $product->getId(),
                 'sku' => $product->getSku(),
                 'name' => $product->getName(),
-                'qty' => $addedQty ?: $removedQty,
+                'qty' => $addedQty > 0 ? $addedQty : $removedQty,
                 'price' => $product->getFinalPrice(),
                 'manufacturer' => $manufacturer,
                 'category' => Mage::helper('googleanalytics')->getLastCategoryName($product),
             ];
 
             $session = Mage::getSingleton('core/session');
-            if ($addedQty) {
-                $addedProducts = $session->getAddedProductsForAnalytics() ?: [];
+            if ($addedQty > 0) {
+                $addedProducts = $session->getAddedProductsForAnalytics() ?? [];
                 $addedProducts[] = $dataForAnalytics;
                 $session->setAddedProductsForAnalytics($addedProducts);
             } else {
-                $removedProducts = $session->getRemovedProductsForAnalytics() ?: [];
+                $removedProducts = $session->getRemovedProductsForAnalytics() ?? [];
                 $removedProducts[] = $dataForAnalytics;
                 $session->setRemovedProductsForAnalytics($removedProducts);
             }

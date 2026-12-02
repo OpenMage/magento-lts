@@ -11,6 +11,7 @@
  * Mysqli database connector
  *
  * @package    Mage_Db
+ * @deprecated unused by OpenMage
  */
 class Mage_DB_Mysqli
 {
@@ -161,9 +162,7 @@ class Mage_DB_Mysqli
         $out = [];
         while ($row = $res->fetch_array(MYSQLI_ASSOC)) {
             if ($arrayMode) {
-                if (!isset($out[$row[$key]])) {
-                    $out[$row[$key]] = [];
-                }
+                $out[$row[$key]] ??= [];
 
                 $out[$row[$key]][] = $row;
             } else {

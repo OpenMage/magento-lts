@@ -220,6 +220,7 @@ class Mage_Adminhtml_Sales_OrderController extends Mage_Adminhtml_Controller_Act
      */
     public function reviewPaymentAction()
     {
+        $order = null;
         try {
             if (!$order = $this->_initOrder()) {
                 return;
@@ -253,7 +254,11 @@ class Mage_Adminhtml_Sales_OrderController extends Mage_Adminhtml_Controller_Act
             Mage::logException($exception);
         }
 
-        $this->_redirect('*/sales_order/view', ['order_id' => $order->getId()]);
+        if ($order !== null) {
+            $this->_redirect('*/sales_order/view', ['order_id' => $order->getId()]);
+        } else {
+            $this->_redirect('*/*/');
+        }
     }
 
     /**
@@ -602,6 +607,7 @@ class Mage_Adminhtml_Sales_OrderController extends Mage_Adminhtml_Controller_Act
     {
         $orderIds = $this->getRequest()->getPost('order_ids');
         if (is_array($orderIds) && $orderIds !== []) {
+            $canViewCreditmemos = $this->_canViewCreditmemos();
             foreach ($orderIds as $orderId) {
                 $invoices = Mage::getResourceModel('sales/order_invoice_collection')
                     ->setOrderFilter($orderId)
@@ -627,6 +633,10 @@ class Mage_Adminhtml_Sales_OrderController extends Mage_Adminhtml_Controller_Act
                         $pages = Mage::getModel('sales/order_pdf_shipment')->getPdf($shipments);
                         $pdf->pages = array_merge($pdf->pages, $pages->pages);
                     }
+                }
+
+                if (!$canViewCreditmemos) {
+                    continue;
                 }
 
                 $creditmemos = Mage::getResourceModel('sales/order_creditmemo_collection')
@@ -690,19 +700,53 @@ class Mage_Adminhtml_Sales_OrderController extends Mage_Adminhtml_Controller_Act
     #[Override]
     protected function _isAllowed(): bool
     {
+        $session = Mage::getSingleton('admin/session');
         $action = strtolower($this->getRequest()->getActionName());
-        $aclResource = match ($action) {
-            'hold' => 'sales/order/actions/hold',
-            'unhold' => 'sales/order/actions/unhold',
-            'email' => 'sales/order/actions/email',
-            'cancel' => 'sales/order/actions/cancel',
-            'view' => 'sales/order/actions/view',
-            'addcomment' => 'sales/order/actions/comment',
-            'creditmemos' => 'sales/order/actions/creditmemo',
-            'reviewpayment' => 'sales/order/actions/review_payment',
-            default => 'sales/order',
+
+        // These actions show order content, which the order view shows only to the View permission.
+        // The role editor grants sales/order with every Orders action, so it is never enough for them.
+        $viewActions = [
+            'pdfinvoices', 'pdfshipments', 'pdfcreditmemos', 'pdfdocs', 'commentshistory', 'addcomment',
+            'invoices', 'shipments', 'creditmemos', 'transactions',
+        ];
+        if (in_array($action, $viewActions, true) && !$session->isAllowed('sales/order/actions/view')) {
+            return false;
+        }
+
+        // Mass and alternate actions require the same resource as their single-order counterpart
+        return match ($action) {
+            'pdfcreditmemos' => $this->_canViewCreditmemos(),
+            // The document tab grids need the permission that shows their tab in the order view
+            'invoices' => $session->isAllowed('sales/invoice'),
+            'shipments' => $session->isAllowed('sales/shipment'),
+            'creditmemos' => $session->isAllowed('sales/creditmemo'),
+            'transactions' => $session->isAllowed('sales/transactions'),
+            // Invoices and packing slips print the data the order view shows (pdfdocs skips credit memos itself)
+            'pdfinvoices', 'pdfshipments', 'pdfdocs', 'commentshistory' => true,
+            'hold', 'masshold' => $session->isAllowed('sales/order/actions/hold'),
+            'unhold', 'massunhold' => $session->isAllowed('sales/order/actions/unhold'),
+            'email' => $session->isAllowed('sales/order/actions/email'),
+            'cancel', 'masscancel' => $session->isAllowed('sales/order/actions/cancel'),
+            'view' => $session->isAllowed('sales/order/actions/view'),
+            // The response renders the comment history
+            'addcomment' => $session->isAllowed('sales/order/actions/comment'),
+            'reviewpayment' => $session->isAllowed('sales/order/actions/review_payment'),
+            // The order view shows the Void button to the Invoice permission
+            'voidpayment' => $session->isAllowed('sales/order/actions/invoice'),
+            'address', 'addresssave' => $session->isAllowed('sales/order/actions/edit'),
+            default => $session->isAllowed('sales/order'),
         };
-        return Mage::getSingleton('admin/session')->isAllowed($aclResource);
+    }
+
+    /**
+     * Whether the current admin may see credit memo documents
+     *
+     * Either the order view's Credit Memos tab or the Credit Memos grid grants it.
+     */
+    protected function _canViewCreditmemos(): bool
+    {
+        $session = Mage::getSingleton('admin/session');
+        return $session->isAllowed('sales/order/actions/creditmemo') || $session->isAllowed('sales/creditmemo');
     }
 
     /**

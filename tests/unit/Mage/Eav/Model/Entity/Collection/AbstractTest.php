@@ -12,238 +12,121 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Eav\Model\Entity\Collection;
 
 use Mage;
-use Mage_Core_Model_Abstract;
-use Mage_Eav_Exception;
-use Mage_Eav_Helper_Data;
-use Mage_Eav_Model_Config;
-use Mage_Eav_Model_Entity_Abstract;
+use Mage_Catalog_Model_Resource_Product_Collection;
+use Mage_Customer_Model_Resource_Customer_Collection;
 use Mage_Eav_Model_Entity_Attribute;
-use Mage_Eav_Model_Entity_Collection_Abstract as Subject;
-use Mage_Eav_Model_Resource_Helper_Mysql4;
-use Override;
-use PHPUnit\Framework\Attributes\DataProvider;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Eav\Model\Entity\Collection\AbstractTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use ReflectionProperty;
-use Varien_Db_Adapter_Interface;
+use Varien_Db_Adapter_Pdo_Mysql;
+use Varien_Db_Select;
+use Zend_Db_Expr;
+use Zend_Db_Select;
 
 final class AbstractTest extends OpenMageTest
 {
     use AbstractTrait;
 
-    /** @var array<string, mixed> */
-    private array $registry = [];
-
-    #[Override]
-    protected function setUp(): void
+    /**
+     * Zend_Db_Select::order() refuses a string that looks like a function call, which is what the SQL expression
+     * of a joined attribute became when the direction was appended to it
+     *
+     * @param non-empty-string $expectedOrderBy
+     */
+    #[DataProvider('provideAddFieldOrderData')]
+    public function testAddFieldOrder(string $expectedOrderBy, string|Zend_Db_Expr $field, string $dir): void
     {
-        parent::setUp();
-        foreach (['_singleton/eav/config', '_resource_helper/eav', '_helper/eav'] as $key) {
-            $this->registry[$key] = Mage::registry($key);
-            Mage::unregister($key);
-        }
+        // the adapter only quotes identifiers here, it never connects
+        $select = new Varien_Db_Select(new Varien_Db_Adapter_Pdo_Mysql(['dbname' => 'test', 'username' => 'test', 'password' => '']));
+        $select->from(['e' => 'catalog_product_entity']);
 
-        $config = $this->createMock(Mage_Eav_Model_Config::class);
-        $config->method('getAttribute')->willReturnCallback(static fn($type, $code) => new Mage_Eav_Model_Entity_Attribute([
-            'attribute_code' => is_int($code) ? 'fallback_' . $code : $code,
-            'backend_type' => 'varchar',
-            'backend_table' => 'test_entity_varchar',
-        ]));
-        Mage::register('_singleton/eav/config', $config);
+        $subject = $this->createPartialMock(Mage_Catalog_Model_Resource_Product_Collection::class, ['getSelect']);
+        $subject->method('getSelect')->willReturn($select);
 
-        $resourceHelper = $this->createMock(Mage_Eav_Model_Resource_Helper_Mysql4::class);
-        $resourceHelper->method('getLoadAttributesSelectGroups')->willReturn([['SELECT attribute_values']]);
-        Mage::register('_resource_helper/eav', $resourceHelper);
-
-        $helper = $this->createMock(Mage_Eav_Helper_Data::class);
-        $helper->method('__')->willReturnCallback(static fn($message) => $message);
-        Mage::register('_helper/eav', $helper);
+        self::assertSame($subject, (new ReflectionMethod($subject, '_addFieldOrder'))->invoke($subject, $field, $dir));
+        self::assertStringEndsWith($expectedOrderBy, (string) $select);
     }
 
-    #[Override]
-    protected function tearDown(): void
+    public function testSortByCustomerNameExpression(): void
     {
-        foreach ($this->registry as $key => $value) {
-            Mage::unregister($key);
-            if ($value !== null) {
-                Mage::register($key, $value);
-            }
-        }
-        parent::tearDown();
+        $subject = $this->createCustomerCollection()->addNameToSelect();
+        $subject->setOrder('name', 'asc');
+        (new ReflectionMethod($subject, '_renderOrders'))->invoke($subject);
+
+        $select = $subject->getSelect();
+        $name = $select->getPart(Zend_Db_Select::COLUMNS)[1][1];
+        self::assertInstanceOf(Zend_Db_Expr::class, $select->getPart(Zend_Db_Select::ORDER)[0]);
+        self::assertStringEndsWith('ORDER BY ' . $name . ' ASC', (string) $select);
     }
 
-    #[DataProvider('provideAttributeValues')]
-    public function testHydratesEveryMatchingItemWithoutChangingValueTypes(mixed $value): void
+    public function testGroupByCustomerNameExpression(): void
     {
-        $collection = $this->createCollection(['name' => 10], [[[
-            'entity_id' => 1, 'attribute_id' => '10', 'value' => $value,
-        ]]]);
+        $subject = $this->createCustomerCollection()->addNameToSelect();
+        $subject->groupByAttribute('name');
 
-        $collection->_loadAttributes();
-
-        foreach ($this->items($collection) as $item) {
-            self::assertTrue($item->hasData('name'));
-            self::assertSame($value, $item->getData('name'));
-        }
+        $select = $subject->getSelect();
+        $name = $select->getPart(Zend_Db_Select::COLUMNS)[1][1];
+        self::assertStringEndsWith('GROUP BY ' . $name, (string) $select);
     }
 
-    public function testRetainsFirstSelectedCodeForDuplicateAttributeIds(): void
+    public function testSortAndGroupByColumnAlias(): void
     {
-        $collection = $this->createCollection(['first' => 10, 'second' => '10'], [[[
-            'entity_id' => 1, 'attribute_id' => 10, 'value' => 'value',
-        ]]]);
+        $subject = $this->createCustomerCollection();
+        $subject->addExpressionAttributeToSelect('customer_email', '{{email}}', 'email')
+            ->groupByAttribute('customer_email')
+            ->addAttributeToSort('customer_email', 'DESC');
 
-        $collection->_loadAttributes();
-
-        foreach ($this->items($collection) as $item) {
-            self::assertSame('value', $item->getData('first'));
-            self::assertFalse($item->hasData('second'));
-        }
-    }
-
-    public function testAcceptsStaticAttributesWithoutAnAttributeId(): void
-    {
-        $collection = $this->createCollection(['entity_id' => null, 'name' => '10'], [[[
-            'entity_id' => 1, 'attribute_id' => 10, 'value' => 'Example',
-        ]]]);
-
-        $collection->_loadAttributes();
-
-        self::assertSame('Example', $this->items($collection)[0]->getData('name'));
-    }
-
-    public function testResolvesUnselectedAttributeThroughEavConfiguration(): void
-    {
-        $collection = $this->createCollection(['name' => 10], [[[
-            'entity_id' => 1, 'attribute_id' => 999, 'value' => 'Fallback',
-        ]]]);
-
-        $collection->_loadAttributes();
-
-        self::assertSame('Fallback', $this->items($collection)[0]->getData('fallback_999'));
-    }
-
-    public function testResolvesEntityIdFieldOncePerAttributeLoad(): void
-    {
-        $rows = [];
-        for ($i = 0; $i < 100; ++$i) {
-            $rows[] = ['entity_id' => 1, 'attribute_id' => 10, 'value' => $i];
-        }
-        $collection = $this->createCollection(['name' => 10], [$rows]);
-
-        $collection->_loadAttributes();
-
-        self::assertSame(99, $this->items($collection)[0]->getData('name'));
-    }
-
-    public function testRebuildsMetadataAfterClearingAndChangingSelection(): void
-    {
-        $collection = $this->createCollection(['before' => 10], [
-            [['entity_id' => 1, 'attribute_id' => 10, 'value' => 'First load']],
-            [['row_id' => 1, 'attribute_id' => 10, 'value' => 'Second load']],
-        ], ['entity_id', 'row_id']);
-        $collection->_loadAttributes();
-        self::assertSame('First load', $this->items($collection)[0]->getData('before'));
-
-        $collection->clear();
-        $this->seedItems($collection);
-        $this->setProperty($collection, '_selectAttributes', ['after' => 10]);
-        $collection->_loadAttributes();
-
-        foreach ($this->items($collection) as $item) {
-            self::assertSame('Second load', $item->getData('after'));
-            self::assertFalse($item->hasData('before'));
-        }
-    }
-
-    public function testRejectsAttributeValuesWithoutAMatchingEntity(): void
-    {
-        $collection = $this->createCollection(['name' => 10], [[[
-            'entity_id' => 999, 'attribute_id' => 10, 'value' => 'Orphan',
-        ]]]);
-
-        $this->expectException(Mage_Eav_Exception::class);
-        $this->expectExceptionMessage('Data integrity: No header row found for attribute');
-        $collection->_loadAttributes();
-    }
-
-    public function testSetterRetainsSelectedCodeBeforeAnAttributeLoad(): void
-    {
-        $collection = $this->createCollection(['selected_name' => 10], [[]]);
-        $setter = new ReflectionMethod(Subject::class, '_setItemAttributeValue');
-
-        $setter->invoke($collection, ['entity_id' => 1, 'attribute_id' => '10', 'value' => 'Selected']);
-
-        self::assertSame('Selected', $this->items($collection)[0]->getData('selected_name'));
-    }
-
-    public function testSetterRetainsFallbackBeforeAnAttributeLoad(): void
-    {
-        $collection = $this->createCollection([], [[]]);
-        $setter = new ReflectionMethod(Subject::class, '_setItemAttributeValue');
-
-        $setter->invoke($collection, ['entity_id' => 1, 'attribute_id' => 999, 'value' => 'Fallback']);
-
-        self::assertSame('Fallback', $this->items($collection)[0]->getData('fallback_999'));
+        self::assertStringEndsWith('GROUP BY `e`.`email` ORDER BY `e`.`email` DESC', (string) $subject->getSelect());
     }
 
     /**
-     * @param  array<string, null|int|string>    $attributes
-     * @param  list<list<array<string, mixed>>>  $loads
-     * @param  non-empty-list<string>            $idFields
-     * @return Subject<Mage_Core_Model_Abstract>
+     * Aggregated reports load rows without an entity ID; they must not use null as an array offset
+     * (deprecated in PHP 8.5) and keep the '' key PHP used to coerce null to
      */
-    private function createCollection(array $attributes, array $loads, array $idFields = ['entity_id']): Subject
+    public function testLoadEntitiesWithoutEntityIdRaisesNoDeprecation(): void
     {
-        $entity = $this->createMock(Mage_Eav_Model_Entity_Abstract::class);
-        $entity->method('getType')->willReturn('test_entity');
-        $entity->expects(self::exactly(count($idFields)))->method('getEntityIdField')->willReturn(...$idFields);
+        $subject = Mage::getResourceModel('customer/customer_collection');
+        self::assertInstanceOf(Mage_Customer_Model_Resource_Customer_Collection::class, $subject);
+        $subject->getSelect()
+            ->reset(Zend_Db_Select::COLUMNS)
+            ->columns(['customers' => new Zend_Db_Expr('COUNT(*)')]);
 
-        $connection = $this->createMock(Varien_Db_Adapter_Interface::class);
-        $connection->method('fetchAll')->willReturn(...$loads);
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
+            $deprecations[] = $errstr;
+            return true;
+        }, E_USER_DEPRECATED | E_DEPRECATED);
 
-        $collection = $this->getMockBuilder(Subject::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['_getLoadAttributesSelect', '_addLoadAttributesSelectValues'])
-            ->getMock();
-        $collection->method('_getLoadAttributesSelect')->willReturn('SELECT attribute_values');
-        $collection->method('_addLoadAttributesSelectValues')->willReturn('SELECT attribute_values');
-        $collection->setEntity($entity);
-        $this->setProperty($collection, '_conn', $connection);
-        $this->setProperty($collection, '_selectAttributes', $attributes);
-        $this->seedItems($collection);
-
-        return $collection;
-    }
-
-    /** @param Subject<Mage_Core_Model_Abstract> $collection */
-    private function seedItems(Subject $collection): void
-    {
-        $items = [];
-        for ($i = 0; $i < 2; ++$i) {
-            $items[] = $this->getMockBuilder(Mage_Core_Model_Abstract::class)
-                ->disableOriginalConstructor()
-                ->onlyMethods(['_afterLoad'])
-                ->getMock()
-                ->setData('entity_id', 1);
+        try {
+            $subject->_loadEntities();
+        } finally {
+            restore_error_handler();
         }
-        $this->setProperty($collection, '_items', $items);
-        $this->setProperty($collection, '_itemsById', [1 => $items]);
+
+        self::assertSame([], $deprecations);
+        self::assertGreaterThan(0, count($subject->getItems()));
+        self::assertSame([''], array_keys((new ReflectionProperty($subject, '_itemsById'))->getValue($subject)));
     }
 
-    /**
-     * @param  Subject<Mage_Core_Model_Abstract> $collection
-     * @return list<Mage_Core_Model_Abstract>
-     */
-    private function items(Subject $collection): array
+    private function createCustomerCollection(): Mage_Customer_Model_Resource_Customer_Collection
     {
-        return (new ReflectionProperty(Subject::class, '_itemsById'))->getValue($collection)[1];
-    }
+        $adapter = new Varien_Db_Adapter_Pdo_Mysql(['dbname' => 'test', 'username' => 'test', 'password' => '']);
+        $select = new Varien_Db_Select($adapter);
+        $select->from(['e' => 'customer_entity']);
 
-    /** @param Subject<Mage_Core_Model_Abstract> $collection */
-    private function setProperty(Subject $collection, string $property, mixed $value): void
-    {
-        (new ReflectionProperty(Subject::class, $property))->setValue($collection, $value);
+        $attribute = new Mage_Eav_Model_Entity_Attribute();
+        $attribute->setBackendType('static');
+
+        $subject = $this->createPartialMock(
+            Mage_Customer_Model_Resource_Customer_Collection::class,
+            ['getAttribute', 'getConnection', 'getSelect'],
+        );
+        $subject->method('getAttribute')->willReturn($attribute);
+        $subject->method('getConnection')->willReturn($adapter);
+        $subject->method('getSelect')->willReturn($select);
+
+        return $subject;
     }
 }

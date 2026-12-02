@@ -101,6 +101,10 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
         if (is_null($targetChild)) {
             // if child target is not found create new and descend
             $targetChild = $this->addChild($sourceName, null, $elmNamespace);
+            if (is_null($targetChild)) {
+                return $this;
+            }
+
             $targetChild->setParent($this);
             foreach ($this->getAttributes($source) as $namespace => $attributes) {
                 foreach ($attributes as $key => $value) {
@@ -114,6 +118,10 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
                     $targetChild->addAttribute($key, $this->xmlentities($value), $namespace);
                 }
             }
+        }
+
+        if (!$targetChild instanceof Mage_Api_Model_Wsdl_Config_Element) {
+            return $this;
         }
 
         foreach ($sourceChildren as $elmNamespace => $children) {
@@ -220,7 +228,7 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
 
         // simplexml bug: @attributes is in children() but invisible in foreach
         foreach (self::_getChildren($this) as $children) {
-            foreach ($children as $ignored) {
+            foreach ($children as $ignored) { /** @phpstan-ignore foreach.unusedValue */
                 return true;
             }
         }

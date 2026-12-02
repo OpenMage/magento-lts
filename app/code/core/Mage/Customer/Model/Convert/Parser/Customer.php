@@ -137,9 +137,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
      */
     public function getStoreId()
     {
-        if (is_null($this->_storeId)) {
-            $this->_storeId = $this->getStore()->getId();
-        }
+        $this->_storeId ??= $this->getStore()->getId();
 
         return $this->_storeId;
     }
@@ -150,9 +148,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
      */
     public function getStoreById($storeId)
     {
-        if (is_null($this->_stores)) {
-            $this->_stores = Mage::app()->getStores(true);
-        }
+        $this->_stores ??= Mage::app()->getStores(true);
 
         return $this->_stores[$storeId] ?? false;
     }
@@ -165,9 +161,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
      */
     public function getWebsiteById($websiteId)
     {
-        if (is_null($this->_websites)) {
-            $this->_websites = Mage::app()->getWebsites(true);
-        }
+        $this->_websites ??= Mage::app()->getWebsites(true);
 
         return $this->_websites[$websiteId] ?? false;
     }
@@ -180,9 +174,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
      */
     public function getAttribute($code)
     {
-        if (!isset($this->_attributes[$code])) {
-            $this->_attributes[$code] = $this->getCustomerModel()->getResource()->getAttribute($code);
-        }
+        $this->_attributes[$code] ??= $this->getCustomerModel()->getResource()->getAttribute($code);
 
         return $this->_attributes[$code];
     }
@@ -202,17 +194,34 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     }
 
     /**
+     * Customer fields the export never writes
+     *
+     * The system fields of the customer_dataflow fieldset, and the account's one-time tokens (password-reset
+     * token and confirmation key), which would let whoever reads the file take over the account.
+     *
+     * @return string[]
+     */
+    protected function _getUnparseSkippedFields(): array
+    {
+        $fields = [];
+        foreach ($this->getFields() as $code => $node) {
+            if ($node->is('system')) {
+                $fields[] = (string) $code;
+            }
+        }
+
+        /** @var Mage_Customer_Helper_Data $helper */
+        $helper = Mage::helper('customer');
+        return array_values(array_unique(array_merge($fields, $helper->getAccountTokenAttributeCodes())));
+    }
+
+    /**
      * @return $this
      * @throws Mage_Core_Exception
      */
     public function unparse()
     {
-        $systemFields = [];
-        foreach ($this->getFields() as $code => $node) {
-            if ($node->is('system')) {
-                $systemFields[] = $code;
-            }
-        }
+        $skippedFields = $this->_getUnparseSkippedFields();
 
         $entityIds = $this->getData();
 
@@ -238,7 +247,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
                     continue;
                 }
 
-                if (in_array($field, $systemFields)) {
+                if (in_array($field, $skippedFields)) {
                     continue;
                 }
 

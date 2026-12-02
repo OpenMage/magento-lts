@@ -17,11 +17,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/controllers/DownloadController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Dead catch - Mage_Core_Exception is never thrown in the try block.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Payment/Model/Recurring/Profile.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Dead catch - Exception is never thrown in the try block.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Controller/Abstract.php',

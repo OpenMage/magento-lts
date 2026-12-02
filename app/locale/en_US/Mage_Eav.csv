@@ -110,6 +110,8 @@
 "System","System"
 "Text Area","Text Area"
 "Text Field","Text Field"
+"The attribute set name cannot be empty.","The attribute set name cannot be empty."
+"The attribute set name is not valid.","The attribute set name is not valid."
 "The value of attribute ""%s"" contains invalid data.","The value of attribute ""%s"" contains invalid data."
 "The value of attribute ""%s"" must be unique","The value of attribute ""%s"" must be unique"
 "The value of attribute ""%s"" must be unique.","The value of attribute ""%s"" must be unique."

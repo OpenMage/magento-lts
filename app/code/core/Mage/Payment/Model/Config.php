@@ -115,7 +115,7 @@ class Mage_Payment_Model_Config
     /**
      * Retrieve list of months translation
      *
-     * @return array
+     * @return array<int, string>
      */
     public function getMonths()
     {
@@ -131,7 +131,7 @@ class Mage_Payment_Model_Config
     /**
      * Retrieve array of available years
      *
-     * @return array
+     * @return array<int, int>
      */
     public function getYears()
     {
@@ -155,13 +155,9 @@ class Mage_Payment_Model_Config
      */
     public static function compareCcTypes($sortA, $sortB)
     {
-        if (!isset($sortA['order'])) {
-            $sortA['order'] = 0;
-        }
+        $sortA['order'] ??= 0;
 
-        if (!isset($sortB['order'])) {
-            $sortB['order'] = 0;
-        }
+        $sortB['order'] ??= 0;
 
         if ($sortA['order'] == $sortB['order']) {
             return 0;

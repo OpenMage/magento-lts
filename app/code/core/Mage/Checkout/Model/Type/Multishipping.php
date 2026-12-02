@@ -200,19 +200,21 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
      *      )
      * )
      *
-     * @param  array $info
+     * Every row is validated before the quote is changed, so a refused request leaves the quote as it was.
+     *
+     * @param  array               $info
      * @return $this
+     * @throws Mage_Core_Exception
      */
     public function setShippingItemsInformation($info)
     {
         if (is_array($info)) {
+            $rows = $this->_prepareShippingItemsInformation($info);
             $allQty = 0;
             $itemsInfo = [];
-            foreach ($info as $itemData) {
-                foreach ($itemData as $quoteItemId => $data) {
-                    $allQty += $data['qty'];
-                    $itemsInfo[$quoteItemId] = $data;
-                }
+            foreach ($rows as [$quoteItemId, $data]) {
+                $allQty += $data['qty'];
+                $itemsInfo[$quoteItemId] = $data;
             }
 
             $maxQty = Mage::getStoreConfigAsInt('shipping/option/checkout_multiple_maximum_qty');
@@ -226,10 +228,8 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
                 $quote->removeAddress($address->getId());
             }
 
-            foreach ($info as $itemData) {
-                foreach ($itemData as $quoteItemId => $data) {
-                    $this->_addShippingItem($quoteItemId, $data);
-                }
+            foreach ($rows as [$quoteItemId, $data]) {
+                $this->_addShippingItem($quoteItemId, $data);
             }
 
             /**
@@ -269,6 +269,8 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
                 }
             }
 
+            // nothing has been saved yet: a mismatch leaves the stored quote unchanged
+            $this->_validateShippingItemsQty(false);
             $this->save();
             Mage::dispatchEvent('checkout_type_multishipping_set_shipping_items', ['quote' => $quote]);
         }
@@ -277,16 +279,181 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
     }
 
     /**
+     * Validate the posted rows of setShippingItemsInformation() before any of them changes the quote
+     *
+     * Each row must have a whole, non-negative quantity. A shipped (not virtual) item with a quantity must name
+     * one of the customer's own addresses. Rows can name only the cart lines the customer sees: the items of a
+     * bundle or configurable product follow their parent. Rows of items no longer in the cart are skipped.
+     *
+     * @param  array<int|string, mixed>                                   $info
+     * @return list<array{0: int, 1: array{qty: int, address: null|int}}>
+     * @throws Mage_Core_Exception
+     */
+    protected function _prepareShippingItemsInformation($info)
+    {
+        $rows = [];
+        $addressIds = [];
+        foreach ($info as $itemData) {
+            if (!is_array($itemData)) {
+                Mage::throwException(Mage::helper('checkout')->__('Please check shipping address information.'));
+            }
+
+            foreach ($itemData as $quoteItemId => $data) {
+                if (!is_array($data)) {
+                    Mage::throwException(Mage::helper('checkout')->__('Please check shipping address information.'));
+                }
+
+                $qty = $this->_getShippingItemQty($data);
+                $quoteItem = $this->getQuote()->getItemById($quoteItemId);
+                if ($quoteItem === null || $quoteItem->isDeleted()) {
+                    continue;
+                }
+
+                if ($this->_isChildItem($quoteItem)) {
+                    Mage::throwException(Mage::helper('checkout')->__('Please check shipping address information.'));
+                }
+
+                $addressId = null;
+                if (!$quoteItem->getProduct()->getIsVirtual() && $qty > 0) {
+                    $addressId = $this->_getShippingItemAddressId($data);
+                    if ($addressId === null) {
+                        Mage::throwException(Mage::helper('checkout')->__('Please check shipping address information.'));
+                    }
+
+                    $addressIds[$addressId] = true;
+                }
+
+                $rows[] = [(int) $quoteItemId, ['qty' => $qty, 'address' => $addressId]];
+            }
+        }
+
+        foreach (array_keys($addressIds) as $addressId) {
+            if ($this->getCustomer()->getAddressById($addressId)->getId() === null) {
+                Mage::throwException(Mage::helper('checkout')->__('Please check shipping address information.'));
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Get the quantity of a posted shipping row: a whole number of at least 0, or 1 when none is posted
+     *
+     * @param  array<string, mixed> $data array('qty'=>$qty, 'address'=>$customerAddressId)
+     * @throws Mage_Core_Exception
+     */
+    protected function _getShippingItemQty($data): int
+    {
+        if (!isset($data['qty'])) {
+            return 1;
+        }
+
+        $qty = $data['qty'];
+        if (is_string($qty)) {
+            $qty = trim($qty);
+            // an emptied quantity field removes the item, as before
+            if ($qty === '') {
+                return 0;
+            }
+        }
+
+        if ((!is_int($qty) && !is_string($qty)) || !is_numeric($qty)) {
+            Mage::throwException(Mage::helper('checkout')->__('Please specify a valid quantity for each item.'));
+        }
+
+        // stored quantities have four decimals ("2.0000")
+        $value = (float) $qty;
+        if ($value < 0 || $value > PHP_INT_MAX || floor($value) !== $value) {
+            Mage::throwException(Mage::helper('checkout')->__('Please specify a valid quantity for each item.'));
+        }
+
+        return (int) $value;
+    }
+
+    /**
+     * Get the customer address id of a posted shipping row, or null if it does not name one
+     *
+     * @param array<string, mixed> $data array('qty'=>$qty, 'address'=>$customerAddressId)
+     */
+    protected function _getShippingItemAddressId($data): ?int
+    {
+        $addressId = $data['address'] ?? null;
+        if (is_int($addressId) && $addressId > 0) {
+            return $addressId;
+        }
+
+        if (is_string($addressId) && ctype_digit($addressId) && (int) $addressId > 0) {
+            return (int) $addressId;
+        }
+
+        return null;
+    }
+
+    /**
+     * Check that the quantity of every shipped cart line equals the quantity assigned to shipping addresses
+     *
+     * Items are priced, and stock is reduced, by the cart line quantity, while the orders contain the quantities
+     * of the address items.
+     *
+     * @param  bool                                        $beforeOrder whether the orders are about to be created
+     * @return $this
+     * @throws Mage_Checkout_Exception|Mage_Core_Exception
+     */
+    protected function _validateShippingItemsQty($beforeOrder = true)
+    {
+        $quote = $this->getQuote();
+        $assignedQty = [];
+        foreach ($quote->getAllShippingAddresses() as $address) {
+            // the address items themselves: getAllItems() is cached, and falls back to the quote items
+            foreach ($address->getItemsCollection() as $addressItem) {
+                if ($addressItem->isDeleted() || $this->_isChildItem($addressItem)) {
+                    continue;
+                }
+
+                $quoteItemId = (int) $addressItem->getQuoteItemId();
+                $assignedQty[$quoteItemId] = ($assignedQty[$quoteItemId] ?? 0) + (float) $addressItem->getQty();
+            }
+        }
+
+        foreach ($quote->getAllVisibleItems() as $item) {
+            // a child added in this request has its parent, but no parent id yet
+            if ($this->_isChildItem($item) || $item->getProduct()->getIsVirtual()) {
+                continue;
+            }
+
+            if (abs((float) $item->getQty() - ($assignedQty[(int) $item->getId()] ?? 0)) > 0.0001) {
+                $message = Mage::helper('checkout')->__('The quantities assigned to shipping addresses do not match the quantities in your cart. Please check them and try again.');
+                if ($beforeOrder) {
+                    // restart the checkout from the cart
+                    throw new Mage_Checkout_Exception($message);
+                }
+
+                Mage::throwException($message);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * Check whether a quote or address item belongs to a parent item (bundle, configurable product)
+     */
+    protected function _isChildItem(Mage_Sales_Model_Quote_Item_Abstract $item): bool
+    {
+        return $item->getParentItem() instanceof Mage_Sales_Model_Quote_Item_Abstract || (int) $item->getParentItemId() > 0;
+    }
+
+    /**
      * Add quote item to specific shipping address based on customer address id
      *
-     * @param  int   $quoteItemId
-     * @param  array $data        array('qty'=>$qty, 'address'=>$customerAddressId)
+     * @param  int                 $quoteItemId
+     * @param  array               $data        array('qty'=>$qty, 'address'=>$customerAddressId)
      * @return $this
+     * @throws Mage_Core_Exception
      */
     protected function _addShippingItem($quoteItemId, $data)
     {
-        $qty       = isset($data['qty']) ? (int) $data['qty'] : 1;
-        //$qty       = $qty > 0 ? $qty : 1;
+        $qty       = $this->_getShippingItemQty($data);
         $addressId = $data['address'] ?? false;
         $quoteItem = $this->getQuote()->getItemById($quoteItemId);
 
@@ -298,30 +465,39 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
                 return $this;
             }
 
+            // a bundle or configurable item follows its parent
+            if ($this->_isChildItem($quoteItem)) {
+                Mage::throwException(Mage::helper('checkout')->__('Please check shipping address information.'));
+            }
+
+            // the quantity counts only once the address is known to be the customer's
+            $address = $this->getCustomer()->getAddressById($addressId);
+            if ($address->getId() === null) {
+                Mage::throwException(Mage::helper('checkout')->__('Please check shipping address information.'));
+            }
+
+            $customerAddressId = (int) $address->getId();
             $quoteItem->setMultishippingQty((int) $quoteItem->getMultishippingQty() + $qty);
             $quoteItem->setQty($quoteItem->getMultishippingQty());
-            $address = $this->getCustomer()->getAddressById($addressId);
-            if ($address->getId()) {
-                if (!$quoteAddress = $this->getQuote()->getShippingAddressByCustomerAddressId($address->getId())) {
-                    $quoteAddress = Mage::getModel('sales/quote_address')->importCustomerAddress($address);
-                    $this->getQuote()->addShippingAddress($quoteAddress);
-                    if ($couponCode = $this->getCheckoutSession()->getCartCouponCode()) {
-                        $this->getQuote()->setCouponCode($couponCode);
-                    }
+            if (!$this->getQuote()->getShippingAddressByCustomerAddressId($customerAddressId)) {
+                $quoteAddress = Mage::getModel('sales/quote_address')->importCustomerAddress($address);
+                $this->getQuote()->addShippingAddress($quoteAddress);
+                if ($couponCode = $this->getCheckoutSession()->getCartCouponCode()) {
+                    $this->getQuote()->setCouponCode($couponCode);
                 }
-
-                $quoteAddress = $this->getQuote()->getShippingAddressByCustomerAddressId($address->getId());
-                if ($quoteAddressItem = $quoteAddress->getItemByQuoteItemId($quoteItemId)) {
-                    $quoteAddressItem->setQty((int) ($quoteAddressItem->getQty() + $qty));
-                } else {
-                    $quoteAddress->addItem($quoteItem, $qty);
-                }
-
-                /**
-                 * Require shipping rate recollect
-                 */
-                $quoteAddress->setCollectShippingRates((bool) $this->getCollectRatesFlag());
             }
+
+            $quoteAddress = $this->getQuote()->getShippingAddressByCustomerAddressId($customerAddressId);
+            if ($quoteAddressItem = $quoteAddress->getItemByQuoteItemId($quoteItemId)) {
+                $quoteAddressItem->setQty((int) ($quoteAddressItem->getQty() + $qty));
+            } else {
+                $quoteAddress->addItem($quoteItem, $qty);
+            }
+
+            /**
+             * Require shipping rate recollect
+             */
+            $quoteAddress->setCollectShippingRates((bool) $this->getCollectRatesFlag());
         }
 
         return $this;
@@ -372,10 +548,20 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
      */
     public function setShippingMethods($methods)
     {
+        if (!is_array($methods)) {
+            $methods = [];
+        }
+
         $addresses = $this->getQuote()->getAllShippingAddresses();
         foreach ($addresses as $address) {
             if (isset($methods[$address->getId()])) {
-                $address->setShippingMethod($methods[$address->getId()]);
+                $method = $methods[$address->getId()];
+                // only a method offered for this address; a carrier error row is listed but not offered
+                if ($address->getSelectableShippingRateByCode($method) === false) {
+                    Mage::throwException(Mage::helper('checkout')->__('Invalid shipping method.'));
+                }
+
+                $address->setShippingMethod($method);
             } elseif (!$address->getShippingMethod()) {
                 Mage::throwException(Mage::helper('checkout')->__('Please select shipping methods for all addresses'));
             }
@@ -440,6 +626,8 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
             $order->getPayment()->setMethod('free');
         }
 
+        // The quote's items_qty, copied to total_qty_ordered above, counts every address of the quote
+        $totalQtyOrdered = 0.0;
         foreach ($address->getAllItems() as $item) {
             $_quoteItem = $item->getQuoteItem();
             if (!$_quoteItem) {
@@ -453,10 +641,14 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
             $orderItem = $convertQuote->itemToOrderItem($item);
             if ($item->getParentItem()) {
                 $orderItem->setParentItem($order->getItemByQuoteItemId($item->getParentItem()->getId()));
+            } else {
+                $totalQtyOrdered += (float) $orderItem->getQtyOrdered();
             }
 
             $order->addItem($orderItem);
         }
+
+        $order->setTotalQtyOrdered($totalQtyOrdered);
 
         return $order;
     }
@@ -473,6 +665,8 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
             Mage::throwException(Mage::helper('checkout')->__('Invalid checkout type.'));
         }
 
+        $this->_validateShippingItemsQty();
+
         $paymentMethod = $quote->getPayment()->getMethodInstance();
         if (!empty($paymentMethod) && !$paymentMethod->isAvailable($quote)) {
             Mage::throwException(Mage::helper('checkout')->__('Please specify payment method.'));
@@ -486,7 +680,7 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
             }
 
             $method = $address->getShippingMethod();
-            $rate  = $address->getShippingRateByCode($method);
+            $rate  = $address->getSelectableShippingRateByCode($method);
             if (!$method || !$rate) {
                 Mage::throwException(Mage::helper('checkout')->__('Please specify shipping methods for all addresses.'));
             }
@@ -508,6 +702,8 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
     public function createOrders()
     {
         $orderIds = [];
+        // request the shipping rates again: refuse the orders if a method is no longer offered or its price changed
+        Mage::getModel('sales/service_quote', $this->getQuote())->revalidateShippingRates();
         $this->_validate();
         $shippingAddresses = $this->getQuote()->getAllShippingAddresses();
         $orders = [];
