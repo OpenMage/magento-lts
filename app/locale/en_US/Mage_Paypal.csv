@@ -129,7 +129,7 @@
 "No Liability Shift","No Liability Shift"
 "No match","No match"
 "None of the address information matched","None of the address information matched"
-"Number of days to retain processed and ignored webhook events.","Number of days to retain processed and ignored webhook events."
+"Number of days to retain processed and ignored webhook events and PayPal debug records. Failed and deferred webhook events are kept four times as long.","Number of days to retain processed and ignored webhook events and PayPal debug records. Failed and deferred webhook events are kept four times as long."
 "Order","Order"
 "Order ID","Order ID"
 "Ordered amount of %s.","Ordered amount of %s."

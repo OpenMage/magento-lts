@@ -98,6 +98,15 @@ class Mage_Paypal_Model_Cron
     }
 
     /**
+     * Delete PayPal debug records older than the retention period.
+     */
+    public function cleanDebugRecords(?Mage_Cron_Model_Schedule $schedule = null): void
+    {
+        Mage::getResourceSingleton('paypal/debug')
+            ->deleteOlderThan(Mage::getSingleton('paypal/config')->getWebhookRetentionDays());
+    }
+
+    /**
      * Get active PayPal authorization transactions
      */
     protected function _getActivePayPalAuthorizations(): Mage_Core_Model_Resource_Db_Collection_Abstract

@@ -314,6 +314,14 @@
                     <model>paypal/cron::processWebhookEvents</model>
                 </run>
             </paypal_process_webhook_events>
+            <paypal_clean_debug_records>
+                <schedule>
+                    <cron_expr>30 3 * * *</cron_expr>
+                </schedule>
+                <run>
+                    <model>paypal/cron::cleanDebugRecords</model>
+                </run>
+            </paypal_clean_debug_records>
         </jobs>
     </crontab>
 </config>

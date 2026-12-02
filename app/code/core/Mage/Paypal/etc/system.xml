@@ -499,7 +499,7 @@
                                     <show_in_default>1</show_in_default>
                                     <show_in_website>1</show_in_website>
                                     <validate>validate-digits validate-zero-or-greater</validate>
-                                    <comment>Number of days to retain processed and ignored webhook events.</comment>
+                                    <comment>Number of days to retain processed and ignored webhook events and PayPal debug records. Failed and deferred webhook events are kept four times as long.</comment>
                                     <depends>
                                         <active>
                                             <value>1</value>
