@@ -114,7 +114,7 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
                 ->setHeader('Content-Type', self::CONTENT_TYPE_JSON)
                 ->setBody(Mage::helper('core')->jsonEncode([
                     'success' => false,
-                    'message' => $exception->getMessage(),
+                    'message' => Mage::helper('paypal')->getBuyerErrorMessage($exception),
                 ]));
         }
     }
@@ -140,6 +140,10 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
                 Mage::throwException(Mage::helper('paypal')->__('PayPal order ID is required'));
             }
 
+            if (!Mage::helper('paypal')->isValidPaypalOrderId($orderId)) {
+                Mage::throwException(Mage::helper('paypal')->__('PayPal checkout session has expired. Please restart PayPal checkout.'));
+            }
+
             $this->_getPlacement()->placeApprovedOrder($this->_getQuote(), $orderId);
 
             $this->getResponse()
@@ -154,7 +158,7 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
             $this->getResponse()
                 ->setHeader('Content-Type', self::CONTENT_TYPE_JSON)->setBody(Mage::helper('core')->jsonEncode([
                     'success' => false,
-                    'message' => $exception->getMessage(),
+                    'message' => Mage::helper('paypal')->getBuyerErrorMessage($exception),
                 ]));
         } catch (Exception $exception) {
             Mage::logException($exception);
@@ -173,7 +177,7 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
             // The next click on the PayPal button starts a fresh order instead.
             $message = $exception instanceof Mage_Paypal_Model_Exception && $exception->isPayerActionRequired()
                 ? Mage::helper('paypal')->__('PayPal needs you to confirm this payment again. Please click the PayPal button to continue.')
-                : $exception->getMessage();
+                : Mage::helper('paypal')->getBuyerErrorMessage($exception);
 
             $this->getResponse()
                 ->setHeader('Content-Type', self::CONTENT_TYPE_JSON)->setBody(Mage::helper('core')->jsonEncode([
@@ -220,7 +224,7 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
                 ->setHeader('Content-Type', self::CONTENT_TYPE_JSON)
                 ->setBody(Mage::helper('core')->jsonEncode([
                     'success' => false,
-                    'message' => $exception->getMessage(),
+                    'message' => Mage::helper('paypal')->getBuyerErrorMessage($exception),
                 ]));
         }
     }

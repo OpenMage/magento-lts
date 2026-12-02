@@ -492,7 +492,7 @@ class Mage_Paypal_Model_Api extends Varien_Object
 
             return $builder->build();
         } catch (Exception $exception) {
-            throw new Mage_Paypal_Model_Exception('Failed to initialize PayPal client: ' . $exception->getMessage(), [], $exception);
+            throw new Mage_Paypal_Model_Exception('Failed to initialize PayPal client.', [], $exception);
         }
     }
 

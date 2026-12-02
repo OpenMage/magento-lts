@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Paypal\Helper;
 
+use Exception;
 use Mage;
 use Mage_Paypal_Helper_Data as Subject;
 use Override;
@@ -46,5 +47,29 @@ final class DataTest extends OpenMageTest
     public function testFormatPrice(string $expected, float $amount, string $currency): void
     {
         self::assertSame($expected, self::$subject->formatPrice($amount, $currency));
+    }
+
+    /**
+     * @dataProvider provideBuyerErrorMessages
+     * @group Helper
+     */
+    public function testGetBuyerErrorMessageShowsOnlyStoreMessages(Exception $exception, bool $isShown): void
+    {
+        $message = self::$subject->getBuyerErrorMessage($exception);
+
+        if ($isShown) {
+            self::assertSame($exception->getMessage(), $message);
+        } else {
+            self::assertSame('An error occurred while processing your PayPal checkout. Please try again.', $message);
+        }
+    }
+
+    /**
+     * @dataProvider providePaypalOrderIds
+     * @group Helper
+     */
+    public function testIsValidPaypalOrderId(bool $expected, string $orderId): void
+    {
+        self::assertSame($expected, self::$subject->isValidPaypalOrderId($orderId));
     }
 }

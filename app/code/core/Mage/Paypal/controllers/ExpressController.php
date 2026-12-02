@@ -104,7 +104,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
             Mage::logException($exception);
             $this->_jsonResponse([
                 'success' => false,
-                'message' => $exception->getMessage(),
+                'message' => Mage::helper('paypal')->getBuyerErrorMessage($exception),
             ]);
         }
     }
@@ -165,7 +165,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
             $this->renderLayout();
         } catch (Exception $exception) {
             Mage::logException($exception);
-            $this->_getCheckoutSession()->addError($exception->getMessage());
+            $this->_getCheckoutSession()->addError(Mage::helper('paypal')->getBuyerErrorMessage($exception));
             $this->_redirect('checkout/cart');
         }
     }
@@ -224,7 +224,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
             Mage::logException($exception);
             $this->_jsonResponse([
                 'success' => false,
-                'message' => $exception->getMessage(),
+                'message' => Mage::helper('paypal')->getBuyerErrorMessage($exception),
             ]);
         }
     }
@@ -318,7 +318,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
         } catch (Exception $exception) {
             Mage::logException($exception);
             Mage::helper('checkout')->sendPaymentFailedEmail($this->_getQuote(), $exception->getMessage());
-            $this->_getCheckoutSession()->addError($exception->getMessage());
+            $this->_getCheckoutSession()->addError(Mage::helper('paypal')->getBuyerErrorMessage($exception));
             $this->_redirect('checkout/cart');
         }
     }
@@ -348,7 +348,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
             Mage::logException($exception);
             $this->_jsonResponse([
                 'success' => false,
-                'message' => $exception->getMessage(),
+                'message' => Mage::helper('paypal')->getBuyerErrorMessage($exception),
             ]);
         }
     }
@@ -571,7 +571,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
      */
     private function _redirectIfOrderPlaced(string $orderId): bool
     {
-        if ($orderId === '') {
+        if (!Mage::helper('paypal')->isValidPaypalOrderId($orderId)) {
             return false;
         }
 

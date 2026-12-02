@@ -80,7 +80,7 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
             Mage::logException($exception);
             return [
                 'success' => false,
-                'error' => $exception->getMessage(),
+                'error' => Mage::helper('paypal')->getBuyerErrorMessage($exception),
             ];
         }
     }

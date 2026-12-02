@@ -22,6 +22,26 @@ class Mage_Paypal_Helper_Data extends Mage_Core_Helper_Abstract
     private const ZERO_DECIMAL_CURRENCIES = ['HUF', 'JPY', 'TWD'];
 
     /**
+     * The text a shopper may see for a failure: store and PayPal messages as written, anything else generic.
+     */
+    public function getBuyerErrorMessage(Throwable $throwable): string
+    {
+        if ($throwable instanceof Mage_Core_Exception) {
+            return $throwable->getMessage();
+        }
+
+        return $this->__('An error occurred while processing your PayPal checkout. Please try again.');
+    }
+
+    /**
+     * PayPal order ids are short and alphanumeric; anything else never reaches the lock or the API.
+     */
+    public function isValidPaypalOrderId(string $orderId): bool
+    {
+        return preg_match('/^[A-Za-z0-9-]{1,36}$/', $orderId) === 1;
+    }
+
+    /**
      * Retrieves the PayPal configuration model, optionally for a specific store.
      *
      * @param mixed $store the store ID or object
