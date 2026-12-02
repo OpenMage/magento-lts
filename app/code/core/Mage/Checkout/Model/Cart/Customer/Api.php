@@ -227,7 +227,7 @@ class Mage_Checkout_Model_Cart_Customer_Api extends Mage_Checkout_Model_Api_Reso
      */
     protected function _prepareCustomerAddressData($data)
     {
-        if (!is_array($data) || !is_array($data[0])) {
+        if (!is_array($data) || !is_array($data[0] ?? null)) {
             return null;
         }
 
