@@ -11,4 +11,14 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\CatalogSearch\Model;
 
-trait AdvancedTrait {}
+use Generator;
+
+trait AdvancedTrait
+{
+    public static function provideAddFiltersPriceCurrencyData(): Generator
+    {
+        yield 'base currency' => ['$1.00 - $100.00', 'USD'];
+        yield 'currency the store does not offer' => ['1 - 100', 'XYZ'];
+        yield 'currency given as an array' => ['1 - 100', ['USD']];
+    }
+}
