@@ -25,6 +25,7 @@ use Mage_Paypal_Model_Payment;
 use Mage_Sales_Model_Quote;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Override;
+use PHPUnit\Framework\MockObject\MockObject;
 use PaypalServerSdkLib\Http\ApiResponse;
 use ReflectionProperty;
 
@@ -128,7 +129,7 @@ final class ExpressControllerTest extends OpenMageTest
      */
     public function testReturnFromPaypalRedirectsToAReviewUrlWithoutTheFormKey(): void
     {
-        $this->registerPaypalOrder('5O190127TN364715T', self::approvedOrderDetails());
+        $this->registerPaypalOrder('5O190127TN364715T', $this->approvedOrderDetails());
 
         $location = $this->getRedirectLocation(
             $this->dispatchGet('return', ['token' => '5O190127TN364715T'], $this->createSavelessQuote()),
@@ -156,7 +157,7 @@ final class ExpressControllerTest extends OpenMageTest
      */
     public function testReturnFromReapprovalImportsTheAddressPaypalNowHolds(): void
     {
-        $api = $this->registerPaypalOrder('5O190127TN364715T', self::approvedOrderDetails());
+        $api = $this->registerPaypalOrder('5O190127TN364715T', $this->approvedOrderDetails());
         $api->expects(self::once())->method('getOrderDetails')->with('5O190127TN364715T');
         $quote = $this->createSavelessQuote();
 
@@ -183,8 +184,8 @@ final class ExpressControllerTest extends OpenMageTest
     }
 
     /**
-     * @param  array<string, mixed>                                  $details
-     * @return Mage_Paypal_Model_Api&\PHPUnit\Framework\MockObject\MockObject
+     * @param  array<string, mixed>             $details
+     * @return Mage_Paypal_Model_Api&MockObject
      */
     private function registerPaypalOrder(string $orderId, array $details): Mage_Paypal_Model_Api
     {
@@ -218,7 +219,7 @@ final class ExpressControllerTest extends OpenMageTest
     /**
      * @return array<string, mixed>
      */
-    private static function approvedOrderDetails(): array
+    private function approvedOrderDetails(): array
     {
         return [
             'id' => '5O190127TN364715T',
