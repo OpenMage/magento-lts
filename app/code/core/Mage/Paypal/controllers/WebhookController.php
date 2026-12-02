@@ -9,6 +9,8 @@
 
 declare(strict_types=1);
 
+use Monolog\Level;
+
 class Mage_Paypal_WebhookController extends Mage_Core_Controller_Front_Action
 {
     /**
@@ -42,6 +44,7 @@ class Mage_Paypal_WebhookController extends Mage_Core_Controller_Front_Action
                 return;
             }
         } catch (InvalidArgumentException $exception) {
+            Mage::log('PayPal webhook refused: ' . $exception->getMessage(), Level::Warning, 'paypal.log', true);
             $this->sendJsonResponse(400, ['error' => $exception->getMessage()]);
             return;
         } catch (Exception $exception) {
