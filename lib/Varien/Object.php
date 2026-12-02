@@ -243,10 +243,7 @@ class Varien_Object implements ArrayAccess
             $this->_data = $key;
             $this->_addFullNames();
         } else {
-            if (is_null($key)) {
-                $key = '';
-            }
-
+            $key ??= '';
             $this->_data[$key] = $value;
             if (isset($this->_syncFieldsMap[$key])) {
                 $fullFieldName = $this->_syncFieldsMap[$key];
@@ -323,9 +320,7 @@ class Varien_Object implements ArrayAccess
             return $this->_data;
         }
 
-        if (is_null($key)) {
-            $key = '';
-        }
+        $key ??= '';
 
         $data = $this->_data[$key] ?? null;
         if ($data === null && str_contains($key, '/')) {
@@ -433,9 +428,7 @@ class Varien_Object implements ArrayAccess
      */
     public function getDataSetDefault($key, $default)
     {
-        if (!isset($this->_data[$key])) {
-            $this->_data[$key] = $default;
-        }
+        $this->_data[$key] ??= $default;
 
         return $this->_data[$key];
     }
@@ -495,9 +488,7 @@ class Varien_Object implements ArrayAccess
     protected function _prepareArray(&$arr, array $elements = [])
     {
         foreach ($elements as $element) {
-            if (!isset($arr[$element])) {
-                $arr[$element] = null;
-            }
+            $arr[$element] ??= null;
         }
 
         return $arr;
@@ -708,7 +699,11 @@ class Varien_Object implements ArrayAccess
     }
 
     /**
-     * serialize object attributes
+     * Serialize object attributes as HTML attributes (key="value" pairs)
+     *
+     * Each value is HTML-escaped, quotes included, so a value cannot break out of its
+     * attribute. Existing entities are not encoded again, so values that callers have
+     * already escaped are output unchanged.
      *
      * @param  array  $attributes
      * @param  string $valueSeparator
@@ -725,6 +720,7 @@ class Varien_Object implements ArrayAccess
 
         foreach ($this->_data as $key => $value) {
             if (in_array($key, $attributes)) {
+                $value = htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
                 $data[] = $key . $valueSeparator . $quote . $value . $quote;
             }
         }

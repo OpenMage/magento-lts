@@ -1073,6 +1073,12 @@
             </sales_resource>
         </models>
         <template>
+            <email_layout_handles>
+                <sales_email_order_items/>
+                <sales_email_order_invoice_items/>
+                <sales_email_order_shipment_items/>
+                <sales_email_order_creditmemo_items/>
+            </email_layout_handles>
             <email>
                 <sales_email_order_template translate="label" module="sales">
                     <label>New Order</label>
@@ -1624,6 +1630,9 @@
             </reorder>
         </sales>
         <sales_email>
+            <general>
+                <enable_queue_usage>0</enable_queue_usage>
+            </general>
             <order>
                 <enabled>1</enabled>
                 <template>sales_email_order_template</template>

@@ -105,6 +105,32 @@ class Mage_Weee_Block_Renderer_Weee_Tax extends Mage_Adminhtml_Block_Widget impl
     }
 
     /**
+     * Arguments of the weeeTaxControl.addItem() call that adds a stored row to the editor
+     *
+     * Each value is a single-quoted JavaScript string. Rows stored before the backend checked them may hold
+     * any string.
+     *
+     * @param array<string, mixed> $item row from getValues()
+     */
+    public function getAddItemArguments(array $item): string
+    {
+        $arguments = [
+            $this->getElement()->getHtmlId(),
+            (int) ($item['website_id'] ?? 0),
+            $item['country'] ?? '',
+            $item['state'] ?? '',
+            sprintf('%.2f', is_numeric($item['value'] ?? null) ? $item['value'] : 0),
+        ];
+
+        $helper = Mage::helper('core');
+        foreach ($arguments as &$argument) {
+            $argument = "'" . $helper->jsQuoteEscape(is_scalar($argument) ? (string) $argument : '') . "'";
+        }
+
+        return implode(', ', $arguments);
+    }
+
+    /**
      * Sorts Weee Taxes
      *
      * @param array $a
@@ -152,10 +178,8 @@ class Mage_Weee_Block_Renderer_Weee_Tax extends Mage_Adminhtml_Block_Widget impl
      */
     public function getCountries()
     {
-        if (is_null($this->_countries)) {
-            $this->_countries = Mage::getModel('adminhtml/system_config_source_country')
-                ->toOptionArray();
-        }
+        $this->_countries ??= Mage::getModel('adminhtml/system_config_source_country')
+            ->toOptionArray();
 
         return $this->_countries;
     }

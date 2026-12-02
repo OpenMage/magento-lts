@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Admin\Helper;
 
 use Override;
+use Generator;
 use Mage;
 use Mage_Admin_Helper_Data as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -33,7 +34,11 @@ final class DataTest extends OpenMageTest
      */
     public function testGenerateResetPasswordLinkToken(): void
     {
-        self::assertIsString(self::$subject->generateResetPasswordLinkToken());
+        $firstToken = self::$subject->generateResetPasswordLinkToken();
+        $secondToken = self::$subject->generateResetPasswordLinkToken();
+
+        self::assertMatchesRegularExpression('/^[a-f0-9]{32}$/', $firstToken);
+        self::assertNotSame($firstToken, $secondToken);
     }
 
     /**
@@ -43,5 +48,40 @@ final class DataTest extends OpenMageTest
     public function testGetResetPasswordLinkExpirationPeriod(): void
     {
         self::assertIsInt(self::$subject->getResetPasswordLinkExpirationPeriod());
+    }
+
+    /**
+     * @covers Mage_Admin_Helper_Data::hashResetPasswordLinkToken()
+     * @group Helper
+     */
+    public function testHashResetPasswordLinkToken(): void
+    {
+        $hash = self::$subject->hashResetPasswordLinkToken('0123456789abcdef0123456789abcdef');
+
+        self::assertSame(hash('sha256', '0123456789abcdef0123456789abcdef'), $hash);
+        self::assertTrue(self::$subject->isResetPasswordLinkTokenHash($hash));
+    }
+
+    /**
+     * @covers Mage_Admin_Helper_Data::isResetPasswordLinkTokenHash()
+     * @dataProvider provideIsResetPasswordLinkTokenHashData
+     * @group Helper
+     */
+    public function testIsResetPasswordLinkTokenHash(bool $expected, mixed $value): void
+    {
+        self::assertSame($expected, self::$subject->isResetPasswordLinkTokenHash($value));
+    }
+
+    /**
+     * @return Generator<string, array{bool, mixed}>
+     */
+    public static function provideIsResetPasswordLinkTokenHashData(): Generator
+    {
+        yield 'sha256 hash' => [true, str_repeat('a1', 32)];
+        yield 'token stored in clear before hashing' => [false, '0123456789abcdef0123456789abcdef'];
+        yield 'empty' => [false, ''];
+        yield 'null' => [false, null];
+        yield 'not hex' => [false, str_repeat('g', 64)];
+        yield 'too long' => [false, str_repeat('a', 65)];
     }
 }

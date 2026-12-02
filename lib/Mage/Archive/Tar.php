@@ -350,7 +350,6 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
         $nameFile = str_replace($path, '', $file);
         $nameFile = str_replace('\\', '/', $nameFile);
 
-        $packedHeader = '';
         $longHeader = '';
         if (!$long && strlen($nameFile) > 100) {
             $longHeader = $this->_composeHeader(true);
@@ -372,9 +371,9 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
         $header['6-magic']        = 'ustar ';
         $header['2-version']      = ' ';
         $a = function_exists('posix_getpwuid') ? posix_getpwuid(fileowner($file)) : ['name' => ''];
-        $header['32-uname']       = $a['name'];
+        $header['32-uname']       = $a === false ? '' : $a['name'];
         $a = function_exists('posix_getgrgid') ? posix_getgrgid(filegroup($file)) : ['name' => ''];
-        $header['32-gname']       = $a['name'];
+        $header['32-gname']       = $a === false ? '' : $a['name'];
         $header['8-devmajor']     = '';
         $header['8-devminor']     = '';
         $header['155-prefix']     = '';
@@ -415,8 +414,12 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
         while (!$archiveReader->eof()) {
             $header = $this->_extractFileHeader();
 
-            if (!$header) {
+            if (!is_array($header)) {
                 continue;
+            }
+
+            if (!$this->_isContainedPath($header['name'])) {
+                throw new Mage_Exception('Archive entry escapes the destination directory: ' . $header['name']);
             }
 
             $currentFile = $destination . $header['name'];
@@ -435,7 +438,7 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
                 $list[] = $currentFile;
             } elseif ($header['type'] == '5') {
                 if (!file_exists($dirname)) {
-                    $mkdirResult = @mkdir($currentFile, $header['mode'], true);
+                    $mkdirResult = @mkdir($currentFile, $header['mode'] & 0777, true);
 
                     if (false === $mkdirResult) {
                         throw new Mage_Exception('Failed to create directory ' . $currentFile);
@@ -444,12 +447,46 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
 
                 $list[] = $currentFile . DS;
             } elseif ($header['type'] == '2') {
+                // A link target outside the destination would let a later entry of the same
+                // name write through it, so such links are skipped like any other failed link.
+                if (!$this->_isContainedPath($header['symlink'])) {
+                    continue;
+                }
+
                 //we do not interrupt unpack process if symlink creation failed as symlinks are not so important
                 @symlink($header['symlink'], $currentFile);
             }
         }
 
         return $list;
+    }
+
+    /**
+     * Check that an archive entry name or link target stays below the directory it is resolved from
+     *
+     * Rejects empty and absolute paths, Windows drive and UNC paths, NUL bytes and any ".." segment.
+     * Without ".." or an absolute root every component descends, so neither an entry nor a link
+     * created from the archive can resolve outside the extraction directory.
+     *
+     * @param  string $path
+     * @return bool
+     */
+    protected function _isContainedPath($path)
+    {
+        if (!is_string($path) || $path === '' || str_contains($path, "\0")) {
+            return false;
+        }
+
+        if ($path[0] === '/' || $path[0] === '\\' || preg_match('/^[a-zA-Z]:/', $path) === 1) {
+            return false;
+        }
+
+        $segments = preg_split('#[/\\\\]#', $path);
+        if ($segments === false) {
+            return false;
+        }
+
+        return !in_array('..', $segments, true);
     }
 
     /**
@@ -492,7 +529,10 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
             if ($header['name'] == '././@LongLink' && $header['type'] == 'L') {
                 $realName = substr(fread($pointer, (int) (($header['size'] + 512 - 1) / 512) * 512), 0, $header['size']);
                 $headerMain = $this->_parseHeader($pointer);
-                $headerMain['name'] = $realName;
+                if (is_array($headerMain)) {
+                    $headerMain['name'] = $realName;
+                }
+
                 return $headerMain;
             }
 
@@ -556,7 +596,10 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
             $realName = substr($realNameBlock, 0, $header['size']);
 
             $headerMain = $this->_extractFileHeader();
-            $headerMain['name'] = trim($realName);
+            if (is_array($headerMain)) {
+                $headerMain['name'] = trim($realName);
+            }
+
             return $headerMain;
         }
 
@@ -572,7 +615,7 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
     protected function _extractAndWriteFile($fileHeader, $destination)
     {
         $fileWriter = new Mage_Archive_Helper_File($destination);
-        $fileWriter->open('w', $fileHeader['mode']);
+        $fileWriter->open('w', $fileHeader['mode'] & 0777);
 
         $archiveReader = $this->_getReader();
 
@@ -650,6 +693,11 @@ class Mage_Archive_Tar extends Mage_Archive_Abstract implements Mage_Archive_Int
 
         while (!$archiveReader->eof()) {
             $header = $this->_extractFileHeader();
+
+            if (!is_array($header)) {
+                continue;
+            }
+
             if ($header['name'] == $file) {
                 $extractedFile = $destination . basename($header['name']);
                 $this->_extractAndWriteFile($header, $extractedFile);

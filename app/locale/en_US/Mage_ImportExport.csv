@@ -42,6 +42,7 @@
 "Export Settings","Export Settings"
 "Export has been done.","Export has been done."
 "Exported %s rows.","Exported %s rows."
+"File ""%s"" was not found in the import directory.","File ""%s"" was not found in the import directory."
 "File does not contain data.","File does not contain data."
 "File does not contain data. Please upload another one","File does not contain data. Please upload another one"
 "File format is unknown","File format is unknown"

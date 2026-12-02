@@ -597,7 +597,7 @@ class Mage_Checkout_OnepageController extends Mage_Checkout_Controller_Action
             if ($requiredAgreements) {
                 $postedAgreements = array_keys($this->getRequest()->getPost('agreement', []));
                 $diff = array_diff($requiredAgreements, $postedAgreements);
-                if ($diff) {
+                if ($diff !== []) {
                     $result['success'] = false;
                     $result['error'] = true;
                     $result['error_messages'] = $this->__('Please agree to all the terms and conditions before placing the order.');
@@ -631,6 +631,16 @@ class Mage_Checkout_OnepageController extends Mage_Checkout_Controller_Action
             $result['update_section'] = [
                 'name' => 'payment-method',
                 'html' => $this->_getPaymentMethodsHtml(),
+            ];
+        } catch (Mage_Sales_Model_Quote_Address_Rate_Exception $rateException) {
+            // the shipping method is no longer offered or its price changed: let the customer choose again
+            $result['success'] = false;
+            $result['error'] = true;
+            $result['error_messages'] = $rateException->getMessage();
+            $result['goto_section'] = 'shipping_method';
+            $result['update_section'] = [
+                'name' => 'shipping-method',
+                'html' => $this->_getShippingMethodsHtml(),
             ];
         } catch (Mage_Core_Exception $mageCoreException) {
             Mage::logException($mageCoreException);

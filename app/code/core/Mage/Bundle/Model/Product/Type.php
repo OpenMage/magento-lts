@@ -295,9 +295,7 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
                             unset($selection['selection_id']);
                         }
 
-                        if (!isset($selection['is_default'])) {
-                            $selection['is_default'] = 0;
-                        }
+                        $selection['is_default'] ??= 0;
 
                         $selectionModel = Mage::getModel('bundle/selection')
                             ->setData($selection)
@@ -559,16 +557,20 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
             }
 
             $selectionIds = [];
+            // option ids each selection was posted under, so a selection can't stand in for another option
+            $postedOptionIds = [];
 
-            foreach ($options as $selectionId) {
+            foreach ($options as $postedOptionId => $selectionId) {
                 if (!is_array($selectionId)) {
                     if ($selectionId != '') {
                         $selectionIds[] = (int) $selectionId;
+                        $postedOptionIds[(int) $selectionId][] = (int) $postedOptionId;
                     }
                 } else {
                     foreach ($selectionId as $id) {
                         if ($id != '') {
                             $selectionIds[] = (int) $id;
+                            $postedOptionIds[(int) $id][] = (int) $postedOptionId;
                         }
                     }
                 }
@@ -580,8 +582,17 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
 
                 // Check if added selections are still on sale
                 foreach ($selections->getItems() as $selection) {
+                    // Selection ids are loaded without a product filter: refuse a selection of another bundle,
+                    // or one posted under another option of this bundle, which would pass that option's required check
+                    $selectionOptionId = (int) $selection->getOptionId();
+                    $selectedOption = $optionsCollection->getItemById($selectionOptionId);
+                    if ($selectedOption === null
+                        || array_diff($postedOptionIds[(int) $selection->getSelectionId()] ?? [], [$selectionOptionId]) !== []
+                    ) {
+                        return $this->getSpecifyOptionMessage();
+                    }
+
                     if (!$selection->isSalable() && !$skipSaleableCheck) {
-                        $selectedOption = $optionsCollection->getItemById($selection->getOptionId());
                         if (is_array($options[$selectedOption->getId()]) && count($options[$selectedOption->getId()]) > 1) {
                             $moreSelections = true;
                         } else {
@@ -810,13 +821,11 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
                         );
 
                         $option = $options->getItemById($selection->getOptionId());
-                        if (!isset($bundleOptions[$option->getId()])) {
-                            $bundleOptions[$option->getId()] = [
-                                'option_id' => $option->getId(),
-                                'label' => $option->getTitle(),
-                                'value' => [],
-                            ];
-                        }
+                        $bundleOptions[$option->getId()] ??= [
+                            'option_id' => $option->getId(),
+                            'label' => $option->getTitle(),
+                            'value' => [],
+                        ];
 
                         $bundleOptions[$option->getId()]['value'][] = [
                             'title' => $selection->getName(),

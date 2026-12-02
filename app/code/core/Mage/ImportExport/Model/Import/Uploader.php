@@ -70,11 +70,42 @@ class Mage_ImportExport_Model_Import_Uploader extends Mage_Core_Model_File_Uploa
      */
     public function move($fileName)
     {
+        if (!$this->_isAllowedTmpFile($fileName)) {
+            Mage::throwException(
+                Mage::helper('importexport')->__('File "%s" was not found in the import directory.', $fileName),
+            );
+        }
+
         $filePath = realpath($this->getTmpDir() . DS . $fileName);
         $this->_setUploadFile($filePath);
         $result = $this->save($this->getDestDir());
         $result['name'] = self::getCorrectFileName($result['name']);
         return $result;
+    }
+
+    /**
+     * Check that a file name from the import file names a file inside the import directory
+     *
+     * The name is joined onto the import directory, so a NUL byte or a parent directory segment
+     * (with either slash) is refused, and the result must be an existing file inside the
+     * directory as written or once symlinks are resolved. A symlink the merchant placed inside
+     * the import directory still works.
+     *
+     * @param mixed $fileName
+     */
+    protected function _isAllowedTmpFile($fileName): bool
+    {
+        $mediaConfig = Mage::getSingleton('catalog/product_media_config');
+        if (!$mediaConfig->isValidFile($fileName)) {
+            return false;
+        }
+
+        $tmpDir = (string) $this->getTmpDir();
+        $filePath = $tmpDir . DS . $fileName;
+
+        return $tmpDir !== ''
+            && is_file($filePath)
+            && $mediaConfig->isPathInsideDirectory($filePath, $tmpDir);
     }
 
     /**

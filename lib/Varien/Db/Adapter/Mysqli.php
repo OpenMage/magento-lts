@@ -9,6 +9,15 @@ use Carbon\Carbon;
  * @package    Varien_Db
  */
 
+/**
+ * MySQL adapter on the mysqli extension
+ *
+ * OpenMage connects through pdo_mysql (Magento_Db_Adapter_Pdo_Mysql). This adapter is only used by a connection
+ * configured with a mysqli connection type, which core doesn't register, so composer.json doesn't require
+ * ext-mysqli: _connect() checks for the extension when the adapter is actually used.
+ *
+ * @deprecated unused by OpenMage, use the pdo_mysql connection type
+ */
 class Varien_Db_Adapter_Mysqli extends Zend_Db_Adapter_Mysqli
 {
     public const ISO_DATE_FORMAT       = 'yyyy-MM-dd';

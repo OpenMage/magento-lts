@@ -267,9 +267,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      */
     public function getResourceModel()
     {
-        if (is_null($this->_resourceModel)) {
-            $this->_resourceModel = Mage::getResourceModel('core/config');
-        }
+        $this->_resourceModel ??= Mage::getResourceModel('core/config');
 
         return $this->_resourceModel;
     }
@@ -568,6 +566,42 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
         }
 
         $connection->fetchOne("SELECT RELEASE_LOCK('core_config_cache_save_lock')");
+    }
+
+    /**
+     * Clean the cache with a configuration rebuilt beforehand, then save it before releasing the lock
+     *
+     * The configuration is rebuilt from the XML files and the database before the cleaner runs.
+     * The cleaner runs and the configuration cache is saved under the cache save lock, so
+     * requests that miss the configuration cache wait for it instead of rebuilding it.
+     *
+     * @param  callable(): mixed $cleaner flushes or cleans the cache
+     * @return mixed             the cleaner's return value
+     */
+    public function cleanAndWarmCache(callable $cleaner)
+    {
+        $cache = Mage::app()->getCacheInstance();
+        if ($cache->canUse('config') !== true) {
+            return $cleaner();
+        }
+
+        $cache->banUse('config');
+        try {
+            $this->reinit();
+        } finally {
+            $cache->unbanUse('config');
+        }
+
+        // getCacheSaveLock() does nothing while the config cache type is banned.
+        $this->getCacheSaveLock(30, true);
+        try {
+            $result = $cleaner();
+            $this->saveCache();
+        } finally {
+            $this->releaseCacheSaveLock();
+        }
+
+        return $result;
     }
 
     /**
@@ -1098,9 +1132,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             $mergeToObject->loadString('<config/>');
         }
 
-        if ($mergeModel === null) {
-            $mergeModel = clone $this->_prototype;
-        }
+        $mergeModel ??= clone $this->_prototype;
 
         $modules = $this->getNode('modules')->children();
         foreach ($modules as $modName => $module) {
@@ -1693,9 +1725,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     public function getEventConfig($area, $eventName)
     {
         //return $this->getNode($area)->events->{$eventName};
-        if (!isset($this->_eventAreas[$area])) {
-            $this->_eventAreas[$area] = $this->getNode($area)->events;
-        }
+        $this->_eventAreas[$area] ??= $this->getNode($area)->events;
 
         return $this->_eventAreas[$area]->{$eventName};
     }
@@ -1861,6 +1891,6 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      */
     protected function _isNodeNameHasUpperCase(Mage_Core_Model_Config_Element $event)
     {
-        return (strtolower($event->getName()) !== (string) $event->getName());
+        return (strtolower($event->getName()) !== $event->getName());
     }
 }
