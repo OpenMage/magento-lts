@@ -16,6 +16,7 @@ use Zend_Db_Expr;
 
 trait AbstractTrait
 {
+    /** @return Generator<string, array{string, string|Zend_Db_Expr, string}, mixed, void> */
     public static function provideAddFieldOrderData(): Generator
     {
         $storeOrDefault = 'IF(at_name.value_id > 0, at_name.value, at_name_default.value)';
