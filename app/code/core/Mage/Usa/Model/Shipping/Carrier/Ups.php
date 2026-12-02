@@ -769,7 +769,6 @@ XMLRequest;
                 $this->_setCachedQuotes($xmlRequest, $xmlResponse);
             }
 
-            curl_close($handle);
             $this->_debug($debugData);
         }
 
@@ -974,8 +973,6 @@ XMLAuth;
                 $debugData['result'] = $xmlResponse;
             }
 
-            curl_close($handle);
-
             $this->_debug($debugData);
             $this->_parseXmlTrackingResponse($tracking, $xmlResponse);
         }
@@ -1141,8 +1138,6 @@ XMLAuth;
             $this->_debug($debugData);
             $this->_parseRestTrackingResponse($tracking, $responseData);
         }
-
-        curl_close($handle);
 
         return $this->_trackingResult;
     }
@@ -1540,8 +1535,6 @@ XMLAuth;
             $this->_setCachedQuotes($xmlRequest, $xmlResponse);
         }
 
-        curl_close($handle);
-
         try {
             $response = new SimpleXMLElement($xmlResponse);
         } catch (Exception $exception) {
@@ -1647,8 +1640,6 @@ XMLAuth;
         } else {
             $debugData['result'] = $responseData;
         }
-
-        curl_close($handle);
 
         $responseData = json_decode($responseData);
         if (!$responseData) {
@@ -2283,8 +2274,6 @@ XMLAuth;
         } else {
             $debugData['result'] = $responseData;
         }
-
-        curl_close($handle);
 
         $this->_debug($debugData);
         return $this->_parseRestResponse($responseData);

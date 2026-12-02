@@ -203,7 +203,6 @@ class Mage_Media_Model_File_Image extends Mage_Core_Model_Resource_Abstract
      */
     public function destroyResource(&$resource)
     {
-        imagedestroy($resource);
         return $this;
     }
 

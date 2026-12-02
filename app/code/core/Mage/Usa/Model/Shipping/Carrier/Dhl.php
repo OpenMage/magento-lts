@@ -501,7 +501,6 @@ class Mage_Usa_Model_Shipping_Carrier_Dhl extends Mage_Usa_Model_Shipping_Carrie
                 curl_setopt($handle, CURLOPT_SSL_VERIFYHOST, 2);
                 curl_setopt($handle, CURLOPT_POSTFIELDS, $request);
                 $responseBody = curl_exec($handle);
-                curl_close($handle);
 
                 $debugData['result'] = $responseBody;
                 $this->_setCachedQuotes($request, $responseBody);
@@ -993,7 +992,6 @@ class Mage_Usa_Model_Shipping_Carrier_Dhl extends Mage_Usa_Model_Shipping_Carrie
             curl_setopt($handle, CURLOPT_POSTFIELDS, $request);
             $responseBody = curl_exec($handle);
             $debugData['result'] = $responseBody;
-            curl_close($handle);
         } catch (Exception $exception) {
             $debugData['result'] = ['error' => $exception->getMessage(), 'code' => $exception->getCode()];
             $responseBody = '';

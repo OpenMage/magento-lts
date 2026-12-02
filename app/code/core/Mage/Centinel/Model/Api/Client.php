@@ -42,9 +42,6 @@ class Mage_Centinel_Model_Api_Client extends CentinelClient
             $result = curl_exec($handle);
             $succeeded = curl_errno($handle) === 0;
 
-            // close cURL resource, and free up system resources
-            curl_close($handle);
-
             // If Communication was not successful set error result, otherwise
             if (!$succeeded) {
                 $result = $this->setErrorResponse(CENTINEL_ERROR_CODE_8030, CENTINEL_ERROR_CODE_8030_DESC);
