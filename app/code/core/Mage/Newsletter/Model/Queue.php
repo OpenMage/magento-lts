@@ -7,6 +7,8 @@
  * @package    Mage_Newsletter
  */
 
+use Symfony\Component\Validator\Constraints\Email;
+
 /**
  * Newsletter queue model.
  *
@@ -90,6 +92,42 @@ class Mage_Newsletter_Model_Queue extends Mage_Core_Model_Template
     protected function _construct()
     {
         $this->_init('newsletter/queue');
+    }
+
+    /**
+     * Validate the newsletter sender
+     *
+     * The sender email becomes the sendmail envelope sender (-f) when Set Return-Path is enabled.
+     *
+     * @throws Mage_Core_Exception
+     */
+    public function validate(): void
+    {
+        if (trim((string) $this->getNewsletterSenderName()) === '') {
+            Mage::throwException(Mage::helper('newsletter')->__('Please enter a sender name.'));
+        }
+
+        $email = $this->getNewsletterSenderEmail();
+        if (!Mage_Core_Model_Email_Transport::isValidReturnPath($email)
+            || $this->getValidationHelper()->validateEmail(value: $email, mode: Email::VALIDATION_MODE_HTML5)->count() > 0
+        ) {
+            Mage::throwException(Mage::helper('newsletter')->__('Please enter a valid sender email address.'));
+        }
+    }
+
+    /**
+     * Validate the sender when it changes. The sending cron also saves the queue and must not fail on older rows.
+     *
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeSave()
+    {
+        if ($this->dataHasChangedFor('newsletter_sender_email') || $this->dataHasChangedFor('newsletter_sender_name')) {
+            $this->validate();
+        }
+
+        return parent::_beforeSave();
     }
 
     /**

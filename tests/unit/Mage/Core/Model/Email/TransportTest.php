@@ -11,23 +11,77 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email;
 
-// use Mage;
-// use Mage_Core_Model_Email_Transport as Subject;
-use Override;
+use FilesystemIterator;
+use Mage;
+use Mage_Core_Model_Email_Transport as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\Email\TransportTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
 
 final class TransportTest extends OpenMageTest
 {
     use TransportTrait;
 
-    // private static Subject $subject;
-
-    #[Override]
-    public static function setUpBeforeClass(): void
+    /**
+     * @group Model
+     */
+    #[DataProvider('provideValidReturnPath')]
+    public function testCreateForReturnPathSetsEnvelopeSender(string $email): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = Mage::getModel('core/email_transport');
-        self::markTestSkipped('');
+        self::assertTrue(Subject::isValidReturnPath($email));
+
+        $transport = Subject::createForReturnPath($email);
+        self::assertInstanceOf(Subject::class, $transport);
+        self::assertSame('-f' . $email, $transport->parameters);
+    }
+
+    /**
+     * @group Model
+     */
+    #[DataProvider('provideInvalidReturnPath')]
+    public function testCreateForReturnPathRefusesUnsafeAddress(mixed $email): void
+    {
+        self::assertFalse(Subject::isValidReturnPath($email));
+        self::assertNull(Subject::createForReturnPath($email));
+    }
+
+    /**
+     * @group Model
+     */
+    public function testCreateForReturnPathWithoutReturnPath(): void
+    {
+        self::assertNull(Subject::createForReturnPath(null));
+    }
+
+    /**
+     * Every sendmail transport with an envelope sender (the email template and the email queue) must be built by
+     * createForReturnPath() and passed to the one message it belongs to.
+     *
+     * @group Model
+     */
+    public function testNoOtherCodeBuildsSendmailParameters(): void
+    {
+        $baseDir = Mage::getBaseDir();
+        $offenders = [];
+        foreach (['app/code/core', 'lib/Varien'] as $dir) {
+            $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($baseDir . '/' . $dir, FilesystemIterator::SKIP_DOTS));
+            foreach ($files as $file) {
+                if (!$file instanceof SplFileInfo || $file->getExtension() !== 'php') {
+                    continue;
+                }
+
+                $code = (string) file_get_contents($file->getPathname());
+                if (str_contains($code, 'setDefaultTransport(')
+                    || (str_contains($code, 'new Zend_Mail_Transport_Sendmail(') && !str_ends_with($file->getPathname(), '/Mage/Core/Model/Email/Transport.php'))
+                ) {
+                    $offenders[] = substr($file->getPathname(), strlen($baseDir) + 1);
+                }
+            }
+        }
+
+        self::assertSame([], $offenders);
     }
 }
