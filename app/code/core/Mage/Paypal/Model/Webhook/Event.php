@@ -214,7 +214,7 @@ class Mage_Paypal_Model_Webhook_Event extends Mage_Core_Model_Abstract
     {
         $redacted = [];
         foreach ($payload as $key => $value) {
-            $normalizedKey = strtolower((string) $key);
+            $normalizedKey = str_replace('-', '_', strtolower((string) $key));
             if ($this->isSensitiveKey($normalizedKey)) {
                 $redacted[$key] = self::REDACTED_VALUE;
                 continue;

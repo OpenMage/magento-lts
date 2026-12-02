@@ -66,4 +66,23 @@ final class EventTest extends OpenMageTest
             $first->delete();
         }
     }
+
+    /**
+     * @group Model
+     */
+    public function testRedactsTheSignatureAndCertificateHeaders(): void
+    {
+        /** @var Subject $event */
+        $event = Mage::getModel('paypal/webhook_event');
+
+        self::assertSame([
+            'PAYPAL-TRANSMISSION-SIG' => '[redacted]',
+            'PAYPAL-CERT-URL' => '[redacted]',
+            'PAYPAL-TRANSMISSION-ID' => 'transmission-id',
+        ], $event->redactPayload([
+            'PAYPAL-TRANSMISSION-SIG' => 'signature',
+            'PAYPAL-CERT-URL' => 'https://api-m.paypal.com/v1/notifications/certs/CERT-1',
+            'PAYPAL-TRANSMISSION-ID' => 'transmission-id',
+        ]));
+    }
 }
