@@ -103,11 +103,6 @@ for public function format',
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Block/Express/Review.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method setJoinFlag() of class Mage_Tag_Model_Resource_Product_Collection.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Tag/Product/Collection.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to deprecated method addStatusToHistory() of class Mage_Sales_Model_Order:
 after 1.4.0.0-alpha3',
     'count' => 1,

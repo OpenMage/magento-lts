@@ -87,6 +87,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'PHPDoc tag @var with type Mage_Eav_Model_Entity_Attribute is not subtype of type Mage_Catalog_Model_Resource_Eav_Attribute|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Tree.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'PHPDoc tag @var with type Mage_Catalog_Model_Resource_Product_Indexer_Price_Default is not subtype of type Mage_Core_Model_Resource_Db_Collection_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Indexer/Price.php',
@@ -130,6 +135,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'PHPDoc tag @var with type Varien_Simplexml_Element is not subtype of type Mage_Core_Model_Config_Element.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Config.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'PHPDoc tag @var with type Mage_Core_Model_Resource_Session is not subtype of type Cm_RedisSession_Model_Session.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Session/Abstract/Varien.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'PHPDoc tag @var with type Mage_Core_Block_Abstract is not subtype of type Mage_Adminhtml_Block_Widget_Button.',
