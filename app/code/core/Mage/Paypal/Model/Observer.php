@@ -39,10 +39,16 @@ class Mage_Paypal_Model_Observer
             return;
         }
 
-        if (!Mage::getSingleton('paypal/helper')->hasRecordedPaypalCharge($payment)) {
+        $helper = Mage::getSingleton('paypal/helper');
+        if (!$helper->hasRecordedPaypalCharge($payment)) {
             Mage::throwException(
                 Mage::helper('paypal')->__('Please complete the PayPal payment before placing the order.'),
             );
         }
+
+        // The quote may have changed since the charge was recorded, and any checkout can submit it from here.
+        $rawDetails = (array) $payment->getAdditionalInformation(Mage_Sales_Model_Order_Payment_Transaction::RAW_DETAILS);
+        $isAuthorize = ($rawDetails['capture_id'] ?? '') === '';
+        $helper->validateProcessedPaymentForQuote($quote, $isAuthorize, $helper->getQuotePaypalOrderId($quote));
     }
 }

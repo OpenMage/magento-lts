@@ -13,6 +13,7 @@ namespace OpenMage\Tests\Unit\Mage\Paypal\Model;
 
 use Mage;
 use Mage_Core_Exception;
+use Mage_Paypal_Model_Payment;
 use Mage_Paypal_Model_Observer as Subject;
 use Override;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -63,7 +64,14 @@ final class ObserverTest extends OpenMageTest
     private function buildObserver(string $method, array $additionalInformation): Varien_Event_Observer
     {
         $quote = Mage::getModel('sales/quote');
-        $payment = $quote->getPayment()->setMethod($method);
+        $quote->setId(10)
+            ->setReservedOrderId('100000001')
+            ->setGrandTotal(42.17)
+            ->setQuoteCurrencyCode('USD')
+            ->setOrderCurrencyCode('USD');
+        $payment = $quote->getPayment()
+            ->setMethod($method)
+            ->setData(Mage_Paypal_Model_Payment::PAYPAL_ORDER_ID, 'ORDER-1');
         foreach ($additionalInformation as $key => $value) {
             $payment->setAdditionalInformation($key, $value);
         }
