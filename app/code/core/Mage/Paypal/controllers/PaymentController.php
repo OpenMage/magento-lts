@@ -9,8 +9,6 @@
 
 declare(strict_types=1);
 
-use Carbon\Carbon;
-
 /**
  * PayPal payment controller
  */
@@ -272,116 +270,6 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
     }
 
     /**
-     * Prepares the quote for a guest checkout.
-     */
-    protected function _prepareGuestQuote(): self
-    {
-        $quote = $this->_getQuote();
-        $quote->setCustomerEmail($quote->getBillingAddress()->getEmail())
-            ->setCustomerIsGuest(1)
-            ->setCustomerGroupId(Mage_Customer_Model_Group::NOT_LOGGED_IN_ID);
-        return $this;
-    }
-
-    /**
-     * Prepares the quote for a new customer registration during checkout.
-     */
-    protected function _prepareNewCustomerQuote(): self
-    {
-        $quote      = $this->_getQuote();
-        $billing    = $quote->getBillingAddress();
-        $shipping   = $quote->isVirtual() ? null : $quote->getShippingAddress();
-
-        $customerId = $this->_lookupCustomerId();
-        if ($customerId && !$this->_customerEmailExists($quote->getCustomerEmail())) {
-            $this->_getCustomerSession()->loginById($customerId);
-            return $this->_prepareCustomerQuote();
-        }
-
-        $customer = $quote->getCustomer();
-        /** @var Mage_Customer_Model_Customer $customer */
-        $customerBilling = $billing->exportCustomerAddress();
-        $customer->addAddress($customerBilling);
-        $billing->setCustomerAddress($customerBilling);
-        $customerBilling->setIsDefaultBilling(true);
-        if ($shipping && !$shipping->getSameAsBilling()) {
-            $customerShipping = $shipping->exportCustomerAddress();
-            $customer->addAddress($customerShipping);
-            $shipping->setCustomerAddress($customerShipping);
-            $customerShipping->setIsDefaultShipping(true);
-        } elseif ($shipping) {
-            $customerBilling->setIsDefaultShipping(true);
-        }
-
-        $dynamicAttributes = ['customer_dob', 'customer_taxvat', 'customer_gender'];
-        foreach ($dynamicAttributes as $attributeCode) {
-            $quoteValue = $quote->getData($attributeCode);
-            $billingValue = $billing->getData($attributeCode);
-
-            if ($quoteValue && !$billingValue) {
-                $billing->setData($attributeCode, $quoteValue);
-            }
-        }
-
-        Mage::helper('core')->copyFieldset('checkout_onepage_billing', 'to_customer', $billing, $customer);
-        $customer->setEmail($quote->getCustomerEmail());
-        $customer->setPrefix($quote->getCustomerPrefix());
-        $customer->setFirstname($quote->getCustomerFirstname());
-        $customer->setMiddlename($quote->getCustomerMiddlename());
-        $customer->setLastname($quote->getCustomerLastname());
-        $customer->setSuffix($quote->getCustomerSuffix());
-        $customer->setPassword($customer->decryptPassword($quote->getPasswordHash()));
-        $customer->setPasswordHash($customer->hashPassword($customer->getPassword()));
-        $customer->setPasswordCreatedAt(Carbon::now()->getTimestamp());
-        $customer->save();
-
-        $quote->setCustomer($customer);
-        $quote->setPasswordHash('');
-
-        return $this;
-    }
-
-    /**
-     * Prepares the quote for an existing, logged-in customer.
-     */
-    protected function _prepareCustomerQuote(): self
-    {
-        $quote      = $this->_getQuote();
-        $billing    = $quote->getBillingAddress();
-        $shipping   = $quote->isVirtual() ? null : $quote->getShippingAddress();
-
-        $customer = $this->_getCustomerSession()->getCustomer();
-        if (!$billing->getCustomerId() || $billing->getSaveInAddressBook()) {
-            $customerBilling = $billing->exportCustomerAddress();
-            $customer->addAddress($customerBilling);
-            $billing->setCustomerAddress($customerBilling);
-        }
-
-        if (
-            $shipping && ((!$shipping->getCustomerId() && !$shipping->getSameAsBilling())
-                || (!$shipping->getSameAsBilling() && $shipping->getSaveInAddressBook()))
-        ) {
-            $customerShipping = $shipping->exportCustomerAddress();
-            $customer->addAddress($customerShipping);
-            $shipping->setCustomerAddress($customerShipping);
-        }
-
-        if (isset($customerBilling) && !$customer->getDefaultBilling()) {
-            $customerBilling->setIsDefaultBilling(true);
-        }
-
-        if ($shipping && isset($customerBilling) && !$customer->getDefaultShipping() && $shipping->getSameAsBilling()) {
-            $customerBilling->setIsDefaultShipping(true);
-        } elseif ($shipping && isset($customerShipping) && !$customer->getDefaultShipping()) {
-            $customerShipping->setIsDefaultShipping(true);
-        }
-
-        $quote->setCustomer($customer);
-
-        return $this;
-    }
-
-    /**
      * Retrieves the customer session model.
      */
     private function _getCustomerSession(): Mage_Customer_Model_Session
@@ -389,41 +277,6 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
         $this->_customerSession ??= Mage::getSingleton('customer/session');
 
         return $this->_customerSession;
-    }
-
-    /**
-     * Checks if a customer with the given email address already exists for the current website.
-     *
-     * @param string $email the customer email to check
-     */
-    protected function _customerEmailExists(string $email): bool
-    {
-        $result    = false;
-        $customer  = Mage::getModel('customer/customer');
-        $websiteId = Mage::app()->getStore()->getWebsiteId();
-        if (!is_null($websiteId)) {
-            $customer->setWebsiteId($websiteId);
-        }
-
-        $customer->loadByEmail($email);
-        if (!is_null($customer->getId())) {
-            return true;
-        }
-
-        return $result;
-    }
-
-    /**
-     * Looks up a customer ID by the email address stored in the quote.
-     *
-     * @return null|int the customer ID if found, otherwise null
-     */
-    protected function _lookupCustomerId(): ?int
-    {
-        return Mage::getModel('customer/customer')
-            ->setWebsiteId(Mage::app()->getWebsite()->getId())
-            ->loadByEmail($this->_getQuote()->getCustomerEmail())
-            ->getId();
     }
 
     /**
@@ -469,25 +322,5 @@ class Mage_Paypal_PaymentController extends Mage_Core_Controller_Front_Action
                 ),
                 'message' => $message,
             ]));
-    }
-
-    /**
-     * Handles the post-order actions for a newly registered customer, such as sending confirmation emails.
-     */
-    protected function _involveNewCustomer(): self
-    {
-        $customer = $this->_getQuote()->getCustomer();
-        if ($customer->isConfirmationRequired()) {
-            $customer->sendNewAccountEmail('confirmation', '', $this->_getQuote()->getStoreId());
-            $url = Mage::helper('customer')->getEmailConfirmationUrl($customer->getEmail());
-            $this->_getCustomerSession()->addSuccess(
-                Mage::helper('customer')->__('Account confirmation is required. Please, check your e-mail for confirmation link. To resend confirmation email please <a href="%s">click here</a>.', $url),
-            );
-        } else {
-            $customer->sendNewAccountEmail('registered', '', $this->_getQuote()->getStoreId());
-            $this->_getCustomerSession()->loginById($customer->getId());
-        }
-
-        return $this;
     }
 }

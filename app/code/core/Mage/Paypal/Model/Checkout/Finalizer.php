@@ -221,12 +221,6 @@ class Mage_Paypal_Model_Checkout_Finalizer extends Mage_Core_Model_Abstract
         $shipping   = $quote->isVirtual() ? null : $quote->getShippingAddress();
 
         $customerEmail = (string) $quote->getCustomerEmail();
-        $customerId = $this->_lookupCustomerId($quote);
-        if ($customerId !== null && !$this->_customerEmailExists($customerEmail)) {
-            $this->_getCustomerSession()->loginById($customerId);
-            return $this->_prepareCustomerQuote($quote, $saveCustomerAddresses);
-        }
-
         $customer = $quote->getCustomer();
         /** @var Mage_Customer_Model_Customer $customer */
         if ($saveCustomerAddresses) {
@@ -337,35 +331,6 @@ class Mage_Paypal_Model_Checkout_Finalizer extends Mage_Core_Model_Abstract
         $quote->setCustomer($customer);
 
         return $this;
-    }
-
-    /**
-     * Checks if a customer with the given email address already exists for the current website.
-     */
-    protected function _customerEmailExists(string $email): bool
-    {
-        $customer  = Mage::getModel('customer/customer');
-        $websiteId = Mage::app()->getStore()->getWebsiteId();
-        if ($websiteId !== null) {
-            $customer->setWebsiteId($websiteId);
-        }
-
-        $customer->loadByEmail($email);
-        return $customer->getId() !== null;
-    }
-
-    /**
-     * Looks up a customer ID by the email address stored in the quote.
-     */
-    protected function _lookupCustomerId(Mage_Sales_Model_Quote $quote): ?int
-    {
-        $customerId = Mage::getModel('customer/customer')
-            ->setWebsiteId(Mage::app()->getWebsite()->getId())
-            ->loadByEmail((string) $quote->getCustomerEmail())
-            ->getId();
-
-        $customerId = (int) $customerId;
-        return $customerId > 0 ? $customerId : null;
     }
 
     /**
