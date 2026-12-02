@@ -392,57 +392,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Config.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportAttributeOptions().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportAttributeSets().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportAttributes().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportCategories().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportImageGallery().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportProductLinks().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportProducts().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportProductsInCategories().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportProductsInStores().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Product_Flat|Mage_Eav_Model_Entity_Abstract::getStoreId().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Product.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::addProductToStore().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Product.php',
 ];
