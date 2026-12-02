@@ -26,7 +26,7 @@ use PaypalServerSdkLib\PaypalServerSdkClient;
 final class ApiTest extends OpenMageTest
 {
     /**
-     * @return iterable<string, array{string, string, callable(Subject, Mage_Sales_Model_Order): void}>
+     * @return iterable<string, array{string, string, callable(Subject, Mage_Sales_Model_Order): mixed}>
      */
     public static function provideMoneyMovingCalls(): iterable
     {
@@ -40,7 +40,7 @@ final class ApiTest extends OpenMageTest
 
     /**
      * @dataProvider provideMoneyMovingCalls
-     * @param callable(Subject, Mage_Sales_Model_Order): void $call
+     * @param callable(Subject, Mage_Sales_Model_Order): mixed $call
      * @group Model
      */
     public function testMoneyMovingCallsSendAFreshPaypalRequestId(string $controller, string $sdkMethod, callable $call): void
@@ -105,6 +105,7 @@ final class ApiTest extends OpenMageTest
 
         $token = new OAuthToken('ACCESS-TOKEN-1', 'Bearer');
         $token->setExpiresIn(32400);
+
         $auth = $this->createMock(ClientCredentialsAuthManager::class);
         $auth->expects(self::once())->method('fetchToken')->willReturn($token);
         $client = $this->createMock(PaypalServerSdkClient::class);

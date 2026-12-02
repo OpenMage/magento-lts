@@ -117,7 +117,7 @@ class Mage_Paypal_Model_Webhook_Event extends Mage_Core_Model_Abstract
         try {
             $this->save();
         } catch (Exception $exception) {
-            for ($cause = $exception; $cause !== null; $cause = $cause->getPrevious()) {
+            for ($cause = $exception; $cause instanceof Throwable; $cause = $cause->getPrevious()) {
                 if ($cause instanceof PDOException && (int) ($cause->errorInfo[1] ?? 0) === self::MYSQL_DUPLICATE_KEY) {
                     return false;
                 }

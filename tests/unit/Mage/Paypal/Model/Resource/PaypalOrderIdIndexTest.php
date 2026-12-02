@@ -23,7 +23,9 @@ final class PaypalOrderIdIndexTest extends OpenMageTest
     public function testAPaypalOrderBelongsToOneMagentoOrderAtMost(): void
     {
         $resource = Mage::getSingleton('core/resource');
-        $indexes = $resource->getConnection('core_read')->getIndexList($resource->getTableName('sales/order_payment'));
+        $connection = $resource->getConnection('core_read');
+        self::assertInstanceOf(Varien_Db_Adapter_Interface::class, $connection);
+        $indexes = $connection->getIndexList($resource->getTableName('sales/order_payment'));
 
         $types = [];
         foreach ($indexes as $index) {

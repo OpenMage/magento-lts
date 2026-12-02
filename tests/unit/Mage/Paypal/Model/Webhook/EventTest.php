@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Paypal\Model\Webhook;
 
+use Iterator;
 use Carbon\Carbon;
 use Mage;
 use Mage_Paypal_Model_Webhook_Event as Subject;
@@ -87,18 +88,16 @@ final class EventTest extends OpenMageTest
     }
 
     /**
-     * @return array<string, array{string, bool}>
+     * @return Iterator<string, array{string, bool}>
      */
-    public static function provideReprocessableStatuses(): array
+    public static function provideReprocessableStatuses(): Iterator
     {
-        return [
-            'failed'    => [Subject::STATUS_FAILED, true],
-            'deferred'  => [Subject::STATUS_DEFERRED, true],
-            'processed' => [Subject::STATUS_PROCESSED, false],
-            'ignored'   => [Subject::STATUS_IGNORED, false],
-            'verified'  => [Subject::STATUS_VERIFIED, false],
-            'duplicate' => [Subject::STATUS_DUPLICATE, false],
-        ];
+        yield 'failed' => [Subject::STATUS_FAILED, true];
+        yield 'deferred' => [Subject::STATUS_DEFERRED, true];
+        yield 'processed' => [Subject::STATUS_PROCESSED, false];
+        yield 'ignored' => [Subject::STATUS_IGNORED, false];
+        yield 'verified' => [Subject::STATUS_VERIFIED, false];
+        yield 'duplicate' => [Subject::STATUS_DUPLICATE, false];
     }
 
     /**

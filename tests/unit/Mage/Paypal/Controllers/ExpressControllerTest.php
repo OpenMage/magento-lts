@@ -165,7 +165,8 @@ final class ExpressControllerTest extends OpenMageTest
     }
 
     /**
-     * @param array<string, string> $query
+     * @param 'approve'|'return'|'review' $action
+     * @param array<string, string>       $query
      */
     private function dispatchGet(string $action, array $query): Mage_Core_Controller_Response_Http
     {
@@ -180,7 +181,11 @@ final class ExpressControllerTest extends OpenMageTest
         $subject = new Subject($request, $response);
         $quote = Mage::getModel('sales/quote')->setQuoteCurrencyCode('USD');
         (new ReflectionProperty($subject, '_quote'))->setValue($subject, $quote);
-        $subject->{$action . 'Action'}();
+        match ($action) {
+            'approve' => $subject->approveAction(),
+            'return' => $subject->returnAction(),
+            'review' => $subject->reviewAction(),
+        };
 
         return $response;
     }

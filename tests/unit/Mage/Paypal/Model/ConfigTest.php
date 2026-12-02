@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Paypal\Model;
 
+use Iterator;
 use Mage;
 use Mage_Paypal_Model_Config as Subject;
 use Mage_Paypal_Model_System_Config_Source_FundingSources;
@@ -100,7 +101,7 @@ final class ConfigTest extends OpenMageTest
             $config['buttons'],
         );
         self::assertSame('', $config['testBuyerCountry']);
-        self::assertStringNotContainsString('_', $config['locale']);
+        self::assertStringNotContainsString('_', (string) $config['locale']);
     }
 
     /**
@@ -223,20 +224,18 @@ final class ConfigTest extends OpenMageTest
     }
 
     /**
-     * @return array<string, array{bool, string, bool}>
+     * @return Iterator<string, array{bool, string, bool}>
      */
-    public static function providePayerActionUrls(): array
+    public static function providePayerActionUrls(): Iterator
     {
-        return [
-            'live checkout page'           => [true, 'https://www.paypal.com/checkoutnow?token=5O190127TN364715T', false],
-            'sandbox checkout page'        => [true, 'https://www.sandbox.paypal.com/checkoutnow?token=5O190127TN364715T', true],
-            'sandbox page on a live store' => [false, 'https://www.sandbox.paypal.com/checkoutnow?token=5O190127TN364715T', false],
-            'live page on a sandbox store' => [false, 'https://www.paypal.com/checkoutnow?token=5O190127TN364715T', true],
-            'another host'                 => [false, 'https://evil.example/checkoutnow', false],
-            'lookalike host'               => [false, 'https://www.paypal.com.evil.example/checkoutnow', false],
-            'credentials in the url'       => [false, 'https://user@www.paypal.com/checkoutnow', false],
-            'plain http'                   => [false, 'http://www.paypal.com/checkoutnow', false],
-        ];
+        yield 'live checkout page' => [true, 'https://www.paypal.com/checkoutnow?token=5O190127TN364715T', false];
+        yield 'sandbox checkout page' => [true, 'https://www.sandbox.paypal.com/checkoutnow?token=5O190127TN364715T', true];
+        yield 'sandbox page on a live store' => [false, 'https://www.sandbox.paypal.com/checkoutnow?token=5O190127TN364715T', false];
+        yield 'live page on a sandbox store' => [false, 'https://www.paypal.com/checkoutnow?token=5O190127TN364715T', true];
+        yield 'another host' => [false, 'https://evil.example/checkoutnow', false];
+        yield 'lookalike host' => [false, 'https://www.paypal.com.evil.example/checkoutnow', false];
+        yield 'credentials in the url' => [false, 'https://user@www.paypal.com/checkoutnow', false];
+        yield 'plain http' => [false, 'http://www.paypal.com/checkoutnow', false];
     }
 
     /**

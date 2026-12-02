@@ -30,6 +30,7 @@ use PaypalServerSdkLib\Models\Builders\OrderBuilder;
 use PaypalServerSdkLib\Models\Builders\OrdersCaptureBuilder;
 use PaypalServerSdkLib\Models\Builders\PaymentCollectionBuilder;
 use PaypalServerSdkLib\Models\Builders\PurchaseUnitBuilder;
+use Varien_Db_Adapter_Interface;
 use Varien_Object;
 
 final class HelperTest extends OpenMageTest
@@ -494,6 +495,7 @@ final class HelperTest extends OpenMageTest
     public function testPaypalOrderLockNameIsNotSharedAcrossInstalls(): void
     {
         $connection = Mage::getSingleton('core/resource')->getConnection('core_write');
+        self::assertInstanceOf(Varien_Db_Adapter_Interface::class, $connection);
 
         self::assertTrue(self::$subject->acquirePaypalOrderLock('ORDER-1', 1));
         try {

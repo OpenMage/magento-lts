@@ -4867,11 +4867,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/controllers/ExpressController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $customerId of method Mage_Customer_Model_Session::loginById() expects int, int|string|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/controllers/PaymentController.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $headers of method Mage_Paypal_Model_Webhook_Event::populateFromPayload() expects array<string, string>, array<string, string|null> given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/controllers/WebhookController.php',

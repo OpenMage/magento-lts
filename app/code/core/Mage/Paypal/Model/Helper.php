@@ -402,9 +402,10 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
      */
     private function _getPaypalOrderLockName(string $paypalOrderId): string
     {
-        $config = Mage::getConfig();
-        $installKey = (string) $config->getNode('global/crypt/key')
-            . '|' . (string) $config->getNode('global/resources/default_setup/connection/dbname');
+        $installKey = implode('|', [
+            (string) Mage::getConfig()?->getNode('global/crypt/key'),
+            (string) Mage::getConfig()?->getNode('global/resources/default_setup/connection/dbname'),
+        ]);
 
         return 'paypal_order_' . substr(hash('sha256', $installKey . '|' . $paypalOrderId), 0, 48);
     }
