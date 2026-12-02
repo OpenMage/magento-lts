@@ -11,12 +11,28 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Image\Adapter;
 
-use PHPUnit\Framework\TestCase;
+use Mage;
+use OpenMage\Tests\Unit\OpenMageTest;
 use Varien_Image_Adapter_Abstract;
 use Varien_Image_Adapter_Gd2 as Subject;
 
-final class Gd2WatermarkTest extends TestCase
+final class Gd2WatermarkTest extends OpenMageTest
 {
+    private bool $originalDeveloperMode;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->originalDeveloperMode = Mage::getIsDeveloperMode();
+        Mage::setIsDeveloperMode(true);
+    }
+
+    protected function tearDown(): void
+    {
+        Mage::setIsDeveloperMode($this->originalDeveloperMode);
+        parent::tearDown();
+    }
+
     /**
      * @group Varien_Image
      */
