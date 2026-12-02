@@ -132,6 +132,20 @@ class Mage_Paypal_Model_Config extends Varien_Object
     }
 
     /**
+     * Whether a URL is an https page on the PayPal site of the configured environment.
+     */
+    public function isPaypalCheckoutUrl(string $url): bool
+    {
+        $parts = parse_url($url);
+
+        return is_array($parts)
+            && ($parts['scheme'] ?? '') === 'https'
+            && strtolower($parts['host'] ?? '') === parse_url($this->getEndpoint(), PHP_URL_HOST)
+            && !isset($parts['port'])
+            && !isset($parts['user']);
+    }
+
+    /**
      * URL of the PayPal JavaScript SDK v6 core script.
      */
     public function getSdkUrl(): string

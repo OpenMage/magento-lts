@@ -1130,7 +1130,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
             }
 
             $href = $link['href'] ?? null;
-            if (is_string($href) && str_starts_with($href, 'https://')) {
+            if (is_string($href) && Mage::getSingleton('paypal/config')->isPaypalCheckoutUrl($href)) {
                 return $href;
             }
         }

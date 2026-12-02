@@ -222,6 +222,35 @@ final class ConfigTest extends OpenMageTest
         unset($node->eps);
     }
 
+    /**
+     * @return array<string, array{bool, string, bool}>
+     */
+    public static function providePayerActionUrls(): array
+    {
+        return [
+            'live checkout page'           => [true, 'https://www.paypal.com/checkoutnow?token=5O190127TN364715T', false],
+            'sandbox checkout page'        => [true, 'https://www.sandbox.paypal.com/checkoutnow?token=5O190127TN364715T', true],
+            'sandbox page on a live store' => [false, 'https://www.sandbox.paypal.com/checkoutnow?token=5O190127TN364715T', false],
+            'live page on a sandbox store' => [false, 'https://www.paypal.com/checkoutnow?token=5O190127TN364715T', true],
+            'another host'                 => [false, 'https://evil.example/checkoutnow', false],
+            'lookalike host'               => [false, 'https://www.paypal.com.evil.example/checkoutnow', false],
+            'credentials in the url'       => [false, 'https://user@www.paypal.com/checkoutnow', false],
+            'plain http'                   => [false, 'http://www.paypal.com/checkoutnow', false],
+        ];
+    }
+
+    /**
+     * @dataProvider providePayerActionUrls
+     * @group Model
+     */
+    public function testIsPaypalCheckoutUrl(bool $expected, string $url, bool $isSandbox): void
+    {
+        $config = $this->getMockBuilder(Subject::class)->onlyMethods(['isSandbox'])->getMock();
+        $config->method('isSandbox')->willReturn($isSandbox);
+
+        self::assertSame($expected, $config->isPaypalCheckoutUrl($url));
+    }
+
     private function setPaypalConfig(string $field, string $value): void
     {
         Mage::app()->getStore()->setConfig('payment/paypal/' . $field, $value);
