@@ -510,12 +510,7 @@ class Varien_Io_File extends Varien_Io_Abstract
      */
     public function write($filename, $src, $mode = null)
     {
-        if (str_contains($filename, chr(0))
-            || preg_match('#(^|[\\\\/])\.\.($|[\\\\/])#', $filename)
-            || !$this->_isWriteAllowed($filename)
-        ) {
-            throw new Exception('Detected malicious path or filename input.');
-        }
+        $this->_checkWritePath($filename);
 
         if (!$this->_isValidSource($src) || !$this->_isFilenameWriteable($filename)) {
             return false;
@@ -534,6 +529,53 @@ class Varien_Io_File extends Varien_Io_Abstract
         }
 
         return $result;
+    }
+
+    /**
+     * Write a string to a file
+     *
+     * Unlike write(), the string is always the content: it is never read as the path of a file
+     * to copy. Use this for content that comes from outside the application, such as an upload
+     * or an API call. The file name is confined to the working directory as in write().
+     *
+     * @param string   $filename
+     * @param null|int $mode
+     *
+     * @return false|int number of bytes written, or false on failure
+     * @throws Exception when the file name leaves the working directory
+     */
+    public function writeContent($filename, string $content, $mode = null)
+    {
+        $this->_checkWritePath($filename);
+
+        if (!$this->_isFilenameWriteable($filename)) {
+            return false;
+        }
+
+        $result = $this->filePutContent($filename, $content);
+
+        if (!is_null($mode) && $result !== false) {
+            $this->chmod($filename, $mode);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Refuse a file name to write that holds a NUL byte or ".." segment, or leaves the working directory
+     *
+     * @param string $filename
+     *
+     * @throws Exception
+     */
+    protected function _checkWritePath($filename): void
+    {
+        if (str_contains($filename, chr(0))
+            || preg_match('#(^|[\\\\/])\.\.($|[\\\\/])#', $filename)
+            || !$this->_isWriteAllowed($filename)
+        ) {
+            throw new Exception('Detected malicious path or filename input.');
+        }
     }
 
     /**
