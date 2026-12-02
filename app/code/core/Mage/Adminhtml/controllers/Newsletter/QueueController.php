@@ -253,16 +253,17 @@ class Mage_Adminhtml_Newsletter_QueueController extends Mage_Adminhtml_Controlle
                 return;
             }
 
-            if ($queue->getQueueStatus() === Queue::STATUS_NEVER) {
-                $queue->setQueueStartAtByString($this->getRequest()->getParam('start_at'));
+            // Only a queue that has not started can be edited. A paused queue's form shows the newsletter
+            // read-only and does not post it, so its saved values are kept. The queue model validates the sender.
+            if ((int) $queue->getQueueStatus() === Queue::STATUS_NEVER) {
+                $queue->setQueueStartAtByString($this->getRequest()->getParam('start_at'))
+                    ->setStores($this->getRequest()->getParam('stores', []))
+                    ->setNewsletterSubject($this->getRequest()->getParam('subject'))
+                    ->setNewsletterSenderName($this->getRequest()->getParam('sender_name'))
+                    ->setNewsletterSenderEmail($this->getRequest()->getParam('sender_email'))
+                    ->setNewsletterText($this->getRequest()->getParam('text'))
+                    ->setNewsletterStyles($this->getRequest()->getParam('styles'));
             }
-
-            $queue->setStores($this->getRequest()->getParam('stores', []))
-                ->setNewsletterSubject($this->getRequest()->getParam('subject'))
-                ->setNewsletterSenderName($this->getRequest()->getParam('sender_name'))
-                ->setNewsletterSenderEmail($this->getRequest()->getParam('sender_email'))
-                ->setNewsletterText($this->getRequest()->getParam('text'))
-                ->setNewsletterStyles($this->getRequest()->getParam('styles'));
 
             if ($queue->getQueueStatus() == Queue::STATUS_PAUSE
                 && $this->getRequest()->getParam('_resume', false)
