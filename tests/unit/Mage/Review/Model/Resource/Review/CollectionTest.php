@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Review\Model\Resource\Review;
 
+use Iterator;
 use Mage;
 use Mage_Core_Helper_Data;
 use Mage_Review_Model_Resource_Review_Collection as Subject;
@@ -52,11 +53,9 @@ final class CollectionTest extends OpenMageTest
         }
     }
 
-    public static function provideRatingModuleStatus(): array
+    public static function provideRatingModuleStatus(): Iterator
     {
-        return [
-            'disabled' => [false],
-            'enabled' => [true],
-        ];
+        yield 'disabled' => [false];
+        yield 'enabled' => [true];
     }
 }
