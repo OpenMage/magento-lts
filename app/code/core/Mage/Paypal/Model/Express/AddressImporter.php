@@ -55,7 +55,7 @@ class Mage_Paypal_Model_Express_AddressImporter extends Mage_Core_Model_Abstract
             Mage::throwException(Mage::helper('paypal')->__('PayPal did not return a shipping address for this order.'));
         }
 
-        $shippingName = $this->_resolveName($paypalAccount, $shipping['name']);
+        $shippingName = $this->_resolveShippingName($paypalAccount, $shipping['name']);
         $this->_applyAddress($quote->getShippingAddress(), $shipping['address'], $shippingName, $email, $phone);
 
         $billingAddress = $this->_extractAddress($paypalAccount);
@@ -136,6 +136,31 @@ class Mage_Paypal_Model_Express_AddressImporter extends Mage_Core_Model_Abstract
             return ['firstname' => 'PayPal', 'lastname' => 'Customer'];
         }
 
+        return $this->_splitFullName($fullName);
+    }
+
+    /**
+     * The recipient PayPal ships to, which the buyer may have changed on PayPal; the payer when PayPal sends none.
+     *
+     * @param  array<string, mixed>                       $paypalAccount
+     * @param  array<string, mixed>                       $shippingName
+     * @return array{firstname: string, lastname: string}
+     */
+    private function _resolveShippingName(array $paypalAccount, array $shippingName): array
+    {
+        $fullName = trim((string) ($shippingName['full_name'] ?? ''));
+        if ($fullName === '') {
+            return $this->_resolveName($paypalAccount, $shippingName);
+        }
+
+        return $this->_splitFullName($fullName);
+    }
+
+    /**
+     * @return array{firstname: string, lastname: string}
+     */
+    private function _splitFullName(string $fullName): array
+    {
         /** @var false|non-empty-list<string> $parts */
         $parts = preg_split('/\s+/', $fullName, 2);
         if (!is_array($parts) || $parts === []) {
