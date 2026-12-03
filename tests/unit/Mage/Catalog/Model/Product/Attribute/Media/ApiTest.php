@@ -37,6 +37,7 @@ final class ApiTest extends OpenMageTest
             (new Varien_Io_File())->rmdir($this->root, true);
             $this->root = '';
         }
+
         parent::tearDown();
     }
 

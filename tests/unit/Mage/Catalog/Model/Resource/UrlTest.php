@@ -62,6 +62,7 @@ final class UrlTest extends OpenMageTest
         if (!$store instanceof Mage_Core_Model_Store) {
             self::markTestSkipped('Needs a store view with a root category.');
         }
+
         $this->store = $store;
     }
 

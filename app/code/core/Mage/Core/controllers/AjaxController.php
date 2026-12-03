@@ -52,6 +52,7 @@ class Mage_Core_AjaxController extends Mage_Core_Controller_Front_Action
                 $item['custom'] = $filter->filter($item['custom']);
             }
         }
+
         unset($item);
 
         $response = Mage::helper('core/translate')->apply($translation, Mage_Core_Model_App_Area::AREA_FRONTEND);
