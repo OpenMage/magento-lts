@@ -16,6 +16,7 @@ use Zend_Db_Expr;
 
 trait AbstractTrait
 {
+    /** @return Generator<string, array{string, string|Zend_Db_Expr, string}, mixed, void> */
     public static function provideAddFieldOrderData(): Generator
     {
         $storeOrDefault = 'IF(at_name.value_id > 0, at_name.value, at_name_default.value)';
@@ -40,5 +41,11 @@ trait AbstractTrait
             'e.sku',
             'DESC',
         ];
+    }
+
+    /** @return list<array{mixed}> */
+    public static function provideAttributeValues(): array
+    {
+        return [[null], [0], ['0'], [''], [false], ['12.50'], ['Example']];
     }
 }
