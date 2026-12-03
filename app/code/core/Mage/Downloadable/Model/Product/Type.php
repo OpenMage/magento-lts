@@ -414,7 +414,11 @@ class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Ty
         $aspect = 'to_' . $rowType;
         foreach ($fields as $code => $node) {
             $targetCode = (string) $node->$aspect;
-            if ($targetCode === '' || !array_key_exists($code, $row)) {
+            if ($targetCode === '') {
+                continue;
+            }
+
+            if (!array_key_exists($code, $row)) {
                 continue;
             }
 

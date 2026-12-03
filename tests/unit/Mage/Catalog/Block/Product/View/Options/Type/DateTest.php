@@ -49,12 +49,12 @@ final class DateTest extends OpenMageTest
 
         $subject = $this->createPartialMock(Subject::class, ['_getSelectFromToHtml']);
         $subject->method('_getSelectFromToHtml')->willReturnCallback(
-            static fn(string $name, int $start, int $end): string => "[$name $start-$end]",
+            static fn(string $name, int $start, int $end): string => "[{$name} {$start}-{$end}]",
         );
 
         $currentYear = (int) Mage::helper('core/clock')->format('Y');
         self::assertSame(
-            str_replace('{year}', "[year 1900-$currentYear]", $expected),
+            str_replace('{year}', "[year 1900-{$currentYear}]", $expected),
             $subject->getDropDownsDateHtml(),
         );
     }

@@ -183,7 +183,7 @@ class Mage_Admin_Model_Resource_Block extends Mage_Core_Model_Resource_Db_Abstra
     {
         foreach ([$className, $parentClassName] as $name) {
             if (!class_exists($name, false)
-                && (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1 || !is_string(mageFindClassFile($name)))
+                && (preg_match('/^[A-Za-z_]\w*$/', $name) !== 1 || !is_string(mageFindClassFile($name)))
             ) {
                 return false;
             }

@@ -163,14 +163,18 @@ class Mage_Core_Model_Translate_Inline
         /** @var Mage_Core_Model_Resource_Translate_String $resource */
         $resource = Mage::getResourceModel('core/translate_string');
         foreach ($translate as $value) {
-            if (!is_array($value)
-                || !isset($value['original'], $value['custom'])
-                || !is_string($value['original'])
-                || !is_string($value['custom'])
-            ) {
+            if (!is_array($value)) {
                 continue;
             }
-
+            if (!isset($value['original'], $value['custom'])) {
+                continue;
+            }
+            if (!is_string($value['original'])) {
+                continue;
+            }
+            if (!is_string($value['custom'])) {
+                continue;
+            }
             if ($isAdminArea) {
                 $storeId = 0;
             } elseif (empty($value['perstore'])) {

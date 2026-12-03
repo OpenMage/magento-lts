@@ -74,8 +74,8 @@ final class EditButtonUrlTest extends OpenMageTest
         }
 
         // the request's parameters are carried over, encoded
-        self::assertStringContainsString('/id/', (string) $urls['delete']);
-        self::assertStringContainsString('/set/', (string) $urls['duplicate']);
+        self::assertStringContainsString('/id/', $urls['delete']);
+        self::assertStringContainsString('/set/', $urls['duplicate']);
     }
 
     /**

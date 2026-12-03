@@ -68,7 +68,11 @@ final class TransportTest extends OpenMageTest
         foreach (['app/code/core', 'lib/Varien'] as $dir) {
             $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($baseDir . '/' . $dir, FilesystemIterator::SKIP_DOTS));
             foreach ($files as $file) {
-                if (!$file instanceof SplFileInfo || $file->getExtension() !== 'php') {
+                if (!$file instanceof SplFileInfo) {
+                    continue;
+                }
+
+                if ($file->getExtension() !== 'php') {
                     continue;
                 }
 

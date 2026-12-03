@@ -47,9 +47,9 @@ final class InstructionsTemplateTest extends OpenMageTest
     public static function provideTemplate(): Generator
     {
         foreach (['adminhtml', 'frontend'] as $area) {
-            yield "$area bank transfer info" => [Mage_Payment_Block_Info_Banktransfer::class, $area, 'payment/info/banktransfer.phtml'];
-            yield "$area bank transfer form" => [Mage_Payment_Block_Form_Banktransfer::class, $area, 'payment/form/banktransfer.phtml'];
-            yield "$area cash on delivery form" => [Mage_Payment_Block_Form_Cashondelivery::class, $area, 'payment/form/cashondelivery.phtml'];
+            yield "{$area} bank transfer info" => [Mage_Payment_Block_Info_Banktransfer::class, $area, 'payment/info/banktransfer.phtml'];
+            yield "{$area} bank transfer form" => [Mage_Payment_Block_Form_Banktransfer::class, $area, 'payment/form/banktransfer.phtml'];
+            yield "{$area} cash on delivery form" => [Mage_Payment_Block_Form_Cashondelivery::class, $area, 'payment/form/cashondelivery.phtml'];
         }
     }
 }

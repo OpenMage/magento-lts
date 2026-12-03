@@ -122,7 +122,19 @@ class Mage_Adminhtml_Model_Email_PathValidator
             if ($path === '') {
                 $group = $field->xpath('../..');
                 $section = $field->xpath('ancestor::*[parent::sections]');
-                if (!is_array($group) || !isset($group[0]) || !is_array($section) || !isset($section[0])) {
+                if (!is_array($group)) {
+                    continue;
+                }
+
+                if (!isset($group[0])) {
+                    continue;
+                }
+
+                if (!is_array($section)) {
+                    continue;
+                }
+
+                if (!isset($section[0])) {
                     continue;
                 }
 
