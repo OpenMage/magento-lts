@@ -48,29 +48,29 @@ trait VariableTrait
         yield 'test error encrypted path' => [
             ['This configuration path holds an encrypted value and cannot be allowed.'],
             [
-                'variable_name' => 'paypal/wpp/api_password',
-                'is_allowed' => '1',
+                'getVariableName' => 'paypal/wpp/api_password',
+                'getIsAllowed' => '1',
             ],
         ];
         yield 'test error group of an encrypted path' => [
             ['This configuration path holds an encrypted value and cannot be allowed.'],
             [
-                'variable_name' => 'paypal/wpp',
-                'is_allowed' => '1',
+                'getVariableName' => 'paypal/wpp',
+                'getIsAllowed' => '1',
             ],
         ];
         yield 'test error encrypted path with surrounding slashes' => [
             ['This configuration path holds an encrypted value and cannot be allowed.'],
             [
-                'variable_name' => '/paypal/wpp/api_password/',
-                'is_allowed' => '1',
+                'getVariableName' => '/paypal/wpp/api_password/',
+                'getIsAllowed' => '1',
             ],
         ];
         yield 'test passes encrypted path that is not allowed' => [
             true,
             [
-                'variable_name' => 'paypal/wpp/api_password',
-                'is_allowed' => '0',
+                'getVariableName' => 'paypal/wpp/api_password',
+                'getIsAllowed' => '0',
             ],
         ];
     }

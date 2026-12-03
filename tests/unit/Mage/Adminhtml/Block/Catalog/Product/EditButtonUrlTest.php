@@ -24,6 +24,12 @@ use ReflectionProperty;
  * they open without a secret key. Their buttons print URLs built from the request's parameters in inline
  * event handlers; those URLs must not carry characters that end the JavaScript string or form HTML
  * character references.
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a session or send
+ * headers, which they refuse after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class EditButtonUrlTest extends OpenMageTest
 {

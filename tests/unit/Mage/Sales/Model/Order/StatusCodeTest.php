@@ -16,7 +16,6 @@ use Mage_Core_Exception;
 use Mage_Sales_Model_Order_Status as Subject;
 use Mage_Sales_Model_Resource_Order_Status as Resource;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -26,7 +25,9 @@ use ReflectionMethod;
  */
 final class StatusCodeTest extends OpenMageTest
 {
-    #[DataProvider('provideStatusCodes')]
+    /**
+     * @dataProvider provideStatusCodes
+     */
     public function testIsValidStatusCode(mixed $code, bool $expected): void
     {
         self::assertSame($expected, (new Subject())->isValidStatusCode($code));
@@ -54,7 +55,9 @@ final class StatusCodeTest extends OpenMageTest
         yield 'integer' => [12, false];
     }
 
-    #[DataProvider('provideNewCodes')]
+    /**
+     * @dataProvider provideNewCodes
+     */
     public function testResourceRefusesToCreateInvalidCode(mixed $code, bool $allowed): void
     {
         $resource = $this->mockResource(false);

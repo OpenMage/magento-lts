@@ -20,6 +20,12 @@ use OpenMage\Tests\Unit\OpenMageTest;
 /**
  * GHSA-3p6w-8ppw-569c: route parameters are percent-encoded in the URL path, so that a value the router has
  * URL-decoded cannot bring HTML-significant characters back into a URL, and still decodes to itself
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a session or send
+ * headers, which they refuse after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class UrlRouteParamTest extends OpenMageTest
 {

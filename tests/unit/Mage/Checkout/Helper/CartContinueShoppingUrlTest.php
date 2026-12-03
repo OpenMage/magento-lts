@@ -23,6 +23,12 @@ use OpenMage\Tests\Unit\OpenMageTest;
  * The cart's "Continue Shopping" URL comes from the request and is printed in an inline event handler: it is
  * kept only as an http(s) URL of the store without HTML character references, with quotes and other characters
  * that must not appear raw in a URL percent-encoded
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a session or send
+ * headers, which they refuse after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class CartContinueShoppingUrlTest extends OpenMageTest
 {

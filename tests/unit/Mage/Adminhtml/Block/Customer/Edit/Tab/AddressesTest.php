@@ -42,6 +42,8 @@ final class AddressesTest extends OpenMageTest
      * The address JavaScript template is configuration: the template puts it into the script as a JSON string
      *
      * @group Block
+     * @group runInSeparateProcess
+     * @runInSeparateProcess
      */
     public function testTemplateEncodesJsTemplate(): void
     {

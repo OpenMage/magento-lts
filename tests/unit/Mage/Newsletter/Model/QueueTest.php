@@ -17,7 +17,6 @@ use Mage_Newsletter_Model_Queue as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\Email\TransportTrait;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Newsletter\Model\QueueTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -30,8 +29,8 @@ final class QueueTest extends OpenMageTest
 
     /**
      * @group Model
+     * @dataProvider provideValidReturnPath
      */
-    #[DataProvider('provideValidReturnPath')]
     public function testValidSenderIsSaved(string $email): void
     {
         $subject = $this->createSubject('Newsletter', $email);
@@ -41,8 +40,8 @@ final class QueueTest extends OpenMageTest
 
     /**
      * @group Model
+     * @dataProvider provideInvalidReturnPathString
      */
-    #[DataProvider('provideInvalidReturnPathString')]
     public function testUnsafeSenderEmailIsRefused(string $email): void
     {
         $subject = $this->createSubject('Newsletter', $email);

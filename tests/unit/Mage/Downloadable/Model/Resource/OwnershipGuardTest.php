@@ -24,7 +24,6 @@ use Mage_Downloadable_Model_Resource_Link;
 use Mage_Downloadable_Model_Resource_Sample;
 use Mage_Downloadable_Model_Sample;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -42,8 +41,8 @@ final class OwnershipGuardTest extends OpenMageTest
      * @param class-string<Mage_Core_Model_Resource_Db_Abstract> $resourceClass
      * @param non-empty-string                                   $lookup
      * @param class-string<Mage_Core_Model_Abstract>             $modelClass
+     * @dataProvider provideResources
      */
-    #[DataProvider('provideResources')]
     public function testSaveUnderAnotherProductIsRefused(
         string $resourceClass,
         string $lookup,
@@ -64,8 +63,8 @@ final class OwnershipGuardTest extends OpenMageTest
      * @param class-string<Mage_Core_Model_Resource_Db_Abstract> $resourceClass
      * @param non-empty-string                                   $lookup
      * @param class-string<Mage_Core_Model_Abstract>             $modelClass
+     * @dataProvider provideResources
      */
-    #[DataProvider('provideResources')]
     public function testSaveUnderOwnProductOrOfNewRowIsAllowed(
         string $resourceClass,
         string $lookup,

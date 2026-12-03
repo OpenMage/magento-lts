@@ -17,7 +17,6 @@ use Mage_Adminhtml_Block_Catalog_Product_Composite_Error as ErrorBlock;
 use Mage_Adminhtml_Block_Catalog_Product_Composite_Update_Result as ResultBlock;
 use Mage_Adminhtml_Helper_Js;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use Varien_Object;
 
@@ -79,7 +78,9 @@ final class MessagePurifyTest extends OpenMageTest
         self::assertStringNotContainsString('<img', (string) $result['message']);
     }
 
-    #[DataProvider('provideJsVarNames')]
+    /**
+     * @dataProvider provideJsVarNames
+     */
     public function testIsJsVarName(mixed $name, bool $expected): void
     {
         /** @var Mage_Adminhtml_Helper_Js $helper */

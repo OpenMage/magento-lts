@@ -28,6 +28,8 @@ final class InstructionsTemplateTest extends OpenMageTest
      * @dataProvider provideTemplate
      * @group Block
      * @param class-string<Mage_Payment_Block_Form_Banktransfer|Mage_Payment_Block_Form_Cashondelivery|Mage_Payment_Block_Info_Banktransfer> $blockClass
+     * @group runInSeparateProcess
+     * @runInSeparateProcess
      */
     public function testInstructionsAreEscaped(string $blockClass, string $area, string $template): void
     {

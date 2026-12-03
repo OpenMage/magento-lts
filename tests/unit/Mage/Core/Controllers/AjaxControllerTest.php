@@ -20,7 +20,6 @@ use Mage_Core_Model_Config;
 use Mage_Core_Model_Store;
 use Mage_Core_Model_Translate_Inline;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
 /**
@@ -28,6 +27,12 @@ use ReflectionProperty;
  * the store of the request, never a posted area, and the storefront endpoint needs the session's form key.
  *
  * @group Controller
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a session or send
+ * headers, which they refuse after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class AjaxControllerTest extends OpenMageTest
 {
@@ -104,8 +109,8 @@ final class AjaxControllerTest extends OpenMageTest
 
     /**
      * A storefront request is governed by "Enabled for Frontend" whatever area it posts
+     * @dataProvider provideStorefrontSwitches
      */
-    #[DataProvider('provideStorefrontSwitches')]
     public function testStorefrontWriteFollowsTheFrontendSwitch(
         bool $frontendActive,
         bool $adminActive,
@@ -143,8 +148,8 @@ final class AjaxControllerTest extends OpenMageTest
      * Without the session's form key, a page on another site cannot make a visitor's browser write translations
      *
      * @param null|array<array-key, mixed>|string $formKey
+     * @dataProvider provideInvalidFormKeys
      */
-    #[DataProvider('provideInvalidFormKeys')]
     public function testStorefrontWriteNeedsTheFormKey(string $method, null|array|string $formKey): void
     {
         $this->useStore(self::FRONTEND_STORE_ID, true, true);
@@ -199,8 +204,8 @@ final class AjaxControllerTest extends OpenMageTest
      * Third-party callers of the helper cannot choose the switch either
      *
      * @param list<array{string, string, int}> $expectedSaved
+     * @dataProvider provideHelperAreas
      */
-    #[DataProvider('provideHelperAreas')]
     public function testHelperTakesTheAreaFromTheStore(
         int $storeId,
         bool $frontendActive,

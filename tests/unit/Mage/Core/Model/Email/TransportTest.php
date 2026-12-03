@@ -16,7 +16,6 @@ use Mage;
 use Mage_Core_Model_Email_Transport as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\Email\TransportTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
@@ -27,8 +26,8 @@ final class TransportTest extends OpenMageTest
 
     /**
      * @group Model
+     * @dataProvider provideValidReturnPath
      */
-    #[DataProvider('provideValidReturnPath')]
     public function testCreateForReturnPathSetsEnvelopeSender(string $email): void
     {
         self::assertTrue(Subject::isValidReturnPath($email));
@@ -40,8 +39,8 @@ final class TransportTest extends OpenMageTest
 
     /**
      * @group Model
+     * @dataProvider provideInvalidReturnPath
      */
-    #[DataProvider('provideInvalidReturnPath')]
     public function testCreateForReturnPathRefusesUnsafeAddress(mixed $email): void
     {
         self::assertFalse(Subject::isValidReturnPath($email));

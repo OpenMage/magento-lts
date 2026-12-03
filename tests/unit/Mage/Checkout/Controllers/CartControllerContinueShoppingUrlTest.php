@@ -21,6 +21,12 @@ use ReflectionMethod;
 
 /**
  * After a product is added, the cart remembers the referer as its "Continue Shopping" URL only if it is safe
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a session or send
+ * headers, which they refuse after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class CartControllerContinueShoppingUrlTest extends OpenMageTest
 {

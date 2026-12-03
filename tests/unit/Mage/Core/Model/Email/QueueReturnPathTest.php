@@ -16,7 +16,6 @@ use Mage;
 use Mage_Core_Model_Email_Queue as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\Email\TransportTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Zend_Mail;
 use Zend_Mail_Transport_Abstract;
 
@@ -67,8 +66,8 @@ final class QueueReturnPathTest extends OpenMageTest
 
     /**
      * @group Model
+     * @dataProvider provideInvalidReturnPathString
      */
-    #[DataProvider('provideInvalidReturnPathString')]
     public function testUnsafeQueuedReturnPathIsNotPassedToSendmail(string $email): void
     {
         if (str_contains($email, "\0")) {

@@ -22,6 +22,13 @@ use Mage_Tax_Model_Class;
 use OpenMage\Tests\Unit\OpenMageTest;
 use ReflectionProperty;
 
+/**
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a session or send
+ * headers, which they refuse after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
+ */
 final class CustomerControllerTest extends OpenMageTest
 {
     private const SESSION_KEY = '_singleton/adminhtml/session';

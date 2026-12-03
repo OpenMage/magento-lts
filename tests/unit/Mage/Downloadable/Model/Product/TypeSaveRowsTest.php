@@ -19,7 +19,6 @@ use Mage_Core_Model_Config;
 use Mage_Core_Model_Store;
 use Mage_Downloadable_Model_Product_Type as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
 /**
@@ -154,8 +153,8 @@ final class TypeSaveRowsTest extends OpenMageTest
 
     /**
      * @param array<string, mixed> $data
+     * @dataProvider provideInvalidUrls
      */
-    #[DataProvider('provideInvalidUrls')]
     public function testInvalidUrlIsRefusedBeforeAnythingIsSaved(array $data): void
     {
         $data['sample'][] = [

@@ -15,7 +15,6 @@ use Generator;
 use Mage_Catalog_Model_Product_Option as Subject;
 use Mage_Core_Exception;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -35,13 +34,17 @@ final class TypeValidationTest extends OpenMageTest
         );
     }
 
-    #[DataProvider('provideTypes')]
+    /**
+     * @dataProvider provideTypes
+     */
     public function testIsConfiguredType(mixed $type, bool $expected): void
     {
         self::assertSame($expected, (new Subject())->isConfiguredType($type));
     }
 
-    #[DataProvider('provideTypes')]
+    /**
+     * @dataProvider provideTypes
+     */
     public function testBeforeSaveRefusesUnknownType(mixed $type, bool $allowed): void
     {
         $option = (new Subject())->setData('type', $type);

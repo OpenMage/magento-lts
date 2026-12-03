@@ -84,43 +84,43 @@ trait BlockTrait
         yield 'errors: extra path segment' => [
             [$errorIncorrectBlockName],
             [
-                'block_name' => 'install/end/x',
-                'is_allowed' => '1',
+                'getBlockName' => 'install/end/x',
+                'getIsAllowed' => '1',
             ],
         ];
         yield 'errors: trailing slash' => [
             [$errorIncorrectBlockName],
             [
-                'block_name' => 'install/end/',
-                'is_allowed' => '1',
+                'getBlockName' => 'install/end/',
+                'getIsAllowed' => '1',
             ],
         ];
         yield 'errors: disallowed blockname' => [
             [$errorDisallowedBlockName],
             [
-                'block_name' => 'install/end',
-                'is_allowed' => '1',
+                'getBlockName' => 'install/end',
+                'getIsAllowed' => '1',
             ],
         ];
         yield 'errors: disallowed blockname, other case' => [
             [$errorDisallowedBlockName],
             [
-                'block_name' => 'Install/End',
-                'is_allowed' => '1',
+                'getBlockName' => 'Install/End',
+                'getIsAllowed' => '1',
             ],
         ];
         yield 'errors: block on the layout deny list' => [
             [$errorDisallowedBlockName],
             [
-                'block_name' => 'rss/order_new',
-                'is_allowed' => '1',
+                'getBlockName' => 'rss/order_new',
+                'getIsAllowed' => '1',
             ],
         ];
         yield 'errors: admin block' => [
             [$errorDisallowedBlockName],
             [
-                'block_name' => 'adminhtml/dashboard',
-                'is_allowed' => '1',
+                'getBlockName' => 'adminhtml/dashboard',
+                'getIsAllowed' => '1',
             ],
         ];
         yield 'valid: mixed case blockname' => [

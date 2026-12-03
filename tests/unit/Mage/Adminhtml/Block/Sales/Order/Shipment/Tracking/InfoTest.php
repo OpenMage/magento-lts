@@ -30,6 +30,8 @@ final class InfoTest extends OpenMageTest
     /**
      * @dataProvider provideField
      * @group Block
+     * @group runInSeparateProcess
+     * @runInSeparateProcess
      */
     public function testTemplateEscapesTrackingFields(string $field): void
     {
@@ -52,6 +54,8 @@ final class InfoTest extends OpenMageTest
 
     /**
      * @group Block
+     * @group runInSeparateProcess
+     * @runInSeparateProcess
      */
     public function testTemplateEscapesTrackingUrl(): void
     {

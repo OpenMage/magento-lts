@@ -17,7 +17,6 @@ use Mage_Core_Exception;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Model\System\Config\Backend\Email\AddressTrait;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\Email\TransportTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 /**
@@ -30,8 +29,8 @@ final class AddressTest extends OpenMageTest
 
     /**
      * @group Model
+     * @dataProvider provideValidReturnPath
      */
-    #[DataProvider('provideValidReturnPath')]
     public function testValidAddressIsSaved(string $email): void
     {
         $subject = $this->createSubject($email);
@@ -41,8 +40,8 @@ final class AddressTest extends OpenMageTest
 
     /**
      * @group Model
+     * @dataProvider provideInvalidReturnPathString
      */
-    #[DataProvider('provideInvalidReturnPathString')]
     public function testUnsafeAddressIsRefused(string $email): void
     {
         $subject = $this->createSubject($email);

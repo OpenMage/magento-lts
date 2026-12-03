@@ -18,7 +18,6 @@ use Mage_Catalog_Model_Product;
 use Mage_Core_Exception;
 use Mage_Core_Model_Config;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
 /**
@@ -73,8 +72,8 @@ final class TypeSaveOwnershipTest extends OpenMageTest
     /**
      * @param list<array<string, mixed>>       $options
      * @param list<list<array<string, mixed>>> $selections
+     * @dataProvider provideForeignRows
      */
-    #[DataProvider('provideForeignRows')]
     public function testForeignIdIsRefusedBeforeAnythingIsSaved(array $options, array $selections, string $message): void
     {
         try {

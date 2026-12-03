@@ -24,6 +24,8 @@ final class SynchronizeTest extends OpenMageTest
      * storage type as an integer
      *
      * @group Block
+     * @group runInSeparateProcess
+     * @runInSeparateProcess
      */
     public function testTemplateEncodesSyncStorageParams(): void
     {

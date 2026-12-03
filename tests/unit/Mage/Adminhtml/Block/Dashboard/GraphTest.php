@@ -23,6 +23,8 @@ final class GraphTest extends OpenMageTest
      * The chart type is printed into the chart script as a JSON string
      *
      * @group Block
+     * @group runInSeparateProcess
+     * @runInSeparateProcess
      */
     public function testTemplateEncodesChartType(): void
     {

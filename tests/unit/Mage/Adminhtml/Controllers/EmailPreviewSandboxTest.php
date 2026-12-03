@@ -29,6 +29,12 @@ use ReflectionProperty;
 /**
  * Responses that show a rendered email or newsletter carry a Content-Security-Policy sandbox, so the rendered
  * content runs no script with the admin session, whether it is shown in the preview frame or a new window
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a session or send
+ * headers, which they refuse after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class EmailPreviewSandboxTest extends OpenMageTest
 {

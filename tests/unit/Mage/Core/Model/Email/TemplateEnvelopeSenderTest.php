@@ -17,7 +17,6 @@ use Mage_Core_Model_Email_Transport;
 use Mage_Core_Model_Store;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\Email\TransportTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Zend_Mail;
 use Zend_Mail_Transport_Abstract;
 
@@ -57,11 +56,11 @@ final class TemplateEnvelopeSenderTest extends OpenMageTest
 
     /**
      * @group Model
+     * @dataProvider provideValidReturnPath
      */
-    #[DataProvider('provideValidReturnPath')]
     public function testSenderEmailIsPassedToThisMessageOnly(string $email): void
     {
-        $this->send('1', $email, null);
+        $this->send(1, $email, null);
 
         self::assertInstanceOf(Mage_Core_Model_Email_Transport::class, $this->sentWith);
         self::assertSame('-f' . $email, $this->sentWith->parameters);
@@ -70,11 +69,11 @@ final class TemplateEnvelopeSenderTest extends OpenMageTest
 
     /**
      * @group Model
+     * @dataProvider provideValidReturnPath
      */
-    #[DataProvider('provideValidReturnPath')]
     public function testSpecifiedReturnPathEmailIsPassedToThisMessageOnly(string $email): void
     {
-        $this->send('2', 'sales@example.com', $email);
+        $this->send(2, 'sales@example.com', $email);
 
         self::assertInstanceOf(Mage_Core_Model_Email_Transport::class, $this->sentWith);
         self::assertSame('-f' . $email, $this->sentWith->parameters);
@@ -83,15 +82,15 @@ final class TemplateEnvelopeSenderTest extends OpenMageTest
 
     /**
      * @group Model
+     * @dataProvider provideInvalidReturnPathString
      */
-    #[DataProvider('provideInvalidReturnPathString')]
     public function testUnsafeSenderEmailIsNotPassedToSendmail(string $email): void
     {
         if ($email === '') {
             self::markTestSkipped('An email without a sender email is not sent at all');
         }
 
-        $this->send('1', $email, null);
+        $this->send(1, $email, null);
 
         self::assertNull($this->sentWith);
         self::assertNull(Zend_Mail::getDefaultTransport());
@@ -99,20 +98,24 @@ final class TemplateEnvelopeSenderTest extends OpenMageTest
 
     /**
      * @group Model
+     * @dataProvider provideInvalidReturnPathString
      */
-    #[DataProvider('provideInvalidReturnPathString')]
     public function testUnsafeSpecifiedReturnPathEmailIsNotPassedToSendmail(string $email): void
     {
-        $this->send('2', 'sales@example.com', $email);
+        $this->send(2, 'sales@example.com', $email);
 
         self::assertNull($this->sentWith);
         self::assertNull(Zend_Mail::getDefaultTransport());
     }
 
-    private function send(string $setReturnPath, string $senderEmail, ?string $returnPathEmail): void
+    private function send(int $setReturnPath, string $senderEmail, ?string $returnPathEmail): void
     {
         $store = Mage::app()->getStore();
         self::assertInstanceOf(Mage_Core_Model_Store::class, $store);
+        // 20.18 compares Set Return-Path with integer match arms. setConfig() updates the store's config cache only
+        // once the path has been read, so read it in between to make the cache hold the integer.
+        $store->setConfig(Subject::XML_PATH_SENDING_SET_RETURN_PATH, $setReturnPath);
+        $store->getConfig(Subject::XML_PATH_SENDING_SET_RETURN_PATH);
         $store->setConfig(Subject::XML_PATH_SENDING_SET_RETURN_PATH, $setReturnPath);
         $store->setConfig(Subject::XML_PATH_SENDING_RETURN_PATH_EMAIL, $returnPathEmail);
 
