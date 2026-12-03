@@ -23,6 +23,17 @@ test.config.index = {
     title: 'Orders',
     url: test.config.url,
     grid: {...base.__grid, ...{ sort: { order: 'created_at', dir: 'desc' } }},
+    _filterOrderNumber: '#sales_order_grid_filter_real_order_id',
+    /**
+     * Filters the grid by order number and opens the order
+     * @param {string} orderNumber
+     */
+    openOrder: (orderNumber) => {
+        cy.get(test.config.index._filterOrderNumber).clear().type(orderNumber + '{enter}');
+        cy.get(test.config.index.grid._table + ' tbody tr').should('have.length', 1);
+        cy.openmage.tools.grid.clickContains(test.config.index, orderNumber);
+        cy.url().should('include', test.config.view.url);
+    },
     __buttons: {
         add: {
             _: base._button + '[title="Create New Order"]',
@@ -38,6 +49,8 @@ test.config.index = {
 test.config.view = {
     title: 'Order #',
     url: 'sales_order/view',
+    // The newest sample data order; storefront specs add newer orders with other buttons
+    sampleOrder: '145000004-1',
     __buttons: {
         reorder: {
             _: base._button + '[title="Reorder"]',
