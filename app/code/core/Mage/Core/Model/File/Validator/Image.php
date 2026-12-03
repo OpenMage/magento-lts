@@ -73,7 +73,9 @@ class Mage_Core_Model_File_Validator_Image
             throw Mage::exception('Mage_Core', Mage::helper('core')->__('Invalid image path.'));
         }
 
-        [$imageWidth, $imageHeight, $fileType] = getimagesize($filePath);
+        $imageInfo = getimagesize($filePath);
+        // getimagesize() returns false for content that is not an image
+        [$imageWidth, $imageHeight, $fileType] = $imageInfo === false ? [0, 0, 0] : $imageInfo;
         if ($fileType && $this->isImageType($fileType)) {
             // Config 'general/reprocess_images/active' is deprecated, replacement is the following:
             $imageQuality = Mage::getStoreConfig('admin/security/reprocess_image_quality');
@@ -143,8 +145,6 @@ class Mage_Core_Model_File_Validator_Image
                         break;
                 }
 
-                imagedestroy($img);
-                imagedestroy($image);
                 return null;
             }
 
