@@ -16,6 +16,7 @@ use Mage_Catalog_Model_Product;
 use Mage_Checkout_Helper_Data;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
+use Mage_Core_Model_Message;
 use Mage_Paypal_ExpressController as Subject;
 use Mage_Paypal_Model_Api;
 use Mage_Paypal_Model_Express_CurrencyLock;
@@ -52,6 +53,7 @@ final class ExpressControllerTest extends OpenMageTest
         // Zend_Controller_Request_Http::setPost() writes to the superglobal
         $_POST = [];
         Mage::getSingleton('checkout/session')->unsetData(Mage_Paypal_Model_Payment::PAYPAL_EXPRESS_BUY_NOW_QUOTE_ID);
+        Mage::getSingleton('checkout/session')->getMessages(true);
     }
 
     protected function tearDown(): void
@@ -166,6 +168,47 @@ final class ExpressControllerTest extends OpenMageTest
         self::assertStringContainsString('paypal/express/review', $location);
         self::assertSame('95131', $quote->getShippingAddress()->getPostcode());
         self::assertSame('San Jose', $quote->getShippingAddress()->getCity());
+    }
+
+    /**
+     * @group Controller
+     */
+    public function testReturnKeepingPaypalsTotalSaysPaypalConfirmedIt(): void
+    {
+        $api = $this->registerPaypalOrder('5O190127TN364715T', $this->approvedOrderDetails());
+        $api->expects(self::never())->method('patchOrder');
+
+        $this->dispatchGet('return', ['token' => '5O190127TN364715T'], $this->createSavelessQuote());
+
+        $messages = Mage::getSingleton('checkout/session')->getMessages(true);
+        self::assertCount(0, $messages->getItemsByType(Mage_Core_Model_Message::NOTICE));
+        $successes = $messages->getItemsByType(Mage_Core_Model_Message::SUCCESS);
+        self::assertCount(1, $successes);
+        self::assertStringContainsString('PayPal has confirmed your updated total', (string) $successes[0]->getText());
+    }
+
+    /**
+     * PayPal's re-approval page showed the old amount: the buyer approved that, not the total the address import made.
+     *
+     * @group Controller
+     */
+    public function testReturnThatChangesTheTotalAsksTheBuyerToReviewTheNewTotal(): void
+    {
+        $details = $this->approvedOrderDetails();
+        $details['purchase_units'][0]['amount']['value'] = '37.06';
+        $api = $this->registerPaypalOrder('5O190127TN364715T', $details);
+        $api->expects(self::once())->method('patchOrder')->with('5O190127TN364715T');
+        $quote = $this->createSavelessQuote();
+
+        $location = $this->getRedirectLocation($this->dispatchGet('return', ['token' => '5O190127TN364715T'], $quote));
+
+        self::assertStringContainsString('paypal/express/review', $location);
+        $messages = Mage::getSingleton('checkout/session')->getMessages(true);
+        self::assertCount(0, $messages->getItemsByType(Mage_Core_Model_Message::SUCCESS));
+        $notices = $messages->getItemsByType(Mage_Core_Model_Message::NOTICE);
+        self::assertCount(1, $notices);
+        self::assertStringContainsString('shipping address you chose on PayPal', (string) $notices[0]->getText());
+        self::assertStringContainsString('$0.00', (string) $notices[0]->getText());
     }
 
     /**

@@ -136,8 +136,10 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
 
     /**
      * Import the PayPal address, price shipping and bring PayPal's amount in line with the quote.
+     *
+     * @return bool true when the quote total differs from the amount the buyer approved on PayPal
      */
-    private function _importApprovedPaypalOrder(string $orderId): void
+    private function _importApprovedPaypalOrder(string $orderId): bool
     {
         $quote = $this->_getQuote();
         $this->_getCurrencyLock()->assertHeld($quote);
@@ -162,7 +164,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
         $this->_prepareShippingRates($quote);
         $quote->collectTotals()->save();
 
-        $this->_patchStalePaypalAmount($api, $orderId, $quote, $details);
+        return $this->_patchStalePaypalAmount($api, $orderId, $quote, $details);
     }
 
     /**
@@ -714,12 +716,13 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
      * Send the quote's current amounts to PayPal, unless PayPal already holds the current total: patching an
      * approved order costs the buyer's approval again.
      *
-     * @param array<string, mixed> $details
+     * @param  array<string, mixed> $details
+     * @return bool                 true when PayPal held another amount and was patched
      */
-    private function _patchStalePaypalAmount(Mage_Paypal_Model_Api $api, string $orderId, Mage_Sales_Model_Quote $quote, array $details): void
+    private function _patchStalePaypalAmount(Mage_Paypal_Model_Api $api, string $orderId, Mage_Sales_Model_Quote $quote, array $details): bool
     {
         if ($this->_paypalAmountMatchesQuote($details, $quote)) {
-            return;
+            return false;
         }
 
         $patch = $this->_buildPatch($quote);
@@ -731,6 +734,8 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
         if ($patchResponse instanceof ApiResponse && $patchResponse->isError()) {
             Mage::getSingleton('paypal/helper')->handleApiError($patchResponse, 'Unable to update PayPal order.');
         }
+
+        return true;
     }
 
     /**
@@ -1164,7 +1169,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
 
         try {
             // The buyer may have changed the shipping address on PayPal's re-approval page.
-            $this->_importApprovedPaypalOrder($token);
+            $totalChanged = $this->_importApprovedPaypalOrder($token);
         } catch (Exception $exception) {
             Mage::logException($exception);
             $this->_getCheckoutSession()->addError(Mage::helper('paypal')->getBuyerErrorMessage($exception));
@@ -1172,9 +1177,21 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
             return;
         }
 
-        $this->_getCheckoutSession()->addSuccess(
-            Mage::helper('paypal')->__('Thank you — PayPal has confirmed your updated total. Review your order and click Place Order to finish.'),
-        );
+        if ($totalChanged) {
+            // PayPal's page showed the amount it held before the import, so the buyer has not seen this total yet.
+            $quote = $this->_getQuote();
+            $this->_getCheckoutSession()->addNotice(
+                Mage::helper('paypal')->__(
+                    'The shipping address you chose on PayPal changed your order total to %s. Please review your order before you place it.',
+                    Mage::getModel('directory/currency')->load($this->_getQuoteCurrencyCode($quote))->formatTxt((float) $quote->getGrandTotal()),
+                ),
+            );
+        } else {
+            $this->_getCheckoutSession()->addSuccess(
+                Mage::helper('paypal')->__('Thank you — PayPal has confirmed your updated total. Review your order and click Place Order to finish.'),
+            );
+        }
+
         $this->_redirectReview($token);
     }
 

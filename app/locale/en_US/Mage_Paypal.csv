@@ -258,6 +258,7 @@
 "The PayPal order does not match this quote.","The PayPal order does not match this quote."
 "The instrument presented was either declined by the processor or bank, or it can't be used for this payment.","The instrument presented was either declined by the processor or bank, or it can't be used for this payment."
 "The order total changed. Please review your order before placing it.","The order total changed. Please review your order before placing it."
+"The shipping address you chose on PayPal changed your order total to %s. Please review your order before you place it.","The shipping address you chose on PayPal changed your order total to %s. Please review your order before you place it."
 "The store currency changed after PayPal checkout started. Please restart PayPal checkout.","The store currency changed after PayPal checkout started. Please restart PayPal checkout."
 "There was an error processing your order. Please contact us or try again later.","There was an error processing your order. Please contact us or try again later."
 "This PayPal order can no longer be updated. Please restart PayPal checkout.","This PayPal order can no longer be updated. Please restart PayPal checkout."
