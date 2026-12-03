@@ -167,12 +167,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Compare/Item/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Static property Mage_Catalog_Model_Url::$_categoryResourceSingleton (Mage_Catalog_Model_Category) does not accept object.',
+    'rawMessage' => 'Static property Mage_Catalog_Model_Url::$_categoryResourceSingleton (Mage_Catalog_Model_Category) does not accept Mage_Catalog_Model_Resource_Category.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Url.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Static property Mage_Catalog_Model_Url::$_productResourceSingleton (Mage_Catalog_Model_Category) does not accept object.',
+    'rawMessage' => 'Static property Mage_Catalog_Model_Url::$_productResourceSingleton (Mage_Catalog_Model_Category) does not accept Mage_Catalog_Model_Resource_Product.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Url.php',
 ];

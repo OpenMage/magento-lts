@@ -417,31 +417,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Compare/Item/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::clearItems().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Compare/Item/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::processRelations().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Link.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::refreshEnabledIndex().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Status.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::processRelations().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Type/Configurable.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getAttributeRawValue().',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Url.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_CatalogIndex_Model_Resource_Attribute::checkCount().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Attribute.php',
