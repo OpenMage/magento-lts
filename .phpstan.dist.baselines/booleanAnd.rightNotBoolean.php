@@ -1452,17 +1452,17 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Observer.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in &&, Mage_Rating_Model_Resource_Rating_Option given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Resource/Review.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, int given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Resource/Review.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, int|string|null given on the right side.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Resource/Review.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, object given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Resource/Review.php',
 ];

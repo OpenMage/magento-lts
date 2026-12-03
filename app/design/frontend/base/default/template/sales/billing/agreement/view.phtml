@@ -10,7 +10,7 @@
 <div class="page-title title-buttons">
     <h1><?php echo $this->__('Billing Agreement # %s', $this->escapeHtml($this->getReferenceId())) ?></h1>
     <?php if ($this->getCanCancel()): ?>
-        <form action="<?php echo $this->getCancelUrl() ?>" method="post" onsubmit="return confirm('<?php echo Mage::helper('core')->quoteEscape($this->__('Are you sure you want to do this?')) ?>');">
+        <form action="<?php echo $this->getCancelUrl() ?>" method="post" onsubmit="return confirm('<?php echo Mage::helper('core')->quoteEscape($this->__('Are you sure you want to do this?'), true) ?>');">
             <?php echo $this->getBlockHtml('formkey') ?>
             <button type="submit" title="<?php echo Mage::helper('core')->quoteEscape($this->__('Cancel')) ?>" class="button"><?php echo $this->__('Cancel') ?></button>
         </form>

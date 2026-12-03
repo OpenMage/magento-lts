@@ -384,16 +384,8 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
                         Mage::throwException(Mage::helper('salesrule')->__('Item totals are not set for rule.'));
                     }
 
-                    /**
-                     * prevent applying whole cart discount for every shipping order, but only for first order
-                     */
-                    if ($quote->getIsMultiShipping()) {
-                        $usedForAddressId = $this->getCartFixedRuleUsedForAddress($rule->getId());
-                        if ($usedForAddressId && $usedForAddressId != $address->getId()) {
-                            break;
-                        } else {
-                            $this->setCartFixedRuleUsedForAddress($rule->getId(), $address->getId());
-                        }
+                    if (!$this->_canApplyCartFixedRuleToAddress($rule, $address)) {
+                        break;
                     }
 
                     $cartRules = $address->getCartFixedRules();
@@ -795,6 +787,10 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
                     $baseDiscountAmount = $rule->getDiscountAmount();
                     break;
                 case Mage_SalesRule_Model_Rule::CART_FIXED_ACTION:
+                    if (!$this->_canApplyCartFixedRuleToAddress($rule, $address)) {
+                        break;
+                    }
+
                     $cartRules = $address->getCartFixedRules();
                     $cartRules[$rule->getId()] ??= $rule->getDiscountAmount();
 
@@ -884,6 +880,30 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
     public function getCartFixedRuleUsedForAddress($ruleId)
     {
         return $this->_cartFixedRuleUsedForAddress[$ruleId] ?? null;
+    }
+
+    /**
+     * Whether a whole-cart fixed discount may be applied to the address
+     *
+     * Each address of a multishipping quote keeps its own discount budget and becomes its own
+     * order, so the rule goes to the first address that uses it, to its items and its shipping,
+     * and the other addresses get none of it. Other quotes have a single address.
+     */
+    protected function _canApplyCartFixedRuleToAddress(
+        Mage_SalesRule_Model_Rule $rule,
+        Mage_Sales_Model_Quote_Address $address
+    ): bool {
+        if (!$address->getQuote()->getIsMultiShipping()) {
+            return true;
+        }
+
+        $usedForAddressId = $this->getCartFixedRuleUsedForAddress($rule->getId());
+        if ($usedForAddressId && $usedForAddressId != $address->getId()) {
+            return false;
+        }
+
+        $this->setCartFixedRuleUsedForAddress($rule->getId(), $address->getId());
+        return true;
     }
 
     /**

@@ -743,7 +743,7 @@ class Mage_Paypal_Model_Express_Checkout
             return Mage_Checkout_Model_Type_Onepage::METHOD_CUSTOMER;
         }
 
-        if (!$this->_quote->getCheckoutMethod()) {
+        if (Mage::helper('checkout')->getQuoteCheckoutMethod($this->_quote) === '') {
             if (Mage::helper('checkout')->isAllowedGuestCheckout($this->_quote)) {
                 $this->_quote->setCheckoutMethod(Mage_Checkout_Model_Type_Onepage::METHOD_GUEST);
             } else {
@@ -751,7 +751,7 @@ class Mage_Paypal_Model_Express_Checkout
             }
         }
 
-        return $this->_quote->getCheckoutMethod();
+        return Mage::helper('checkout')->getQuoteCheckoutMethod($this->_quote);
     }
 
     /**

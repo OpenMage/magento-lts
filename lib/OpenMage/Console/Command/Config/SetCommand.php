@@ -21,6 +21,7 @@ use Mage_Adminhtml_Model_System_Config_Backend_File;
 use Mage_Core_Exception;
 use Mage_Core_Model_Config_Data;
 use Mage_Core_Model_Resource_Config_Data_Collection;
+use SimpleXMLElement;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -63,6 +64,7 @@ final class SetCommand extends AbstractConfigCommand
                 (validation, encryption of protected fields, cron expressions) and the admin events
                 admin_system_config_section_save_after and admin_system_config_changed_section_<section> are dispatched.
                 The other fields of the group are given to the backend model with their current values.
+                The field is found by the path the admin saves it under, also when it is in a nested group or sets a config_path.
                 Fields uploading a file cannot be saved with --validate, and a path that is not a field of system.xml is refused,
                 as a field that system.xml saves under another path (config_path).
 
@@ -93,9 +95,10 @@ final class SetCommand extends AbstractConfigCommand
             $value = $encrypt ? $this->coreHelper()->encrypt($value) : $value;
         }
 
+        $section = explode('/', $path)[0];
         try {
             if ($input->getOption('validate') === true) {
-                $backendEncrypts = $this->saveThroughBackend($path, $value, $scope, $scopeId, $encrypt);
+                [$backendEncrypts, $section] = $this->saveThroughBackend($path, $value, $scope, $scopeId, $encrypt);
                 $display = $backendEncrypts && $value !== null && $value !== '' ? '(encrypted)' : $display;
             } else {
                 // saveConfig() writes null as SQL NULL, although its phpdoc only allows a string.
@@ -109,7 +112,7 @@ final class SetCommand extends AbstractConfigCommand
             }
 
             if ($input->getOption('validate') === true) {
-                $this->dispatchAdminEvents($path, $scope, $scopeId);
+                $this->dispatchAdminEvents($section, $scope, $scopeId);
             }
         } catch (Mage_Core_Exception $mageCoreException) {
             $this->writeError($output, sprintf('<error>%s</error>', $mageCoreException->getMessage()));
@@ -141,36 +144,36 @@ final class SetCommand extends AbstractConfigCommand
     /**
      * Saves one field as Mage_Adminhtml_Model_Config_Data::save() does, with the other fields of its group at their current value
      *
-     * @return bool                whether the backend model encrypts the value
+     * @return array{0: bool, 1: string} whether the backend model encrypts the value, and the system.xml section of the field
      * @throws Mage_Core_Exception
      */
-    private function saveThroughBackend(string $path, ?string $value, string $scope, int $scopeId, bool $encrypted): bool
+    private function saveThroughBackend(string $path, ?string $value, string $scope, int $scopeId, bool $encrypted): array
     {
-        $parts = explode('/', $path);
-        $fieldConfig = null;
-        $groupFields = [];
-        [$section, $group, $field] = $parts + [null, null, null];
-
-        /** @var Mage_Adminhtml_Model_Config $adminConfig */
-        $adminConfig = Mage::getSingleton('adminhtml/config');
-        $fieldsNode = count($parts) === 3 ? $adminConfig->getSections()->descend($section . '/groups/' . $group . '/fields') : false;
-        if ($fieldsNode instanceof Varien_Simplexml_Element) {
-            foreach ($fieldsNode->children() as $name => $node) {
-                $currentValue = $this->currentValue($section . '/' . $group . '/' . $name, $scope, $scopeId);
-                $groupFields[$name] = ['value' => $this->toPostedValue($currentValue, $node)];
-            }
-
-            $node = $fieldsNode->descend((string) $field);
-            $fieldConfig = $node instanceof Varien_Simplexml_Element ? $node : null;
-        }
-
-        if ($group === null || $field === null || !$fieldConfig instanceof Varien_Simplexml_Element) {
+        $found = $this->findField($path);
+        if ($found === null) {
             Mage::throwException(sprintf('No field of system.xml has the path "%s": --validate cannot check the value, nothing was saved.', $path));
         }
+
+        ['section' => $section, 'group' => $group, 'field' => $fieldConfig, 'fields' => $fieldsNode] = $found;
+        $field = $fieldConfig->getName();
 
         $configPath = (string) $fieldConfig->config_path;
         if ($configPath !== '' && $configPath !== $path) {
             Mage::throwException(sprintf('The field %s is saved under %s: set that path without --validate.', $path, $configPath));
+        }
+
+        $groupFields = [];
+        foreach ($fieldsNode->children() as $name => $node) {
+            if ((string) $node->getAttribute('type') === 'group') {
+                continue;
+            }
+
+            $siblingPath = (string) $node->config_path;
+            if ($siblingPath === '') {
+                $siblingPath = $section . '/' . $group . '/' . $name;
+            }
+
+            $groupFields[$name] = ['value' => $this->toPostedValue($this->currentValue($siblingPath, $scope, $scopeId), $node)];
         }
 
         /** @var Mage_Adminhtml_Helper_Config $configHelper */
@@ -219,7 +222,81 @@ final class SetCommand extends AbstractConfigCommand
 
         $model->save();
 
-        return $model instanceof Mage_Adminhtml_Model_System_Config_Backend_Encrypted;
+        return [$model instanceof Mage_Adminhtml_Model_System_Config_Backend_Encrypted, $section];
+    }
+
+    /**
+     * Finds the system.xml field that the admin saves under a path: the field of section/group/field,
+     * else the field whose config_path is the path, else a field of a nested group (type="group") of that name
+     *
+     * @return null|array{section: string, group: string, field: Varien_Simplexml_Element, fields: Varien_Simplexml_Element}
+     */
+    private function findField(string $path): ?array
+    {
+        /** @var Mage_Adminhtml_Model_Config $adminConfig */
+        $adminConfig = Mage::getSingleton('adminhtml/config');
+        $sections = $adminConfig->getSections();
+
+        $parts = explode('/', $path);
+        if (count($parts) === 3) {
+            $node = $sections->descend($parts[0] . '/groups/' . $parts[1] . '/fields/' . $parts[2]);
+            if ($node instanceof Varien_Simplexml_Element) {
+                return $this->describeField($node);
+            }
+        }
+
+        // The path goes into XPath expressions below
+        if (preg_match('#^\w+(/\w+)+$#', $path) !== 1) {
+            return null;
+        }
+
+        // backend_config holds variants that an observer merges into the fields, as the PayPal country solutions
+        $nodes = $sections->xpath(sprintf('*/groups//fields/*[config_path = "%s"][not(ancestor::backend_config)]', $path));
+        if (!is_array($nodes) || $nodes === []) {
+            if (count($parts) !== 3) {
+                return null;
+            }
+
+            // The fallback of Mage_Adminhtml_Model_Config_Data::save() for the fields of nested groups
+            $nodes = $sections->xpath($parts[0] . '//' . $parts[1] . '[@type="group"]/fields/' . $parts[2]);
+        }
+
+        $node = is_array($nodes) ? reset($nodes) : false;
+
+        return $node instanceof Varien_Simplexml_Element ? $this->describeField($node) : null;
+    }
+
+    /**
+     * @return null|array{section: string, group: string, field: Varien_Simplexml_Element, fields: Varien_Simplexml_Element}
+     */
+    private function describeField(Varien_Simplexml_Element $field): ?array
+    {
+        if ((string) $field->getAttribute('type') === 'group') {
+            return null;
+        }
+
+        // sections > section > groups > group > fields [> nested group > fields]... > field
+        $ancestors = $field->xpath('ancestor::*');
+        if (!is_array($ancestors)) {
+            return null;
+        }
+
+        $ancestors = array_values($ancestors);
+        $names = array_map(static fn(SimpleXMLElement $node): string => $node->getName(), $ancestors);
+        $sectionIndex = array_search('sections', $names, true);
+        $count = count($ancestors);
+        if ($sectionIndex === false || $count < $sectionIndex + 5) {
+            return null;
+        }
+
+        $section = $ancestors[$sectionIndex + 1];
+        $group = $ancestors[$count - 2];
+        $fields = $ancestors[$count - 1];
+        if (!$fields instanceof Varien_Simplexml_Element || $fields->getName() !== 'fields') {
+            return null;
+        }
+
+        return ['section' => $section->getName(), 'group' => $group->getName(), 'field' => $field, 'fields' => $fields];
     }
 
     /**
@@ -271,9 +348,8 @@ final class SetCommand extends AbstractConfigCommand
         return [null, null];
     }
 
-    private function dispatchAdminEvents(string $path, string $scope, int $scopeId): void
+    private function dispatchAdminEvents(string $section, string $scope, int $scopeId): void
     {
-        $section = explode('/', $path)[0];
         [$website, $store] = $this->scopeCodes($scope, $scopeId);
 
         // The observer of a changed admin URL sends an HTTP redirect and calls exit(0) when this key is registered.

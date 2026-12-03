@@ -11,4 +11,14 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\System\Store\Edit;
 
-trait FormTrait {}
+use Generator;
+
+trait FormTrait
+{
+    public static function providePrepareFormData(): Generator
+    {
+        yield 'no observer' => [null, false];
+        yield 'disabled observer only' => ['disabled', false];
+        yield 'enabled observer' => ['model', true];
+    }
+}

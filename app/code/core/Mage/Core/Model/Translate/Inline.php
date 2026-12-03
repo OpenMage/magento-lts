@@ -147,14 +147,29 @@ class Mage_Core_Model_Translate_Inline
      */
     public function processAjaxPost($translate)
     {
-        if (!$this->isAllowed()) {
+        // Admin translations are only written from the admin: the design area alone must not pick the
+        // "Enabled for Admin" switch for a storefront request
+        $isAdminArea = Mage::getDesign()->getArea() == Mage_Core_Model_App_Area::AREA_ADMINHTML;
+        if ($isAdminArea && !Mage::app()->getStore()->isAdmin()) {
+            return $this;
+        }
+
+        if (!is_array($translate) || !$this->isAllowed()) {
             return $this;
         }
 
         /** @var Mage_Core_Model_Resource_Translate_String $resource */
         $resource = Mage::getResourceModel('core/translate_string');
         foreach ($translate as $value) {
-            if (Mage::getDesign()->getArea() == 'adminhtml') {
+            if (!is_array($value)
+                || !isset($value['original'], $value['custom'])
+                || !is_string($value['original'])
+                || !is_string($value['custom'])
+            ) {
+                continue;
+            }
+
+            if ($isAdminArea) {
                 $storeId = 0;
             } elseif (empty($value['perstore'])) {
                 $resource->deleteTranslate($value['original'], null, false);
@@ -238,6 +253,8 @@ class Mage_Core_Model_Translate_Inline
             ['_secure' => Mage::app()->isCurrentlySecure()],
         );
         $trigImg = Mage::getDesign()->getSkinUrl('images/fam_book_open.png');
+        $formKey = Mage::getSingleton('core/session')->getFormKey();
+        $coreHelper = Mage::helper('core');
 
         ob_start();
         $magentoSkinUrl = Mage::getDesign()->getSkinUrl('lib/prototype/windows/themes/magento.css'); ?>
@@ -251,8 +268,9 @@ class Mage_Core_Model_Translate_Inline
 
 <div id="translate-inline-trig"><img src="<?php echo $trigImg ?>" alt="[TR]"/></div>
 <script type="text/javascript">
-    new TranslateInline('translate-inline-trig', '<?php echo $ajaxUrl ?>', '<?php
-        echo Mage::getDesign()->getArea() ?>');
+    new TranslateInline('translate-inline-trig', '<?php echo $coreHelper->jsQuoteEscape($ajaxUrl) ?>', '<?php
+        echo $coreHelper->jsQuoteEscape(Mage::getDesign()->getArea()) ?>', '<?php
+        echo $coreHelper->jsQuoteEscape($formKey) ?>');
 </script>
         <?php
         $html = ob_get_clean();

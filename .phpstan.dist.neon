@@ -131,3 +131,9 @@ parameters:
                 - lib/Varien/*
         -
             identifier: unset.possiblyHookedProperty
+
+services:
+    -
+        class: PHPStanMagento1\Type\Mage\GetResourceSingleton
+        tags:
+            - phpstan.broker.dynamicStaticMethodReturnTypeExtension

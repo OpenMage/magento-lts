@@ -336,11 +336,14 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
         if (!isset($this->_categoryAttributes[$attributeCode])) {
             $attribute = $this->getCategoryModel()->getResource()->getAttribute($attributeCode);
 
+            if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+                return $this;
+            }
+
             $this->_categoryAttributes[$attributeCode] = [
                 'entity_type_id' => $attribute->getEntityTypeId(),
                 'attribute_id'   => $attribute->getId(),
                 'table'          => $attribute->getBackend()->getTable(),
-                /** @phpstan-ignore method.deprecated */
                 'is_global'      => $attribute->getIsGlobal(),
             ];
             unset($attribute);
@@ -412,11 +415,14 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
         if (!isset($this->_categoryAttributes[$attributeCode])) {
             $attribute = $this->getCategoryModel()->getResource()->getAttribute($attributeCode);
 
+            if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+                return [];
+            }
+
             $this->_categoryAttributes[$attributeCode] = [
                 'entity_type_id' => $attribute->getEntityTypeId(),
                 'attribute_id'   => $attribute->getId(),
                 'table'          => $attribute->getBackend()->getTable(),
-                /** @phpstan-ignore method.deprecated */
                 'is_global'      => $attribute->getIsGlobal(),
                 'is_static'      => $attribute->isStatic(),
             ];
@@ -492,6 +498,10 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
         if (!isset($this->_productAttributes[$attributeCode])) {
             $attribute = $this->getProductModel()->getResource()->getAttribute($attributeCode);
 
+            if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+                return $this;
+            }
+
             $this->_productAttributes[$attributeCode] = [
                 'entity_type_id' => $attribute->getEntityTypeId(),
                 'attribute_id'   => $attribute->getId(),
@@ -566,6 +576,10 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
         $adapter = $this->_getReadAdapter();
         if (!isset($this->_productAttributes[$attributeCode])) {
             $attribute = $this->getProductModel()->getResource()->getAttribute($attributeCode);
+
+            if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+                return [];
+            }
 
             $this->_productAttributes[$attributeCode] = [
                 'entity_type_id' => $attribute->getEntityTypeId(),
@@ -683,6 +697,11 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
     {
         $isActiveAttribute = Mage::getSingleton('eav/config')
             ->getAttribute(Mage_Catalog_Model_Category::ENTITY, 'is_active');
+
+        if (!$isActiveAttribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+            return [];
+        }
+
         $categories        = [];
         $adapter           = $this->_getReadAdapter();
 
@@ -856,6 +875,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
      * @param  string        $categoryPath
      * @param  bool          $includeStart
      * @return Varien_Object
+     * @deprecated clearStoreCategoriesInvalidRewrites() no longer uses it, see getStoreInvalidRewriteCategoryIds()
      */
     public function getRootChildrenIds($categoryId, $categoryPath, $includeStart = true)
     {
@@ -1101,35 +1121,125 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
     }
 
     /**
+     * Returns the ids of the categories that have rewrites in the store but are not within the store's category tree,
+     * i.e. what clearStoreCategoriesInvalidRewrites() deletes
+     *
+     * The store's categories are its root category and everything below it. The lookup starts from the categories
+     * outside that tree, by their path, and for each of them a lookup on the (store_id, category_id) index of
+     * core_url_rewrite tells whether the store has rewrites for it. Its cost therefore grows with the number of
+     * categories outside the store's tree. No list of the store's category ids is sent to the database. Override
+     * this method to change which categories count as the store's.
+     *
+     * Rewrites whose category no longer exists are not found. The foreign key from core_url_rewrite.category_id
+     * (ON DELETE CASCADE) removes them with the category, so they can only be left from imports run with foreign key
+     * checks off.
+     *
+     * Reads on the write connection, so that what is deleted is decided on the primary database and not on a replica.
+     *
+     * @return null|int[] null if the store or its root category is unknown
+     */
+    public function getStoreInvalidRewriteCategoryIds(int $storeId): ?array
+    {
+        $store = $this->getStores($storeId);
+        if (!$store instanceof Mage_Core_Model_Store) {
+            return null;
+        }
+
+        $rootCategoryId   = (int) $store->getRootCategoryId();
+        $rootCategoryPath = (string) $store->getRootCategoryPath();
+        // Without the root path NOT LIKE would match every category
+        if ($rootCategoryId === 0 || $rootCategoryPath === '') {
+            return null;
+        }
+
+        $adapter = $this->_getWriteAdapter();
+        $rewrites = $adapter->select()
+            ->from(['r' => $this->getMainTable()], [new Zend_Db_Expr('1')])
+            ->where('r.store_id = ?', $storeId)
+            ->where('r.category_id = c.entity_id');
+
+        $select = $adapter->select()
+            ->from(['c' => $this->getTable('catalog/category')], ['entity_id'])
+            ->where('c.entity_id <> ?', $rootCategoryId)
+            ->where('c.path NOT LIKE ?', $rootCategoryPath . '/%')
+            ->where('EXISTS (' . $rewrites . ')');
+
+        return array_map(intval(...), $adapter->fetchCol($select));
+    }
+
+    /**
      * Finds and deletes all old category and category/product rewrites for store
      * left from the times when categories/products belonged to store
+     *
+     * It used to delete with "category_id NOT IN (<all category ids of the store>)", which read and locked every
+     * category and category/product rewrite of the store on each category or product save, even when there was
+     * nothing to delete. Now the invalid categories are looked up first, and nothing is written when there are none.
      *
      * @param  int   $storeId
      * @return $this
      */
     public function clearStoreCategoriesInvalidRewrites($storeId)
     {
-        // Form a list of all current store categories ids
-        $store          = $this->getStores($storeId);
-        if (!$store instanceof Mage_Core_Model_Store) {
+        $invalidCategoryIds = $this->getStoreInvalidRewriteCategoryIds((int) $storeId);
+        if ($invalidCategoryIds === null || $invalidCategoryIds === []) {
             return $this;
         }
 
-        $rootCategoryId = $store->getRootCategoryId();
-        if (!$rootCategoryId) {
-            return $this;
+        // Delete in small chunks, so that each statement is a short range on the (store_id, category_id) index
+        foreach (array_chunk($invalidCategoryIds, 200) as $categoryIds) {
+            $this->_getWriteAdapter()->delete($this->getMainTable(), [
+                'store_id = ?'       => (int) $storeId,
+                'category_id IN (?)' => $categoryIds,
+            ]);
         }
 
-        $categoryIds = $this->getRootChildrenIds($rootCategoryId, $store->getRootCategoryPath());
+        return $this;
+    }
 
-        // Remove all store catalog rewrites that are for some category or category/product not within store categories
-        $where   = [
-            'store_id = ?' => $storeId,
-            'category_id IS NOT NULL', // For sure check that it's a catalog rewrite
-            'category_id NOT IN (?)' => $categoryIds,
-        ];
+    /**
+     * Returns the ids of the categories that no longer exist but still have rewrites, in any store
+     *
+     * The foreign key from core_url_rewrite.category_id (ON DELETE CASCADE) removes rewrites together with their
+     * category, so these can only be left from imports run with foreign key checks off. MySQL reads one entry per
+     * category on the category_id index and looks each of them up in the category table, so the cost grows with
+     * the number of categories that have rewrites, not with the number of rewrites.
+     *
+     * Reads on the write connection, so that what is deleted is decided on the primary database and not on a replica.
+     *
+     * @return int[]
+     */
+    public function getOrphanedRewriteCategoryIds(): array
+    {
+        $adapter = $this->_getWriteAdapter();
+        $rewriteCategoryIds = $adapter->select()
+            ->distinct()
+            ->from($this->getMainTable(), ['category_id'])
+            ->where('category_id IS NOT NULL');
 
-        $this->_getWriteAdapter()->delete($this->getMainTable(), $where);
+        $category = $adapter->select()
+            ->from(['c' => $this->getTable('catalog/category')], [new Zend_Db_Expr('1')])
+            ->where('c.entity_id = r.category_id');
+
+        $select = $adapter->select()
+            ->from(['r' => $rewriteCategoryIds], ['category_id'])
+            ->where('NOT EXISTS (' . $category . ')');
+
+        return array_map(intval(...), $adapter->fetchCol($select));
+    }
+
+    /**
+     * Deletes the rewrites, in all stores, of categories that no longer exist
+     *
+     * The cleanup per store used to delete these too, with "category_id NOT IN (<all category ids of the store>)".
+     * Nothing is written when there are none, and otherwise each statement deletes the rewrites of 200 categories.
+     *
+     * @return $this
+     */
+    public function clearOrphanedCategoryRewrites(): static
+    {
+        foreach (array_chunk($this->getOrphanedRewriteCategoryIds(), 200) as $categoryIds) {
+            $this->_getWriteAdapter()->delete($this->getMainTable(), ['category_id IN (?)' => $categoryIds]);
+        }
 
         return $this;
     }

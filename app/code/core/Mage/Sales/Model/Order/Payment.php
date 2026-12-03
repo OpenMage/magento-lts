@@ -1099,7 +1099,7 @@ class Mage_Sales_Model_Order_Payment extends Mage_Payment_Model_Info
 
             $order->setState(Mage_Sales_Model_Order::STATE_PROCESSING, true, $message);
         } elseif ($result === false) {
-            if ($invoice) {
+            if ($invoice && $invoice->canCancel()) {
                 $invoice->cancel();
                 $order->addRelatedObject($invoice);
             }
