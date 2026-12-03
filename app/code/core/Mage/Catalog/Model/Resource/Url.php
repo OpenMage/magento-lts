@@ -343,7 +343,6 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
                 'entity_type_id' => $attribute->getEntityTypeId(),
                 'attribute_id'   => $attribute->getId(),
                 'table'          => $attribute->getBackend()->getTable(),
-                /** @phpstan-ignore method.deprecated */
                 'is_global'      => $attribute->getIsGlobal(),
             ];
             unset($attribute);
@@ -423,7 +422,6 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
                 'entity_type_id' => $attribute->getEntityTypeId(),
                 'attribute_id'   => $attribute->getId(),
                 'table'          => $attribute->getBackend()->getTable(),
-                /** @phpstan-ignore method.deprecated */
                 'is_global'      => $attribute->getIsGlobal(),
                 'is_static'      => $attribute->isStatic(),
             ];
