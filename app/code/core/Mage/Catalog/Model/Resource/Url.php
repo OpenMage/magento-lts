@@ -854,6 +854,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
      * @param  string        $categoryPath
      * @param  bool          $includeStart
      * @return Varien_Object
+     * @deprecated clearStoreCategoriesInvalidRewrites() no longer uses it, see getStoreInvalidRewriteCategoryIds()
      */
     public function getRootChildrenIds($categoryId, $categoryPath, $includeStart = true)
     {
@@ -1102,11 +1103,17 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
      * Returns the ids of the categories that have rewrites in the store but are not within the store's category tree,
      * i.e. what clearStoreCategoriesInvalidRewrites() deletes
      *
-     * The store's categories are its root category and everything below it, as in getRootChildrenIds().
-     * core_url_rewrite.category_id has a foreign key (ON DELETE CASCADE) to catalog_category_entity, so an invalid
-     * category id can only be a category outside that tree. Those are found on the (path, entity_id) index of the
-     * category table, and for each of them a lookup on the (store_id, category_id) index of core_url_rewrite
-     * tells whether the store has rewrites for it. No list of the store's category ids is sent to the database.
+     * The store's categories are its root category and everything below it. The lookup starts from the categories
+     * outside that tree, by their path, and for each of them a lookup on the (store_id, category_id) index of
+     * core_url_rewrite tells whether the store has rewrites for it. Its cost therefore grows with the number of
+     * categories outside the store's tree. No list of the store's category ids is sent to the database. Override
+     * this method to change which categories count as the store's.
+     *
+     * Rewrites whose category no longer exists are not found. The foreign key from core_url_rewrite.category_id
+     * (ON DELETE CASCADE) removes them with the category, so they can only be left from imports run with foreign key
+     * checks off.
+     *
+     * Reads on the write connection, so that what is deleted is decided on the primary database and not on a replica.
      *
      * @return null|int[] null if the store or its root category is unknown
      */
@@ -1124,7 +1131,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
             return null;
         }
 
-        $adapter = $this->_getReadAdapter();
+        $adapter = $this->_getWriteAdapter();
         $rewrites = $adapter->select()
             ->from(['r' => $this->getMainTable()], [new Zend_Db_Expr('1')])
             ->where('r.store_id = ?', $storeId)

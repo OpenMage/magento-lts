@@ -78,6 +78,7 @@ final class UrlTest extends OpenMageTest
     {
         $storeId = (int) $this->store->getId();
         $rootId = (int) $this->store->getRootCategoryId();
+        $before = $this->getInvalidCategoryIds($storeId);
         $insideId = $this->createCategory($rootId, $this->store->getRootCategoryPath());
         $outsideRootId = $this->createCategory(1, '1');
         $outsideId = $this->createCategory($outsideRootId, '1/' . $outsideRootId);
@@ -86,17 +87,20 @@ final class UrlTest extends OpenMageTest
             $this->createRewrite($storeId, $rootId),
             $this->createRewrite($storeId, $insideId),
             $this->createRewrite($storeId, null),
+            // Only the store's own rewrites are deleted
+            $this->createRewrite(0, $outsideId),
         ];
         $deleted = [
             $this->createRewrite($storeId, $outsideRootId),
             $this->createRewrite($storeId, $outsideId),
-            $this->createRewrite($storeId, $outsideId),
+            // Custom rewrites and redirects too
+            $this->createRewrite($storeId, $outsideId, false),
         ];
 
-        $invalid = $this->subject->getStoreInvalidRewriteCategoryIds($storeId);
-        self::assertIsArray($invalid);
-        sort($invalid);
-        self::assertSame([$outsideRootId, $outsideId], $invalid);
+        self::assertSame(
+            [$outsideRootId, $outsideId],
+            array_values(array_diff($this->getInvalidCategoryIds($storeId), $before)),
+        );
 
         $this->subject->clearStoreCategoriesInvalidRewrites($storeId);
 
@@ -110,16 +114,18 @@ final class UrlTest extends OpenMageTest
     {
         $storeId = (int) $this->store->getId();
         $rootId = (int) $this->store->getRootCategoryId();
+        $before = $this->getInvalidCategoryIds($storeId);
         $insideId = $this->createCategory($rootId, $this->store->getRootCategoryPath());
-        // A category outside the tree without rewrites in the store is not reported
-        $this->createCategory(1, '1');
+        // A category outside the tree with rewrites only in another store is not reported
+        $outsideId = $this->createCategory(1, '1');
 
         $kept = [
             $this->createRewrite($storeId, $rootId),
             $this->createRewrite($storeId, $insideId),
+            $this->createRewrite(0, $outsideId),
         ];
 
-        self::assertSame([], $this->subject->getStoreInvalidRewriteCategoryIds($storeId));
+        self::assertSame($before, $this->getInvalidCategoryIds($storeId));
 
         $this->subject->clearStoreCategoriesInvalidRewrites($storeId);
 
@@ -154,7 +160,21 @@ final class UrlTest extends OpenMageTest
         return $categoryId;
     }
 
-    private function createRewrite(int $storeId, ?int $categoryId): int
+    /**
+     * The invalid categories of the store, in ascending order, including any the database had before the test
+     *
+     * @return int[]
+     */
+    private function getInvalidCategoryIds(int $storeId): array
+    {
+        $invalid = $this->subject->getStoreInvalidRewriteCategoryIds($storeId);
+        self::assertIsArray($invalid);
+        sort($invalid);
+
+        return $invalid;
+    }
+
+    private function createRewrite(int $storeId, ?int $categoryId, bool $isSystem = true): int
     {
         $table = $this->subject->getMainTable();
         $path = uniqid('url-test-', true);
@@ -164,7 +184,7 @@ final class UrlTest extends OpenMageTest
             'id_path'      => $path,
             'request_path' => $path . '.html',
             'target_path'  => 'catalog/category/view/id/' . (int) $categoryId,
-            'is_system'    => 1,
+            'is_system'    => (int) $isSystem,
         ]);
 
         return (int) self::$adapter->lastInsertId($table);
