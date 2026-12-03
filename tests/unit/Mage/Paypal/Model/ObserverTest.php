@@ -25,6 +25,9 @@ final class ObserverTest extends OpenMageTest
 {
     use ObserverTrait;
 
+    // Above the unsigned int range of quote ids, so getPayment() never loads a stored payment.
+    private const MISSING_QUOTE_ID = 4294967296;
+
     private static Subject $subject;
 
     #[Override]
@@ -64,7 +67,7 @@ final class ObserverTest extends OpenMageTest
     private function buildObserver(string $method, array $additionalInformation): Varien_Event_Observer
     {
         $quote = Mage::getModel('sales/quote');
-        $quote->setId(10)
+        $quote->setId(self::MISSING_QUOTE_ID)
             ->setReservedOrderId('100000001')
             ->setGrandTotal(42.17)
             ->setQuoteCurrencyCode('USD')

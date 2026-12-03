@@ -35,6 +35,9 @@ use Varien_Object;
 
 final class PlacementTest extends OpenMageTest
 {
+    // Above the unsigned int range of quote ids, so getPayment() never loads a stored payment.
+    private const MISSING_QUOTE_ID = 4294967296;
+
     private const PAYPAL_ORDER_ID = '5O190127TN364715T';
 
     private const CHECKOUT_SESSION_SINGLETON = '_singleton/checkout/session';
@@ -652,7 +655,7 @@ final class PlacementTest extends OpenMageTest
 
     private function buildRecoveryQuote(?string $shortcutOrderId, ?string $attemptOrderId): Mage_Sales_Model_Quote
     {
-        $quote = Mage::getModel('sales/quote')->setId(10)->setIsActive(1)->setStoreId(0);
+        $quote = Mage::getModel('sales/quote')->setId(self::MISSING_QUOTE_ID)->setIsActive(1)->setStoreId(0);
         if ($shortcutOrderId !== null) {
             $quote->getPayment()->setAdditionalInformation(Mage_Paypal_Model_Payment::PAYPAL_SHORTCUT_ORDER_ID, $shortcutOrderId);
         }

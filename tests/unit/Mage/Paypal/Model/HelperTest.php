@@ -37,6 +37,9 @@ final class HelperTest extends OpenMageTest
 {
     use HelperTrait;
 
+    // Above the unsigned int range of quote ids, so getPayment() never loads a stored payment.
+    private const MISSING_QUOTE_ID = 4294967296;
+
     private static Subject $subject;
 
     #[Override]
@@ -96,7 +99,7 @@ final class HelperTest extends OpenMageTest
     private function buildProcessedPaymentQuote(array $rawDetails, float $grandTotal = 42.17): Mage_Sales_Model_Quote
     {
         $quote = Mage::getModel('sales/quote');
-        $quote->setId(10)
+        $quote->setId(self::MISSING_QUOTE_ID)
             ->setReservedOrderId('100000001')
             ->setGrandTotal($grandTotal)
             ->setQuoteCurrencyCode('USD')
@@ -350,10 +353,10 @@ final class HelperTest extends OpenMageTest
      * @param null|array<string, string> $rawDetails
      * @group Model
      */
-    public function testHasUnplacedPaypalPayment(?int $quoteId, bool $isActive, ?array $rawDetails, bool $expected): void
+    public function testHasUnplacedPaypalPayment(bool $isSaved, bool $isActive, ?array $rawDetails, bool $expected): void
     {
         $quote = Mage::getModel('sales/quote');
-        $quote->setId($quoteId)->setIsActive($isActive ? 1 : 0);
+        $quote->setId($isSaved ? self::MISSING_QUOTE_ID : null)->setIsActive($isActive ? 1 : 0);
         if ($rawDetails !== null) {
             $quote->getPayment()->setAdditionalInformation(Mage_Sales_Model_Order_Payment_Transaction::RAW_DETAILS, $rawDetails);
         }
@@ -464,7 +467,7 @@ final class HelperTest extends OpenMageTest
     public function testGetPendingChargePaypalOrderId(bool $isActive, ?array $rawDetails, ?string $attemptOrderId, string $expected): void
     {
         $quote = Mage::getModel('sales/quote');
-        $quote->setId(10)->setIsActive($isActive ? 1 : 0);
+        $quote->setId(self::MISSING_QUOTE_ID)->setIsActive($isActive ? 1 : 0);
         $payment = $quote->getPayment()->setData(Mage_Paypal_Model_Payment::PAYPAL_ORDER_ID, 'ORDER-1');
         if ($rawDetails !== null) {
             $payment->setAdditionalInformation(Mage_Sales_Model_Order_Payment_Transaction::RAW_DETAILS, $rawDetails);

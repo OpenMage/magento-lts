@@ -207,17 +207,17 @@ trait HelperTrait
     }
 
     /**
-     * @return array<string, array{?int, bool, null|array<string, string>, bool}>
+     * @return array<string, array{bool, bool, null|array<string, string>, bool}>
      */
     public static function provideUnplacedPaymentQuotes(): array
     {
         return [
-            'captured, no order yet'       => [10, true, ['id' => 'ORDER-1', 'capture_id' => 'CAP-1'], true],
-            'authorized, no order yet'     => [10, true, ['id' => 'ORDER-1', 'authorization_id' => 'AUTH-1'], true],
-            'created but not paid'         => [10, true, ['id' => 'ORDER-1', 'status' => 'CREATED'], false],
-            'no PayPal details'            => [10, true, null, false],
-            'placed quote is inactive'     => [10, false, ['id' => 'ORDER-1', 'capture_id' => 'CAP-1'], false],
-            'unsaved quote'                => [null, true, ['id' => 'ORDER-1', 'capture_id' => 'CAP-1'], false],
+            'captured, no order yet'       => [true, true, ['id' => 'ORDER-1', 'capture_id' => 'CAP-1'], true],
+            'authorized, no order yet'     => [true, true, ['id' => 'ORDER-1', 'authorization_id' => 'AUTH-1'], true],
+            'created but not paid'         => [true, true, ['id' => 'ORDER-1', 'status' => 'CREATED'], false],
+            'no PayPal details'            => [true, true, null, false],
+            'placed quote is inactive'     => [true, false, ['id' => 'ORDER-1', 'capture_id' => 'CAP-1'], false],
+            'unsaved quote'                => [false, true, ['id' => 'ORDER-1', 'capture_id' => 'CAP-1'], false],
         ];
     }
 
