@@ -135,6 +135,40 @@ final class UrlTest extends OpenMageTest
     /**
      * @group Model
      */
+    public function testFindsAndDeletesRewritesOfCategoriesThatNoLongerExist(): void
+    {
+        $storeId = (int) $this->store->getId();
+        $before = $this->getOrphanedCategoryIds();
+        $insideId = $this->createCategory((int) $this->store->getRootCategoryId(), $this->store->getRootCategoryPath());
+        $categoryTable = $this->subject->getTable('catalog/category');
+        $missingId = (int) self::$adapter->fetchOne('SELECT MAX(entity_id) FROM ' . $categoryTable) + 1000;
+
+        $kept = [
+            $this->createRewrite($storeId, $insideId),
+            $this->createRewrite($storeId, null),
+        ];
+        // Only an import with foreign key checks off can leave these
+        self::$adapter->query('SET FOREIGN_KEY_CHECKS = 0');
+        try {
+            $deleted = [
+                $this->createRewrite($storeId, $missingId),
+                $this->createRewrite(0, $missingId, false),
+            ];
+        } finally {
+            self::$adapter->query('SET FOREIGN_KEY_CHECKS = 1');
+        }
+
+        self::assertSame([$missingId], array_values(array_diff($this->getOrphanedCategoryIds(), $before)));
+
+        $this->subject->clearOrphanedCategoryRewrites();
+
+        self::assertSame([], $this->subject->getOrphanedRewriteCategoryIds());
+        self::assertSame($kept, $this->getRewriteIds([...$kept, ...$deleted]));
+    }
+
+    /**
+     * @group Model
+     */
     public function testUnknownStoreIsNotCleaned(): void
     {
         self::assertNull($this->subject->getStoreInvalidRewriteCategoryIds(999999));
@@ -172,6 +206,17 @@ final class UrlTest extends OpenMageTest
         sort($invalid);
 
         return $invalid;
+    }
+
+    /**
+     * @return int[] in ascending order, including any the database had before the test
+     */
+    private function getOrphanedCategoryIds(): array
+    {
+        $orphaned = $this->subject->getOrphanedRewriteCategoryIds();
+        sort($orphaned);
+
+        return $orphaned;
     }
 
     private function createRewrite(int $storeId, ?int $categoryId, bool $isSystem = true): int

@@ -1176,6 +1176,54 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
     }
 
     /**
+     * Returns the ids of the categories that no longer exist but still have rewrites, in any store
+     *
+     * The foreign key from core_url_rewrite.category_id (ON DELETE CASCADE) removes rewrites together with their
+     * category, so these can only be left from imports run with foreign key checks off. MySQL reads one entry per
+     * category on the category_id index and looks each of them up in the category table, so the cost grows with
+     * the number of categories that have rewrites, not with the number of rewrites.
+     *
+     * Reads on the write connection, so that what is deleted is decided on the primary database and not on a replica.
+     *
+     * @return int[]
+     */
+    public function getOrphanedRewriteCategoryIds(): array
+    {
+        $adapter = $this->_getWriteAdapter();
+        $rewriteCategoryIds = $adapter->select()
+            ->distinct()
+            ->from($this->getMainTable(), ['category_id'])
+            ->where('category_id IS NOT NULL');
+
+        $category = $adapter->select()
+            ->from(['c' => $this->getTable('catalog/category')], [new Zend_Db_Expr('1')])
+            ->where('c.entity_id = r.category_id');
+
+        $select = $adapter->select()
+            ->from(['r' => $rewriteCategoryIds], ['category_id'])
+            ->where('NOT EXISTS (' . $category . ')');
+
+        return array_map(intval(...), $adapter->fetchCol($select));
+    }
+
+    /**
+     * Deletes the rewrites, in all stores, of categories that no longer exist
+     *
+     * The cleanup per store used to delete these too, with "category_id NOT IN (<all category ids of the store>)".
+     * Nothing is written when there are none, and otherwise each statement deletes the rewrites of 200 categories.
+     *
+     * @return $this
+     */
+    public function clearOrphanedCategoryRewrites(): static
+    {
+        foreach (array_chunk($this->getOrphanedRewriteCategoryIds(), 200) as $categoryIds) {
+            $this->_getWriteAdapter()->delete($this->getMainTable(), ['category_id IN (?)' => $categoryIds]);
+        }
+
+        return $this;
+    }
+
+    /**
      * Finds and deletes product rewrites (that are not assigned to any category) for store
      * left from the times when product was assigned to this store's website and now is not assigned
      *
