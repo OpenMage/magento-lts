@@ -149,7 +149,7 @@ class Mage_Paypal_Model_Helper extends Mage_Core_Model_Abstract
      * Ensure physical quotes have a valid selected shipping method.
      *
      * Mage_Sales_Model_Service_Quote::_validate() enforces this at submit time, which for PayPal
-     * is *after* the buyer has been charged — a failure there leaves money captured and no order.
+     * is *after* the buyer has been charged. A failure there leaves money captured and no order.
      * Callers must run this before creating or capturing a PayPal order.
      *
      * Pass $refreshRates = false once PayPal already holds an approved amount: re-quoting a live

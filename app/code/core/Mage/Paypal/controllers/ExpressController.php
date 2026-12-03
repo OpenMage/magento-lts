@@ -318,7 +318,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
                     return;
                 }
 
-                // Patching an approved order costs us the buyer's approval — PayPal flips it back to
+                // Patching an approved order costs us the buyer's approval: PayPal flips it back to
                 // PAYER_ACTION_REQUIRED and the capture is then rejected. approveAction already patched the
                 // shipping in, so re-sending the same amount here buys nothing and breaks the charge. Only
                 // patch when PayPal is actually holding a stale total.
@@ -454,7 +454,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
         /** @var Mage_Sales_Model_Quote $quote */
         $quote = Mage::getModel('sales/quote');
         $store = Mage::app()->getStore();
-        // setStore() only assigns the store object to a property — it records no data change.
+        // setStore() only assigns the store object to a property. It records no data change.
         // addProduct() does not dirty the quote row either, so without setStoreId() the first
         // save() hits Mage_Core_Model_Abstract::save()'s "!_hasModelChanged()" early return and
         // silently no-ops, leaving the quote unsaved and getId() null.
@@ -482,7 +482,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
                 /** @var Mage_Sales_Model_Quote $stale */
                 $stale = Mage::getModel('sales/quote')->loadByIdWithoutStore($expressQuoteId);
                 // Only delete an abandoned (still-active) Buy-Now quote. A quote whose order succeeded is already
-                // inactive via submitAll() and may be referenced by the placed order — leave it alone.
+                // inactive via submitAll() and may be referenced by the placed order, so leave it alone.
                 if ((int) $stale->getId() === $expressQuoteId && (int) $stale->getIsActive() === 1) {
                     // Deleting it would destroy the only record of a payment the buyer may already have made;
                     // keep it in the session so the caller settles that payment first.
@@ -544,7 +544,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
     /**
      * Prepare quote state before creating the PayPal order.
      *
-     * Mirrors the legacy Mage_Paypal_Model_Express_Checkout::start() — the
+     * Mirrors the legacy Mage_Paypal_Model_Express_Checkout::start(). The
      * shipping address is left intact so PayPal can echo any pre-set values
      * back, and the address importer overwrites it on return regardless.
      */
@@ -583,7 +583,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
     /**
      * Mirror the guest customer-state that Finalizer::_prepareGuestQuote() applies at placeOrder time, so the
      * review-page totals collect against the same customer_group_id (NOT_LOGGED_IN_ID) the placeOrder collect uses.
-     * Logged-in users are untouched — assignCustomer() in _createExpressQuote already set their group correctly.
+     * Logged-in users are untouched: assignCustomer() in _createExpressQuote already set their group correctly.
      */
     private function _normalizeCustomerStateForGuest(Mage_Sales_Model_Quote $quote): void
     {
@@ -837,7 +837,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
         // Flag the next collectTotals() to re-run the shipping collector so it actually prices the selected method.
         // The collectTotals() above set the quote's totals-collected flag, which would short-circuit the caller's
         // final collectTotals() and leave shipping unpriced (method selected but total excludes it until the
-        // shopper re-picks a rate) — clear it so the selected method is actually charged on first render.
+        // shopper re-picks a rate). Clear it so the selected method is actually charged on first render.
         $address->setCollectShippingRates(true);
         $quote->setTotalsCollectedFlag(false);
     }
@@ -1098,7 +1098,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
      */
     private function _redirectToPayerAction(string $orderId, ?Mage_Paypal_Model_Exception $captureException = null): bool
     {
-        // The failed capture response itself carries the payer-action link — prefer it. Re-reading
+        // The failed capture response itself carries the payer-action link, so prefer it. Re-reading
         // the order right after the failure is racy: PayPal may not have flipped the order status
         // (and published the link) yet.
         $payerActionUrl = $this->_extractPayerActionUrl(
@@ -1123,7 +1123,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
         }
 
         // No session message here: the browser leaves for paypal.com immediately, so anything
-        // added now would only surface after the buyer returns — out of context and misleading.
+        // added now would only surface after the buyer returns, out of context and misleading.
         // PayPal's own page presents the new total for confirmation; returnAction adds the
         // right-context message when the buyer lands back on review.
         $this->_redirectUrl($payerActionUrl);
@@ -1188,7 +1188,7 @@ class Mage_Paypal_ExpressController extends Mage_Core_Controller_Front_Action
             );
         } else {
             $this->_getCheckoutSession()->addSuccess(
-                Mage::helper('paypal')->__('Thank you — PayPal has confirmed your updated total. Review your order and click Place Order to finish.'),
+                Mage::helper('paypal')->__('Thank you. PayPal has confirmed your updated total. Review your order and click Place Order to finish.'),
             );
         }
 

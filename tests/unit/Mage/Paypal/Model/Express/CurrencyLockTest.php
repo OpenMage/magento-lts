@@ -43,14 +43,14 @@ final class CurrencyLockTest extends OpenMageTest
 
     /**
      * Register a Mage_Checkout_Model_Session instance built without its constructor so getData/setData/
-     * unsetData (inherited from Varien_Object) work without triggering PHP's session_start() — which
+     * unsetData (inherited from Varien_Object) work without triggering PHP's session_start(), which
      * cannot run inside a PHPUnit process that has already emitted output.
      */
     private function registerHeadlessCheckoutSession(): void
     {
         $this->registerHeadlessSession('_singleton/checkout/session', Mage_Checkout_Model_Session::class);
         // Mage_Core_Model_Store::getCurrentCurrencyCode() resolves a Mage_Core_Model_Session for its locale
-        // currency override — install a headless copy so the same session_start() warning doesn't trip it.
+        // currency override. Install a headless copy so the same session_start() warning doesn't trip it.
         $this->registerHeadlessSession('_singleton/core/session', Mage_Core_Model_Session::class);
     }
 
@@ -67,7 +67,7 @@ final class CurrencyLockTest extends OpenMageTest
     }
 
     /**
-     * Should silently no-op when no PayPal attempt is in progress — the controller can call applyTo()
+     * Should silently no-op when no PayPal attempt is in progress: the controller can call applyTo()
      * unconditionally without an existence check.
      *
      * @group Model
@@ -79,7 +79,7 @@ final class CurrencyLockTest extends OpenMageTest
     }
 
     /**
-     * Should no-op when nothing was snapshotted — so cancel/success flows can call restore() blindly.
+     * Should no-op when nothing was snapshotted, so cancel/success flows can call restore() blindly.
      *
      * @group Model
      */
@@ -90,7 +90,7 @@ final class CurrencyLockTest extends OpenMageTest
     }
 
     /**
-     * Drops the prior-currency snapshot so the next attempt's lock() takes a fresh one — used by the
+     * Drops the prior-currency snapshot so the next attempt's lock() takes a fresh one. Used by the
      * stale-quote cleanup path in the controller.
      *
      * @group Model

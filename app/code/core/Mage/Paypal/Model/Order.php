@@ -356,8 +356,8 @@ class Mage_Paypal_Model_Order extends Mage_Core_Model_Abstract
      *
      * item_total is derived from the (already rounded) line items, so the first
      * invariant always holds; tax_total is the quote's tax, shipping tax included.
-     * Any remaining difference against the order grand total — coupon discounts,
-     * fees — is absorbed by a single field: the discount when the itemised parts
+     * Any remaining difference against the order grand total (coupon discounts,
+     * fees) is absorbed by a single field: the discount when the itemised parts
      * exceed the grand total, or the handling field when the grand total is
      * higher. No synthetic "Rounding Adjustment" line items are added.
      *

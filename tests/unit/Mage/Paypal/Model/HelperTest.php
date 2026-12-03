@@ -301,8 +301,8 @@ final class HelperTest extends OpenMageTest
     }
 
     /**
-     * A stale method code that no longer resolves to a rate — e.g. a MatrixRate row dropped by a
-     * CSV re-import — must not survive to submit time either.
+     * A stale method code that no longer resolves to a rate (for example a MatrixRate row dropped by a
+     * CSV re-import) must not survive to submit time either.
      *
      * @group Model
      */

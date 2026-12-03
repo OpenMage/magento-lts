@@ -250,7 +250,7 @@
 "Subtotal","Subtotal"
 "Telephone","Telephone"
 "Test Mode","Test Mode"
-"Thank you — PayPal has confirmed your updated total. Review your order and click Place Order to finish.","Thank you — PayPal has confirmed your updated total. Review your order and click Place Order to finish."
+"Thank you. PayPal has confirmed your updated total. Review your order and click Place Order to finish.","Thank you. PayPal has confirmed your updated total. Review your order and click Place Order to finish."
 "The payment method name shown at checkout and on orders.","The payment method name shown at checkout and on orders."
 "The PayPal confirmation was cancelled. You can review your order and try again.","The PayPal confirmation was cancelled. You can review your order and try again."
 "The PayPal order currency does not match the current store currency.","The PayPal order currency does not match the current store currency."

@@ -42,7 +42,7 @@ final class ShortcutStateTest extends OpenMageTest
 
     /**
      * Register a Mage_Checkout_Model_Session instance built without its constructor so getData/setData/
-     * unsetData (inherited from Varien_Object) work without triggering PHP's session_start() — which
+     * unsetData (inherited from Varien_Object) work without triggering PHP's session_start(), which
      * cannot run inside a PHPUnit process that has already emitted output.
      */
     private function registerHeadlessCheckoutSession(): void

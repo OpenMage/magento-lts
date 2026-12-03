@@ -12,7 +12,7 @@ declare(strict_types=1);
 /**
  * Owns the per-attempt PayPal Express shortcut state: order id, reserved order id, request id, and the
  * locked currency. Each value is mirrored on the quote payment's additional_information AND on the checkout
- * session, so reads always check the payment first and fall back to the session — a Buy-Now quote that
+ * session, so reads always check the payment first and fall back to the session. A Buy-Now quote that
  * hasn't been saved yet only has the session copy.
  */
 class Mage_Paypal_Model_Express_ShortcutState extends Mage_Core_Model_Abstract

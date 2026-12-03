@@ -10,8 +10,8 @@
 declare(strict_types=1);
 
 /**
- * Manages the PayPal Express currency lock — pins the quote's currency fields, the store's current currency
- * for the lifetime of one PayPal attempt, and a session snapshot of the user's prior browsing currency that
+ * Manages the PayPal Express currency lock. It pins the quote's currency fields and the store's current currency
+ * for the lifetime of one PayPal attempt, and keeps a session snapshot of the user's prior browsing currency that
  * cancel/success uses to restore.
  */
 class Mage_Paypal_Model_Express_CurrencyLock extends Mage_Core_Model_Abstract
@@ -51,7 +51,7 @@ class Mage_Paypal_Model_Express_CurrencyLock extends Mage_Core_Model_Abstract
     }
 
     /**
-     * Re-pin the store's current currency to the quote's locked code for the current request — between
+     * Re-pin the store's current currency to the quote's locked code for the current request. Between
      * requests the session currency can drift away from the quote's locked value.
      */
     public function applyTo(Mage_Sales_Model_Quote $quote): void
@@ -65,7 +65,7 @@ class Mage_Paypal_Model_Express_CurrencyLock extends Mage_Core_Model_Abstract
     }
 
     /**
-     * Verify the lock still holds — the quote currency and the store's current currency must both match
+     * Verify the lock still holds: the quote currency and the store's current currency must both match
      * the value originally locked, otherwise we'd be charging the buyer a different currency than PayPal
      * has on file.
      */
