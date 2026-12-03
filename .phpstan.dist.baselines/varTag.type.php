@@ -27,11 +27,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Store/Edit/Form.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'PHPDoc tag @var with type Mage_Admin_Model_Session is not subtype of type Mage_Adminhtml_Model_Session.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Catalog/Product/AttributeController.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'PHPDoc tag @var with type Mage_Catalog_Model_Entity_Attribute is not subtype of type Mage_Catalog_Model_Resource_Eav_Attribute.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Catalog/Product/AttributeController.php',

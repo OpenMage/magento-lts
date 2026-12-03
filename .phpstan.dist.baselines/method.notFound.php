@@ -1887,6 +1887,26 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Simplexml/Config.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::send().',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Email/TemplateEnvelopeSenderTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::setSenderEmail().',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Email/TemplateEnvelopeSenderTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::setSenderName().',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Email/TemplateEnvelopeSenderTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::setTemplateSubject().',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Email/TemplateEnvelopeSenderTest.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Dataflow_Model_Convert_Adapter_Http_Curl::restrictProtocolsWrapper().',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Dataflow/Model/Convert/Adapter/Http/CurlTest.php',

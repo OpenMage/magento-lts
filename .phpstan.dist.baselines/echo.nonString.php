@@ -33,7 +33,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string>|string) of echo cannot be converted to string.',
-    'count' => 7,
+    'count' => 8,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/edit/bundle/option/selection.phtml',
 ];
 $ignoreErrors[] = [
@@ -115,6 +115,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/catalog/product/composite/fieldset/options/type/text.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 (array<string>|string) of echo cannot be converted to string.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/catalog/product/edit.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
@@ -247,6 +252,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/eav/attribute/options.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 (array<string>|string) of echo cannot be converted to string.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/giftmessage/form.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
     'count' => 4,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/giftmessage/helper.phtml',
@@ -363,7 +373,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
-    'count' => 1,
+    'count' => 2,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/create/totals/shipping.phtml',
 ];
 $ignoreErrors[] = [
@@ -418,7 +428,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
-    'count' => 1,
+    'count' => 8,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/shipment/tracking/info.phtml',
 ];
 $ignoreErrors[] = [
@@ -453,7 +463,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
-    'count' => 2,
+    'count' => 3,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/history.phtml',
 ];
 $ignoreErrors[] = [
@@ -515,6 +525,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
     'count' => 4,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/currency/rate/matrix.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/email/template/edit.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array|string) of echo cannot be converted to string.',
@@ -782,11 +797,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/cart/shipping.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 (array<string>|string) of echo cannot be converted to string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/cart/sidebar/default.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/multishipping/addresses.phtml',
@@ -815,6 +825,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/onepage/agreements.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 (array<string>|string) of echo cannot be converted to string.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/onepage/billing.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
@@ -1288,7 +1303,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
-    'count' => 1,
+    'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/shipping.phtml',
 ];
 $ignoreErrors[] = [
@@ -1310,11 +1325,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/wishlist/options_list.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 (array<string>|string) of echo cannot be converted to string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/wishlist/sidebar.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
@@ -1415,11 +1425,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array|string) of echo cannot be converted to string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart/shipping.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 (array<string>|string) of echo cannot be converted to string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart/sidebar/default.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
@@ -1622,11 +1627,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/review/product/view/list.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 (array<string>|string) of echo cannot be converted to string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/billing/agreement/view.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
     'count' => 3,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/billing/agreement/view.phtml',
@@ -1680,11 +1680,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 (array<string|null>|string|null) of echo cannot be converted to string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/wishlist/item/column/info.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 (array<string>|string) of echo cannot be converted to string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/wishlist/sidebar.phtml',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];
