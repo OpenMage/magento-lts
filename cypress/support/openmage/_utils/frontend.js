@@ -110,25 +110,23 @@ cy.openmage.frontend.customer = {
      */
     register: (customer) => {
         cy.log(`Registering ${customer.email}`);
-        cy.openmage.frontend.formKey('/customer/account/create/').then((formKey) => {
-            cy.request({
-                method: 'POST',
-                url: '/customer/account/createpost/',
-                form: true,
-                body: {
-                    form_key: formKey,
-                    firstname: customer.firstname,
-                    lastname: customer.lastname,
-                    email: customer.email,
-                    password: customer.password,
-                    confirmation: customer.password,
-                },
-                // Login renews the session ID: following the redirect in the same request would send the old cookie
-                followRedirect: false,
-            }).then((response) => {
-                expect(response.status).to.eq(302);
-                expect(response.headers.location, 'redirect after registration').to.match(/\/customer\/account\/(index\/)?$/);
-            });
+        cy.openmage.frontend.formKey('/customer/account/create/').then((formKey) => cy.request({
+            method: 'POST',
+            url: '/customer/account/createpost/',
+            form: true,
+            body: {
+                form_key: formKey,
+                firstname: customer.firstname,
+                lastname: customer.lastname,
+                email: customer.email,
+                password: customer.password,
+                confirmation: customer.password,
+            },
+            // Login renews the session ID: following the redirect in the same request would send the old cookie
+            followRedirect: false,
+        })).then((response) => {
+            expect(response.status).to.eq(302);
+            expect(response.headers.location, 'redirect after registration').to.match(/\/customer\/account\/(index\/)?$/);
         });
         cy.openmage.frontend.customer.assertLoggedIn();
         // The sample data has active carts of customer IDs that don't exist yet: a new customer can inherit one
@@ -397,7 +395,7 @@ cy.openmage.frontend.checkout = {
         cy.get(success._title).should('include.text', success.title);
         // Guests get the number as text, customers as a link to the order
         return cy.contains(success._orderNumber, success.orderNumberText).invoke('text').then((text) => {
-            const match = text.match(/(\d+)\.\s*$/);
+            const match = text.match(/# is: (\d+)\./);
             expect(match, 'order number on the success page').to.not.equal(null);
             return cy.log(`Placed order #${match[1]}`).then(() => match[1]);
         });

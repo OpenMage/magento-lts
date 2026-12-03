@@ -44,30 +44,36 @@ describe('Checks onepage checkout', () => {
             cy.visit(cart.url);
             cy.get(cart._title).should('include.text', cart.emptyTitle);
 
-            cy.log('The guest finds the order by number, last name and email');
-            cy.visit(guest.url);
-            cy.get(guest._title).should('include.text', guest.title);
-            cy.get(guest.__fields.orderId._).type(orderNumber);
-            cy.get(guest.__fields.lastname._).type(address.lastname);
-            cy.get(guest.__fields.findBy._).select('email');
-            cy.get(guest.__fields.email._).type(email);
-            cy.get(guest._buttonSubmit).click();
+            const lookup = (lastname) => {
+                cy.visit(guest.url);
+                cy.get(guest._title).should('include.text', guest.title);
+                cy.get(guest.__fields.orderId._).clear().type(orderNumber);
+                cy.get(guest.__fields.lastname._).clear().type(lastname);
+                cy.get(guest.__fields.findBy._).select('email');
+                cy.get(guest.__fields.email._).clear().type(email);
+                cy.get(guest._buttonSubmit).click();
+            };
 
+            cy.log('The guest finds the order by number, last name and email');
+            lookup(address.lastname);
             cy.url().should('include', '/sales/guest/view/');
             cy.get(orders.view._title).should('include.text', `Order #${orderNumber}`);
             cy.get(orders.view._items).should('include.text', product.name);
             frontend.checkout.assertTotals(orders.view._totalsRows, totals);
-        });
-    });
 
-    it('rejects "Orders and Returns" lookups with the wrong last name', () => {
-        cy.visit(guest.url);
-        cy.get(guest.__fields.orderId._).type('100000001');
-        cy.get(guest.__fields.lastname._).type('NoSuchLastname');
-        cy.get(guest.__fields.findBy._).select('email');
-        cy.get(guest.__fields.email._).type('nobody@example.com');
-        cy.get(guest._buttonSubmit).click();
-        validation.hasErrorMessage('Entered data is incorrect. Please try again.');
+            // Keep these last: a failed lookup blocks every lookup from the same IP for
+            // system/rate_limit/timeframe seconds (30 by default), so rerunning this spec
+            // within 30 seconds fails the successful lookup above
+            cy.log('The right order number and email with the wrong last name are rejected');
+            lookup('NoSuchLastname');
+            validation.hasErrorMessage('Entered data is incorrect. Please try again.');
+            cy.url().should('not.include', '/sales/guest/view/');
+
+            cy.log('Right after a failed lookup, even the correct details are refused');
+            lookup(address.lastname);
+            validation.hasErrorMessage('Too Soon: You are trying to perform this operation too frequently.');
+            cy.url().should('not.include', '/sales/guest/view/');
+        });
     });
 
     it('creates an account while placing an order and lists it in "My Orders"', () => {
