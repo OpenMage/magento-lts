@@ -1289,15 +1289,17 @@ class Mage_Core_Model_Url extends Varien_Object
     /**
      * Check if users originated URL is one of the domain URLs assigned to stores
      *
+     * A request without a Referer (or with one that has no host) has no known origin, so it is not own origin.
+     *
      * @return bool
      */
     public function isOwnOriginUrl()
     {
         $storeDomains = [];
         $httpReferer = Mage::app()->getFrontController()->getRequest()->getServer('HTTP_REFERER');
-        $referer = $httpReferer ? parse_url($httpReferer, PHP_URL_HOST) : '';
-        if (empty($referer)) {
-            return true;
+        $referer = is_string($httpReferer) && $httpReferer !== '' ? parse_url($httpReferer, PHP_URL_HOST) : '';
+        if (!is_string($referer) || $referer === '') {
+            return false;
         }
 
         foreach (Mage::app()->getStores() as $store) {
