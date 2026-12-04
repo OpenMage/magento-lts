@@ -189,6 +189,8 @@
  */
 class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstract
 {
+    use Mage_Sales_Model_Quote_RowBindingTrait;
+
     /**
      * Default value for Destination street
      */
@@ -291,9 +293,40 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     #[Override]
     protected function _beforeSave()
     {
+        $this->validateIdUnchanged();
         parent::_beforeSave();
         $this->_populateBeforeSaveData();
         return $this;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    #[Override]
+    protected function _afterLoad()
+    {
+        // The loaded row is the row of this instance now, also for saves by load observers
+        $this->bindToCurrentRow();
+        return parent::_afterLoad();
+    }
+
+    /**
+     * @inheritDoc
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeDelete()
+    {
+        $this->validateIdUnchanged();
+        return parent::_beforeDelete();
+    }
+
+    /**
+     * @see Mage_Sales_Model_Quote_RowBindingTrait::validateIdUnchanged()
+     */
+    protected function getIdChangedMessage(): string
+    {
+        return Mage::helper('sales')->__('The quote address cannot be saved or deleted under the ID of another address.');
     }
 
     /**
@@ -383,6 +416,8 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     protected function _afterSave()
     {
         parent::_afterSave();
+        // A new address is bound to its row from now on as well
+        $this->bindToCurrentRow();
         if ($this->_items !== null) {
             $this->getItemsCollection()->save();
         }
