@@ -2557,11 +2557,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int<min, -1>|int<1, max> is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/controllers/TrackingController.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Helper/Data.php',

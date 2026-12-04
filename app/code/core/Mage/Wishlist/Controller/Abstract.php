@@ -71,7 +71,10 @@ abstract class Mage_Wishlist_Controller_Abstract extends Mage_Core_Controller_Fr
             return;
         }
 
-        $isOwner    = $wishlist->isOwner(Mage::getSingleton('customer/session')->getCustomerId());
+        /** @var Mage_Customer_Model_Session $customerSession */
+        $customerSession = Mage::getSingleton('customer/session');
+        // A persistent shopping cart sets a customer ID without a login, so it must not make the visitor the owner
+        $isOwner    = $wishlist->isOwner($customerSession->getLoggedInCustomerId());
 
         $messages   = [];
         $addedItems = [];
