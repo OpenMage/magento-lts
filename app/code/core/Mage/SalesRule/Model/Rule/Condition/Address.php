@@ -117,8 +117,12 @@ class Mage_SalesRule_Model_Rule_Condition_Address extends Mage_Rule_Model_Condit
             }
         }
 
+        /**
+         * Read the method from the quote payment on every validation, without copying it to the address,
+         * where it would outlive a later change of the method in the same request
+         */
         if ($this->getAttribute() == 'payment_method' && ! $address->hasPaymentMethod()) {
-            $address->setPaymentMethod($object->getQuote()->getPayment()->getMethod());
+            return $this->validateAttribute($object->getQuote()->getPayment()->getMethod());
         }
 
         return parent::validate($address);
