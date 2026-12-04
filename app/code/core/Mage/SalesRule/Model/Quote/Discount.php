@@ -64,6 +64,9 @@ class Mage_SalesRule_Model_Quote_Discount extends Mage_Sales_Model_Quote_Address
             if ($item->getNoDiscount()) {
                 $item->setDiscountAmount(0);
                 $item->setBaseDiscountAmount(0);
+                // a discount of an earlier collection must not reach the tax on the original price either
+                $item->setOriginalDiscountAmount(0);
+                $item->setBaseOriginalDiscountAmount(0);
             } else {
                 /**
                  * Child item discount we calculate for parent
