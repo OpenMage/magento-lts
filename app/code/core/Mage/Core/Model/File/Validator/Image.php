@@ -66,6 +66,8 @@ class Mage_Core_Model_File_Validator_Image
      *
      * @param  string              $filePath Path to temporary uploaded file
      * @throws Mage_Core_Exception
+     *
+     * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */
     public function validate($filePath)
     {
@@ -73,7 +75,9 @@ class Mage_Core_Model_File_Validator_Image
             throw Mage::exception('Mage_Core', Mage::helper('core')->__('Invalid image path.'));
         }
 
-        [$imageWidth, $imageHeight, $fileType] = getimagesize($filePath);
+        // getimagesize() returns false for content that is not an image, with a notice when the file is shorter than 3 bytes
+        $imageInfo = @getimagesize($filePath);
+        [$imageWidth, $imageHeight, $fileType] = $imageInfo === false ? [0, 0, 0] : $imageInfo;
         if ($fileType && $this->isImageType($fileType)) {
             // Config 'general/reprocess_images/active' is deprecated, replacement is the following:
             $imageQuality = Mage::getStoreConfig('admin/security/reprocess_image_quality');
@@ -91,7 +95,8 @@ class Mage_Core_Model_File_Validator_Image
             }
 
             //replace tmp image with re-sampled copy to exclude images with malicious data
-            $image = imagecreatefromstring(file_get_contents($filePath));
+            // Warns when the image data is corrupt; the image is refused below
+            $image = @imagecreatefromstring(file_get_contents($filePath));
             if ($image !== false) {
                 /**
                  * PHP 8.2.0: Now returns the actual image dimensions, bits and channels of AVIF images;
@@ -143,8 +148,6 @@ class Mage_Core_Model_File_Validator_Image
                         break;
                 }
 
-                imagedestroy($img);
-                imagedestroy($image);
                 return null;
             }
 
