@@ -26,7 +26,7 @@ class Mage_Downloadable_Model_Link_UrlAudit
     /**
      * Bump to make every store run the audit again after the destination checks change
      */
-    public const AUDIT_VERSION = '1';
+    public const AUDIT_VERSION = '2';
 
     /**
      * Upper bound on distinct hosts resolved in one run, to bound DNS time in cron
@@ -63,20 +63,28 @@ class Mage_Downloadable_Model_Link_UrlAudit
      * origin is the first one that no trusted prefix covers. Origins whose URLs are all
      * covered are skipped without a DNS lookup.
      *
-     * @param  string[]                                                              $urls
-     * @return array{refused: array<string, string>, private: array<string, string>}
+     * A host in a form that downloads refuse even under a trusted prefix (see
+     * Mage_Downloadable_Helper_Download::hasRefusedHostForm()) is listed under "host_form"
+     * instead, trusted or not and without a DNS lookup, since only editing the link helps.
+     * Origins are listed, never full URLs, which may carry a signed token.
+     *
+     * @param  string[]                                                                                                $urls
+     * @return array{refused: array<string, string>, private: array<string, string>, host_form: array<string, string>}
      */
     public function audit(array $urls): array
     {
         $helper = $this->_getDownloadHelper();
 
         $byOrigin = [];
+        $hostForm = [];
         $urls = array_filter(array_map(strval(...), $urls), static fn(string $url): bool => $url !== '');
         foreach (array_unique($urls) as $url) {
-            $parts = parse_url($url);
-            $origin = is_array($parts) && isset($parts['scheme'], $parts['host'])
-                ? strtolower($parts['scheme']) . '://' . strtolower($parts['host']) . (isset($parts['port']) ? ':' . $parts['port'] : '')
-                : $url;
+            $origin = $helper->getLinkUrlOrigin($url);
+            if ($helper->hasRefusedHostForm($url)) {
+                $hostForm[$origin] = '';
+                continue;
+            }
+
             if (!isset($byOrigin[$origin]) && !$helper->isTrustedLinkUrl($url)) {
                 $byOrigin[$origin] = $url;
             }
@@ -93,7 +101,7 @@ class Mage_Downloadable_Model_Link_UrlAudit
             }
         }
 
-        return ['refused' => $refused, 'private' => $private];
+        return ['refused' => $refused, 'private' => $private, 'host_form' => $hostForm];
     }
 
     /**
@@ -137,12 +145,23 @@ class Mage_Downloadable_Model_Link_UrlAudit
     }
 
     /**
-     * @param array{refused: array<string, string>, private: array<string, string>} $report
+     * @param array{refused: array<string, string>, private: array<string, string>, host_form?: array<string, string>} $report
      */
     protected function _notify(array $report): void
     {
         $helper = Mage::helper('downloadable');
         $location = 'System > Configuration > Catalog > Downloadable Product Options';
+
+        $hostForm = $report['host_form'] ?? [];
+        if ($hostForm !== []) {
+            $this->_addInboxMessage(
+                $helper->__('%d downloadable product link host(s) must be rewritten', count($hostForm)),
+                $helper->__(
+                    'URL type links and samples on these hosts can no longer be downloaded by customers, because the host is not an IP address or an ASCII host name: %s. Edit these links and samples to write internationalized domain names in their punycode (xn--) form and IPv4 addresses in dotted-decimal form. Trusted Link URL Prefixes do not change this.',
+                    $this->_formatOrigins($hostForm),
+                ),
+            );
+        }
 
         if ($report['refused'] !== []) {
             $this->_addInboxMessage(
@@ -175,13 +194,13 @@ class Mage_Downloadable_Model_Link_UrlAudit
     }
 
     /**
-     * @param array<string, string> $origins origin => address or reason
+     * @param array<string, string> $origins origin => address or reason, or an empty string for none
      */
     protected function _formatOrigins(array $origins): string
     {
         $listed = [];
         foreach (array_slice($origins, 0, self::MAX_LISTED_ORIGINS, true) as $origin => $detail) {
-            $listed[] = $origin . ' (' . $detail . ')';
+            $listed[] = $detail === '' ? (string) $origin : $origin . ' (' . $detail . ')';
         }
 
         $more = count($origins) - count($listed);

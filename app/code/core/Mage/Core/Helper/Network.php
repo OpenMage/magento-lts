@@ -123,15 +123,87 @@ class Mage_Core_Helper_Network extends Mage_Core_Helper_Abstract
     }
 
     /**
+     * Return the URL host in the form it must be checked, pinned and requested in, or null if it is refused
+     *
+     * Only IP address literals and plain ASCII host names are accepted. The address check and
+     * any pin (CURLOPT_RESOLVE) must use the exact name the HTTP client resolves, and clients
+     * rewrite other forms before they resolve them: libcurl converts internationalized names
+     * (Unicode, including fullwidth and combining characters) to their punycode form, decodes
+     * percent-encoded characters, and reads numeric hosts such as "0x7f.1" or "2130706433" as
+     * IPv4 addresses. Internationalized domain names must therefore be given in their punycode
+     * ("xn--") form. ext-intl is optional and its idn_to_ascii() options do not always match the
+     * conversion the client does, so names are not converted here.
+     *
+     * A host name is returned lower-cased with any trailing dot kept, an IPv4 address unchanged
+     * and an IPv6 address lower-cased in brackets.
+     */
+    public function normalizeHostName(string $host): ?string
+    {
+        $host = strtolower($host);
+
+        $address = str_starts_with($host, '[') && str_ends_with($host, ']') ? substr($host, 1, -1) : $host;
+        if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false) {
+            return '[' . $address . ']';
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+            return $host;
+        }
+
+        $name = str_ends_with($host, '.') ? substr($host, 0, -1) : $host;
+        if ($name === '' || strlen($name) > 253) {
+            return null;
+        }
+
+        $labels = explode('.', $name);
+        foreach ($labels as $label) {
+            if (preg_match('/^[a-z0-9_-]{1,63}$/D', $label) !== 1) {
+                return null;
+            }
+        }
+
+        // A name that ends in a number is an IPv4 address in a notation other than dotted decimal
+        if (preg_match('/^(?:[0-9]+|0x[0-9a-f]*)$/D', end($labels)) === 1) {
+            return null;
+        }
+
+        return $host;
+    }
+
+    /**
+     * Whether two strings are the same IP address, in any notation
+     *
+     * IPv6 addresses may be given with or without brackets. Anything that is not an IP address
+     * never matches.
+     *
+     * @SuppressWarnings("PHPMD.ErrorControlOperator")
+     */
+    public function isSameAddress(string $address, string $other): bool
+    {
+        $packed = @inet_pton(trim($address, '[]'));
+        $packedOther = @inet_pton(trim($other, '[]'));
+
+        return $packed !== false && $packed === $packedOther;
+    }
+
+    /**
      * Retrieve all IPv4 and IPv6 addresses the given host resolves to
      *
-     * An IP address literal (with or without IPv6 brackets) is returned as it is.
+     * An IP address literal (with or without IPv6 brackets) is returned without a lookup, in the
+     * form normalizeHostName() gives it (IPv6 lower-cased) and without brackets. A host that
+     * normalizeHostName() refuses, IP literals with a zone id among them, resolves to nothing, so
+     * that a caller which did not check it first still refuses it.
      *
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      * @return list<string>
      */
     public function resolveHost(string $host): array
     {
+        $host = $this->normalizeHostName($host);
+        if ($host === null) {
+            return [];
+        }
+
         $host = trim($host, '[]');
         if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
             return [$host];
