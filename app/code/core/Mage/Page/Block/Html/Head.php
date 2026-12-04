@@ -111,17 +111,29 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
      *  - skin_css
      *  - rss
      *
-     * @param  string      $type
-     * @param  string      $name
-     * @param  string      $params
-     * @param  string      $ifCond
-     * @param  string      $cond
-     * @param  string      $referenceName name of the item to insert the element before. If name is not found, insert at the end, * has special meaning (before all / before all)
-     * @param  bool|string $before        If true insert before the $referenceName instead of after
+     * @param  string                       $type
+     * @param  string                       $name
+     * @param  null|SimpleXMLElement|string $params
+     * @param  null|SimpleXMLElement|string $ifCond
+     * @param  null|SimpleXMLElement|string $cond
+     * @param  string                       $referenceName name of the item to insert the element before. If name is not found, insert at the end, * has special meaning (before all / before all)
+     * @param  bool|string                  $before        If true insert before the $referenceName instead of after
      * @return $this
      */
     public function addItem($type, $name, $params = null, $ifCond = null, $cond = null, $referenceName = '*', $before = false)
     {
+        if ($params instanceof SimpleXMLElement) {
+            $params = (string) $params;
+        }
+
+        if ($ifCond instanceof SimpleXMLElement) {
+            $ifCond = (string) $ifCond;
+        }
+
+        if ($cond instanceof SimpleXMLElement) {
+            $cond = (string) $cond;
+        }
+
         // allow skipping of parameters in the layout XML files via empty-string
         if ($params === '') {
             $params = null;
@@ -178,8 +190,12 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
      */
     public function getCssJsHtml()
     {
+        $shouldMergeJs = Mage::getStoreConfigFlag('dev/js/merge_files');
+        $shouldMergeCss = Mage::getStoreConfigFlag('dev/css/merge_css_files');
+
         // separate items by types
         $lines  = [];
+        $orderedAssets = [];
         foreach ($this->_data['items'] as $item) {
             if (!is_null($item['cond']) && !$this->getData($item['cond'])) {
                 continue;
@@ -194,9 +210,17 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
             switch ($item['type']) {
                 case 'js':        // js/*.js
                 case 'skin_js':   // skin/*/*.js
+                    $lines[$ifCond][$item['type']][$params][$item['name']] = $item['name'];
+                    if (!$shouldMergeJs) {
+                        $orderedAssets[$ifCond][$item['type']][] = [$params, $item['name']];
+                    }
+                    break;
                 case 'js_css':    // js/*.css
                 case 'skin_css':  // skin/*/*.css
                     $lines[$ifCond][$item['type']][$params][$item['name']] = $item['name'];
+                    if (!$shouldMergeCss) {
+                        $orderedAssets[$ifCond][$item['type']][] = [$params, $item['name']];
+                    }
                     break;
                 default:
                     $this->_separateOtherHtmlHeadElements($lines, $ifCond, $item['type'], $params, $item['name'], $item);
@@ -205,8 +229,6 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
         }
 
         // prepare HTML
-        $shouldMergeJs = Mage::getStoreConfigFlag('dev/js/merge_files');
-        $shouldMergeCss = Mage::getStoreConfigFlag('dev/css/merge_css_files');
         $html   = '';
         foreach ($lines as $ifCond => $items) {
             if (empty($items)) {
@@ -219,25 +241,67 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
             }
 
             // static and skin css
-            $html .= $this->_prepareStaticAndSkinElements(
-                '<link rel="stylesheet" href="%s"%s >' . PHP_EOL,
-                empty($items['js_css']) ? [] : $items['js_css'],
-                empty($items['skin_css']) ? [] : $items['skin_css'],
-                $shouldMergeCss ? [Mage::getDesign(), 'getMergedCssUrl'] : null,
-            );
+            if ($shouldMergeCss) {
+                $html .= $this->_prepareStaticAndSkinElements(
+                    '<link rel="stylesheet" href="%s"%s >' . PHP_EOL,
+                    empty($items['js_css']) ? [] : $items['js_css'],
+                    empty($items['skin_css']) ? [] : $items['skin_css'],
+                    [Mage::getDesign(), 'getMergedCssUrl'],
+                );
+            } else {
+                $html .= $this->prepareUnmergedAssets(
+                    '<link rel="stylesheet" href="%s"%s >' . PHP_EOL,
+                    $orderedAssets[$ifCond]['js_css'] ?? [],
+                    $orderedAssets[$ifCond]['skin_css'] ?? [],
+                );
+            }
 
             // static and skin javascripts
-            $html .= $this->_prepareStaticAndSkinElements(
-                '<script src="%s"%s></script>' . PHP_EOL,
-                empty($items['js']) ? [] : $items['js'],
-                empty($items['skin_js']) ? [] : $items['skin_js'],
-                $shouldMergeJs ? [Mage::getDesign(), 'getMergedJsUrl'] : null,
-            );
+            if ($shouldMergeJs) {
+                $html .= $this->_prepareStaticAndSkinElements(
+                    '<script src="%s"%s></script>' . PHP_EOL,
+                    empty($items['js']) ? [] : $items['js'],
+                    empty($items['skin_js']) ? [] : $items['skin_js'],
+                    [Mage::getDesign(), 'getMergedJsUrl'],
+                );
+            } else {
+                $html .= $this->prepareUnmergedAssets(
+                    '<script src="%s"%s></script>' . PHP_EOL,
+                    $orderedAssets[$ifCond]['js'] ?? [],
+                    $orderedAssets[$ifCond]['skin_js'] ?? [],
+                );
+            }
 
             // other stuff
             if (!empty($items['other'])) {
                 $html .= $this->_prepareOtherHtmlHeadElements($items['other']) . PHP_EOL;
             }
+        }
+
+        return $html;
+    }
+
+    /**
+     * Render unmerged static and skin assets in type order, preserving layout order within each type.
+     *
+     * @param  string                       $format
+     * @param  array<array{string, string}> $staticAssets
+     * @param  array<array{string, string}> $skinAssets
+     * @return string
+     */
+    protected function prepareUnmergedAssets($format, array $staticAssets, array $skinAssets)
+    {
+        $designPackage = Mage::getDesign();
+        $baseJsUrl = Mage::getBaseUrl('js');
+        $html = '';
+        foreach ($staticAssets as [$params, $name]) {
+            $params = trim($params);
+            $html .= sprintf($format, $baseJsUrl . $name, $params !== '' && $params !== '0' ? ' ' . $params : '');
+        }
+
+        foreach ($skinAssets as [$params, $name]) {
+            $params = trim($params);
+            $html .= sprintf($format, $designPackage->getSkinUrl($name, []), $params !== '' && $params !== '0' ? ' ' . $params : '');
         }
 
         return $html;
