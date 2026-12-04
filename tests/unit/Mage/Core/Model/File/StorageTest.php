@@ -60,6 +60,8 @@ final class StorageTest extends OpenMageTest
         yield 'custom options, leading slash' => ['/custom_options/x.svg', self::ALLOWED_RESOURCES, false];
         yield 'custom options, backslash' => ['custom_options\\x.svg', self::ALLOWED_RESOURCES, false];
         yield 'customer, listed' => ['customer/a/b/x.svg', ['customer'], false];
+        yield 'customer address, listed' => ['customer_address/a/b/x.svg', ['customer_address'], false];
+        yield 'customer address, mixed case' => ['Customer_Address/a/b/x.svg', ['customer_address'], false];
         yield 'downloadable, listed' => ['downloadable/files/x.zip', ['downloadable'], false];
         yield 'import, listed' => ['import/x.csv', ['import'], false];
         yield 'parent segment' => ['catalog/../custom_options/x.svg', self::ALLOWED_RESOURCES, false];

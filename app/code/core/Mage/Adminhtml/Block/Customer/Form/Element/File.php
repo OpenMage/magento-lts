@@ -152,9 +152,31 @@ class Mage_Adminhtml_Block_Customer_Form_Element_File extends Varien_Data_Form_E
      */
     protected function _getPreviewUrl()
     {
-        return Mage::helper('adminhtml')::getUrl('adminhtml/customer/viewfile', [
-            'file'      => Mage::helper('core')->urlEncode($this->getValue()),
-        ]);
+        return Mage::helper('adminhtml')::getUrl('adminhtml/customer/viewfile', $this->getPreviewUrlParams('file'));
+    }
+
+    /**
+     * Parameters of the viewfile URL for the current value
+     *
+     * Files of customer attributes are stored under media/customer and those of customer address attributes
+     * under media/customer_address, so the entity type of any other attribute than a customer one is added.
+     *
+     * @param  string                $key "file" to download the file, "image" to show it
+     * @return array<string, string>
+     */
+    protected function getPreviewUrlParams(string $key): array
+    {
+        $params = [$key => Mage::helper('core')->urlEncode((string) $this->getValue())];
+
+        $attribute = $this->getEntityAttribute();
+        if ($attribute instanceof Mage_Eav_Model_Entity_Attribute_Abstract) {
+            $entityTypeCode = (string) $attribute->getEntityType()->getEntityTypeCode();
+            if ($entityTypeCode !== '' && $entityTypeCode !== 'customer') {
+                $params['entity'] = $entityTypeCode;
+            }
+        }
+
+        return $params;
     }
 
     /**
