@@ -249,7 +249,7 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
                     [Mage::getDesign(), 'getMergedCssUrl'],
                 );
             } else {
-                $html .= $this->_prepareUnmergedAssets(
+                $html .= $this->prepareUnmergedAssets(
                     '<link rel="stylesheet" href="%s"%s >' . PHP_EOL,
                     $orderedAssets[$ifCond]['js_css'] ?? [],
                     $orderedAssets[$ifCond]['skin_css'] ?? [],
@@ -265,7 +265,7 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
                     [Mage::getDesign(), 'getMergedJsUrl'],
                 );
             } else {
-                $html .= $this->_prepareUnmergedAssets(
+                $html .= $this->prepareUnmergedAssets(
                     '<script src="%s"%s></script>' . PHP_EOL,
                     $orderedAssets[$ifCond]['js'] ?? [],
                     $orderedAssets[$ifCond]['skin_js'] ?? [],
@@ -289,7 +289,7 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
      * @param  array<array{string, string}> $skinAssets
      * @return string
      */
-    protected function _prepareUnmergedAssets($format, array $staticAssets, array $skinAssets)
+    protected function prepareUnmergedAssets($format, array $staticAssets, array $skinAssets)
     {
         $designPackage = Mage::getDesign();
         $baseJsUrl = Mage::getBaseUrl('js');
