@@ -403,36 +403,42 @@ class Mage_Core_Model_Layout extends Varien_Simplexml_Config
             $moduleName = (isset($node['module'])) ? (string) $node['module'] : 'core';
 
             // Handle translations in arrays if needed
-            $translatableArguments = explode(' ', (string) $node['translate']);
+            $translatableArguments = array_unique(explode(' ', (string) $node['translate']));
+            // Every translation is made from the arguments as they were before any of them was translated,
+            // so a value is translated at most once, however often "translate" lists its path. The custom
+            // layout update validator checks exactly one translation of every value inside the action, see
+            // Mage_Core_Model_Layout_Validator::_getValueCandidates().
+            $untranslatedArgs = $args;
             foreach ($translatableArguments as $translatableArgumentName) {
                 /*
                  * .(dot) character is used as a path separator in nodes hierarchy
                  * e.g. info.title means that Magento needs to translate value of <title> node
                  * that is a child of <info> node
                  */
-                // @var $argumentHierarhy array - path to translatable item in $args array
-                $argumentHierarchy = explode('.', $translatableArgumentName);
+                // Only a string that the whole path leads to is translated. A path that reaches a string
+                // before its last segment, a path with a segment that does not exist and a path that ends
+                // at an array translate nothing.
+                $untranslatedArgument = $untranslatedArgs;
                 $argumentStack = &$args;
                 $canTranslate = true;
-                while (is_array($argumentStack) && $argumentStack !== []) {
-                    $argumentName = array_shift($argumentHierarchy);
-                    if (isset($argumentStack[$argumentName])) {
-                        /*
-                         * Move to the next element in arguments hieracrhy
-                         * in order to find target translatable argument
-                         */
-                        $argumentStack = &$argumentStack[$argumentName];
-                    } else {
+                foreach (explode('.', $translatableArgumentName) as $argumentName) {
+                    if (!is_array($untranslatedArgument) || !isset($untranslatedArgument[$argumentName])) {
                         // Target argument cannot be found
                         $canTranslate = false;
                         break;
                     }
+
+                    // Move to the next element in arguments hierarchy in order to find target translatable argument
+                    $untranslatedArgument = $untranslatedArgument[$argumentName];
+                    $argumentStack = &$argumentStack[$argumentName];
                 }
 
-                if ($canTranslate && is_string($argumentStack)) {
+                if ($canTranslate && is_string($untranslatedArgument)) {
                     // $argumentStack is now a reference to target translatable argument so it can be translated
-                    $argumentStack = Mage::helper($moduleName)->__($argumentStack);
+                    $argumentStack = Mage::helper($moduleName)->__($untranslatedArgument);
                 }
+
+                unset($argumentStack);
             }
         }
     }
