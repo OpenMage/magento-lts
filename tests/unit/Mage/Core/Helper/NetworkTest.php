@@ -66,6 +66,92 @@ final class NetworkTest extends OpenMageTest
         self::assertSame(['::1'], $this->getSubject()->resolveHost('[::1]'));
     }
 
+    /**
+     * @dataProvider provideAcceptedHostNames
+     * @group Helper
+     */
+    public function testNormalizeHostNameAcceptsAsciiNamesAndAddressLiterals(string $host, string $expected): void
+    {
+        self::assertSame($expected, $this->getSubject()->normalizeHostName($host));
+    }
+
+    public static function provideAcceptedHostNames(): Iterator
+    {
+        yield 'host name' => ['feeds.example.com', 'feeds.example.com'];
+        yield 'upper case' => ['Feeds.Example.COM', 'feeds.example.com'];
+        yield 'single label' => ['intranet', 'intranet'];
+        yield 'trailing dot kept' => ['feeds.example.com.', 'feeds.example.com.'];
+        yield 'punycode' => ['xn--bcher-kva.example', 'xn--bcher-kva.example'];
+        yield 'underscore and hyphen' => ['my_host-1.example', 'my_host-1.example'];
+        yield 'digits in the top label' => ['host.example1', 'host.example1'];
+        yield 'IPv4' => ['93.184.216.34', '93.184.216.34'];
+        yield 'bracketed IPv6' => ['[2606:2800:220:1::1]', '[2606:2800:220:1::1]'];
+        yield 'bare IPv6' => ['FD12::1', '[fd12::1]'];
+        yield 'IPv4-mapped IPv6' => ['[::ffff:127.0.0.1]', '[::ffff:127.0.0.1]'];
+    }
+
+    /**
+     * Hosts that libcurl rewrites before it looks up a CURLOPT_RESOLVE pin are refused
+     *
+     * @dataProvider provideRefusedHostNames
+     * @group Helper
+     */
+    public function testNormalizeHostNameRefusesHostsTheClientWouldRewrite(string $host): void
+    {
+        self::assertNull($this->getSubject()->normalizeHostName($host));
+    }
+
+    public static function provideRefusedHostNames(): Iterator
+    {
+        yield 'fullwidth letters' => ["\u{FF4C}\u{FF4F}\u{FF43}\u{FF41}\u{FF4C}\u{FF48}\u{FF4F}\u{FF53}\u{FF54}"];
+        yield 'fullwidth label' => ["\u{FF58}.example.test"];
+        yield 'internationalized name' => ["b\u{FC}cher.example"];
+        yield 'combining mark' => ["e\u{301}xample.com"];
+        yield 'percent-encoded' => ['%6cocalhost'];
+        yield 'percent-encoded dot' => ['x%2eexample.test'];
+        yield 'hexadecimal IPv4' => ['0x7f.1'];
+        yield 'hexadecimal top label' => ['feeds.0x7f'];
+        yield 'decimal IPv4' => ['2130706433'];
+        yield 'octal IPv4' => ['0177.0.0.1'];
+        yield 'short IPv4' => ['127.1'];
+        yield 'numeric top label' => ['feeds.example.123'];
+        yield 'empty' => [''];
+        yield 'dot only' => ['.'];
+        yield 'empty label' => ['feeds..example'];
+        yield 'label too long' => [str_repeat('a', 64) . '.example'];
+        yield 'name too long' => [str_repeat('a.', 127) . 'ab'];
+        yield 'space' => ['feeds example.com'];
+        yield 'NUL byte' => ["feeds.example\0.attacker.test"];
+        yield 'credentials' => ['user@feeds.example'];
+        yield 'port' => ['feeds.example:8080'];
+        yield 'IPv6 zone' => ['[fe80::1%25eth0]'];
+        yield 'unbracketed IPv6 with port' => ['::1]:80'];
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testResolveHostRefusesHostsNormalizeHostNameRefuses(): void
+    {
+        self::assertSame([], $this->getSubject()->resolveHost('0x7f.1'));
+        self::assertSame([], $this->getSubject()->resolveHost('2130706433'));
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testIsSameAddress(): void
+    {
+        $subject = $this->getSubject();
+
+        self::assertTrue($subject->isSameAddress('127.0.0.1', '127.0.0.1'));
+        self::assertTrue($subject->isSameAddress('[2606:2800:220:1::1]', '2606:2800:220:1:0:0:0:1'));
+        self::assertFalse($subject->isSameAddress('127.0.0.1', '93.184.216.34'));
+        self::assertFalse($subject->isSameAddress('::ffff:127.0.0.1', '127.0.0.1'));
+        self::assertFalse($subject->isSameAddress('', ''));
+        self::assertFalse($subject->isSameAddress('localhost', 'localhost'));
+    }
+
     private function getSubject(): Subject
     {
         /** @var Subject $helper */
