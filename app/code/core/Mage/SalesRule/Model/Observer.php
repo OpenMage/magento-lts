@@ -585,6 +585,39 @@ class Mage_SalesRule_Model_Observer
     }
 
     /**
+     * Validate the cart rules again for each collection of an address' totals, and keep only what the rules that
+     * apply in this collection set on the address
+     *
+     * Event: sales_quote_address_collect_totals_before
+     */
+    public function resetAddressRuleValidation(Varien_Event_Observer $observer): static
+    {
+        /** @var Mage_Sales_Model_Quote_Address $address */
+        $address = $observer->getEvent()->getQuoteAddress();
+        Mage::getSingleton('salesrule/validator')->resetAddressValidation($address);
+
+        return $this;
+    }
+
+    /**
+     * Start a collection of the quote's totals without the cart rules of an earlier collection
+     *
+     * The quote's applied rules are cleared (its addresses add theirs again), and a whole-cart fixed rule of a
+     * multishipping quote goes again to the first address it applies to.
+     *
+     * Event: sales_quote_collect_totals_before
+     */
+    public function resetQuoteRuleValidation(Varien_Event_Observer $observer): static
+    {
+        /** @var Mage_Sales_Model_Quote $quote */
+        $quote = $observer->getEvent()->getQuote();
+        $quote->setAppliedRuleIds('');
+        Mage::getSingleton('salesrule/validator')->resetQuoteValidation();
+
+        return $this;
+    }
+
+    /**
      * Add coupon's rule name to order data
      *
      * @param  Varien_Event_Observer $observer
