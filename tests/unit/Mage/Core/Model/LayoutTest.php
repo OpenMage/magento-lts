@@ -15,10 +15,14 @@ use Override;
 use Error;
 use Mage;
 use Mage_Core_Block_Abstract;
+use Mage_Core_Helper_Abstract;
 use Mage_Core_Model_Layout as Subject;
+use Mage_Core_Model_Layout_Element;
+use Mage_Core_Model_Layout_Validator;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\LayoutTrait;
 use OpenMage\Tests\Unit\Traits\PhpStormMetaData\BlocksTrait;
 use OpenMage\Tests\Unit\OpenMageTest;
+use ReflectionMethod;
 
 final class LayoutTest extends OpenMageTest
 {
@@ -82,5 +86,61 @@ final class LayoutTest extends OpenMageTest
         $this->expectExceptionMessage('Class "Mage_Invalid_Block_Type" not found');
 
         self::$subject->getBlockSingleton('invalid/type');
+    }
+
+    /**
+     * Only a string that the whole "translate" path leads to is translated, and the custom layout update
+     * validator checks every value the generator passes after translation
+     *
+     * @covers Mage_Core_Model_Layout::_translateLayoutNode()
+     * @covers Mage_Core_Model_Layout_Validator::_getValueCandidates()
+     * @dataProvider provideGenerateActionTranslate
+     * @group Model
+     * @param array<mixed> $expectedArgs
+     */
+    public function testGenerateActionTranslate(string $translate, string $arguments, array $expectedArgs): void
+    {
+        $helper = new class extends Mage_Core_Helper_Abstract {
+            #[Override]
+            public function __()
+            {
+                return 'T:' . func_get_arg(0);
+            }
+        };
+
+        $block = new class extends Mage_Core_Block_Abstract {
+            /** @var array<mixed> */
+            public array $captured = [];
+
+            public function capture(mixed ...$args): void
+            {
+                $this->captured = $args;
+            }
+        };
+
+        $layout = Mage::getModel('core/layout');
+        $layout->setBlock('translateTestBlock', $block);
+
+        $node = new Mage_Core_Model_Layout_Element(sprintf(
+            '<action method="capture" block="translateTestBlock" translate="%s" module="openmagetest">%s</action>',
+            $translate,
+            $arguments,
+        ));
+
+        Mage::register('_helper/openmagetest', $helper);
+        try {
+            (new ReflectionMethod(Subject::class, '_generateAction'))->invoke($layout, $node, $node);
+            $candidates = (new ReflectionMethod(Mage_Core_Model_Layout_Validator::class, '_getValueCandidates'))
+                ->invoke(Mage::getModel('core/layout_validator'), $node);
+        } finally {
+            Mage::unregister('_helper/openmagetest');
+        }
+
+        self::assertSame($expectedArgs, $block->captured);
+
+        self::assertIsArray($candidates);
+        array_walk_recursive($block->captured, static function (mixed $value) use ($candidates): void {
+            self::assertContains($value, $candidates);
+        });
     }
 }
