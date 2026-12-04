@@ -16,6 +16,25 @@ use Generator;
 trait InstanceTrait
 {
     /**
+     * Stored widget_parameters values that are not a serialized array: they do not unserialize, or hold something else
+     *
+     * @return Generator<string, array{string}>
+     */
+    public static function provideUnreadableWidgetParametersData(): Generator
+    {
+        yield 'not serialized' => ['not serialized'];
+        yield 'truncated array' => ['a:1:{s:1:"x";'];
+        yield 'null' => ['N;'];
+        yield 'false' => ['b:0;'];
+        yield 'true' => ['b:1;'];
+        yield 'string' => ['s:1:"x";'];
+        yield 'integer' => ['i:1;'];
+        yield 'float' => ['d:1.5;'];
+        yield 'object' => ['O:8:"stdClass":1:{s:1:"x";s:1:"y";}'];
+        yield 'empty' => [''];
+    }
+
+    /**
      * @return Generator<string, array{string}>
      */
     public static function provideUndeclaredTypeData(): Generator
@@ -120,5 +139,54 @@ trait InstanceTrait
         yield 'other XML on a declared type' => [$type, '<remove name="content"/>', 'unexpected layout update XML'];
         yield 'malformed XML on a declared type' => [$type, '<reference name="content">', 'unexpected layout update XML'];
         yield 'undeclared type' => ['core/text_list', '<reference name="content"><block type="core/text_list" name="abc"/></reference>', 'undeclared widget type'];
+    }
+
+    /**
+     * Parameters posted or stored for a widget instance, and those its type declares in widget.xml
+     *
+     * @return Generator<string, array{string, array<string, mixed>, array<string, mixed>}>
+     */
+    public static function provideUndeclaredParameterData(): Generator
+    {
+        yield 'customer id on recently viewed products' => [
+            'reports/product_widget_viewed',
+            ['page_size' => '5', 'customer_id' => '42', 'template' => 'reports/widget/viewed/content/viewed_list.phtml'],
+            ['page_size' => '5', 'template' => 'reports/widget/viewed/content/viewed_list.phtml'],
+        ];
+        yield 'customer id on recently compared products' => [
+            'reports/product_widget_compared',
+            ['customer_id' => '42', 'page_size' => '5'],
+            ['page_size' => '5'],
+        ];
+        yield 'event handler and style on a CMS page link' => [
+            'cms/widget_page_link',
+            ['page_id' => '2', 'onmouseover' => 'x', 'anchor_text' => 'About', 'style' => 'x', 'title' => 'About us'],
+            ['page_id' => '2', 'anchor_text' => 'About', 'title' => 'About us'],
+        ];
+        yield 'text on a CMS static block' => [
+            'cms/widget_block',
+            ['block_id' => '3', 'text' => '<p>x</p>'],
+            ['block_id' => '3'],
+        ];
+        yield 'block internals on new products' => [
+            'catalog/product_widget_new',
+            ['products_count' => '5', 'area' => 'adminhtml', 'cache_key' => 'x', 'cache_lifetime' => '60', 'type' => 'core/text'],
+            ['products_count' => '5', 'cache_lifetime' => '60'],
+        ];
+        yield 'list value of a declared parameter' => [
+            'cms/widget_page_link',
+            ['page_id' => ['1', '2'], 'module_name' => ['x']],
+            ['page_id' => ['1', '2']],
+        ];
+        yield 'only declared parameters' => [
+            'cms/widget_page_link',
+            ['page_id' => '2', 'anchor_text' => 'About'],
+            ['page_id' => '2', 'anchor_text' => 'About'],
+        ];
+        yield 'undeclared type' => [
+            'core/text_list',
+            ['text' => 'x'],
+            [],
+        ];
     }
 }
