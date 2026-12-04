@@ -10,7 +10,7 @@
 <config>
     <modules>
         <Mage_Widget>
-            <version>1.6.0.2</version>
+            <version>1.6.0.3</version>
         </Mage_Widget>
     </modules>
     <global>
