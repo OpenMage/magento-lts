@@ -216,7 +216,9 @@ class Mage_Downloadable_Helper_Download extends Mage_Core_Helper_Abstract
      * Validate the download URL and return its parsed components
      *
      * Only the http and https schemes are accepted, every other stream wrapper
-     * (file, ftp, gopher, php, data, ...) is rejected before anything is fetched.
+     * (file, ftp, gopher, php, data, ...) is rejected before anything is fetched. The host must
+     * be an IP address or a plain ASCII host name (see Mage_Core_Helper_Network::normalizeHostName()),
+     * so that the name that is resolved and checked is the one sent in the Host header and SNI.
      *
      * @param  string              $url
      * @return array
@@ -241,6 +243,14 @@ class Mage_Downloadable_Helper_Download extends Mage_Core_Helper_Abstract
             Mage::throwException(Mage::helper('downloadable')->__('Invalid download URL host.'));
         }
 
+        $host = $this->_getNetworkHelper()->normalizeHostName($urlProp['host']);
+        if ($host === null) {
+            Mage::throwException(Mage::helper('downloadable')->__(
+                'The download URL host must be an IP address or an ASCII host name. Enter internationalized domain names in their punycode (xn--) form.',
+            ));
+        }
+
+        $urlProp['host'] = $host;
         $urlProp['scheme'] = strtolower($urlProp['scheme']);
 
         return $urlProp;
@@ -333,7 +343,7 @@ class Mage_Downloadable_Helper_Download extends Mage_Core_Helper_Abstract
     public function inspectLinkUrl(string $url): array
     {
         $result = [
-            'origin'        => $url,
+            'origin'        => $this->getLinkUrlOrigin($url),
             'allowed'       => false,
             'trusted'       => false,
             'address'       => null,
@@ -379,6 +389,37 @@ class Mage_Downloadable_Helper_Download extends Mage_Core_Helper_Abstract
     public function isTrustedLinkUrl(string $url): bool
     {
         return $this->_isAllowedByPrefix($url);
+    }
+
+    /**
+     * Whether the URL has a host in a form that downloads refuse, whether or not a trusted prefix covers it
+     *
+     * The host must be an IP address or a plain ASCII host name, in the form normalizeHostName() accepts:
+     * internationalized names in their punycode (xn--) form and IPv4 addresses in dotted-decimal form. No
+     * DNS lookup is made. A URL without a host is not covered here; _validateUrl() refuses it as well.
+     */
+    public function hasRefusedHostForm(string $url): bool
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' && $this->_getNetworkHelper()->normalizeHostName($host) === null;
+    }
+
+    /**
+     * The scheme, host and port of a URL, to name it in logs and admin messages
+     *
+     * Never the credentials, path or query, which may carry a signed token. A URL without a scheme or host
+     * is named by a placeholder.
+     */
+    public function getLinkUrlOrigin(string $url): string
+    {
+        $parts = parse_url($url);
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host']) || $parts['host'] === '') {
+            return Mage::helper('downloadable')->__('invalid URL');
+        }
+
+        return strtolower($parts['scheme']) . '://' . strtolower($parts['host'])
+            . (isset($parts['port']) ? ':' . $parts['port'] : '');
     }
 
     /**

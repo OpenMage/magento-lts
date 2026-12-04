@@ -193,6 +193,42 @@ final class TypeSaveRowsTest extends OpenMageTest
     }
 
     /**
+     * A URL whose host downloads refuse is refused on save with the reason, instead of failing every download
+     *
+     * @param array<string, mixed> $data
+     */
+    #[DataProvider('provideRefusedHostForms')]
+    public function testHostInAFormDownloadsRefuseIsRefusedOnSave(array $data): void
+    {
+        try {
+            $this->save($data);
+            self::fail('The URL was accepted.');
+        } catch (Mage_Core_Exception $mageCoreException) {
+            self::assertStringContainsString('punycode (xn--) form', $mageCoreException->getMessage());
+        }
+
+        self::assertSame([], TypeSaveLinkStub::$saved);
+        self::assertSame([], TypeSaveSampleStub::$saved);
+    }
+
+    public static function provideRefusedHostForms(): Generator
+    {
+        $link = ['is_delete' => '', 'title' => 'Manual', 'type' => 'url', 'link_url' => 'https://example.com/a.pdf'];
+
+        yield 'link URL with a decimal IPv4 host' => [['link' => [['link_url' => 'http://2130706433/a.pdf'] + $link]]];
+        yield 'link URL with a hexadecimal IPv4 host' => [['link' => [['link_url' => 'http://0x5db8d822/a.pdf'] + $link]]];
+        yield 'link sample URL with an internationalized host' => [['link' => [
+            ['sample' => ['type' => 'url', 'url' => "https://b\u{FC}cher.example/a.pdf"]] + $link,
+        ]]];
+        yield 'sample URL with an internationalized host' => [['sample' => [[
+            'is_delete' => '',
+            'title' => 'Preview',
+            'type' => 'url',
+            'sample_url' => "https://b\u{FC}cher.example/a.pdf",
+        ]]]];
+    }
+
+    /**
      * @param array<string, mixed> $data
      */
     private function save(array $data): void
