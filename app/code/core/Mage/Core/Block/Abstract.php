@@ -1271,6 +1271,17 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     }
 
     /**
+     * Escape a URL for a JavaScript string literal inside an HTML event handler attribute, e.g. onclick="setLocation('...')"
+     *
+     * @param string $quote the quote character that delimits the string literal
+     * @see Mage_Core_Helper_Abstract::escapeUrlForEventHandler()
+     */
+    public function escapeUrlForEventHandler(?string $url, string $quote = "'"): string
+    {
+        return $this->helper('core')->escapeUrlForEventHandler($url, $quote);
+    }
+
+    /**
      * Escape quotes inside html attributes
      * Use $addSlashes = false for escaping js that inside html attribute (onClick, onSubmit etc)
      *
@@ -1286,9 +1297,9 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Escape quotes in java scripts
      *
-     * @param  mixed           $data
-     * @param  string          $quote
-     * @return string|string[]
+     * @param  mixed                                $data
+     * @param  string                               $quote
+     * @return ($data is array ? string[] : string)
      */
     public function jsQuoteEscape($data, $quote = "'")
     {

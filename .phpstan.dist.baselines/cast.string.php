@@ -2,16 +2,6 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot cast array<string>|string to string.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Block/Adminhtml/System/Config/Form/Field/Usps/AbstractTestButton.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot cast array<string>|string to string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Block/Checkout/Address/Verification.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot cast string|Varien_Object to string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Observer/PrepareShipmentForLabels.php',
