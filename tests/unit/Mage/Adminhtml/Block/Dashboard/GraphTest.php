@@ -11,8 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Dashboard;
 
-// use Mage_Adminhtml_Block_Dashboard_Graph as Subject;
-use Override;
+use Mage_Adminhtml_Block_Dashboard_Graph as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\Dashboard\GraphTrait;
 
@@ -20,13 +19,27 @@ final class GraphTest extends OpenMageTest
 {
     use GraphTrait;
 
-    // private static Subject $subject;
-
-    #[Override]
-    public static function setUpBeforeClass(): void
+    /**
+     * The chart type is printed into the chart script as a JSON string
+     *
+     * @group Block
+     */
+    public function testTemplateEncodesChartType(): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = new Subject();
-        self::markTestSkipped('');
+        $subject = $this->createPartialMock(
+            Subject::class,
+            ['getCount', 'generateChart', 'getChartType', 'getChartLabels', 'getChartData', 'getChartId'],
+        );
+        $subject->method('getCount')->willReturn(1);
+        $subject->method('getChartType')->willReturn('bar",x:alert(1),y:"</script>');
+        $subject->method('getChartLabels')->willReturn('[]');
+        $subject->method('getChartData')->willReturn('[]');
+        $subject->method('getChartId')->willReturn('orders');
+        $subject->setArea('adminhtml')->setTemplate('dashboard/graph.phtml');
+
+        $html = $subject->toHtml();
+
+        self::assertStringContainsString('type: "bar\",x:alert(1),y:\"<\/script>",', (string) $html);
+        self::assertSame(1, substr_count($html, '</script>'));
     }
 }

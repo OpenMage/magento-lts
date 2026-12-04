@@ -1362,7 +1362,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Api2/Product/Category/Rest/Admin/V1.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $src of method Varien_Io_File::write() expects resource|string, string|false given.',
+    'rawMessage' => 'Parameter #2 $content of method Varien_Io_File::writeContent() expects string, string|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Api2/Product/Image/Rest/Admin/V1.php',
 ];
@@ -6832,9 +6832,24 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/items/column/downloadable/name.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $string of function nl2br expects string, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/payment/form/banktransfer.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $string of function nl2br expects string, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/payment/form/cashondelivery.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $string of function nl2br expects string, array<string|null>|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/payment/form/checkmo.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $string of function nl2br expects string, array<string|null>|string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/payment/info/banktransfer.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $string of function nl2br expects string, string|null given.',
@@ -6952,6 +6967,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/product/widget/new/content/new_list.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $data of method Mage_Core_Block_Abstract::escapeUrl() expects string, array<string>|string given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/cart.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $data of method Mage_Core_Block_Abstract::escapeHtml() expects array<string>|string|null, string|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/cart/crosssell.phtml',
@@ -7017,9 +7037,24 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/page/print.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $string of function nl2br expects string, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/payment/form/banktransfer.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $string of function nl2br expects string, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/payment/form/cashondelivery.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $string of function nl2br expects string, array<string|null>|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/payment/form/checkmo.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $string of function nl2br expects string, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/payment/info/banktransfer.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $string of function nl2br expects string, string|null given.',
@@ -7220,6 +7255,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $data of method Mage_Core_Block_Abstract::escapeHtml() expects array<string>|string|null, string|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/catalog/product/widget/new/content/new_grid.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $data of method Mage_Core_Block_Abstract::escapeUrl() expects string, array<string>|string given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $data of method Mage_Core_Block_Abstract::escapeHtml() expects array<string>|string|null, string|false given.',
