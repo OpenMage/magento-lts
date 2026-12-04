@@ -300,10 +300,11 @@ class Mage_Sales_Model_Observer
                 ? [Mage::app()->getWebsite($customer->getWebsiteId())]
                 : Mage::app()->getWebsites();
 
-            /** @var Mage_Sales_Model_Quote $quote */
-            $quote = Mage::getSingleton('sales/quote');
-
             foreach ($websites as $website) {
+                // A new instance for each website: an instance that held another quote keeps that quote's data
+                // when the website has no quote, and its addresses, items and payments in any case
+                /** @var Mage_Sales_Model_Quote $quote */
+                $quote = Mage::getModel('sales/quote');
                 $quote->setWebsite($website);
                 $quote->loadByCustomer($customer);
 

@@ -67,6 +67,8 @@
  */
 class Mage_Sales_Model_Quote_Payment extends Mage_Payment_Model_Info
 {
+    use Mage_Sales_Model_Quote_RowBindingTrait;
+
     protected $_eventPrefix = 'sales_quote_payment';
 
     protected $_eventObject = 'payment';
@@ -125,6 +127,7 @@ class Mage_Sales_Model_Quote_Payment extends Mage_Payment_Model_Info
             ],
         );
 
+        $methodChanged = (string) $this->getMethod() !== (string) $data->getMethod();
         $this->setMethod($data->getMethod());
         $method = $this->getMethodInstance();
 
@@ -132,6 +135,12 @@ class Mage_Sales_Model_Quote_Payment extends Mage_Payment_Model_Info
          * Payment availability related with quote totals.
          * We have to recollect quote totals before checking
          */
+        if ($methodChanged) {
+            // Totals collected earlier in the request were collected for the previous method (cart rules with a
+            // Payment Method condition, the totals the method checks), so they are collected again
+            $this->getQuote()->setTotalsCollectedFlag(false);
+        }
+
         $this->getQuote()->collectTotals();
 
         if (!$method->isAvailable($this->getQuote())
@@ -156,6 +165,7 @@ class Mage_Sales_Model_Quote_Payment extends Mage_Payment_Model_Info
     #[Override]
     protected function _beforeSave()
     {
+        $this->validateIdUnchanged();
         if ($this->getQuote()) {
             $this->setQuoteId($this->getQuote()->getId());
         }
@@ -168,6 +178,48 @@ class Mage_Sales_Model_Quote_Payment extends Mage_Payment_Model_Info
 
         $method->prepareSave();
         return parent::_beforeSave();
+    }
+
+    /**
+     * @inheritDoc
+     */
+    #[Override]
+    protected function _afterSave()
+    {
+        parent::_afterSave();
+        // A new payment is bound to its row from now on as well
+        $this->bindToCurrentRow();
+        return $this;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    #[Override]
+    protected function _afterLoad()
+    {
+        // The loaded row is the row of this instance now, also for saves by load observers
+        $this->bindToCurrentRow();
+        return parent::_afterLoad();
+    }
+
+    /**
+     * @inheritDoc
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeDelete()
+    {
+        $this->validateIdUnchanged();
+        return parent::_beforeDelete();
+    }
+
+    /**
+     * @see Mage_Sales_Model_Quote_RowBindingTrait::validateIdUnchanged()
+     */
+    protected function getIdChangedMessage(): string
+    {
+        return Mage::helper('sales')->__('The quote payment cannot be saved or deleted under the ID of another payment.');
     }
 
     /**
