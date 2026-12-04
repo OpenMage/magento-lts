@@ -111,13 +111,13 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
      *  - skin_css
      *  - rss
      *
-     * @param  string      $type
-     * @param  string      $name
-     * @param  string      $params
-     * @param  string      $ifCond
-     * @param  string      $cond
-     * @param  string      $referenceName name of the item to insert the element before. If name is not found, insert at the end, * has special meaning (before all / before all)
-     * @param  bool|string $before        If true insert before the $referenceName instead of after
+     * @param  string                       $type
+     * @param  string                       $name
+     * @param  null|SimpleXMLElement|string $params
+     * @param  null|SimpleXMLElement|string $ifCond
+     * @param  null|SimpleXMLElement|string $cond
+     * @param  string                       $referenceName name of the item to insert the element before. If name is not found, insert at the end, * has special meaning (before all / before all)
+     * @param  bool|string                  $before        If true insert before the $referenceName instead of after
      * @return $this
      */
     public function addItem($type, $name, $params = null, $ifCond = null, $cond = null, $referenceName = '*', $before = false)
@@ -284,9 +284,9 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
     /**
      * Render unmerged static and skin assets in type order, preserving layout order within each type.
      *
-     * @param string $format
-     * @param array $staticAssets
-     * @param array $skinAssets
+     * @param  string                       $format
+     * @param  array<array{string, string}> $staticAssets
+     * @param  array<array{string, string}> $skinAssets
      * @return string
      */
     protected function _prepareUnmergedAssets($format, array $staticAssets, array $skinAssets)
@@ -296,12 +296,12 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
         $html = '';
         foreach ($staticAssets as [$params, $name]) {
             $params = trim($params);
-            $html .= sprintf($format, $baseJsUrl . $name, $params ? ' ' . $params : '');
+            $html .= sprintf($format, $baseJsUrl . $name, !empty($params) ? ' ' . $params : '');
         }
 
         foreach ($skinAssets as [$params, $name]) {
             $params = trim($params);
-            $html .= sprintf($format, $designPackage->getSkinUrl($name, []), $params ? ' ' . $params : '');
+            $html .= sprintf($format, $designPackage->getSkinUrl($name, []), !empty($params) ? ' ' . $params : '');
         }
 
         return $html;
