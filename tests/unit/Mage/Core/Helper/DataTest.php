@@ -15,6 +15,7 @@ use Iterator;
 use Override;
 use Mage;
 use Mage_Core_Helper_Data as Subject;
+use Mage_Core_Helper_Http;
 use Mage_Core_Model_Encryption;
 use Mage_Core_Model_Locale;
 use ReflectionMethod;
@@ -135,12 +136,51 @@ final class DataTest extends OpenMageTest
 
     /**
      * @covers Mage_Core_Helper_Data::isDevAllowed()
+     * @dataProvider provideIsDevAllowed
      * @group Helper
+     * @param list<string>          $remoteAddrHeaders
+     * @param array<string, string> $server
      */
-    public function testIsDevAllowed(): void
-    {
-        self::assertIsBool(self::$subject->isDevAllowed());
-        self::markTestIncomplete('add tests for IPS');
+    public function testIsDevAllowed(
+        bool $expected,
+        string $allowedIps,
+        ?string $remoteAddr,
+        string $httpHost,
+        array $remoteAddrHeaders = [],
+        array $server = []
+    ): void {
+        $store = Mage::app()->getStore();
+        // read the value first, so that setConfig() also updates the store's config cache
+        $originalAllowedIps = Mage::getStoreConfig(Subject::XML_PATH_DEV_ALLOW_IPS);
+        $originalServer = $_SERVER;
+        $originalHttpHelper = Mage::registry('_helper/core/http');
+
+        $store->setConfig(Subject::XML_PATH_DEV_ALLOW_IPS, $allowedIps);
+        unset($_SERVER['REMOTE_ADDR']);
+        if ($remoteAddr !== null) {
+            $_SERVER['REMOTE_ADDR'] = $remoteAddr;
+        }
+
+        $_SERVER['HTTP_HOST'] = $httpHost;
+        $_SERVER = array_merge($_SERVER, $server);
+        // the HTTP helper remembers the remote address, so use a fresh one
+        $httpHelper = $this->createPartialMock(Mage_Core_Helper_Http::class, ['getRemoteAddrHeaders']);
+        $httpHelper->method('getRemoteAddrHeaders')->willReturn($remoteAddrHeaders);
+        Mage::unregister('_helper/core/http');
+        Mage::register('_helper/core/http', $httpHelper);
+
+        try {
+            $result = self::$subject->isDevAllowed();
+        } finally {
+            $store->setConfig(Subject::XML_PATH_DEV_ALLOW_IPS, $originalAllowedIps);
+            $_SERVER = $originalServer;
+            Mage::unregister('_helper/core/http');
+            if ($originalHttpHelper !== null) {
+                Mage::register('_helper/core/http', $originalHttpHelper);
+            }
+        }
+
+        self::assertSame($expected, $result);
     }
 
     /**
