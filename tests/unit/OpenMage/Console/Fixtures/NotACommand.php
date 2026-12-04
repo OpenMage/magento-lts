@@ -9,6 +9,6 @@
 
 declare(strict_types=1);
 
-namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Catalog\Model\Convert\Adapter;
+namespace OpenMage\Tests\Unit\OpenMage\Console\Fixtures;
 
-trait CatalogTrait {}
+final class NotACommand {}

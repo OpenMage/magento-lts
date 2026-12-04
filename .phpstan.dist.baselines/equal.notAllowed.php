@@ -872,11 +872,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Request/Interpreter.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between mixed and null is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Resource.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between string and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Resource/Acl/Filter/Attribute.php',
@@ -1577,11 +1572,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between mixed and int|string is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between string and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Abstract.php',
@@ -1590,11 +1580,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between int and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between mixed and string is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable/Price.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between mixed and int is not allowed.',
@@ -2090,11 +2075,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between mixed and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between string and string is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart/Api.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between false and string is not allowed.',
@@ -3013,7 +2993,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between mixed and string is not allowed.',
-    'count' => 6,
+    'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Product/Type.php',
 ];
 $ignoreErrors[] = [
@@ -5292,11 +5272,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/multishipping/billing.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between string and string is not allowed.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/onepage/login.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between string|false and mixed is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/onepage/payment/methods.phtml',
@@ -5352,11 +5327,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/page/switch/stores.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between string and string is not allowed.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/persistent/checkout/onepage/login.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between int<1, 2> and mixed is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/recurring/profile/view.phtml',
@@ -5400,11 +5370,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between int<1, max> and int<0, max> is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/page/html/topmenu/renderer.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between string and string is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/persistent/checkout/onepage/login.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between int<1, 2> and mixed is not allowed.',
@@ -5658,11 +5623,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between mixed and string is not allowed.',
-    'count' => 2,
-    'path' => __DIR__ . '/../lib/Varien/Filter/Template.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between string and string is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../lib/Varien/Filter/Template.php',
 ];

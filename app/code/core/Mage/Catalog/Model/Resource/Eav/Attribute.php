@@ -67,6 +67,27 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     public const ENTITY                                = 'catalog_eav_attribute';
 
     /**
+     * Properties that request input (the admin attribute editor, the API) never sets directly: they identify the
+     * attribute, choose where its values are stored, or name classes that are instantiated whenever products load
+     * or save. The code and input type are taken from validated input when an attribute is created and are kept
+     * as stored afterwards; the rest are derived from the input type or kept as stored.
+     */
+    public const PROTECTED_PROPERTIES = [
+        'attribute_code',
+        'attribute_id',
+        'attribute_model',
+        'backend_model',
+        'backend_table',
+        'backend_type',
+        'entity_type_id',
+        'frontend_input',
+        'frontend_input_renderer',
+        'frontend_model',
+        'is_user_defined',
+        'source_model',
+    ];
+
+    /**
      * @var string
      */
     protected $_eventPrefix                     = 'catalog_entity_attribute';
@@ -90,6 +111,24 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     protected function _construct()
     {
         $this->_init('catalog/attribute');
+    }
+
+    /**
+     * Give media image attributes without a backend model one that validates their file path
+     *
+     * The image, small_image and thumbnail attributes are installed without a backend model,
+     * so the default is chosen here instead of in a data upgrade.
+     *
+     * @return string
+     */
+    #[Override]
+    protected function _getDefaultBackendModel()
+    {
+        if ($this->getFrontendInput() === 'media_image') {
+            return 'catalog/product_attribute_backend_image';
+        }
+
+        return parent::_getDefaultBackendModel();
     }
 
     /**

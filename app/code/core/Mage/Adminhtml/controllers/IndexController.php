@@ -394,8 +394,7 @@ class Mage_Adminhtml_IndexController extends Mage_Adminhtml_Controller_Action
             throw Mage::exception('Mage_Core', Mage::helper('adminhtml')->__('Wrong account specified.'));
         }
 
-        $userToken = $user->getRpToken();
-        if ($user->isResetPasswordLinkTokenExpired() || !hash_equals($userToken, $resetPasswordLinkToken)) {
+        if (!$user->validateResetPasswordLinkToken($resetPasswordLinkToken)) {
             throw Mage::exception('Mage_Core', Mage::helper('adminhtml')->__('Your password reset link has expired.'));
         }
     }

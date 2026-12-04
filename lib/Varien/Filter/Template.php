@@ -245,7 +245,7 @@ class Varien_Filter_Template implements Zend_Filter_Interface
             return $construction[0];
         }
 
-        if ($this->_getVariable($construction[1], '') == '') {
+        if ($this->isEmptyConditionValue($this->_getVariable($construction[1], ''))) {
             return '';
         }
 
@@ -258,7 +258,7 @@ class Varien_Filter_Template implements Zend_Filter_Interface
             return $construction[0];
         }
 
-        if ($this->_getVariable($construction[1], '') == '') {
+        if ($this->isEmptyConditionValue($this->_getVariable($construction[1], ''))) {
             if (isset($construction[3]) && isset($construction[4])) {
                 return $construction[4];
             }
@@ -267,6 +267,11 @@ class Varien_Filter_Template implements Zend_Filter_Interface
         }
 
         return $construction[2];
+    }
+
+    protected function isEmptyConditionValue(mixed $value): bool
+    {
+        return in_array($value, [null, false, '', '0', 0, 0.0, []], true);
     }
 
     /**
@@ -439,12 +444,12 @@ class Varien_Filter_Template implements Zend_Filter_Interface
     }
 
     /**
-     * Retrieve model object
+     * Retrieve the path validator, shared for the request so that the list of encrypted paths is built once
      *
      * @return Mage_Adminhtml_Model_Email_PathValidator
      */
     protected function getEmailPathValidator()
     {
-        return Mage::getModel('adminhtml/email_pathValidator');
+        return Mage::getSingleton('adminhtml/email_pathValidator');
     }
 }

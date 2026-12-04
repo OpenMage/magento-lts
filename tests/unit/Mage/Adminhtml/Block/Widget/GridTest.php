@@ -37,4 +37,27 @@ final class GridTest extends OpenMageTest
     {
         self::assertSame($expectedResult, self::$subject->addColumnDefaultData($column));
     }
+
+    /**
+     * widget/grid.phtml and report/grid.phtml call getGridUrl() for every grid that does not override it
+     *
+     * @group Block
+     */
+    public function testGetGridUrlRaisesNoDeprecation(): void
+    {
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
+            $deprecations[] = $errstr;
+            return true;
+        }, E_USER_DEPRECATED | E_DEPRECATED);
+
+        try {
+            $url = self::$subject->getGridUrl();
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame([], $deprecations);
+        self::assertSame(self::$subject->getAbsoluteGridUrl(), $url);
+    }
 }

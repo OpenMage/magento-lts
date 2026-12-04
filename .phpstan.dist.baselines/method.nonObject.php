@@ -87,6 +87,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Api/User/Edit/Tab/Roles.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method addCollectionData() on Mage_Catalog_Model_Resource_Category_Tree|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getNodeById() on Mage_Catalog_Model_Resource_Category_Tree|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Abstract.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getChildren() on array|Varien_Data_Tree_Node.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Checkboxes/Tree.php',
@@ -255,6 +265,21 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setCanLoadTinyMce() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Attributes.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method addCollectionData() on Mage_Catalog_Model_Resource_Category_Tree|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Categories.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getNodeById() on Mage_Catalog_Model_Resource_Category_Tree|false.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Categories.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method loadEnsuredNodes() on Mage_Catalog_Model_Resource_Category_Tree|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Categories.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getValue() on Mage_Adminhtml_Block_Widget_Grid_Column_Filter_Abstract|false.',
@@ -1217,11 +1242,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Customer/Renderer/Region.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getXpath() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Email/Template.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method asArray() on Mage_Core_Model_Config_Element|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
@@ -1383,11 +1403,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getFormHtml() on Mage_Core_Block_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Catalog/CategoryController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getFrontend() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Catalog/CategoryController.php',
 ];
@@ -1978,12 +1993,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
-    'count' => 5,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
-    'count' => 1,
+    'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
 ];
 $ignoreErrors[] = [
@@ -1994,11 +2004,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getValue() on Mage_Sales_Model_Quote_Item_Option|null.',
     'count' => 7,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isMultiSelection() on Mage_Bundle_Model_Option|null.',
-    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
 ];
 $ignoreErrors[] = [
@@ -2255,11 +2260,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getId() on Mage_Core_Model_Website|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Api/V2.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on bool|Mage_Catalog_Model_Resource_Attribute.',
-    'count' => 11,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Media/Api.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method changeStatus() on Mage_Index_Model_Process|null.',
@@ -2718,21 +2718,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAttributeCode() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getId() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getAttributeCode() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Compare/Item/Collection.php',
 ];
@@ -2802,46 +2787,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Type/Configurable/Attribute/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getEntityTypeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getEntityTypeId() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getId() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsGlobal() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsGlobal() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getRootCategoryId() on array<Mage_Core_Model_Store>|Mage_Core_Model_Store.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
@@ -2853,11 +2798,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getUrlPath() on Varien_Object|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isStatic() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
 ];
@@ -4602,11 +4542,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Install/Block/Db/Main.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Install/Block/End.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method loadModulesConfiguration() on Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Install/Model/Config.php',
@@ -5198,6 +5133,16 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Quote/Collection.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Quote/Collection.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Report/Product/Viewed.php',
 ];
@@ -5718,6 +5663,16 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Billing/Agreement/Collection.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Billing/Agreement/Collection.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
     'count' => 5,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Report/Bestsellers.php',
 ];
@@ -5867,59 +5822,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/controllers/TrackingController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackendType() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getCategoryUrlRewriteHelper() on Mage_Catalog_Model_Factory|string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getEntityTypeId() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getId() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsGlobal() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Product.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackendType() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Product.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getEntityTypeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Product.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Product.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsGlobal() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Product.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getProductUrlRewriteHelper() on Mage_Catalog_Model_Factory|string.',
@@ -6785,6 +6690,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getSelectedMethodCode() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/onepage/payment.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSource() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/gender.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getMessage() on string.',

@@ -755,14 +755,14 @@ abstract class Mage_Api2_Model_Resource
     final protected function _applyCollectionModifiers(Varien_Data_Collection_Db $collection)
     {
         $pageNumber = $this->getRequest()->getPageNumber();
-        if ($pageNumber != abs($pageNumber)) {
+        if ($pageNumber !== null && (!is_numeric($pageNumber) || $pageNumber < 0)) {
             $this->_critical(self::RESOURCE_COLLECTION_PAGING_ERROR);
         }
 
         $pageSize = $this->getRequest()->getPageSize();
-        if ($pageSize == null) {
+        if ($pageSize === null || $pageSize === '') {
             $pageSize = self::PAGE_SIZE_DEFAULT;
-        } elseif ($pageSize != abs($pageSize) || $pageSize > self::PAGE_SIZE_MAX) {
+        } elseif (!is_numeric($pageSize) || $pageSize < 0 || $pageSize > self::PAGE_SIZE_MAX) {
             $this->_critical(self::RESOURCE_COLLECTION_PAGING_LIMIT_ERROR);
         }
 

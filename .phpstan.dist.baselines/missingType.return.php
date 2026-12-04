@@ -5342,11 +5342,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Install/Block/Config.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Install_Block_End::getEncryptionKey() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Install/Block/End.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Install_Block_Locale::getFormData() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Install/Block/Locale.php',
@@ -7793,11 +7788,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Function sendFile() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../get.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Function sendNotFoundPage() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../get.php',
 ];

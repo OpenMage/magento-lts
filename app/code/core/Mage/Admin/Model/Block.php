@@ -21,7 +21,10 @@
  */
 class Mage_Admin_Model_Block extends Mage_Core_Model_Abstract
 {
-    public const BLOCK_NAME_REGEX = '/^[-_a-zA-Z0-9]+\/[-_a-zA-Z0-9\/]+$/';
+    /**
+     * A block type is "group/class": the class resolver ignores any further "/" segment
+     */
+    public const BLOCK_NAME_REGEX = '/^[-_a-zA-Z0-9]+\/[-_a-zA-Z0-9]+$/';
 
     /**
      * @inheritDoc
@@ -48,11 +51,14 @@ class Mage_Admin_Model_Block extends Mage_Core_Model_Abstract
             message: Mage::helper('adminhtml')->__('Block Name is required field.'),
         ));
 
-        $violations->append($validator->validateChoice(
-            value: $blockName,
-            choices: Mage::helper('admin/block')->getDisallowedBlockNames(),
+        // compared on the class the name resolves to, see Mage_Admin_Model_Resource_Block::isBlockTypeDisallowed()
+        $isDisallowed = is_string($blockName)
+            && preg_match(self::BLOCK_NAME_REGEX, $blockName) === 1
+            && $this->_getResource()->isBlockTypeDisallowed($blockName);
+        $violations->append($validator->validateIdentical(
+            value: $isDisallowed,
+            compare: false,
             message: Mage::helper('adminhtml')->__('Block Name is disallowed.'),
-            match: false,
         ));
 
         $violations->append($validator->validateRegex(
