@@ -272,14 +272,14 @@ class Mage_Sales_Model_Order_Payment extends Mage_Payment_Model_Info
     #[Override]
     public function getMethodInstance()
     {
+        $this->dropStaleMethodInstance();
         if (!$this->hasMethodInstance() && $this->getMethod()) {
             $instance = Mage::helper('payment')->getMethodInstance($this->getMethod());
             if ($instance === false) {
                 $instance = Mage::getModel('payment/method_unavailable');
             }
 
-            $instance->setInfoInstance($this);
-            $this->setMethodInstance($instance);
+            $this->cacheMethodInstance($instance);
         }
 
         return parent::getMethodInstance();

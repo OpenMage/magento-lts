@@ -17,6 +17,46 @@
 class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements Mage_Checkout_Model_Cart_Interface
 {
     /**
+     * Config path of the posted keys that extensions add to the lists below, one child node per key, e.g.
+     * <adminhtml><sales><order><create><post_data><comment><my_field/></comment></post_data></create></order></sales></adminhtml>
+     *
+     * @see self::getPostDataKeys()
+     */
+    public const XML_PATH_POST_DATA_KEYS = 'adminhtml/sales/order/create/post_data';
+
+    /**
+     * Keys of the posted order data that importPostData() accepts: the fields of the order create form
+     */
+    public const POST_DATA_ORDER_KEYS = [
+        'account', 'comment', 'billing_address', 'shipping_address', 'shipping_method', 'payment_method',
+        'coupon', 'send_confirmation', 'currency', 'has_shipping',
+    ];
+
+    /**
+     * Keys of the posted order comment that importPostData() copies onto the quote
+     */
+    public const POST_DATA_COMMENT_KEYS = ['customer_note', 'customer_note_notify'];
+
+    /**
+     * Keys of a posted address that are not customer address form attributes
+     *
+     * The attributes of the adminhtml_customer_address form are accepted as well.
+     */
+    public const POST_DATA_ADDRESS_KEYS = ['customer_address_id', 'save_in_address_book'];
+
+    /**
+     * Payment method checks that a method used for an admin order must pass
+     *
+     * The posted payment data is imported with these checks, and the method the order is placed with is checked
+     * with them again before the order is created.
+     */
+    public const PAYMENT_METHOD_CHECKS = Mage_Payment_Model_Method_Abstract::CHECK_USE_INTERNAL
+        | Mage_Payment_Model_Method_Abstract::CHECK_USE_FOR_COUNTRY
+        | Mage_Payment_Model_Method_Abstract::CHECK_USE_FOR_CURRENCY
+        | Mage_Payment_Model_Method_Abstract::CHECK_ORDER_TOTAL_MIN_MAX
+        | Mage_Payment_Model_Method_Abstract::CHECK_ZERO_TOTAL;
+
+    /**
      * Quote session object
      *
      * @var Mage_Adminhtml_Model_Session_Quote
@@ -325,7 +365,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
         $this->setShippingMethod($order->getShippingMethod());
         $quote->getShippingAddress()->setShippingDescription($order->getShippingDescription());
 
-        $quote->getPayment()->addData($order->getPayment()->getData());
+        // The quote payment creates its own method instance, the order payment's instance works on the order payment
+        $quote->getPayment()->addData(array_diff_key($order->getPayment()->getData(), ['method_instance' => true]));
 
         $orderCouponCode = $order->getCouponCode();
         if ($orderCouponCode) {
@@ -660,11 +701,14 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      */
     public function applySidebarData($data)
     {
-        if (isset($data['add_order_item'])) {
+        if (isset($data['add_order_item']) && is_array($data['add_order_item'])) {
             foreach (array_keys($data['add_order_item']) as $orderItemId) {
-                /** @var Mage_Sales_Model_Order_Item $orderItem */
-                // phpcs:ignore Ecg.Performance.Loop.ModelLSD
-                $orderItem = Mage::getModel('sales/order_item')->load($orderItemId);
+                $orderItem = $this->loadOrderItem((int) $orderItemId);
+                // The id comes from the request: only an item of the customer's orders or of the edited order
+                if (!$this->isSessionOrderItem($orderItem)) {
+                    continue;
+                }
+
                 $item = $this->initFromOrderItem($orderItem);
                 if (is_string($item)) {
                     Mage::throwException($item);
@@ -682,11 +726,10 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             }
         }
 
-        if (isset($data['add_wishlist_item'])) {
-            foreach ($data['add_wishlist_item'] as $itemId => $qty) {
-                $item = Mage::getModel('wishlist/item')
-                    ->loadWithOptions($itemId, 'info_buyRequest');
-                if ($item->getId()) {
+        if (isset($data['add_wishlist_item']) && is_array($data['add_wishlist_item'])) {
+            foreach (array_keys($data['add_wishlist_item']) as $itemId) {
+                $item = $this->loadWishlistItem((int) $itemId);
+                if ($this->isSessionCustomerWishlistItem($item)) {
                     $this->addProduct($item->getProduct(), $item->getBuyRequest()->toArray());
                 }
             }
@@ -734,21 +777,96 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
                 break;
             case 'wishlist':
-                if ($this->getCustomerWishlist()) {
-                    # todo: check load/delete
-                    $item = Mage::getModel('wishlist/item')->load($itemId);
+                // The id comes from the request: only an item of the customer's wishlist
+                $item = $this->loadWishlistItem((int) $itemId);
+                if ($this->isSessionCustomerWishlistItem($item)) {
                     $item->delete();
                 }
 
                 break;
             case 'compared':
-                # todo: check load/delete
-                $item = Mage::getModel('catalog/product_compare_item')->load($itemId);
-                $item->delete();
+                // The id comes from the request: only an item of the customer's comparison list
+                $item = $this->loadCompareItem((int) $itemId);
+                if ($this->isSessionCustomerCompareItem($item)) {
+                    $item->delete();
+                }
+
                 break;
         }
 
         return $this;
+    }
+
+    /**
+     * Whether an order item may be added to the order being built
+     *
+     * Accepted are the items of the customer's own orders, which the sidebar offers, and of the order being edited
+     * or reordered.
+     */
+    protected function isSessionOrderItem(Mage_Sales_Model_Order_Item $orderItem): bool
+    {
+        $orderId = (int) $orderItem->getOrderId();
+        if ((int) $orderItem->getId() === 0 || $orderId === 0) {
+            return false;
+        }
+
+        $session = $this->getSession();
+        if ($orderId === (int) $session->getOrderId() || $orderId === (int) $session->getReordered()) {
+            return true;
+        }
+
+        $customerId = (int) $session->getCustomerId();
+        return $customerId > 0 && (int) $orderItem->getOrder()->getCustomerId() === $customerId;
+    }
+
+    /**
+     * Whether a wishlist item is an item of the wishlist of the customer the order is created for
+     */
+    protected function isSessionCustomerWishlistItem(Mage_Wishlist_Model_Item $item): bool
+    {
+        if ((int) $item->getId() === 0 || (int) $this->getSession()->getCustomerId() === 0) {
+            return false;
+        }
+
+        $wishlist = $this->getCustomerWishlist();
+        return $wishlist instanceof Mage_Wishlist_Model_Wishlist
+            && (int) $wishlist->getId() > 0
+            && (int) $item->getWishlistId() === (int) $wishlist->getId();
+    }
+
+    /**
+     * Whether a product comparison item is an item of the customer the order is created for
+     */
+    protected function isSessionCustomerCompareItem(Mage_Catalog_Model_Product_Compare_Item $item): bool
+    {
+        $customerId = (int) $this->getSession()->getCustomerId();
+
+        // getData(): getCustomerId() falls back to the storefront session's customer for an item without one
+        return $customerId > 0 && (int) $item->getId() > 0 && (int) $item->getData('customer_id') === $customerId;
+    }
+
+    /**
+     * Load an order item by id
+     */
+    protected function loadOrderItem(int $itemId): Mage_Sales_Model_Order_Item
+    {
+        return Mage::getModel('sales/order_item')->load($itemId);
+    }
+
+    /**
+     * Load a wishlist item by id, with the buy request it was added with
+     */
+    protected function loadWishlistItem(int $itemId): Mage_Wishlist_Model_Item
+    {
+        return Mage::getModel('wishlist/item')->loadWithOptions($itemId, 'info_buyRequest');
+    }
+
+    /**
+     * Load a product comparison item by id
+     */
+    protected function loadCompareItem(int $itemId): Mage_Catalog_Model_Product_Compare_Item
+    {
+        return Mage::getModel('catalog/product_compare_item')->load($itemId);
     }
 
     /**
@@ -1155,8 +1273,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     public function setShippingAddress($address)
     {
         if (is_array($address)) {
-            // The gift message of the order is saved through the gift message form only
-            unset($address['gift_message_id']);
+            $address = $this->filterAddressPostData($address);
             $address['save_in_address_book'] = isset($address['save_in_address_book'])
                 && !empty($address['save_in_address_book']);
             $shippingAddress = Mage::getModel('sales/quote_address')
@@ -1212,8 +1329,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     public function setBillingAddress($address)
     {
         if (is_array($address)) {
-            // The gift message of the order is saved through the gift message form only
-            unset($address['gift_message_id']);
+            $address = $this->filterAddressPostData($address);
             $address['save_in_address_book'] = isset($address['save_in_address_book']) ? 1 : 0;
             $billingAddress = Mage::getModel('sales/quote_address')
                 ->setData($address)
@@ -1267,7 +1383,46 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
     public function setPaymentMethod($method)
     {
-        $this->getQuote()->getPayment()->setMethod($method);
+        $payment = $this->getQuote()->getPayment();
+        if ((string) $payment->getMethod() !== (string) $method) {
+            // Totals collected for the previous method (cart rules with a Payment Method condition, the totals the
+            // method checks) are collected again, by saveQuote() or before the order is created
+            $this->getQuote()->setTotalsCollectedFlag(false);
+            $this->setRecollect(true);
+        }
+
+        $payment->setMethod($method);
+        return $this;
+    }
+
+    /**
+     * Keep the payment form data posted while the order is being built
+     *
+     * The data goes through the payment method's assignData(), which takes only the fields the method accepts and
+     * never the record ids or the state kept by the method (Mage_Payment_Model_Method_Abstract::INTERNAL_INFO_KEYS).
+     * Whether the method may be used is checked when the order is placed (setPaymentData() and _validate()).
+     *
+     * @param array<string, mixed> $data
+     */
+    public function assignPaymentData(array $data): static
+    {
+        if (isset($data['method']) && is_string($data['method']) && $data['method'] !== '') {
+            $this->setPaymentMethod($data['method']);
+        }
+
+        $payment = $this->getQuote()->getPayment();
+        if (!$payment->getMethod()) {
+            return $this;
+        }
+
+        try {
+            $method = $payment->getMethodInstance();
+        } catch (Mage_Core_Exception) {
+            // Unknown method: there is nothing to assign the data to, and _validate() refuses the order
+            return $this;
+        }
+
+        $method->assignData(new Varien_Object($data));
         return $this;
     }
 
@@ -1326,19 +1481,24 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      */
     public function importPostData($data)
     {
-        if (is_array($data)) {
-            $this->addData($data);
-        } else {
+        if (!is_array($data)) {
             return $this;
         }
+
+        // Only the fields of the order create form: the quote, its addresses and this model must not take
+        // record ids, totals or other state from the request
+        $data = $this->filterPostData($data, 'order');
+        if (isset($data['comment']) && is_array($data['comment'])) {
+            $data['comment'] = $this->filterPostData($data['comment'], 'comment');
+        }
+
+        $this->addData($data);
 
         if (isset($data['account'])) {
             $this->setAccountData($data['account']);
         }
 
         if (isset($data['comment']) && is_array($data['comment'])) {
-            // The gift message of the order is saved through the gift message form only
-            unset($data['comment']['gift_message_id']);
             $this->getQuote()->addData($data['comment']);
             if (empty($data['comment']['customer_note_notify'])) {
                 $this->getQuote()->setCustomerNoteNotify(false);
@@ -1368,6 +1528,93 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
         }
 
         return $this;
+    }
+
+    /**
+     * Keys of the posted data that importPostData() accepts for a group of fields
+     *
+     * @param  string   $group order (top level), comment or address
+     * @return string[]
+     */
+    public function getPostDataKeys(string $group): array
+    {
+        $keys = match ($group) {
+            'order' => self::POST_DATA_ORDER_KEYS,
+            'comment' => self::POST_DATA_COMMENT_KEYS,
+            'address' => array_merge(self::POST_DATA_ADDRESS_KEYS, $this->getAddressFormAttributeCodes()),
+            default => [],
+        };
+
+        $node = Mage::app()->getConfig()->getNode(self::XML_PATH_POST_DATA_KEYS . '/' . $group);
+        if ($node !== false) {
+            foreach ($node->children() as $child) {
+                $keys[] = $child->getName();
+            }
+        }
+
+        return array_values(array_unique($keys));
+    }
+
+    /**
+     * Keep only the accepted keys of posted data
+     *
+     * @param  array<array-key, mixed> $data
+     * @param  string                  $group see getPostDataKeys()
+     * @return array<array-key, mixed>
+     */
+    protected function filterPostData(array $data, string $group): array
+    {
+        return array_intersect_key($data, array_flip($this->getPostDataKeys($group)));
+    }
+
+    /**
+     * Keep only the accepted keys of a posted address, and its customer address only if it is the customer's
+     *
+     * @param  array<array-key, mixed> $address
+     * @return array<array-key, mixed>
+     */
+    protected function filterAddressPostData(array $address): array
+    {
+        $address = $this->filterPostData($address, 'address');
+        if (isset($address['customer_address_id'])
+            && $address['customer_address_id'] !== ''
+            && !$this->isSessionCustomerAddress($address['customer_address_id'])
+        ) {
+            unset($address['customer_address_id']);
+        }
+
+        return $address;
+    }
+
+    /**
+     * Whether a customer address belongs to the customer the order is created for
+     */
+    protected function isSessionCustomerAddress(mixed $addressId): bool
+    {
+        if (!is_scalar($addressId) || !ctype_digit((string) $addressId)) {
+            return false;
+        }
+
+        $customer = $this->getSession()->getCustomer();
+        if ((int) $customer->getId() === 0) {
+            return false;
+        }
+
+        // getAddressById() returns an empty address for an address of another customer
+        return (int) $customer->getAddressById((int) $addressId)->getId() > 0;
+    }
+
+    /**
+     * Codes of the attributes on the customer address form of the order create page
+     *
+     * @return string[]
+     */
+    protected function getAddressFormAttributeCodes(): array
+    {
+        $form = $this->_getCustomerAddressForm()
+            ->setEntityType(Mage::getSingleton('eav/config')->getEntityType('customer_address'));
+
+        return array_map(static fn($code): string => (string) $code, array_keys($form->getAttributes()));
     }
 
     /**
@@ -1566,6 +1813,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     public function createOrder()
     {
         $this->_prepareCustomer();
+        $this->collectPendingTotals();
         $this->_validate();
         $quote = $this->getQuote();
         $this->_prepareQuoteItems();
@@ -1627,6 +1875,19 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     }
 
     /**
+     * Collect the quote totals if a change since the last collection asked for it
+     *
+     * The order is validated and created with the totals of the quote as it is now, for example after the payment
+     * method was changed by the posted order data (setPaymentMethod()).
+     */
+    protected function collectPendingTotals(): void
+    {
+        if ($this->_needCollect && !$this->getQuote()->getTotalsCollectedFlag()) {
+            $this->getQuote()->collectTotals();
+        }
+    }
+
+    /**
      * Validate quote data before order creation
      *
      * @return $this
@@ -1659,13 +1920,17 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             $this->_errors[] = Mage::helper('adminhtml')->__('Shipping method must be specified.');
         }
 
-        if (!$this->getQuote()->getPayment()->getMethod()) {
+        $payment = $this->getQuote()->getPayment();
+        if (!$payment->getMethod()) {
             $this->_errors[] = Mage::helper('adminhtml')->__('Payment method must be specified.');
         } else {
-            $method = $this->getQuote()->getPayment()->getMethodInstance();
+            // The instance of the method the order is placed with (getMethodInstance() drops one cached for another)
+            $method = $payment->getMethodInstance();
             if (!$method) {
                 $this->_errors[] = Mage::helper('adminhtml')->__('Payment method instance is not available.');
-            } elseif (!$method->isAvailable($this->getQuote())) {
+            } elseif (!$method->isAvailable($this->getQuote())
+                || !$method->isApplicableToQuote($this->getQuote(), static::PAYMENT_METHOD_CHECKS)
+            ) {
                 $this->_errors[] = Mage::helper('adminhtml')->__('Payment method is not available.');
             } else {
                 try {
