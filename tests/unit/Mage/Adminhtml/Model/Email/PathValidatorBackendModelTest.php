@@ -42,7 +42,7 @@ final class PathValidatorBackendModelTest extends OpenMageTest
         yield 'group of a system xml field with a subclass' => ['ghsa_section/plain_group'];
         yield 'default config node with a subclass' => ['ghsa_default/group/secret'];
         yield 'group of a default config node with a subclass' => ['ghsa_default/group'];
-        yield 'core encrypted field is still found' => ['paypal/wpp/api_password'];
+        yield 'core encrypted field is still found' => ['payment/paypal/client_secret'];
     }
 
     /**

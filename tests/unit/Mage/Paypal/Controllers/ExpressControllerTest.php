@@ -11,310 +11,356 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Paypal\Controllers;
 
-use Iterator;
-use Error;
 use Mage;
+use Mage_Catalog_Model_Product;
 use Mage_Checkout_Helper_Data;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
 use Mage_Core_Model_Message;
-use Mage_Core_Model_Session_Abstract;
 use Mage_Paypal_ExpressController as Subject;
-use Mage_Paypal_Model_Express_Checkout;
+use Mage_Paypal_Model_Api;
+use Mage_Paypal_Model_Express_CurrencyLock;
+use Mage_Paypal_Model_Express_ShortcutState;
+use Mage_Paypal_Model_Helper;
+use Mage_Paypal_Model_Payment;
+use Mage_Sales_Model_Quote;
 use OpenMage\Tests\Unit\OpenMageTest;
+use Override;
 use PHPUnit\Framework\MockObject\MockObject;
+use PaypalServerSdkLib\Http\ApiResponse;
+use ReflectionProperty;
 
-/**
- * GHSA-5xfj-mgf7-27gm: Express Checkout actions that change the quote or place the order
- * must not be reachable by a cross-site request.
- *
- * _initCheckout() is the first step after each guard; the subject's version throws an
- * Error (not caught by the actions) so that passing the guard is observable without a quote.
- */
 final class ExpressControllerTest extends OpenMageTest
 {
-    private const INVALID_FORM_KEY = 'Invalid form key. Please refresh the page.';
-
-    private const WRONG_TOKEN = 'Wrong PayPal Express Checkout Token specified.';
-
-    private const PASSED_GUARD = 'passed guard';
-
     private const CHECKOUT_HELPER_KEY = '_helper/checkout';
 
-    private const VERIFIED_RETURN_KEY = 'paypal_express_verified_return';
+    private const PAYPAL_SINGLETON_KEYS = [
+        '_singleton/paypal/helper',
+        '_singleton/paypal/express_shortcutState',
+        '_singleton/paypal/express_currencyLock',
+    ];
 
-    private const SESSION_TOKEN = 'EC-SESSION';
+    #[Override]
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+        require_once Mage::getModuleDir('controllers', 'Mage_Paypal') . '/ExpressController.php';
+    }
 
     protected function setUp(): void
     {
         parent::setUp();
-        // Zend_Controller_Request_Http::setQuery()/setPost() write to the superglobals
-        $_GET = [];
+        // Zend_Controller_Request_Http::setPost() writes to the superglobal
         $_POST = [];
-        Mage::app()->getStore()->setConfig('system/csrf/use_form_key', '1');
-        Mage::getSingleton('paypal/session')->getMessages(true);
+        Mage::getSingleton('checkout/session')->unsetData(Mage_Paypal_Model_Payment::PAYPAL_EXPRESS_BUY_NOW_QUOTE_ID);
         Mage::getSingleton('checkout/session')->getMessages(true);
-        Mage::getSingleton('paypal/session')->unsExpressCheckoutToken();
-        Mage::getSingleton('checkout/session')->unsPaypalTransactionData();
-        Mage::unregister(self::VERIFIED_RETURN_KEY);
-
-        $checkoutHelper = $this->createMock(Mage_Checkout_Helper_Data::class);
-        $checkoutHelper->method('getRequiredAgreementIds')->willReturn([]);
-        Mage::unregister(self::CHECKOUT_HELPER_KEY);
-        Mage::register(self::CHECKOUT_HELPER_KEY, $checkoutHelper);
     }
 
     protected function tearDown(): void
     {
         Mage::unregister(self::CHECKOUT_HELPER_KEY);
-        Mage::unregister(self::VERIFIED_RETURN_KEY);
-        Mage::getSingleton('checkout/session')->unsPaypalTransactionData();
-        $_GET = [];
+        foreach (self::PAYPAL_SINGLETON_KEYS as $key) {
+            Mage::unregister($key);
+        }
+
+        unset($_GET['form_key'], $_GET['token']);
+        Mage::getSingleton('checkout/session')->unsetData(Mage_Paypal_Model_Payment::PAYPAL_EXPRESS_BUY_NOW_QUOTE_ID);
         $_POST = [];
         parent::tearDown();
     }
 
     /**
-     * @return Iterator<string, array{string, (null|string), bool}>
-     */
-    public static function providePlaceOrderRequests(): Iterator
-    {
-        yield 'GET without form key' => ['GET', null, false];
-        yield 'GET with valid form key' => ['GET', 'valid', false];
-        yield 'POST without form key' => ['POST', null, false];
-        yield 'POST with wrong form key' => ['POST', 'wrong', false];
-        yield 'POST with valid form key' => ['POST', 'valid', true];
-    }
-
-    /**
-     * @dataProvider providePlaceOrderRequests
      * @group Controller
      */
-    public function testPlaceOrderRequiresPostAndFormKey(string $method, ?string $formKey, bool $allowed): void
+    public function testBuyNowChecksGuestCheckoutOnTheBuyNowQuote(): void
     {
-        $request = $this->createRequest('placeOrder', $method, $formKey);
-        $subject = $this->createSubject($request, $allowed);
-
-        $subject->placeOrderAction();
-
-        self::assertSame([self::INVALID_FORM_KEY], $this->getErrors(Mage::getSingleton('paypal/session')));
-        self::assertTrue($subject->getResponse()->isRedirect());
-    }
-
-    /**
-     * @group Controller
-     */
-    public function testPlaceOrderForwardedFromCheckedReturnSkipsFormKey(): void
-    {
-        Mage::getSingleton('paypal/session')->setExpressCheckoutToken(self::SESSION_TOKEN);
-        $request = $this->createRequest('return', 'GET', null);
-        $request->setQuery('token', self::SESSION_TOKEN);
-
-        $checkout = $this->createMock(Mage_Paypal_Model_Express_Checkout::class);
-        $checkout->expects(self::once())->method('returnFromPaypal')->with(self::SESSION_TOKEN);
-        $checkout->method('canSkipOrderReviewStep')->willReturn(true);
-        $subject = $this->getMockBuilder(Subject::class)
-            ->setConstructorArgs([$request, new Mage_Core_Controller_Response_Http()])
-            ->onlyMethods(['_initCheckout'])
+        $product = $this->findSalableSimpleProduct();
+        $checkedProductIds = [];
+        $checkoutHelper = $this->getMockBuilder(Mage_Checkout_Helper_Data::class)
+            ->onlyMethods(['isAllowedGuestCheckout'])
             ->getMock();
-        $subject->method('_initCheckout')->willReturn($checkout);
+        $checkoutHelper->method('isAllowedGuestCheckout')->willReturnCallback(
+            static function (Mage_Sales_Model_Quote $quote) use (&$checkedProductIds): bool {
+                foreach ($quote->getAllVisibleItems() as $item) {
+                    $checkedProductIds[] = (int) $item->getProductId();
+                }
 
-        $subject->returnAction();
+                return false;
+            },
+        );
+        Mage::unregister(self::CHECKOUT_HELPER_KEY);
+        Mage::register(self::CHECKOUT_HELPER_KEY, $checkoutHelper);
 
-        self::assertSame('placeOrder', $request->getActionName());
-        self::assertFalse($request->isDispatched());
-        $this->createSubject($request, true)->placeOrderAction();
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $request = new Mage_Core_Controller_Request_Http('http://localhost/paypal/express/start');
+        $request->setModuleName('paypal')->setControllerName('express')->setActionName('start');
+        $request->setPost([
+            'form_key' => Mage::getSingleton('core/session')->getFormKey(),
+            'shortcut_context' => 'product',
+            'product' => (string) $product->getId(),
+            'qty' => '1',
+        ]);
+        $response = new Mage_Core_Controller_Response_Http();
+
+        (new Subject($request, $response))->startAction();
+
+        self::assertSame(403, $response->getHttpResponseCode());
+        self::assertSame([(int) $product->getId()], $checkedProductIds);
+        self::assertNull(
+            Mage::getSingleton('checkout/session')->getData(Mage_Paypal_Model_Payment::PAYPAL_EXPRESS_BUY_NOW_QUOTE_ID),
+        );
     }
 
     /**
      * @group Controller
      */
-    public function testPlaceOrderForwardedWithoutCheckedReturnRequiresFormKey(): void
+    public function testApproveRefusesAGetRequestEvenWithAValidFormKey(): void
     {
-        $request = $this->createRequest('return', 'GET', null);
-        $request->initForward();
-        $request->setActionName('placeOrder');
+        $this->registerShortcutAttempt('5O190127TN364715T');
 
-        $this->createSubject($request, false)->placeOrderAction();
+        $response = $this->dispatchGet('approve', [
+            'token' => '5O190127TN364715T',
+            'form_key' => Mage::getSingleton('core/session')->getFormKey(),
+        ]);
 
-        self::assertSame([self::INVALID_FORM_KEY], $this->getErrors(Mage::getSingleton('paypal/session')));
+        self::assertStringContainsString('checkout/cart', $this->getRedirectLocation($response));
     }
 
     /**
      * @group Controller
      */
-    public function testCheckedReturnWaivesTheFormKeyOnce(): void
+    public function testReturnFromPaypalRedirectsToAReviewUrlWithoutTheFormKey(): void
     {
-        $request = $this->createRequest('return', 'GET', null);
-        $request->setQuery('retry_authorization', 'true');
-        $request->setQuery('token', self::SESSION_TOKEN);
-        Mage::getSingleton('paypal/session')->setExpressCheckoutToken(self::SESSION_TOKEN);
-        Mage::getSingleton('checkout/session')->setPaypalTransactionData(['transaction_id' => 'O-1']);
-        $this->createSubject($request, false)->returnAction();
-        $forwarded = $this->getMockBuilder(Subject::class)
-            ->setConstructorArgs([$request, new Mage_Core_Controller_Response_Http()])
-            ->onlyMethods(['_initCheckout'])
-            ->getMock();
-        $forwarded->expects(self::once())->method('_initCheckout')->willThrowException(new Error(self::PASSED_GUARD));
-        try {
-            $forwarded->placeOrderAction();
-            self::fail('The forwarded return did not reach the checkout');
-        } catch (Error $error) {
-            self::assertSame(self::PASSED_GUARD, $error->getMessage());
-        }
+        $this->registerPaypalOrder('5O190127TN364715T', $this->approvedOrderDetails());
 
-        $this->createSubject($request, false)->placeOrderAction();
+        $location = $this->getRedirectLocation(
+            $this->dispatchGet('return', ['token' => '5O190127TN364715T'], $this->createSavelessQuote()),
+        );
 
-        self::assertSame([self::INVALID_FORM_KEY], $this->getErrors(Mage::getSingleton('paypal/session')));
+        self::assertStringContainsString('paypal/express/review', $location);
+        self::assertStringContainsString('5O190127TN364715T', $location);
+        self::assertStringNotContainsString('form_key', $location);
     }
 
     /**
-     * @return Iterator<string, array{(null|string), bool}>
-     */
-    public static function provideRetryAuthorizationRequests(): Iterator
-    {
-        yield 'no request token' => [null, false];
-        yield 'wrong request token' => ['EC-OTHER', false];
-        yield 'matching request token' => [self::SESSION_TOKEN, true];
-    }
-
-    /**
-     * @dataProvider provideRetryAuthorizationRequests
      * @group Controller
      */
-    public function testRetryAuthorizationRequiresTheExpressCheckoutToken(?string $requestToken, bool $forwarded): void
+    public function testReviewNeedsNoFormKeyAndDoesNotCallPaypal(): void
     {
-        Mage::getSingleton('paypal/session')->setExpressCheckoutToken(self::SESSION_TOKEN);
-        Mage::getSingleton('checkout/session')->setPaypalTransactionData(['transaction_id' => 'O-1']);
-        $request = $this->createRequest('return', 'GET', null);
-        $request->setQuery('retry_authorization', 'true');
-        if ($requestToken !== null) {
-            $request->setQuery('token', $requestToken);
-        }
+        $this->registerShortcutAttempt('5O190127TN364715T');
 
-        $subject = $this->createSubject($request, false);
-        $subject->returnAction();
+        $response = $this->dispatchGet('review', ['token' => '5O190127TN364715T']);
 
-        if ($forwarded) {
-            self::assertSame('placeOrder', $request->getActionName());
-            $this->createSubject($request, true)->placeOrderAction();
-            return;
-        }
-
-        self::assertSame('return', $request->getActionName());
-        self::assertTrue($subject->getResponse()->isRedirect());
-        $this->createSubject($request, false)->placeOrderAction();
-        self::assertSame([self::INVALID_FORM_KEY], $this->getErrors(Mage::getSingleton('paypal/session')));
+        self::assertStringNotContainsString('checkout/cart', $this->getRedirectLocation($response));
     }
 
     /**
-     * @return Iterator<string, array{string, (null|string), bool}>
-     */
-    public static function provideSaveShippingMethodRequests(): Iterator
-    {
-        yield 'POST without form key' => ['POST', null, false];
-        yield 'POST with wrong form key' => ['POST', 'wrong', false];
-        yield 'GET without form key' => ['GET', null, false];
-        yield 'POST with valid form key' => ['POST', 'valid', true];
-    }
-
-    /**
-     * @dataProvider provideSaveShippingMethodRequests
      * @group Controller
      */
-    public function testSaveShippingMethodRequiresFormKey(string $method, ?string $formKey, bool $allowed): void
+    public function testReturnFromReapprovalImportsTheAddressPaypalNowHolds(): void
     {
-        $request = $this->createRequest('saveShippingMethod', $method, $formKey);
-        $request->setParam('shipping_method', 'flatrate_flatrate');
+        $api = $this->registerPaypalOrder('5O190127TN364715T', $this->approvedOrderDetails());
+        $api->expects(self::once())->method('getOrderDetails')->with('5O190127TN364715T');
+        $quote = $this->createSavelessQuote();
 
-        $this->createSubject($request, $allowed)->saveShippingMethodAction();
+        $location = $this->getRedirectLocation($this->dispatchGet('return', ['token' => '5O190127TN364715T'], $quote));
 
-        self::assertSame([self::INVALID_FORM_KEY], $this->getErrors(Mage::getSingleton('paypal/session')));
+        self::assertStringContainsString('paypal/express/review', $location);
+        self::assertSame('95131', $quote->getShippingAddress()->getPostcode());
+        self::assertSame('San Jose', $quote->getShippingAddress()->getCity());
     }
 
     /**
-     * @return Iterator<string, array{(null|string), (null|string), bool}>
-     */
-    public static function provideReturnRequests(): Iterator
-    {
-        yield 'no session token, no request token' => [null, null, false];
-        yield 'no session token, request token' => [null, 'EC-OTHER', false];
-        yield 'session token, no request token' => ['EC-SESSION', null, false];
-        yield 'session token, wrong request token' => ['EC-SESSION', 'EC-OTHER', false];
-        yield 'session token, matching request token' => ['EC-SESSION', 'EC-SESSION', true];
-    }
-
-    /**
-     * @dataProvider provideReturnRequests
      * @group Controller
      */
-    public function testReturnRequiresTheExpressCheckoutToken(
-        ?string $sessionToken,
-        ?string $requestToken,
-        bool $allowed
-    ): void {
-        if ($sessionToken !== null) {
-            Mage::getSingleton('paypal/session')->setExpressCheckoutToken($sessionToken);
-        }
+    public function testReturnKeepingPaypalsTotalSaysPaypalConfirmedIt(): void
+    {
+        $api = $this->registerPaypalOrder('5O190127TN364715T', $this->approvedOrderDetails());
+        $api->expects(self::never())->method('patchOrder');
 
-        $request = $this->createRequest('return', 'GET', null);
-        if ($requestToken !== null) {
-            $request->setQuery('token', $requestToken);
-        }
+        $this->dispatchGet('return', ['token' => '5O190127TN364715T'], $this->createSavelessQuote());
 
-        $this->createSubject($request, $allowed)->returnAction();
-
-        self::assertSame([self::WRONG_TOKEN], $this->getErrors(Mage::getSingleton('checkout/session')));
+        $messages = Mage::getSingleton('checkout/session')->getMessages(true);
+        self::assertCount(0, $messages->getItemsByType(Mage_Core_Model_Message::NOTICE));
+        $successes = $messages->getItemsByType(Mage_Core_Model_Message::SUCCESS);
+        self::assertCount(1, $successes);
+        self::assertStringContainsString('PayPal has confirmed your updated total', (string) $successes[0]->getText());
     }
 
-    private function createRequest(string $action, string $method, ?string $formKey): Mage_Core_Controller_Request_Http
+    /**
+     * PayPal's re-approval page showed the old amount: the buyer approved that, not the total the address import made.
+     *
+     * @group Controller
+     */
+    public function testReturnThatChangesTheTotalAsksTheBuyerToReviewTheNewTotal(): void
     {
-        $_SERVER['REQUEST_METHOD'] = $method;
+        $details = $this->approvedOrderDetails();
+        $details['purchase_units'][0]['amount']['value'] = '37.06';
+        $api = $this->registerPaypalOrder('5O190127TN364715T', $details);
+        $api->expects(self::once())->method('patchOrder')->with('5O190127TN364715T');
+        $quote = $this->createSavelessQuote();
+
+        $location = $this->getRedirectLocation($this->dispatchGet('return', ['token' => '5O190127TN364715T'], $quote));
+
+        self::assertStringContainsString('paypal/express/review', $location);
+        $messages = Mage::getSingleton('checkout/session')->getMessages(true);
+        self::assertCount(0, $messages->getItemsByType(Mage_Core_Model_Message::SUCCESS));
+        $notices = $messages->getItemsByType(Mage_Core_Model_Message::NOTICE);
+        self::assertCount(1, $notices);
+        self::assertStringContainsString('shipping address you chose on PayPal', (string) $notices[0]->getText());
+        self::assertStringContainsString('$0.00', (string) $notices[0]->getText());
+    }
+
+    /**
+     * @group Controller
+     */
+    public function testReturnWithAnotherTokenImportsNothing(): void
+    {
+        $api = $this->registerPaypalOrder('5O190127TN364715T', []);
+        $api->expects(self::never())->method('getOrderDetails');
+        $quote = $this->createSavelessQuote();
+
+        $location = $this->getRedirectLocation($this->dispatchGet('return', ['token' => '9X000000AA0000000'], $quote));
+
+        self::assertStringContainsString('checkout/cart', $location);
+        self::assertNull($quote->getShippingAddress()->getPostcode());
+    }
+
+    /**
+     * @param  array<string, mixed>             $details
+     * @return Mage_Paypal_Model_Api&MockObject
+     */
+    private function registerPaypalOrder(string $orderId, array $details): Mage_Paypal_Model_Api
+    {
+        $response = $this->createMock(ApiResponse::class);
+        $response->method('isError')->willReturn(false);
+        $response->method('getBody')->willReturn((string) json_encode($details));
+
+        $api = $this->createMock(Mage_Paypal_Model_Api::class);
+        $api->method('setStore')->willReturnSelf();
+        $api->method('getOrderDetails')->willReturn($response);
+
+        $helper = $this->createMock(Mage_Paypal_Model_Helper::class);
+        $helper->method('getApi')->willReturn($api);
+        $state = $this->createMock(Mage_Paypal_Model_Express_ShortcutState::class);
+        $state->method('getOrderId')->willReturn($orderId);
+        $state->method('getReservedOrderId')->willReturn('100000001');
+        $state->method('getLockedCurrency')->willReturn('USD');
+
+        foreach ([
+            '_singleton/paypal/helper' => $helper,
+            '_singleton/paypal/express_shortcutState' => $state,
+            '_singleton/paypal/express_currencyLock' => $this->createMock(Mage_Paypal_Model_Express_CurrencyLock::class),
+        ] as $key => $value) {
+            Mage::unregister($key);
+            Mage::register($key, $value);
+        }
+
+        return $api;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function approvedOrderDetails(): array
+    {
+        return [
+            'id' => '5O190127TN364715T',
+            'status' => 'APPROVED',
+            'payer' => ['email_address' => 'buyer@example.com'],
+            'purchase_units' => [[
+                'invoice_id' => '100000001',
+                'reference_id' => '100000001',
+                'amount' => ['currency_code' => 'USD', 'value' => '0.00'],
+                'shipping' => [
+                    'name' => ['full_name' => 'Jane Buyer'],
+                    'address' => [
+                        'address_line_1' => '2211 North First Street',
+                        'admin_area_2' => 'San Jose',
+                        'admin_area_1' => 'CA',
+                        'postal_code' => '95131',
+                        'country_code' => 'US',
+                    ],
+                ],
+            ]],
+        ];
+    }
+
+    private function createSavelessQuote(): Mage_Sales_Model_Quote
+    {
+        $quote = $this->getMockBuilder(Mage_Sales_Model_Quote::class)->onlyMethods(['save'])->getMock();
+        $quote->setQuoteCurrencyCode('USD');
+
+        return $quote;
+    }
+
+    private function registerShortcutAttempt(string $orderId): void
+    {
+        $helper = $this->createMock(Mage_Paypal_Model_Helper::class);
+        $helper->expects(self::never())->method('getApi');
+        $state = $this->createMock(Mage_Paypal_Model_Express_ShortcutState::class);
+        $state->method('getOrderId')->willReturn($orderId);
+
+        foreach ([
+            '_singleton/paypal/helper' => $helper,
+            '_singleton/paypal/express_shortcutState' => $state,
+            '_singleton/paypal/express_currencyLock' => $this->createMock(Mage_Paypal_Model_Express_CurrencyLock::class),
+        ] as $key => $value) {
+            Mage::unregister($key);
+            Mage::register($key, $value);
+        }
+    }
+
+    /**
+     * @param 'approve'|'return'|'review' $action
+     * @param array<string, string>       $query
+     */
+    private function dispatchGet(string $action, array $query, ?Mage_Sales_Model_Quote $quote = null): Mage_Core_Controller_Response_Http
+    {
+        $_SERVER['REQUEST_METHOD'] = 'GET';
         $request = new Mage_Core_Controller_Request_Http('http://localhost/paypal/express/' . $action);
-        $request->setModuleName('paypal');
-        $request->setControllerName('express');
-        $request->setActionName($action);
-        if ($formKey !== null) {
-            $value = $formKey === 'valid' ? Mage::getSingleton('core/session')->getFormKey() : 'wrong-form-key';
-            $method === 'POST' ? $request->setPost('form_key', $value) : $request->setQuery('form_key', $value);
+        $request->setModuleName('paypal')->setControllerName('express')->setActionName($action);
+        foreach ($query as $name => $value) {
+            $_GET[$name] = $value;
         }
 
-        return $request;
+        $response = new Mage_Core_Controller_Response_Http();
+        $subject = new Subject($request, $response);
+        $quote ??= Mage::getModel('sales/quote')->setQuoteCurrencyCode('USD');
+        (new ReflectionProperty($subject, '_quote'))->setValue($subject, $quote);
+        match ($action) {
+            'approve' => $subject->approveAction(),
+            'return' => $subject->returnAction(),
+            'review' => $subject->reviewAction(),
+        };
+
+        return $response;
     }
 
-    /**
-     * @return MockObject&Subject
-     */
-    private function createSubject(Mage_Core_Controller_Request_Http $request, bool $allowed): Subject
+    private function getRedirectLocation(Mage_Core_Controller_Response_Http $response): string
     {
-        $subject = $this->getMockBuilder(Subject::class)
-            ->setConstructorArgs([$request, new Mage_Core_Controller_Response_Http()])
-            ->onlyMethods(['_initCheckout'])
-            ->getMock();
-
-        if ($allowed) {
-            $subject->expects(self::once())->method('_initCheckout')->willThrowException(new Error(self::PASSED_GUARD));
-            $this->expectException(Error::class);
-            $this->expectExceptionMessage(self::PASSED_GUARD);
-        } else {
-            $subject->expects(self::never())->method('_initCheckout');
-        }
-
-        return $subject;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function getErrors(Mage_Core_Model_Session_Abstract $session): array
-    {
-        $errors = [];
-        foreach ($session->getMessages(true)->getItems() as $message) {
-            if ($message->getType() === Mage_Core_Model_Message::ERROR) {
-                $errors[] = $message->getText();
+        foreach ($response->getHeaders() as $header) {
+            if (strcasecmp((string) $header['name'], 'Location') === 0) {
+                return (string) $header['value'];
             }
         }
 
-        return $errors;
+        return '';
+    }
+
+    private function findSalableSimpleProduct(): Mage_Catalog_Model_Product
+    {
+        $collection = Mage::getModel('catalog/product')->getCollection()
+            ->addAttributeToFilter('type_id', 'simple')
+            ->addAttributeToFilter('status', 1)
+            ->setPageSize(20);
+        foreach ($collection as $candidate) {
+            $product = Mage::getModel('catalog/product')->load($candidate->getId());
+            if ($product->isSalable() && !$product->getRequiredOptions()) {
+                return $product;
+            }
+        }
+
+        self::markTestSkipped('No salable simple product without required options in this instance.');
     }
 }
