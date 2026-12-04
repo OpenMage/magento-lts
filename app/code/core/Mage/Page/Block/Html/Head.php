@@ -296,12 +296,12 @@ class Mage_Page_Block_Html_Head extends Mage_Core_Block_Template
         $html = '';
         foreach ($staticAssets as [$params, $name]) {
             $params = trim($params);
-            $html .= sprintf($format, $baseJsUrl . $name, !empty($params) ? ' ' . $params : '');
+            $html .= sprintf($format, $baseJsUrl . $name, $params !== '' && $params !== '0' ? ' ' . $params : '');
         }
 
         foreach ($skinAssets as [$params, $name]) {
             $params = trim($params);
-            $html .= sprintf($format, $designPackage->getSkinUrl($name, []), !empty($params) ? ' ' . $params : '');
+            $html .= sprintf($format, $designPackage->getSkinUrl($name, []), $params !== '' && $params !== '0' ? ' ' . $params : '');
         }
 
         return $html;
