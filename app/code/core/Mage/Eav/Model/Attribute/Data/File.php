@@ -85,28 +85,13 @@ class Mage_Eav_Model_Attribute_Data_File extends Mage_Eav_Model_Attribute_Data_A
     {
         $label  = $this->getAttribute()->getStoreLabel();
         $rules  = $this->getAttribute()->getValidateRules();
-        $extension  = pathinfo($value['name'], PATHINFO_EXTENSION);
 
-        if (!empty($rules['file_extensions'])) {
-            $extensions = explode(',', $rules['file_extensions']);
-            $extensions = array_map(trim(...), $extensions);
-            if (!in_array($extension, $extensions)) {
-                return [
-                    Mage::helper('eav')->__('"%s" is not a valid file extension.', $label),
-                ];
-            }
+        $errors = $this->validateFileName((string) $value['name'], (string) $label);
+        if ($errors !== []) {
+            return $errors;
         }
 
-        /**
-         * Check protected file extension
-         */
-        /** @var Mage_Core_Model_File_Validator_NotProtectedExtension $validator */
-        $validator = Mage::getSingleton('core/file_validator_notProtectedExtension');
-        if (!$validator->isValid($extension)) {
-            return $validator->getMessages();
-        }
-
-        if (!is_uploaded_file($value['tmp_name'])) {
+        if (!$this->isUploadedFile((string) $value['tmp_name'])) {
             return [
                 Mage::helper('eav')->__('"%s" is not a valid file.', $label),
             ];
@@ -122,6 +107,80 @@ class Mage_Eav_Model_Attribute_Data_File extends Mage_Eav_Model_Attribute_Data_A
         }
 
         return [];
+    }
+
+    /**
+     * Whether the file was uploaded with the request
+     */
+    protected function isUploadedFile(string $tmpName): bool
+    {
+        return is_uploaded_file($tmpName);
+    }
+
+    /**
+     * Check the extensions of an uploaded file name
+     *
+     * With a "file_extensions" validate rule the extension must be listed, in any letter case. Without one, a
+     * name with any active-content extension (Mage_Core_Helper_File::ACTIVE_CONTENT_EXTENSIONS) is refused,
+     * since the file is stored under the name it was uploaded with; an attribute that lists such a type
+     * explicitly still accepts it. Protected extensions are always refused.
+     *
+     * @param  null|string  $storedExtension the extension the file is stored with when it is not the extension of
+     *                                       its name; the allow-list is checked against it
+     * @return list<string> error messages, empty when the name is accepted
+     */
+    protected function validateFileName(string $fileName, string $label, ?string $storedExtension = null): array
+    {
+        $rules      = $this->getAttribute()->getValidateRules();
+        $extension  = pathinfo($fileName, PATHINFO_EXTENSION);
+
+        if (!empty($rules['file_extensions'])) {
+            if (!$this->isAllowedFileExtension($storedExtension ?? $extension, (string) $rules['file_extensions'])) {
+                return [
+                    Mage::helper('eav')->__('"%s" is not a valid file extension.', $label),
+                ];
+            }
+        } elseif (Mage::helper('core/file')->hasActiveContentExtension($fileName)) {
+            return [
+                Mage::helper('eav')->__('"%s" is not a valid file extension.', $label),
+            ];
+        }
+
+        /**
+         * Check protected file extension
+         */
+        /** @var Mage_Core_Model_File_Validator_NotProtectedExtension $validator */
+        $validator = Mage::getSingleton('core/file_validator_notProtectedExtension');
+        if (!$validator->isValid($extension)) {
+            return array_values($validator->getMessages());
+        }
+
+        return [];
+    }
+
+    /**
+     * Whether a "file_extensions" validate rule lists the extension, ignoring letter case
+     *
+     * @param string $allowList comma-separated extensions
+     */
+    protected function isAllowedFileExtension(string $extension, string $allowList): bool
+    {
+        $allowed = array_map(
+            static fn(string $allowedExtension): string => strtolower(trim($allowedExtension)),
+            explode(',', $allowList),
+        );
+
+        return in_array(strtolower($extension), $allowed, true);
+    }
+
+    /**
+     * The name an uploaded file is stored under, before the uploader makes it unique
+     *
+     * @param array<string, mixed> $value the uploaded file, as in $_FILES
+     */
+    protected function getUploadFileName(array $value): string
+    {
+        return (string) $value['name'];
     }
 
     /**
@@ -220,7 +279,7 @@ class Mage_Eav_Model_Attribute_Data_File extends Mage_Eav_Model_Attribute_Data_A
                 $uploader->setFilesDispersion(true);
                 $uploader->setFilenamesCaseSensitivity(false);
                 $uploader->setAllowRenameFiles(true);
-                $uploader->save($path, $value['name']);
+                $uploader->save($path, $this->getUploadFileName($value));
                 $fileName = $uploader->getUploadedFileName();
                 $this->getEntity()->setData($attribute->getAttributeCode(), $fileName);
             } catch (Exception $exception) {

@@ -15,6 +15,22 @@
 class Mage_Eav_Model_Attribute_Data_Image extends Mage_Eav_Model_Attribute_Data_File
 {
     /**
+     * Accepted image types (IMAGETYPE_* as getimagesize() detects them) and the extension a file of the type is
+     * stored with
+     */
+    protected const IMAGE_TYPE_EXTENSIONS = [
+        IMAGETYPE_GIF   => 'gif',
+        IMAGETYPE_JPEG  => 'jpg',
+        IMAGETYPE_PNG   => 'png',
+        IMAGETYPE_WEBP  => 'webp',
+    ];
+
+    /**
+     * Other extensions of JPEG images, which an allow-list may name instead of "jpg"
+     */
+    protected const JPEG_EXTENSION_ALIASES = ['jpeg', 'jpe'];
+
+    /**
      * Validate file by attribute validate rules
      * Return array of errors
      *
@@ -31,29 +47,24 @@ class Mage_Eav_Model_Attribute_Data_Image extends Mage_Eav_Model_Attribute_Data_
 
         $imageProp = @getimagesize($value['tmp_name']);
 
-        if (!is_uploaded_file($value['tmp_name']) || !$imageProp) {
+        if (!$this->isUploadedFile((string) $value['tmp_name']) || !$imageProp) {
             return [
                 Mage::helper('eav')->__('"%s" is not a valid file', $label),
             ];
         }
 
-        $allowImageTypes = [
-            1   => 'gif',
-            2   => 'jpg',
-            3   => 'png',
-            18  => 'webp',
-        ];
-
-        if (!isset($allowImageTypes[$imageProp[2]])) {
+        $storedExtension = self::IMAGE_TYPE_EXTENSIONS[$imageProp[2]] ?? null;
+        if ($storedExtension === null) {
             return [
                 Mage::helper('eav')->__('"%s" is not a valid image format', $label),
             ];
         }
 
-        // modify image name
-        $extension  = pathinfo($value['name'], PATHINFO_EXTENSION);
-        if ($extension != $allowImageTypes[$imageProp[2]]) {
-            $value['name'] = pathinfo($value['name'], PATHINFO_FILENAME) . '.' . $allowImageTypes[$imageProp[2]]; /** @phpstan-ignore assign.unused */
+        // the same extension rules as any file attribute, but the allow-list applies to the extension of the
+        // detected image type, which the file is stored with (see getUploadFileName())
+        $fileNameErrors = $this->validateFileName((string) $value['name'], $label, $storedExtension);
+        if ($fileNameErrors !== []) {
+            return $fileNameErrors;
         }
 
         $errors = [];
@@ -75,5 +86,53 @@ class Mage_Eav_Model_Attribute_Data_Image extends Mage_Eav_Model_Attribute_Data_
         }
 
         return $errors;
+    }
+
+    /**
+     * Whether a "file_extensions" validate rule lists the extension, ignoring letter case
+     *
+     * A JPEG image is stored as "jpg", so an allow-list that names JPEG by another of its extensions accepts it.
+     */
+    #[Override]
+    protected function isAllowedFileExtension(string $extension, string $allowList): bool
+    {
+        if (parent::isAllowedFileExtension($extension, $allowList)) {
+            return true;
+        }
+
+        if (strtolower($extension) !== self::IMAGE_TYPE_EXTENSIONS[IMAGETYPE_JPEG]) {
+            return false;
+        }
+
+        foreach (self::JPEG_EXTENSION_ALIASES as $alias) {
+            if (parent::isAllowedFileExtension($alias, $allowList)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The uploaded name with the extension of the detected image type, so the file is served as that type
+     *
+     * @SuppressWarnings("PHPMD.ErrorControlOperator")
+     */
+    #[Override]
+    protected function getUploadFileName(array $value): string
+    {
+        $fileName = parent::getUploadFileName($value);
+        $imageProp = @getimagesize((string) $value['tmp_name']);
+        $extension = $imageProp === false ? null : (self::IMAGE_TYPE_EXTENSIONS[$imageProp[2]] ?? null);
+        if ($extension === null) {
+            // validation refuses such a file, so it is not stored
+            Mage::throwException(Mage::helper('eav')->__('"%s" is not a valid image format', $this->getAttribute()->getStoreLabel()));
+        }
+
+        if (pathinfo($fileName, PATHINFO_EXTENSION) === $extension) {
+            return $fileName;
+        }
+
+        return pathinfo($fileName, PATHINFO_FILENAME) . '.' . $extension;
     }
 }

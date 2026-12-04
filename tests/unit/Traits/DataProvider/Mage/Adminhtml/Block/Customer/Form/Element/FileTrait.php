@@ -11,4 +11,14 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\Customer\Form\Element;
 
-trait FileTrait {}
+use Generator;
+
+trait FileTrait
+{
+    public static function providePreviewUrlParams(): Generator
+    {
+        yield 'customer attribute' => [[], 'customer'];
+        yield 'customer address attribute' => [['entity' => 'customer_address'], 'customer_address'];
+        yield 'no attribute' => [[], null];
+    }
+}
