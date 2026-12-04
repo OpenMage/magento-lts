@@ -152,6 +152,25 @@ final class NetworkTest extends OpenMageTest
         self::assertFalse($subject->isSameAddress('localhost', 'localhost'));
     }
 
+    /**
+     * @group Helper
+     */
+    public function testGetComparableAddress(): void
+    {
+        $subject = $this->getSubject();
+
+        self::assertSame(inet_pton('203.0.113.50'), $subject->getComparableAddress(' 203.0.113.50 '));
+        self::assertSame(inet_pton('203.0.113.50'), $subject->getComparableAddress('::ffff:203.0.113.50'));
+        self::assertSame(inet_pton('203.0.113.50'), $subject->getComparableAddress('[::ffff:cb00:7132]'));
+        self::assertSame(inet_pton('2001:db8::1'), $subject->getComparableAddress('2001:0DB8:0:0:0:0:0:1'));
+        self::assertSame(inet_pton('2001:db8::1'), $subject->getComparableAddress('[2001:db8::1]'));
+        // Only the IPv4-mapped form names the same host; other IPv6 forms that embed an IPv4 address do not
+        self::assertSame(inet_pton('64:ff9b::cb00:7132'), $subject->getComparableAddress('64:ff9b::203.0.113.50'));
+        self::assertNull($subject->getComparableAddress(''));
+        self::assertNull($subject->getComparableAddress('localhost'));
+        self::assertNull($subject->getComparableAddress('2130706433'));
+    }
+
     private function getSubject(): Subject
     {
         /** @var Subject $helper */

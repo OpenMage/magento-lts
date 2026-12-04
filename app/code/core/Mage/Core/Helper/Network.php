@@ -71,6 +71,11 @@ class Mage_Core_Helper_Network extends Mage_Core_Helper_Abstract
         'fc00::/7',
     ];
 
+    /**
+     * First 12 bytes of an IPv4-mapped IPv6 address (::ffff:0:0/96)
+     */
+    protected const IPV4_MAPPED_PREFIX = "\0\0\0\0\0\0\0\0\0\0\xff\xff";
+
     protected $_moduleName = 'Mage_Core';
 
     /**
@@ -120,6 +125,36 @@ class Mage_Core_Helper_Network extends Mage_Core_Helper_Abstract
     {
         return $class === self::ADDRESS_PUBLIC
             || ($class === self::ADDRESS_PRIVATE && $allowPrivateNetwork);
+    }
+
+    /**
+     * Binary form of an IP address in which every notation of the same host is equal, or null when it is not
+     * an IP address
+     *
+     * For matching a client address against a configured list. IPv6 addresses may be given with or without
+     * brackets, and an IPv4-mapped IPv6 address (::ffff:0:0/96) is reduced to its IPv4 address, since a
+     * dual-stack server reports IPv4 clients that way. isSameAddress() instead compares the exact address a
+     * connection used.
+     *
+     * @return null|string 4 byte in_addr or 16 byte in_addr6
+     */
+    public function getComparableAddress(string $address): ?string
+    {
+        $address = trim(trim($address), '[]');
+        if (filter_var($address, FILTER_VALIDATE_IP) === false) {
+            return null;
+        }
+
+        $packed = inet_pton($address);
+        if ($packed === false) {
+            return null;
+        }
+
+        if (strlen($packed) === 16 && str_starts_with($packed, self::IPV4_MAPPED_PREFIX)) {
+            return substr($packed, 12);
+        }
+
+        return $packed;
     }
 
     /**
@@ -233,7 +268,7 @@ class Mage_Core_Helper_Network extends Mage_Core_Helper_Abstract
     protected function _getEmbeddedIpv4(string $packed): ?string
     {
         // ::ffff:0:0/96 IPv4-mapped
-        if (str_starts_with($packed, str_repeat("\0", 10) . "\xff\xff")) {
+        if (str_starts_with($packed, self::IPV4_MAPPED_PREFIX)) {
             return substr($packed, 12, 4);
         }
 

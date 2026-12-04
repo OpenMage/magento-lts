@@ -3027,11 +3027,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Data.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $haystack of function in_array expects array, list<string>|false given.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Data.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $callback of function array_filter expects (callable(string): bool)|null, Closure(string, string=): string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/EnvironmentConfigLoader.php',
