@@ -22,6 +22,19 @@ class Mage_Core_Helper_Url_Rewrite extends Mage_Core_Helper_Abstract
     // Too many slashes in a row of request path, e.g. '///foo//'
     public const VERR_ANCHOR = 2;      // Anchor is not supported in request path, e.g. 'foo#bar'
 
+    public const VERR_CHARACTERS = 3;  // Character not allowed in request path, e.g. 'foo"bar' or 'foo&apos;bar'
+
+    /**
+     * Refused in a request path or suffix: whitespace and control characters, quotes, angle brackets, backslashes,
+     * backticks, and an HTML character reference ("&#39;", "&#39", "&apos;") anywhere. A URL printed into an HTML
+     * attribute turns a character reference into the character it stands for. Browsers percent-encode the other
+     * characters, except the apostrophe, which the store's own links encode. A bare ampersand stays allowed, in
+     * the path ("shoes&boots.html", which browsers send as it is) and between query parameters ("page.php?a=1&b=2"):
+     * the few named references that a semicolon-less "&name" can still stand for ("&quot", "&lt") decode to no
+     * apostrophe or backslash, so they cannot end a single-quoted JavaScript string.
+     */
+    public const REQUEST_PATH_INVALID_PATTERN = '/[\x00-\x20\x7F"\'<>\\\\`]|&(?:#|[a-z][a-z0-9]*;)/i';
+
     /**
      * Allowed request path length
      */
@@ -43,6 +56,13 @@ class Mage_Core_Helper_Url_Rewrite extends Mage_Core_Helper_Abstract
         if (strlen($requestPath) > self::TARGET_PATH_ALLOWED_LENGTH) {
             throw new Mage_Core_Exception(
                 $this->__('Request path length exceeds allowed %s symbols.', self::TARGET_PATH_ALLOWED_LENGTH),
+            );
+        }
+
+        if (preg_match(self::REQUEST_PATH_INVALID_PATTERN, $requestPath) === 1) {
+            throw new Mage_Core_Exception(
+                $this->__('Request path cannot contain whitespace, control characters, quotes, angle brackets, backslashes, backticks, or HTML character references.'),
+                self::VERR_CHARACTERS,
             );
         }
 
@@ -95,6 +115,8 @@ class Mage_Core_Helper_Url_Rewrite extends Mage_Core_Helper_Abstract
                     throw new Mage_Core_Exception($this->__('Two and more slashes together are not permitted in url rewrite suffix'), $exception->getCode(), $exception);
                 case self::VERR_ANCHOR:
                     throw new Mage_Core_Exception($this->__('Anchor symbol (#) is not supported in url rewrite suffix'), $exception->getCode(), $exception);
+                case self::VERR_CHARACTERS:
+                    throw new Mage_Core_Exception($this->__('Url rewrite suffix cannot contain whitespace, control characters, quotes, angle brackets, backslashes, backticks, or HTML character references.'), $exception->getCode(), $exception);
             }
 
             throw $exception;
