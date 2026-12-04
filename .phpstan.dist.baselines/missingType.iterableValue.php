@@ -25282,11 +25282,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Widget/Instance.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Widget_Model_Widget_Instance::getWidgetParameters() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Widget/Instance.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Widget_Model_Widget_Instance::getWidgetSupportedBlocks() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Widget/Instance.php',
