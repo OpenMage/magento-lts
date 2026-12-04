@@ -23,6 +23,13 @@ class Mage_Adminhtml_CustomerController extends Mage_Adminhtml_Controller_Action
     public const ADMIN_RESOURCE = 'customer/manage';
 
     /**
+     * Entity types whose file and image attribute values viewfile serves. The files of each are stored under
+     * media/<entity type code>, see Mage_Eav_Model_Attribute_Data_File::compactValue(); the web server must
+     * not serve these directories.
+     */
+    protected const VIEW_FILE_ENTITY_TYPES = ['customer', 'customer_address'];
+
+    /**
      * @inheritDoc
      */
     #[Override]
@@ -894,7 +901,11 @@ class Mage_Adminhtml_CustomerController extends Mage_Adminhtml_Controller_Action
             return;
         }
 
-        $path = Mage::getBaseDir('media') . DS . 'customer';
+        $path = $this->getViewFileDirectory();
+        if ($path === null) {
+            $this->norouteAction();
+            return;
+        }
 
         $ioFile = new Varien_Io_File();
         $ioFile->open(['path' => $path]);
@@ -944,6 +955,20 @@ class Mage_Adminhtml_CustomerController extends Mage_Adminhtml_Controller_Action
         }
 
         exit();
+    }
+
+    /**
+     * The media directory viewfile reads from: the one of the entity type the "entity" parameter names, customer
+     * by default, or null for an entity type it does not serve
+     */
+    protected function getViewFileDirectory(): ?string
+    {
+        $entityType = $this->getRequest()->getParam('entity', 'customer');
+        if (!is_string($entityType) || !in_array($entityType, self::VIEW_FILE_ENTITY_TYPES, true)) {
+            return null;
+        }
+
+        return Mage::getBaseDir('media') . DS . $entityType;
     }
 
     /**

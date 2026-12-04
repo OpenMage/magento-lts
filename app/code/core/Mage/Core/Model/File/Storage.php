@@ -40,7 +40,7 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
      * Media directories that hold private files (customer uploads, downloadable products, import files).
      * get.php never serves files under them, whatever allowed_resources lists.
      */
-    public const SCRIPT_DENIED_RESOURCES = ['custom_options', 'customer', 'downloadable', 'import'];
+    public const SCRIPT_DENIED_RESOURCES = ['custom_options', 'customer', 'customer_address', 'downloadable', 'import'];
 
     /**
      * Prefix of model events names

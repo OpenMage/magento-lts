@@ -39,6 +39,9 @@ final class FileExtensionsTest extends OpenMageTest
         yield 'xml' => ['xml'];
         yield 'xsl' => ['xsl'];
         yield 'xslt' => ['xslt'];
+        yield 'shtml' => ['shtml'];
+        yield 'xhtm' => ['xhtm'];
+        yield 'rss' => ['rss'];
     }
 
     /**
