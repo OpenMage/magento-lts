@@ -197,10 +197,8 @@ class Mage_Core_Model_Email_Queue extends Mage_Core_Model_Abstract
         foreach ($collection as $message) {
             if ($message->getId()) {
                 $parameters = new Varien_Object($message->getMessageParameters());
-                if ($parameters->getReturnPathEmail() !== null) {
-                    $mailTransport = new Zend_Mail_Transport_Sendmail('-f' . $parameters->getReturnPathEmail());
-                    Zend_Mail::setDefaultTransport($mailTransport);
-                }
+                // Passed to this message only, not set as the default transport, so the envelope sender does not carry over to later messages
+                $returnPathTransport = Mage_Core_Model_Email_Transport::createForReturnPath($parameters->getReturnPathEmail());
 
                 $mailer = new Zend_Mail('utf-8');
                 foreach ($message->getRecipients() as $recipient) {
@@ -237,6 +235,8 @@ class Mage_Core_Model_Email_Queue extends Mage_Core_Model_Abstract
 
                     if ($transport->getTransport()) {
                         $mailer->send($transport->getTransport());
+                    } elseif ($returnPathTransport instanceof Mage_Core_Model_Email_Transport) {
+                        $mailer->send($returnPathTransport);
                     } else {
                         $mailer->send();
                     }

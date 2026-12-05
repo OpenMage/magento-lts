@@ -74,7 +74,7 @@ abstract class Mage_Paypal_Controller_Express_Abstract extends Mage_Core_Control
             }
 
             $customer = Mage::getSingleton('customer/session')->getCustomer();
-            $quoteCheckoutMethod = $this->_getQuote()->getCheckoutMethod();
+            $quoteCheckoutMethod = Mage::helper('checkout')->getQuoteCheckoutMethod($this->_getQuote());
             if ($customer && $customer->getId()) {
                 $this->_checkout->setCustomerWithAddressChange(
                     $customer,

@@ -42,7 +42,7 @@ class Mage_Checkout_Block_Onepage_Shipping extends Mage_Checkout_Block_Onepage_A
      */
     public function getMethod()
     {
-        return $this->getQuote()->getCheckoutMethod();
+        return $this->helper('checkout')->getQuoteCheckoutMethod($this->getQuote());
     }
 
     /**
