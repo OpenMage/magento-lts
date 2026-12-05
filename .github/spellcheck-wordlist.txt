@@ -81,8 +81,10 @@ SKUs
 SMTP
 SSL
 Symfony
+syslog
 TinyMCE
 toc
+UDP
 URI
 un
 Varien
