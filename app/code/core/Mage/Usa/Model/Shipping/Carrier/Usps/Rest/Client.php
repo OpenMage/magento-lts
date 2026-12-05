@@ -293,7 +293,6 @@ class Mage_Usa_Model_Shipping_Carrier_Usps_Rest_Client
         $responseBody = curl_exec($curl);
         $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $curlError = curl_error($curl);
-        curl_close($curl);
 
         if ($responseBody === false) {
             $this->_log('error', ['curl_error' => $curlError]);

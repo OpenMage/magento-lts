@@ -4562,11 +4562,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Media/Model/File/Image.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $image of function imagedestroy expects GdImage, GdImage|resource given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Media/Model/File/Image.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $image of function imagegif expects GdImage, GdImage|resource given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Media/Model/File/Image.php',
@@ -8348,11 +8343,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $image of function imagecolorstotal expects GdImage, GdImage|resource given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Gd2.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $image of function imagedestroy expects GdImage, GdImage|resource given.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Gd2.php',
 ];
