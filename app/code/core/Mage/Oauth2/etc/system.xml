@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Academic Free License (AFL 3.0)
+ * @package    Mage_Oauth2
+ */
+-->
+<config>
+    <sections>
+        <oauth2 translate="label" module="oauth2">
+            <label>OAuth 2.0</label>
+            <tab>service</tab>
+            <sort_order>301</sort_order>
+            <show_in_default>1</show_in_default>
+            <show_in_website>0</show_in_website>
+            <show_in_store>0</show_in_store>
+            <groups>
+                <token translate="label">
+                    <label>Access Tokens</label>
+                    <sort_order>10</sort_order>
+                    <show_in_default>1</show_in_default>
+                    <show_in_website>0</show_in_website>
+                    <show_in_store>0</show_in_store>
+                    <fields>
+                        <lifetime translate="label comment">
+                            <label>Access Token Lifetime (hours)</label>
+                            <comment>1 to 720 hours. Applies to tokens issued after the change.</comment>
+                            <sort_order>10</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>0</show_in_website>
+                            <show_in_store>0</show_in_store>
+                            <validate>required-entry validate-digits validate-digits-range digits-range-1-720</validate>
+                        </lifetime>
+                    </fields>
+                </token>
+            </groups>
+        </oauth2>
+    </sections>
+</config>
