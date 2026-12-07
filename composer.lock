@@ -2636,16 +2636,16 @@
         },
         {
             "name": "nnnick/chartjs",
-            "version": "v4.6.1",
+            "version": "v4.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/chartjs/Chart.js.git",
-                "reference": "76d8cf895a7485dc838c90ef37e2bc9d9e388fcb"
+                "reference": "281a6c07d504a7dab8831faae611e471fcd6d353"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/chartjs/Chart.js/zipball/76d8cf895a7485dc838c90ef37e2bc9d9e388fcb",
-                "reference": "76d8cf895a7485dc838c90ef37e2bc9d9e388fcb",
+                "url": "https://api.github.com/repos/chartjs/Chart.js/zipball/281a6c07d504a7dab8831faae611e471fcd6d353",
+                "reference": "281a6c07d504a7dab8831faae611e471fcd6d353",
                 "shasum": ""
             },
             "require": {
@@ -2675,9 +2675,9 @@
             ],
             "support": {
                 "issues": "https://github.com/chartjs/Chart.js/issues",
-                "source": "https://github.com/chartjs/Chart.js/tree/v4.6.1"
+                "source": "https://github.com/chartjs/Chart.js/tree/v4.6.2"
             },
-            "time": "2026-10-22T17:12:42+00:00"
+            "time": "2026-11-23T19:17:10+00:00"
         },
         {
             "name": "openmage/composer-plugin",
