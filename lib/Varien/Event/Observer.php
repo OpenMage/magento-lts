@@ -89,7 +89,6 @@ class Varien_Event_Observer extends Varien_Object
     }
 
     /**
-     * @param        $data
      * @return $this
      */
     public function setCallback($data)

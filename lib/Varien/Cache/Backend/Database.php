@@ -230,7 +230,6 @@ class Varien_Cache_Backend_Database extends Zend_Cache_Backend implements Zend_C
     /**
      * Delete cache rows from Data table
      *
-     * @param                       $cacheIdsToRemove
      * @return int
      * @throws Zend_Cache_Exception
      */
@@ -242,7 +241,6 @@ class Varien_Cache_Backend_Database extends Zend_Cache_Backend implements Zend_C
     /**
      * Delete cache rows from Tags table
      *
-     * @param                       $cacheIdsToRemove
      * @return int
      * @throws Zend_Cache_Exception
      */

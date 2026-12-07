@@ -219,7 +219,6 @@ class Varien_Filter_Template implements Zend_Filter_Interface
      * Mage_Sales_Model_Order::sales_email/order/template. This directive is useful to include things like a global
      * header/footer.
      *
-     * @param               $construction
      * @return mixed|string
      */
     public function templateDirective($construction)

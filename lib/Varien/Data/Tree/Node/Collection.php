@@ -26,7 +26,6 @@ class Varien_Data_Tree_Node_Collection implements ArrayAccess, IteratorAggregate
 
     /**
      * Varien_Data_Tree_Node_Collection constructor.
-     * @param $container
      */
     public function __construct($container)
     {
@@ -137,7 +136,6 @@ class Varien_Data_Tree_Node_Collection implements ArrayAccess, IteratorAggregate
     }
 
     /**
-     * @param                             $nodeId
      * @return null|Varien_Data_Tree_Node
      */
     public function searchById($nodeId)
