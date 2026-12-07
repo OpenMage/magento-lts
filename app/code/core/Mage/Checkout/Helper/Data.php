@@ -168,6 +168,12 @@ class Mage_Checkout_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Send email id payment was failed
      *
+     * The email is HTML, so the text variables (customer name and email, failure reason, method titles and
+     * product names) are passed HTML-escaped, which also protects custom templates copied from an older
+     * default. escapeHtml() does not re-encode existing entities, so a template that escapes them again with
+     * {{htmlescape}} prints them unchanged. Invalid UTF-8, which escaping would turn into an empty string, is
+     * replaced first, so a gateway message in another encoding still reaches the store owner.
+     *
      * @param  Mage_Sales_Model_Quote $checkout
      * @param  string                 $message
      * @param  string                 $checkoutType
@@ -178,6 +184,8 @@ class Mage_Checkout_Helper_Data extends Mage_Core_Helper_Abstract
         $translate = Mage::getSingleton('core/translate');
         /** @var Mage_Core_Model_Translate $translate */
         $translate->setTranslateInline(false);
+
+        $escape = fn($text): string => (string) $this->escapeHtml(mb_scrub((string) $text, 'UTF-8'));
 
         $mailTemplate = Mage::getModel('core/email_template');
         /** @var Mage_Core_Model_Email_Template $mailTemplate */
@@ -221,7 +229,7 @@ class Mage_Checkout_Helper_Data extends Mage_Core_Helper_Abstract
         $items = '';
         foreach ($checkout->getAllVisibleItems() as $item) {
             /** @var Mage_Sales_Model_Quote_Item $item */
-            $items .= $item->getProduct()->getName() . '  x ' . $item->getQty() . '  '
+            $items .= $escape($item->getProduct()->getName()) . '  x ' . $item->getQty() . '  '
                 . $checkout->getStoreCurrencyCode() . ' '
                 . $item->getProduct()->getFinalPrice($item->getQty()) . "\n";
         }
@@ -236,15 +244,15 @@ class Mage_Checkout_Helper_Data extends Mage_Core_Helper_Abstract
                     $recipient['email'],
                     $recipient['name'],
                     [
-                        'reason'          => $message,
+                        'reason'          => $escape($message),
                         'checkoutType'    => $checkoutType,
                         'dateAndTime'     => Mage::app()->getLocale()->date(),
-                        'customer'        => Mage::helper('customer')->getFullCustomerName($checkout),
-                        'customerEmail'   => $checkout->getCustomerEmail(),
+                        'customer'        => $escape(Mage::helper('customer')->getFullCustomerName($checkout)),
+                        'customerEmail'   => $escape($checkout->getCustomerEmail()),
                         'billingAddress'  => $checkout->getBillingAddress(),
                         'shippingAddress' => $checkout->getShippingAddress(),
-                        'shippingMethod'  => Mage::getStoreConfig('carriers/' . $shippingMethod . '/title'),
-                        'paymentMethod'   => Mage::getStoreConfig('payment/' . $paymentMethod . '/title'),
+                        'shippingMethod'  => $escape(Mage::getStoreConfig('carriers/' . $shippingMethod . '/title')),
+                        'paymentMethod'   => $escape(Mage::getStoreConfig('payment/' . $paymentMethod . '/title')),
                         'items'           => nl2br($items),
                         'total'           => $total,
                     ],
