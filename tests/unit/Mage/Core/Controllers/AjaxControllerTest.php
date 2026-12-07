@@ -17,7 +17,10 @@ use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
 use Mage_Core_Model_App;
 use Mage_Core_Model_Config;
+use Mage_Core_Model_Resource_Translate;
 use Mage_Core_Model_Store;
+use Mage_Core_Model_Translate;
+use Mage_Core_Model_Translate_Expr;
 use Mage_Core_Model_Translate_Inline;
 use OpenMage\Tests\Unit\OpenMageTest;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -231,6 +234,133 @@ final class AjaxControllerTest extends OpenMageTest
         $model->processAjaxPost([['original' => self::ORIGINAL, 'custom' => 'Copy product']]);
 
         self::assertSame([], TranslateStringResourceSpy::$saved);
+    }
+
+    /**
+     * A translation of a plain-text string is saved as plain text that cannot end an HTML attribute; a translation of
+     * a string with markup keeps the markup the input filter allows
+     */
+    public function testStorefrontWriteSanitizesTheTranslation(): void
+    {
+        $this->useStore(self::FRONTEND_STORE_ID, true, false);
+        $markupOriginal = 'Mage_Captcha::<strong>Attention</strong>: Captcha is case sensitive.';
+
+        $result = $this->dispatch([
+            'form_key' => Mage::getSingleton('core/session')->getFormKey(),
+            'translate' => [
+                [
+                    'original' => 'Mage_Page::Account',
+                    'custom' => 'Account <a title="autofocus tabindex=1 onfocusin=alert(document.domain) x=">.</a>',
+                ],
+                ['original' => "Mage_Customer::Don't have an account?", 'custom' => "Vous n'avez pas de \"compte\" ?"],
+                ['original' => $markupOriginal, 'custom' => '<strong>Achtung</strong>: Groß-/Kleinschreibung "beachten"'],
+            ],
+        ]);
+
+        self::assertSame(['success' => true], $this->decode($result));
+        self::assertSame(
+            [
+                ['Mage_Page::Account', 'Account .', 0],
+                ["Mage_Customer::Don't have an account?", 'Vous n’avez pas de “compte” ?', 0],
+                [$markupOriginal, '<strong>Achtung</strong>: Groß-/Kleinschreibung "beachten"', 0],
+            ],
+            TranslateStringResourceSpy::$saved,
+        );
+    }
+
+    /**
+     * The admin endpoint, Mage_Adminhtml_AjaxController::translateAction(), passes its posts to this helper, which
+     * saves through the same model. The controller itself ends the request with exit(), so it is not dispatched here.
+     */
+    public function testAdminHelperWriteSanitizesTheTranslation(): void
+    {
+        $this->useStore(self::ADMIN_STORE_ID, false, true);
+
+        Mage::helper('core/translate')->apply(
+            [['original' => 'Mage_Adminhtml::User Menu', 'custom' => 'Menu <a title="x onfocus=alert(1) y=">.</a>']],
+            'adminhtml',
+        );
+
+        self::assertSame([['Mage_Adminhtml::User Menu', 'Menu .', 0]], TranslateStringResourceSpy::$saved);
+    }
+
+    /**
+     * A translation saved from the storefront for all store views (store 0) is loaded by the admin translator too,
+     * where an admin grid formats "Total %d records found" with the number of records. A "%c" conversion in it would
+     * print the character for that number (316 records: "<"), so it is saved to print literally.
+     */
+    public function testStorefrontWriteCannotFormatMarkupIntoAdminPages(): void
+    {
+        $this->useStore(self::FRONTEND_STORE_ID, true, false);
+        $original = 'Mage_Adminhtml::Total %d records found';
+
+        $this->dispatch([
+            'form_key' => Mage::getSingleton('core/session')->getFormKey(),
+            'translate' => [['original' => $original, 'custom' => 'Total %1$cimg src=x onerror=alert(1) x= records']],
+        ]);
+
+        self::assertSame([[$original, 'Total %%1$cimg src=x onerror=alert(1) x= records', 0]], TranslateStringResourceSpy::$saved);
+
+        $rows = [];
+        foreach (TranslateStringResourceSpy::$saved as [$string, $translation]) {
+            $rows[$string] = $translation;
+        }
+
+        $resource = new class extends Mage_Core_Model_Resource_Translate {
+            /** @var array<string, string> */
+            public array $rows = [];
+
+            /**
+             * @return array<string, string>
+             */
+            public function getTranslationArray($storeId = null, $locale = null)
+            {
+                return $this->rows;
+            }
+        };
+        $resource->rows = $rows;
+
+        $translator = new class extends Mage_Core_Model_Translate {
+            public Mage_Core_Model_Resource_Translate $resource;
+
+            public function getResource()
+            {
+                return $this->resource;
+            }
+
+            public function loadDbTranslation(): void
+            {
+                $this->_loadDbTranslation();
+            }
+        };
+        $translator->resource = $resource;
+        $translator->setConfig([Mage_Core_Model_Translate::CONFIG_KEY_AREA => 'adminhtml']);
+        $translator->loadDbTranslation();
+
+        self::assertSame(
+            'Total %1$cimg src=x onerror=alert(1) x= records',
+            $translator->translate([new Mage_Core_Model_Translate_Expr('Total %d records found', 'Mage_Adminhtml'), 316]),
+        );
+    }
+
+    /**
+     * The table holds 255 characters: a longer string could never be found again and is not saved, and a longer
+     * translation is cut before it is sanitized
+     */
+    public function testStorefrontWriteIsLimitedToTheColumnLength(): void
+    {
+        $this->useStore(self::FRONTEND_STORE_ID, true, false);
+        $long = 'Mage_Page::' . str_repeat('ä', 244);
+
+        $this->dispatch([
+            'form_key' => Mage::getSingleton('core/session')->getFormKey(),
+            'translate' => [
+                ['original' => $long . 'x', 'custom' => 'Konto'],
+                ['original' => $long, 'custom' => str_repeat('ö', 250) . '"abcde"'],
+            ],
+        ]);
+
+        self::assertSame([[$long, str_repeat('ö', 250) . '”abcd', 0]], TranslateStringResourceSpy::$saved);
     }
 
     /**
