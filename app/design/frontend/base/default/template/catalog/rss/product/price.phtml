@@ -79,7 +79,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
                     <span class="weee">(<small>
                             <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                                 <?php echo $_weeeSeparator; ?>
-                                <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo Mage::helper('core')::currency($_weeeTaxAttribute->getAmount(), true, true); ?>
+                                <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo Mage::helper('core')::currency($_weeeTaxAttribute->getAmount(), true, true); ?>
                                 <?php $_weeeSeparator = ' + '; ?>
                             <?php endforeach ?>
                         </small>)</span>
@@ -104,7 +104,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
                     <span class="weee">(<small>
                             <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                                 <?php echo $_weeeSeparator; ?>
-                                <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo Mage::helper('core')::currency($_weeeTaxAttribute->getAmount() + $_weeeTaxAttribute->getTaxAmount(), true, true); ?>
+                                <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo Mage::helper('core')::currency($_weeeTaxAttribute->getAmount() + $_weeeTaxAttribute->getTaxAmount(), true, true); ?>
                                 <?php $_weeeSeparator = ' + '; ?>
                             <?php endforeach ?>
                         </small>)</span>
@@ -118,7 +118,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
                     <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                         <span class="weee">
                         <small>
-                            <?php echo $_weeeTaxAttribute->getName(); ?>
+                            <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>
                             : <?php echo Mage::helper('core')::currency($_weeeTaxAttribute->getAmount() + $_weeeTaxAttribute->getTaxAmount(), true, true); ?>
                         </small>
                     </span>
@@ -159,7 +159,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
                     <span class="weee">(<small>
                             <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                                 <?php echo $_weeeSeparator; ?>
-                                <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo $_coreHelper::currency($_weeeTaxAttribute->getAmount() + ($_taxHelper->displayPriceIncludingTax() ? $_weeeTaxAttribute->getTaxAmount() : 0), true, true); ?>
+                                <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo $_coreHelper::currency($_weeeTaxAttribute->getAmount() + ($_taxHelper->displayPriceIncludingTax() ? $_weeeTaxAttribute->getTaxAmount() : 0), true, true); ?>
                                 <?php $_weeeSeparator = ' + '; ?>
                             <?php endforeach ?>
                         </small>)</span>
@@ -170,7 +170,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
                     <span class="weee">(<small>
                             <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                                 <?php echo $_weeeSeparator; ?>
-                                <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo Mage::helper('core')::currency($_weeeTaxAttribute->getAmount() + $_weeeTaxAttribute->getTaxAmount(), true, true); ?>
+                                <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo Mage::helper('core')::currency($_weeeTaxAttribute->getAmount() + $_weeeTaxAttribute->getTaxAmount(), true, true); ?>
                                 <?php $_weeeSeparator = ' + '; ?>
                             <?php endforeach ?>
                         </small>)</span>
@@ -181,7 +181,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
                     <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                         <span class="weee">
                         <small>
-                            <?php echo $_weeeTaxAttribute->getName(); ?>
+                            <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>
                             : <?php echo $_coreHelper::currency($_weeeTaxAttribute->getAmount() + ($_taxHelper->displayPriceIncludingTax() ? $_weeeTaxAttribute->getTaxAmount() : 0), true, true); ?>
                         </small>
                     </span>
@@ -252,7 +252,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
                     <span class="weee">(
                         <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                             <?php echo $_weeeSeparator; ?>
-                            <?php echo $_weeeTaxAttribute->getName(); ?>
+                            <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>
                             : <?php echo $_coreHelper::currency($_weeeTaxAttribute->getAmount(), true, true); ?>
                             <?php $_weeeSeparator = ' + '; ?>
                         <?php endforeach ?>
@@ -271,7 +271,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
                     <span class="weee">(
                         <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                             <?php echo $_weeeSeparator; ?>
-                            <?php echo $_weeeTaxAttribute->getName(); ?>
+                            <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>
                             : <?php echo $_coreHelper::currency($_weeeTaxAttribute->getAmount(), true, true); ?>
                             <?php $_weeeSeparator = ' + '; ?>
                         <?php endforeach ?>
@@ -296,7 +296,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
             <span class="weee">(<small>
                     <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                         <?php echo $_weeeSeparator; ?>
-                        <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo Mage::helper('core')::currency($_weeeTaxAttribute->getAmount() + $_weeeTaxAttribute->getTaxAmount(), true, true); ?>
+                        <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo Mage::helper('core')::currency($_weeeTaxAttribute->getAmount() + $_weeeTaxAttribute->getTaxAmount(), true, true); ?>
                         <?php $_weeeSeparator = ' + '; ?>
                     <?php endforeach ?>
                 </small>)</span>
@@ -323,7 +323,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
                     <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                         <span class="weee">
                         <small>
-                            <?php echo $_weeeTaxAttribute->getName(); ?>
+                            <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>
                             : <?php echo Mage::helper('core')::currency($_weeeTaxAttribute->getAmount(), true, true); ?>
                         </small>
                     </span>
