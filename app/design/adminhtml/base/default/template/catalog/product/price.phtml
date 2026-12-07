@@ -82,7 +82,7 @@ $_inclTax = $_taxHelper->getPrice($_product, $_minimalPriceValue, $includingTax 
                 <span class="weee">(
                     <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                         <?php echo $_weeeSeparator; ?>
-                        <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
+                        <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
                         <?php $_weeeSeparator = ' + '; ?>
                     <?php endforeach ?>
                     )</span>
@@ -102,7 +102,7 @@ $_inclTax = $_taxHelper->getPrice($_product, $_minimalPriceValue, $includingTax 
                 <span class="weee">(
                     <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                         <?php echo $_weeeSeparator; ?>
-                        <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount()+$_weeeTaxAttribute->getTaxAmount(), $_storeId, true, true); ?>
+                        <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount()+$_weeeTaxAttribute->getTaxAmount(), $_storeId, true, true); ?>
                         <?php $_weeeSeparator = ' + '; ?>
                     <?php endforeach ?>
                     )</span>
@@ -116,7 +116,7 @@ $_inclTax = $_taxHelper->getPrice($_product, $_minimalPriceValue, $includingTax 
             </span>
             <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                 <span class="weee">
-                    <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
+                    <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
                 </span>
             <?php endforeach ?>
             <span class="price-including-tax">
@@ -151,7 +151,7 @@ $_inclTax = $_taxHelper->getPrice($_product, $_minimalPriceValue, $includingTax 
             <span class="weee">(
                 <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                     <?php echo $_weeeSeparator; ?>
-                    <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
+                    <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
                     <?php $_weeeSeparator = ' + '; ?>
                 <?php endforeach ?>
                 )</span>
@@ -162,7 +162,7 @@ $_inclTax = $_taxHelper->getPrice($_product, $_minimalPriceValue, $includingTax 
             <span class="weee">(
                 <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                     <?php echo $_weeeSeparator; ?>
-                    <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount()+$_weeeTaxAttribute->getTaxAmount(), $_storeId, true, true); ?>
+                    <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount()+$_weeeTaxAttribute->getTaxAmount(), $_storeId, true, true); ?>
                     <?php $_weeeSeparator = ' + '; ?>
                 <?php endforeach ?>
                 )</span>
@@ -170,7 +170,7 @@ $_inclTax = $_taxHelper->getPrice($_product, $_minimalPriceValue, $includingTax 
             <span class="regular-price"><?php echo $_coreHelper::currencyByStore($_price, $_storeId, true, true) ?></span><br />
             <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                 <span class="weee">
-                    <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
+                    <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
                 </span>
             <?php endforeach ?>
             <span class="regular-price" id="product-price-<?php echo $_id ?><?php echo $this->getIdSuffix() ?>">
@@ -237,7 +237,7 @@ $_inclTax = $_taxHelper->getPrice($_product, $_minimalPriceValue, $includingTax 
         <span class="weee">(
             <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                 <?php echo $_weeeSeparator; ?>
-                <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
+                <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
                 <?php $_weeeSeparator = ' + '; ?>
             <?php endforeach ?>
             )</span>
@@ -267,7 +267,7 @@ $_inclTax = $_taxHelper->getPrice($_product, $_minimalPriceValue, $includingTax 
         <span class="weee">(
             <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                 <?php echo $_weeeSeparator; ?>
-                <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount()+$_weeeTaxAttribute->getTaxAmount(), $_storeId, true, true); ?>
+                <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount()+$_weeeTaxAttribute->getTaxAmount(), $_storeId, true, true); ?>
                 <?php $_weeeSeparator = ' + '; ?>
             <?php endforeach ?>
             )</span>
@@ -296,7 +296,7 @@ $_inclTax = $_taxHelper->getPrice($_product, $_minimalPriceValue, $includingTax 
             </span>
             <?php foreach ($_weeeTaxAttributes as $_weeeTaxAttribute): ?>
                 <span class="weee">
-                    <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
+                    <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo $_coreHelper::currencyByStore($_weeeTaxAttribute->getAmount(), $_storeId, true, true); ?>
                 </span>
             <?php endforeach ?>
             <span class="price-including-tax">
