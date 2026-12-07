@@ -213,10 +213,17 @@ class Mage_Core_Model_Resource_Translate_String extends Mage_Core_Model_Resource
             $original = $string;
             if (str_contains($original, '::')) {
                 // ignored scope
-                [$ignored, $original] = explode('::', $original);
+                [, $original] = explode('::', $original, 2);
             }
 
-            if ($original == $translate) {
+            // Typing the string itself removes its translation. Translations are saved sanitized, so compare the
+            // sanitized forms: a string with quotes, for example, never comes back unchanged.
+            /** @var Mage_Core_Helper_Translate $helper */
+            $helper = Mage::helper('core/translate');
+            if ($original == $translate
+                || $helper->sanitizeTranslation((string) $string, (string) $original)
+                    === $helper->sanitizeTranslation((string) $string, (string) $translate)
+            ) {
                 $write->delete($table, ['key_id=?' => $row['key_id']]);
             } elseif ($row['translate'] != $translate) {
                 $write->update($table, ['translate' => $translate], ['key_id=?' => $row['key_id']]);

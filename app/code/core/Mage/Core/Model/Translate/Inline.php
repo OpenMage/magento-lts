@@ -15,6 +15,11 @@
 class Mage_Core_Model_Translate_Inline
 {
     /**
+     * Length of the string and translation columns of core_translate, in characters
+     */
+    private const MAX_STRING_LENGTH = 255;
+
+    /**
      * Regular Expression for detected and replace translate
      *
      * @var string
@@ -162,6 +167,8 @@ class Mage_Core_Model_Translate_Inline
 
         /** @var Mage_Core_Model_Resource_Translate_String $resource */
         $resource = Mage::getResourceModel('core/translate_string');
+        /** @var Mage_Core_Helper_Translate $helper */
+        $helper = Mage::helper('core/translate');
         foreach ($translate as $value) {
             if (!is_array($value)) {
                 continue;
@@ -175,6 +182,10 @@ class Mage_Core_Model_Translate_Inline
             if (!is_string($value['custom'])) {
                 continue;
             }
+            // A longer string could never be found again, as the table cuts it
+            if (mb_strlen($value['original'], 'UTF-8') > self::MAX_STRING_LENGTH) {
+                continue;
+            }
             if ($isAdminArea) {
                 $storeId = 0;
             } elseif (empty($value['perstore'])) {
@@ -184,7 +195,11 @@ class Mage_Core_Model_Translate_Inline
                 $storeId = Mage::app()->getStore()->getId();
             }
 
-            $resource->saveTranslate($value['original'], $value['custom'], null, $storeId);
+            // Templates print translations without escaping, also inside HTML attributes. The table cuts a longer
+            // translation anyway, and the limit bounds the work of sanitizing it.
+            $custom = mb_substr($value['custom'], 0, self::MAX_STRING_LENGTH, 'UTF-8');
+            $custom = $helper->sanitizeTranslation($value['original'], $custom);
+            $resource->saveTranslate($value['original'], $custom, null, $storeId);
         }
 
         return $this;
