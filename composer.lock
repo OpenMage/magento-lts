@@ -3950,16 +3950,16 @@
         },
         {
             "name": "shardj/zf1-future",
-            "version": "1.27.2",
+            "version": "1.28.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Shardj/zf1-future.git",
-                "reference": "ae00cdf2c841ed0ed06b1731f53ea8580b7c4a30"
+                "reference": "1303c1ac2c354050a71e57367c82a908cc4e92d0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Shardj/zf1-future/zipball/ae00cdf2c841ed0ed06b1731f53ea8580b7c4a30",
-                "reference": "ae00cdf2c841ed0ed06b1731f53ea8580b7c4a30",
+                "url": "https://api.github.com/repos/Shardj/zf1-future/zipball/1303c1ac2c354050a71e57367c82a908cc4e92d0",
+                "reference": "1303c1ac2c354050a71e57367c82a908cc4e92d0",
                 "shasum": ""
             },
             "require": {
@@ -3975,6 +3975,7 @@
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3",
+                "matomo/device-detector": "^6.4",
                 "php-parallel-lint/php-parallel-lint": "^1.3",
                 "phpcompatibility/php-compatibility": "dev-develop",
                 "phpstan/phpstan": "^2.0",
@@ -3984,7 +3985,8 @@
                 "yoast/phpunit-polyfills": "^2.0"
             },
             "suggest": {
-                "ext-mbstring": "Multibyte strings handling"
+                "ext-mbstring": "Multibyte strings handling",
+                "matomo/device-detector": "Browser, system and device detection for Zend_Http_UserAgent, used automatically when installed"
             },
             "type": "library",
             "extra": {
@@ -4012,9 +4014,9 @@
             ],
             "support": {
                 "issues": "https://github.com/Shardj/zf1-future/issues",
-                "source": "https://github.com/Shardj/zf1-future/tree/release-1.27.2"
+                "source": "https://github.com/Shardj/zf1-future/tree/release-1.28.0"
             },
-            "time": "2026-11-28T10:10:02+00:00"
+            "time": "2026-11-29T21:18:37+00:00"
         },
         {
             "name": "shipstream/fedex-rest-sdk",
@@ -4913,16 +4915,16 @@
         },
         {
             "name": "symfony/polyfill-php82",
-            "version": "v1.38.1",
+            "version": "v1.43.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-php82.git",
-                "reference": "002dc0cfe5fd4ed6033d48f27d4f19a486c4b04b"
+                "reference": "843bbe8b2a7934307b749751eede0f111f5d1cfc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-php82/zipball/002dc0cfe5fd4ed6033d48f27d4f19a486c4b04b",
-                "reference": "002dc0cfe5fd4ed6033d48f27d4f19a486c4b04b",
+                "url": "https://api.github.com/repos/symfony/polyfill-php82/zipball/843bbe8b2a7934307b749751eede0f111f5d1cfc",
+                "reference": "843bbe8b2a7934307b749751eede0f111f5d1cfc",
                 "shasum": ""
             },
             "require": {
@@ -4969,7 +4971,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-php82/tree/v1.38.1"
+                "source": "https://github.com/symfony/polyfill-php82/tree/v1.43.0"
             },
             "funding": [
                 {
@@ -4989,20 +4991,20 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-26T12:45:58+00:00"
+            "time": "2026-09-25T15:50:05+00:00"
         },
         {
             "name": "symfony/polyfill-php83",
-            "version": "v1.43.0",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-php83.git",
-                "reference": "80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/80ccff923a8d61f73ebe9da0aa94e25232f004ce",
-                "reference": "80ccff923a8d61f73ebe9da0aa94e25232f004ce",
+                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
                 "shasum": ""
             },
             "require": {
@@ -5049,7 +5051,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-php83/tree/v1.43.0"
+                "source": "https://github.com/symfony/polyfill-php83/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -5069,7 +5071,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00"
+            "time": "2026-12-05T12:29:41+00:00"
         },
         {
             "name": "symfony/polyfill-php84",
