@@ -320,7 +320,6 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
 
     /**
      * Parse a source hostname and generate a host info
-     * @param $hostName
      *
      * @return Varien_Object
      */
@@ -1770,7 +1769,6 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
 
     /**
      * Decorate a table info by detecting and parsing the binary/varbinary fields
-     * @param $tableColumnInfo
      *
      * @return mixed
      */
@@ -1900,8 +1898,6 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     /**
      * Create Varien_Db_Ddl_Table object by data from describe table
      *
-     * @param                      $tableName
-     * @param                      $newTableName
      * @return Varien_Db_Ddl_Table
      * @throws Throwable
      * @throws Zend_Db_Exception
@@ -3519,9 +3515,6 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     /**
      * Minus superfluous characters from hash.
      *
-     * @param         $hash
-     * @param         $prefix
-     * @param         $maxCharacters
      * @return string
      */
     protected function _minusSuperfluous($hash, $prefix, $maxCharacters)

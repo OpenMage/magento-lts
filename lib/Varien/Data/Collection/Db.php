@@ -110,7 +110,6 @@ class Varien_Data_Collection_Db extends Varien_Data_Collection
     /**
      * Initialize collection cache
      *
-     * @param         $object
      * @param  string $idPrefix
      * @param  array  $tags
      * @return $this

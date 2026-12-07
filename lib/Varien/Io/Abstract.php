@@ -98,7 +98,6 @@ abstract class Varien_Io_Abstract implements Varien_Io_Interface
     /**
      * Replace full path to relative
      *
-     * @param         $path
      * @return string
      */
     public function getFilteredPath($path)
