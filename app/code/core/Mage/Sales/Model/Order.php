@@ -1311,7 +1311,7 @@ class Mage_Sales_Model_Order extends Mage_Sales_Model_Abstract
     /**
      * Return model of shipping carrier
      *
-     * @return Mage_Shipping_Model_Carrier_Abstract
+     * @return false|null|Mage_Shipping_Model_Carrier_Abstract
      */
     public function getShippingCarrier()
     {
@@ -1324,7 +1324,8 @@ class Mage_Sales_Model_Order extends Mage_Sales_Model_Abstract
             $method = $this->getShippingMethod(true);
             if ($method instanceof Varien_Object) {
                 $className = Mage::getStoreConfig('carriers/' . $method->getCarrierCode() . '/model');
-                if ($className) {
+                if (is_string($className)) {
+                    /** @var Mage_Shipping_Model_Carrier_Abstract $carrierModel */
                     $carrierModel = Mage::getModel($className);
                 }
             }

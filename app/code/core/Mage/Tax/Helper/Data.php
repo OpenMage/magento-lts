@@ -780,7 +780,7 @@ class Mage_Tax_Helper_Data extends Mage_Core_Helper_Abstract
         $pseudoProduct->setTaxClassId($this->getShippingTaxClass($store));
 
         $billingAddress = null;
-        if ($shippingAddress && $shippingAddress->getQuote()) {
+        if (!is_null($shippingAddress?->getQuoteId()) && !$shippingAddress->getQuote()->isObjectNew()) {
             // getBillingAddress always returns an address instance
             $billingAddress = $shippingAddress->getQuote()->getBillingAddress();
         }
@@ -993,7 +993,7 @@ class Mage_Tax_Helper_Data extends Mage_Core_Helper_Abstract
         }
 
         $taxClassAmount = [];
-        if ($current && $source) {
+        if (!is_null($current) && !is_null($source)) {
             if ($current == $source) {
                 // use the actuals
                 $rates = $this->_getTaxRateSubtotals($source);
@@ -1109,8 +1109,8 @@ class Mage_Tax_Helper_Data extends Mage_Core_Helper_Abstract
         }
 
         $taxClassAmount = [];
-        if ($current
-            && $source
+        if (!is_null($current)
+            && !is_null($source)
             && ($current->getShippingTaxAmount() != 0 && $current->getBaseShippingTaxAmount() != 0)
         ) {
             $taxClassAmount[0]['tax_amount'] = $current->getShippingTaxAmount();
