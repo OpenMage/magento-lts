@@ -122,18 +122,15 @@ class Varien_Object_Cache
     /**
      * Save an object entry
      *
-     * @param  object                               $object
-     * @param  string                               $idx
-     * @param  array|string                         $tags
-     * @return ($object is object ? string : false)
+     * @param  object           $object
+     * @param  null|string      $idx
+     * @param  array|string     $tags
+     * @return string
      * @throws Varien_Exception
      */
     public function save($object, $idx = null, $tags = null)
     {
         //Varien_Profiler::start('OBJECT_SAVE');
-        if (!is_object($object)) {
-            return false;
-        }
 
         $hash = spl_object_hash($object);
         if (!is_null($idx) && strpos($idx, '{')) {

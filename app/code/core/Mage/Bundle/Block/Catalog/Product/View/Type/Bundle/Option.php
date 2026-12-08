@@ -181,7 +181,11 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option extends Mage_Bun
      */
     public function getSelectionQtyTitlePrice($selection, $includeContainer = true)
     {
-        $price = $this->getProduct()->getPriceModel()->getSelectionPreFinalPrice($this->getProduct(), $selection);
+        /**
+         * @var Mage_Bundle_Model_Product_Price $priceModel
+         */
+        $priceModel = $this->getProduct()->getPriceModel();
+        $price = $priceModel->getSelectionPreFinalPrice($this->getProduct(), $selection);
         $this->setFormatProduct($selection);
         $priceTitle = $selection->getSelectionQty() * 1 . ' x ' . $this->escapeHtml($selection->getName());
 
@@ -201,7 +205,11 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option extends Mage_Bun
         $price = 0;
         $store = $this->getProduct()->getStore();
         if ($selection) {
-            $price = $this->getProduct()->getPriceModel()->getSelectionPreFinalPrice($this->getProduct(), $selection);
+            /**
+             * @var Mage_Bundle_Model_Product_Price $priceModel
+             */
+            $priceModel = $this->getProduct()->getPriceModel();
+            $price = $priceModel->getSelectionPreFinalPrice($this->getProduct(), $selection);
             if (is_numeric($price)) {
                 /** @var Mage_Core_Helper_Data $helper */
                 $helper = $this->helper('core');
@@ -222,7 +230,11 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option extends Mage_Bun
      */
     public function getSelectionTitlePrice($selection, $includeContainer = true)
     {
-        $price = $this->getProduct()->getPriceModel()->getSelectionPreFinalPrice($this->getProduct(), $selection, 1);
+        /**
+         * @var Mage_Bundle_Model_Product_Price $priceModel
+         */
+        $priceModel = $this->getProduct()->getPriceModel();
+        $price = $priceModel->getSelectionPreFinalPrice($this->getProduct(), $selection, 1);
         $this->setFormatProduct($selection);
         $priceTitle = $this->escapeHtml($selection->getName());
         return $priceTitle . (' &nbsp; ' . ($includeContainer ? '<span class="price-notice">' : '')
