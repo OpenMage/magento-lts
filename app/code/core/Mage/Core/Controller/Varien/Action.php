@@ -1103,7 +1103,7 @@ abstract class Mage_Core_Controller_Varien_Action
             ->setHeader('Last-Modified', Mage::helper('core/clock')->format('r'), true);
 
         if (!is_null($content)) {
-            if ($isFile) {
+            if ($isFile && is_string($file)) {
                 $this->getResponse()->clearBody();
                 $this->getResponse()->sendHeaders();
 
@@ -1115,7 +1115,7 @@ abstract class Mage_Core_Controller_Varien_Action
                 }
 
                 $ioAdapter->streamClose();
-                if (!empty($content['rm'])) {
+                if (is_array($content) && !empty($content['rm'])) {
                     $ioAdapter->rm($file);
                 }
 

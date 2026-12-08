@@ -77,7 +77,7 @@ class Mage_Shipping_Model_Config extends Varien_Object
      *
      * @param  string                                         $carrierCode
      * @param  mixed                                          $store
-     * @return false|Mage_Usa_Model_Shipping_Carrier_Abstract
+     * @return false|Mage_Shipping_Model_Carrier_Abstract
      */
     public function getCarrierInstance($carrierCode, $store = null)
     {
