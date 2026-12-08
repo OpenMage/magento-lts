@@ -24,7 +24,7 @@ class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Date extends Mage_Adminht
     /**
      * Retrieve date format
      *
-     * @return string
+     * @return null|string
      */
     protected function _getFormat()
     {

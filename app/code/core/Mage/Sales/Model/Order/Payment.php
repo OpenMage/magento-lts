@@ -1503,8 +1503,8 @@ class Mage_Sales_Model_Order_Payment extends Mage_Payment_Model_Info
      * Prepend a "prepared_message" that may be set to the payment instance before, to the specified message
      * Prepends value to the specified string or to the comment of specified order status history item instance
      *
-     * @param  Mage_Sales_Model_Order_Status_History|string $messagePrependTo
-     * @return Mage_Sales_Model_Order_Status_History|string
+     * @param  string $messagePrependTo
+     * @return string
      */
     protected function _prependMessage($messagePrependTo)
     {

@@ -69,7 +69,10 @@ class Mage_Directory_Model_Resource_Currency extends Mage_Core_Model_Resource_Db
                 ->where('currency_from = :currency_from')
                 ->where('currency_to = :currency_to');
 
-            self::$_rateCache[$currencyFrom][$currencyTo] = $read->fetchOne($select, $bind);
+            $fetch = $read->fetchOne($select, $bind);
+            if (is_numeric($fetch)) {
+                self::$_rateCache[$currencyFrom][$currencyTo] = (float) $fetch;
+            }
         }
 
         return self::$_rateCache[$currencyFrom][$currencyTo];
@@ -80,7 +83,7 @@ class Mage_Directory_Model_Resource_Currency extends Mage_Core_Model_Resource_Db
      *
      * @param  Mage_Directory_Model_Currency|string $currencyFrom
      * @param  Mage_Directory_Model_Currency|string $currencyTo
-     * @return float
+     * @return null|float|int
      */
     public function getAnyRate($currencyFrom, $currencyTo)
     {
@@ -114,6 +117,10 @@ class Mage_Directory_Model_Resource_Currency extends Mage_Core_Model_Resource_Db
                     ->where('currency_to = :currency_from')
                     ->where('currency_from = :currency_to');
                 $rate = $adapter->fetchOne($select, $bind);
+            }
+
+            if (is_numeric($rate)) {
+                $rate = (float) $rate;
             }
 
             self::$_rateCache[$currencyFrom][$currencyTo] = $rate;

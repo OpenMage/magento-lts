@@ -276,7 +276,7 @@ class Varien_Io_File extends Varien_Io_Abstract
      *
      * @param  null|string                                     $part    the part of statistic
      * @param  null|int|string                                 $default default value for part
-     * @return ($part is null ? array|false : int|null|string)
+     * @return ($part is null ? array|false : null|int|string)
      *
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */

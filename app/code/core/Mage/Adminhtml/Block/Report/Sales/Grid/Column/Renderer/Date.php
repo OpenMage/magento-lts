@@ -17,7 +17,7 @@ class Mage_Adminhtml_Block_Report_Sales_Grid_Column_Renderer_Date extends Mage_A
     /**
      * Retrieve date format
      *
-     * @return string
+     * @return null|string
      */
     #[Override]
     protected function _getFormat()

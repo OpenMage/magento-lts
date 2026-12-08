@@ -15,7 +15,7 @@
 class Mage_Adminhtml_Block_System_Config_Tabs extends Mage_Adminhtml_Block_Widget
 {
     /**
-     * @var array
+     * @var array<Varien_Object>
      */
     protected $_tabs;
 
@@ -137,8 +137,8 @@ class Mage_Adminhtml_Block_System_Config_Tabs extends Mage_Adminhtml_Block_Widge
     /**
      * Retrieve tab
      *
-     * @param  string        $code
-     * @return Varien_Object
+     * @param  string             $code
+     * @return null|Varien_Object
      */
     public function getTab($code)
     {
@@ -169,7 +169,7 @@ class Mage_Adminhtml_Block_System_Config_Tabs extends Mage_Adminhtml_Block_Widge
     /**
      * Get tabs
      *
-     * @return array
+     * @return array<Varien_Object>
      */
     public function getTabs()
     {

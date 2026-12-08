@@ -106,6 +106,7 @@ class Mage_Sales_Model_Order_Shipment_Item extends Mage_Core_Model_Abstract
             }
         }
 
+        /** @phpstan-ignore return.type */
         return $this->_orderItem;
     }
 

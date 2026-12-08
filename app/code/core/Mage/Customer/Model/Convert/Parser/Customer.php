@@ -133,7 +133,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Retrieve store ID
      *
-     * @return int|null
+     * @return null|int
      */
     public function getStoreId()
     {
