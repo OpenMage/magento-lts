@@ -2582,11 +2582,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Carrier/Tablerate.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Shipping_Model_Config::getCarrierInstance() should return Mage_Usa_Model_Shipping_Carrier_Abstract|false but returns Mage_Shipping_Model_Carrier_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Config.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Shipping_Model_Rate_Result::getError() should return bool|null but returns bool|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Rate/Result.php',
