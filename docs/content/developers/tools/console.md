@@ -43,6 +43,12 @@ With a file cache backend, run them as the web server user, e.g. `sudo -u www-da
 |-------------------------------|-----------------------------------------------------------------------------|
 | `cache:clean [type...]`       | Clean the given cache types, or all of them, as "Refresh" does in the admin |
 | `cache:flush`                 | Flush the whole cache storage, as "Flush Cache Storage" does in the admin   |
+| `cache:list`                  | List the cache types with their status                                      |
+| `cache:enable [type...]`      | Enable the given cache types, or all of them                                |
+| `cache:disable [type...]`     | Disable and clean the given cache types, or all of them                     |
+| `media:cache:clean`           | Clean the product image, JavaScript/CSS and swatch caches of `media`        |
+| `setup:status`                | List the setup resources with their versions and pending updates            |
+| `setup:upgrade`               | Apply the pending install, upgrade and data scripts of the modules          |
 | `cron:run`                    | Run the scheduled cron jobs, as `cron.php` does                             |
 | `cron:list`                   | List the cron jobs with their schedule and model                            |
 | `cron:history`                | List the last entries of the cron schedule                                  |
@@ -68,6 +74,7 @@ An unknown store code is an error.
 ### Errors and exit codes
 
 A command that fails writes its error to the error output and exits with a non-zero code: 1 for the errors described on this page.
+`setup:status` exits with the code 2 when setup scripts are pending.
 The standard output only carries the result, so a script can capture it:
 
 ```bash
@@ -84,6 +91,58 @@ Requests that miss the configuration cache meanwhile wait for it instead of rebu
 ```bash
 bin/openmage cache:clean config layout
 bin/openmage cache:flush
+```
+
+`cache:list` prints the code, the label and the status of each cache type, and whether it is invalidated, i.e. waits for a refresh; `--format` accepts `table` (default), `json` or `csv`.
+`cache:enable` and `cache:disable` save the status of the given types, or of all types when none is given, as the mass actions of the admin cache management do.
+`cache:disable` also cleans the entries of the types.
+An unknown type is an error, and nothing is changed.
+
+```bash
+bin/openmage cache:list
+bin/openmage cache:disable block_html
+bin/openmage cache:enable
+```
+
+`media:cache:clean` removes the files that the store generates in the `media` directory, as the buttons of the admin cache management do: the resized product images, the merged JavaScript and CSS files, and the resized swatch images.
+`--images`, `--jscss` and `--swatches` clean one of them only, and can be combined.
+
+```bash
+bin/openmage media:cache:clean
+bin/openmage media:cache:clean --jscss
+```
+
+### Setup scripts
+
+OpenMage runs the install, upgrade and data scripts of the modules on the first request whose configuration is not in the cache.
+`setup:upgrade` runs them from the command line, e.g. in a deployment script, before the store is opened again:
+
+```bash
+bin/openmage maintenance:enable
+bin/openmage setup:upgrade
+bin/openmage maintenance:disable
+```
+
+It reloads the module configuration from the files, runs the schema scripts then the data scripts of every pending resource, and cleans the cache.
+It prints each upgraded resource with its old and new versions.
+It runs even when `global/skip_process_modules_updates` is set in `app/etc/local.xml`.
+A failing script stops the command with an error; the resources upgraded before it keep their new version.
+
+`setup:status` compares, for each setup resource, the version of its module in the files with its schema and data versions in the `core_resource` table.
+A resource is `pending` when one of them is missing or older, `database newer` when the schema version is newer than the module version.
+`--pending` lists the pending resources only; `--format` accepts `table` (default), `json` or `csv`.
+It exits with the code 2 when a resource is pending, so that a script can run `setup:upgrade` only when needed:
+
+```bash
+bin/openmage setup:status --pending || bin/openmage setup:upgrade
+```
+
+```text
++---------------+--------------+----------------+----------------+----------------+---------+
+| resource      | module       | version        | schema         | data           | status  |
++---------------+--------------+----------------+----------------+----------------+---------+
+| catalog_setup | Mage_Catalog | 1.6.0.0.19.1.8 | 1.6.0.0.19.1.7 | 1.6.0.0.19.1.7 | pending |
++---------------+--------------+----------------+----------------+----------------+---------+
 ```
 
 ### Indexes
@@ -295,15 +354,18 @@ The commands keep the names and arguments of n98-magerun, with these differences
 
 ### Names in n98-magerun
 
-| `bin/openmage`        | n98-magerun                         |
-|-----------------------|-------------------------------------|
-| `cron:run`            | none, `cron.php` or `cron.sh`       |
-| `cron:list`           | `sys:cron:list`                     |
-| `cron:history`        | `sys:cron:history`                  |
-| `cron:job:run`        | `sys:cron:run`                      |
-| `maintenance:enable`  | `sys:maintenance --on`              |
-| `maintenance:disable` | `sys:maintenance --off`             |
-| `maintenance:status`  | none                                |
+| `bin/openmage`        | n98-magerun                                          |
+|-----------------------|------------------------------------------------------|
+| `cron:run`            | none, `cron.php` or `cron.sh`                        |
+| `cron:list`           | `sys:cron:list`                                      |
+| `cron:history`        | `sys:cron:history`                                   |
+| `cron:job:run`        | `sys:cron:run`                                       |
+| `maintenance:enable`  | `sys:maintenance --on`                               |
+| `maintenance:disable` | `sys:maintenance --off`                              |
+| `maintenance:status`  | none                                                 |
+| `media:cache:clean`   | `media:cache:image:clear`, `media:cache:jscss:clear` |
+| `setup:status`        | `sys:setup:compare-versions`                         |
+| `setup:upgrade`       | `sys:setup:run`                                      |
 
 The commands not listed here have the same name in both tools.
 
