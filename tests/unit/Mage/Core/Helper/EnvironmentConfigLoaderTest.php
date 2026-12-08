@@ -284,6 +284,123 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     }
 
     /**
+     * @group Helper
+     */
+    public function testOverrideIsAppliedToCachedAndDerivedValuesAfterReinitStores(): void
+    {
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+        /** @phpstan-ignore method.internal */
+        $loader->setEnvStore([
+            'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+            'OPENMAGE_CONFIG__DEFAULT__WEB__SECURE__BASE_URL' => 'https://env.test/',
+        ]);
+
+        $configCacheWasEnabled = $this->enableConfigCache();
+
+        try {
+            Mage::app()->reinitStores();
+            $store = Mage::app()->getStore('default');
+
+            // Both paths are in the store config cache built by Mage_Core_Model_App::_initStores()
+            self::assertSame('https://env.test/', $store->getConfig('web/secure/base_url'));
+            self::assertSame('https://env.test/', $store->getConfig('web/secure/base_link_url'));
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            Mage::app()->getConfig()->reinit();
+            Mage::app()->reinitStores();
+            $this->restoreConfigCache($configCacheWasEnabled);
+        }
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testOverrideIsAppliedAfterReinitWithoutReinitStores(): void
+    {
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+        /** @phpstan-ignore method.internal */
+        $loader->setEnvStore([
+            'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+            'OPENMAGE_CONFIG__DEFAULT__WEB__UNSECURE__BASE_URL' => 'https://env.test/',
+        ]);
+        $configCacheWasEnabled = $this->enableConfigCache();
+
+        try {
+            Mage::app()->reinitStores();
+            // A path outside the store config cache, read as any request does before a reinit()
+            Mage::app()->getStore('default')->getConfig('general/country/default');
+            Mage::app()->getConfig()->reinit();
+
+            self::assertSame('https://env.test/', (string) Mage::app()->getConfig()->getNode('default/web/unsecure/base_url'));
+            // Not read since reinitStores(): absent from the store config cache, resolved from the reloaded XML
+            self::assertSame('https://env.test/', Mage::app()->getStore('default')->getConfig('web/unsecure/base_url'));
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            Mage::app()->getConfig()->reinit();
+            Mage::app()->reinitStores();
+            $this->restoreConfigCache($configCacheWasEnabled);
+        }
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testDefaultOverrideIsAppliedToWebsites(): void
+    {
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+        /** @phpstan-ignore method.internal */
+        $loader->setEnvStore([
+            'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+            'OPENMAGE_CONFIG__DEFAULT__WEB__SECURE__BASE_URL' => 'https://env.test/',
+        ]);
+
+        try {
+            Mage::app()->reinitStores();
+
+            self::assertSame('https://env.test/', Mage::app()->getWebsite('base')->getConfig('web/secure/base_url'));
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            Mage::app()->getConfig()->reinit();
+            Mage::app()->reinitStores();
+        }
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testWebsiteConfigCacheIsClearedWhenOverridesAreApplied(): void
+    {
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+
+        try {
+            Mage::app()->reinitStores();
+            $website = Mage::app()->getWebsite('base');
+            self::assertNotSame('https://env.test/', $website->getConfig('web/unsecure/base_url'));
+
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([
+                'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+                'OPENMAGE_CONFIG__WEBSITES__BASE__WEB__UNSECURE__BASE_URL' => 'https://env.test/',
+            ]);
+            Mage::app()->getConfig()->reinit();
+
+            self::assertSame('https://env.test/', $website->getConfig('web/unsecure/base_url'));
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            Mage::app()->getConfig()->reinit();
+            Mage::app()->reinitStores();
+        }
+    }
+
+    /**
      * @dataProvider envAsArrayDataProvider
      * @group Helper
      *
@@ -556,6 +673,25 @@ XML;
             'store_group_id' => (int) $storeGroup->getId(),
             'store_id' => (int) $store->getId(),
         ];
+    }
+
+    /**
+     * Mage_Core_Model_Store::initConfigCache() only fills the store config cache when the config cache is enabled.
+     */
+    private function enableConfigCache(): bool
+    {
+        $cache = Mage::app()->getCacheInstance();
+        $wasEnabled = (bool) $cache->canUse('config');
+        $cache->unbanUse('config');
+
+        return $wasEnabled;
+    }
+
+    private function restoreConfigCache(bool $wasEnabled): void
+    {
+        if (!$wasEnabled) {
+            Mage::app()->getCacheInstance()->banUse('config');
+        }
     }
 
     private static function cleanupTestWebsite(string $websiteCode): void

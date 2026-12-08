@@ -3007,11 +3007,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/EnvironmentConfigLoader.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $value of method Mage_Core_Helper_EnvironmentConfigLoader::setCache() expects string, int|string given.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/EnvironmentConfigLoader.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $value of method Varien_Simplexml_Config::setNode() expects string, int|string given.',
     'count' => 5,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/EnvironmentConfigLoader.php',
