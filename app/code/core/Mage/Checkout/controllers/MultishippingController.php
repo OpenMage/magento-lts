@@ -234,8 +234,17 @@ class Mage_Checkout_MultishippingController extends Mage_Checkout_Controller_Act
         }
 
         try {
-            if ($this->getRequest()->getParam('continue', false)) {
+            $continue = (bool) $this->getRequest()->getParam('continue', false);
+            if ($continue) {
                 $this->_getCheckout()->setCollectRatesFlag(true);
+            }
+
+            // the next step is allowed only once the posted items and addresses are accepted
+            if ($shipToInfo = $this->getRequest()->getPost('ship')) {
+                $this->_getCheckout()->setShippingItemsInformation($shipToInfo);
+            }
+
+            if ($continue) {
                 $this->_getState()->setActiveStep(
                     Mage_Checkout_Model_Type_Multishipping_State::STEP_SHIPPING,
                 );
@@ -247,10 +256,6 @@ class Mage_Checkout_MultishippingController extends Mage_Checkout_Controller_Act
                 $this->_redirect('*/multishipping_address/newShipping');
             } else {
                 $this->_redirect('*/*/addresses');
-            }
-
-            if ($shipToInfo = $this->getRequest()->getPost('ship')) {
-                $this->_getCheckout()->setShippingItemsInformation($shipToInfo);
             }
         } catch (Mage_Core_Exception $mageCoreException) {
             $this->_getCheckoutSession()->addError($mageCoreException->getMessage());
@@ -565,6 +570,10 @@ class Mage_Checkout_MultishippingController extends Mage_Checkout_Controller_Act
             }
 
             $this->_redirect('*/*/billing');
+        } catch (Mage_Sales_Model_Quote_Address_Rate_Exception $rateException) {
+            // a shipping method is no longer offered or its price changed: let the customer choose again
+            $this->_getCheckoutSession()->addError($rateException->getMessage());
+            $this->_redirect('*/*/backToShipping');
         } catch (Mage_Checkout_Exception $mageCheckoutException) {
             Mage::helper('checkout')
                 ->sendPaymentFailedEmail($this->_getCheckout()->getQuote(), $mageCheckoutException->getMessage(), 'multi-shipping');

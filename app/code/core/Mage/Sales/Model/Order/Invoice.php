@@ -153,6 +153,13 @@ class Mage_Sales_Model_Order_Invoice extends Mage_Sales_Model_Abstract
      */
     public const HISTORY_ENTITY_NAME = 'invoice';
 
+    /**
+     * Event type names for invoice emails
+     */
+    public const EMAIL_EVENT_NAME_NEW_INVOICE    = 'new_invoice';
+
+    public const EMAIL_EVENT_NAME_UPDATE_INVOICE = 'update_invoice';
+
     protected static $_states;
 
     /**
@@ -188,6 +195,11 @@ class Mage_Sales_Model_Order_Invoice extends Mage_Sales_Model_Abstract
      * @var bool
      */
     protected $_wasPayCalled = false;
+
+    /**
+     * Whether void() is canceling the invoice: a paid invoice can be canceled only that way
+     */
+    protected bool $_isVoidInProgress = false;
 
     /**
      * Uploader clean on shutdown
@@ -392,9 +404,14 @@ class Mage_Sales_Model_Order_Invoice extends Mage_Sales_Model_Abstract
      * Capture invoice
      *
      * @return $this
+     * @throws Mage_Core_Exception
      */
     public function capture()
     {
+        if (!$this->canCapture()) {
+            Mage::throwException(Mage::helper('sales')->__('Invoice cannot be captured.'));
+        }
+
         $this->getOrder()->getPayment()->capture($this);
         if ($this->getIsPaid()) {
             $this->pay();
@@ -447,21 +464,41 @@ class Mage_Sales_Model_Order_Invoice extends Mage_Sales_Model_Abstract
      * Void invoice
      *
      * @return $this
+     * @throws Mage_Core_Exception
      */
     public function void()
     {
+        if (!$this->canVoid()) {
+            Mage::throwException(Mage::helper('sales')->__('Invoice cannot be voided.'));
+        }
+
         $this->getOrder()->getPayment()->void($this);
-        $this->cancel();
+
+        $this->_isVoidInProgress = true;
+        try {
+            $this->cancel();
+        } finally {
+            $this->_isVoidInProgress = false;
+        }
+
         return $this;
     }
 
     /**
      * Cancel invoice action
      *
+     * Only an open (pending) invoice can be canceled, or a paid one through void(), which checks canVoid():
+     * cancellation reverses the invoiced quantities and totals the invoice added to the order.
+     *
      * @return $this
+     * @throws Mage_Core_Exception
      */
     public function cancel()
     {
+        if (!$this->_isVoidInProgress && !$this->canCancel()) {
+            Mage::throwException(Mage::helper('sales')->__('Invoice cannot be canceled.'));
+        }
+
         $order = $this->getOrder();
         $order->getPayment()->cancelInvoice($this);
         foreach ($this->getAllItems() as $item) {
@@ -878,7 +915,19 @@ class Mage_Sales_Model_Order_Invoice extends Mage_Sales_Model_Abstract
             'billing'      => $order->getBillingAddress(),
             'payment_html' => $paymentBlockHtml,
         ]);
-        $mailer->send();
+
+        if (Mage::getStoreConfigFlag(self::XML_PATH_EMAIL_ENABLE_QUEUE_USAGE, $storeId)) {
+            /** @var Mage_Core_Model_Email_Queue $emailQueue */
+            $emailQueue = Mage::getModel('core/email_queue');
+            $emailQueue->setEntityId($this->getId())
+                ->setEntityType(self::HISTORY_ENTITY_NAME)
+                ->setEventType(self::EMAIL_EVENT_NAME_NEW_INVOICE)
+                ->setIsForceCheck(false);
+
+            $mailer->setQueue($emailQueue)->send();
+        } else {
+            $mailer->send();
+        }
 
         if ($notifyCustomer) {
             $this->setEmailSent(true);
@@ -954,7 +1003,19 @@ class Mage_Sales_Model_Order_Invoice extends Mage_Sales_Model_Abstract
             'comment'      => $comment,
             'billing'      => $order->getBillingAddress(),
         ]);
-        $mailer->send();
+
+        if (Mage::getStoreConfigFlag(self::XML_PATH_EMAIL_ENABLE_QUEUE_USAGE, $storeId)) {
+            /** @var Mage_Core_Model_Email_Queue $emailQueue */
+            $emailQueue = Mage::getModel('core/email_queue');
+            $emailQueue->setEntityId($this->getId())
+                ->setEntityType(self::HISTORY_ENTITY_NAME)
+                ->setEventType(self::EMAIL_EVENT_NAME_UPDATE_INVOICE)
+                ->setIsForceCheck(false);
+
+            $mailer->setQueue($emailQueue)->send();
+        } else {
+            $mailer->send();
+        }
 
         return $this;
     }

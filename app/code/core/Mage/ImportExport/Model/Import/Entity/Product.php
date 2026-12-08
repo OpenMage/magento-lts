@@ -1040,19 +1040,17 @@ class Mage_ImportExport_Model_Import_Entity_Product extends Mage_ImportExport_Mo
                     } else {
                         $flagNewOption = true;
                         if ($lastStoreId != $storeId) {
-                            if (!$firstKeyOption) {
-                                $firstKeyOption = array_key_first($customOptions[$typeTitleTable]);
-                            }
+                            $firstKeyOption ??= (int) array_key_first($customOptions[$typeTitleTable]);
 
                             $currentValueId = $firstKeyOption;
                             $lastStoreId    = $storeId;
-                        } else {
+                        } elseif (is_int($currentValueId)) {
                             $currentValueId++;
                         }
 
-                        $defaultValue = $customOptions[$typeTitleTable][$currentValueId][0];
+                        $defaultValue = $customOptions[$typeTitleTable][$currentValueId ?? 0][0];
                         if ($defaultValue != $rowData['_custom_option_row_title']) {
-                            $customOptions[$typeTitleTable][$currentValueId][$storeId]
+                            $customOptions[$typeTitleTable][$currentValueId ?? 0][$storeId]
                                 = $rowData['_custom_option_row_title'];
                         }
                     }
@@ -1432,8 +1430,6 @@ class Mage_ImportExport_Model_Import_Entity_Product extends Mage_ImportExport_Mo
     protected function _saveProducts()
     {
         $priceIsGlobal  = Mage::helper('catalog')->isPriceGlobal();
-        $productLimit   = null;
-        $productsQty    = null;
 
         while ($bunch = $this->_dataSourceModel->getNextBunch()) {
             $entityRowsIn = [];
@@ -1468,7 +1464,7 @@ class Mage_ImportExport_Model_Import_Entity_Product extends Mage_ImportExport_Mo
                             'updated_at' => $now,
                             'entity_id'  => $this->_oldSku[$rowSku]['entity_id'],
                         ];
-                    } elseif (!$productLimit || $productsQty < $productLimit) {
+                    } else {
                         // new row
                         $entityRowsIn[$rowSku] = [
                             'entity_type_id'   => $this->_entityTypeId,
@@ -1478,11 +1474,6 @@ class Mage_ImportExport_Model_Import_Entity_Product extends Mage_ImportExport_Mo
                             'created_at'       => $now,
                             'updated_at'       => $now,
                         ];
-                        $productsQty++;
-                    } else {
-                        $rowSku = null; // sign for child rows to be skipped
-                        $this->_rowsToSkip[$rowNum] = true;
-                        continue;
                     }
                 } elseif ($rowSku === null) {
                     $this->_rowsToSkip[$rowNum] = true;
@@ -1613,8 +1604,8 @@ class Mage_ImportExport_Model_Import_Entity_Product extends Mage_ImportExport_Mo
     /**
      * Retrieve attribute by specified code
      *
-     * @param  string                                   $code
-     * @return Mage_Eav_Model_Entity_Attribute_Abstract
+     * @param  string                                          $code
+     * @return false|Mage_Catalog_Model_Resource_Eav_Attribute
      * @throws Mage_Core_Exception
      */
     protected function _getAttribute($code)
@@ -1649,6 +1640,10 @@ class Mage_ImportExport_Model_Import_Entity_Product extends Mage_ImportExport_Mo
 
         foreach ($rowData as $attrCode => $attrValue) {
             $attribute = $this->_getAttribute($attrCode);
+            if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+                continue;
+            }
+
             if ($attribute->getFrontendInput() !== 'multiselect'
                 && self::SCOPE_NULL == $rowScope
             ) {

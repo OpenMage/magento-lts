@@ -67,6 +67,27 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     public const ENTITY                                = 'catalog_eav_attribute';
 
     /**
+     * Properties that request input (the admin attribute editor, the API) never sets directly: they identify the
+     * attribute, choose where its values are stored, or name classes that are instantiated whenever products load
+     * or save. The code and input type are taken from validated input when an attribute is created and are kept
+     * as stored afterwards; the rest are derived from the input type or kept as stored.
+     */
+    public const PROTECTED_PROPERTIES = [
+        'attribute_code',
+        'attribute_id',
+        'attribute_model',
+        'backend_model',
+        'backend_table',
+        'backend_type',
+        'entity_type_id',
+        'frontend_input',
+        'frontend_input_renderer',
+        'frontend_model',
+        'is_user_defined',
+        'source_model',
+    ];
+
+    /**
      * @var string
      */
     protected $_eventPrefix                     = 'catalog_entity_attribute';
@@ -93,6 +114,24 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     }
 
     /**
+     * Give media image attributes without a backend model one that validates their file path
+     *
+     * The image, small_image and thumbnail attributes are installed without a backend model,
+     * so the default is chosen here instead of in a data upgrade.
+     *
+     * @return string
+     */
+    #[Override]
+    protected function _getDefaultBackendModel()
+    {
+        if ($this->getFrontendInput() === 'media_image') {
+            return 'catalog/product_attribute_backend_image';
+        }
+
+        return parent::_getDefaultBackendModel();
+    }
+
+    /**
      * Processing object before save data
      *
      * @return $this
@@ -101,6 +140,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     #[Override]
     protected function _beforeSave()
     {
+        $this->_validateFrontendClass();
         $this->setData('modulePrefix', self::MODULE_NAME);
         if (isset($this->_origData['is_global'])) {
             $this->_data['is_global'] ??= self::SCOPE_GLOBAL;
@@ -121,6 +161,47 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
         }
 
         return parent::_beforeSave();
+    }
+
+    /**
+     * Refuse an input validation class that the attribute form does not offer
+     *
+     * The value is printed as the CSS class of the attribute's input in the product
+     * and category editors. The allowed classes are the ones the attribute form lists:
+     * the defaults and those registered for the entity type under
+     * global/eav_frontendclasses in config.xml. A value that is already stored is kept,
+     * and setup scripts may install any value.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateFrontendClass()
+    {
+        $frontendClass = $this->getData('frontend_class');
+        if ($frontendClass === null
+            || $frontendClass === ''
+            || $frontendClass === $this->getOrigData('frontend_class')
+            || Mage::app()->getUpdateMode()
+        ) {
+            return $this;
+        }
+
+        /** @var Mage_Eav_Helper_Data $helper */
+        $helper = Mage::helper('eav');
+        $entityTypeCode = null;
+        if ($this->getEntityTypeId() !== null) {
+            $entityTypeCode = $this->getEntityType()->getEntityTypeCode();
+        }
+
+        $entityTypeCode ??= Mage_Catalog_Model_Product::ENTITY;
+        $allowed = array_column($helper->getFrontendClasses($entityTypeCode), 'value');
+        if (!is_string($frontendClass) || !in_array($frontendClass, $allowed, true)) {
+            Mage::throwException(
+                Mage::helper('catalog')->__('The selected input validation is not available for this attribute.'),
+            );
+        }
+
+        return $this;
     }
 
     /**
@@ -215,6 +296,59 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     public function isScopeStore()
     {
         return !$this->isScopeGlobal() && !$this->isScopeWebsite();
+    }
+
+    /**
+     * Add a sort using the attribute's value for the collection's store.
+     * @param Mage_Catalog_Model_Resource_Product_Collection $collection
+     * @param string                                         $dir
+     */
+    public function addValueSortToCollection($collection, $dir): void
+    {
+        $attributeCode = $this->getAttributeCode();
+        $attributeId = $this->getId();
+        $attributeTable = $this->getBackend()->getTable();
+        $select = $collection->getSelect();
+
+        if ($this->isScopeGlobal()) {
+            $tableName = $attributeCode . '_t';
+            $select->joinLeft(
+                [$tableName => $attributeTable],
+                "e.entity_id={$tableName}.entity_id"
+                    . " AND {$tableName}.attribute_id='{$attributeId}'"
+                    . " AND {$tableName}.store_id='0'",
+                [],
+            );
+            $select->order($tableName . '.value ' . $dir);
+            return;
+        }
+
+        $valueTable1 = $attributeCode . '_t1';
+        $valueTable2 = $attributeCode . '_t2';
+        $select
+            ->joinLeft(
+                [$valueTable1 => $attributeTable],
+                "e.entity_id={$valueTable1}.entity_id"
+                    . " AND {$valueTable1}.attribute_id='{$attributeId}'"
+                    . " AND {$valueTable1}.store_id='0'",
+                [],
+            )
+            ->joinLeft(
+                [$valueTable2 => $attributeTable],
+                "e.entity_id={$valueTable2}.entity_id"
+                    . " AND {$valueTable2}.attribute_id='{$attributeId}'"
+                    . " AND {$valueTable2}.store_id='{$collection->getStoreId()}'",
+                [],
+            );
+        $valueExpr = $collection->getConnection()->getCheckSql(
+            $valueTable2 . '.value_id > 0',
+            $valueTable2 . '.value',
+            $valueTable1 . '.value',
+        );
+        $direction = strtoupper($dir) === Varien_Db_Select::SQL_DESC
+            ? Varien_Db_Select::SQL_DESC
+            : Varien_Db_Select::SQL_ASC;
+        $select->order(new Zend_Db_Expr($valueExpr . ' ' . $direction));
     }
 
     /**

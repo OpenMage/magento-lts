@@ -224,8 +224,9 @@ class Mage_Usa_Model_Shipping_Carrier_Usps_Address_Service extends Mage_Usa_Mode
             // Apply corrections to quote shipping address
             $this->applyCorrection($shippingAddress, $corrected);
 
-            // Save the quote to persist changes
-            $quote->collectTotals()->save();
+            // The rates were quoted for the previous address: request them again before the totals are collected
+            $shippingAddress->setCollectShippingRates(true);
+            $quote->setTotalsCollectedFlag(false)->collectTotals()->save();
 
             return ['success' => true, 'message' => 'Address updated successfully'];
 

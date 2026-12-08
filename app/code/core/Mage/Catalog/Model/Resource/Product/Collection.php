@@ -763,6 +763,11 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
     {
         $select        = clone $this->getSelect();
         $attribute     = $this->getEntity()->getAttribute($attribute);
+
+        if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+            return null;
+        }
+
         $attributeCode = $attribute->getAttributeCode();
         $tableAlias    = $attributeCode . '_max_value';
         $fieldAlias    = 'max_' . $attributeCode;
@@ -792,6 +797,11 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
     {
         $select        = clone $this->getSelect();
         $attribute     = $this->getEntity()->getAttribute($attribute);
+
+        if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+            return [];
+        }
+
         $attributeCode = $attribute->getAttributeCode();
         $tableAlias    = $attributeCode . '_range_count_value';
 
@@ -832,6 +842,11 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
     {
         $select        = clone $this->getSelect();
         $attribute     = $this->getEntity()->getAttribute($attribute);
+
+        if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+            return [];
+        }
+
         $attributeCode = $attribute->getAttributeCode();
         $tableAlias    = $attributeCode . '_value_count';
 
@@ -878,6 +893,11 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
     public function getAllAttributeValues($attribute)
     {
         $attribute      = $this->getEntity()->getAttribute($attribute);
+
+        if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+            return [];
+        }
+
         $attributeId    = (int) $attribute->getId();
 
         if (isset($this->attributesValueCache[$attributeId])) {
@@ -1364,7 +1384,7 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
         }
 
         if (!isset($this->_productLimitationFilters['website_id']) && is_null($websiteId)) {
-            $websiteId       = Mage::app()->getStore($this->getStoreId())->getWebsiteId();
+            $websiteId = Mage::app()->getStore($this->getStoreId())->getWebsiteId();
         }
 
         if (!is_null($customerGroupId)) {
@@ -1554,8 +1574,7 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
     {
         if ($attribute == 'position') {
             if (isset($this->_joinFields[$attribute])) {
-                $this->getSelect()->order($this->_getAttributeFieldName($attribute) . ' ' . $dir);
-                return $this;
+                return $this->_addFieldOrder($this->_getAttributeFieldName($attribute), $dir);
             }
 
             // optimize if using cat index
@@ -1588,14 +1607,14 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
             if ($column) {
                 $this->getSelect()->order("e.{$column} {$dir}");
             } elseif (isset($this->_joinFields[$attribute])) {
-                $this->getSelect()->order($this->_getAttributeFieldName($attribute) . ' ' . $dir);
+                $this->_addFieldOrder($this->_getAttributeFieldName($attribute), $dir);
             }
 
             return $this;
         }
 
         $attrInstance = $this->getEntity()->getAttribute($attribute);
-        if ($attrInstance && $attrInstance->usesSource()) {
+        if ($attrInstance instanceof Mage_Catalog_Model_Resource_Eav_Attribute && $attrInstance->usesSource()) {
             $attrInstance->getSource()
                 ->addValueSortToCollection($this, $dir);
             return $this;
@@ -1612,15 +1631,10 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
      */
     protected function _prepareProductLimitationFilters()
     {
-        if (isset($this->_productLimitationFilters['visibility'])
-            && !isset($this->_productLimitationFilters['store_id'])
-        ) {
-            $this->_productLimitationFilters['store_id'] = $this->getStoreId();
-        }
-
-        if (isset($this->_productLimitationFilters['category_id'])
-            && !isset($this->_productLimitationFilters['store_id'])
-        ) {
+        if (!isset($this->_productLimitationFilters['store_id']) && (
+            isset($this->_productLimitationFilters['visibility'])
+            || isset($this->_productLimitationFilters['category_id'])
+        )) {
             $this->_productLimitationFilters['store_id'] = $this->getStoreId();
         }
 
@@ -2030,11 +2044,10 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
             return $this;
         }
 
+        $websiteId = 0;
         /** @var Mage_Catalog_Model_Resource_Eav_Attribute $attribute */
         $attribute = $this->getAttribute('tier_price');
-        if ($attribute->isScopeGlobal()) {
-            $websiteId = 0;
-        } elseif ($this->getStoreId()) {
+        if (!$attribute->isScopeGlobal() && !is_null($this->getStoreId())) {
             $websiteId = Mage::app()->getStore($this->getStoreId())->getWebsiteId();
         }
 
@@ -2053,7 +2066,7 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
             ->where('entity_id IN(?)', $productIds)
             ->order(['entity_id','qty']);
 
-        if ($websiteId == '0') {
+        if ((int) $websiteId === 0) {
             $select->where('website_id = ?', $websiteId);
         } else {
             $select->where('website_id IN(?)', ['0', $websiteId]);
@@ -2075,7 +2088,7 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
 
         foreach ($this->getItems() as $item) {
             $data = $tierPrices[$item->getId()];
-            if ($data !== [] && $websiteId) {
+            if ($data !== [] && $websiteId !== 0) {
                 $data = $backend->preparePriceData($data, $item->getTypeId(), $websiteId);
             }
 

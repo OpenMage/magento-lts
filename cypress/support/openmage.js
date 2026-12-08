@@ -11,6 +11,12 @@ cy.openmage = {};
 cy.openmage.admin = {};
 
 /**
+ * Namespace for storefront helpers
+ * @type {{}}
+ */
+cy.openmage.frontend = {};
+
+/**
  * Namespace for various page element checks
  * @type {{}}
  */

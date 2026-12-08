@@ -475,6 +475,11 @@ class Mage_Paypal_Model_Ipn
         $this->_importPaymentInformation();
 
         foreach ($this->_order->getInvoiceCollection() as $invoice) {
+            // an invoice that is already canceled or paid must not be reversed again
+            if (!$invoice->canCancel()) {
+                continue;
+            }
+
             // phpcs:ignore Ecg.Performance.Loop.ModelLSD
             $invoice->cancel()->save();
         }
