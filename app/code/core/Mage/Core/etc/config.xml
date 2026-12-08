@@ -32,10 +32,34 @@
                     <name>config:set</name>
                     <class>OpenMage\Console\Command\Config\SetCommand</class>
                 </config_set>
+                <dev_phpstorm_meta>
+                    <name>dev:phpstorm:meta</name>
+                    <class>OpenMage\Console\Command\Dev\PhpStorm\MetaCommand</class>
+                </dev_phpstorm_meta>
+                <dev_profiler>
+                    <name>dev:profiler</name>
+                    <class>OpenMage\Console\Command\Dev\ProfilerCommand</class>
+                </dev_profiler>
+                <dev_symlinks>
+                    <name>dev:symlinks</name>
+                    <class>OpenMage\Console\Command\Dev\SymlinksCommand</class>
+                </dev_symlinks>
+                <dev_template_hints>
+                    <name>dev:template-hints</name>
+                    <class>OpenMage\Console\Command\Dev\TemplateHintsCommand</class>
+                </dev_template_hints>
                 <sys_info>
                     <name>sys:info</name>
                     <class>OpenMage\Console\Command\Sys\InfoCommand</class>
                 </sys_info>
+                <theme_list>
+                    <name>theme:list</name>
+                    <class>OpenMage\Console\Command\Theme\ListCommand</class>
+                </theme_list>
+                <translation_export>
+                    <name>translation:export</name>
+                    <class>OpenMage\Console\Command\Translation\ExportCommand</class>
+                </translation_export>
             </commands>
         </console>
         <models>

@@ -48,6 +48,12 @@ With a file cache backend, run them as the web server user, e.g. `sudo -u www-da
 | `admin:user:create`           | Create an admin user                                                        |
 | `config:get [path]`           | Print configuration values stored in the database                           |
 | `config:set <path> <value>`   | Save a configuration value in the database                                  |
+| `dev:template-hints [store]`  | Switch the template path hints and block names on or off                    |
+| `dev:symlinks [store]`        | Allow or deny templates reached through symbolic links                      |
+| `dev:profiler [store]`        | Switch the profiler output on or off                                        |
+| `dev:phpstorm:meta`           | Generate the PhpStorm metadata of the factory methods                       |
+| `theme:list`                  | List the design packages and themes of `app/design`                         |
+| `translation:export <locale>` | Export the inline translations of a locale as CSV                           |
 | `completion [shell]`          | Print the shell completion script, a command of Symfony Console             |
 
 `bin/openmage help <command>` lists all the arguments and options of a command.
@@ -207,6 +213,49 @@ The command prints the path and the saved value, or `(encrypted)` in place of a 
     `config:get --decrypt` prints the secrets in plain text, and so do the scripts of `--decrypt --magerun-script` and `--decrypt --update-script`: do not keep them in a log or a repository.
     Without `--decrypt`, these scripts keep the encrypted values, which only an installation with the same key can read.
 
+### Development
+
+`dev:template-hints`, `dev:symlinks` and `dev:profiler` switch a setting of the `dev` section of the configuration.
+Without `--on` or `--off`, they switch it to the opposite of its current state.
+Without a store, they change the default scope; with a store view code or ID, the scope of that store view.
+The configuration is rebuilt afterwards.
+
+```bash
+bin/openmage dev:template-hints --on
+bin/openmage dev:template-hints default --off
+bin/openmage dev:template-hints admin
+```
+
+`dev:template-hints` switches the template path hints and the block names together.
+With the admin store (`admin` or `0`), it switches the hints of the admin pages, which the admin configuration has in the default scope only.
+It also cleans the block HTML cache, so that cached blocks show or lose their hints.
+`dev:symlinks` switches `dev/template/allow_symlink`, which the admin does not show: when it is off, a template whose real path is outside `app/design` is not rendered.
+`dev:profiler` switches the profiler block; its timers stay empty until `Varien_Profiler::enable()` runs, see `index.php`.
+When `dev:template-hints` or `dev:profiler` switches its setting on and `dev/restrict/allow_ips` is set, it reminds that the hints and the profiler only show for these IP addresses.
+
+`dev:phpstorm:meta` writes one file per factory group in the `.phpstorm.meta.php` directory of the OpenMage root, so that PhpStorm knows the class returned by `Mage::getModel('catalog/product')`, `Mage::helper('core')`, `Mage::getResourceModel()`, `Mage::getBlockSingleton()`, `Mage::getResourceHelper()`, `Mage_Core_Model_Layout::createBlock()` and similar methods.
+The aliases come from the class files that `app/code` holds for the class prefixes of the configuration, and resolve to the class the factory returns, rewrites included.
+`--dir` writes the files to another directory, `--stdout` prints them.
+Run the command again after installing or changing a module.
+
+```bash
+bin/openmage dev:phpstorm:meta
+```
+
+`theme:list` lists the themes found in `app/design/frontend` and `app/design/adminhtml`, sorted by area, package and theme.
+`--area` keeps one area, and `--format` accepts `table` (default), `json` or `csv`; the keys are `area`, `package` and `theme`.
+
+`translation:export` exports the translations saved with the inline translation tool, in the format of the translation CSV files: one line per string with its translation, without header.
+Strings saved with a module scope keep it, e.g. `"Mage_Catalog::Add to Cart"`.
+Without `--store-view`, the translations shared by all store views are exported.
+With a store view, the translations it shows are exported: the shared ones, replaced by its own.
+The CSV is printed, or written to the file given after the locale.
+
+```bash
+bin/openmage translation:export fr_FR
+bin/openmage translation:export fr_FR app/design/frontend/rwd/default/locale/fr_FR/translate.csv --store-view=french
+```
+
 ### Differences from n98-magerun
 
 The commands keep the names and arguments of n98-magerun, with these differences:
@@ -228,6 +277,23 @@ The commands keep the names and arguments of n98-magerun, with these differences
 - `config:set` refuses a path of less than three segments, and checks that the website or store of a numeric `--scope-id` exists.
 - `config:set` rebuilds the configuration after saving, and adds the `--validate` and `--no-reinit` options.
 - `index:reindex` and `index:reindex:all` print the dependencies they reindex, and do not run an index whose dependency failed.
+- `dev:template-hints`, `dev:symlinks` and `dev:profiler` change the default scope when no store is given, instead of asking for a store; `dev:symlinks` and `dev:profiler` have no `--global` option.
+- `dev:template-hints` with the admin store switches the admin hints (`dev/debug/template_hints_admin`), and switches the block names with the hints; n98-magerun has a separate `dev:template-hints-blocks` command.
+- `dev:template-hints` cleans the block HTML cache, and the three commands rebuild the configuration; n98-magerun flushes the whole cache.
+- `dev:template-hints` does not ask to add the current IP address to `dev/restrict/allow_ips`.
+- `dev:phpstorm:meta` only writes the `.phpstorm.meta.php` directory, without the `--meta-version` option, and adds the helpers of the core modules that declare no class prefix.
+- `theme:list` lists the admin themes too, in three columns.
+- `translation:export` prints the CSV when no file is given, instead of writing `translate.csv`; its store option is `--store-view`, and a store view gets the shared translations it shows too.
+
+### Names in n98-magerun
+
+| `bin/openmage`          | n98-magerun                                          |
+|-------------------------|------------------------------------------------------|
+| `dev:phpstorm:meta`     | `dev:ide:phpstorm:meta`                              |
+| `theme:list`            | `dev:theme:list`                                     |
+| `translation:export`    | `dev:translate:export`                               |
+
+The commands not listed here have the same name in both tools.
 
 ## Declare a command in a module
 

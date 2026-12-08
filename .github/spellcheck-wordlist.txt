@@ -64,6 +64,7 @@ PHPStan
 PhpStorm
 PHPUnit
 PLAINTEXT
+profiler
 programmatically
 RCE
 reCaptcha
