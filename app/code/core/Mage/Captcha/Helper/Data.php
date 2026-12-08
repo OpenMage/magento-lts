@@ -54,14 +54,18 @@ class Mage_Captcha_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Get Captcha
      *
-     * @param  string                  $formId
-     * @return Mage_Captcha_Model_Zend
+     * @param  string                       $formId
+     * @return Mage_Captcha_Model_Interface
      */
     public function getCaptcha($formId)
     {
         if (!array_key_exists($formId, $this->_captcha)) {
             $type = $this->getConfigNode('type');
-            $this->_captcha[$formId] = Mage::getModel('captcha/' . $type, ['formId' => $formId]);
+            /**
+             * @var Mage_Captcha_Model_Interface $model
+             */
+            $model = Mage::getModel('captcha/' . $type, ['formId' => $formId]);
+            $this->_captcha[$formId] = $model;
         }
 
         return $this->_captcha[$formId];

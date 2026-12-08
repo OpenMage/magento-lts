@@ -103,14 +103,14 @@ abstract class Mage_Api2_Model_Resource
     /**
      * Resource type
      *
-     * @var string
+     * @var null|string
      */
     protected $_resourceType;
 
     /**
      * Api type
      *
-     * @var string
+     * @var null|string
      */
     protected $_apiType;
 
@@ -179,7 +179,7 @@ abstract class Mage_Api2_Model_Resource
     protected $_multicall;
 
     /**
-     * @var Mage_Core_Model_Store
+     * @var null|Mage_Core_Model_Store
      */
     protected $_store;
 
@@ -366,7 +366,7 @@ abstract class Mage_Api2_Model_Resource
     /**
      * Set resource type
      *
-     * @param  string $resourceType
+     * @param  null|string $resourceType
      * @return $this
      */
     public function setResourceType($resourceType)
@@ -394,7 +394,7 @@ abstract class Mage_Api2_Model_Resource
     /**
      * Set API type
      *
-     * @param  string $apiType
+     * @param  null|string $apiType
      * @return $this
      */
     public function setApiType($apiType)
@@ -766,6 +766,8 @@ abstract class Mage_Api2_Model_Resource
             $this->_critical(self::RESOURCE_COLLECTION_PAGING_LIMIT_ERROR);
         }
 
+        $pageSize = (int) $pageSize;
+
         $orderField = $this->getRequest()->getOrderField();
 
         if ($orderField !== null) {
@@ -1111,7 +1113,7 @@ abstract class Mage_Api2_Model_Resource
      */
     protected function _getStore()
     {
-        if ($this->_store) {
+        if (!is_null($this->_store)) {
             return $this->_store;
         }
 
@@ -1122,11 +1124,14 @@ abstract class Mage_Api2_Model_Resource
                 $store = $store ? Mage::app()->getStore($store) : Mage::app()->getDefaultStoreView();
             } else {
                 // admin role
-                $store ??= Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID;
-                $store = Mage::app()->getStore($store);
+                $store = Mage::app()->getStore($store ?? Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID);
             }
         } catch (Mage_Core_Model_Store_Exception) {
             // store does not exist
+            $this->_critical('Requested store is invalid', Mage_Api2_Model_Server::HTTP_BAD_REQUEST);
+        }
+
+        if (!$store instanceof Mage_Core_Model_Store) {
             $this->_critical('Requested store is invalid', Mage_Api2_Model_Server::HTTP_BAD_REQUEST);
         }
 

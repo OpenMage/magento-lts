@@ -104,6 +104,6 @@ class Mage_Adminhtml_Block_Sales_Order_Shipment_View_Form extends Mage_Adminhtml
     public function canCreateShippingLabel()
     {
         $shippingCarrier = $this->getOrder()->getShippingCarrier();
-        return $shippingCarrier && $shippingCarrier->isShippingLabelsAvailable();
+        return $shippingCarrier instanceof Mage_Shipping_Model_Carrier_Abstract && $shippingCarrier->isShippingLabelsAvailable();
     }
 }

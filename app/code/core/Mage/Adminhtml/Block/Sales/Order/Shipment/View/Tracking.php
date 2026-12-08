@@ -118,7 +118,8 @@ class Mage_Adminhtml_Block_Sales_Order_Shipment_View_Tracking extends Mage_Admin
      */
     public function getCarrierTitle($code)
     {
-        if ($carrier = Mage::getSingleton('shipping/config')->getCarrierInstance($code)) {
+        $carrier = Mage::getSingleton('shipping/config')->getCarrierInstance($code);
+        if ($carrier instanceof Mage_Shipping_Model_Carrier_Abstract) {
             return $carrier->getConfigData('title');
         }
 

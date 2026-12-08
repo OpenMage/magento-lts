@@ -39,7 +39,7 @@ class Mage_Log_Model_Customer extends Mage_Core_Model_Abstract
     /**
      * Load last log by customer id
      *
-     * @param  int|string|null|Mage_Customer_Model_Customer $customer
+     * @param  null|int|Mage_Customer_Model_Customer|string $customer
      * @return $this
      */
     public function loadByCustomer($customer)

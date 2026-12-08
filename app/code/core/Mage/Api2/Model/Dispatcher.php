@@ -34,7 +34,7 @@ class Mage_Api2_Model_Dispatcher
      */
     public function dispatch(Mage_Api2_Model_Request $request, Mage_Api2_Model_Response $response)
     {
-        if (!$request->getModel() || !$request->getApiType()) {
+        if (!$request->getModel() || !is_string($request->getApiType())) {
             throw new Mage_Api2_Exception(
                 'Request does not contains all necessary data',
                 Mage_Api2_Model_Server::HTTP_BAD_REQUEST,

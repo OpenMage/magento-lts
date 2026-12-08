@@ -44,9 +44,9 @@ class Mage_Catalog_Model_Product_Type
     /**
      * Product type instance factory
      *
-     * @param  Mage_Catalog_Model_Product|Varien_Object       $product
-     * @param  bool                                           $singleton
-     * @return false|Mage_Catalog_Model_Product_Type_Abstract
+     * @param  Mage_Catalog_Model_Product|Varien_Object $product
+     * @param  bool                                     $singleton
+     * @return Mage_Catalog_Model_Product_Type_Abstract
      */
     public static function factory($product, $singleton = false)
     {
@@ -60,6 +60,7 @@ class Mage_Catalog_Model_Product_Type
             $typeId = self::DEFAULT_TYPE;
         }
 
+        /** @var Mage_Catalog_Model_Product_Type_Abstract $typeModel */
         if ($singleton === true) {
             $typeModel = Mage::getSingleton($typeModelName);
         } else {
