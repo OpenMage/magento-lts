@@ -444,12 +444,12 @@ class Varien_Filter_Template implements Zend_Filter_Interface
     }
 
     /**
-     * Retrieve model object
+     * Retrieve the path validator, shared for the request so that the list of encrypted paths is built once
      *
      * @return Mage_Adminhtml_Model_Email_PathValidator
      */
     protected function getEmailPathValidator()
     {
-        return Mage::getModel('adminhtml/email_pathValidator');
+        return Mage::getSingleton('adminhtml/email_pathValidator');
     }
 }

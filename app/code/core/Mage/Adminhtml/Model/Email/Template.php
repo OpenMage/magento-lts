@@ -27,28 +27,44 @@ class Mage_Adminhtml_Model_Email_Template extends Mage_Core_Model_Email_Template
     public function getSystemConfigPathsWhereUsedAsDefault()
     {
         $templateCode = $this->getOrigTemplateCode();
-        if (!$templateCode) {
+        if (!$this->isDefaultTemplateCode($templateCode)) {
             return [];
         }
 
         $paths = [];
         Mage::getSingleton('adminhtml/config')->getSections();
 
-        // find nodes which are using $templateCode value
-        $defaultCfgNodes = Mage::getConfig()->getXpath('default/*/*[*="' . $templateCode . '"]');
-        if (!is_array($defaultCfgNodes)) {
+        $defaultNode = Mage::getConfig()?->getNode('default');
+        if (!$defaultNode instanceof Varien_Simplexml_Element) {
             return [];
         }
 
-        foreach ($defaultCfgNodes as $node) {
-            // create email template path in system.xml
-            $sectionName = $node->getParent()->getName();
-            $groupName = $node->getName();
-            $fieldName = substr($templateCode, strlen($sectionName . '_' . $groupName . '_'));
-            $paths[] = ['path' => implode('/', [$sectionName, $groupName, $fieldName])];
+        // find section/group/field nodes whose value is $templateCode, comparing values in PHP
+        // rather than building a query over the config tree from the code
+        foreach ($defaultNode->children() as $sectionName => $sectionNode) {
+            foreach ($sectionNode->children() as $groupName => $groupNode) {
+                foreach ($groupNode->children() as $fieldName => $fieldNode) {
+                    if (!$fieldNode->hasChildren() && (string) $fieldNode === $templateCode) {
+                        $paths[] = ['path' => implode('/', [$sectionName, $groupName, $fieldName])];
+                    }
+                }
+            }
         }
 
         return $paths;
+    }
+
+    /**
+     * Check that a code is the id of a default email template declared in config (global/template/email)
+     *
+     * @param  mixed $templateCode
+     * @return bool
+     */
+    public function isDefaultTemplateCode($templateCode)
+    {
+        return is_string($templateCode)
+            && $templateCode !== ''
+            && array_key_exists($templateCode, self::getDefaultTemplates());
     }
 
     /**

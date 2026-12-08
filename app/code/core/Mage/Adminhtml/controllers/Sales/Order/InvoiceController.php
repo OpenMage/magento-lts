@@ -326,6 +326,10 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
     {
         if ($invoice = $this->_initInvoice()) {
             try {
+                if (!$invoice->canCapture()) {
+                    Mage::throwException(Mage::helper('sales')->__('Invoice cannot be captured.'));
+                }
+
                 $invoice->capture();
                 $this->_saveInvoice($invoice);
                 $this->_getSession()->addSuccess($this->__('The invoice has been captured.'));
@@ -351,6 +355,10 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
     {
         if ($invoice = $this->_initInvoice()) {
             try {
+                if (!$invoice->canCancel()) {
+                    Mage::throwException(Mage::helper('sales')->__('Invoice cannot be canceled.'));
+                }
+
                 $invoice->cancel();
                 $this->_saveInvoice($invoice);
                 $this->_getSession()->addSuccess($this->__('The invoice has been canceled.'));
@@ -376,6 +384,10 @@ class Mage_Adminhtml_Sales_Order_InvoiceController extends Mage_Adminhtml_Contro
     {
         if ($invoice = $this->_initInvoice()) {
             try {
+                if (!$invoice->canVoid()) {
+                    Mage::throwException(Mage::helper('sales')->__('Invoice cannot be voided.'));
+                }
+
                 $invoice->void();
                 $this->_saveInvoice($invoice);
                 $this->_getSession()->addSuccess($this->__('The invoice has been voided.'));

@@ -52,4 +52,17 @@ class Mage_Adminhtml_Helper_Js extends Mage_Core_Helper_Js
 
         return $result;
     }
+
+    /**
+     * Check that a name can be used as is in a "var <name> = ..." declaration of a script response
+     *
+     * Composite product and order-create responses declare a variable whose name the request supplies
+     * (as_js_varname), so only a plain JavaScript identifier is accepted.
+     *
+     * @param mixed $name
+     */
+    public function isJsVarName($name): bool
+    {
+        return is_string($name) && preg_match('/^[A-Za-z_$][A-Za-z0-9_$]*$/D', $name) === 1;
+    }
 }

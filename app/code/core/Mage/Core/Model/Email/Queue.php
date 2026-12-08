@@ -196,38 +196,37 @@ class Mage_Core_Model_Email_Queue extends Mage_Core_Model_Abstract
         /** @var Mage_Core_Model_Email_Queue $message */
         foreach ($collection as $message) {
             if ($message->getId()) {
-                $parameters = new Varien_Object($message->getMessageParameters());
-                if ($parameters->getReturnPathEmail() !== null) {
-                    $mailTransport = new Zend_Mail_Transport_Sendmail('-f' . $parameters->getReturnPathEmail());
-                    Zend_Mail::setDefaultTransport($mailTransport);
-                }
-
-                $mailer = new Zend_Mail('utf-8');
-                foreach ($message->getRecipients() as $recipient) {
-                    [$email, $name, $type] = $recipient;
-                    match ((int) $type) {
-                        self::EMAIL_TYPE_BCC => $mailer->addBcc($email),
-                        default => $mailer->addTo($email, $this->getBase64EncodedString($name)),
-                    };
-                }
-
-                if ($parameters->getIsPlain()) {
-                    $mailer->setBodyText($message->getMessageBody());
-                } else {
-                    $mailer->setBodyHtml($message->getMessageBody());
-                }
-
-                $mailer->setSubject($this->getBase64EncodedString($parameters->getSubject()));
-                $mailer->setFrom($parameters->getFromEmail(), $parameters->getFromName());
-                if ($parameters->getReplyTo() !== null) {
-                    $mailer->setReplyTo($parameters->getReplyTo());
-                }
-
-                if ($parameters->getReturnTo() !== null) {
-                    $mailer->setReturnPath($parameters->getReturnTo());
-                }
-
+                // One message that cannot be built or sent must not stop the others
                 try {
+                    $parameters = new Varien_Object($message->getMessageParameters());
+                    // Passed to this message only, not set as the default transport, so the envelope sender does not carry over to later messages
+                    $returnPathTransport = Mage_Core_Model_Email_Transport::createForReturnPath($parameters->getReturnPathEmail());
+
+                    $mailer = new Zend_Mail('utf-8');
+                    foreach ($message->getRecipients() as $recipient) {
+                        [$email, $name, $type] = $recipient;
+                        match ((int) $type) {
+                            self::EMAIL_TYPE_BCC => $mailer->addBcc($email),
+                            default => $mailer->addTo($email, $this->getBase64EncodedString($name)),
+                        };
+                    }
+
+                    if ($parameters->getIsPlain()) {
+                        $mailer->setBodyText($message->getMessageBody());
+                    } else {
+                        $mailer->setBodyHtml($message->getMessageBody());
+                    }
+
+                    $mailer->setSubject($this->getBase64EncodedString($parameters->getSubject()));
+                    $mailer->setFrom($parameters->getFromEmail(), $parameters->getFromName());
+                    if ($parameters->getReplyTo() !== null) {
+                        $mailer->setReplyTo($parameters->getReplyTo());
+                    }
+
+                    if ($parameters->getReturnTo() !== null) {
+                        $mailer->setReturnPath($parameters->getReturnTo());
+                    }
+
                     $transport = new Varien_Object();
                     Mage::dispatchEvent('email_queue_send_before', [
                         'mail'      => $mailer,
@@ -237,6 +236,8 @@ class Mage_Core_Model_Email_Queue extends Mage_Core_Model_Abstract
 
                     if ($transport->getTransport()) {
                         $mailer->send($transport->getTransport());
+                    } elseif ($returnPathTransport instanceof Mage_Core_Model_Email_Transport) {
+                        $mailer->send($returnPathTransport);
                     } else {
                         $mailer->send();
                     }

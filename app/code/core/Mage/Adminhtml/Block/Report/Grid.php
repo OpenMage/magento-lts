@@ -124,8 +124,11 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
 
             if (!isset($data['report_from'])) {
                 // getting all reports from 2001 year
-                $date = new Zend_Date(mktime(0, 0, 0, 1, 1, 2001));
-                $data['report_from'] = $date->toString($this->getLocale()->getDateFormat('short'));
+                $mkDate = mktime(0, 0, 0, 1, 1, 2001);
+                if ($mkDate !== false) {
+                    $date = new Zend_Date($mkDate);
+                    $data['report_from'] = $date->toString($this->getLocale()->getDateFormat('short'));
+                }
             }
 
             if (!isset($data['report_to'])) {
