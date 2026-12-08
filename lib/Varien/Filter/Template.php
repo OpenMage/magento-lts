@@ -360,7 +360,7 @@ class Varien_Filter_Template implements Zend_Filter_Interface
             Varien_Profiler::stop('email_template_proccessing_variables');
         }
 
-        return $result;
+        return (string) $result;
     }
 
     /**

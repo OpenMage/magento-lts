@@ -96,7 +96,13 @@ final class PurifierTest extends OpenMageTest
     }
 
     /**
-     * @param array<string, mixed>|array<string, mixed[]>|null[] $options
+     * @param array{
+     *     "allowedAttributes"?: ?array<string>,
+     *     "allowedElements"?: ?array<string>,
+     *     "allowedClasses"?: ?array<string>,
+     *     "allowedStyleProperties"?: ?array<string>,
+     *     "escapeInvalidTags"?: bool
+     * } $options
      */
     private function getSubject(array $options): Subject
     {

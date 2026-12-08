@@ -45,7 +45,11 @@ class Mage_Bundle_Helper_Catalog_Product_Configuration extends Mage_Core_Helper_
         $selectionProduct
     ) {
         $selectionProduct->unsetData('final_price');
-        return $item->getProduct()->getPriceModel()->getSelectionFinalTotalPrice(
+        /**
+         * @var Mage_Bundle_Model_Product_Price $priceModel
+         */
+        $priceModel = $item->getProduct()->getPriceModel();
+        return $priceModel->getSelectionFinalTotalPrice(
             $item->getProduct(),
             $selectionProduct,
             $item->getQty() * 1,

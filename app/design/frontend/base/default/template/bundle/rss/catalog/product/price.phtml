@@ -12,12 +12,16 @@
  * Template for displaying bundle product price in RSS feeds
  *
  * @see Mage_Bundle_Block_Catalog_Product_Price
- * @var Mage_Bundle_Block_Catalog_Product_Price $this 
+ * @var Mage_Bundle_Block_Catalog_Product_Price $this
  */
-?>
 
-<?php $_product = $this->getProduct() ?>
-<?php [$_minimalPrice, $_maximalPrice] = $_product->getPriceModel()->getTotalPrices($_product) ?>
+$_product = $this->getProduct();
+/**
+ * @var Mage_Bundle_Model_Product_Price $_priceModel
+ */
+$_priceModel = $_product->getPriceModel();
+?>
+<?php [$_minimalPrice, $_maximalPrice] = $_priceModel->getTotalPrices($_product) ?>
 <?php $_id = $_product->getId() ?>
 
 <?php

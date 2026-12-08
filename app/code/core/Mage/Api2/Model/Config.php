@@ -335,9 +335,7 @@ class Mage_Api2_Model_Config extends Varien_Simplexml_Config
     public function getVersions($node)
     {
         if (is_null($node)) {
-            throw new Exception(
-                sprintf('Resource "%s" does not have node <versions> in config.', htmlspecialchars($node)),
-            );
+            throw new Exception('Resource "null" does not have node <versions> in config.');
         }
 
         $element = $this->getNode('resources/' . $node . '/versions');

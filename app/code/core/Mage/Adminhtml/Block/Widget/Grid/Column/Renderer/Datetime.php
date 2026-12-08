@@ -22,7 +22,7 @@ class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Datetime extends Mage_Adm
     /**
      * Retrieve datetime format
      *
-     * @return string
+     * @return null|string
      */
     protected function _getFormat()
     {
