@@ -6012,27 +6012,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment/Api.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $object of method Mage_Sales_Model_Order_Shipment_Api::_getCarriers() expects Mage_Eav_Model_Entity_Abstract, Mage_Sales_Model_Order given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment/Api.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $object of method Mage_Sales_Model_Order_Shipment_Api::_getCarriers() expects Mage_Eav_Model_Entity_Abstract, Mage_Sales_Model_Order_Shipment given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment/Api.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $comment of method Mage_Sales_Model_Order_Shipment::sendEmail() expects string, string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment/Api.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $comment of method Mage_Sales_Model_Order_Shipment::addComment() expects Mage_Sales_Model_Order_Shipment_Comment|string, string|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment/Api/V2.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $object of method Mage_Sales_Model_Order_Shipment_Api::_getCarriers() expects Mage_Eav_Model_Entity_Abstract, Mage_Sales_Model_Order given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment/Api/V2.php',
 ];

@@ -11,6 +11,8 @@
  * Sales order shipment API
  *
  * @package    Mage_Sales
+ *
+ * @phpstan-import-type ConfigStoreId from Mage
  */
 class Mage_Sales_Model_Order_Shipment_Api extends Mage_Sales_Model_Api_Resource
 {
@@ -169,7 +171,7 @@ class Mage_Sales_Model_Order_Shipment_Api extends Mage_Sales_Model_Api_Resource
             $this->_fault('not_exists');
         }
 
-        $carriers = $this->_getCarriers($shipment);
+        $carriers = $this->_getCarriers($shipment->getStoreId());
 
         if (!isset($carriers[$carrier])) {
             $this->_fault('data_invalid', Mage::helper('sales')->__('Invalid carrier specified.'));
@@ -329,21 +331,19 @@ class Mage_Sales_Model_Order_Shipment_Api extends Mage_Sales_Model_Api_Resource
             $this->_fault('order_not_exists');
         }
 
-        return $this->_getCarriers($order);
+        return $this->_getCarriers($order->getStoreId());
     }
 
     /**
      * Retrieve shipping carriers for specified order
      *
-     * @param  Mage_Eav_Model_Entity_Abstract $object
+     * @param  ConfigStoreId $storeId
      * @return array
      */
-    protected function _getCarriers($object)
+    protected function _getCarriers($storeId)
     {
         $carriers = [];
-        $carrierInstances = Mage::getSingleton('shipping/config')->getAllCarriers(
-            $object->getStoreId(),
-        );
+        $carrierInstances = Mage::getSingleton('shipping/config')->getAllCarriers($storeId);
 
         $carriers['custom'] = Mage::helper('sales')->__('Custom Value');
         foreach ($carrierInstances as $code => $carrier) {

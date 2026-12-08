@@ -9,6 +9,8 @@
 
 /**
  * @package    Mage_Shipping
+ *
+ * @phpstan-import-type ConfigStoreId from Mage
  */
 class Mage_Shipping_Model_Config extends Varien_Object
 {
@@ -33,8 +35,8 @@ class Mage_Shipping_Model_Config extends Varien_Object
     /**
      * Retrieve active system carriers
      *
-     * @param  mixed $store
-     * @return array
+     * @param  ConfigStoreId                                       $store
+     * @return array<string, Mage_Shipping_Model_Carrier_Abstract>
      */
     public function getActiveCarriers($store = null)
     {
@@ -43,7 +45,7 @@ class Mage_Shipping_Model_Config extends Varien_Object
         foreach ($config as $code => $carrierConfig) {
             if (Mage::getStoreConfigFlag('carriers/' . $code . '/active', $store)) {
                 $carrierModel = $this->_getCarrier($code, $carrierConfig, $store);
-                if ($carrierModel) {
+                if ($carrierModel instanceof Mage_Shipping_Model_Carrier_Abstract) {
                     $carriers[$code] = $carrierModel;
                 }
             }
@@ -55,8 +57,8 @@ class Mage_Shipping_Model_Config extends Varien_Object
     /**
      * Retrieve all system carriers
      *
-     * @param  mixed                                  $store
-     * @return Mage_Shipping_Model_Carrier_Abstract[]
+     * @param  ConfigStoreId                                       $store
+     * @return array<string, Mage_Shipping_Model_Carrier_Abstract>
      */
     public function getAllCarriers($store = null)
     {
@@ -64,7 +66,7 @@ class Mage_Shipping_Model_Config extends Varien_Object
         $config = Mage::getStoreConfig('carriers', $store);
         foreach ($config as $code => $carrierConfig) {
             $model = $this->_getCarrier($code, $carrierConfig, $store);
-            if ($model) {
+            if ($model instanceof Mage_Shipping_Model_Carrier_Abstract) {
                 $carriers[$code] = $model;
             }
         }
@@ -75,8 +77,8 @@ class Mage_Shipping_Model_Config extends Varien_Object
     /**
      * Retrieve carrier model instance by carrier code
      *
-     * @param  string                                         $carrierCode
-     * @param  mixed                                          $store
+     * @param  string                                     $carrierCode
+     * @param  ConfigStoreId                              $store
      * @return false|Mage_Shipping_Model_Carrier_Abstract
      */
     public function getCarrierInstance($carrierCode, $store = null)
@@ -94,7 +96,7 @@ class Mage_Shipping_Model_Config extends Varien_Object
      *
      * @param  string                                     $code
      * @param  array                                      $config
-     * @param  mixed                                      $store
+     * @param  ConfigStoreId                              $store
      * @return false|Mage_Shipping_Model_Carrier_Abstract
      */
     protected function _getCarrier($code, $config, $store = null)

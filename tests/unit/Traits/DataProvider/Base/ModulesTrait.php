@@ -13,6 +13,9 @@ namespace OpenMage\Tests\Unit\Traits\DataProvider\Base;
 
 trait ModulesTrait
 {
+    /**
+     * @var string[]
+     */
     public static array $disabledModules = [
         'Mage_Centinal',
         'Mage_Tag',

@@ -23377,11 +23377,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Config.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Shipping_Model_Config::getActiveCarriers() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Config.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Shipping_Model_Info::getTrackingInfo() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Info.php',
@@ -28037,16 +28032,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/AdminNotification/Model/InboxTest.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Adminhtml\\Block\\TemplateTest::provideAllActiveModules() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Block/TemplateTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property OpenMage\\Tests\\Unit\\Mage\\Adminhtml\\Block\\TemplateTest::$disabledModules type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Block/TemplateTest.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Adminhtml\\Block\\Widget\\GridTest::testAddColumnDefaultData() has parameter $column with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Block/Widget/GridTest.php',
@@ -28085,16 +28070,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Catalog\\Model\\Product\\ImageTest::testSetSize() has parameter $expected with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Model/Product/ImageTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Catalog\\Model\\Resource\\Eav\\AttributeTest::provideAllActiveModules() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Model/Resource/Eav/AttributeTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property OpenMage\\Tests\\Unit\\Mage\\Catalog\\Model\\Resource\\Eav\\AttributeTest::$disabledModules type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Model/Resource/Eav/AttributeTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Catalog\\Model\\UrlTest::testGetSluggerConfig() has parameter $expectedResult with no value type specified in iterable type array.',
@@ -28187,16 +28162,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/UrlTest.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\AppTest::provideAllActiveModules() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/AppTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\AppTest::$disabledModules type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/AppTest.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getMetadatas() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
@@ -28230,16 +28195,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\PurifierTest::testPurify() has parameter $options with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/PurifierTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\StoreTest::provideAllActiveModules() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/StoreTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\StoreTest::$disabledModules type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/StoreTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Directory\\Helper\\DataTest::testGetCountriesWithOptionalZip() has parameter $expectedResult with no value type specified in iterable type array.',

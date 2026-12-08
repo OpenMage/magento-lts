@@ -274,9 +274,9 @@ class Varien_Io_File extends Varien_Io_Abstract
     /**
      * Retrieve open file statistic
      *
-     * @param  string             $part    the part of statistic
-     * @param  mixed              $default default value for part
-     * @return array|false|string
+     * @param  null|string                                      $part    the part of statistic
+     * @param  int|string                                       $default default value for part
+     * @return ($part is null ? array|false : int|string|false)
      *
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */
@@ -321,7 +321,13 @@ class Varien_Io_File extends Varien_Io_Abstract
         }
 
         $this->_iwd = getcwd();
-        $this->cd(empty($args['path']) ? $this->_iwd : $args['path']);
+        if (!empty($args['path'])) {
+            $this->cd($args['path']);
+        } elseif (is_string($this->_iwd)) {
+            $this->cd($this->_iwd);
+        } else {
+            return false;
+        }
         return true;
     }
 
