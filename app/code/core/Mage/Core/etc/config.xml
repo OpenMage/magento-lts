@@ -32,6 +32,18 @@
                     <name>config:set</name>
                     <class>OpenMage\Console\Command\Config\SetCommand</class>
                 </config_set>
+                <maintenance_disable>
+                    <name>maintenance:disable</name>
+                    <class>OpenMage\Console\Command\Maintenance\DisableCommand</class>
+                </maintenance_disable>
+                <maintenance_enable>
+                    <name>maintenance:enable</name>
+                    <class>OpenMage\Console\Command\Maintenance\EnableCommand</class>
+                </maintenance_enable>
+                <maintenance_status>
+                    <name>maintenance:status</name>
+                    <class>OpenMage\Console\Command\Maintenance\StatusCommand</class>
+                </maintenance_status>
                 <sys_info>
                     <name>sys:info</name>
                     <class>OpenMage\Console\Command\Sys\InfoCommand</class>

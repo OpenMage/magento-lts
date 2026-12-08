@@ -6,7 +6,8 @@ tags:
 # Command line (`bin/openmage`)
 
 OpenMage ships a command line tool built on [Symfony Console](https://symfony.com/doc/current/components/console.html).
-Its commands keep the names of [n98-magerun](n98-magerun.md), so deployment scripts can switch with few changes.
+Its first commands keep the names of [n98-magerun](n98-magerun.md), so deployment scripts can switch with few changes.
+The other ones are named as in `bin/magento` of Magento 2 when OpenMage has the same object; [Names in n98-magerun](#names-in-n98-magerun) gives the n98-magerun command of each.
 
 ## Usage
 
@@ -29,6 +30,7 @@ The script of the installed package, `vendor/openmage/magento-lts/bin/openmage`,
 Both expect the `vendor` directory in the project root; the `--root-dir` option sets the OpenMage root explicitly.
 
 `list` and `help` read the module configuration files only: they work without `app/etc/local.xml` and without database.
+The `maintenance:*` commands only read and write files: they also work without database.
 The other commands start the application.
 They need an installed OpenMage, with its `app/etc/local.xml`, and a reachable database; `sys:info` also runs before installation.
 
@@ -41,9 +43,16 @@ With a file cache backend, run them as the web server user, e.g. `sudo -u www-da
 |-------------------------------|-----------------------------------------------------------------------------|
 | `cache:clean [type...]`       | Clean the given cache types, or all of them, as "Refresh" does in the admin |
 | `cache:flush`                 | Flush the whole cache storage, as "Flush Cache Storage" does in the admin   |
+| `cron:run`                    | Run the scheduled cron jobs, as `cron.php` does                             |
+| `cron:list`                   | List the cron jobs with their schedule and model                            |
+| `cron:history`                | List the last entries of the cron schedule                                  |
+| `cron:job:run [code]`         | Run a cron job now, asks for it when none is given                          |
 | `index:list`                  | List the indexes with their status and last runtime                         |
 | `index:reindex [code...]`     | Reindex the given indexes, asks for them when none is given                 |
 | `index:reindex:all`           | Reindex all indexes                                                         |
+| `maintenance:enable`          | Enable the maintenance mode, optionally for all but the given IP addresses  |
+| `maintenance:disable`         | Disable the maintenance mode                                                |
+| `maintenance:status`          | Print whether the maintenance mode is enabled and the allowed IP addresses  |
 | `sys:info [key]`              | Print the version, the paths, the code pools and the entity counts          |
 | `admin:user:create`           | Create an admin user                                                        |
 | `config:get [path]`           | Print configuration values stored in the database                           |
@@ -104,6 +113,61 @@ An unknown code stops `index:reindex` before any reindex.
 When an index fails or is locked, its error goes to the error output, the next indexes still run, and the command exits with the code 1.
 Each index runs after the indexes it depends on, once each, even when they are not given, e.g. `cataloginventory_stock` before `catalog_product_price`.
 An index whose dependency failed is not run and counts as failed.
+
+### Maintenance mode
+
+`maintenance:enable` creates `maintenance.flag` in the OpenMage root: `index.php` then answers every request with the 503 page.
+`--ip` gives the IP addresses that still reach the store, written to `maintenance.ip`; it replaces the addresses already there.
+Without `--ip`, `maintenance.ip` is kept as it is; `--ip=none` removes it.
+`maintenance:disable` removes `maintenance.flag` and keeps `maintenance.ip` for the next maintenance.
+
+```bash
+bin/openmage maintenance:enable --ip=203.0.113.10 --ip=203.0.113.11
+bin/openmage maintenance:status
+bin/openmage maintenance:disable
+```
+
+```text
+Maintenance mode is enabled.
+Allowed IP addresses: 203.0.113.10, 203.0.113.11
+```
+
+An invalid IP address is an error, and nothing is changed.
+Enabling or disabling the mode twice is not an error.
+`index.php` reads the visitor IP address with the `remote_addr_headers` of `app/etc/local.xml`, behind a proxy too.
+
+### Cron
+
+`cron:run` runs the cron jobs in place of `cron.php`, e.g. in the `crontab` of the web server user:
+
+```text
+* * * * * /var/www/openmage/bin/openmage cron:run
+```
+
+It dispatches the `always` then the `default` events of the `crontab` area in its own process, as `cron.php` does when `shell_exec()` is disabled.
+`always` runs the jobs scheduled as `always`; `default` runs the pending jobs that are due, then schedules the next ones and cleans the history.
+`--mode=always` or `--mode=default` runs one of them only, e.g. in two `crontab` lines.
+A mode still running in another process is skipped, as `cron.sh` does.
+A failing job does not stop the other ones and does not change the exit code: `cron:history` lists the errors.
+
+`cron:list` prints the code, the schedule and the model of each job; `--format` accepts `table` (default), `json` or `csv`.
+The schedule is the configuration value at `<config_path>` when it is set, `<cron_expr>` otherwise.
+
+`cron:history` prints the last rows of the `cron_schedule` table, the most recently scheduled first, with their dates in UTC.
+`--job` and `--status` (`pending`, `running`, `success`, `missed` or `error`) filter them, `--limit` sets their number (50 by default).
+The `json` and `csv` formats add the error messages.
+
+```bash
+bin/openmage cron:list
+bin/openmage cron:history --status=error --format=json
+bin/openmage cron:job:run core_email_queue_send_all
+```
+
+`cron:job:run` runs a job at once, whatever its schedule, and records the run in `cron_schedule`.
+Without code, it lists the jobs and asks for a number or a code; with `--no-interaction` (`-n`), it fails.
+It exits with an error when the job fails, and writes the error message.
+
+`cron:run` and `cron:job:run` build the store URLs with `index.php`, as `cron.php` does, not with the name of `bin/openmage`.
 
 ### System information
 
@@ -228,6 +292,20 @@ The commands keep the names and arguments of n98-magerun, with these differences
 - `config:set` refuses a path of less than three segments, and checks that the website or store of a numeric `--scope-id` exists.
 - `config:set` rebuilds the configuration after saving, and adds the `--validate` and `--no-reinit` options.
 - `index:reindex` and `index:reindex:all` print the dependencies they reindex, and do not run an index whose dependency failed.
+
+### Names in n98-magerun
+
+| `bin/openmage`        | n98-magerun                         |
+|-----------------------|-------------------------------------|
+| `cron:run`            | none, `cron.php` or `cron.sh`       |
+| `cron:list`           | `sys:cron:list`                     |
+| `cron:history`        | `sys:cron:history`                  |
+| `cron:job:run`        | `sys:cron:run`                      |
+| `maintenance:enable`  | `sys:maintenance --on`              |
+| `maintenance:disable` | `sys:maintenance --off`             |
+| `maintenance:status`  | none                                |
+
+The commands not listed here have the same name in both tools.
 
 ## Declare a command in a module
 
