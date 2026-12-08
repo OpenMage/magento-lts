@@ -107,7 +107,7 @@ final class StatusCommand extends AbstractCommand
             throw new RuntimeException('No database connection to read the log tables.');
         }
 
-        $tables = array_map(static fn(string $entity): string => $resource->getTableName($entity), self::TABLES);
+        $tables = array_map($resource->getTableName(...), self::TABLES);
         $statuses = $connection->fetchAssoc(
             $connection->select()
                 ->from('information_schema.TABLES', ['TABLE_NAME', 'TABLE_ROWS', 'DATA_LENGTH', 'INDEX_LENGTH'])
