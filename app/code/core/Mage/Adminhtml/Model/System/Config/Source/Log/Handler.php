@@ -7,6 +7,8 @@
  * @package    Mage_Adminhtml
  */
 
+declare(strict_types=1);
+
 use Mage_Core_Helper_Log as Log;
 
 /**
@@ -17,9 +19,9 @@ use Mage_Core_Helper_Log as Log;
 class Mage_Adminhtml_Model_System_Config_Source_Log_Handler
 {
     /**
-     * @return array<string, string>
+     * Retrieve the available log handlers.
      */
-    public function toOptionArray()
+    public function toOptionArray(): array
     {
         $helper = Mage::helper('adminhtml');
 
