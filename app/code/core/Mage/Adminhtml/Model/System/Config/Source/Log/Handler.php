@@ -20,6 +20,8 @@ class Mage_Adminhtml_Model_System_Config_Source_Log_Handler
 {
     /**
      * Retrieve the available log handlers.
+     *
+     * @return array<string, string>
      */
     public function toOptionArray(): array
     {
