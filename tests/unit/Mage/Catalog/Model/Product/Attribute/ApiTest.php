@@ -15,6 +15,7 @@ use Iterator;
 use Mage;
 use Mage_Api_Exception;
 use Mage_Catalog_Model_Product_Attribute_Api as Subject;
+use Mage_Catalog_Model_Resource_Attribute;
 use Mage_Core_Model_Config;
 use Mage_Core_Model_Config_Element;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -24,7 +25,8 @@ use ReflectionProperty;
 
 /**
  * create() and update() take only attribute properties from the caller, at the top level of the input and in
- * additional_fields, never the attribute code, id, entity type, backend type or models
+ * additional_fields, never the attribute code, id, entity type, backend type or models; every call that names an
+ * attribute reaches product attributes only
  */
 final class ApiTest extends OpenMageTest
 {
@@ -33,6 +35,8 @@ final class ApiTest extends OpenMageTest
     private const ENTITY_TYPE_ID = 4;
 
     private const STORED_ATTRIBUTE_ID = 135;
+
+    private const CUSTOMER_ATTRIBUTE_ID = 12;
 
     /**
      * Keys a caller tries to set, with values the attribute must not end up with
@@ -64,6 +68,8 @@ final class ApiTest extends OpenMageTest
     {
         parent::setUp();
         ApiTestFixture::$saved = null;
+        ApiTestFixture::$stored = [];
+        ApiTestFixture::$resource = null;
         [$root, $group, $class] = self::MODEL_CLASS_CACHE;
         $cache = $this->getClassNameCache();
         $this->previousModelClass = $cache[$root][$group][$class] ?? null;
@@ -254,6 +260,106 @@ final class ApiTest extends OpenMageTest
         yield 'attribute break-out' => ['validate-number" onfocus="alert(1)" autofocus="', false];
         yield 'tag break-out' => ['"><script>alert(1)</script>', false];
         yield 'line break' => ["validate-number\nonclick", false];
+    }
+
+    /**
+     * The option and info calls load attributes by id or code among product attributes only
+     *
+     * @dataProvider provideAttributeOfAnotherEntityType
+     * @param callable(Subject): mixed $call
+     * @group Model
+     */
+    public function testCallsRefuseAttributesOfOtherEntityTypes(callable $call): void
+    {
+        $this->storeAttributes();
+
+        try {
+            $call($this->getLoadingSubject());
+            self::fail('The attribute was accepted.');
+        } catch (Mage_Api_Exception $mageApiException) {
+            self::assertSame('not_exists', $mageApiException->getMessage());
+        }
+
+        self::assertNull(ApiTestFixture::$saved);
+    }
+
+    public static function provideAttributeOfAnotherEntityType(): Iterator
+    {
+        $option = ['label' => [['store_id' => 0, 'value' => 'Other']], 'order' => 0, 'is_default' => 0];
+        yield 'addOption by id' => [static fn(Subject $api): bool => $api->addOption(self::CUSTOMER_ATTRIBUTE_ID, $option)];
+        yield 'addOption by code' => [static fn(Subject $api): bool => $api->addOption('gender', $option)];
+        yield 'removeOption by id' => [static fn(Subject $api): bool => $api->removeOption(self::CUSTOMER_ATTRIBUTE_ID, 5)];
+        yield 'removeOption by code' => [static fn(Subject $api): bool => $api->removeOption('gender', 5)];
+        yield 'info by id' => [static fn(Subject $api): array => $api->info(self::CUSTOMER_ATTRIBUTE_ID)];
+        yield 'info by code' => [static fn(Subject $api): array => $api->info('gender')];
+        yield 'missing id' => [static fn(Subject $api): array => $api->info(999)];
+    }
+
+    /**
+     * A product attribute loads by id or by code
+     *
+     * @dataProvider provideProductAttribute
+     * @group Model
+     */
+    public function testAddOptionLoadsProductAttribute(int|string $attribute): void
+    {
+        $this->storeAttributes();
+
+        self::assertTrue($this->getLoadingSubject()->addOption($attribute, [
+            'label' => [['store_id' => 0, 'value' => '<b>Teal</b>']],
+            'order' => 3,
+            'is_default' => 0,
+        ]));
+
+        $saved = ApiTestFixture::$saved;
+        self::assertIsArray($saved);
+        self::assertSame(self::STORED_ATTRIBUTE_ID, $saved['attribute_id']);
+        self::assertSame(['value' => ['option_1' => [0 => 'Teal']], 'order' => ['option_1' => 3]], $saved['option']);
+    }
+
+    public static function provideProductAttribute(): Iterator
+    {
+        yield 'by id' => [self::STORED_ATTRIBUTE_ID];
+        yield 'by numeric string id' => [(string) self::STORED_ATTRIBUTE_ID];
+        yield 'by code' => ['color'];
+    }
+
+    /**
+     * Product attribute 135 "stored_code" and customer attribute 12 "gender"; only product codes resolve
+     */
+    private function storeAttributes(): void
+    {
+        ApiTestFixture::$stored = [
+            self::STORED_ATTRIBUTE_ID => $this->getStoredAttribute()->getData(),
+            self::CUSTOMER_ATTRIBUTE_ID => [
+                'attribute_id' => self::CUSTOMER_ATTRIBUTE_ID,
+                'entity_type_id' => 1,
+                'attribute_code' => 'gender',
+                'frontend_input' => 'select',
+                'backend_type' => 'int',
+                'source_model' => 'eav/entity_attribute_source_table',
+                'is_user_defined' => 0,
+            ],
+        ];
+
+        $resource = $this->createMock(Mage_Catalog_Model_Resource_Attribute::class);
+        $resource->method('getIdByCode')->willReturnCallback(
+            static fn(string $entityType, string $code): false|string => $entityType === 'catalog_product' && $code === 'color'
+                ? (string) self::STORED_ATTRIBUTE_ID
+                : false,
+        );
+        ApiTestFixture::$resource = $resource;
+    }
+
+    private function getLoadingSubject(): MockObject&Subject
+    {
+        $subject = $this->getMockBuilder(Subject::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods([])
+            ->getMock();
+        (new ReflectionProperty(Subject::class, '_entityTypeId'))->setValue($subject, self::ENTITY_TYPE_ID);
+
+        return $subject;
     }
 
     /**

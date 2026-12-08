@@ -100,24 +100,39 @@ class Mage_Adminhtml_Sales_Order_StatusController extends Mage_Adminhtml_Control
     public function saveAction()
     {
         $data = $this->getRequest()->getPost();
-        $isNew = $this->getRequest()->getParam('is_new');
+        $isNew = (bool) $this->getRequest()->getParam('is_new');
         if ($data) {
             $statusCode = $this->getRequest()->getParam('status');
 
-            //filter tags in labels/status
+            //filter tags in labels
             /** @var Mage_Adminhtml_Helper_Data $helper */
             $helper = Mage::helper('adminhtml');
-            if ($isNew) {
-                $statusCode = $data['status'] = $helper->stripTags($data['status']);
-            }
-
             $data['label'] = $helper->stripTags($data['label']);
             foreach ($data['store_labels'] as &$label) {
                 $label = $helper->stripTags($label);
             }
 
-            $status = Mage::getModel('sales/order_status')
-                    ->load($statusCode);
+            unset($label);
+
+            /** @var Mage_Sales_Model_Order_Status $status */
+            $status = Mage::getModel('sales/order_status');
+            if ($isNew && !$status->isValidStatusCode($statusCode)) {
+                $this->_getSession()->addError(
+                    Mage::helper('sales')->__('The status code must be 2 to 32 characters long and contain only lowercase letters (a-z), digits (0-9) and underscores (_), starting with a letter.'),
+                );
+                $this->_getSession()->setFormData($data);
+                $this->_redirect('*/*/new');
+                return;
+            }
+
+            $status->load($statusCode);
+            // an edit must not create a status: only the new status form checks the code
+            if (!$isNew && (string) $status->getStatus() === '') {
+                $this->_getSession()->addError(Mage::helper('sales')->__('Order status does not exist.'));
+                $this->_redirect('*/*/');
+                return;
+            }
+
             // check if status exist
             if ($isNew && $status->getStatus()) {
                 $this->_getSession()->addError(
