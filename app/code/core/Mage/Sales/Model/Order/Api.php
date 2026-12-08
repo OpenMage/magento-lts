@@ -101,8 +101,8 @@ class Mage_Sales_Model_Order_Api extends Mage_Sales_Model_Api_Resource
 
         /** @var Mage_Api_Helper_Data $apiHelper */
         $apiHelper = Mage::helper('api');
-        $filters = $apiHelper->parseFilters($filters, $this->_attributesMap['order']);
         try {
+            $filters = $apiHelper->parseFilters($filters, $this->_attributesMap['order']);
             foreach ($filters as $field => $value) {
                 $orderCollection->addFieldToFilter($field, $value);
             }

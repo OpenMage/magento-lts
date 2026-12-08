@@ -61,8 +61,8 @@ class Mage_Core_Block_Html_Date extends Mage_Core_Block_Template
                 singleClick : true
             }';
 
-        $calendarYearsRange = $this->getYearsRange();
-        if ($calendarYearsRange) {
+        $calendarYearsRange = $this->_getJsYearsRange();
+        if ($calendarYearsRange !== null) {
             $html .= '
                 calendarSetupObject.range = ' . $calendarYearsRange . '
                 ';
@@ -72,6 +72,19 @@ class Mage_Core_Block_Html_Date extends Mage_Core_Block_Template
             Calendar.setup(calendarSetupObject);
         //]]>
         </script>';
+    }
+
+    /**
+     * The years range as a JavaScript array of two integers, or null when it is not set or not in the "[1900, 2030]" form
+     */
+    protected function _getJsYearsRange(): ?string
+    {
+        $range = (string) $this->getYearsRange();
+        if (preg_match('/^\s*\[\s*(\d{1,4})\s*,\s*(\d{1,4})\s*\]\s*$/D', $range, $matches) !== 1) {
+            return null;
+        }
+
+        return '[' . (int) $matches[1] . ', ' . (int) $matches[2] . ']';
     }
 
     /**

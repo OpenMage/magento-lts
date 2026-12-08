@@ -19,7 +19,8 @@ use ReflectionMethod;
 
 /**
  * The date input's attributes and the ids in its calendar script can come from stored data such as attribute
- * codes: they must be escaped for HTML and for the JavaScript string they are put in
+ * codes: they must be escaped for HTML and for the JavaScript string they are put in. The years range comes from
+ * configuration and is written into the calendar script only as two integers.
  */
 final class DateTest extends OpenMageTest
 {
@@ -75,6 +76,36 @@ final class DateTest extends OpenMageTest
             '"x\u003C\/script\u003E\u003Cscript\u003Ealert(1)\u003C\/script\u003E_trig"',
         ];
         yield 'cdata end' => ['x]]>', '"x]]\u003E"', '"x]]\u003E_trig"'];
+    }
+
+    /**
+     * @dataProvider provideYearsRange
+     * @group Block
+     */
+    public function testToHtmlWritesOnlyANumericYearsRange(?string $range, ?string $expected): void
+    {
+        $subject = $this->getSubject();
+        $subject->setYearsRange($range);
+
+        $html = $this->render($subject);
+
+        self::assertStringNotContainsString('alert', $html);
+        if ($expected === null) {
+            self::assertStringNotContainsString('calendarSetupObject.range', $html);
+        } else {
+            self::assertStringContainsString('calendarSetupObject.range = ' . $expected . "\n", $html);
+        }
+    }
+
+    public static function provideYearsRange(): Iterator
+    {
+        yield 'not set' => [null, null];
+        yield 'range' => ['[1900, 2030]', '[1900, 2030]'];
+        yield 'no spaces' => ['[1900,2030]', '[1900, 2030]'];
+        yield 'statement after the range' => ['[1900, 2030];alert(1)', null];
+        yield 'expression in the range' => ['[1900, alert(1)]', null];
+        yield 'script end tag' => ['[1900, 2030]</script><script>alert(1)</script>', null];
+        yield 'not an array' => ['alert(1)', null];
     }
 
     private function getSubject(): Subject

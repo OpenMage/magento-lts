@@ -19,11 +19,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot use array destructuring on array<int|string, int|string>|false.',
     'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/File/Validator/Image.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot use array destructuring on array<int|string, int|string>|false.',
-    'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Gd2.php',
 ];
 

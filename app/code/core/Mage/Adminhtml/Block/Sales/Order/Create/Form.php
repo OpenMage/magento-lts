@@ -52,6 +52,21 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Form extends Mage_Adminhtml_Block_
     }
 
     /**
+     * Whether the page offers the customer selection
+     *
+     * Only a new order without a customer chooses one, and only an admin with Create may.
+     * Reorders and order edits keep the customer of their order, also for a guest order.
+     */
+    public function canSelectCustomer(): bool
+    {
+        $session = $this->_getSession();
+        return (int) $this->getCustomerId() === 0
+            && (int) $session->getReordered() === 0
+            && (int) $session->getOrderId() === 0
+            && Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/create');
+    }
+
+    /**
      * @return string
      */
     public function getStoreSelectorDisplay()

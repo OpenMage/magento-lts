@@ -12,11 +12,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/File.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset int|string|null might not exist on array<int, array<string>|string>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Offset 0 might not exist on array|null.',
     'count' => 7,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Layer/Filter/Price/Algorithm.php',

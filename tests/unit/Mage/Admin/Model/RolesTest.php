@@ -36,4 +36,24 @@ final class RolesTest extends OpenMageTest
     {
         self::assertIsArray(self::$subject->getRoleUsers());
     }
+
+    /**
+     * The role editor offers, and Mage_Admin_Model_Resource_Rules::saveRel() stores, exactly the ACL's resources:
+     * no <title> or <sort_order> leaves.
+     *
+     * @covers Mage_Admin_Model_Roles::getResourcesList2D()
+     * @group Model
+     */
+    public function testResourcesList2DMatchesTheAcl(): void
+    {
+        $acl = Mage::getModel('admin/acl');
+        Mage::getSingleton('admin/config')->loadAclResources($acl);
+        $expected = $acl->getResources();
+        sort($expected);
+
+        $actual = self::$subject->getResourcesList2D();
+        sort($actual);
+
+        self::assertSame($expected, $actual);
+    }
 }
