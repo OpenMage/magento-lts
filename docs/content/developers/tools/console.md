@@ -30,7 +30,7 @@ The script of the installed package, `vendor/openmage/magento-lts/bin/openmage`,
 Both expect the `vendor` directory in the project root; the `--root-dir` option sets the OpenMage root explicitly.
 
 `list` and `help` read the module configuration files only: they work without `app/etc/local.xml` and without database.
-The `maintenance:*` commands only read and write files: they also work without database.
+The `maintenance:*` commands and `setup:config:generate` only read and write files: they also work without database.
 The other commands start the application.
 They need an installed OpenMage, with its `app/etc/local.xml`, and a reachable database; `sys:info` also runs before installation.
 
@@ -47,6 +47,7 @@ With a file cache backend, run them as the web server user, e.g. `sudo -u www-da
 | `cache:enable [type...]`      | Enable the given cache types, or all of them                                |
 | `cache:disable [type...]`     | Disable and clean the given cache types, or all of them                     |
 | `media:cache:clean`           | Clean the product image, JavaScript/CSS and swatch caches of `media`        |
+| `setup:config:generate`       | Generate `app/etc/local.xml` with the database connection and the key       |
 | `setup:status`                | List the setup resources with their versions and pending updates            |
 | `setup:upgrade`               | Apply the pending install, upgrade and data scripts of the modules          |
 | `cron:run`                    | Run the scheduled cron jobs, as `cron.php` does                             |
@@ -111,6 +112,29 @@ bin/openmage cache:enable
 bin/openmage media:cache:clean
 bin/openmage media:cache:clean --jscss
 ```
+
+### Local configuration
+
+`setup:config:generate` writes `app/etc/local.xml` from `app/etc/local.xml.template`, with the values that the installer writes, e.g. to start a container from an image of an installed store:
+
+```bash
+bin/openmage setup:config:generate -n --db-host=db --db-name=shop --db-user=shop \
+    --db-password="$DB_PASSWORD" --key="$CRYPT_KEY"
+```
+
+`--db-host`, `--db-name`, `--db-user` and `--db-password` are asked for when missing, the password with hidden input; with `--no-interaction` (`-n`), the command fails.
+The password may be empty.
+`--db-prefix` sets the table prefix (none by default), `--session-save` the session storage (`files` by default, or `db`), `--admin-frontname` the path of the admin URL (`admin` by default).
+The install date is the current date: OpenMage then counts as installed.
+
+Give `--key` the encryption key of the database: the values encrypted with another key cannot be read.
+Without `--key`, a new key is generated, for a new database only.
+The database is not checked.
+
+An existing `app/etc/local.xml` is an error, before any question; `--force` overwrites it.
+
+!!! warning
+    `--db-password` and `--key` stay in the shell history and are visible in the process list: read them from a protected source, e.g. an environment variable.
 
 ### Setup scripts
 
@@ -351,21 +375,23 @@ The commands keep the names and arguments of n98-magerun, with these differences
 - `config:set` refuses a path of less than three segments, and checks that the website or store of a numeric `--scope-id` exists.
 - `config:set` rebuilds the configuration after saving, and adds the `--validate` and `--no-reinit` options.
 - `index:reindex` and `index:reindex:all` print the dependencies they reindex, and do not run an index whose dependency failed.
+- `setup:config:generate` takes options, not the positional arguments of `local-config:generate`, and overwrites an existing `local.xml` with `--force`.
 
 ### Names in n98-magerun
 
-| `bin/openmage`        | n98-magerun                                          |
-|-----------------------|------------------------------------------------------|
-| `cron:run`            | none, `cron.php` or `cron.sh`                        |
-| `cron:list`           | `sys:cron:list`                                      |
-| `cron:history`        | `sys:cron:history`                                   |
-| `cron:job:run`        | `sys:cron:run`                                       |
-| `maintenance:enable`  | `sys:maintenance --on`                               |
-| `maintenance:disable` | `sys:maintenance --off`                              |
-| `maintenance:status`  | none                                                 |
-| `media:cache:clean`   | `media:cache:image:clear`, `media:cache:jscss:clear` |
-| `setup:status`        | `sys:setup:compare-versions`                         |
-| `setup:upgrade`       | `sys:setup:run`                                      |
+| `bin/openmage`          | n98-magerun                                          |
+|-------------------------|------------------------------------------------------|
+| `cron:run`              | none, `cron.php` or `cron.sh`                        |
+| `cron:list`             | `sys:cron:list`                                      |
+| `cron:history`          | `sys:cron:history`                                   |
+| `cron:job:run`          | `sys:cron:run`                                       |
+| `maintenance:enable`    | `sys:maintenance --on`                               |
+| `maintenance:disable`   | `sys:maintenance --off`                              |
+| `maintenance:status`    | none                                                 |
+| `media:cache:clean`     | `media:cache:image:clear`, `media:cache:jscss:clear` |
+| `setup:config:generate` | `local-config:generate`                              |
+| `setup:status`          | `sys:setup:compare-versions`                         |
+| `setup:upgrade`         | `sys:setup:run`                                      |
 
 The commands not listed here have the same name in both tools.
 

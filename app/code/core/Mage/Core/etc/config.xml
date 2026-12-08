@@ -60,6 +60,10 @@
                     <name>media:cache:clean</name>
                     <class>OpenMage\Console\Command\Media\CacheCleanCommand</class>
                 </media_cache_clean>
+                <setup_config_generate>
+                    <name>setup:config:generate</name>
+                    <class>OpenMage\Console\Command\Setup\ConfigGenerateCommand</class>
+                </setup_config_generate>
                 <setup_status>
                     <name>setup:status</name>
                     <class>OpenMage\Console\Command\Setup\StatusCommand</class>
