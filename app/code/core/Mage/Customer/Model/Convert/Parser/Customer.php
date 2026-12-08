@@ -73,7 +73,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     {
         if (is_null($this->_customerModel)) {
             $object = Mage::getModel('customer/customer');
-            $this->_customerModel = Mage::objects()->save($object);
+            $this->_customerModel = (string) Mage::objects()->save($object);
         }
 
         return Mage::objects()->load($this->_customerModel);
@@ -88,7 +88,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     {
         if (is_null($this->_customerAddressModel)) {
             $object = Mage::getModel('customer/address');
-            $this->_customerAddressModel = Mage::objects()->save($object);
+            $this->_customerAddressModel = (string) Mage::objects()->save($object);
         }
 
         return Mage::objects()->load($this->_customerAddressModel);
@@ -103,7 +103,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     {
         if (is_null($this->_newsletterModel)) {
             $object = Mage::getModel('newsletter/subscriber');
-            $this->_newsletterModel = Mage::objects()->save($object);
+            $this->_newsletterModel = (string) Mage::objects()->save($object);
         }
 
         return Mage::objects()->load($this->_newsletterModel);
@@ -112,7 +112,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Retrieve current store model
      *
-     * @return Mage_Core_Model_Store
+     * @return null|Mage_Core_Model_Store
      */
     public function getStore()
     {
@@ -133,7 +133,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Retrieve store ID
      *
-     * @return int
+     * @return int|null
      */
     public function getStoreId()
     {

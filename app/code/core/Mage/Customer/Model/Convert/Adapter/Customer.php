@@ -87,7 +87,7 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
     {
         if (is_null($this->_billingAddressModel)) {
             $object = Mage::getModel('customer/address');
-            $this->_billingAddressModel = Mage::objects()->save($object);
+            $this->_billingAddressModel = (string) Mage::objects()->save($object);
         }
 
         return Mage::objects()->load($this->_billingAddressModel);
@@ -102,7 +102,7 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
     {
         if (is_null($this->_shippingAddressModel)) {
             $object = Mage::getModel('customer/address');
-            $this->_shippingAddressModel = Mage::objects()->save($object);
+            $this->_shippingAddressModel = (string) Mage::objects()->save($object);
         }
 
         return Mage::objects()->load($this->_shippingAddressModel);
