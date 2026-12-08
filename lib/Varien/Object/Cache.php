@@ -122,9 +122,9 @@ class Varien_Object_Cache
     /**
      * Save an object entry
      *
-     * @param  object           $object
-     * @param  string           $idx
-     * @param  array|string     $tags
+     * @param  object                               $object
+     * @param  string                               $idx
+     * @param  array|string                         $tags
      * @return ($object is object ? string : false)
      * @throws Varien_Exception
      */

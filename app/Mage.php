@@ -361,8 +361,8 @@ final class Mage
     /**
      * Varien Objects Cache
      *
-     * @param  string              $key optional, if specified will load this key
-     * @return Varien_Object_Cache
+     * @param  null|string                                        $key optional, if specified will load this key
+     * @return ($key is null ? Varien_Object_Cache : null|object)
      */
     public static function objects($key = null)
     {

@@ -351,7 +351,7 @@ abstract class Mage_Api2_Model_Resource
      * Get resource type
      * If not exists get from Request
      *
-     * @return null|string
+     * @return string
      * @throws Exception
      */
     public function getResourceType()
@@ -360,7 +360,7 @@ abstract class Mage_Api2_Model_Resource
             $this->setResourceType($this->getRequest()->getResourceType());
         }
 
-        return $this->_resourceType;
+        return (string) $this->_resourceType;
     }
 
     /**
@@ -596,7 +596,7 @@ abstract class Mage_Api2_Model_Resource
      */
     public function getOperation()
     {
-        if (!$this->_operation) {
+        if (is_null($this->_operation)) {
             $this->setOperation($this->getRequest()->getOperation());
         }
 

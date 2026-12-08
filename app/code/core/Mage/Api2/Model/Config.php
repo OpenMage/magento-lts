@@ -328,12 +328,18 @@ class Mage_Api2_Model_Config extends Varien_Simplexml_Config
     /**
      * Get resource allowed versions sorted in reverse order
      *
-     * @param  string    $node
+     * @param  null|string $node
      * @return array
      * @throws Exception
      */
     public function getVersions($node)
     {
+        if (is_null($node)) {
+            throw new Exception(
+                sprintf('Resource "%s" does not have node <versions> in config.', htmlspecialchars($node)),
+            );
+        }
+
         $element = $this->getNode('resources/' . $node . '/versions');
         if (!$element) {
             throw new Exception(
@@ -403,8 +409,8 @@ class Mage_Api2_Model_Config extends Varien_Simplexml_Config
     /**
      * Get latest version of resource model. If second arg is specified - use it as a limiter
      *
-     * @param  string $resourceType    Resource type
-     * @param  int    $lowerOrEqualsTo OPTIONAL If specified - return version equal or lower to
+     * @param  null|string $resourceType    Resource type
+     * @param  int         $lowerOrEqualsTo OPTIONAL If specified - return version equal or lower to
      * @return int
      */
     public function getResourceLastVersion($resourceType, $lowerOrEqualsTo = null)

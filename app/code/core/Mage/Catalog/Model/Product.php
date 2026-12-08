@@ -905,11 +905,11 @@ class Mage_Catalog_Model_Product extends Mage_Catalog_Model_Abstract
     /**
      * Get product price model
      *
-     * @return Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract
+     * @return Mage_Catalog_Model_Product_Type_Price
      */
     public function getPriceModel()
     {
-        return Mage::getSingleton('catalog/product_type')::priceFactory($this->getTypeId());
+        return Mage::getSingleton('catalog/product_type')::priceFactory((string) $this->getTypeId());
     }
 
     /**

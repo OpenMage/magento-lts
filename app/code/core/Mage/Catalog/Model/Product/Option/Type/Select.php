@@ -204,7 +204,8 @@ class Mage_Catalog_Model_Product_Option_Type_Select extends Mage_Catalog_Model_P
         $result = '';
         if (!$this->_isSingleSelection()) {
             foreach ($this->_getStoredValueIds($optionValue) as $value) {
-                if ($_result = $option->getValueById($value)) {
+                $_result = $option->getValueById($value);
+                if (!is_null($_result)) {
                     $result .= $_result->getTitle() . ', ';
                 } elseif ($this->getListener()) {
                     $this->getListener()
@@ -219,7 +220,8 @@ class Mage_Catalog_Model_Product_Option_Type_Select extends Mage_Catalog_Model_P
 
             $result = Mage::helper('core/string')->substr($result, 0, -2);
         } elseif ($this->_isSingleSelection()) {
-            if ($_result = $option->getValueById($optionValue)) {
+            $_result = $option->getValueById($optionValue);
+            if (!is_null($_result)) {
                 $result = $_result->getTitle();
             } elseif ($this->getListener()) {
                 $this->getListener()
@@ -295,7 +297,8 @@ class Mage_Catalog_Model_Product_Option_Type_Select extends Mage_Catalog_Model_P
 
         if (!$this->_isSingleSelection()) {
             foreach ($this->_getStoredValueIds($optionValue) as $value) {
-                if ($_result = $option->getValueById($value)) {
+                $_result = $option->getValueById($value);
+                if (!is_null($_result)) {
                     $result += $this->_getChargableOptionPrice(
                         $_result->getPrice(),
                         $_result->getPriceType() == 'percent',
@@ -311,7 +314,8 @@ class Mage_Catalog_Model_Product_Option_Type_Select extends Mage_Catalog_Model_P
                 }
             }
         } elseif ($this->_isSingleSelection()) {
-            if ($_result = $option->getValueById($optionValue)) {
+            $_result = $option->getValueById($optionValue);
+            if (!is_null($_result)) {
                 $result = $this->_getChargableOptionPrice(
                     $_result->getPrice(),
                     $_result->getPriceType() == 'percent',
@@ -344,7 +348,8 @@ class Mage_Catalog_Model_Product_Option_Type_Select extends Mage_Catalog_Model_P
         if (!$this->_isSingleSelection()) {
             $skus = [];
             foreach ($this->_getStoredValueIds($optionValue) as $value) {
-                if ($optionSku = $option->getValueById($value)) {
+                $optionSku = $option->getValueById($value);
+                if (!is_null($optionSku)) {
                     $skus[] = $optionSku->getSku();
                 } elseif ($this->getListener()) {
                     $this->getListener()
@@ -358,8 +363,9 @@ class Mage_Catalog_Model_Product_Option_Type_Select extends Mage_Catalog_Model_P
 
             $result = implode($skuDelimiter, $skus);
         } elseif ($this->_isSingleSelection()) {
-            if ($result = $option->getValueById($optionValue)) {
-                return $result->getSku();
+            $optionSku = $option->getValueById($optionValue);
+            if (!is_null($optionSku)) {
+                return $optionSku->getSku();
             }
 
             if ($this->getListener()) {
