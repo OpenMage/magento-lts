@@ -967,6 +967,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
      * Refund the card transaction through gateway
      *
      * @param  Mage_Sales_Model_Order_Payment             $payment
+     * @param  float                                      $amount
      * @param  Varien_Object                              $card
      * @return Mage_Sales_Model_Order_Payment_Transaction
      */
@@ -998,7 +999,7 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
                      * If it is last amount for refund, transaction with type "capture" will be closed
                      * and card will has last transaction with type "refund"
                      */
-                    if ($this->_formatAmount($card->getCapturedAmount() - $card->getRefundedAmount()) == $amount) {
+                    if (abs($this->_formatAmount($card->getCapturedAmount() - $card->getRefundedAmount()) - $amount) < 0.0001) {
                         $card->setLastTransId($refundTransactionId);
                         $shouldCloseCaptureTransaction = 1;
                     }
@@ -1179,7 +1180,6 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
 
         $quotePayment = $orderPayment->getOrder()->getQuote()->getPayment();
         $this->setPartialAuthorizationLastActionState(self::PARTIAL_AUTH_LAST_DECLINED);
-        $exceptionMessage = null;
 
         try {
             switch ($response->getResponseCode()) {
@@ -1551,14 +1551,14 @@ class Mage_Paygate_Model_Authorizenet extends Mage_Payment_Model_Method_Cc
     /**
      * Round up and cast specified amount to float or string
      *
-     * @param  float|string $amount
-     * @param  bool         $asFloat
-     * @return float|string
+     * @param  float|string                     $amount
+     * @param  bool                             $asFloat
+     * @return ($asFloat is true ? float : int)
      */
     protected function _formatAmount($amount, $asFloat = false)
     {
         $amount = sprintf('%.2F', $amount); // "f" depends on locale, "F" doesn't
-        return $asFloat ? (float) $amount : $amount;
+        return $asFloat ? (float) $amount : (int) $amount;
     }
 
     /**

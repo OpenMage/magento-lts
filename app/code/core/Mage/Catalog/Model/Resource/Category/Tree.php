@@ -552,7 +552,7 @@ class Mage_Catalog_Model_Resource_Category_Tree extends Varien_Data_Tree_Dbp
 
             $select
                 ->where('e.entity_id IN(?)', $pathIds)
-                ->order($this->_conn->getLengthSql('e.path') . ' ' . Varien_Db_Select::SQL_ASC);
+                ->order(new Zend_Db_Expr($this->_conn->getLengthSql('e.path') . ' ' . Varien_Db_Select::SQL_ASC));
             $result = $this->_conn->fetchAll($select);
             $this->_updateAnchorProductCount($result);
         }

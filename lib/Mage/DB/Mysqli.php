@@ -11,6 +11,7 @@
  * Mysqli database connector
  *
  * @package    Mage_Db
+ * @deprecated unused by OpenMage
  */
 class Mage_DB_Mysqli
 {

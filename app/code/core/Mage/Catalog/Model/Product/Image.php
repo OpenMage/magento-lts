@@ -395,7 +395,7 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
             $file = null;
         }
 
-        if ($file && !$this->_fileExists($baseDir . $file)) {
+        if ($file && !$this->_isBaseFileAllowed($baseDir, $file)) {
             $file = null;
         }
 
@@ -403,7 +403,7 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
             // check if placeholder defined in config
             $isConfigPlaceholder = Mage::getStoreConfig("catalog/placeholder/{$this->getDestinationSubdir()}_placeholder");
             $configPlaceholder   = '/placeholder/' . $isConfigPlaceholder;
-            if ($isConfigPlaceholder && $this->_fileExists($baseDir . $configPlaceholder)) {
+            if ($isConfigPlaceholder && $this->_isBaseFileAllowed($baseDir, $configPlaceholder)) {
                 $file = $configPlaceholder;
             } else {
                 // replace file with skin or default skin placeholder
@@ -425,7 +425,10 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
 
         $baseFile = $baseDir . $file;
 
-        if (!file_exists($baseFile)) {
+        // The cache file is the destination subdirectory and the file appended to the cache directory
+        if (!file_exists($baseFile)
+            || !Mage::getSingleton('catalog/product_media_config')->isValidFile('/' . $this->getDestinationSubdir() . $file)
+        ) {
             throw new Exception(Mage::helper('catalog')->__('Image file was not found.'));
         }
 
@@ -436,7 +439,7 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
             self::$_baseMediaPath,
             'cache',
             Mage::app()->getStore()->getId(),
-            $path[] = $this->getDestinationSubdir(),
+            $this->getDestinationSubdir(),
         ];
         if ((!empty($this->_width)) || (!empty($this->_height))) {
             $path[] = "{$this->_width}x{$this->_height}";
@@ -702,6 +705,10 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
             return $filePath;
         }
 
+        if (!Mage::getSingleton('catalog/product_media_config')->isValidFile($file)) {
+            return $filePath;
+        }
+
         $baseDir = Mage::getSingleton('catalog/product_media_config')->getBaseMediaPath();
 
         if ($this->_fileExists($baseDir . '/watermark/stores/' . Mage::app()->getStore()->getId() . $file)) {
@@ -833,6 +840,27 @@ class Mage_Catalog_Model_Product_Image extends Mage_Core_Model_Abstract
         $ioFile->rmdir($directory, true);
 
         Mage::helper('core/file_storage_database')->deleteFolder($directory);
+    }
+
+    /**
+     * Check that an image value names an existing file inside the product media directory
+     *
+     * The value is stored on the product (image, small_image, thumbnail and other media image
+     * attributes) or in the placeholder setting. A value with a NUL byte or a parent directory
+     * segment is treated as a missing file, so the placeholder is used and nothing outside the
+     * directory is read or copied into the image cache. A symlink the merchant placed inside the
+     * directory still works.
+     *
+     * @param string $baseDir product media directory
+     * @param string $file    value with a leading slash
+     */
+    protected function _isBaseFileAllowed($baseDir, $file): bool
+    {
+        $config = Mage::getSingleton('catalog/product_media_config');
+
+        return $config->isValidFile($file)
+            && $this->_fileExists($baseDir . $file)
+            && $config->isPathInsideDirectory($baseDir . $file, $baseDir);
     }
 
     /**

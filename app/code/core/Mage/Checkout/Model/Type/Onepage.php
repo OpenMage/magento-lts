@@ -197,9 +197,7 @@ class Mage_Checkout_Model_Type_Onepage
      */
     protected function getQuoteCheckoutMethod(Mage_Sales_Model_Quote $quote): string
     {
-        return $quote->getCustomerId()
-            ? Mage_Sales_Model_Quote::CHECKOUT_METHOD_LOGIN_IN
-            : (string) $quote->getData('checkout_method');
+        return Mage::helper('checkout')->getQuoteCheckoutMethod($quote);
     }
 
     /**
@@ -613,7 +611,8 @@ class Mage_Checkout_Model_Type_Onepage
             return ['error' => -1, 'message' => Mage::helper('checkout')->__('Invalid shipping method.')];
         }
 
-        $rate = $this->getQuote()->getShippingAddress()->getShippingRateByCode($shippingMethod);
+        // a carrier error row ("Show Method if Not Applicable") is listed but cannot be selected
+        $rate = $this->getQuote()->getShippingAddress()->getSelectableShippingRateByCode($shippingMethod);
         if (!$rate) {
             return ['error' => -1, 'message' => Mage::helper('checkout')->__('Invalid shipping method.')];
         }

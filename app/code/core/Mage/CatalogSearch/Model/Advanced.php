@@ -155,7 +155,11 @@ class Mage_CatalogSearch_Model_Advanced extends Mage_Core_Model_Abstract
                 $value['from'] = isset($value['from']) ? trim($value['from']) : '';
                 $value['to'] = isset($value['to']) ? trim($value['to']) : '';
                 if (is_numeric($value['from']) || is_numeric($value['to'])) {
-                    $rate = empty($value['currency']) ? 1 : Mage::app()->getStore()->getBaseCurrency()->getRate($value['currency']);
+                    $rate = $this->getPriceFilterRate($value['currency'] ?? null);
+                    if ($rate === null) {
+                        unset($value['currency']);
+                        $rate = 1;
+                    }
 
                     if ($this->_getResource()
                         ->addRatedPriceFilter(
@@ -180,7 +184,7 @@ class Mage_CatalogSearch_Model_Advanced extends Mage_Core_Model_Abstract
                     $this->_addSearchCriteria($attribute, $value);
                 }
             } else {
-                $condition = $this->_prepareCondition($attribute, $value);
+                $condition = $this->_getResource()->prepareCondition($attribute, $value, $this->getProductCollection());
                 if ($condition === false) {
                     continue;
                 }
@@ -201,6 +205,25 @@ class Mage_CatalogSearch_Model_Advanced extends Mage_Core_Model_Abstract
         }
 
         return $this;
+    }
+
+    /**
+     * Rate from the base currency to the price filter's currency, null when the store does not offer that currency
+     */
+    protected function getPriceFilterRate(mixed $currency): ?float
+    {
+        if ($currency === null || $currency === '') {
+            return 1.0;
+        }
+
+        $store = Mage::app()->getStore();
+        if (!is_string($currency) || !in_array($currency, $store->getAvailableCurrencyCodes(true), true)) {
+            return null;
+        }
+
+        $rate = $store->getBaseCurrency()->getRate($currency);
+
+        return is_numeric($rate) && $rate > 0 ? (float) $rate : null;
     }
 
     /**
@@ -291,10 +314,6 @@ class Mage_CatalogSearch_Model_Advanced extends Mage_Core_Model_Abstract
         if (is_null($this->_productCollection)) {
             $collection = $this->_engine->getAdvancedResultCollection();
             $this->prepareProductCollection($collection);
-            if (!$collection) {
-                return $collection;
-            }
-
             $this->_productCollection = $collection;
         }
 

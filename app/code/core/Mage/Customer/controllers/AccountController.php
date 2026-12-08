@@ -968,8 +968,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
             throw Mage::exception('Mage_Core', $this->_getHelper('customer')->__('Wrong customer account specified.'));
         }
 
-        $customerToken = $customer->getRpToken();
-        if (!is_string($customerToken) || !hash_equals($customerToken, $resetPasswordLinkToken) || $customer->isResetPasswordLinkTokenExpired()) {
+        if (!$customer->validateResetPasswordLinkToken($resetPasswordLinkToken)) {
             throw Mage::exception('Mage_Core', $this->_getHelper('customer')->__('Your password reset link has expired.'));
         }
     }
@@ -1029,7 +1028,6 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
                 $errors = array_merge($customerErrors, $errors);
             } else {
                 $customerForm->compactData($customerData);
-                $errors = [];
 
                 if (!$customer->validatePassword($this->getRequest()->getPost('current_password'))) {
                     $errors[] = $this->__('Invalid current password');

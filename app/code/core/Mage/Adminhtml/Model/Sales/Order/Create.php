@@ -604,7 +604,6 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
                     break;
                 case 'wishlist':
-                    $wishlist = null;
                     if (!isset($moveTo[1])) {
                         $wishlist = Mage::getModel('wishlist/wishlist')->loadByCustomer(
                             $this->getSession()->getCustomer(),
@@ -1156,6 +1155,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     public function setShippingAddress($address)
     {
         if (is_array($address)) {
+            // The gift message of the order is saved through the gift message form only
+            unset($address['gift_message_id']);
             $address['save_in_address_book'] = isset($address['save_in_address_book'])
                 && !empty($address['save_in_address_book']);
             $shippingAddress = Mage::getModel('sales/quote_address')
@@ -1211,6 +1212,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     public function setBillingAddress($address)
     {
         if (is_array($address)) {
+            // The gift message of the order is saved through the gift message form only
+            unset($address['gift_message_id']);
             $address['save_in_address_book'] = isset($address['save_in_address_book']) ? 1 : 0;
             $billingAddress = Mage::getModel('sales/quote_address')
                 ->setData($address)
@@ -1333,7 +1336,9 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             $this->setAccountData($data['account']);
         }
 
-        if (isset($data['comment'])) {
+        if (isset($data['comment']) && is_array($data['comment'])) {
+            // The gift message of the order is saved through the gift message form only
+            unset($data['comment']['gift_message_id']);
             $this->getQuote()->addData($data['comment']);
             if (empty($data['comment']['customer_note_notify'])) {
                 $this->getQuote()->setCustomerNoteNotify(false);

@@ -62,6 +62,52 @@ class Mage_Sales_Model_Resource_Order_Status extends Mage_Core_Model_Resource_Db
     }
 
     /**
+     * Refuse to create a status whose code does not have the required format
+     *
+     * The status code is the primary key and is not auto-incremented, so save() inserts a row for any
+     * code that does not exist yet. Existing statuses keep their code, whatever its format.
+     *
+     * @inheritDoc
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeSave(Mage_Core_Model_Abstract $object)
+    {
+        $code = $object->getData('status');
+        if (!$this->_statusExists($code)) {
+            $validator = $object instanceof Mage_Sales_Model_Order_Status
+                ? $object
+                : Mage::getSingleton('sales/order_status');
+            if (!$validator->isValidStatusCode($code)) {
+                Mage::throwException(Mage::helper('sales')->__(
+                    'The status code must be 2 to 32 characters long and contain only lowercase letters (a-z), digits (0-9) and underscores (_), starting with a letter.',
+                ));
+            }
+        }
+
+        return parent::_beforeSave($object);
+    }
+
+    /**
+     * Check whether a status with the given code exists
+     *
+     * @param mixed $code
+     */
+    protected function _statusExists($code): bool
+    {
+        if (!is_scalar($code) || (string) $code === '') {
+            return false;
+        }
+
+        $select = $this->_getWriteAdapter()->select()
+            ->from($this->getMainTable(), ['status'])
+            ->where('status = ?', (string) $code)
+            ->limit(1);
+
+        return $this->_getWriteAdapter()->fetchOne($select) !== false;
+    }
+
+    /**
      * Store labels getter
      *
      * @return array

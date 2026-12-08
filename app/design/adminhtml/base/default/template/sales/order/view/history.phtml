@@ -16,7 +16,7 @@
             <label class="normal" for="history_status"><?php echo Mage::helper('sales')->__('Status') ?></label><br/>
             <select name="history[status]" class="select" id="history_status">
             <?php foreach ($this->getStatuses() as $_code=>$_label): ?>
-                <option value="<?php echo $_code ?>"<?php if($_code==$this->getOrder()->getStatus()): ?> selected="selected"<?php endif ?>><?php echo $_label ?></option>
+                <option value="<?php echo $this->escapeHtml($_code) ?>"<?php if ($_code == $this->getOrder()->getStatus()): ?> selected="selected"<?php endif ?>><?php echo $this->escapeHtml($_label) ?></option>
             <?php endforeach ?>
             </select>
         </span>
@@ -41,7 +41,7 @@
     <?php foreach ($this->getOrder()->getStatusHistoryCollection(true) as $_item): ?>
         <li>
             <strong><?php echo $this->helper('core')->formatDate($_item->getCreatedAtDate(), 'medium') ?></strong>
-            <?php echo $this->helper('core')->formatTime($_item->getCreatedAtDate(), 'medium') ?><span class="separator">|</span><strong><?php echo $_item->getStatusLabel() ?></strong><br/><small><?php echo $this->helper('sales')->__('Customer') ?>
+            <?php echo $this->helper('core')->formatTime($_item->getCreatedAtDate(), 'medium') ?><span class="separator">|</span><strong><?php echo $this->escapeHtml($_item->getStatusLabel()) ?></strong><br/><small><?php echo $this->helper('sales')->__('Customer') ?>
             <strong class="subdue">
                 <?php if ($this->isCustomerNotificationNotApplicable($_item)): ?>
                 <?php echo $this->helper('sales')->__('Notification Not Applicable') ?>
@@ -59,6 +59,6 @@
     <?php endforeach ?>
     </ul>
     <script type="text/javascript">
-        if ($('order_status')) $('order_status').update('<?php echo $this->jsQuoteEscape($this->getOrder()->getStatusLabel()) ?>');
+        if ($('order_status')) $('order_status').update('<?php echo $this->jsQuoteEscape($this->escapeHtml($this->getOrder()->getStatusLabel())) ?>');
     </script>
 </div>

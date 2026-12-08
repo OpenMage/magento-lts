@@ -606,6 +606,11 @@ class Mage_Paypal_Model_Express_Checkout
      */
     public function place($token, $shippingMethodCode = null)
     {
+        // returnFromPaypal() sets this method; any other method was not approved at PayPal
+        if ($this->_quote->getPayment()->getMethod() !== $this->_methodType) {
+            Mage::throwException(Mage::helper('paypal')->__('Unable to place the order: the payment method was not approved by PayPal.'));
+        }
+
         if ($shippingMethodCode) {
             $this->updateShippingMethod($shippingMethodCode);
         }
@@ -738,7 +743,7 @@ class Mage_Paypal_Model_Express_Checkout
             return Mage_Checkout_Model_Type_Onepage::METHOD_CUSTOMER;
         }
 
-        if (!$this->_quote->getCheckoutMethod()) {
+        if (Mage::helper('checkout')->getQuoteCheckoutMethod($this->_quote) === '') {
             if (Mage::helper('checkout')->isAllowedGuestCheckout($this->_quote)) {
                 $this->_quote->setCheckoutMethod(Mage_Checkout_Model_Type_Onepage::METHOD_GUEST);
             } else {
@@ -746,7 +751,7 @@ class Mage_Paypal_Model_Express_Checkout
             }
         }
 
-        return $this->_quote->getCheckoutMethod();
+        return Mage::helper('checkout')->getQuoteCheckoutMethod($this->_quote);
     }
 
     /**

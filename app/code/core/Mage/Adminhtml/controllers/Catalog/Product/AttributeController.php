@@ -198,14 +198,76 @@ class Mage_Adminhtml_Catalog_Product_AttributeController extends Mage_Adminhtml_
     }
 
     /**
+     * Remove the posted keys that the form does not choose
+     *
+     * The attribute id comes from the save URL. The entity type and user-defined flag are set by saveAction(),
+     * and the backend type and table and the model classes are derived from the input type or kept as stored
+     * (Mage_Catalog_Model_Resource_Eav_Attribute::PROTECTED_PROPERTIES). The code and input type are kept: they
+     * are validated for a new attribute and replaced by the stored ones on edit. The attribute set and group come
+     * from the set and group parameters, which saveAction() checks.
+     *
+     * @param  array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    protected function _removeProtectedData(array $data)
+    {
+        $protected = array_diff(
+            Mage_Catalog_Model_Resource_Eav_Attribute::PROTECTED_PROPERTIES,
+            ['attribute_code', 'frontend_input'],
+        );
+        $protected = [...$protected, 'attribute_group_id', 'attribute_set_id', 'entity_attribute_id'];
+
+        return array_diff_key($data, array_flip($protected));
+    }
+
+    /**
+     * Whether an attribute group belongs to the given product attribute set
+     *
+     * @param  mixed $setId
+     * @param  mixed $groupId
+     * @return bool
+     */
+    protected function _isProductAttributeGroup($setId, $groupId)
+    {
+        if (!is_numeric($setId) || !is_numeric($groupId)) {
+            return false;
+        }
+
+        $group = $this->_loadAttributeGroup((int) $groupId);
+        if ($group->getId() === null || (int) $group->getAttributeSetId() !== (int) $setId) {
+            return false;
+        }
+
+        $set = $this->_loadAttributeSet((int) $setId);
+        return $set->getId() !== null && (int) $set->getEntityTypeId() === (int) $this->_entityTypeId;
+    }
+
+    /**
+     * @return Mage_Eav_Model_Entity_Attribute_Set
+     */
+    protected function _loadAttributeSet(int $setId)
+    {
+        return Mage::getModel('eav/entity_attribute_set')->load($setId);
+    }
+
+    /**
+     * @return Mage_Eav_Model_Entity_Attribute_Group
+     */
+    protected function _loadAttributeGroup(int $groupId)
+    {
+        return Mage::getModel('eav/entity_attribute_group')->load($groupId);
+    }
+
+    /**
      * @return void
      */
     public function saveAction()
     {
         $data = $this->getRequest()->getPost();
         if ($data) {
-            /** @var Mage_Admin_Model_Session $session */
-            $session = Mage::getSingleton('adminhtml/session');
+            /** @var Mage_Adminhtml_Model_Session $session */
+            $session = $this->_getSession();
+            $data = $this->_removeProtectedData($data);
 
             $redirectBack   = $this->getRequest()->getParam('back', false);
             /** @var Mage_Catalog_Model_Entity_Attribute $model */
@@ -214,6 +276,7 @@ class Mage_Adminhtml_Catalog_Product_AttributeController extends Mage_Adminhtml_
             $helper = Mage::helper('catalog/product');
 
             $id = $this->getRequest()->getParam('attribute_id');
+            $attributeId = 0;
 
             //validate attribute_code
             if (isset($data['attribute_code'])) {
@@ -221,7 +284,7 @@ class Mage_Adminhtml_Catalog_Product_AttributeController extends Mage_Adminhtml_
                 $validator = Mage::helper('core/validate');
                 if ($validator->validateRegex(
                     value: $data['attribute_code'],
-                    pattern: '/^(?!event$)[a-z][a-z_0-9]{1,254}$/',
+                    pattern: '/^(?!event$)[a-z][a-z_0-9]{1,254}$/D',
                 )->count() > 0) {
                     $session->addError(
                         Mage::helper('catalog')->__('Attribute code is invalid. Please use only letters (a-z), numbers (0-9) or underscore(_) in this field, first character should be a letter. Do not use "event" for an attribute code.'),
@@ -266,6 +329,7 @@ class Mage_Adminhtml_Catalog_Product_AttributeController extends Mage_Adminhtml_
                     return;
                 }
 
+                $attributeId = (int) $model->getId();
                 $data['backend_model'] = $model->getBackendModel();
                 $data['attribute_code'] = $model->getAttributeCode();
                 $data['is_user_defined'] = $model->getIsUserDefined();
@@ -309,10 +373,30 @@ class Mage_Adminhtml_Catalog_Product_AttributeController extends Mage_Adminhtml_
                 $model->setIsUserDefined(1);
             }
 
-            if ($this->getRequest()->getParam('set') && $this->getRequest()->getParam('group')) {
+            // the attribute saved must be the one the save URL names, or a new one
+            if ((int) $model->getId() !== $attributeId) {
+                $session->addError(
+                    Mage::helper('catalog')->__('This attribute cannot be updated.'),
+                );
+                $this->_redirect('*/*/');
+                return;
+            }
+
+            $setId = $this->getRequest()->getParam('set');
+            $groupId = $this->getRequest()->getParam('group');
+            if ($setId && $groupId) {
                 // For creating product attribute on product page we need specify attribute set and group
-                $model->setAttributeSetId($this->getRequest()->getParam('set'));
-                $model->setAttributeGroupId($this->getRequest()->getParam('group'));
+                if (!$this->_isProductAttributeGroup($setId, $groupId)) {
+                    $session->addError(
+                        Mage::helper('catalog')->__('The attribute group does not belong to a product attribute set.'),
+                    );
+                    $session->setAttributeData($data);
+                    $this->_redirect('*/*/edit', ['attribute_id' => $id, '_current' => true]);
+                    return;
+                }
+
+                $model->setAttributeSetId((int) $setId);
+                $model->setAttributeGroupId((int) $groupId);
             }
 
             try {

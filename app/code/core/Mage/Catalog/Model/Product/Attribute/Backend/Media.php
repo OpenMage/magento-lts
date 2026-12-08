@@ -124,6 +124,18 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
         $newImages   = [];
         $existImages = [];
         if ($object->getIsDuplicate() != true) {
+            // Check every new image before any is moved, so that a refused save leaves the uploads in place.
+            foreach ($value['images'] as $image) {
+                if (!is_array($image)) {
+                    Mage::throwException(Mage::helper('catalog')->__('The image file name is not valid.'));
+                }
+
+                // The same rows as the loop below moves: not removed, and without a value_id.
+                if (!(bool) ($image['removed'] ?? false) && !isset($image['value_id'])) {
+                    $this->_validateNewImageFile($image['file'] ?? null);
+                }
+            }
+
             foreach ($value['images'] as &$image) {
                 if (!empty($image['removed'])) {
                     $clearImages[] = $image['file'];
@@ -139,7 +151,6 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
             }
         } else {
             // For duplicating we need copy original images.
-            $duplicate = [];
             foreach ($value['images'] as &$image) {
                 if (!isset($image['value_id'])) {
                     continue;
@@ -150,7 +161,6 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
                     'new_file' => $newFile,
                     'label' => $image['label'],
                 ];
-                $duplicate[$image['value_id']] = $newFile;
             }
         }
 
@@ -581,6 +591,8 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
      */
     protected function _moveImageFromTmp($file)
     {
+        $this->_validateImageFile($file);
+
         $ioObject = new Varien_Io_File();
         $destDirectory = dirname($this->_getConfig()->getMediaPath($file));
         try {
@@ -618,6 +630,78 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
     }
 
     /**
+     * Reject a gallery file name that would leave the media directories it is joined onto
+     *
+     * The value comes from the product save request and is appended to the tmp and the product
+     * media directories, so a NUL byte or a parent directory segment must not reach the file system.
+     *
+     * @param  mixed               $file
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateImageFile($file): void
+    {
+        if (!is_string($file)
+            || $file === ''
+            || str_contains($file, chr(0))
+            || preg_match('#(^|[\\\\/])\.\.($|[\\\\/])#', $file) === 1
+        ) {
+            Mage::throwException(Mage::helper('catalog')->__('Detected malicious path or filename input.'));
+        }
+    }
+
+    /**
+     * Check the file name of a new gallery image, which is moved from the tmp media directory on save
+     *
+     * The uploader and addImage() name files with getCorrectFileName() under a dispersion path, so a new image is
+     * a path of letters, digits, underscores, hyphens and dots with an image extension, optionally followed by
+     * the ".tmp" suffix the upload response adds. The product editor puts the name into its gallery rows, and
+     * the save used to store a name that matched no uploaded file, so the file must also be in the tmp media
+     * directory (or in database storage).
+     *
+     * @param  mixed               $file
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateNewImageFile($file): void
+    {
+        $this->_validateImageFile($file);
+
+        /** @var string $file */
+        $name = str_ends_with($file, '.tmp') ? substr($file, 0, -4) : $file;
+        if (preg_match('#^[\\\\/]?(?:[A-Za-z0-9_.-]+[\\\\/])*[A-Za-z0-9_.-]+$#D', $name) !== 1
+            || !in_array(
+                strtolower(pathinfo($name, PATHINFO_EXTENSION)),
+                Varien_Io_File::ALLOWED_IMAGES_EXTENSIONS,
+                true,
+            )
+        ) {
+            Mage::throwException(Mage::helper('catalog')->__('The image file name is not valid.'));
+        }
+
+        if (!$this->_tmpImageExists($name)) {
+            Mage::throwException(
+                Mage::helper('catalog')->__('The uploaded image file was not found. Please upload the image again.'),
+            );
+        }
+    }
+
+    /**
+     * Check whether an image is in the tmp media directory, or in database storage when that is in use
+     *
+     * @param string $file image path relative to the tmp media directory, without the ".tmp" suffix
+     */
+    protected function _tmpImageExists(string $file): bool
+    {
+        if (is_file($this->_getConfig()->getTmpMediaPath($file))) {
+            return true;
+        }
+
+        /** @var Mage_Core_Helper_File_Storage_Database $storageHelper */
+        $storageHelper = Mage::helper('core/file_storage_database');
+        return $storageHelper->checkDbUsage()
+            && (bool) $storageHelper->fileExists($this->_getConfig()->getTmpMediaShortUrl($file));
+    }
+
+    /**
      * Check whether file to move exists. Getting unique name
      *
      * @param  string $file
@@ -647,6 +731,8 @@ class Mage_Catalog_Model_Product_Attribute_Backend_Media extends Mage_Eav_Model_
      */
     protected function _copyImage($file)
     {
+        $this->_validateImageFile($file);
+
         try {
             $ioObject = new Varien_Io_File();
             $destDirectory = dirname($this->_getConfig()->getMediaPath($file));

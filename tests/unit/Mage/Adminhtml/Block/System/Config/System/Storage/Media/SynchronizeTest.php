@@ -11,8 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\System\Config\System\Storage\Media;
 
-// use Mage_Adminhtml_Block_System_Config_System_Storage_Media_Synchronize as Subject;
-use Override;
+use Mage_Adminhtml_Block_System_Config_System_Storage_Media_Synchronize as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\System\Config\System\Storage\Media\SynchronizeTrait;
 
@@ -20,13 +19,33 @@ final class SynchronizeTest extends OpenMageTest
 {
     use SynchronizeTrait;
 
-    // private static Subject $subject;
-
-    #[Override]
-    public static function setUpBeforeClass(): void
+    /**
+     * The last synchronisation's connection name is stored data: the template prints it as a JSON string and the
+     * storage type as an integer
+     *
+     * @group Block
+     */
+    public function testTemplateEncodesSyncStorageParams(): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = new Subject();
-        self::markTestSkipped('');
+        $subject = $this->createPartialMock(
+            Subject::class,
+            ['getSyncStorageParams', 'getButtonHtml', 'getAjaxSyncUrl', 'getAjaxStatusUpdateUrl'],
+        );
+        $subject->method('getSyncStorageParams')->willReturn([
+            'storage_type' => '1);alert(1);//',
+            'connection_name' => "x');alert(1);//</script><script>alert(2)</script>",
+        ]);
+        $subject->method('getButtonHtml')->willReturn('');
+        $subject->method('getAjaxSyncUrl')->willReturn('');
+        $subject->method('getAjaxStatusUpdateUrl')->willReturn('');
+        $subject->setArea('adminhtml')->setTemplate('system/config/system/storage/media/synchronize.phtml');
+
+        $html = $subject->toHtml();
+
+        self::assertStringContainsString(
+            'addAllowedStorage(1, "x\');alert(1);\/\/<\/script><script>alert(2)<\/script>");',
+            (string) $html,
+        );
+        self::assertSame(1, substr_count($html, '</script>'));
     }
 }

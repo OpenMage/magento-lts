@@ -244,7 +244,7 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
                     $text[] = $str;
                 }
 
-                foreach ($text as $ignored) {
+                foreach ($text as $ignored) {/** @phpstan-ignore foreach.unusedValue */
                     $yAxis += 15;
                 }
             }
@@ -330,6 +330,7 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
         }
 
         reset($payment);
+        $shippingAddress = null;
 
         /* Shipping Address and Method */
         if (!$order->getIsVirtual()) {
@@ -349,7 +350,7 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
         }
 
         $addressesHeight = $this->_calcAddressHeight($billingAddress);
-        if (isset($shippingAddress)) {
+        if (is_array($shippingAddress)) {
             $addressesHeight = max($addressesHeight, $this->_calcAddressHeight($shippingAddress));
         }
 
@@ -378,7 +379,7 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
 
         if (!$order->getIsVirtual()) {
             $this->y = $addressesStartY;
-            if (isset($shippingAddress) && is_iterable($shippingAddress)) {
+            if (is_iterable($shippingAddress)) {
                 foreach ($shippingAddress as $value) {
                     if ($value !== '') {
                         $text = [];
@@ -423,10 +424,10 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
 
         foreach ($payment as $value) {
             if (trim($value) !== '') {
-                //Printing "Payment Method" lines
-                $value = preg_replace('/<br[^>]*>/i', "\n", $value);
-                foreach (Mage::helper('core/string')->str_split($value, 45, true, true) as $str) {
-                    $page->drawText(strip_tags(trim($str)), $paymentLeft, $yPayments, 'UTF-8');
+                //Printing "Payment Method" lines, tags are stripped before wrapping so they don't count towards the line length
+                $value = preg_replace('/<br[^>]*>/i', "\n", $value) ?? $value;
+                foreach (Mage::helper('core/string')->str_split(strip_tags($value), 45, true, true) as $str) {
+                    $page->drawText(trim($str), $paymentLeft, $yPayments, 'UTF-8');
                     $yPayments -= 15;
                 }
             }
@@ -896,7 +897,7 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
                         }
 
                         $top = 0;
-                        foreach ($column['text'] as $part) {
+                        foreach ($column['text'] as $part) {/** @phpstan-ignore foreach.valueOverwritten */
                             $top += $lineSpacing;
                         }
 

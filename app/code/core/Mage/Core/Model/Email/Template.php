@@ -418,10 +418,8 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
 
         $mail = $this->getMail();
 
-        if ($returnPathEmail !== null) {
-            $mailTransport = new Zend_Mail_Transport_Sendmail('-f' . $returnPathEmail);
-            Zend_Mail::setDefaultTransport($mailTransport);
-        }
+        // Passed to this message only, not set as the default transport, so the envelope sender does not carry over to later emails
+        $returnPathTransport = Mage_Core_Model_Email_Transport::createForReturnPath($returnPathEmail);
 
         foreach ($emails as $key => $email) {
             $mail->addTo($email, $this->getBase64EncodedString($names[$key]));
@@ -448,6 +446,8 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
 
             if ($transport->getTransport()) {
                 $mail->send($transport->getTransport());
+            } elseif ($returnPathTransport instanceof Mage_Core_Model_Email_Transport) {
+                $mail->send($returnPathTransport);
             } else {
                 $mail->send();
             }
@@ -603,7 +603,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
             $variables = Zend_Json::decode($variablesString);
         }
 
-        return $variables;
+        return is_array($variables) ? $variables : [];
     }
 
     /**
@@ -618,9 +618,13 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
         $variables = $this->_parseVariablesString($this->getDataByKey('orig_template_variables'));
         if ($variables) {
             foreach ($variables as $value => $label) {
+                if (!is_scalar($label)) {
+                    continue;
+                }
+
                 $optionArray[] = [
                     'value' => '{{' . $value . '}}',
-                    'label' => Mage::helper('core')->__('%s', $label),
+                    'label' => Mage::helper('core')->__('%s', Mage::helper('core')->escapeHtml((string) $label)),
                 ];
             }
 

@@ -1187,11 +1187,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paygate/Model/Authorizenet.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Paygate_Model_Authorizenet::_refundCardTransaction() has parameter $amount with no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paygate/Model/Authorizenet.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Paygate_Model_Authorizenet_Cards::_getAmount() has parameter $key with no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paygate/Model/Authorizenet/Cards.php',
@@ -1835,11 +1830,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Varien_Db_Adapter_Pdo_Mysql::saveDdlCache() has parameter $data with no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Db/Adapter/Pdo/Mysql.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Db_Select::_tableCols() has parameter $correlationName with no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Db/Select.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Varien_Db_Tree::__construct() has parameter $config with no type specified.',

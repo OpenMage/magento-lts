@@ -111,7 +111,6 @@ class Mage_Usa_AddressController extends Mage_Core_Controller_Front_Action
                     $result['message'] = $this->__('Address could not be verified.');
                 }
             } else {
-                $result['status'] = 'error';
                 $result['message'] = $verificationResult['error'] ?? $this->__('Address verification failed.');
             }
 
@@ -125,7 +124,11 @@ class Mage_Usa_AddressController extends Mage_Core_Controller_Front_Action
     }
 
     /**
-     * Apply address correction to session/quote
+     * Acknowledge that the customer accepted the suggested address
+     *
+     * The verification script fills the corrected address into the address form, and the checkout or address
+     * form saves it as usual, which also requests new shipping rates. This action does not change the quote:
+     * writing a posted address to the quote here would skip that step and keep the rates of the previous address.
      *
      * POST parameters: Same as verifyAction
      */
@@ -133,7 +136,6 @@ class Mage_Usa_AddressController extends Mage_Core_Controller_Front_Action
     {
         $result = [
             'success' => false,
-            'message' => '',
         ];
 
         try {
@@ -144,29 +146,23 @@ class Mage_Usa_AddressController extends Mage_Core_Controller_Front_Action
                 return;
             }
 
-            // Build corrected address from POST
-            $correctedAddress = [
-                'street1' => trim($this->getRequest()->getPost('street1', '')),
-                'street2' => trim($this->getRequest()->getPost('street2', '')),
-                'city' => trim($this->getRequest()->getPost('city', '')),
-                'region' => trim($this->getRequest()->getPost('region', '')),
-                'postcode' => trim($this->getRequest()->getPost('postcode', '')),
-            ];
-
-            // Apply correction to quote via service
-            $addressService = $this->_getAddressService();
-            $applyResult = $addressService->applyCorrectionToQuote($correctedAddress);
-
-            $result['success'] = $applyResult['success'];
-            $result['message'] = $applyResult['message'] ?? ($applyResult['success'] ? $this->__('Address updated.') : $this->__('Failed to update address.'));
-
-            // Include updated form values for JS to populate
-            if ($result['success']) {
-                $result['address'] = $correctedAddress;
+            if (!$this->_getAddressService()->isEnabled()) {
+                $result['message'] = $this->__('Address verification is disabled.');
+                $this->_sendJsonResponse($result);
+                return;
             }
 
+            $result['success'] = true;
+            $result['message'] = $this->__('Address updated.');
+            // Include updated form values for JS to populate
+            $result['address'] = [];
+            foreach (['street1', 'street2', 'city', 'region', 'postcode'] as $field) {
+                $value = $this->getRequest()->getPost($field, '');
+                $result['address'][$field] = is_string($value) ? trim($value) : '';
+            }
         } catch (Exception $exception) {
             Mage::logException($exception);
+            $result['success'] = false;
             $result['message'] = $this->__('An error occurred while applying the correction.');
         }
 

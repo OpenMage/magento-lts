@@ -258,7 +258,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot access offset 0 on array<Varien_Simplexml_Element>|false.',
-    'count' => 8,
+    'count' => 7,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
 ];
 $ignoreErrors[] = [
@@ -270,6 +270,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot access offset \'\' on 0|0.0|\'\'|\'0\'|array{}|false|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Block/Adminhtml/Widget/Instance/Edit/Chooser/Layout.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access offset \'parameters\' on array|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Template/Filter.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access offset \'widget_type\' on array|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Template/Filter.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot access offset \'gid\' on array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, ...}|false.',
@@ -288,36 +298,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot access offset \'mtime\' on array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, ...}|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Archive/Tar.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot access offset \'name\' on array{name: \'\'}|array{name: string, passwd: string, gid: int, members: list<string>}|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Archive/Tar.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot access offset \'name\' on array{name: \'\'}|array{name: string, passwd: string, uid: int, gid: int, gecos: string, dir: string, shell: string}|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Archive/Tar.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot access offset \'name\' on array|bool.',
-    'count' => 2,
-    'path' => __DIR__ . '/../lib/Mage/Archive/Tar.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot access offset \'name\' on array|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Archive/Tar.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot access offset \'size\' on array|bool.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Archive/Tar.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot access offset \'type\' on array|bool.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Mage/Archive/Tar.php',
 ];
@@ -405,16 +385,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot access offset \'name\' on array{name: string, passwd: string, uid: int, gid: int, gecos: string, dir: string, shell: string}|false.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Io/File.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot access offset (int|string) on array|object.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Object/Mapper.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot access offset mixed on array|object.',
-    'count' => 2,
-    'path' => __DIR__ . '/../lib/Varien/Object/Mapper.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

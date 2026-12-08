@@ -10,10 +10,18 @@
 <config>
     <modules>
         <Mage_Admin>
-            <version>1.6.1.5</version>
+            <version>1.6.1.6</version>
         </Mage_Admin>
     </modules>
     <global>
+        <console>
+            <commands>
+                <admin_user_create>
+                    <name>admin:user:create</name>
+                    <class>OpenMage\Console\Command\Admin\User\CreateCommand</class>
+                </admin_user_create>
+            </commands>
+        </console>
         <models>
             <admin>
                 <class>Mage_Admin_Model</class>

@@ -37,6 +37,12 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
     public const XML_PATH_MEDIA_UPDATE_TIME        = 'system/media_storage_configuration/configuration_update_time';
 
     /**
+     * Media directories that hold private files (customer uploads, downloadable products, import files).
+     * get.php never serves files under them, whatever allowed_resources lists.
+     */
+    public const SCRIPT_DENIED_RESOURCES = ['custom_options', 'customer', 'downloadable', 'import'];
+
+    /**
      * Prefix of model events names
      *
      * @var string
@@ -154,7 +160,6 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
 
             $offset = 0;
             while (($dirs = $sourceModel->exportDirectories($offset)) !== false) {
-                $flagData['timeout_reached'] = false;
                 if (!$hasErrors) {
                     $hasErrors = $this->_synchronizeHasErrors($sourceModel, $destinationModel);
                     if ($hasErrors) {
@@ -173,7 +178,6 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
 
             $offset = 0;
             while (($files = $sourceModel->exportFiles($offset, 1)) !== false) {
-                $flagData['timeout_reached'] = false;
                 if (!$hasErrors) {
                     $hasErrors = $this->_synchronizeHasErrors($sourceModel, $destinationModel);
                     if ($hasErrors) {
@@ -209,13 +213,106 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
             $config['loaded_modules'][] = $loadedModule->getName();
         }
 
+        $config['allowed_resources'] = [];
         $allowedResources = (array) Mage::app()->getConfig()->getNode(self::XML_PATH_MEDIA_RESOURCE_WHITELIST);
         foreach ($allowedResources as $allowedResource) {
-            $config['allowed_resources'][] = $allowedResource;
+            $config['allowed_resources'][] = (string) $allowedResource;
         }
 
         $config['update_time'] = Mage::getStoreConfig(self::XML_PATH_MEDIA_UPDATE_TIME);
+        $config['use_database'] = Mage::helper('core/file_storage_database')->checkDbUsage();
 
         return $config;
+    }
+
+    /**
+     * Return the path of a get.php request relative to the media directory
+     *
+     * Empty and "." segments are dropped and "\" counts as a separator, so the result names the file that the
+     * request reaches. Returns null when the path is not below the media directory or contains "..".
+     *
+     * @param string $pathInfo       request path relative to the Magento root, e.g. "media/catalog/a.jpg"
+     * @param string $mediaDirectory media directory relative to the Magento root, e.g. "media"
+     */
+    public static function getScriptResourcePath(string $pathInfo, string $mediaDirectory): ?string
+    {
+        $pathSegments = self::_splitScriptPath($pathInfo);
+        $mediaSegments = self::_splitScriptPath($mediaDirectory);
+        if ($pathSegments === null || $mediaSegments === null || $mediaSegments === []
+            || count($pathSegments) <= count($mediaSegments)
+        ) {
+            return null;
+        }
+
+        foreach ($mediaSegments as $index => $mediaSegment) {
+            if (strcasecmp($pathSegments[$index], $mediaSegment) !== 0) {
+                return null;
+            }
+        }
+
+        return implode('/', array_slice($pathSegments, count($mediaSegments)));
+    }
+
+    /**
+     * Check whether get.php may serve a file, by its path relative to the media directory
+     *
+     * An allowed_resources entry matches whole path segments, ignoring case: "catalog" allows "catalog/a.jpg"
+     * but not "catalogfoo/a.jpg". Empty entries allow nothing. Files under the directories in
+     * SCRIPT_DENIED_RESOURCES are never allowed.
+     *
+     * @param string       $resource         path relative to the media directory, see getScriptResourcePath()
+     * @param array<mixed> $allowedResources allowed_resources entries
+     */
+    public static function isScriptResourceAllowed(string $resource, array $allowedResources): bool
+    {
+        $segments = self::_splitScriptPath($resource);
+        if ($segments === null || $segments === []) {
+            return false;
+        }
+
+        foreach (self::SCRIPT_DENIED_RESOURCES as $deniedResource) {
+            if (strcasecmp($segments[0], $deniedResource) === 0) {
+                return false;
+            }
+        }
+
+        $resource = strtolower(implode('/', $segments)) . '/';
+        foreach ($allowedResources as $allowedResource) {
+            if (!is_string($allowedResource)) {
+                continue;
+            }
+
+            $allowedSegments = self::_splitScriptPath($allowedResource);
+            if ($allowedSegments === null || $allowedSegments === []) {
+                continue;
+            }
+
+            if (str_starts_with($resource, strtolower(implode('/', $allowedSegments)) . '/')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Split a path on "/" and "\", dropping empty and "." segments
+     *
+     * @return null|list<string> null when a segment is ".."
+     */
+    protected static function _splitScriptPath(string $path): ?array
+    {
+        $segments = [];
+        foreach (explode('/', str_replace('\\', '/', $path)) as $segment) {
+            if ($segment === '..') {
+                return null;
+            }
+
+            if ($segment !== '' && $segment !== '.') {
+                $segments[] = $segment;
+            }
+        }
+
+        return $segments;
     }
 }
