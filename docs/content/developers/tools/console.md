@@ -54,6 +54,8 @@ With a file cache backend, run them as the web server user, e.g. `sudo -u www-da
 | `cron:list`                   | List the cron jobs with their schedule and model                            |
 | `cron:history`                | List the last entries of the cron schedule                                  |
 | `cron:job:run [code]`         | Run a cron job now, asks for it when none is given                          |
+| `log:clean`                   | Remove the visitor, customer and URL logs older than the configured days    |
+| `log:status`                  | List the log tables with their number of rows and their size                |
 | `index:list`                  | List the indexes with their status and last runtime                         |
 | `index:reindex [code...]`     | Reindex the given indexes, asks for them when none is given                 |
 | `index:reindex:all`           | Reindex all indexes                                                         |
@@ -167,6 +169,31 @@ bin/openmage setup:status --pending || bin/openmage setup:upgrade
 +---------------+--------------+----------------+----------------+----------------+---------+
 | catalog_setup | Mage_Catalog | 1.6.0.0.19.1.8 | 1.6.0.0.19.1.7 | 1.6.0.0.19.1.7 | pending |
 +---------------+--------------+----------------+----------------+----------------+---------+
+```
+
+### Logs
+
+`log:clean` removes the visitor, customer and URL log entries older than "Save Log, Days" of System > Configuration > Advanced > System > Log Cleaning, as the `log_clean` cron job does, even when the cleaning is disabled there.
+`--days` keeps the entries of the given number of days instead, as `shell/log.php clean --days` does.
+
+```bash
+bin/openmage log:clean
+bin/openmage log:clean --days=30
+```
+
+`log:status` lists the log and report tables that grow with the visits, with their number of rows and the size of their data and indexes, as `shell/log.php status` does.
+The table format adds a total and prints readable sizes; `--format=json` and `--format=csv` print the sizes in bytes.
+For InnoDB tables, the number of rows is an estimate of the database.
+
+```text
++-------------------------------+-------+-----------+------------+
+| table                         | rows  | data_size | index_size |
++-------------------------------+-------+-----------+------------+
+| log_customer                  | 0     | 16.00 KB  | 16.00 KB   |
+| log_visitor                   | 9170  | 1.52 MB   | 0 B        |
+| ...                           |       |           |            |
+| total                         | 18417 | 2.14 MB   | 368.00 KB  |
++-------------------------------+-------+-----------+------------+
 ```
 
 ### Indexes
@@ -385,6 +412,8 @@ The commands keep the names and arguments of n98-magerun, with these differences
 | `cron:list`             | `sys:cron:list`                                      |
 | `cron:history`          | `sys:cron:history`                                   |
 | `cron:job:run`          | `sys:cron:run`                                       |
+| `log:clean`             | none, `shell/log.php clean`                          |
+| `log:status`            | none, `shell/log.php status`                         |
 | `maintenance:enable`    | `sys:maintenance --on`                               |
 | `maintenance:disable`   | `sys:maintenance --off`                              |
 | `maintenance:status`    | none                                                 |
