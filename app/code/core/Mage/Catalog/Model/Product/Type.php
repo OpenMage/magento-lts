@@ -60,10 +60,11 @@ class Mage_Catalog_Model_Product_Type
             $typeId = self::DEFAULT_TYPE;
         }
 
-        /** @var Mage_Catalog_Model_Product_Type_Abstract $typeModel */
         if ($singleton === true) {
+            /** @var Mage_Catalog_Model_Product_Type_Abstract $typeModel */
             $typeModel = Mage::getSingleton($typeModelName);
         } else {
+            /** @var Mage_Catalog_Model_Product_Type_Abstract $typeModel */
             $typeModel = Mage::getModel($typeModelName);
             $typeModel->setProduct($product);
         }

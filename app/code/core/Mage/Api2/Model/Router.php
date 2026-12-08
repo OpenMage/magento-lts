@@ -67,7 +67,7 @@ class Mage_Api2_Model_Router
             throw new Mage_Api2_Exception('Request does not match any route.', Mage_Api2_Model_Server::HTTP_NOT_FOUND);
         }
 
-        if (!$request->getResourceType() || !$request->getModel()) {
+        if (is_null($request->getResourceType()) || is_null($request->getModel())) {
             throw new Mage_Api2_Exception(
                 'Matched resource is not properly set.',
                 Mage_Api2_Model_Server::HTTP_INTERNAL_ERROR,

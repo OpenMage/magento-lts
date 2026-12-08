@@ -1301,11 +1301,9 @@ class Mage_Sales_Model_Order extends Mage_Sales_Model_Abstract
      */
     public function getTrackingNumbers()
     {
-        if ($this->getDataByKey('tracking_numbers')) {
-            return explode(',', $this->getDataByKey('tracking_numbers'));
-        }
+        $numbers = $this->getDataByKey('tracking_numbers');
+        return is_string($numbers) ? explode(',', $numbers) : [];
 
-        return [];
     }
 
     /**

@@ -119,7 +119,7 @@ class Mage_Catalog_Helper_Product extends Mage_Core_Helper_Url
         }
 
         $attribute = $product->getResource()->getAttribute('image');
-        if (is_null($attribute)) {
+        if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
             return false;
         }
 
@@ -143,7 +143,7 @@ class Mage_Catalog_Helper_Product extends Mage_Core_Helper_Url
         }
 
         $attribute = $product->getResource()->getAttribute('small_image');
-        if (is_null($attribute)) {
+        if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
             return false;
         }
 
@@ -156,7 +156,7 @@ class Mage_Catalog_Helper_Product extends Mage_Core_Helper_Url
      * Retrieve thumbnail image url
      *
      * @param  Mage_Catalog_Model_Product $product
-     * @return string
+     * @return false|string
      * @throws Exception
      * @throws Mage_Core_Exception
      */
@@ -167,7 +167,7 @@ class Mage_Catalog_Helper_Product extends Mage_Core_Helper_Url
         }
 
         $attribute = $product->getResource()->getAttribute('thumbnail');
-        if (is_null($attribute)) {
+        if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
             return false;
         }
 

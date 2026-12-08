@@ -71,7 +71,7 @@ class Mage_Api2_Model_Config extends Varien_Simplexml_Config
     /**
      * Fetch all routes of the given api type from config files api2.xml
      *
-     * @param  string              $apiType
+     * @param  null|string         $apiType
      * @return array
      * @throws Mage_Api2_Exception
      */
@@ -79,7 +79,7 @@ class Mage_Api2_Model_Config extends Varien_Simplexml_Config
     {
         /** @var Mage_Api2_Helper_Data $helper */
         $helper = Mage::helper('api2');
-        if (!$helper->isApiTypeSupported($apiType)) {
+        if (is_null($apiType) || !$helper->isApiTypeSupported($apiType)) {
             throw new Mage_Api2_Exception(
                 sprintf('API type "%s" is not supported', $apiType),
                 Mage_Api2_Model_Server::HTTP_BAD_REQUEST,

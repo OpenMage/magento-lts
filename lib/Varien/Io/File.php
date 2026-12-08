@@ -274,9 +274,9 @@ class Varien_Io_File extends Varien_Io_Abstract
     /**
      * Retrieve open file statistic
      *
-     * @param  null|string                                      $part    the part of statistic
-     * @param  int|string                                       $default default value for part
-     * @return ($part is null ? array|false : false|int|string)
+     * @param  null|string                                     $part    the part of statistic
+     * @param  null|int|string                                 $default default value for part
+     * @return ($part is null ? array|false : int|null|string)
      *
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */

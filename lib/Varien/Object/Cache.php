@@ -107,8 +107,8 @@ class Varien_Object_Cache
      * Load an object from registry
      *
      * @param  object|string $idx
-     * @param  object        $default
-     * @return object
+     * @param  null|object   $default
+     * @return null|object
      */
     public function load($idx, $default = null)
     {
@@ -125,7 +125,7 @@ class Varien_Object_Cache
      * @param  object           $object
      * @param  string           $idx
      * @param  array|string     $tags
-     * @return false|string
+     * @return ($object is object ? string : false)
      * @throws Varien_Exception
      */
     public function save($object, $idx = null, $tags = null)

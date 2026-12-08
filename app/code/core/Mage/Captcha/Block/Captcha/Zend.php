@@ -83,6 +83,8 @@ class Mage_Captcha_Block_Captcha_Zend extends Mage_Core_Block_Template
      */
     public function getCaptchaModel()
     {
-        return Mage::helper('captcha')->getCaptcha($this->getFormId());
+        /** @var Mage_Captcha_Model_Zend $captchaModel */
+        $captchaModel = Mage::helper('captcha')->getCaptcha($this->getFormId());
+        return $captchaModel;
     }
 }

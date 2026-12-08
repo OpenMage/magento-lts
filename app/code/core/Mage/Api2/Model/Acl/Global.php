@@ -17,7 +17,7 @@ class Mage_Api2_Model_Acl_Global
     /**
      * Check if the operation is allowed on resources of given type type for given user type/role
      *
-     * @param  string              $resourceType
+     * @param  null|string         $resourceType
      * @param  string              $operation
      * @return bool
      * @throws Mage_Api2_Exception
@@ -27,6 +27,10 @@ class Mage_Api2_Model_Acl_Global
         // skip user without role, e.g. Customer
         if ($apiUser->getRole() === null) {
             return true;
+        }
+
+        if (is_null($resourceType)) {
+            return false;
         }
 
         /** @var Mage_Api2_Model_Acl $aclInstance */

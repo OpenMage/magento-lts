@@ -351,12 +351,12 @@ abstract class Mage_Api2_Model_Resource
      * Get resource type
      * If not exists get from Request
      *
-     * @return string
+     * @return null|string
      * @throws Exception
      */
     public function getResourceType()
     {
-        if (!$this->_resourceType) {
+        if (is_null($this->_resourceType)) {
             $this->setResourceType($this->getRequest()->getResourceType());
         }
 
@@ -379,12 +379,12 @@ abstract class Mage_Api2_Model_Resource
      * Get API type
      * If not exists get from Request.
      *
-     * @return string
+     * @return null|string
      * @throws Exception
      */
     public function getApiType()
     {
-        if (!$this->_apiType) {
+        if (is_null($this->_apiType)) {
             $this->setApiType($this->getRequest()->getApiType());
         }
 
@@ -513,7 +513,7 @@ abstract class Mage_Api2_Model_Resource
      */
     public function getUserType()
     {
-        if (!$this->_userType) {
+        if (is_null($this->_userType)) {
             $this->setUserType($this->getApiUser()->getType());
         }
 
@@ -540,7 +540,7 @@ abstract class Mage_Api2_Model_Resource
      */
     public function getApiUser()
     {
-        if (!$this->_apiUser) {
+        if (is_null($this->_apiUser)) {
             throw new Exception('API user is not set.');
         }
 
@@ -567,7 +567,7 @@ abstract class Mage_Api2_Model_Resource
      */
     public function getActionType()
     {
-        if (!$this->_actionType) {
+        if (is_null($this->_actionType)) {
             $this->setActionType($this->getRequest()->getActionType());
         }
 
@@ -1108,7 +1108,7 @@ abstract class Mage_Api2_Model_Resource
     /**
      * Retrieve current store according to request and API user type
      *
-     * @return Mage_Core_Model_Store
+     * @return null|Mage_Core_Model_Store
      * @throws Exception
      */
     protected function _getStore()
