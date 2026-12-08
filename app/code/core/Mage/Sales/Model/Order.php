@@ -1311,7 +1311,7 @@ class Mage_Sales_Model_Order extends Mage_Sales_Model_Abstract
     /**
      * Return model of shipping carrier
      *
-     * @return false|null|Mage_Shipping_Model_Carrier_Abstract
+     * @return null|Mage_Shipping_Model_Carrier_Abstract
      */
     public function getShippingCarrier()
     {
@@ -1333,18 +1333,18 @@ class Mage_Sales_Model_Order extends Mage_Sales_Model_Abstract
             $this->setData('shipping_carrier', $carrierModel);
         }
 
-        return $carrierModel;
+        return $carrierModel === false ? null : $carrierModel;
     }
 
     /**
      * Retrieve shipping method
      *
-     * @param  bool                 $asObject return carrier code and shipping method data as object
-     * @return string|Varien_Object
+     * @param  bool                                         $asObject return carrier code and shipping method data as object
+     * @return ($asObject is true ? Varien_Object : string)
      */
     public function getShippingMethod($asObject = false)
     {
-        $shippingMethod = parent::getShippingMethod();
+        $shippingMethod = $this->getDataByKey('shipping_method');
         if (!$asObject) {
             return $shippingMethod;
         }

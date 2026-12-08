@@ -904,11 +904,16 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     {
         $rates = [];
         foreach ($this->getShippingRatesCollection() as $rate) {
-            if (!$rate->isDeleted() && $rate->getCarrierInstance()) {
+            if ($rate->isDeleted()) {
+                continue;
+            }
+
+            $carrier = $rate->getCarrierInstance();
+            if ($carrier instanceof Mage_Shipping_Model_Carrier_Abstract) {
                 $rates[$rate->getCarrier()] ??= [];
 
                 $rates[$rate->getCarrier()][] = $rate;
-                $rates[$rate->getCarrier()][0]->setCarrierSortOrder($rate->getCarrierInstance()->getSortOrder());
+                $rates[$rate->getCarrier()][0]->setCarrierSortOrder($carrier->getSortOrder());
             }
         }
 
