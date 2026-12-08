@@ -454,15 +454,15 @@ class Mage_Tax_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Get product price with all tax settings processing
      *
-     * @param  Mage_Catalog_Model_Product|Varien_Object $product
-     * @param  float                                    $price            inputted product price
-     * @param  bool                                     $includingTax     return price include tax flag
-     * @param  null|Mage_Customer_Model_Address         $shippingAddress
-     * @param  null|Mage_Customer_Model_Address         $billingAddress
-     * @param  null|int                                 $ctc              customer tax class
-     * @param  null|Mage_Core_Model_Store               $store
-     * @param  bool                                     $priceIncludesTax flag what price parameter contain tax
-     * @param  bool                                     $roundPrice
+     * @param  Mage_Catalog_Model_Product|Varien_Object  $product
+     * @param  float                                     $price            inputted product price
+     * @param  bool                                      $includingTax     return price include tax flag
+     * @param  null|Mage_Customer_Model_Address_Abstract $shippingAddress
+     * @param  null|Mage_Customer_Model_Address_Abstract $billingAddress
+     * @param  null|int                                  $ctc              customer tax class
+     * @param  null|Mage_Core_Model_Store                $store
+     * @param  bool                                      $priceIncludesTax flag what price parameter contain tax
+     * @param  bool                                      $roundPrice
      * @return float
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
@@ -522,6 +522,8 @@ class Mage_Tax_Helper_Data extends Mage_Core_Helper_Abstract
             $appliedRates =  Mage::getSingleton('tax/calculation')->getAppliedRates($request);
             $product->setAppliedRates($appliedRates);
         }
+
+        $includingPercent ??= 0;
 
         if (!is_null($includingTax)) {
             if ($priceIncludesTax) {
@@ -763,11 +765,11 @@ class Mage_Tax_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Get Shipping Price
      *
-     * @param  float                           $price
-     * @param  null|bool                       $includingTax
-     * @param  mixed                           $shippingAddress
-     * @param  mixed                           $ctc
-     * @param  ConfigStoreId                   $store
+     * @param  float                               $price
+     * @param  null|bool                           $includingTax
+     * @param  null|Mage_Sales_Model_Quote_Address $shippingAddress
+     * @param  mixed                               $ctc
+     * @param  ConfigStoreId                       $store
      * @return float
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
@@ -777,8 +779,9 @@ class Mage_Tax_Helper_Data extends Mage_Core_Helper_Abstract
         $pseudoProduct = new Varien_Object();
         $pseudoProduct->setTaxClassId($this->getShippingTaxClass($store));
 
-        $billingAddress = false;
-        if ($shippingAddress && $shippingAddress->getQuote() && $shippingAddress->getQuote()->getBillingAddress()) {
+        $billingAddress = null;
+        if ($shippingAddress && $shippingAddress->getQuote()) {
+            // getBillingAddress always returns an address instance
             $billingAddress = $shippingAddress->getQuote()->getBillingAddress();
         }
 
