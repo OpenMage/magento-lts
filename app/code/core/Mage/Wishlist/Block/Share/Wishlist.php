@@ -61,4 +61,15 @@ class Mage_Wishlist_Block_Share_Wishlist extends Mage_Wishlist_Block_Abstract
     {
         return Mage::helper('wishlist')->__("%s's Wishlist", $this->escapeHtml($this->getWishlistCustomer()->getFirstname()));
     }
+
+    /**
+     * URL of the "Add All to Cart" button
+     *
+     * Built from the shared wishlist's own sharing code rather than from the request parameters, so that
+     * nothing else from the requested URL is carried into the button.
+     */
+    public function getAddAllToCartUrl(): string
+    {
+        return $this->getUrl('*/*/allcart', ['code' => (string) $this->_getWishlist()->getSharingCode()]);
+    }
 }

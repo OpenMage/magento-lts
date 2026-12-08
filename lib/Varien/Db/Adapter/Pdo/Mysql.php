@@ -3149,7 +3149,11 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     /**
      * Prepare Sql condition
      *
-     * @param  string $text      Condition value
+     * The field name and the quoted value are substituted in a single pass, so neither inserted
+     * text is scanned again: a value containing "{{fieldName}}" stays inside its string literal,
+     * and a "?" inside the field name is not replaced by the value.
+     *
+     * @param  string $text      Condition template with "{{fieldName}}" and at most one "?"
      * @param  mixed  $value
      * @param  string $fieldName
      * @return string
@@ -3157,8 +3161,10 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     protected function _prepareQuotedSqlCondition($text, $value, $fieldName)
     {
         $value = is_string($value) ? str_replace("\0", '', $value) : $value;
-        $sql = $this->quoteInto($text, $value);
-        return str_replace('{{fieldName}}', (string) $fieldName, $sql);
+        return strtr($text, [
+            '{{fieldName}}' => (string) $fieldName,
+            '?'             => $this->quoteInto('?', $value),
+        ]);
     }
 
     /**

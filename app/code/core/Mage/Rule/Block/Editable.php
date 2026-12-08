@@ -25,15 +25,18 @@ class Mage_Rule_Block_Editable extends Mage_Core_Block_Abstract implements Varie
             $valueName = '...';
         }
 
+        $helper = Mage::helper('core');
         if ($element->getShowAsText()) {
+            // The value is a stored condition attribute; ids and names are escaped as well.
+            $value = $element->getValue();
             $html = ' <input type="hidden" class="hidden" id="'
-                . $element->getHtmlId()
-                . '" name="' . $element->getName()
-                . '" value="' . $element->getValue() . '"/> '
+                . $helper->quoteEscape($element->getHtmlId())
+                . '" name="' . $helper->quoteEscape($element->getName())
+                . '" value="' . $helper->quoteEscape(is_scalar($value) ? (string) $value : '') . '"/> '
                 . htmlspecialchars($valueName) . '&nbsp;';
         } else {
             $html = ' <span class="rule-param"'
-                . ($element->getParamId() ? ' id="' . $element->getParamId() . '"' : '') . '>'
+                . ($element->getParamId() ? ' id="' . $helper->quoteEscape($element->getParamId()) . '"' : '') . '>'
                 . '<a href="javascript:void(0)" class="label">';
 
             $translate = Mage::getSingleton('core/translate_inline');

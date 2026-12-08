@@ -253,6 +253,61 @@ final class FileTest extends OpenMageTest
     /**
      * @group Varien_Io
      */
+    public function testWriteContentWritesTheString(): void
+    {
+        $subject = $this->getSubject();
+
+        self::assertSame(7, $subject->writeContent('content.txt', 'content', 0640));
+        self::assertSame('content', file_get_contents(self::$workingDirectory . DIRECTORY_SEPARATOR . 'content.txt'));
+        self::assertSame(0640, fileperms(self::$workingDirectory . DIRECTORY_SEPARATOR . 'content.txt') & 0777);
+    }
+
+    /**
+     * A string that names a readable file is written as it is; write() would copy that file
+     *
+     * @group Varien_Io
+     */
+    public function testWriteContentDoesNotCopyFileNamedByContent(): void
+    {
+        $subject = $this->getSubject();
+
+        $source = self::$siblingDirectory . DIRECTORY_SEPARATOR . 'private.txt';
+        file_put_contents($source, 'private');
+
+        self::assertNotFalse($subject->writeContent('named.txt', $source));
+        self::assertSame($source, file_get_contents(self::$workingDirectory . DIRECTORY_SEPARATOR . 'named.txt'));
+    }
+
+    /**
+     * The sibling directory is created after the providers run, so "{sibling}" stands for it
+     *
+     * @return Iterator<string, array{string}>
+     */
+    public static function provideWriteContentRejectsFileName(): Iterator
+    {
+        yield 'parent traversal' => ['../escaped.txt'];
+        yield 'null byte' => ["legit.txt\0.php"];
+        yield 'outside working directory' => ['{sibling}/outside.txt'];
+        yield 'stream wrapper' => ['file://{sibling}/wrapper.txt'];
+    }
+
+    /**
+     * @dataProvider provideWriteContentRejectsFileName
+     * @group Varien_Io
+     */
+    public function testWriteContentRejectsFileName(string $fileName): void
+    {
+        $subject = $this->getSubject();
+
+        self::expectException(Exception::class);
+        self::expectExceptionMessage(self::MALICIOUS_PATH_MESSAGE);
+
+        $subject->writeContent(str_replace('{sibling}', self::$siblingDirectory, $fileName), 'content');
+    }
+
+    /**
+     * @group Varien_Io
+     */
     public function testReadRelativeAndAbsoluteFileNameInsideWorkingDirectory(): void
     {
         file_put_contents(self::$workingDirectory . DIRECTORY_SEPARATOR . 'sub' . DIRECTORY_SEPARATOR . 'readable.txt', 'content');
