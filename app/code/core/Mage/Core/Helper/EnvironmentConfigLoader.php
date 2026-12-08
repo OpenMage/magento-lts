@@ -73,7 +73,7 @@ class Mage_Core_Helper_EnvironmentConfigLoader extends Mage_Core_Helper_Abstract
             return;
         }
 
-        $env = $this->getEnv();
+        $env = $this->getEnvSortedByScope();
         $overriddenStores = [];
         $overriddenWebsites = [];
 
@@ -281,7 +281,7 @@ class Mage_Core_Helper_EnvironmentConfigLoader extends Mage_Core_Helper_Abstract
             return $data;
         }
 
-        $env = $this->getEnv();
+        $env = $this->getEnvSortedByScope();
         $config = [];
 
         foreach ($env as $configKey => $value) {
@@ -349,6 +349,28 @@ class Mage_Core_Helper_EnvironmentConfigLoader extends Mage_Core_Helper_Abstract
         }
 
         return $this->envStore;
+    }
+
+    /**
+     * Variables of a wider scope come first so that a narrower scope overrides them, whatever their order in $_ENV.
+     *
+     * @return array<string, int|string>
+     */
+    protected function getEnvSortedByScope(): array
+    {
+        $env = $this->getEnv();
+        $rank = static function (string $configKey): int {
+            $parts = explode(self::ENV_KEY_SEPARATOR, $configKey);
+            return match ($parts[1] ?? '') {
+                self::CONFIG_KEY_DEFAULT => 0,
+                self::CONFIG_KEY_WEBSITES => 1,
+                default => 2,
+            };
+        };
+
+        uksort($env, static fn(string $a, string $b): int => $rank($a) <=> $rank($b));
+
+        return $env;
     }
 
     /**

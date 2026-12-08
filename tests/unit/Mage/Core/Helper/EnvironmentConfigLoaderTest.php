@@ -374,6 +374,38 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     /**
      * @group Helper
      */
+    public function testNarrowerScopeWinsWhateverTheEnvOrder(): void
+    {
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+        /** @phpstan-ignore method.internal */
+        $loader->setEnvStore([
+            'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+            'OPENMAGE_CONFIG__STORES__GERMAN__GENERAL__STORE_INFORMATION__NAME' => 'store',
+            'OPENMAGE_CONFIG__WEBSITES__BASE__GENERAL__STORE_INFORMATION__NAME' => 'website',
+            'OPENMAGE_CONFIG__DEFAULT__GENERAL__STORE_INFORMATION__NAME' => 'default',
+        ]);
+
+        try {
+            Mage::app()->reinitStores();
+
+            self::assertSame('default', (string) Mage::app()->getConfig()->getNode(self::XML_PATH_DEFAULT));
+            self::assertSame('website', Mage::app()->getWebsite('base')->getConfig(self::XML_PATH_GENERAL));
+            self::assertSame('website', Mage::app()->getStore('german_ch')->getConfig(self::XML_PATH_GENERAL));
+            self::assertSame('store', Mage::app()->getStore('german')->getConfig(self::XML_PATH_GENERAL));
+            Mage::unregister('config_env_array_german');
+            self::assertSame('store', $loader->getAsArray('german')[self::XML_PATH_GENERAL]);
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            Mage::app()->getConfig()->reinit();
+            Mage::app()->reinitStores();
+        }
+    }
+
+    /**
+     * @group Helper
+     */
     public function testWebsiteConfigCacheIsClearedWhenOverridesAreApplied(): void
     {
         /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
