@@ -142,4 +142,22 @@ trait CreateTrait
         yield 'visitor item for a guest session' => [0, 9, 0, false];
         yield 'unknown item' => [12, 0, 0, false];
     }
+
+    /**
+     * The step of an order edit that fails, and the steps taken up to the rollback.
+     *
+     * @return Generator<string, array{string, list<string>}>
+     */
+    public static function provideFailingOrderEditSteps(): Generator
+    {
+        $steps = ['begin', 'lock stock', 'defer void', 'cancel'];
+        $submitted = [...$steps, 'submit'];
+
+        yield 'stock not locked' => ['lock stock', ['begin', 'lock stock', 'rollback']];
+        yield 'old order not cancelled' => ['cancel', [...$steps, 'rollback']];
+        yield 'new order not placed' => ['submit', [...$submitted, 'rollback', 'void new payment']];
+        yield 'old order not saved' => ['save old order', [...$submitted, 'save old order', 'rollback', 'void new payment']];
+        yield 'new order not saved' => ['save new order', [...$submitted, 'save old order', 'save new order', 'rollback', 'void new payment']];
+        yield 'commit failed' => ['commit', [...$submitted, 'save old order', 'save new order', 'commit', 'rollback', 'void new payment']];
+    }
 }
