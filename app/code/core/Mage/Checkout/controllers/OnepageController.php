@@ -190,11 +190,7 @@ class Mage_Checkout_OnepageController extends Mage_Checkout_Controller_Action
         }
 
         if (!$quote->validateMinimumAmount()) {
-            $error = Mage::getStoreConfig('sales/minimum_order/error_message')
-                ? Mage::getStoreConfig('sales/minimum_order/error_message')
-                : Mage::helper('checkout')->__('Subtotal must exceed minimum order amount');
-
-            Mage::getSingleton('checkout/session')->addError($error);
+            Mage::getSingleton('checkout/session')->addError(Mage::helper('checkout')->getMinimumAmountError());
             $this->_redirect('checkout/cart');
             return;
         }

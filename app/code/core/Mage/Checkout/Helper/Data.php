@@ -360,4 +360,14 @@ class Mage_Checkout_Helper_Data extends Mage_Core_Helper_Abstract
     {
         return Mage::getStoreConfigFlag(self::XML_PATH_CUSTOMER_MUST_BE_LOGGED);
     }
+
+    /**
+     * Error message for a cart below the Minimum Order Amount: the store's configured message, or a default one
+     */
+    public function getMinimumAmountError(null|bool|int|Mage_Core_Model_Store|string $store = null): string
+    {
+        $error = (string) Mage::getStoreConfig('sales/minimum_order/error_message', $store);
+
+        return $error !== '' ? $error : $this->__('Subtotal must exceed minimum order amount');
+    }
 }
