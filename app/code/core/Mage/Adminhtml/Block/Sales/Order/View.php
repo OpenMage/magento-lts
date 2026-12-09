@@ -31,7 +31,6 @@ class Mage_Adminhtml_Block_Sales_Order_View extends Mage_Adminhtml_Block_Widget_
         $this->_removeButton(self::BUTTON_TYPE_SAVE);
         $this->setId('sales_order_view');
         $order = $this->getOrder();
-        $coreHelper = Mage::helper('core');
 
         if ($this->_isAllowedAction('edit') && $order->canEdit()) {
             $onclickJs = Mage::helper('core/js')->getDeleteConfirmJs(
@@ -50,18 +49,18 @@ class Mage_Adminhtml_Block_Sales_Order_View extends Mage_Adminhtml_Block_Widget_
                     ->asArray()),
                 false,
             ));
-            if ($nonEditableTypes) {
-                $confirmationMessage = $coreHelper->jsQuoteEscape(
-                    Mage::helper('sales')->__(
-                        'This order contains (%s) items and therefore cannot be edited through the admin interface at this time, if you wish to continue editing the (%s) items will be removed, the order will be canceled and a new order will be placed.',
-                        implode(', ', $nonEditableTypes),
-                        implode(', ', $nonEditableTypes),
-                    ),
+            if ($nonEditableTypes !== []) {
+                $typeLabels = implode(', ', $this->getProductTypeLabels($nonEditableTypes));
+                $confirmationMessage = Mage::helper('sales')->__(
+                    'This order contains (%s) items and therefore cannot be edited through the admin interface at this time, if you wish to continue editing the (%s) items will be removed, the order will be canceled and a new order will be placed.',
+                    $typeLabels,
+                    $typeLabels,
                 );
                 $this->_updateButton(
                     'order_edit',
                     'onclick',
-                    "if (!confirm('" . $confirmationMessage . "')) return false;" . $onclickJs,
+                    "if (!confirm('" . Mage::helper('core')->escapeJsStringForEventHandler($confirmationMessage) . "')) return false;"
+                        . $onclickJs,
                 );
             }
         }
@@ -326,6 +325,26 @@ class Mage_Adminhtml_Block_Sales_Order_View extends Mage_Adminhtml_Block_Widget_
     public function getVoidPaymentUrl()
     {
         return $this->getUrl('*/*/voidPayment');
+    }
+
+    /**
+     * Map product type codes of order items to the labels of the installed product types
+     *
+     * An order item keeps its product type code as stored data. A code that is not an installed product type
+     * is shown with a fixed label, so the stored value is never printed.
+     *
+     * @param  array<int|string> $typeIds
+     * @return string[]
+     */
+    public function getProductTypeLabels(array $typeIds): array
+    {
+        $knownTypes = Mage_Catalog_Model_Product_Type::getOptionArray();
+        $labels = [];
+        foreach ($typeIds as $typeId) {
+            $labels[] = $knownTypes[$typeId] ?? Mage::helper('sales')->__('Unknown product type');
+        }
+
+        return array_values(array_unique($labels));
     }
 
     /**
