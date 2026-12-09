@@ -31,15 +31,36 @@ abstract class Mage_ConfigurableSwatches_Block_Catalog_Media_Js_Abstract extends
     /**
      * json encode image fallback array
      *
+     * The keys are attribute option labels. Quotes, ampersands and angle brackets are written as \u escapes, so
+     * a theme that still prints the result inside a quoted string for JSON.parse() is not broken out of by a label.
+     *
      * @param  array<string, array<string>> $imageFallback
      * @return string
+     * @throws JsonException
      */
     protected function _getJsImageFallbackString(array $imageFallback)
     {
-        /** @var Mage_Core_Helper_Data $coreHelper */
-        $coreHelper = Mage::helper('core');
+        return json_encode(
+            $imageFallback,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR,
+        );
+    }
 
-        return $coreHelper->jsonEncode($imageFallback);
+    /**
+     * Return image fallback JSON as a JavaScript string literal to pass to JSON.parse() in a script block
+     *
+     * The keys of the image fallback are attribute option labels. JSON.parse() keeps every label as an own key of
+     * the object, also "__proto__", which an object literal would turn into the object's prototype instead.
+     * Quotes, ampersands and angle brackets are written as \u escapes, so the literal cannot end the script.
+     *
+     * @throws JsonException
+     */
+    public function getImageFallbackStringLiteral(string $imageFallback): string
+    {
+        return json_encode(
+            $imageFallback,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR,
+        );
     }
 
     /**
