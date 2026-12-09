@@ -764,6 +764,7 @@
 "The payment has been accepted.","The payment has been accepted."
 "The payment has been denied.","The payment has been denied."
 "The payment has been voided.","The payment has been voided."
+"The payment method cannot void this transaction.","The payment method cannot void this transaction."
 "The profile has been updated.","The profile has been updated."
 "The profile has no changes.","The profile has no changes."
 "The profile state has been updated.","The profile state has been updated."

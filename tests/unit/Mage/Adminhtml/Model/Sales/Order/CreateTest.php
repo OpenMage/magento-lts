@@ -13,6 +13,7 @@ namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\Sales\Order;
 
 use Mage;
 use Mage_Adminhtml_Model_Sales_Order_Create as Subject;
+use Mage_Adminhtml_Model_Session;
 use Mage_Adminhtml_Model_Session_Quote;
 use Mage_Catalog_Model_Product;
 use Mage_Catalog_Model_Product_Compare_Item;
@@ -23,8 +24,12 @@ use Mage_Customer_Model_Customer;
 use Mage_Payment_Model_Method_Abstract;
 use Mage_Sales_Model_Order;
 use Mage_Sales_Model_Order_Item;
+use Mage_Sales_Model_Order_Payment;
+use Mage_Sales_Model_Order_Status_History;
 use Mage_Sales_Model_Quote;
 use Mage_Sales_Model_Quote_Address;
+use Mage_Sales_Model_Resource_Order;
+use Mage_Sales_Model_Service_Quote;
 use Mage_Wishlist_Model_Item;
 use Mage_Wishlist_Model_Wishlist;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -39,11 +44,32 @@ final class CreateTest extends OpenMageTest
     use CreateTrait;
 
     /**
+     * The steps of an order edit up to the commit
+     */
+    private const EDIT_STEPS = ['begin', 'lock stock', 'defer void', 'cancel', 'submit', 'save old order', 'save new order'];
+
+    private const ADMIN_SESSION = '_singleton/adminhtml/session';
+
+    /**
      * Error messages that _validate() added to the session
      *
      * @var string[]
      */
     private array $sessionErrors = [];
+
+    /**
+     * Error messages that createOrder() added to the admin session
+     *
+     * @var list<string>
+     */
+    private array $adminErrors = [];
+
+    protected function tearDown(): void
+    {
+        Mage::unregister(self::ADMIN_SESSION);
+        Mage::unregister('current_order');
+        parent::tearDown();
+    }
 
     /**
      * The order comment cannot point the quote at another gift message.
@@ -341,8 +367,10 @@ final class CreateTest extends OpenMageTest
         });
         $quote->setTotalsCollectedFlag(true);
 
-        $subject = $this->createPartialMock(Subject::class, ['getQuote', '_prepareCustomer', '_validate']);
+        $subject = $this->createPartialMock(Subject::class, ['getQuote', 'getSession', '_prepareCustomer', '_validate']);
         $subject->method('getQuote')->willReturn($quote);
+        // a new order, not an edit
+        $subject->method('getSession')->willReturn($this->createSidebarSession(0));
         $subject->method('_prepareCustomer')->willReturnSelf();
         // stop createOrder() at the validation, which sees the totals collected before it
         $subject->method('_validate')->willThrowException(new Mage_Core_Exception('validated'));
@@ -586,6 +614,381 @@ final class CreateTest extends OpenMageTest
         $subject->expects(self::once())->method('loadCompareItem')->with($itemId)->willReturn($item);
 
         $subject->applySidebarData(['remove' => [(string) $itemId => 'compared']]);
+    }
+
+    /**
+     * An order edit cancels the old order, places the new one and saves both in one transaction, and voids the old
+     * order's payment authorization only after the commit.
+     *
+     * @group Model
+     */
+    public function testCreateOrderCommitsAnEditBeforeVoidingThePayment(): void
+    {
+        $calls = [];
+        $subject = $this->createOrderEditSubject($calls, true, null);
+
+        $subject->createOrder();
+
+        self::assertSame([...self::EDIT_STEPS, 'commit', 'void', 'save old order again'], $calls);
+        self::assertSame([], $this->adminErrors);
+    }
+
+    /**
+     * An edit that fails after the old order was cancelled rolls the cancellation back (the order, the stock it
+     * returned) and leaves the old order's payment authorization alone. Once the new order was submitted, its
+     * payment is voided after the rollback.
+     *
+     * @param list<string> $expectedCalls
+     * @group Model
+     */
+    #[DataProvider('provideFailingOrderEditSteps')]
+    public function testCreateOrderRollsBackAFailedEdit(string $failingStep, array $expectedCalls): void
+    {
+        $calls = [];
+        $subject = $this->createOrderEditSubject($calls, true, $failingStep);
+
+        try {
+            $subject->createOrder();
+            self::fail('The failed edit was not reported.');
+        } catch (Mage_Core_Exception $mageCoreException) {
+            self::assertSame($failingStep === 'cancel' ? 'Could not cancel the old order during order edit.' : 'failed', $mageCoreException->getMessage());
+        }
+
+        self::assertSame($expectedCalls, $calls);
+        self::assertSame([], $this->adminErrors);
+    }
+
+    /**
+     * When the payment of the rolled back new order cannot be voided, the admin is told to void it at the gateway,
+     * and the edit's failure is still reported.
+     *
+     * @group Model
+     */
+    public function testCreateOrderReportsANewPaymentThatCannotBeVoided(): void
+    {
+        $calls = [];
+        $subject = $this->createOrderEditSubject($calls, true, 'save new order', 'void new payment');
+
+        try {
+            $subject->createOrder();
+            self::fail('The failed edit was not reported.');
+        } catch (Mage_Core_Exception $mageCoreException) {
+            self::assertSame('failed', $mageCoreException->getMessage());
+        }
+
+        self::assertSame([...self::EDIT_STEPS, 'rollback', 'void new payment'], $calls);
+        self::assertCount(1, $this->adminErrors);
+        self::assertStringContainsString('Order #100000077-1 was not saved, but its payment transaction &quot;txn-1&quot; could not be voided', $this->adminErrors[0]);
+    }
+
+    /**
+     * An after-commit callback that fails does not undo the committed edit: the old authorization is still voided,
+     * the order is returned, and the admin is told.
+     *
+     * @group Model
+     */
+    public function testCreateOrderCompletesAnEditWhoseAfterCommitCallbackFails(): void
+    {
+        $calls = [];
+        $subject = $this->createOrderEditSubject($calls, true, 'after commit');
+
+        self::assertSame('100000077-1', $subject->createOrder()->getIncrementId());
+
+        self::assertSame([...self::EDIT_STEPS, 'commit', 'after commit', 'void', 'save old order again'], $calls);
+        self::assertCount(1, $this->adminErrors);
+        self::assertStringContainsString('Order #100000077-1 was saved, but processing after the save failed', $this->adminErrors[0]);
+    }
+
+    /**
+     * An edit inside a transaction of the caller is refused before anything changes: a rollback by the caller would
+     * leave the new order's payment open at the gateway.
+     *
+     * @group Model
+     */
+    public function testCreateOrderRefusesAnEditInsideAnotherTransaction(): void
+    {
+        $calls = [];
+        $subject = $this->createOrderEditSubject($calls, true, null, null, false, 1);
+
+        try {
+            $subject->createOrder();
+            self::fail('The edit inside another transaction was not refused.');
+        } catch (Mage_Core_Exception $mageCoreException) {
+            self::assertSame('An order cannot be edited inside another database transaction.', $mageCoreException->getMessage());
+        }
+
+        self::assertSame([], $calls);
+    }
+
+    /**
+     * A new order may still be placed inside a transaction of the caller, as before.
+     *
+     * @group Model
+     */
+    public function testCreateOrderPlacesANewOrderInsideAnotherTransaction(): void
+    {
+        $calls = [];
+        $subject = $this->createOrderEditSubject($calls, false, null, null, false, 1);
+
+        $subject->createOrder();
+
+        self::assertSame(['submit'], $calls);
+    }
+
+    /**
+     * A new order is placed as before: it has no old order to cancel, and no transaction around it.
+     *
+     * @group Model
+     */
+    public function testCreateOrderWithoutAnEditUsesNoTransaction(): void
+    {
+        $calls = [];
+        $subject = $this->createOrderEditSubject($calls, false, null);
+
+        $subject->createOrder();
+
+        self::assertSame(['submit'], $calls);
+    }
+
+    /**
+     * When the payment gateway refuses the void after the edit is committed, the admin is told to void the
+     * authorization, and the order's comments say so; the edit stays.
+     *
+     * @group Model
+     */
+    public function testCreateOrderReportsAVoidThatFailsAfterTheEdit(): void
+    {
+        $calls = [];
+        $subject = $this->createOrderEditSubject($calls, true, 'void');
+
+        $subject->createOrder();
+
+        self::assertSame([...self::EDIT_STEPS, 'commit', 'void', 'comment', 'save old order again'], $calls);
+        self::assertCount(1, $this->adminErrors);
+        self::assertStringContainsString('Order #100000077 was canceled, but its payment authorization could not be voided', $this->adminErrors[0]);
+    }
+
+    /**
+     * When the gateway voided the old authorization but the order save that records the void fails, the admin is
+     * told that the authorization was voided, not to void it again.
+     *
+     * @group Model
+     */
+    public function testCreateOrderReportsAVoidThatCannotBeRecorded(): void
+    {
+        $calls = [];
+        $subject = $this->createOrderEditSubject($calls, true, 'save old order again');
+
+        $subject->createOrder();
+
+        self::assertSame([...self::EDIT_STEPS, 'commit', 'void', 'save old order again'], $calls);
+        self::assertCount(1, $this->adminErrors);
+        self::assertStringContainsString('The payment authorization of order #100000077 was voided, but the void could not be recorded', $this->adminErrors[0]);
+    }
+
+    /**
+     * An edit that creates the customer's account saves the customer in the transaction, and sends the new account
+     * email only after the commit.
+     *
+     * @group Model
+     */
+    public function testCreateOrderSendsTheNewAccountEmailAfterTheCommit(): void
+    {
+        $calls = [];
+        $subject = $this->createOrderEditSubject($calls, true, null, null, true);
+
+        $subject->createOrder();
+
+        self::assertSame(
+            ['begin', 'lock stock', 'defer void', 'cancel', 'submit', 'save customer', 'save old order', 'save new order', 'commit', 'void', 'save old order again', 'email'],
+            $calls,
+        );
+    }
+
+    /**
+     * An edit that creates the customer's account and fails sends no new account email.
+     *
+     * @group Model
+     */
+    public function testCreateOrderSendsNoNewAccountEmailForAFailedEdit(): void
+    {
+        $calls = [];
+        $subject = $this->createOrderEditSubject($calls, true, 'save new order', null, true);
+
+        try {
+            $subject->createOrder();
+            self::fail('The failed edit was not reported.');
+        } catch (Mage_Core_Exception $mageCoreException) {
+            self::assertNotSame('', $mageCoreException->getMessage());
+        }
+
+        self::assertSame(
+            ['begin', 'lock stock', 'defer void', 'cancel', 'submit', 'save customer', 'save old order', 'save new order', 'rollback', 'void new payment'],
+            $calls,
+        );
+    }
+
+    /**
+     * An order create model that edits order 77, or creates a new order, and logs the steps of createOrder()
+     *
+     * The order resource keeps the transaction level as the database adapter does: a COMMIT that fails leaves the
+     * transaction open, and the after-commit callbacks run once the level is back to 0.
+     *
+     * @param  list<string>       $calls         the steps, in order
+     * @param  null|string        $failingStep   the step that throws
+     * @param  null|string        $secondFailure another step that throws
+     * @param  bool               $isNewAccount  whether the order creates the customer's account
+     * @param  int                $outerLevel    the transaction level before the edit
+     * @return MockObject&Subject
+     */
+    private function createOrderEditSubject(
+        array &$calls,
+        bool $isEdit,
+        ?string $failingStep,
+        ?string $secondFailure = null,
+        bool $isNewAccount = false,
+        int $outerLevel = 0
+    ): Subject {
+        $step = static function (string $name) use (&$calls, $failingStep, $secondFailure): void {
+            $calls[] = $name;
+            if ($name === $failingStep || $name === $secondFailure) {
+                throw new Mage_Core_Exception('failed');
+            }
+        };
+
+        $level = $outerLevel;
+        $resource = $this->createPartialMock(Mage_Sales_Model_Resource_Order::class, ['beginTransaction', 'commit', 'rollBack']);
+        $resource->method('beginTransaction')->willReturnCallback(static function () use ($step, $resource, &$level) {
+            $step('begin');
+            ++$level;
+            return $resource;
+        });
+        $resource->method('commit')->willReturnCallback(static function () use ($step, $resource, &$level, $failingStep) {
+            $step('commit');
+            --$level;
+            if ($failingStep === 'after commit') {
+                $step('after commit');
+            }
+
+            return $resource;
+        });
+        $resource->method('rollBack')->willReturnCallback(static function () use ($step, $resource, &$level) {
+            $step('rollback');
+            $level = max(0, $level - 1);
+            return $resource;
+        });
+
+        $oldPayment = $this->createPartialMock(Mage_Sales_Model_Order_Payment::class, ['deferCancellationVoid', 'voidDeferredCancellation']);
+        $oldPayment->method('deferCancellationVoid')->willReturnCallback(static function () use ($step, $oldPayment) {
+            $step('defer void');
+            return $oldPayment;
+        });
+        $oldPayment->method('voidDeferredCancellation')->willReturnCallback(static function () use ($step): bool {
+            $step('void');
+            return true;
+        });
+
+        $oldOrder = $this->getMockBuilder(Mage_Sales_Model_Order::class)
+            ->onlyMethods(['getResource', 'getPayment', 'cancel', 'isCanceled', 'save', 'addStatusHistoryComment'])
+            ->getMock();
+        $oldOrder->setIncrementId('100000077');
+        if ($isEdit) {
+            $oldOrder->setId(77);
+        }
+
+        $isCanceled = false;
+        $oldOrder->method('getResource')->willReturn($resource);
+        $oldOrder->method('getPayment')->willReturn($oldPayment);
+        $oldOrder->method('cancel')->willReturnCallback(static function () use (&$calls, $failingStep, &$isCanceled, $oldOrder) {
+            $calls[] = 'cancel';
+            $isCanceled = $failingStep !== 'cancel';
+            return $oldOrder;
+        });
+        $oldOrder->method('isCanceled')->willReturnCallback(static function () use (&$isCanceled): bool {
+            return $isCanceled;
+        });
+        $oldOrder->method('save')->willReturnCallback(static function () use ($step, &$calls, $oldOrder) {
+            $step(in_array('save old order', $calls, true) ? 'save old order again' : 'save old order');
+            return $oldOrder;
+        });
+        $oldOrder->method('addStatusHistoryComment')->willReturnCallback(static function () use ($step) {
+            $step('comment');
+            return new Mage_Sales_Model_Order_Status_History();
+        });
+
+        // a payment method without 3-D Secure validation, for the observers of checkout_submit_all_after
+        $method = $this->createPartialMock(Mage_Payment_Model_Method_Abstract::class, ['getCode']);
+        $newPayment = $this->createPartialMock(Mage_Sales_Model_Order_Payment::class, ['getMethodInstance', 'voidRolledBackPlacement']);
+        $newPayment->method('getMethodInstance')->willReturn($method);
+        $newPayment->method('voidRolledBackPlacement')->willReturnCallback(static function () use ($step): bool {
+            $step('void new payment');
+            return true;
+        });
+        $newPayment->setLastTransId('txn-1');
+
+        $newOrder = $this->getMockBuilder(Mage_Sales_Model_Order::class)->onlyMethods(['getPayment', 'save'])->getMock();
+        $newOrder->setId(78)->setIncrementId('100000077-1');
+        $newOrder->method('getPayment')->willReturn($newPayment);
+        $newOrder->method('save')->willReturnCallback(static function () use ($step, $newOrder) {
+            $step('save new order');
+            return $newOrder;
+        });
+
+        $customer = $this->createPartialMock(Mage_Customer_Model_Customer::class, ['getId', 'isInStore', 'save', 'sendNewAccountEmail']);
+        $customer->method('getId')->willReturn($isNewAccount ? null : 5);
+        $customer->method('isInStore')->willReturn(!$isNewAccount);
+        $customer->method('save')->willReturnCallback(static function () use ($step, $customer) {
+            $step('save customer');
+            return $customer;
+        });
+        $customer->method('sendNewAccountEmail')->willReturnCallback(static function () use ($step, $customer) {
+            $step('email');
+            return $customer;
+        });
+
+        $quote = $this->createQuote(['getCustomer']);
+        $quote->method('getCustomer')->willReturn($customer);
+        $quote->setCustomerIsGuest(false);
+        // the stock of the order is handled by the service, which is mocked
+        $quote->setInventoryProcessed(true);
+
+        // as the service: the order is registered before it is saved and placed
+        $newOrder->setQuote($quote);
+        $service = $this->createPartialMock(Mage_Sales_Model_Service_Quote::class, ['submitOrder']);
+        $service->method('submitOrder')->willReturnCallback(static function () use ($step, $newOrder) {
+            Mage::unregister('current_order');
+            Mage::register('current_order', $newOrder);
+            $step('submit');
+            return $newOrder;
+        });
+
+        $session = $this->createPartialMock(Mage_Adminhtml_Model_Session_Quote::class, ['getOrder', 'getStore']);
+        $session->method('getOrder')->willReturn($oldOrder);
+        $session->method('getStore')->willReturn($this->createPartialMock(Mage_Core_Model_Store::class, []));
+
+        $adminSession = $this->createPartialMock(Mage_Adminhtml_Model_Session::class, ['addError']);
+        $adminSession->method('addError')->willReturnCallback(function (string $message) use ($adminSession) {
+            $this->adminErrors[] = $message;
+            return $adminSession;
+        });
+        Mage::unregister(self::ADMIN_SESSION);
+        Mage::register(self::ADMIN_SESSION, $adminSession);
+
+        $subject = $this->createPartialMock(Subject::class, [
+            '_prepareCustomer', 'collectPendingTotals', '_validate', '_prepareQuoteItems', 'getQuote', 'getSession', 'createQuoteService',
+            'getTransactionLevel', 'lockEditedStock',
+        ]);
+        $subject->method('getQuote')->willReturn($quote);
+        $subject->method('getSession')->willReturn($session);
+        $subject->method('createQuoteService')->willReturn($service);
+        $subject->method('getTransactionLevel')->willReturnCallback(static function () use (&$level): int {
+            return $level;
+        });
+        $subject->method('lockEditedStock')->willReturnCallback(static function () use ($step): void {
+            $step('lock stock');
+        });
+
+        return $subject;
     }
 
     /**
