@@ -15,6 +15,12 @@
 class Mage_CatalogInventory_Model_Observer
 {
     /**
+     * Quote data key: the stock transaction level outside the subtraction of the quote's items
+     * (revertQuoteInventory())
+     */
+    public const QUOTE_INVENTORY_TRANSACTION_LEVEL = 'inventory_processed_transaction_level';
+
+    /**
      * Product qty's checked
      * data is valid if you check quote item qty and use singleton instance
      *
@@ -671,6 +677,7 @@ class Mage_CatalogInventory_Model_Observer
         }
 
         $items = $this->_getProductsQty($quote->getAllItems());
+        $transactionLevel = $this->getStockTransactionLevel();
 
         /**
          * Remember items
@@ -678,22 +685,43 @@ class Mage_CatalogInventory_Model_Observer
         $this->_itemsForReindex = Mage::getSingleton('cataloginventory/stock')->registerProductsSale($items);
 
         $quote->setInventoryProcessed(true);
+        $quote->setData(self::QUOTE_INVENTORY_TRANSACTION_LEVEL, $transactionLevel);
         return $this;
     }
 
     /**
      * Revert quote items inventory data (cover not success order place case)
+     *
+     * A subtraction made inside a database transaction (an admin order edit places the new order in one) is reverted
+     * only while that transaction is open. When the transaction has been rolled back, the subtraction is gone already,
+     * and adding the quantities back would raise the stock. This includes a deadlock or a lock wait timeout: MySQL
+     * rolls back the whole transaction on a deadlock, and the database adapter (Varien_Db_Adapter_Pdo_Mysql::query())
+     * rolls it back on both.
+     *
      * @param Varien_Event_Observer $observer
      */
     public function revertQuoteInventory($observer)
     {
         /** @var Mage_Sales_Model_Quote $quote */
         $quote = $observer->getEvent()->getQuote();
-        $items = $this->_getProductsQty($quote->getAllItems());
-        Mage::getSingleton('cataloginventory/stock')->revertProductsSale($items);
+        $subtractionLevel = $quote->getData(self::QUOTE_INVENTORY_TRANSACTION_LEVEL);
+        $quote->unsetData(self::QUOTE_INVENTORY_TRANSACTION_LEVEL);
+        if (!is_int($subtractionLevel) || $subtractionLevel === 0 || $this->getStockTransactionLevel() >= $subtractionLevel) {
+            $items = $this->_getProductsQty($quote->getAllItems());
+            Mage::getSingleton('cataloginventory/stock')->revertProductsSale($items);
+        }
 
         // Clear flag, so if order placement retried again with success - it will be processed
         $quote->setInventoryProcessed(false);
+    }
+
+    /**
+     * The transaction level of the stock connection (0: no transaction is open)
+     */
+    protected function getStockTransactionLevel(): int
+    {
+        $connection = Mage::getSingleton('core/resource')->getConnection('cataloginventory_write');
+        return $connection instanceof Varien_Db_Adapter_Interface ? (int) $connection->getTransactionLevel() : 0;
     }
 
     /**
@@ -768,6 +796,9 @@ class Mage_CatalogInventory_Model_Observer
     /**
      * Refresh stock index for specific stock items after successful order placement
      *
+     * An order placed inside a database transaction (an admin order edit) is reindexed after the commit, and a
+     * failure of that reindex is logged: it must not roll back an order whose payment has been taken.
+     *
      * @param  Varien_Event_Observer $observer
      * @return $this
      */
@@ -798,6 +829,45 @@ class Mage_CatalogInventory_Model_Observer
          * especially in stores where stock is not managed
          **/
         $productIds = array_map(\intval(...), $productIds);
+        $isDeferred = $this->getStockTransactionLevel() > 0;
+        if (!$isDeferred) {
+            $this->reindexStockOfProducts($productIds);
+        }
+
+        // Reindex previously remembered items
+        $savedProductIds = [];
+        foreach ($this->_itemsForReindex as $item) {
+            // phpcs:ignore Ecg.Performance.Loop.ModelLSD
+            $item->save();
+            $savedProductIds[] = $item->getProductId();
+        }
+
+        $this->_itemsForReindex = []; // Clear list of remembered items - we don't need it anymore
+
+        if (!$isDeferred) {
+            Mage::getResourceSingleton('catalog/product_indexer_price')->reindexProductIds($savedProductIds);
+            return $this;
+        }
+
+        Mage::getResourceSingleton('cataloginventory/stock')->addCommitCallback(function () use ($productIds, $savedProductIds): void {
+            try {
+                $this->reindexStockOfProducts($productIds);
+                Mage::getResourceSingleton('catalog/product_indexer_price')->reindexProductIds($savedProductIds);
+            } catch (Throwable $throwable) {
+                Mage::logException($throwable);
+            }
+        });
+
+        return $this;
+    }
+
+    /**
+     * Reindex the stock of the products that manage stock
+     *
+     * @param array<int, int> $productIds
+     */
+    protected function reindexStockOfProducts(array $productIds): void
+    {
         $stockCollection = Mage::getModel('cataloginventory/stock_item')->getCollection()
             ->addFieldToFilter('product_id', ['in' => $productIds])
             ->addFieldToFilter('manage_stock', ['eq' => 1]);
@@ -807,20 +877,6 @@ class Mage_CatalogInventory_Model_Observer
         if (count($productIds)) {
             Mage::getResourceSingleton('cataloginventory/indexer_stock')->reindexProducts($productIds);
         }
-
-        // Reindex previously remembered items
-        $productIds = [];
-        foreach ($this->_itemsForReindex as $item) {
-            // phpcs:ignore Ecg.Performance.Loop.ModelLSD
-            $item->save();
-            $productIds[] = $item->getProductId();
-        }
-
-        Mage::getResourceSingleton('catalog/product_indexer_price')->reindexProductIds($productIds);
-
-        $this->_itemsForReindex = []; // Clear list of remembered items - we don't need it anymore
-
-        return $this;
     }
 
     /**

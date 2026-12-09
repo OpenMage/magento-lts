@@ -10,6 +10,18 @@
 /**
  * Order payment information
  *
+ * The payment gateway does not take part in database transactions. Code that cancels an order and places another one
+ * in a transaction it may roll back (Mage_Adminhtml_Model_Sales_Order_Create::createOrder() for an order edit) keeps
+ * the gateway in step with the database by calling, in this order:
+ * 1. deferCancellationVoid() on the payment of the order to cancel, then cancel() on that order: the cancellation is
+ *    recorded, and the authorization stays open at the gateway.
+ * 2. place() on the new order (it calls place() on its payment), and the saves of both orders.
+ * 3. After the commit: voidDeferredCancellation() on the payment of the cancelled order, then save that order. If the
+ *    void throws, the cancellation stands but the authorization is still open: tell the admin to void it at the
+ *    gateway.
+ * 4. After a rollback instead: voidRolledBackPlacement() on the payment of the new order, which voids what its place()
+ *    authorized or captured. Do not call voidDeferredCancellation(), and do not save either order object again.
+ *
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Order_Payment            _getResource()
@@ -212,6 +224,27 @@ class Mage_Sales_Model_Order_Payment extends Mage_Payment_Model_Info
     protected $_canVoidLookup = null;
 
     /**
+     * Whether the next cancel() leaves an authorization open (deferCancellationVoid())
+     */
+    protected bool $_isCancellationVoidDeferred = false;
+
+    /**
+     * Whether a cancellation left an authorization open for voidDeferredCancellation()
+     */
+    protected bool $_hasDeferredCancellationVoid = false;
+
+    /**
+     * Whether _void() records the void in the order's current state (voidDeferredCancellation())
+     */
+    protected bool $_isVoidInCurrentState = false;
+
+    /**
+     * Whether place() authorized, captured or ordered the payment through the payment method, for
+     * voidRolledBackPlacement()
+     */
+    protected bool $_hasOnlinePlacement = false;
+
+    /**
      * Transactions registry to spare resource calls
      * array(txn_id => sales/order_payment_transaction)
      *
@@ -374,6 +407,12 @@ class Mage_Sales_Model_Order_Payment extends Mage_Payment_Model_Info
                     default:
                         break;
                 }
+
+                $this->_hasOnlinePlacement = in_array($action, [
+                    Mage_Payment_Model_Method_Abstract::ACTION_ORDER,
+                    Mage_Payment_Model_Method_Abstract::ACTION_AUTHORIZE,
+                    Mage_Payment_Model_Method_Abstract::ACTION_AUTHORIZE_CAPTURE,
+                ], true);
             }
         }
 
@@ -907,7 +946,8 @@ class Mage_Sales_Model_Order_Payment extends Mage_Payment_Model_Info
 
     /**
      * Order cancellation hook for payment method instance
-     * Adds void transaction if needed
+     * Adds void transaction if needed, unless deferCancellationVoid() was called: then the authorization stays open
+     * until voidDeferredCancellation()
      *
      * @return $this
      * @throws Mage_Core_Exception
@@ -917,6 +957,15 @@ class Mage_Sales_Model_Order_Payment extends Mage_Payment_Model_Info
         $isOnline = true;
         if (!$this->canVoid($this)) {
             $isOnline = false;
+        }
+
+        $isVoidDeferred = $this->_isCancellationVoidDeferred;
+        $this->_isCancellationVoidDeferred = false;
+        if ($isOnline && $isVoidDeferred) {
+            // voidDeferredCancellation() voids the authorization and records the void
+            $this->_hasDeferredCancellationVoid = true;
+            Mage::dispatchEvent('sales_order_payment_cancel', ['payment' => $this]);
+            return $this;
         }
 
         if (!$this->hasMessage()) {
@@ -931,6 +980,98 @@ class Mage_Sales_Model_Order_Payment extends Mage_Payment_Model_Info
         Mage::dispatchEvent('sales_order_payment_cancel', ['payment' => $this]);
 
         return $this;
+    }
+
+    /**
+     * Have the next cancel() leave an authorization open until voidDeferredCancellation() is called
+     *
+     * For a cancellation inside a database transaction: the payment gateway is called only after the commit, so that
+     * a cancellation that is rolled back leaves the authorization intact. Call it before the order's cancel(); the
+     * class description lists the whole sequence.
+     *
+     * @return $this
+     */
+    public function deferCancellationVoid(): static
+    {
+        $this->_isCancellationVoidDeferred = true;
+        return $this;
+    }
+
+    /**
+     * Void the authorization that a cancellation left open with deferCancellationVoid(), and return whether one was
+     *
+     * Call it once the cancellation is committed, and save the order afterwards. The void transaction and its comment
+     * are recorded on the order, which keeps the state and status the cancellation gave it. When the gateway refuses
+     * the void, nothing is recorded and the authorization is still open.
+     *
+     * @throws Mage_Core_Exception
+     */
+    public function voidDeferredCancellation(): bool
+    {
+        if (!$this->_hasDeferredCancellationVoid) {
+            return false;
+        }
+
+        $this->_hasDeferredCancellationVoid = false;
+        $order = $this->getOrder();
+        $state = $order->getState();
+        $status = $order->getStatus();
+        if (!$this->hasMessage()) {
+            $this->setMessage(Mage::helper('sales')->__('Canceled order online.'));
+        }
+
+        $this->_isVoidInCurrentState = true;
+        try {
+            $this->_void(true, null, 'cancel');
+        } finally {
+            $this->_isVoidInCurrentState = false;
+        }
+
+        // for a subclass whose _void() still moves the order to processing
+        if ($order->getState() !== $state || $order->getStatus() !== $status) {
+            $order->setData('state', $state);
+            $order->setStatus($status);
+        }
+
+        return true;
+    }
+
+    /**
+     * Void at the payment gateway what place() authorized or captured, for an order whose save was rolled back, and
+     * return whether there was a transaction to void
+     *
+     * place() runs while the order is saved, inside a database transaction. When that transaction is rolled back after
+     * place(), the order and its payment transactions are not stored, but the gateway still holds the authorization
+     * or capture. Call this after the rollback, on the payment object that place() used: the payment method voids the
+     * transaction. Nothing is recorded, as the order is not saved again. There is nothing to void when place() did not
+     * reach the payment method (an offline method, a method that takes the payment later, or a placement that
+     * failed), or when the method has no payment gateway.
+     *
+     * @throws Mage_Core_Exception when the payment method cannot void the transaction or the gateway refuses
+     */
+    public function voidRolledBackPlacement(): bool
+    {
+        if (!$this->_hasOnlinePlacement) {
+            return false;
+        }
+
+        $this->_hasOnlinePlacement = false;
+        $method = $this->getMethodInstance();
+        if (!$method->canVoid($this)) {
+            if (!$method->isGateway()) {
+                return false;
+            }
+
+            Mage::throwException(Mage::helper('sales')->__('The payment method cannot void this transaction.'));
+        }
+
+        // the transaction that place() created is the one to void
+        if ($this->getLastTransId()) {
+            $this->setParentTransactionId($this->getLastTransId());
+        }
+
+        $method->setStore($this->getOrder()->getStoreId())->void($this);
+        return true;
     }
 
     /**
@@ -1262,7 +1403,12 @@ class Mage_Sales_Model_Order_Payment extends Mage_Payment_Model_Info
         }
 
         $message = $this->_appendTransactionToMessage($transaction, $message);
-        $order->setState(Mage_Sales_Model_Order::STATE_PROCESSING, true, $message);
+        if ($this->_isVoidInCurrentState) {
+            $order->addStatusHistoryComment($message);
+        } else {
+            $order->setState(Mage_Sales_Model_Order::STATE_PROCESSING, true, $message);
+        }
+
         return $this;
     }
 

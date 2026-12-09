@@ -7,6 +7,8 @@
  * @package    Mage_Adminhtml
  */
 
+use Monolog\Level;
+
 /**
  * Order create model
  *
@@ -1819,16 +1821,22 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      */
     public function createOrder()
     {
+        /** @var Mage_Sales_Model_Order $oldOrder */
+        $oldOrder = $this->getSession()->getOrder();
+        $isEdit = (bool) $oldOrder->getId();
+        // see submitOrderEdit()
+        if ($isEdit && $this->getTransactionLevel() !== 0) {
+            Mage::throwException(Mage::helper('adminhtml')->__('An order cannot be edited inside another database transaction.'));
+        }
+
         $this->_prepareCustomer();
         $this->collectPendingTotals();
         $this->_validate();
         $quote = $this->getQuote();
         $this->_prepareQuoteItems();
 
-        $service = Mage::getModel('sales/service_quote', $quote);
-        /** @var Mage_Sales_Model_Order $oldOrder */
-        $oldOrder = $this->getSession()->getOrder();
-        if ($oldOrder->getId()) {
+        $service = $this->createQuoteService($quote);
+        if ($isEdit) {
             $originalId = $oldOrder->getOriginalIncrementId();
             if (!$originalId) {
                 $originalId = $oldOrder->getIncrementId();
@@ -1844,33 +1852,16 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             $quote->setReservedOrderId($orderData['increment_id']);
             $service->setOrderData($orderData);
 
-            $oldOrder->cancel();
-
-            if (!$oldOrder->isCanceled()) {
-                Mage::throwException('Could not cancel the old order during order edit.');
+            $order = $this->submitOrderEdit($service, $quote, $oldOrder);
+        } else {
+            $order = $service->submitOrder();
+            if ($this->isNewAccount($quote)) {
+                $customer = $quote->getCustomer();
+                $customer->setCreatedAt($order->getCreatedAtStoreDate());
+                $customer
+                    ->save()
+                    ->sendNewAccountEmail('registered', '', $quote->getStoreId());
             }
-        }
-
-        /** @var Mage_Sales_Model_Order $order */
-        $order = $service->submit();
-        $customer = $quote->getCustomer();
-        if ((!$customer->getId() || !$customer->isInStore($this->getSession()->getStore()))
-            && !$quote->getCustomerIsGuest()
-        ) {
-            $customer->setCreatedAt($order->getCreatedAtStoreDate());
-            $customer
-                ->save()
-                ->sendNewAccountEmail('registered', '', $quote->getStoreId());
-        }
-
-        if ($oldOrder->getId()) {
-            $oldOrder->setRelationChildId($order->getId());
-            $oldOrder->setRelationChildRealId($order->getIncrementId());
-
-            Mage::dispatchEvent('adminhtml_sales_order_create_save_before', ['new_order' => $order, 'old_order' => $oldOrder]);
-
-            $oldOrder->save();
-            $order->save();
         }
 
         if ($this->getSendConfirmation()) {
@@ -1880,6 +1871,272 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
         Mage::dispatchEvent('checkout_submit_all_after', ['order' => $order, 'quote' => $quote]);
 
         return $order;
+    }
+
+    /**
+     * The service that places the order of a quote
+     */
+    protected function createQuoteService(Mage_Sales_Model_Quote $quote): Mage_Sales_Model_Service_Quote
+    {
+        return Mage::getModel('sales/service_quote', $quote);
+    }
+
+    /**
+     * Whether the order creates the customer's account, or adds the customer to the order's website
+     */
+    protected function isNewAccount(Mage_Sales_Model_Quote $quote): bool
+    {
+        $customer = $quote->getCustomer();
+        return (!$customer->getId() || !$customer->isInStore($this->getSession()->getStore()))
+            && !$quote->getCustomerIsGuest();
+    }
+
+    /**
+     * Cancel the edited order and place the new order in one transaction, and return the new order
+     *
+     * The old order is cancelled before the new one is placed, so that the new order can take the stock the old one
+     * held. The cancellation, the new order and the saves of both orders are one transaction: an edit that fails
+     * leaves the old order, its stock and its payment as they were. The order, quote and stock tables share the write
+     * connection.
+     *
+     * The payment gateway is not part of the transaction:
+     * - The authorization of the old order is voided after the commit (voidEditedOrderPayment()).
+     * - The new order's payment is authorized or captured in the transaction (Mage_Sales_Model_Order::place() runs
+     *   while the order is saved). When the edit is rolled back after that, that payment is voided
+     *   (voidRolledBackOrderPayment()).
+     *
+     * The edit must be its own transaction, and createOrder() refuses an edit inside another one: the payment
+     * gateway is kept in step with the database only when the edit's commit or rollback is final. Inside a caller's
+     * transaction, a rollback by the caller would leave the new order's payment open at the gateway.
+     *
+     * The stock rows of both orders stay locked until the commit, including while the payment gateway is called:
+     * concurrent orders of the same products wait for the edit. Placing the payment outside the transaction would
+     * need the stock to be taken and returned outside it as well, which is what let a failed edit change the stock.
+     *
+     * @throws Throwable the reason the edit failed, after the rollback
+     */
+    protected function submitOrderEdit(
+        Mage_Sales_Model_Service_Quote $service,
+        Mage_Sales_Model_Quote $quote,
+        Mage_Sales_Model_Order $oldOrder
+    ): Mage_Sales_Model_Order {
+        $resource = $oldOrder->getResource();
+        $order = null;
+        $isNewAccount = false;
+        $isCommitting = false;
+        $resource->beginTransaction();
+        try {
+            $this->lockEditedStock($oldOrder, $quote);
+            $this->cancelEditedOrder($oldOrder);
+
+            $order = $service->submitOrder();
+            $isNewAccount = $this->isNewAccount($quote);
+            if ($isNewAccount) {
+                $customer = $quote->getCustomer();
+                $customer->setCreatedAt($order->getCreatedAtStoreDate());
+                $customer->save();
+            }
+
+            $oldOrder->setRelationChildId($order->getId());
+            $oldOrder->setRelationChildRealId($order->getIncrementId());
+
+            Mage::dispatchEvent('adminhtml_sales_order_create_save_before', ['new_order' => $order, 'old_order' => $oldOrder]);
+
+            $oldOrder->save();
+            $order->save();
+
+            $isCommitting = true;
+            $resource->commit();
+        } catch (Throwable $throwable) {
+            // commit() runs the after-commit callbacks once the transaction is committed: their failure does not
+            // undo the edit. A COMMIT that fails leaves the transaction open.
+            if (!$isCommitting || $this->getTransactionLevel() !== 0) {
+                try {
+                    $resource->rollBack();
+                } finally {
+                    $this->voidRolledBackOrderPayment($order, $quote);
+                }
+
+                throw $throwable;
+            }
+
+            Mage::logException($throwable);
+            $this->addAdminError(Mage::helper('adminhtml')->__(
+                'Order #%s was saved, but processing after the save failed. Error: %s',
+                $order->getIncrementId(),
+                $throwable->getMessage(),
+            ));
+        }
+
+        $this->voidEditedOrderPayment($oldOrder);
+        if ($isNewAccount) {
+            $quote->getCustomer()->sendNewAccountEmail('registered', '', $quote->getStoreId());
+        }
+
+        return $order;
+    }
+
+    /**
+     * The transaction level of the sales connection (0: no transaction is open)
+     */
+    protected function getTransactionLevel(): int
+    {
+        $connection = Mage::getSingleton('core/resource')->getConnection('sales_write');
+        return $connection instanceof Varien_Db_Adapter_Interface ? (int) $connection->getTransactionLevel() : 0;
+    }
+
+    /**
+     * Lock the stock rows of the edited order's and the new order's products, inside the transaction of the edit
+     *
+     * One locking read, in the order of the stock table's index as when an order takes its stock: the edit does not
+     * lock some rows while it waits for others that a concurrent order holds, which would deadlock.
+     */
+    protected function lockEditedStock(Mage_Sales_Model_Order $oldOrder, Mage_Sales_Model_Quote $quote): void
+    {
+        $productIds = [];
+        foreach ([...$oldOrder->getAllItems(), ...$quote->getAllItems()] as $item) {
+            $productId = (int) $item->getProductId();
+            if ($productId > 0) {
+                $productIds[$productId] = $productId;
+            }
+        }
+
+        if ($productIds !== []) {
+            ksort($productIds);
+            Mage::getSingleton('cataloginventory/stock')->lockProductItems(array_values($productIds));
+        }
+    }
+
+    /**
+     * Cancel the order being edited, inside the transaction of the edit
+     *
+     * The cancellation returns the order's items to stock. The payment gateway is not called: an authorization is
+     * voided once the edit is committed (voidEditedOrderPayment()).
+     *
+     * @throws Mage_Core_Exception
+     */
+    protected function cancelEditedOrder(Mage_Sales_Model_Order $oldOrder): void
+    {
+        $payment = $oldOrder->getPayment();
+        if ($payment instanceof Mage_Sales_Model_Order_Payment) {
+            $payment->deferCancellationVoid();
+        }
+
+        $oldOrder->cancel();
+
+        if (!$oldOrder->isCanceled()) {
+            Mage::throwException('Could not cancel the old order during order edit.');
+        }
+    }
+
+    /**
+     * Void the payment authorization of the edited order, after the edit is committed
+     *
+     * The edit is complete at this point: a failure is logged and shown to the admin. When the gateway refuses the
+     * void, the order's comments say that the authorization is still open.
+     */
+    protected function voidEditedOrderPayment(Mage_Sales_Model_Order $oldOrder): void
+    {
+        $payment = $oldOrder->getPayment();
+        if (!$payment instanceof Mage_Sales_Model_Order_Payment) {
+            return;
+        }
+
+        $helper = Mage::helper('adminhtml');
+        try {
+            if (!$payment->voidDeferredCancellation()) {
+                return;
+            }
+        } catch (Throwable $throwable) {
+            Mage::logException($throwable);
+            $this->addAdminError($helper->__(
+                'Order #%s was canceled, but its payment authorization could not be voided. Void it at the payment gateway. Error: %s',
+                $oldOrder->getIncrementId(),
+                $throwable->getMessage(),
+            ));
+            try {
+                $oldOrder->addStatusHistoryComment(
+                    $helper->__('The payment authorization could not be voided when the order was edited. Void it at the payment gateway.'),
+                );
+                $oldOrder->save();
+            } catch (Throwable $commentFailure) {
+                Mage::logException($commentFailure);
+            }
+
+            return;
+        }
+
+        try {
+            $oldOrder->save();
+        } catch (Throwable $throwable) {
+            Mage::logException($throwable);
+            $this->addAdminError($helper->__(
+                'The payment authorization of order #%s was voided, but the void could not be recorded on the order. Error: %s',
+                $oldOrder->getIncrementId(),
+                $throwable->getMessage(),
+            ));
+        }
+    }
+
+    /**
+     * Void at the payment gateway the payment of a new order that a failed edit rolled back
+     *
+     * A failure is logged and shown to the admin, who voids or refunds the payment at the gateway.
+     *
+     * @param null|Mage_Sales_Model_Order $order the new order, when submitOrder() returned it
+     */
+    protected function voidRolledBackOrderPayment(?Mage_Sales_Model_Order $order, Mage_Sales_Model_Quote $quote): void
+    {
+        // submitOrder() registers the new order before saving and placing it
+        if (!$order instanceof Mage_Sales_Model_Order) {
+            $order = Mage::registry('current_order');
+            if (!$order instanceof Mage_Sales_Model_Order || $order->getQuote() !== $quote) {
+                return;
+            }
+        }
+
+        $payment = $order->getPayment();
+        if (!$payment instanceof Mage_Sales_Model_Order_Payment) {
+            return;
+        }
+
+        $transactionId = (string) $payment->getLastTransId();
+        $transaction = $payment->getCreatedTransaction();
+        if ($transactionId === '' && $transaction instanceof Mage_Sales_Model_Order_Payment_Transaction) {
+            $transactionId = (string) $transaction->getTxnId();
+        }
+        try {
+            if ($payment->voidRolledBackPlacement()) {
+                Mage::log(sprintf(
+                    'Order edit: voided payment transaction "%s" of order #%s, which was rolled back.',
+                    $transactionId,
+                    $order->getIncrementId(),
+                ), Level::Warning);
+            }
+        } catch (Throwable $throwable) {
+            Mage::logException($throwable);
+            $helper = Mage::helper('adminhtml');
+            $this->addAdminError($transactionId === ''
+                ? $helper->__(
+                    'Order #%s was not saved, but its payment could not be voided at the payment gateway. Void or refund it at the payment gateway. Error: %s',
+                    $order->getIncrementId(),
+                    $throwable->getMessage(),
+                )
+                : $helper->__(
+                    'Order #%s was not saved, but its payment transaction "%s" could not be voided at the payment gateway. Void or refund it at the payment gateway. Error: %s',
+                    $order->getIncrementId(),
+                    $transactionId,
+                    $throwable->getMessage(),
+                ));
+        }
+    }
+
+    /**
+     * Show an error message to the admin
+     */
+    protected function addAdminError(string $message): void
+    {
+        Mage::getSingleton('adminhtml/session')->addError(Mage::helper('adminhtml')->escapeHtml($message));
     }
 
     /**
