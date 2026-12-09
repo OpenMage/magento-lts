@@ -119,6 +119,18 @@ final class MultishippingTest extends OpenMageTest
     }
 
     /**
+     * Without a multishipping or Minimum Order Amount error message configured, the default message is shown
+     *
+     * @group Model
+     */
+    public function testGetMinimumAmountErrorFallsBackToTheDefaultMessage(): void
+    {
+        $subject = $this->createPartialMock(Subject::class, []);
+
+        self::assertSame('Subtotal must exceed minimum order amount', $subject->getMinimumAmountError());
+    }
+
+    /**
      * The orders are refused when a cart line's quantity differs from the quantity assigned to addresses.
      *
      * @group Model

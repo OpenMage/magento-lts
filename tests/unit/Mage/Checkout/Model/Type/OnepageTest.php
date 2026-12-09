@@ -257,13 +257,34 @@ final class OnepageTest extends OpenMageTest
     }
 
     /**
+     * The Minimum Order Amount is checked again when the order is placed, also for a logged-in customer
+     *
+     * @group Model
+     */
+    #[DataProvider('provideMinimumAmount')]
+    public function testValidateRefusesOrderBelowMinimumAmount(bool $isLoggedIn, bool $minimumAmountReached): void
+    {
+        $quote = $this->createQuote(['checkout_method' => Subject::METHOD_GUEST], $minimumAmountReached);
+        $subject = $this->createSubject($quote, $this->createCheckoutSession(Subject::METHOD_GUEST), $isLoggedIn, true);
+
+        if (!$minimumAmountReached) {
+            $this->expectException(Mage_Core_Exception::class);
+            $this->expectExceptionMessage('Subtotal must exceed minimum order amount');
+        }
+
+        $subject->validate();
+        self::assertTrue($minimumAmountReached);
+    }
+
+    /**
      * @param array<string, int|string> $data
      */
-    private function createQuote(array $data): Mage_Sales_Model_Quote&MockObject
+    private function createQuote(array $data, bool $minimumAmountReached = true): Mage_Sales_Model_Quote&MockObject
     {
         $quote = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, [
-            'getId' => self::QUOTE_ID,
-            'save'  => self::WILL_RETURN_SELF,
+            'getId'                 => self::QUOTE_ID,
+            'save'                  => self::WILL_RETURN_SELF,
+            'validateMinimumAmount' => $minimumAmountReached,
         ]);
         $quote->addData($data);
 

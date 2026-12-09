@@ -787,6 +787,10 @@ class Mage_Checkout_Model_Type_Onepage
             Mage::throwException(Mage::helper('checkout')->__('Invalid checkout type.'));
         }
 
+        // the service checks it again when it places the order; checking it here refuses the order before the quote
+        // is prepared for a guest or a new customer
+        $this->createQuoteService($quote)->validateMinimumOrderAmount();
+
         if ($this->getQuoteCheckoutMethod($quote) === self::METHOD_GUEST && !$this->_helper->isAllowedGuestCheckout($quote, $quote->getStoreId())) {
             Mage::throwException(Mage::helper('checkout')->__('Sorry, guest checkout is not enabled. Please try again or contact store owner.'));
         }

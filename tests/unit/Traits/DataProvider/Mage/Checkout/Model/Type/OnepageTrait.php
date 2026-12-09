@@ -87,4 +87,13 @@ trait OnepageTrait
         yield 'unknown method' => [['checkout_method' => 'x'], false, 'x', 'login'];
         yield 'customer quote, customer not logged in' => [['customer_id' => 1], false, 'login_in', 'login'];
     }
+
+    public static function provideMinimumAmount(): Generator
+    {
+        // customer logged in, minimum amount reached
+        yield 'guest, minimum reached' => [false, true];
+        yield 'guest, below minimum' => [false, false];
+        yield 'customer, minimum reached' => [true, true];
+        yield 'customer, below minimum' => [true, false];
+    }
 }
