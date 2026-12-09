@@ -30,4 +30,11 @@ trait MultishippingTrait
         yield 'quantity array' => [[[11 => ['qty' => [1], 'address' => 7]]], $qty];
         yield 'row that is not an array' => [[[11 => 'x']], $address];
     }
+
+    public static function providePaymentMethodTotals(): Generator
+    {
+        // order total (the method's maximum is 100), accepted
+        yield 'within the maximum' => [80.0, true];
+        yield 'above the maximum' => [150.0, false];
+    }
 }

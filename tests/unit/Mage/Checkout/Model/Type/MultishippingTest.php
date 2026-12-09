@@ -20,6 +20,8 @@ use Mage_Core_Exception;
 use Mage_Core_Model_Config;
 use Mage_Customer_Model_Address;
 use Mage_Customer_Model_Customer;
+use Mage_Payment_Model_Info_Exception;
+use Mage_Payment_Model_Method_Checkmo;
 use Mage_Sales_Model_Quote;
 use Mage_Sales_Model_Quote_Address;
 use Mage_Sales_Model_Quote_Address_Item;
@@ -305,6 +307,82 @@ final class MultishippingTest extends OpenMageTest
         $this->expectExceptionMessage('Please specify shipping methods for all addresses.');
 
         $subject->createOrders();
+    }
+
+    /**
+     * The payment method's Maximum Order Total is applied again when the orders are placed: the cart can change
+     * after the method was chosen
+     *
+     * @group Model
+     */
+    #[DataProvider('providePaymentMethodTotals')]
+    public function testValidateRefusesPaymentMethodThatDoesNotAcceptTheTotal(float $total, bool $accepted): void
+    {
+        $method = $this->createPartialMock(Mage_Payment_Model_Method_Checkmo::class, ['getConfigData', 'isAvailable']);
+        $method->method('isAvailable')->willReturn(true);
+        $method->method('getConfigData')->willReturnCallback(
+            static fn(string $field): ?string => $field === 'max_order_total' ? '100' : null,
+        );
+        $payment = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote_Payment::class, ['getMethodInstance' => $method]);
+
+        $address = $this->createShippingAddress(1, 'flatrate_flatrate', 5.0);
+        $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, [
+            'getAllShippingAddresses', 'getShippingAddress', 'getPayment', 'getBillingAddress', 'getAllVisibleItems',
+        ]);
+        $quote->method('getAllShippingAddresses')->willReturn([$address]);
+        $quote->method('getShippingAddress')->willReturn($address);
+        $quote->method('getPayment')->willReturn($payment);
+        $quote->method('getBillingAddress')->willReturn(
+            $this->getMockWithCalledMethods(Mage_Sales_Model_Quote_Address::class, ['validate' => true]),
+        );
+        $quote->method('getAllVisibleItems')->willReturn([]);
+        $quote->setIsMultiShipping(true)->setBaseGrandTotal($total)->setBaseSubtotal($total);
+
+        if (!$accepted) {
+            $this->expectException(Mage_Payment_Model_Info_Exception::class);
+            $this->expectExceptionMessage('The requested Payment Method is not available.');
+        }
+
+        (new ReflectionMethod(Subject::class, '_validate'))->invoke($this->createSubject($quote));
+        self::assertTrue($accepted);
+    }
+
+    /**
+     * The multishipping checkout runs the same payment total check as every other order placement, also for a
+     * payment method that does not extend Mage_Payment_Model_Method_Abstract
+     *
+     * @group Model
+     */
+    public function testValidateChecksThePaymentTotalOfAnyPaymentMethod(): void
+    {
+        $method = new class {
+            public function isAvailable(): bool
+            {
+                return true;
+            }
+
+            public function isApplicableToQuote(): bool
+            {
+                return false;
+            }
+        };
+        $payment = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote_Payment::class, ['getMethodInstance' => $method]);
+
+        $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, [
+            'getAllShippingAddresses', 'getPayment', 'getBillingAddress', 'getAllVisibleItems',
+        ]);
+        $quote->method('getAllShippingAddresses')->willReturn([]);
+        $quote->method('getPayment')->willReturn($payment);
+        $quote->method('getBillingAddress')->willReturn(
+            $this->getMockWithCalledMethods(Mage_Sales_Model_Quote_Address::class, ['validate' => true]),
+        );
+        $quote->method('getAllVisibleItems')->willReturn([]);
+        $quote->setIsMultiShipping(true);
+
+        $this->expectException(Mage_Payment_Model_Info_Exception::class);
+        $this->expectExceptionMessage('The requested Payment Method is not available.');
+
+        (new ReflectionMethod(Subject::class, '_validate'))->invoke($this->createSubject($quote));
     }
 
     /**
