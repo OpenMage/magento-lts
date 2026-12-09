@@ -105,17 +105,23 @@ class Mage_Api2_Model_Acl_Filter
 
             $operationType ??= $helper->getTypeOfOperation($this->_resource->getOperation());
 
+            $availableAttributes = array_keys($this->_resource->getAvailableAttributes(
+                $this->_resource->getUserType(),
+                $operationType,
+            ));
+
             if ($helper->isAllAttributesAllowed($this->_resource->getUserType())) {
-                $this->_allowedAttributes = array_keys($this->_resource->getAvailableAttributes(
-                    $this->_resource->getUserType(),
-                    $operationType,
-                ));
+                $this->_allowedAttributes = $availableAttributes;
             } else {
-                $this->_allowedAttributes = $helper->getAllowedAttributes(
-                    $this->_resource->getUserType(),
-                    $this->_resource->getResourceType(),
-                    $operationType,
-                );
+                // A stored rule only allows attributes that the REST Attributes page offers the user type
+                $this->_allowedAttributes = array_values(array_intersect(
+                    $helper->getAllowedAttributes(
+                        $this->_resource->getUserType(),
+                        $this->_resource->getResourceType(),
+                        $operationType,
+                    ),
+                    $availableAttributes,
+                ));
             }
 
             // force attributes to be no filtered
