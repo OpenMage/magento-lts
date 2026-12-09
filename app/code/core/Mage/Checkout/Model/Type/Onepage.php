@@ -24,6 +24,13 @@ class Mage_Checkout_Model_Type_Onepage
     public const METHOD_CUSTOMER = 'customer';
 
     /**
+     * Checkout session key of the checkout methods that quotes' billing information was saved under, by quote id
+     *
+     * The checkout session keeps one quote per website, so it can hold one entry for each of them.
+     */
+    private const BILLING_CHECKOUT_METHOD = 'billing_checkout_method';
+
+    /**
      * Error message of "customer already exists"
      *
      * @var string
@@ -195,18 +202,114 @@ class Mage_Checkout_Model_Type_Onepage
     /**
      * Specify checkout method
      *
+     * Only "guest" and "register" can be chosen; a logged-in customer always checks out as "customer". Changing the
+     * method requires the billing information to be saved again, because the billing step checks the customer data
+     * (and the checkout CAPTCHA) for the method chosen at that time.
+     *
      * @param  string $method
      * @return array
      */
     public function saveCheckoutMethod($method)
     {
-        if (empty($method)) {
+        if (!in_array($method, [self::METHOD_GUEST, self::METHOD_REGISTER], true)) {
             return ['error' => -1, 'message' => Mage::helper('checkout')->__('Invalid data.')];
         }
 
-        $this->getQuote()->setCheckoutMethod($method)->save();
+        $quote = $this->getQuote();
+        if ($method === self::METHOD_GUEST && !$this->_helper->isAllowedGuestCheckout($quote)) {
+            return [
+                'error'   => -1,
+                'message' => Mage::helper('checkout')->__('Sorry, guest checkout is not enabled. Please try again or contact store owner.'),
+            ];
+        }
+
+        if ($method !== (string) $quote->getData('checkout_method')) {
+            $quote->setPasswordHash(null);
+            $this->getCheckout()->setStepData('billing', 'complete', false);
+            $this->forgetBillingCheckoutMethod();
+        }
+
+        $quote->setCheckoutMethod($method)->save();
         $this->getCheckout()->setStepData('billing', 'allow', true);
         return [];
+    }
+
+    /**
+     * Record that the current quote's billing information was saved, and checked, under its current checkout method
+     *
+     * For a shopper who is not logged in, validate() (which saveOrder() calls first) accepts only the checkout method
+     * recorded here for the quote. saveBilling() records it when it has saved the billing information.
+     *
+     * A custom checkout that saves the billing information without saveBilling() calls this afterwards, and only
+     * once it has checked what the billing step checks for that method: the customer data, including the password
+     * of a new account and that its email address is not registered yet, and the checkout CAPTCHA, which the
+     * captcha module checks only when the billing step is posted to the one page checkout controller. Recording a
+     * method without these checks lets an order bypass them.
+     *
+     * The record is kept when the order is placed, so a shopper whose payment is declined or cancelled after the
+     * order was placed, as with PayPal's hosted payment pages, can place it again. Choosing another checkout method
+     * or saving the billing information again forgets it, and the checkout success page forgets it.
+     */
+    public function recordBillingCheckoutMethod(): void
+    {
+        $this->setBillingCheckoutMethod((string) $this->getQuote()->getCheckoutMethod());
+    }
+
+    /**
+     * Forget the checkout method that a quote's billing information was saved under
+     *
+     * @param null|int $quoteId the current quote if null
+     */
+    public function forgetBillingCheckoutMethod(?int $quoteId = null): void
+    {
+        $this->setBillingCheckoutMethod(null, $quoteId);
+    }
+
+    /**
+     * Remember the checkout method a quote's billing information was saved under, or forget it
+     *
+     * @param null|int $quoteId the current quote if null
+     */
+    private function setBillingCheckoutMethod(?string $method, ?int $quoteId = null): void
+    {
+        $quoteId ??= (int) $this->getQuote()->getId();
+        $methods = $this->getBillingCheckoutMethods();
+        if ($method === null || $quoteId <= 0) {
+            unset($methods[$quoteId]);
+        } else {
+            $methods[$quoteId] = $method;
+        }
+
+        if ($methods === []) {
+            $this->getCheckout()->unsetData(self::BILLING_CHECKOUT_METHOD);
+            return;
+        }
+
+        $this->getCheckout()->setData(self::BILLING_CHECKOUT_METHOD, $methods);
+    }
+
+    /**
+     * The checkout method the current quote's billing information was saved under, null when it was not saved
+     */
+    private function getBillingCheckoutMethod(): ?string
+    {
+        $quoteId = (int) $this->getQuote()->getId();
+        return $quoteId > 0 ? $this->getBillingCheckoutMethods()[$quoteId] ?? null : null;
+    }
+
+    /**
+     * The checkout methods that quotes' billing information was saved under, by quote id
+     *
+     * @return array<int, string>
+     */
+    private function getBillingCheckoutMethods(): array
+    {
+        $methods = $this->getCheckout()->getData(self::BILLING_CHECKOUT_METHOD);
+        if (!is_array($methods)) {
+            return [];
+        }
+
+        return array_filter($methods, static fn(mixed $method, int|string $quoteId): bool => is_int($quoteId) && is_string($method), ARRAY_FILTER_USE_BOTH);
     }
 
     /**
@@ -240,6 +343,9 @@ class Mage_Checkout_Model_Type_Onepage
         if (empty($data)) {
             return ['error' => -1, 'message' => Mage::helper('checkout')->__('Invalid data.')];
         }
+
+        // the quote's billing information counts as saved only once this call succeeds
+        $this->forgetBillingCheckoutMethod();
 
         $address = $this->getQuote()->getBillingAddress();
         /** @var Mage_Customer_Model_Form $addressForm */
@@ -361,6 +467,8 @@ class Mage_Checkout_Model_Type_Onepage
             ->setStepData('billing', 'allow', true)
             ->setStepData('billing', 'complete', true)
             ->setStepData('shipping', 'allow', true);
+
+        $this->recordBillingCheckoutMethod();
 
         return [];
     }
@@ -674,6 +782,22 @@ class Mage_Checkout_Model_Type_Onepage
         if ($quote->getCheckoutMethod() == self::METHOD_GUEST && !$quote->isAllowedGuestCheckout()) {
             Mage::throwException(Mage::helper('checkout')->__('Sorry, guest checkout is not enabled. Please try again or contact store owner.'));
         }
+
+        $method = $this->getCheckoutMethod();
+        if ($method === self::METHOD_CUSTOMER) {
+            return;
+        }
+
+        if ($method !== self::METHOD_GUEST && $method !== self::METHOD_REGISTER) {
+            $this->getCheckout()->setGotoSection('login');
+            Mage::throwException(Mage::helper('checkout')->__('Please choose to register or to checkout as a guest'));
+        }
+
+        // the billing step checked the customer data (and the checkout CAPTCHA) for the method chosen at that time
+        if ($this->getBillingCheckoutMethod() !== $method) {
+            $this->getCheckout()->setGotoSection('billing');
+            Mage::throwException(Mage::helper('checkout')->__('Your checkout method has changed. Please enter your billing information again.'));
+        }
     }
 
     /**
@@ -805,7 +929,7 @@ class Mage_Checkout_Model_Type_Onepage
                 break;
         }
 
-        $service = Mage::getModel('sales/service_quote', $this->getQuote());
+        $service = $this->createQuoteService($this->getQuote());
         $service->submitAll();
 
         if ($isNewCustomer) {
@@ -816,6 +940,8 @@ class Mage_Checkout_Model_Type_Onepage
             }
         }
 
+        // keep the billing record (recordBillingCheckoutMethod()): a payment declined later on a hosted payment page
+        // restores this quote, and the shopper places its order again
         $this->_checkoutSession->setLastQuoteId($this->getQuote()->getId())
             ->setLastSuccessQuoteId($this->getQuote()->getId())
             ->clearHelperData();
@@ -874,6 +1000,14 @@ class Mage_Checkout_Model_Type_Onepage
         );
 
         return $this;
+    }
+
+    /**
+     * The service that places the order of a quote
+     */
+    protected function createQuoteService(Mage_Sales_Model_Quote $quote): Mage_Sales_Model_Service_Quote
+    {
+        return Mage::getModel('sales/service_quote', $quote);
     }
 
     /**
