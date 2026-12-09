@@ -672,6 +672,9 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
             Mage::throwException(Mage::helper('checkout')->__('Please specify payment method.'));
         }
 
+        // checked when the payment method is chosen, but the cart can change afterwards
+        Mage::getModel('sales/service_quote', $quote)->validatePaymentMethodTotal();
+
         $addresses = $quote->getAllShippingAddresses();
         foreach ($addresses as $address) {
             $addressValidation = $address->validate();

@@ -422,6 +422,40 @@ class Mage_Sales_Model_Service_Quote
             Mage::throwException(Mage::helper('sales')->__('Please select a valid payment method.'));
         }
 
+        $this->validatePaymentMethodTotal();
+
+        return $this;
+    }
+
+    /**
+     * Refuse the order if its payment method does not accept the order total
+     *
+     * The checkout checks the payment method's Minimum and Maximum Order Total, and that only the free method settles
+     * a zero total, when the method is chosen. The cart can change after that, and the order can be placed without
+     * choosing the method again, so _validate() and the multishipping checkout run the checks again. The quote must
+     * have a payment method.
+     *
+     * Quotes in super mode (admin order create and edit) are not checked here: the admin order create model checks
+     * the payment method itself.
+     *
+     * @throws Mage_Core_Exception               when the quote has no payment method
+     * @throws Mage_Payment_Model_Info_Exception
+     */
+    public function validatePaymentMethodTotal(): static
+    {
+        $quote = $this->getQuote();
+        if ($quote->getIsSuperMode()) {
+            return $this;
+        }
+
+        $method = $quote->getPayment()->getMethodInstance();
+        if (!$method->isApplicableToQuote(
+            $quote,
+            Mage_Payment_Model_Method_Abstract::CHECK_ORDER_TOTAL_MIN_MAX | Mage_Payment_Model_Method_Abstract::CHECK_ZERO_TOTAL,
+        )) {
+            throw new Mage_Payment_Model_Info_Exception(Mage::helper('sales')->__('The requested Payment Method is not available.'));
+        }
+
         return $this;
     }
 
