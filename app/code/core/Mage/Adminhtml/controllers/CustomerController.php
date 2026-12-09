@@ -39,11 +39,12 @@ class Mage_Adminhtml_CustomerController extends Mage_Adminhtml_Controller_Action
             return false;
         }
 
-        // Each tab action needs the permission that shows its tab (Mage_Adminhtml_Block_Customer_Edit_Tabs)
+        // Each tab action needs the permission that shows its tab (Mage_Adminhtml_Block_Customer_Edit_Tabs).
+        // The newsletter mass actions need Newsletter Subscribers, which saveAction() requires to change a subscription.
         $session = Mage::getSingleton('admin/session');
         return match (strtolower($this->getRequest()->getActionName())) {
             'orders', 'lastorders' => $session->isAllowed('sales/order/actions/view'),
-            'newsletter' => $session->isAllowed('newsletter/subscriber'),
+            'newsletter', 'masssubscribe', 'massunsubscribe' => $session->isAllowed('newsletter/subscriber'),
             'productreviews' => $session->isAllowed('catalog/reviews_ratings/reviews/all'),
             'producttags', 'taggrid' => $session->isAllowed('catalog/tag/all'),
             default => true,
