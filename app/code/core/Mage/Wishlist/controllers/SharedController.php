@@ -10,16 +10,17 @@
 /**
  * Wishlist shared items controllers
  *
+ * Adding a shared wishlist's items to the visitor's cart (cartAction(), allcartAction()) requires the visitor's
+ * form key, which protects these actions against cross-site requests. It is accepted from the POST body as well as
+ * from the URL, because the shared wishlist page embeds it in its "Add to Cart" and "Add All to Cart" URLs, which
+ * the stock templates open with a GET. A request without a valid form key, such as a link in a wishlist sharing
+ * email sent before the email linked to the shared wishlist page, is sent to the shared wishlist page instead, where
+ * the visitor can add the items.
+ *
  * @package    Mage_Wishlist
  */
 class Mage_Wishlist_SharedController extends Mage_Wishlist_Controller_Abstract
 {
-    /**
-     * Is need check a Formkey
-     * @var bool
-     */
-    protected $_isCheckFormKey = false;
-
     /**
      * Retrieve wishlist instance by requested code
      *
@@ -82,6 +83,11 @@ class Mage_Wishlist_SharedController extends Mage_Wishlist_Controller_Abstract
      */
     public function cartAction()
     {
+        if (!$this->_validateFormKey()) {
+            $this->redirectToSharedWishlist();
+            return $this;
+        }
+
         $itemId = (int) $this->getRequest()->getParam('item');
         $code = $this->getRequest()->getParam('code');
 
@@ -130,5 +136,50 @@ class Mage_Wishlist_SharedController extends Mage_Wishlist_Controller_Abstract
         }
 
         return $this->_redirectUrl($redirectUrl);
+    }
+
+    /**
+     * Add all items of a shared wishlist to shopping cart
+     *
+     * Without a valid form key the visitor is sent to the shared wishlist page instead.
+     *
+     * @return void
+     * @throws Mage_Core_Exception
+     * @throws Mage_Core_Model_Store_Exception
+     * @throws Throwable
+     */
+    #[Override]
+    public function allcartAction()
+    {
+        if (!$this->_validateFormKey()) {
+            $this->redirectToSharedWishlist();
+            return;
+        }
+
+        parent::allcartAction();
+    }
+
+    /**
+     * Send the visitor to the requested shared wishlist's page without adding anything to the cart
+     *
+     * A code that names no shared wishlist is not found.
+     *
+     * @throws Mage_Core_Exception
+     */
+    protected function redirectToSharedWishlist(): void
+    {
+        $wishlist = $this->_getWishlist();
+        if ($wishlist === false) {
+            $this->_forward('noRoute');
+            return;
+        }
+
+        /** @var Mage_Wishlist_Helper_Data $helper */
+        $helper = Mage::helper('wishlist');
+        Mage::getSingleton('wishlist/session')->addNotice(
+            $helper->__('Review this wishlist and add the items you want to your shopping cart.'),
+        );
+
+        $this->_redirectUrl($helper->getSharedWishlistUrl($wishlist));
     }
 }

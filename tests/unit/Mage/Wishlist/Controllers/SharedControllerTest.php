@@ -17,9 +17,11 @@ use Mage_Checkout_Helper_Cart;
 use Mage_Checkout_Model_Cart;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
+use Mage_Core_Model_Session;
 use Mage_Customer_Model_Session;
 use Mage_Wishlist_Helper_Data;
 use Mage_Wishlist_Model_Resource_Item_Collection;
+use Mage_Wishlist_Model_Session;
 use Mage_Wishlist_Model_Wishlist;
 use Mage_Wishlist_SharedController as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -29,18 +31,37 @@ use PHPUnit\Framework\MockObject\MockObject;
 /**
  * Only the customer who is logged in owns a shared wishlist. A persistent shopping cart sets a customer ID in the
  * session without a login.
+ *
+ * Adding a shared wishlist's items to the cart requires the visitor's form key; without it the visitor is sent to
+ * the shared wishlist page and nothing is added.
  */
 final class SharedControllerTest extends OpenMageTest
 {
     private const OWNER_ID = 7;
 
+    private const FORM_KEY = 'TestFormKey123';
+
+    private const SHARING_CODE = '0123456789abcdef0123456789abcdef';
+
     private const REGISTRY_KEYS = [
+        '_singleton/core/session',
         '_singleton/customer/session',
         '_singleton/checkout/cart',
+        '_singleton/wishlist/session',
         '_helper/wishlist',
         '_helper/checkout/cart',
         'shared_wishlist',
     ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $coreSession = $this->createPartialMock(Mage_Core_Model_Session::class, ['getFormKey']);
+        $coreSession->method('getFormKey')->willReturn(self::FORM_KEY);
+        Mage::unregister('_singleton/core/session');
+        Mage::register('_singleton/core/session', $coreSession);
+    }
 
     protected function tearDown(): void
     {
@@ -94,8 +115,12 @@ final class SharedControllerTest extends OpenMageTest
         Mage::register('_helper/checkout/cart', $cartHelper);
 
         $redirectUrl = null;
-        $controller = $this->createController(['_getWishlist', '_getRefererUrl', '_redirectUrl']);
-        $controller->method('_getWishlist')->willReturn($this->createWishlist());
+        // with the visitor's form key, the wishlist's items are added
+        $wishlist = $this->createWishlist();
+        $wishlist->expects(self::once())->method('getItemCollection');
+
+        $controller = $this->createController(['_getWishlist', '_getRefererUrl', '_redirectUrl'], self::FORM_KEY);
+        $controller->method('_getWishlist')->willReturn($wishlist);
         $controller->method('_getRefererUrl')->willReturn('');
         $controller->method('_redirectUrl')->willReturnCallback(function (string $url) use (&$redirectUrl, $controller) {
             $redirectUrl = $url;
@@ -109,6 +134,84 @@ final class SharedControllerTest extends OpenMageTest
         } else {
             self::assertStringContainsString('wishlist/shared', (string) $redirectUrl);
         }
+    }
+
+    /**
+     * A request without the visitor's form key, such as a cross-site request or the link in the wishlist sharing
+     * email, is sent to the shared wishlist page and adds nothing to the cart
+     *
+     * @param 'allcart'|'cart' $action
+     * @group Controller
+     */
+    #[DataProvider('provideRequestWithoutValidFormKey')]
+    public function testAddToCartWithoutFormKeyShowsTheSharedWishlist(string $action, ?string $formKey): void
+    {
+        $cart = $this->createPartialMock(Mage_Checkout_Model_Cart::class, ['save', 'addProduct']);
+        $cart->expects(self::never())->method('save');
+        $cart->expects(self::never())->method('addProduct');
+        Mage::unregister('_singleton/checkout/cart');
+        Mage::register('_singleton/checkout/cart', $cart);
+
+        $wishlistSession = $this->createPartialMock(Mage_Wishlist_Model_Session::class, ['addNotice']);
+        $wishlistSession->expects(self::once())->method('addNotice')->willReturnSelf();
+        Mage::unregister('_singleton/wishlist/session');
+        Mage::register('_singleton/wishlist/session', $wishlistSession);
+
+        $wishlist = $this->createWishlist();
+        $wishlist->expects(self::never())->method('getItemCollection');
+
+        $redirectUrl = null;
+        $controller = $this->createController(['_getWishlist', '_redirectUrl', '_forward'], $formKey);
+        $controller->method('_getWishlist')->willReturn($wishlist);
+        $controller->expects(self::never())->method('_forward');
+        $controller->expects(self::once())->method('_redirectUrl')->willReturnCallback(
+            function (string $url) use (&$redirectUrl, $controller) {
+                $redirectUrl = $url;
+                return $controller;
+            },
+        );
+
+        $this->dispatch($controller, $action);
+
+        self::assertStringContainsString('/wishlist/shared/index/code/' . self::SHARING_CODE . '/', (string) $redirectUrl);
+        self::assertStringNotContainsString('form_key', (string) $redirectUrl);
+    }
+
+    /**
+     * Without a form key, a code that names no shared wishlist is still not found
+     *
+     * @param 'allcart'|'cart' $action
+     * @group Controller
+     */
+    #[DataProvider('provideAction')]
+    public function testAddToCartWithoutFormKeyForUnknownWishlistIsNotFound(string $action): void
+    {
+        $controller = $this->createController(['_getWishlist', '_redirectUrl', '_forward']);
+        $controller->method('_getWishlist')->willReturn(false);
+        $controller->expects(self::never())->method('_redirectUrl');
+        $controller->expects(self::once())->method('_forward')->with('noRoute')->willReturnSelf();
+
+        $this->dispatch($controller, $action);
+    }
+
+    /**
+     * @return iterable<string, array{'allcart'|'cart', ?string}>
+     */
+    public static function provideRequestWithoutValidFormKey(): iterable
+    {
+        foreach (['cart', 'allcart'] as $action) {
+            yield "$action without form key" => [$action, null];
+            yield "$action with another form key" => [$action, 'OtherFormKey456'];
+        }
+    }
+
+    /**
+     * @return iterable<string, array{'allcart'|'cart'}>
+     */
+    public static function provideAction(): iterable
+    {
+        yield 'cart' => ['cart'];
+        yield 'allcart' => ['allcart'];
     }
 
     /**
@@ -132,6 +235,9 @@ final class SharedControllerTest extends OpenMageTest
         Mage::register('_singleton/customer/session', $session);
     }
 
+    /**
+     * @return Mage_Wishlist_Model_Wishlist&MockObject
+     */
     private function createWishlist(): Mage_Wishlist_Model_Wishlist
     {
         $items = $this->createMock(Mage_Wishlist_Model_Resource_Item_Collection::class);
@@ -142,18 +248,34 @@ final class SharedControllerTest extends OpenMageTest
         $wishlist->method('getId')->willReturn(3);
         $wishlist->method('getCustomerId')->willReturn(self::OWNER_ID);
         $wishlist->method('getItemCollection')->willReturn($items);
-        $wishlist->setData('sharing_code', '0123456789abcdef0123456789abcdef');
+        $wishlist->setData('sharing_code', self::SHARING_CODE);
 
         return $wishlist;
     }
 
     /**
+     * @param 'allcart'|'cart' $action
+     */
+    private function dispatch(Subject $controller, string $action): void
+    {
+        match ($action) {
+            'cart' => $controller->cartAction(),
+            'allcart' => $controller->allcartAction(),
+        };
+    }
+
+    /**
      * @param  list<non-empty-string> $methods
+     * @param  null|string            $formKey the form key the request carries, none if null
      * @return MockObject&Subject
      */
-    private function createController(array $methods): Subject
+    private function createController(array $methods, ?string $formKey = null): Subject
     {
         $request = new Mage_Core_Controller_Request_Http('http://localhost/wishlist/shared/');
+        $request->setParam('code', self::SHARING_CODE);
+        if ($formKey !== null) {
+            $request->setParam('form_key', $formKey);
+        }
 
         return $this->getMockBuilder(Subject::class)
             ->setConstructorArgs([$request, new Mage_Core_Controller_Response_Http()])
