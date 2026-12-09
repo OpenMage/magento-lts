@@ -112,10 +112,7 @@ abstract class Mage_Eav_Block_Adminhtml_Attribute_Edit_Options_Abstract extends 
         $values = $this->getDataByKey('option_values');
         if (is_null($values)) {
             $values = [];
-            $optionCollection = Mage::getResourceModel('eav/entity_attribute_option_collection')
-                ->setAttributeFilter($this->getAttributeObject()->getId())
-                ->setPositionOrder('desc', true)
-                ->load();
+            $optionCollection = $this->getOptionCollection();
 
             $helper = Mage::helper('core');
             /** @var Mage_Eav_Model_Entity_Attribute_Option $option */
@@ -132,8 +129,9 @@ abstract class Mage_Eav_Block_Adminhtml_Attribute_Edit_Options_Abstract extends 
                         ? $helper->escapeHtml($storeValues[$option->getId()]) : '';
                 }
 
+                // The row template inserts every value as HTML, so a stored swatch arrives escaped like the labels
                 if ($this->isConfigurableSwatchesEnabled()) {
-                    $value['swatch'] = $option->getSwatchValue();
+                    $value['swatch'] = $helper->escapeHtml((string) $option->getSwatchValue());
                 }
 
                 $values[] = new Varien_Object($value);
@@ -143,6 +141,17 @@ abstract class Mage_Eav_Block_Adminhtml_Attribute_Edit_Options_Abstract extends 
         }
 
         return $values;
+    }
+
+    /**
+     * Retrieve the attribute's options in position order
+     */
+    protected function getOptionCollection(): Mage_Eav_Model_Resource_Entity_Attribute_Option_Collection
+    {
+        return Mage::getResourceModel('eav/entity_attribute_option_collection')
+            ->setAttributeFilter($this->getAttributeObject()->getId())
+            ->setPositionOrder('desc', true)
+            ->load();
     }
 
     /**
