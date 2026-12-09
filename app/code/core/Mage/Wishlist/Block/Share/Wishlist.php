@@ -66,10 +66,14 @@ class Mage_Wishlist_Block_Share_Wishlist extends Mage_Wishlist_Block_Abstract
      * URL of the "Add All to Cart" button
      *
      * Built from the shared wishlist's own sharing code rather than from the request parameters, so that
-     * nothing else from the requested URL is carried into the button.
+     * nothing else from the requested URL is carried into the button. It carries the session form key,
+     * which the shared wishlist controller requires.
      */
     public function getAddAllToCartUrl(): string
     {
-        return $this->getUrl('*/*/allcart', ['code' => (string) $this->_getWishlist()->getSharingCode()]);
+        return $this->getUrl('*/*/allcart', [
+            'code' => (string) $this->_getWishlist()->getSharingCode(),
+            Mage_Core_Model_Url::FORM_KEY => $this->getFormKey(),
+        ]);
     }
 }
