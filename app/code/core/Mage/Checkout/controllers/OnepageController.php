@@ -288,6 +288,8 @@ class Mage_Checkout_OnepageController extends Mage_Checkout_Controller_Action
             return;
         }
 
+        // the checkout of this quote has ended
+        $this->getOnepage()->forgetBillingCheckoutMethod((int) $lastQuoteId);
         $session->clear();
         $this->loadLayout();
         $this->_initLayoutMessages('checkout/session');
