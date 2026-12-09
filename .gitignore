@@ -65,6 +65,9 @@
 !/media/downloadable/
 /media/downloadable/*
 !/media/downloadable/.htaccess
+!/media/import/
+/media/import/*
+!/media/import/.htaccess
 
 /var/*
 !/var/.htaccess

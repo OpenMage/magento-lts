@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\File;
 
+use Mage;
 use Mage_Core_Model_File_Storage as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\File\StorageTrait;
@@ -78,6 +79,39 @@ final class StorageTest extends OpenMageTest
     public function testIsScriptResourceAllowed(string $resource, array $allowedResources, bool $expected): void
     {
         self::assertSame($expected, Subject::isScriptResourceAllowed($resource, $allowedResources));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideScriptDeniedResources(): iterable
+    {
+        foreach (Subject::SCRIPT_DENIED_RESOURCES as $resource) {
+            yield $resource => [$resource];
+        }
+    }
+
+    /**
+     * The web server serves existing media files without get.php, so each media directory that get.php refuses
+     * must also be denied by the shipped Apache and sample nginx configurations.
+     *
+     * @group Model
+     */
+    #[DataProvider('provideScriptDeniedResources')]
+    public function testScriptDeniedResourceIsDeniedByWebServer(string $resource): void
+    {
+        $htaccess = Mage::getBaseDir('media') . DS . $resource . DS . '.htaccess';
+        self::assertFileExists($htaccess);
+        $rules = (string) file_get_contents($htaccess);
+        self::assertStringContainsString('Require all denied', $rules);
+        self::assertStringContainsString('Deny from all', $rules);
+
+        foreach (['nginx-admin.conf', 'nginx-frontend.conf'] as $nginxConfig) {
+            self::assertStringContainsString(
+                "location /media/$resource/ { deny all; }",
+                (string) file_get_contents(BP . DS . 'dev' . DS . 'openmage' . DS . $nginxConfig),
+            );
+        }
     }
 
     /**
