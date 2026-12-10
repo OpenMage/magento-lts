@@ -502,11 +502,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_factory (Mage_Catalog_Model_Factory|string) does not accept Mage_Catalog_Model_Factory|string|void.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_attributesCache (array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|void>) does not accept non-empty-array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|array{entity_type_id: mixed, attribute_id: int|string|null, table: string, is_global: int, backend_type: mixed}|void>.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',

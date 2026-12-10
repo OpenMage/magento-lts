@@ -178,7 +178,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Retrieve eav entity attribute model
      *
-     * @param  string                          $code
+     * @param  string                        $code
      * @return Mage_Customer_Model_Attribute
      */
     public function getAttribute($code)
