@@ -39,6 +39,7 @@ final class ImageTest extends OpenMageTest
         if ($this->filePath !== null && is_file($this->filePath)) {
             unlink($this->filePath);
         }
+
         parent::tearDown();
     }
 

@@ -65,6 +65,7 @@ abstract class AbstractCacheStatusCommand extends AbstractCommand
         if ($options === false) {
             $options = [];
         }
+
         $changed = false;
         foreach ($types === [] ? $knownTypes : $types as $type) {
             if ((int) ($options[$type] ?? 0) === $status) {

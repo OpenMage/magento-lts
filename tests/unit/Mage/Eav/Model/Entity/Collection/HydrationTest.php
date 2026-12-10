@@ -41,6 +41,7 @@ final class HydrationTest extends OpenMageTest
             $this->registry[$key] = Mage::registry($key);
             Mage::unregister($key);
         }
+
         $config = $this->createMock(Mage_Eav_Model_Config::class);
         $config->method('getAttribute')->willReturnCallback(static fn($type, $code) => new Mage_Eav_Model_Entity_Attribute([
             'attribute_code' => is_int($code) ? 'fallback_' . $code : $code,
