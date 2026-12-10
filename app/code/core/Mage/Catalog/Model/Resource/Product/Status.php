@@ -32,8 +32,8 @@ class Mage_Catalog_Model_Resource_Product_Status extends Mage_Core_Model_Resourc
     /**
      * Retrieve product attribute (public method for status model)
      *
-     * @param  string                                   $attributeCode
-     * @return Mage_Eav_Model_Entity_Attribute_Abstract
+     * @param  string                                          $attributeCode
+     * @return false|Mage_Catalog_Model_Resource_Eav_Attribute
      */
     public function getProductAttribute($attributeCode)
     {
@@ -43,14 +43,16 @@ class Mage_Catalog_Model_Resource_Product_Status extends Mage_Core_Model_Resourc
     /**
      * Retrieve product attribute
      *
-     * @param  int|Mage_Core_Model_Config_Element|string $attribute
-     * @return Mage_Eav_Model_Entity_Attribute_Abstract
+     * @param  int|Mage_Core_Model_Config_Element|string       $attribute
+     * @return false|Mage_Catalog_Model_Resource_Eav_Attribute
      */
     protected function _getProductAttribute($attribute)
     {
         if (empty($this->_productAttributes[$attribute])) {
+            /** @var Mage_Catalog_Model_Product $product */
+            $product = Mage::getSingleton('catalog/product');
             $this->_productAttributes[$attribute]
-                = Mage::getSingleton('catalog/product')->getResource()->getAttribute($attribute);
+                = $product->getResource()->getAttribute($attribute);
         }
 
         return $this->_productAttributes[$attribute];
@@ -90,9 +92,14 @@ class Mage_Catalog_Model_Resource_Product_Status extends Mage_Core_Model_Resourc
      */
     public function updateProductStatus($productId, $storeId, $value)
     {
-        $statusAttributeId  = $this->_getProductAttribute('status')->getId();
-        $statusEntityTypeId = $this->_getProductAttribute('status')->getEntityTypeId();
-        $statusTable        = $this->_getProductAttribute('status')->getBackend()->getTable();
+        $status = $this->_getProductAttribute('status');
+        if ($status === false) {
+            return $this;
+        }
+
+        $statusAttributeId  = $status->getId();
+        $statusEntityTypeId = $status->getEntityTypeId();
+        $statusTable        = $status->getBackend()->getTable();
         $refreshIndex       = true;
         $adapter            = $this->_getWriteAdapter();
 
@@ -144,7 +151,11 @@ class Mage_Catalog_Model_Resource_Product_Status extends Mage_Core_Model_Resourc
     {
         $statuses = [];
 
-        $attribute      = $this->_getProductAttribute('status');
+        $attribute = $this->_getProductAttribute('status');
+        if ($attribute === false) {
+            return $statuses;
+        }
+
         $attributeTable = $attribute->getBackend()->getTable();
         $adapter        = $this->_getReadAdapter();
 

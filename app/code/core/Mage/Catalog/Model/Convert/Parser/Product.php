@@ -229,8 +229,8 @@ class Mage_Catalog_Model_Convert_Parser_Product extends Mage_Eav_Model_Convert_P
     /**
      * Retrieve eav entity attribute model
      *
-     * @param  string                          $code
-     * @return Mage_Eav_Model_Entity_Attribute
+     * @param  string                                          $code
+     * @return false|Mage_Catalog_Model_Resource_Eav_Attribute
      */
     public function getAttribute($code)
     {
@@ -442,7 +442,7 @@ class Mage_Catalog_Model_Convert_Parser_Product extends Mage_Eav_Model_Convert_P
                 }
 
                 $attribute = $this->getAttribute($field);
-                if (!$attribute) {
+                if ($attribute === false) {
                     continue;
                 }
 

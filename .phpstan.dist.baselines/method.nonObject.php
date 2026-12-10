@@ -5837,16 +5837,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/controllers/TrackingController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getCategoryUrlRewriteHelper() on Mage_Catalog_Model_Factory|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getProductUrlRewriteHelper() on Mage_Catalog_Model_Factory|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Product.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getCurrentMode() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Tag/Block/Customer/View.php',

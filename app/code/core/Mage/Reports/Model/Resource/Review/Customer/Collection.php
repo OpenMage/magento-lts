@@ -29,12 +29,13 @@ class Mage_Reports_Model_Resource_Review_Customer_Collection extends Mage_Review
         $adapter            = $this->getConnection();
         /** @var Mage_Customer_Model_Resource_Customer $customer */
         $customer           = Mage::getResourceSingleton('customer/customer');
-        /** @var Mage_Eav_Model_Entity_Attribute $firstnameAttr */
         $firstnameAttr      = $customer->getAttribute('firstname');
-        /** @var Mage_Eav_Model_Entity_Attribute $firstnameAttr */
         $middlenameAttr      = $customer->getAttribute('middlename');
-        /** @var Mage_Eav_Model_Entity_Attribute $lastnameAttr */
         $lastnameAttr       = $customer->getAttribute('lastname');
+
+        if ($firstnameAttr === false || $middlenameAttr === false || $lastnameAttr === false) {
+            return $this;
+        }
 
         $firstnameCondition = ['table_customer_firstname.entity_id = detail.customer_id'];
 

@@ -25917,11 +25917,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Cache/Core.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Cache_Core::__construct() has parameter $options with no value type specified in iterable type array|Zend_Config.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Cache/Core.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Varien_Cache_Core::_tags() has parameter $tags with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Cache/Core.php',
@@ -28083,11 +28078,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\PurifierTest::testGetAllowedStyleProperties() has parameter $allowedStyleProperties with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/PurifierTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\PurifierTest::testPurify() has parameter $options with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/PurifierTest.php',
 ];
