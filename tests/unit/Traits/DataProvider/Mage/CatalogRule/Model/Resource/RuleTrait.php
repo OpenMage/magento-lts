@@ -11,4 +11,19 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\CatalogRule\Model\Resource;
 
-trait RuleTrait {}
+use Generator;
+
+trait RuleTrait
+{
+    /**
+     * From and To date as days from today, or the empty value the rule has
+     */
+    public static function provideRuleDates(): Generator
+    {
+        yield 'no dates' => [null, null];
+        yield 'empty dates' => ['', ''];
+        yield 'From date only' => [-10, null];
+        yield 'To date only' => [null, 30];
+        yield 'From and To date' => [-10, 30];
+    }
+}
