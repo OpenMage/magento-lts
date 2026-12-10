@@ -16,5 +16,15 @@ $ignoreErrors[] = [
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Traits/DataProvider/Mage/Oauth/Model/ServerTrait.php',
 ];
+$ignoreErrors[] = [
+    'rawMessage' => 'Trait OpenMage\\Tests\\Unit\\Traits\\DataProvider\\Mage\\SalesRule\\Model\\ObserverTrait is used zero times and is not analysed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Traits/DataProvider/Mage/SalesRule/Model/ObserverTrait.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Trait OpenMage\\Tests\\Unit\\Traits\\DataProvider\\Mage\\SalesRule\\Model\\RuleTrait is used zero times and is not analysed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Traits/DataProvider/Mage/SalesRule/Model/RuleTrait.php',
+];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

@@ -717,13 +717,18 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer/Abstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method object::addCommitCallback().',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Observer.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::prepareCatalogProductIndexSelect().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Observer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::reindexProductIds().',
-    'count' => 1,
+    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Observer.php',
 ];
 $ignoreErrors[] = [
@@ -1948,13 +1953,8 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Downloadable_Helper_Download::validateUrlWrapper().',
-    'count' => 3,
+    'count' => 5,
     'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Helper/DownloadTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Downloadable_Model_Link_UrlAudit::notify().',
-    'count' => 2,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Model/Link/UrlAuditTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::setRevoked().',
@@ -1965,6 +1965,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::setGrandTotal().',
     'count' => 2,
     'path' => __DIR__ . '/../tests/unit/Mage/Payment/Model/Method/FreeTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::addData().',
+    'count' => 3,
+    'path' => __DIR__ . '/../tests/unit/Mage/Paypal/Model/Express/CheckoutShippingOptionsCallbackTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::setToken().',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Paypal/Model/Express/CheckoutShippingOptionsCallbackTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::generateXml().',

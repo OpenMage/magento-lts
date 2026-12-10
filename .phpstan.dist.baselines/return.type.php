@@ -407,6 +407,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Adminhtml_Model_Sales_Order_Create::submitOrderEdit() should return Mage_Sales_Model_Order but returns Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Model_Session_Quote::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Session/Quote.php',
@@ -3230,6 +3235,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Varien_Simplexml_Element::getAttribute() should return string but returns string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Simplexml/Element.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Paypal\\Model\\Express\\CheckoutShippingOptionsCallbackTest::createStartSubject() should return array{Mage_Paypal_Model_Express_Checkout&PHPUnit\\Framework\\MockObject\\MockObject, Mage_Paypal_Model_Api_Nvp&PHPUnit\\Framework\\MockObject\\MockObject} but returns array{Mage_Paypal_Model_Express_Checkout&PHPUnit\\Framework\\MockObject\\MockObject, PHPUnit\\Framework\\MockObject\\MockObject}.',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Paypal/Model/Express/CheckoutShippingOptionsCallbackTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

@@ -1242,6 +1242,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getIncrementId() on Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
@@ -4220,16 +4225,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method streamStat() on resource|Varien_Io_File.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Helper/Download.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method fetchCol() on Varien_Db_Adapter_Interface|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Link/UrlAudit.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method select() on Varien_Db_Adapter_Interface|false.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Link/UrlAudit.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getDownloadableData() on Mage_Catalog_Model_Product|null.',

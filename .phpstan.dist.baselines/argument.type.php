@@ -302,11 +302,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/View.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $data of method Mage_Adminhtml_Block_Sales_Order_View_Info::_prepareAccountDataSortOrder() expects array<int, array<string, array<string>|string|null>>, array<int, array<string, mixed>> given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/View/Info.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $array of function implode expects array<string>, array<int, array<string|null>|string|null> given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/View/Info.php',
@@ -553,6 +548,11 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $item of method Mage_Adminhtml_Model_Sales_Order_Create::_getQuoteItem() expects int|Mage_Sales_Model_Quote_Item, int|Mage_Sales_Model_Quote_Item_Abstract given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #1 $message of method Mage_Core_Model_Session_Abstract::addError() expects string, string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
 ];
@@ -4108,11 +4108,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $array of function array_map expects array, list<string>|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Adapter/Http/Curl.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $subject of function preg_split expects string, bool|string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Adapter/Http/Curl.php',
 ];
@@ -8975,11 +8970,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $backendObject of method Zend_Cache_Core::setBackend() expects Zend_Cache_Backend, Zend_Cache_Backend|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $report of method Mage_Downloadable_Model_Link_UrlAudit::_notify() expects array{refused: array<string, string>, private: array<string, string>}, array given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Model/Link/UrlAuditTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $value of method Mage_GiftMessage_Block_Message_Inline::getEscaped() expects string, string|null given.',

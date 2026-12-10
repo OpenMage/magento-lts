@@ -216,5 +216,10 @@ $ignoreErrors[] = [
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Block/MessagesTest.php',
 ];
+$ignoreErrors[] = [
+    'rawMessage' => 'Variable method call on Mage_Wishlist_Block_Share_Email_Items&PHPUnit\\Framework\\MockObject\\MockObject.',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Wishlist/Block/Share/Email/ItemsTest.php',
+];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

@@ -1007,6 +1007,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/AdminNotification/Model/InboxTest.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Adminhtml\\Block\\Customer\\Form\\Element\\FileTest::providePreviewUrlParams() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Block/Customer/Form/Element/FileTest.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Adminhtml\\Block\\TemplateTest::provideGetStoreConfigData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Block/TemplateTest.php',
@@ -1167,7 +1172,17 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/Checkout/Model/Type/MultishippingTest.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Checkout\\Model\\Type\\OnepageTest::provideCheckoutMethods() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Checkout/Model/Type/OnepageTest.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Checkout\\Model\\Type\\OnepageTest::provideShippingMethods() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Checkout/Model/Type/OnepageTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Checkout\\Model\\Type\\OnepageTest::provideValidateCheckoutMethod() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Checkout/Model/Type/OnepageTest.php',
 ];
@@ -1272,6 +1287,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/DataTest.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Helper\\FileTest::provideHasActiveContentExtension() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/FileTest.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Helper\\LogTest::provideGetLogFilePathData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/LogTest.php',
@@ -1295,6 +1315,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Helper\\UnserializeArrayTest::provideUnserialize() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/UnserializeArrayTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Helper\\Url\\RewriteTest::provideInvalidRequestPath() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/Url/RewriteTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Helper\\Url\\RewriteTest::provideValidRequestPath() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/Url/RewriteTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Helper\\UrlTest::provideAddRequestParam() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
@@ -1422,6 +1452,31 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Security/HtmlEscapedStringTest.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\Session\\SessionIdFromUrlTest::provideCanAdoptSessionIdFromUrl() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Session/SessionIdFromUrlTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\Session\\SessionIdFromUrlTest::provideGetSessionIdForHost() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Session/SessionIdFromUrlTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\Session\\SessionIdFromUrlTest::provideRefusedSessionIdIsNotStored() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Session/SessionIdFromUrlTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\Session\\SessionIdFromUrlTest::provideStartWithSessionIdFromUrl() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Session/SessionIdFromUrlTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\Session\\SessionIdFromUrlTest::provideStatefulSaveMethod() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Session/SessionIdFromUrlTest.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\StoreTest::provideGetStoreConfigData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/StoreTest.php',
@@ -1440,6 +1495,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\Url\\ValidatorTest::provideUrl() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Url/ValidatorTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\UrlTest::provideIsOwnOriginUrl() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/UrlTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Customer\\Block\\Widget\\DobTest::provideGetYearData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
@@ -1477,6 +1537,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Helper/FileTest.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Eav\\Model\\Attribute\\Data\\FileTest::provideUploadExtension() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Eav/Model/Attribute/Data/FileTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Eav\\Model\\Attribute\\Data\\ImageTest::provideStoredImageName() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Eav/Model/Attribute/Data/ImageTest.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Eav\\Model\\Entity\\Collection\\AbstractTest::provideAddFieldOrderData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Eav/Model/Entity/Collection/AbstractTest.php',
@@ -1510,6 +1580,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Newsletter\\Model\\TemplateTest::provideValidateData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Newsletter/Model/TemplateTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Rating\\Model\\Resource\\Rating\\OptionTest::provideAddVoteCustomerId() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Rating/Model/Resource/Rating/OptionTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Reports\\Helper\\DataTest::provideReportsDateIntervalsData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
@@ -1600,6 +1675,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Usa\\Model\\Shipping\\Carrier\\UspsSecurityTest::provideGatewayUrlsData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Usa/Model/Shipping/Carrier/UspsSecurityTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Wishlist\\Block\\Share\\Email\\ItemsTest::provideUrlGetters() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Wishlist/Block/Share/Email/ItemsTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Wishlist\\Model\\ItemTest::provideSetQtyData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',

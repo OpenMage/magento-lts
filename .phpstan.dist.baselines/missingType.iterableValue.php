@@ -6717,11 +6717,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Product_Type_Abstract::checkProductConfiguration() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Product_Type_Abstract::getEditableAttributes() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Abstract.php',
@@ -28552,14 +28547,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Helper/DownloadTest.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Downloadable_Helper_Download@anonymous/tests/unit/Mage/Downloadable/Model/Link/UrlAuditTest.php:36::_resolveHost() return type has no value type specified in iterable type array.',
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Downloadable\\Model\\Link\\UrlAuditTestHelperFixture::_resolveHost() return type has no value type specified in iterable type array.',
     'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Model/Link/UrlAuditTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Downloadable_Model_Link_UrlAudit@anonymous/tests/unit/Mage/Downloadable/Model/Link/UrlAuditTest.php:50::notify() has parameter $report with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Model/Link/UrlAuditTest.php',
+    'path' => __DIR__ . '/../tests/unit/Mage/Downloadable/Model/Link/UrlAuditTestHelperFixture.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Log\\Model\\CustomerTest::testGetLoginAtTimestamp() has parameter $methods with no value type specified in iterable type array.',

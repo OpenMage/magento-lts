@@ -56,12 +56,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Form/Container.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method submit() of class Mage_Sales_Model_Service_Quote:
-after 1.4.0.1',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to deprecated method _getCollectionNames() of class Mage_Adminhtml_Report_StatisticsController:
 after 1.4.0.1',
     'count' => 2,
@@ -189,7 +183,7 @@ after 1.4 beta1 it is checkout module responsibility',
 $ignoreErrors[] = [
     'rawMessage' => 'Call to deprecated method getCheckoutMethod() of class Mage_Sales_Model_Quote:
 after 1.4 beta1 it is checkout module responsibility',
-    'count' => 6,
+    'count' => 7,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Type/Onepage.php',
 ];
 $ignoreErrors[] = [
