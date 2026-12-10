@@ -6847,11 +6847,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Helper/Data.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #5 $calculateTaxes of method Mage_Weee_Helper_Data::getProductWeeeAttributes() expects bool, bool|int given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Weee/Helper/Data.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $value of method Varien_Db_Select::where() expects array|float|int|string|Zend_Db_Expr|Zend_Db_Select|null, int|false given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Model/Resource/Tax.php',
