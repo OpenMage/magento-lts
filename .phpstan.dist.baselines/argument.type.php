@@ -7607,11 +7607,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Mage/Archive/Gz.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $stream of function fclose expects resource, resource|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Archive/Helper/File.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $stream of function feof expects resource, resource|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Mage/Archive/Helper/File.php',
@@ -8195,11 +8190,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $value of function count expects array|Countable, list<string>|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Event/Observer/Cron.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $stream of function fclose expects resource, resource|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/File/Csv.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $stream of function fgetcsv expects resource, resource|false given.',

@@ -16,6 +16,15 @@ use Mage_Core_Model_Purifier as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\PurifierTrait;
 
+/**
+ * @phpstan-type PurifierOptions array{
+ *      "allowedAttributes"?: ?array<string>,
+ *      "allowedElements"?: ?array<string>,
+ *      "allowedClasses"?: ?array<string>,
+ *      "allowedStyleProperties"?: ?array<string>,
+ *      "escapeInvalidTags"?: bool
+ *  }
+ */
 final class PurifierTest extends OpenMageTest
 {
     use PurifierTrait;
@@ -88,6 +97,7 @@ final class PurifierTest extends OpenMageTest
     /**
      * @dataProvider providePurify
      * @group Model
+     * @param PurifierOptions $options
      */
     public function testPurify(string $expected, string $input, array $options = []): void
     {
@@ -96,13 +106,7 @@ final class PurifierTest extends OpenMageTest
     }
 
     /**
-     * @param array{
-     *     "allowedAttributes"?: ?array<string>,
-     *     "allowedElements"?: ?array<string>,
-     *     "allowedClasses"?: ?array<string>,
-     *     "allowedStyleProperties"?: ?array<string>,
-     *     "escapeInvalidTags"?: bool
-     * } $options
+     * @param PurifierOptions $options
      */
     private function getSubject(array $options): Subject
     {
