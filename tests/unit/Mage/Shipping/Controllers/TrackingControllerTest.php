@@ -19,7 +19,6 @@ use Mage_Customer_Model_Customer;
 use Mage_Customer_Model_Session;
 use Mage_Shipping_TrackingController as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use ReflectionProperty;
 
@@ -55,9 +54,9 @@ final class TrackingControllerTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideSession
      * @group Controller
      */
-    #[DataProvider('provideSession')]
     public function testInitOrderRequiresTheLoggedInOwner(bool $isLoggedIn, ?int $sessionCustomerId, ?int $loggedInCustomerId, bool $expectOrder): void
     {
         $customer = new Mage_Customer_Model_Customer();

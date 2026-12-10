@@ -22,7 +22,6 @@ use Mage_Sales_Model_Quote_Address;
 use Mage_Sales_Model_Quote_Item;
 use Mage_Sales_Model_Quote_Payment;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
 /**
@@ -117,9 +116,9 @@ final class PaymentFailedEmailTest extends OpenMageTest
      * The helper passes the text variables escaped, which also protects a custom template that prints them with
      * {{var}}, and the default template, which escapes them again, prints them once escaped
      *
+     * @dataProvider provideTemplateText
      * @group Helper
      */
-    #[DataProvider('provideTemplateText')]
     public function testHelperSendsTextVariablesEscaped(?string $templateText): void
     {
         PaymentFailedEmailTemplateFixture::$templateText = $templateText;
@@ -138,9 +137,9 @@ final class PaymentFailedEmailTest extends OpenMageTest
      * Escaping turns invalid UTF-8 into an empty string, so it is replaced first: a failure reason from a gateway
      * that answers in another encoding still reaches the store owner
      *
+     * @dataProvider provideTemplateText
      * @group Helper
      */
-    #[DataProvider('provideTemplateText')]
     public function testHelperKeepsTextWithInvalidUtf8(?string $templateText): void
     {
         PaymentFailedEmailTemplateFixture::$templateText = $templateText;

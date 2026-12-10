@@ -19,15 +19,14 @@ use Mage_Catalog_Model_Product_Type_Abstract;
 use Mage_Catalog_Model_Product_Type_Grouped;
 use Mage_Catalog_Model_Product_Type_Simple;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Group;
 use Varien_Object;
 
 /**
  * A product bought through a grouped product carries the parent in the buy request's super_product_config.
  * The stored product_type option must be the grouped type, never the posted value.
+ *
+ * @group Mage_Catalog
  */
-#[Group('Mage_Catalog')]
 final class AbstractSuperProductConfigTest extends OpenMageTest
 {
     private const CHILD_ID = 910001;
@@ -40,7 +39,9 @@ final class AbstractSuperProductConfigTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[DataProvider('providePostedProductTypes')]
+    /**
+     * @dataProvider providePostedProductTypes
+     */
     public function testGroupedParentStoresTheGroupedType(string $postedType): void
     {
         $this->registerParent(Mage_Catalog_Model_Product_Type_Grouped::TYPE_CODE, [self::CHILD_ID]);

@@ -19,12 +19,17 @@ use Mage_Customer_Model_Customer;
 use Mage_Customer_Model_Session;
 use Mage_Downloadable_DownloadController as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
 /**
  * A link that is not shareable is downloaded only by the customer who is logged in and bought it. A persistent
  * shopping cart sets a customer ID in the session without a login.
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a session or send
+ * headers, which they refuse after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class DownloadControllerTest extends OpenMageTest
 {
@@ -56,9 +61,9 @@ final class DownloadControllerTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideSession
      * @group Controller
      */
-    #[DataProvider('provideSession')]
     public function testLinkRequiresTheLoggedInBuyer(bool $isLoggedIn, ?int $sessionCustomerId, ?int $loggedInCustomerId, string $expectedNotice, bool $expectLogin): void
     {
         $customer = new Mage_Customer_Model_Customer();

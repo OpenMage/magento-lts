@@ -16,7 +16,6 @@ use DOMElement;
 use Mage;
 use Mage_Core_Helper_Translate as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ValueError;
 
 /**
@@ -84,7 +83,9 @@ final class TranslateSanitizeTranslationTest extends OpenMageTest
         yield 'invalid UTF-8' => ['Mage_Page::Search', "\xC3\x28\"x\"", '?(“x”'];
     }
 
-    #[DataProvider('provideTranslations')]
+    /**
+     * @dataProvider provideTranslations
+     */
     public function testSanitizeTranslation(string $original, string $translation, string $expected): void
     {
         self::assertSame($expected, $this->getSubject()->sanitizeTranslation($original, $translation));
@@ -92,8 +93,9 @@ final class TranslateSanitizeTranslationTest extends OpenMageTest
 
     /**
      * Rows that were sanitized when saved are sanitized again when loaded, and must come out the same
+     *
+     * @dataProvider provideTranslations
      */
-    #[DataProvider('provideTranslations')]
     public function testSanitizeTranslationIsStable(string $original, string $translation): void
     {
         $subject = $this->getSubject();
@@ -130,8 +132,9 @@ final class TranslateSanitizeTranslationTest extends OpenMageTest
     /**
      * Printed inside a double- or single-quoted attribute, the translation stays inside it, and the attribute value
      * the browser decodes contains no quote that could end a JavaScript string in an event handler
+     *
+     * @dataProvider provideAttributeBreakouts
      */
-    #[DataProvider('provideAttributeBreakouts')]
     public function testTranslationStaysInsideTheAttribute(string $translation): void
     {
         $this->assertStaysInsideTheAttribute($this->getSubject()->sanitizeTranslation('Mage_Page::Account', $translation));
@@ -171,8 +174,9 @@ final class TranslateSanitizeTranslationTest extends OpenMageTest
      *
      * A translation of a string with conversions is safe even when its caller formats it with sprintf() itself. One of
      * a string without conversions is formatted only by Mage_Core_Model_Translate::translate(), which escapes "%c".
+     *
+     * @dataProvider provideFormattedBreakouts
      */
-    #[DataProvider('provideFormattedBreakouts')]
     public function testFormattedTranslationStaysInsideTheAttributeAndString(string $translation): void
     {
         $subject = $this->getSubject();

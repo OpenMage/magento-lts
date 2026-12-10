@@ -18,7 +18,6 @@ use Mage_Core_Model_Store;
 use Mage_Core_Model_Url as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\UrlTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
 final class UrlTest extends OpenMageTest
@@ -53,9 +52,9 @@ final class UrlTest extends OpenMageTest
     /**
      * Only a Referer on a store domain is own origin: a request without one has no known origin
      *
+     * @dataProvider provideIsOwnOriginUrl
      * @group Model
      */
-    #[DataProvider('provideIsOwnOriginUrl')]
     public function testIsOwnOriginUrl(bool $expected, ?string $referer): void
     {
         $property = new ReflectionProperty(Mage_Core_Model_App::class, '_stores');

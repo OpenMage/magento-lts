@@ -28,6 +28,12 @@ use ReflectionProperty;
 /**
  * Only a customer who is logged in can authorize an OAuth token. A persistent shopping cart sets a customer ID in
  * the session without a login.
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a session or send
+ * headers, which they refuse after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class AuthorizeControllerTest extends OpenMageTest
 {
@@ -38,6 +44,8 @@ final class AuthorizeControllerTest extends OpenMageTest
      */
     private array $previousClassNameCache = [];
 
+    private ?string $previousActionName = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -47,10 +55,15 @@ final class AuthorizeControllerTest extends OpenMageTest
         $override['global/models']['oauth']['server'] = AuthorizeControllerTestServerFixture::class;
         $cache->setValue(Mage::getConfig(), $override);
         AuthorizeControllerTestServerFixture::$authorized = [];
+        // the OAuth helper reads the action name of the app request, and PHPUnit 9 fails on the deprecation that a
+        // null action name raises there
+        $this->previousActionName = Mage::app()->getRequest()->getActionName();
+        Mage::app()->getRequest()->setActionName('confirm');
     }
 
     protected function tearDown(): void
     {
+        Mage::app()->getRequest()->setActionName($this->previousActionName);
         (new ReflectionProperty(Mage_Core_Model_Config::class, '_classNameCache'))
             ->setValue(Mage::getConfig(), $this->previousClassNameCache);
         Mage::unregister(self::CUSTOMER_SESSION_KEY);

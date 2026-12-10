@@ -25,7 +25,6 @@ use Mage_Wishlist_Model_Session;
 use Mage_Wishlist_Model_Wishlist;
 use Mage_Wishlist_SharedController as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 
 /**
@@ -75,9 +74,9 @@ final class SharedControllerTest extends OpenMageTest
     /**
      * The owner is sent to their own wishlist, anybody else sees the shared one
      *
+     * @dataProvider provideSession
      * @group Controller
      */
-    #[DataProvider('provideSession')]
     public function testIndexRedirectsOnlyTheLoggedInOwner(bool $isLoggedIn, ?int $sessionCustomerId, bool $isOwner): void
     {
         $this->registerCustomerSession($isLoggedIn, $sessionCustomerId);
@@ -97,9 +96,9 @@ final class SharedControllerTest extends OpenMageTest
      * Adding all items to the cart returns the owner to their own wishlist (and removes the items from it), and
      * anybody else to the shared one
      *
+     * @dataProvider provideSession
      * @group Controller
      */
-    #[DataProvider('provideSession')]
     public function testAllcartTreatsOnlyTheLoggedInOwnerAsOwner(bool $isLoggedIn, ?int $sessionCustomerId, bool $isOwner): void
     {
         $this->registerCustomerSession($isLoggedIn, $sessionCustomerId);
@@ -140,10 +139,10 @@ final class SharedControllerTest extends OpenMageTest
      * A request without the visitor's form key, such as a cross-site request or the link in the wishlist sharing
      * email, is sent to the shared wishlist page and adds nothing to the cart
      *
+     * @dataProvider provideRequestWithoutValidFormKey
      * @param 'allcart'|'cart' $action
      * @group Controller
      */
-    #[DataProvider('provideRequestWithoutValidFormKey')]
     public function testAddToCartWithoutFormKeyShowsTheSharedWishlist(string $action, ?string $formKey): void
     {
         $cart = $this->createPartialMock(Mage_Checkout_Model_Cart::class, ['save', 'addProduct']);
@@ -180,10 +179,10 @@ final class SharedControllerTest extends OpenMageTest
     /**
      * Without a form key, a code that names no shared wishlist is still not found
      *
+     * @dataProvider provideAction
      * @param 'allcart'|'cart' $action
      * @group Controller
      */
-    #[DataProvider('provideAction')]
     public function testAddToCartWithoutFormKeyForUnknownWishlistIsNotFound(string $action): void
     {
         $controller = $this->createController(['_getWishlist', '_redirectUrl', '_forward']);

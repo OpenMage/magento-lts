@@ -16,7 +16,6 @@ use Mage;
 use Mage_Adminhtml_CustomerController as Subject;
 use Mage_Core_Controller_Request_Http;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -28,10 +27,10 @@ use ReflectionProperty;
 final class CustomerControllerTest extends OpenMageTest
 {
     /**
+     * @dataProvider provideViewFileDirectory
      * @covers Mage_Adminhtml_CustomerController::getViewFileDirectory()
      * @group Controller
      */
-    #[DataProvider('provideViewFileDirectory')]
     public function testGetViewFileDirectory(mixed $entity, ?string $expectedDirectory): void
     {
         $subject = (new ReflectionClass(Subject::class))->newInstanceWithoutConstructor();

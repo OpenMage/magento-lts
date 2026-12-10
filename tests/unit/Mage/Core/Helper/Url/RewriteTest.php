@@ -17,7 +17,6 @@ use Mage_Core_Helper_Url_Rewrite as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Helper\Url\RewriteTrait;
 use Override;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 final class RewriteTest extends OpenMageTest
 {
@@ -33,10 +32,10 @@ final class RewriteTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideValidRequestPath
      * @covers Mage_Core_Helper_Url_Rewrite::validateRequestPath()
      * @group Helper
      */
-    #[DataProvider('provideValidRequestPath')]
     public function testValidateRequestPathAccepts(string $requestPath): void
     {
         self::assertTrue(self::$subject->validateRequestPath($requestPath));
@@ -47,10 +46,10 @@ final class RewriteTest extends OpenMageTest
      * A request path is printed into storefront HTML, often inside an attribute: a character reference there turns
      * into the character it stands for before any script reads the URL.
      *
+     * @dataProvider provideInvalidRequestPath
      * @covers Mage_Core_Helper_Url_Rewrite::validateRequestPath()
      * @group Helper
      */
-    #[DataProvider('provideInvalidRequestPath')]
     public function testValidateRequestPathRefusesCharacters(string $requestPath): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -61,10 +60,10 @@ final class RewriteTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideInvalidRequestPath
      * @covers Mage_Core_Helper_Url_Rewrite::validateSuffix()
      * @group Helper
      */
-    #[DataProvider('provideInvalidRequestPath')]
     public function testValidateSuffixRefusesCharacters(string $suffix): void
     {
         $this->expectException(Mage_Core_Exception::class);

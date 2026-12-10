@@ -95,9 +95,9 @@ final class StorageTest extends OpenMageTest
      * The web server serves existing media files without get.php, so each media directory that get.php refuses
      * must also be denied by the shipped Apache and sample nginx configurations.
      *
+     * @dataProvider provideScriptDeniedResources
      * @group Model
      */
-    #[DataProvider('provideScriptDeniedResources')]
     public function testScriptDeniedResourceIsDeniedByWebServer(string $resource): void
     {
         $htaccess = Mage::getBaseDir('media') . DS . $resource . DS . '.htaccess';

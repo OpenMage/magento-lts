@@ -18,8 +18,6 @@ use Mage_Core_Model_Store;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\Session\SessionIdFromUrlTrait;
 use OpenMage\Tests\Unit\Traits\SeparateProcessErrorHandlerTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use ReflectionProperty;
 
 /**
@@ -41,9 +39,9 @@ final class SessionIdFromUrlTest extends OpenMageTest
     private string $saveMethod = 'files';
 
     /**
+     * @dataProvider provideCanAdoptSessionIdFromUrl
      * @param array<string, bool> $sessionHosts
      */
-    #[DataProvider('provideCanAdoptSessionIdFromUrl')]
     public function testCanAdoptSessionIdFromUrl(bool $expected, array $sessionHosts, string $refererHost, string $currentHost): void
     {
         self::assertSame($expected, $this->createSession()->canAdoptSessionIdFromUrl($sessionHosts, $refererHost, $currentHost));
@@ -52,10 +50,11 @@ final class SessionIdFromUrlTest extends OpenMageTest
     /**
      * Runs real PHP sessions with the files save handler, so each case gets its own process
      *
+     * @dataProvider provideStartWithSessionIdFromUrl
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      * @param 'cookie'|'new'|'url' $expected
      */
-    #[DataProvider('provideStartWithSessionIdFromUrl')]
-    #[RunInSeparateProcess]
     public function testStartWithSessionIdFromUrl(
         string $expected,
         string $currentHost,
@@ -90,8 +89,10 @@ final class SessionIdFromUrlTest extends OpenMageTest
 
     /**
      * Login, logout and opening a password reset link renew the session id: the new id is carried over again
+     *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      */
-    #[RunInSeparateProcess]
     public function testRenewedSessionIsCarriedOverAgain(): void
     {
         $this->addStores(['a.example', 'b.example']);
@@ -117,8 +118,10 @@ final class SessionIdFromUrlTest extends OpenMageTest
 
     /**
      * The cookie on the other host expires sooner than the session when the browser stays on the first host
+     *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      */
-    #[RunInSeparateProcess]
     public function testSessionIsCarriedOverAgainWhenItsCookieOnTheCurrentHostLapsed(): void
     {
         $this->addStores(['a.example', 'b.example']);
@@ -137,9 +140,11 @@ final class SessionIdFromUrlTest extends OpenMageTest
     /**
      * A refused id the server never issued must not leave a session behind, and a link on the same host is not
      * even opened
+     *
+     * @dataProvider provideRefusedSessionIdIsNotStored
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      */
-    #[DataProvider('provideRefusedSessionIdIsNotStored')]
-    #[RunInSeparateProcess]
     public function testRefusedSessionIdIsNotStored(string $currentHost, string $referer): void
     {
         $this->addStores(['a.example', 'b.example']);
@@ -154,8 +159,10 @@ final class SessionIdFromUrlTest extends OpenMageTest
     /**
      * Save handlers that lock a session (Redis) release the lock only when it is written: a refused session
      * must be written back unchanged, and a refused id that did not exist must be removed again
+     *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      */
-    #[RunInSeparateProcess]
     public function testRefusedSessionIsReleasedByLockingSaveHandler(): void
     {
         $this->saveMethod = 'user';
@@ -182,10 +189,11 @@ final class SessionIdFromUrlTest extends OpenMageTest
      * that a handler that keeps state of the session it wrote (Cm_RedisSession keeps its lifetime) does not apply
      * the refused session's state to it
      *
+     * @dataProvider provideStatefulSaveMethod
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      * @param 'redis'|'user' $saveMethod
      */
-    #[DataProvider('provideStatefulSaveMethod')]
-    #[RunInSeparateProcess]
     public function testSessionAfterARefusedSessionGetsItsOwnSaveHandler(string $saveMethod): void
     {
         $this->saveMethod = $saveMethod;
@@ -213,8 +221,9 @@ final class SessionIdFromUrlTest extends OpenMageTest
 
     /**
      * A session id is put only into links to another host, where start() can carry the session over
+     *
+     * @dataProvider provideGetSessionIdForHost
      */
-    #[DataProvider('provideGetSessionIdForHost')]
     public function testGetSessionIdForHost(string $expected, string $url): void
     {
         $cache = new ReflectionProperty(Subject::class, '_urlHostCache');
@@ -242,7 +251,10 @@ final class SessionIdFromUrlTest extends OpenMageTest
         self::assertSame($expected, $result);
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
     public function testSessionIdInUrlMustBeAString(): void
     {
         $this->addStores(['a.example', 'b.example']);
@@ -288,6 +300,8 @@ final class SessionIdFromUrlTest extends OpenMageTest
         // PHP reads the session cookie from the request, not from a $_COOKIE assigned later, so pass it as the id
         session_id($cookieSessionId ?? '');
         $_SERVER['HTTP_HOST'] = $host;
+        // PHPUnit 9 turns the warning about a missing port into an error when the store builds its URLs
+        $_SERVER['SERVER_PORT'] = '80';
         unset($_SERVER['HTTP_REFERER'], $_SERVER['HTTPS']);
         if ($referer !== null) {
             $_SERVER['HTTP_REFERER'] = $referer;

@@ -34,7 +34,6 @@ use Mage_Wishlist_Model_Item;
 use Mage_Wishlist_Model_Wishlist;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Model\Sales\Order\CreateTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionMethod;
 use Varien_Object;
@@ -114,9 +113,9 @@ final class CreateTest extends OpenMageTest
     /**
      * The order comment sets only the customer note: a posted quote id, store, customer or total is ignored.
      *
+     * @dataProvider provideUnofferedCommentKeys
      * @group Model
      */
-    #[DataProvider('provideUnofferedCommentKeys')]
     public function testImportPostDataCopiesOnlyTheCustomerNoteOntoTheQuote(string $key, mixed $value): void
     {
         $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, []);
@@ -180,9 +179,9 @@ final class CreateTest extends OpenMageTest
     /**
      * A posted address sets only the form's fields: a posted address id, quote id or total is ignored.
      *
+     * @dataProvider provideUnofferedAddressKeys
      * @group Model
      */
-    #[DataProvider('provideUnofferedAddressKeys')]
     public function testSetBillingAddressCopiesOnlyTheFormFields(string $key, mixed $value): void
     {
         $billingAddress = null;
@@ -232,9 +231,9 @@ final class CreateTest extends OpenMageTest
     /**
      * Posted payment data goes through the method's assignData(): record ids and gateway state are ignored.
      *
+     * @dataProvider provideInternalPaymentKeys
      * @group Model
      */
-    #[DataProvider('provideInternalPaymentKeys')]
     public function testAssignPaymentDataIgnoresInternalKeys(string $key, mixed $value): void
     {
         $payment = Mage::getModel('sales/quote_payment');
@@ -397,9 +396,9 @@ final class CreateTest extends OpenMageTest
     /**
      * createOrder() collects the totals only when a change asked for it and they were not collected since.
      *
+     * @dataProvider providePendingTotals
      * @group Model
      */
-    #[DataProvider('providePendingTotals')]
     public function testCollectPendingTotals(bool $needCollect, bool $collected, bool $expected): void
     {
         $quote = $this->createQuote(['collectTotals']);
@@ -458,9 +457,9 @@ final class CreateTest extends OpenMageTest
     /**
      * The customer address id of a posted address is checked against the customer of the order, not a mock.
      *
+     * @dataProvider provideSessionCustomerAddressIds
      * @group Model
      */
-    #[DataProvider('provideSessionCustomerAddressIds')]
     public function testIsSessionCustomerAddress(int $customerId, mixed $addressId, bool $expected): void
     {
         $addressCustomers = ['5' => 12, '77' => 13];
@@ -491,6 +490,8 @@ final class CreateTest extends OpenMageTest
     /**
      * A posted address keeps the fields of the order create page's address form.
      *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      * @group Model
      */
     public function testAddressPostDataKeysAreTheAddressFormFields(): void
@@ -516,9 +517,9 @@ final class CreateTest extends OpenMageTest
     /**
      * The sidebar adds an order item only from the customer's own orders or the order being edited or reordered.
      *
+     * @dataProvider provideSidebarOrderItems
      * @group Model
      */
-    #[DataProvider('provideSidebarOrderItems')]
     public function testApplySidebarDataAddsOnlyOrderItemsOfTheSession(
         int $customerId,
         int $editedOrderId,
@@ -550,9 +551,9 @@ final class CreateTest extends OpenMageTest
     /**
      * The sidebar adds a wishlist item only from the wishlist of the customer the order is for.
      *
+     * @dataProvider provideSidebarWishlistItems
      * @group Model
      */
-    #[DataProvider('provideSidebarWishlistItems')]
     public function testApplySidebarDataAddsOnlyItemsOfTheCustomersWishlist(
         int $customerId,
         int $wishlistId,
@@ -574,9 +575,9 @@ final class CreateTest extends OpenMageTest
     /**
      * The sidebar removes a wishlist item only from the wishlist of the customer the order is for.
      *
+     * @dataProvider provideSidebarWishlistItems
      * @group Model
      */
-    #[DataProvider('provideSidebarWishlistItems')]
     public function testApplySidebarDataRemovesOnlyItemsOfTheCustomersWishlist(
         int $customerId,
         int $wishlistId,
@@ -596,9 +597,9 @@ final class CreateTest extends OpenMageTest
     /**
      * The sidebar removes a product comparison item only from the list of the customer the order is for.
      *
+     * @dataProvider provideSidebarCompareItems
      * @group Model
      */
-    #[DataProvider('provideSidebarCompareItems')]
     public function testApplySidebarDataRemovesOnlyCompareItemsOfTheCustomer(
         int $customerId,
         int $itemId,
@@ -638,10 +639,10 @@ final class CreateTest extends OpenMageTest
      * returned) and leaves the old order's payment authorization alone. Once the new order was submitted, its
      * payment is voided after the rollback.
      *
+     * @dataProvider provideFailingOrderEditSteps
      * @param list<string> $expectedCalls
      * @group Model
      */
-    #[DataProvider('provideFailingOrderEditSteps')]
     public function testCreateOrderRollsBackAFailedEdit(string $failingStep, array $expectedCalls): void
     {
         $calls = [];

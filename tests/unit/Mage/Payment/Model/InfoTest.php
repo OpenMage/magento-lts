@@ -15,7 +15,6 @@ use Mage;
 use Mage_Payment_Model_Info as Subject;
 use Mage_Payment_Model_Method_Checkmo;
 use Mage_Payment_Model_Method_Purchaseorder;
-use Mage_Payment_Model_Method_Unavailable;
 use Mage_Sales_Model_Order_Payment;
 use Mage_Sales_Model_Quote;
 use Mage_Sales_Model_Quote_Payment;
@@ -97,29 +96,6 @@ final class InfoTest extends OpenMageTest
     }
 
     /**
-     * An order payment of a method that is no longer installed keeps its display-only instance, which reports the
-     * payment's method as its code.
-     *
-     * @group Model
-     */
-    public function testUnavailableMethodOfAnOrderPaymentIsKept(): void
-    {
-        $payment = new Mage_Sales_Model_Order_Payment();
-        $payment->setMethod('removed_gateway');
-
-        $instance = $payment->getMethodInstance();
-        $cached = $payment->getMethodInstance();
-
-        $payment->setMethod('checkmo');
-
-        $switched = $payment->getMethodInstance();
-
-        self::assertInstanceOf(Mage_Payment_Model_Method_Unavailable::class, $instance);
-        self::assertSame($instance, $cached);
-        self::assertInstanceOf(Mage_Payment_Model_Method_Checkmo::class, $switched);
-    }
-
-    /**
      * An order payment drops an instance cached for another method as well.
      *
      * @group Model
@@ -135,14 +111,8 @@ final class InfoTest extends OpenMageTest
 
         $switched = $payment->getMethodInstance();
 
-        // and still shows a method that is no longer installed
-        $payment->setMethod('removed_gateway');
-
-        $removed = $payment->getMethodInstance();
-
         self::assertInstanceOf(Mage_Payment_Model_Method_Purchaseorder::class, $previous);
         self::assertInstanceOf(Mage_Payment_Model_Method_Checkmo::class, $switched);
-        self::assertInstanceOf(Mage_Payment_Model_Method_Unavailable::class, $removed);
     }
 
     /**

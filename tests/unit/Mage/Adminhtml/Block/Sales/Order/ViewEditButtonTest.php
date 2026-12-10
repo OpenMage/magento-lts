@@ -20,14 +20,18 @@ use Mage_Sales_Model_Order;
 use Mage_Sales_Model_Resource_Order;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Override;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The Edit button of the admin order view names the order's non-editable product types in a confirm() call
  * inside its onclick attribute. The product type is stored order item data.
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a session or send
+ * headers, which they refuse after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
+ * @group Mage_Adminhtml
  */
-#[Group('Mage_Adminhtml')]
 final class ViewEditButtonTest extends OpenMageTest
 {
     private const PAYLOAD_ATTRIBUTE = 'x"><img src=x onerror=alert(1)>';
@@ -56,8 +60,9 @@ final class ViewEditButtonTest extends OpenMageTest
     /**
      * The rendered button carries one onclick attribute whose decoded value is the expected script, and the
      * stored type code is not part of the page.
+     *
+     * @dataProvider provideStoredProductTypes
      */
-    #[DataProvider('provideStoredProductTypes')]
     public function testEditButtonDoesNotPrintStoredProductType(string $storedType): void
     {
         $subject = $this->createSubject([$storedType => 1]);
@@ -86,8 +91,9 @@ final class ViewEditButtonTest extends OpenMageTest
 
     /**
      * The message is escaped for the string literal and then for the attribute, whatever text it holds
+     *
+     * @dataProvider provideStoredProductTypes
      */
-    #[DataProvider('provideStoredProductTypes')]
     public function testEditButtonMessageReachesTheScriptAsText(string $typeLabel): void
     {
         $subject = $this->createSubject(['custom' => 1], [$typeLabel]);

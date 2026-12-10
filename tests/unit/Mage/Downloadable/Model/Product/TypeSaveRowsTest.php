@@ -195,9 +195,9 @@ final class TypeSaveRowsTest extends OpenMageTest
     /**
      * A URL whose host downloads refuse is refused on save with the reason, instead of failing every download
      *
+     * @dataProvider provideRefusedHostForms
      * @param array<string, mixed> $data
      */
-    #[DataProvider('provideRefusedHostForms')]
     public function testHostInAFormDownloadsRefuseIsRefusedOnSave(array $data): void
     {
         try {

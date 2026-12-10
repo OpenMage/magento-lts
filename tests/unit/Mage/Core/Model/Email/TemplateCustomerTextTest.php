@@ -14,7 +14,6 @@ namespace OpenMage\Tests\Unit\Mage\Core\Model\Email;
 use Mage;
 use Mage_Core_Model_Email_Template;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Varien_Object;
 
 /**
@@ -51,14 +50,17 @@ final class TemplateCustomerTextTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideTemplates
      * @param array<string, mixed> $variables
      */
-    #[DataProvider('provideTemplates')]
     public function testCustomerTextIsEscapedOnce(string $templateId, string $variable, array $variables): void
     {
         $template = Mage::getModel('core/email_template');
         self::assertInstanceOf(Mage_Core_Model_Email_Template::class, $template);
         $template->loadDefault($templateId, 'en_US');
+        // 20.18 renders the {{layout}} blocks of an email, such as the order items and totals, which need a real
+        // order; they print none of the text this test checks
+        $template->setTemplateText((string) preg_replace('/\{\{layout [^}]*\}\}/', '', (string) $template->getTemplateText()));
 
         $body = (string) $template->getProcessedTemplate($variables + ['store' => Mage::app()->getStore()]);
 

@@ -12,6 +12,8 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Checkout\Model\Type;
 
 use Generator;
+use Mage_Checkout_Model_Type_Onepage;
+use Mage_Sales_Model_Quote;
 
 trait OnepageTrait
 {

@@ -16,7 +16,6 @@ use Mage_Customer_Model_Attribute;
 use Mage_Eav_Model_Attribute_Data_File as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Eav\Model\Attribute\Data\FileTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 final class FileTest extends OpenMageTest
 {
@@ -26,10 +25,10 @@ final class FileTest extends OpenMageTest
      * A file attribute without an allow-list refuses the types a browser runs as an active document; an attribute
      * that lists such a type keeps accepting it.
      *
+     * @dataProvider provideUploadExtension
      * @covers Mage_Eav_Model_Attribute_Data_File::validateValue()
      * @group Model
      */
-    #[DataProvider('provideUploadExtension')]
     public function testValidateValueRefusesActiveContentWithoutAllowList(string $fileName, ?string $allowList, string $expectedError): void
     {
         $attribute = new Mage_Customer_Model_Attribute();

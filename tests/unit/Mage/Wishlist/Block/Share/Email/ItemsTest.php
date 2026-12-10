@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Wishlist\Block\Share\Email;
 
 use ArrayIterator;
-use Closure;
 use Mage;
 use Mage_Catalog_Helper_Image;
 use Mage_Catalog_Model_Product;
@@ -24,13 +23,17 @@ use Mage_Wishlist_Model_Resource_Item_Collection;
 use Mage_Wishlist_Model_Wishlist;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Wishlist\Block\Share\Email\ItemsTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 
 /**
  * The wishlist sharing email is rendered in the sharing customer's session and mailed to other people, so it must not
  * carry that session's form key. Its "Add to Cart" links lead to the shared wishlist page.
+ *
+ * Each test runs in its own process: PHPUnit 9 prints progress before the tests start a session or send
+ * headers, which they refuse after output.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class ItemsTest extends OpenMageTest
 {
@@ -40,7 +43,7 @@ final class ItemsTest extends OpenMageTest
 
     private const SHARING_CODE = '0123456789abcdef0123456789abcdef';
 
-    /** Set by the tests that run with #[RunInSeparateProcess] */
+    /** Set by the tests that render a template */
     private bool $inSeparateProcess = false;
 
     protected function setUp(): void
@@ -80,9 +83,10 @@ final class ItemsTest extends OpenMageTest
     /**
      * The rendered items carry no form key, and their "Add to Cart" links lead to the shared wishlist page
      *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      * @group Block
      */
-    #[RunInSeparateProcess]
     public function testRenderedItemsCarryNoFormKey(): void
     {
         $this->inSeparateProcess = true;
@@ -120,12 +124,13 @@ final class ItemsTest extends OpenMageTest
     /**
      * No URL the email block builds carries the form key, also those the stock template does not use
      *
+     * @dataProvider provideUrlGetters
      * @group Block
      */
-    #[DataProvider('provideUrlGetters')]
-    public function testUrlsCarryNoFormKey(Closure $getter): void
+    public function testUrlsCarryNoFormKey(string $getter): void
     {
-        $url = $getter($this->createSubject(), $this->createProduct());
+        // the data provider names the getter: closures cannot be passed to a test in a separate process
+        $url = $this->createSubject()->{$getter}($this->createProduct());
 
         self::assertIsString($url);
         self::assertNotSame('', $url);

@@ -13,7 +13,6 @@ namespace OpenMage\Tests\Unit\Mage\Core\Model\Resource\Translate;
 
 use Mage_Core_Model_Resource_Translate_String;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Magento_Db_Adapter_Pdo_Mysql;
 use Varien_Db_Select;
 
@@ -37,7 +36,9 @@ final class StringSaveTranslateTest extends OpenMageTest
         yield 'same translation' => ['Mage_Page::Account', 'Konto', 'Konto', 'none'];
     }
 
-    #[DataProvider('provideSaves')]
+    /**
+     * @dataProvider provideSaves
+     */
     public function testSaveTranslate(string $string, string $saved, string $translate, string $expected): void
     {
         $adapter = $this->getMockBuilder(Magento_Db_Adapter_Pdo_Mysql::class)

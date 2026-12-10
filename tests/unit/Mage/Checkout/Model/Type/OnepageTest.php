@@ -23,7 +23,6 @@ use Mage_Sales_Model_Service_Quote;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Checkout\Model\Type\OnepageTrait;
 use OpenMage\Tests\Unit\Traits\ShippingRatesTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionProperty;
 
@@ -66,9 +65,9 @@ final class OnepageTest extends OpenMageTest
     /**
      * Only "guest" and "register" can be chosen, and "guest" only where guest checkout is allowed
      *
+     * @dataProvider provideCheckoutMethods
      * @group Model
      */
-    #[DataProvider('provideCheckoutMethods')]
     public function testSaveCheckoutMethodAcceptsOnlyGuestAndRegister(mixed $method, bool $guestAllowed, ?string $error): void
     {
         $quote = $this->createQuote(['checkout_method' => 'previous']);
@@ -155,7 +154,7 @@ final class OnepageTest extends OpenMageTest
         $billing = new Mage_Sales_Model_Quote_Address();
         $billing->setEmail('guest@example.com');
 
-        $quote = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, [
+        $quote = $this->createPartialMockReturning(Mage_Sales_Model_Quote::class, [
             'getId'                 => self::QUOTE_ID,
             'validateMinimumAmount' => true,
             'getBillingAddress'     => $billing,
@@ -183,11 +182,11 @@ final class OnepageTest extends OpenMageTest
      * The order is placed only as a guest or a new customer, and only with the checkout method the billing
      * information was saved under
      *
+     * @dataProvider provideValidateCheckoutMethod
      * @param array<string, int|string>      $quoteData
      * @param null|array<int, string>|string $billingMethod
      * @group Model
      */
-    #[DataProvider('provideValidateCheckoutMethod')]
     public function testValidateRefusesMethodNotSavedWithBilling(
         array $quoteData,
         bool $isLoggedIn,
@@ -223,7 +222,7 @@ final class OnepageTest extends OpenMageTest
      */
     private function createQuote(array $data): Mage_Sales_Model_Quote&MockObject
     {
-        $quote = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, [
+        $quote = $this->createPartialMockReturning(Mage_Sales_Model_Quote::class, [
             'getId' => self::QUOTE_ID,
             'save'  => self::WILL_RETURN_SELF,
         ]);
@@ -237,7 +236,7 @@ final class OnepageTest extends OpenMageTest
      */
     private function createCheckoutSession(null|array|string $billingMethod = null): Mage_Checkout_Model_Session&MockObject
     {
-        $checkout = $this->getMockWithCalledMethods(Mage_Checkout_Model_Session::class, [], null);
+        $checkout = $this->createPartialMockReturning(Mage_Checkout_Model_Session::class, [], null);
         if (is_string($billingMethod)) {
             $checkout->setData('billing_checkout_method', [self::QUOTE_ID => $billingMethod]);
         } elseif (is_array($billingMethod)) {
@@ -257,14 +256,14 @@ final class OnepageTest extends OpenMageTest
         bool $guestAllowed,
         array $methods = [],
     ): Subject {
-        $customerSession = $this->getMockWithCalledMethods(Mage_Customer_Model_Session::class, [
+        $customerSession = $this->createPartialMockReturning(Mage_Customer_Model_Session::class, [
             'isLoggedIn' => $isLoggedIn,
         ]);
-        $helper = $this->getMockWithCalledMethods(Mage_Checkout_Helper_Data::class, [
+        $helper = $this->createPartialMockReturning(Mage_Checkout_Helper_Data::class, [
             'isAllowedGuestCheckout' => $guestAllowed,
         ]);
 
-        $subject = $this->getMockWithCalledMethods(Subject::class, [
+        $subject = $this->createPartialMockReturning(Subject::class, [
             'getQuote'           => $quote,
             'getCheckout'        => $checkout,
             'getCustomerSession' => $customerSession,
@@ -272,5 +271,27 @@ final class OnepageTest extends OpenMageTest
         (new ReflectionProperty(Subject::class, '_helper'))->setValue($subject, $helper);
 
         return $subject;
+    }
+
+    /**
+     * A mock that skips the constructor (which needs an installed store) and returns the given values
+     *
+     * @template T of object
+     * @param  class-string<T>      $class
+     * @param  array<string, mixed> $methods
+     * @return MockObject&T
+     */
+    private function createPartialMockReturning(string $class, array $methods, ?bool $expectOnce = false): MockObject
+    {
+        $mock = $this->createPartialMock($class, array_keys($methods));
+        if ($expectOnce === null) {
+            return $mock;
+        }
+
+        foreach ($methods as $method => $value) {
+            $mock->method($method)->willReturn($value);
+        }
+
+        return $mock;
     }
 }

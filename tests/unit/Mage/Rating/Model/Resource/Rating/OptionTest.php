@@ -17,7 +17,6 @@ use Mage_Rating_Model_Rating_Option;
 use Mage_Rating_Model_Resource_Rating_Option as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Rating\Model\Resource\Rating\OptionTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Varien_Db_Adapter_Pdo_Mysql;
 
 final class OptionTest extends OpenMageTest
@@ -36,9 +35,9 @@ final class OptionTest extends OpenMageTest
      * A vote without a customer id belongs to the customer who is logged in, never to the customer whose ID a
      * persistent shopping cart sets in the session without a login
      *
+     * @dataProvider provideAddVoteCustomerId
      * @group Model
      */
-    #[DataProvider('provideAddVoteCustomerId')]
     public function testAddVoteCustomerId(?int $expected, ?int $voteCustomerId, bool $isLoggedIn, ?int $sessionCustomerId): void
     {
         $session = $this->createPartialMock(Mage_Customer_Model_Session::class, ['isLoggedIn', 'getCustomerId', 'getId']);

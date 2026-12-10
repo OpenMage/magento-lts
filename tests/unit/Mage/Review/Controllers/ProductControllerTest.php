@@ -21,7 +21,6 @@ use Mage_Customer_Model_Session;
 use Mage_Review_Model_Session;
 use Mage_Review_ProductController as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
 /**
@@ -68,9 +67,9 @@ final class ProductControllerTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideSession
      * @group Controller
      */
-    #[DataProvider('provideSession')]
     public function testPostSavesReviewAndVotesForTheLoggedInCustomerOnly(bool $isLoggedIn, ?int $sessionCustomerId, ?int $expectedCustomerId): void
     {
         $customerSession = $this->createPartialMock(Mage_Customer_Model_Session::class, ['isLoggedIn', 'getCustomerId', 'getId']);

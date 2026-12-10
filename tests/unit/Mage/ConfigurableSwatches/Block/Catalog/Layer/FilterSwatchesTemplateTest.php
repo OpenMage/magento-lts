@@ -18,17 +18,16 @@ use Mage_Catalog_Model_Layer_Filter_Item;
 use Mage_ConfigurableSwatches_Helper_Productimg;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Override;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * The rwd layered navigation swatch template prints each option label, as image alt and title text or, for an
  * option without a swatch image, as the link text. Rendering a template sets up the frontend design, so each test
  * gets its own process.
+ *
+ * @group Mage_ConfigurableSwatches
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
-#[Group('Mage_ConfigurableSwatches')]
-#[RunTestsInSeparateProcesses]
 final class FilterSwatchesTemplateTest extends OpenMageTest
 {
     private const LABEL = 'Red "<img src=x onerror=alert(1)>"';
@@ -53,7 +52,9 @@ final class FilterSwatchesTemplateTest extends OpenMageTest
         yield 'option with a swatch image' => ['https://example.com/media/swatch.png'];
     }
 
-    #[DataProvider('provideSwatchUrls')]
+    /**
+     * @dataProvider provideSwatchUrls
+     */
     public function testOptionLabelIsEscaped(string $swatchUrl): void
     {
         $productimg = $this->createMock(Mage_ConfigurableSwatches_Helper_Productimg::class);

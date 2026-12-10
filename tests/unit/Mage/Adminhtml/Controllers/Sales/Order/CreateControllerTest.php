@@ -16,7 +16,6 @@ use Mage_Adminhtml_Model_Session_Quote;
 use Mage_Adminhtml_Sales_Order_CreateController as Subject;
 use Mage_Sales_Model_Quote_Item;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 final class CreateControllerTest extends OpenMageTest
@@ -24,9 +23,9 @@ final class CreateControllerTest extends OpenMageTest
     /**
      * The configure dialog of the order items shows only an item of the order being built.
      *
+     * @dataProvider provideQuoteItems
      * @group Controller
      */
-    #[DataProvider('provideQuoteItems')]
     public function testIsSessionQuoteItem(int $sessionQuoteId, int $itemQuoteId, bool $expected): void
     {
         $session = $this->createPartialMock(Mage_Adminhtml_Model_Session_Quote::class, []);

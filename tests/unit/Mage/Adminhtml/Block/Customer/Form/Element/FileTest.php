@@ -18,7 +18,6 @@ use Mage_Customer_Model_Attribute;
 use Mage_Eav_Model_Entity_Type;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\Customer\Form\Element\FileTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
 final class FileTest extends OpenMageTest
@@ -29,11 +28,11 @@ final class FileTest extends OpenMageTest
      * The viewfile URL names the entity type of an attribute that does not belong to the customer, so that the
      * file is read from the media directory of that entity type
      *
+     * @dataProvider providePreviewUrlParams
      * @covers Mage_Adminhtml_Block_Customer_Form_Element_File::getPreviewUrlParams()
      * @group Block
      * @param array<string, string> $expectedExtra
      */
-    #[DataProvider('providePreviewUrlParams')]
     public function testPreviewUrlParamsNameTheEntityType(array $expectedExtra, ?string $entityTypeCode): void
     {
         $value = '/a/b/file.pdf';

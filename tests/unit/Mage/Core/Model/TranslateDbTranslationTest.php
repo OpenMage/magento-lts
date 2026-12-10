@@ -24,8 +24,6 @@ use Mage_Core_Model_Translate_Expr;
 use Mage_Page_Block_Html_Header;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\SeparateProcessErrorHandlerTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use ReflectionProperty;
 use Varien_Object;
 
@@ -99,9 +97,9 @@ final class TranslateDbTranslationTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideFormattedRows
      * @param list<float|int|string> $arguments
      */
-    #[DataProvider('provideFormattedRows')]
     public function testCharConversionsInStoredRowsArePrintedLiterally(
         string $string,
         string $row,
@@ -152,8 +150,10 @@ final class TranslateDbTranslationTest extends OpenMageTest
     /**
      * The admin header prints "User Menu" in a title attribute on every admin page. It escapes the translation, which
      * may also come from a CSV file that is not sanitized.
+     *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      */
-    #[RunInSeparateProcess]
     public function testAdminHeaderKeepsTheTranslationInsideTheTitle(): void
     {
         $this->useUnsanitizedTranslations(['Mage_Adminhtml::User Menu' => self::PAYLOAD]);
@@ -178,8 +178,10 @@ final class TranslateDbTranslationTest extends OpenMageTest
     /**
      * The rwd storefront header prints "Account" in a title attribute on every storefront page. It escapes the
      * translation, which may also come from a CSV file that is not sanitized.
+     *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
      */
-    #[RunInSeparateProcess]
     public function testStorefrontHeaderKeepsTheTranslationInsideTheTitle(): void
     {
         $this->useUnsanitizedTranslations(['Mage_Page::Account' => self::PAYLOAD, 'Mage_Page::Search' => 'Suche "alles"']);
