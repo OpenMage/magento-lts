@@ -18,9 +18,11 @@ declare(strict_types=1);
 class Mage_Adminhtml_Model_System_Config_Source_Log_Facility
 {
     /**
+     * Retrieve the available syslog facilities.
+     *
      * @return array<string, string>
      */
-    public function toOptionArray()
+    public function toOptionArray(): array
     {
         $options = ['user' => 'user'];
         for ($i = 0; $i <= 7; $i++) {
