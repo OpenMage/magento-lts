@@ -946,7 +946,7 @@ class Mage_Catalog_Model_Product extends Mage_Catalog_Model_Abstract
     /**
      * Get formatted by currency tier price
      *
-     * @param  float       $qty
+     * @param  float              $qty
      * @return array|float|string
      */
     public function getFormatedTierPrice($qty = null)

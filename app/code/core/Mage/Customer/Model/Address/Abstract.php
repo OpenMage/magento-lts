@@ -341,7 +341,7 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
     /**
      * Retrieve country model
      *
-     * @param  null|int                     $region
+     * @param  null|int                    $region
      * @return Mage_Directory_Model_Region
      * @SuppressWarnings("PHPMD.CamelCaseVariableName")
      */

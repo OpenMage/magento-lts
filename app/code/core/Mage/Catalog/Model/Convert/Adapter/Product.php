@@ -21,7 +21,7 @@ class Mage_Catalog_Model_Convert_Adapter_Product extends Mage_Eav_Model_Convert_
     protected $_eventPrefix = 'catalog_product_import';
 
     /**
-     * @var null|false|string
+     * @var null|string
      */
     protected $_productModel;
 
@@ -447,11 +447,13 @@ class Mage_Catalog_Model_Convert_Adapter_Product extends Mage_Eav_Model_Convert_
     }
 
     /**
-     * @return object
+     * @return Mage_Catalog_Model_Product
      */
     public function getProduct()
     {
-        return Mage::objects()->load(Mage::registry('Object_Cache_Product'));
+        /** @var Mage_Catalog_Model_Product $product */
+        $product = Mage::objects()->load(Mage::registry('Object_Cache_Product'));
+        return $product;
     }
 
     /**
@@ -465,11 +467,13 @@ class Mage_Catalog_Model_Convert_Adapter_Product extends Mage_Eav_Model_Convert_
     }
 
     /**
-     * @return object
+     * @return Mage_CatalogInventory_Model_Stock_Item
      */
     public function getStockItem()
     {
-        return Mage::objects()->load(Mage::registry('Object_Cache_StockItem'));
+        /** @var Mage_CatalogInventory_Model_Stock_Item $stockItem */
+        $stockItem = Mage::objects()->load(Mage::registry('Object_Cache_StockItem'));
+        return $stockItem;
     }
 
     /**

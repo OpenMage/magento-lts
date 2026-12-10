@@ -42,6 +42,9 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
      */
     protected $_websites;
 
+    /**
+     * @var array<string, Mage_Customer_Model_Attribute>
+     */
     protected $_attributes = [];
 
     protected $_fields;
@@ -176,7 +179,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
      * Retrieve eav entity attribute model
      *
      * @param  string                          $code
-     * @return Mage_Eav_Model_Entity_Attribute
+     * @return Mage_Customer_Model_Attribute
      */
     public function getAttribute($code)
     {
