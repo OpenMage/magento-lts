@@ -433,7 +433,6 @@ class Mage_Core_Model_App
                     }
 
                     $this->_config->loadDb();
-                    $this->_config->loadEnv();
                     $this->_config->saveCache();
                 }
             } finally {
@@ -714,6 +713,8 @@ class Mage_Core_Model_App
             $this->_websites[$website->getId()] = $website;
             $this->_websites[$website->getCode()] = $website;
         }
+
+        $this->_config->loadEnv();
     }
 
     /**

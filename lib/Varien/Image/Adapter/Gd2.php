@@ -36,14 +36,10 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
     /**
      * Destroy object image
      *
-     * @SuppressWarnings("PHPMD.ErrorControlOperator")
+     * Dropping the reference frees the image; imagedestroy() has had no effect since PHP 8.0.
      */
     public function destruct()
     {
-        if (is_resource($this->_imageHandler) || (class_exists('GdImage') && $this->_imageHandler instanceof GdImage)) {
-            @imagedestroy($this->_imageHandler);
-        }
-
         // @phpstan-ignore assign.propertyType (Restore the handler's initial unopened state.)
         $this->_imageHandler = null;
     }
@@ -615,7 +611,6 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
             }
         }
 
-        imagedestroy($watermark);
         $this->refreshImageDimensions();
     }
 

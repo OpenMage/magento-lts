@@ -37,6 +37,7 @@ HMAC
 HTTP
 HTTPS
 ImageMagick
+InnoDB
 IntelliSense
 jQuery
 JS

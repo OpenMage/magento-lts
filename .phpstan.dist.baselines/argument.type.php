@@ -197,11 +197,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Promo/Widget/Chooser/Daterange.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $date of class Zend_Date constructor expects array|int|string|Zend_Date|null, int|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Grid.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $grid of method Mage_Reports_Model_Totals::countTotals() expects Mage_Adminhtml_Block_Report_Product_Grid, $this(Mage_Adminhtml_Block_Report_Grid) given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Grid.php',
@@ -3042,11 +3037,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/EnvironmentConfigLoader.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $value of method Mage_Core_Helper_EnvironmentConfigLoader::setCache() expects string, int|string given.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/EnvironmentConfigLoader.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $value of method Varien_Simplexml_Config::setNode() expects string, int|string given.',
     'count' => 5,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/EnvironmentConfigLoader.php',
@@ -4558,11 +4548,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $dst_image of function imagecopyresampled expects GdImage, GdImage|resource given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Media/Model/File/Image.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $image of function imagedestroy expects GdImage, GdImage|resource given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Media/Model/File/Image.php',
 ];
@@ -8333,11 +8318,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $image of function imagecolorstotal expects GdImage, GdImage|resource given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Gd2.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $image of function imagedestroy expects GdImage, GdImage|resource given.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Gd2.php',
 ];
