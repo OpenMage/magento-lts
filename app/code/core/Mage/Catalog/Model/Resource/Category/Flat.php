@@ -251,7 +251,7 @@ class Mage_Catalog_Model_Resource_Category_Flat extends Mage_Index_Model_Resourc
                 ->where('entity_id = ?', $parentNode)
                 ->where('store_id = ?', $storeId);
             $parentNode = $_conn->fetchRow($selectParent);
-            if ($parentNode) {
+            if (is_array($parentNode) && isset($parentNode['path'], $parentNode['level'])) {
                 $parentPath = $parentNode['path'];
                 $startLevel = $parentNode['level'];
             }

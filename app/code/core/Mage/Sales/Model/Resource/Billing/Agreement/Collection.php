@@ -53,38 +53,45 @@ class Mage_Sales_Model_Resource_Billing_Agreement_Collection extends Mage_Core_M
 
         $customer = Mage::getResourceSingleton('customer/customer');
         $adapter  = $this->getConnection();
-        $attr     = $customer->getAttribute('firstname');
-        $joinExpr = 'firstname.entity_id = main_table.customer_id AND '
-            . $adapter->quoteInto('firstname.entity_type_id = ?', $customer->getTypeId()) . ' AND '
-            . $adapter->quoteInto('firstname.attribute_id = ?', $attr->getAttributeId());
 
-        $select->joinLeft(
-            ['firstname' => $attr->getBackend()->getTable()],
-            $joinExpr,
-            ['customer_firstname' => 'value'],
-        );
+        $attr     = $customer->getAttribute('firstname');
+        if ($attr !== false) {
+            $joinExpr = 'firstname.entity_id = main_table.customer_id AND '
+                . $adapter->quoteInto('firstname.entity_type_id = ?', $customer->getTypeId()) . ' AND '
+                . $adapter->quoteInto('firstname.attribute_id = ?', $attr->getAttributeId());
+
+            $select->joinLeft(
+                ['firstname' => $attr->getBackend()->getTable()],
+                $joinExpr,
+                ['customer_firstname' => 'value'],
+            );
+        }
 
         $attr     = $customer->getAttribute('middlename');
-        $joinExpr = 'middlename.entity_id = main_table.customer_id AND '
-            . $adapter->quoteInto('middlename.entity_type_id = ?', $customer->getTypeId()) . ' AND '
-            . $adapter->quoteInto('middlename.attribute_id = ?', $attr->getAttributeId());
+        if ($attr !== false) {
+            $joinExpr = 'middlename.entity_id = main_table.customer_id AND '
+                . $adapter->quoteInto('middlename.entity_type_id = ?', $customer->getTypeId()) . ' AND '
+                . $adapter->quoteInto('middlename.attribute_id = ?', $attr->getAttributeId());
 
-        $select->joinLeft(
-            ['middlename' => $attr->getBackend()->getTable()],
-            $joinExpr,
-            ['customer_middlename' => 'value'],
-        );
+            $select->joinLeft(
+                ['middlename' => $attr->getBackend()->getTable()],
+                $joinExpr,
+                ['customer_middlename' => 'value'],
+            );
+        }
 
         $attr = $customer->getAttribute('lastname');
-        $joinExpr = 'lastname.entity_id = main_table.customer_id AND '
-            . $adapter->quoteInto('lastname.entity_type_id = ?', $customer->getTypeId()) . ' AND '
-            . $adapter->quoteInto('lastname.attribute_id = ?', $attr->getAttributeId());
+        if ($attr !== false) {
+            $joinExpr = 'lastname.entity_id = main_table.customer_id AND '
+                . $adapter->quoteInto('lastname.entity_type_id = ?', $customer->getTypeId()) . ' AND '
+                . $adapter->quoteInto('lastname.attribute_id = ?', $attr->getAttributeId());
 
-        $select->joinLeft(
-            ['lastname' => $attr->getBackend()->getTable()],
-            $joinExpr,
-            ['customer_lastname' => 'value'],
-        );
+            $select->joinLeft(
+                ['lastname' => $attr->getBackend()->getTable()],
+                $joinExpr,
+                ['customer_lastname' => 'value'],
+            );
+        }
         return $this;
     }
 }

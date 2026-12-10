@@ -70,6 +70,10 @@ class Varien_File_Csv
         }
 
         $fh = fopen($file, 'r');
+        if (!is_resource($fh)) {
+            throw new Exception('Cannot open file "' . $file . '"');
+        }
+
         while ($rowData = fgetcsv($fh, $this->_lineLength, $this->_delimiter, $this->_enclosure, $this->_escape)) {
             $data[] = $rowData;
         }
@@ -109,6 +113,10 @@ class Varien_File_Csv
     public function saveData($file, $data)
     {
         $fh = fopen($file, 'w');
+        if (!is_resource($fh)) {
+            throw new Exception('Cannot open file "' . $file . '"');
+        }
+
         foreach ($data as $dataRow) {
             $this->fputcsv($fh, $dataRow, $this->_delimiter, $this->_enclosure);
         }

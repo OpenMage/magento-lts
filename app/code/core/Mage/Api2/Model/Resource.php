@@ -103,14 +103,14 @@ abstract class Mage_Api2_Model_Resource
     /**
      * Resource type
      *
-     * @var string
+     * @var null|string
      */
     protected $_resourceType;
 
     /**
      * Api type
      *
-     * @var string
+     * @var null|string
      */
     protected $_apiType;
 
@@ -179,7 +179,7 @@ abstract class Mage_Api2_Model_Resource
     protected $_multicall;
 
     /**
-     * @var Mage_Core_Model_Store
+     * @var null|Mage_Core_Model_Store
      */
     protected $_store;
 
@@ -356,17 +356,17 @@ abstract class Mage_Api2_Model_Resource
      */
     public function getResourceType()
     {
-        if (!$this->_resourceType) {
+        if (is_null($this->_resourceType)) {
             $this->setResourceType($this->getRequest()->getResourceType());
         }
 
-        return $this->_resourceType;
+        return (string) $this->_resourceType;
     }
 
     /**
      * Set resource type
      *
-     * @param  string $resourceType
+     * @param  null|string $resourceType
      * @return $this
      */
     public function setResourceType($resourceType)
@@ -379,12 +379,12 @@ abstract class Mage_Api2_Model_Resource
      * Get API type
      * If not exists get from Request.
      *
-     * @return string
+     * @return null|string
      * @throws Exception
      */
     public function getApiType()
     {
-        if (!$this->_apiType) {
+        if (is_null($this->_apiType)) {
             $this->setApiType($this->getRequest()->getApiType());
         }
 
@@ -394,7 +394,7 @@ abstract class Mage_Api2_Model_Resource
     /**
      * Set API type
      *
-     * @param  string $apiType
+     * @param  null|string $apiType
      * @return $this
      */
     public function setApiType($apiType)
@@ -513,7 +513,7 @@ abstract class Mage_Api2_Model_Resource
      */
     public function getUserType()
     {
-        if (!$this->_userType) {
+        if (is_null($this->_userType)) {
             $this->setUserType($this->getApiUser()->getType());
         }
 
@@ -540,7 +540,7 @@ abstract class Mage_Api2_Model_Resource
      */
     public function getApiUser()
     {
-        if (!$this->_apiUser) {
+        if (is_null($this->_apiUser)) {
             throw new Exception('API user is not set.');
         }
 
@@ -567,7 +567,7 @@ abstract class Mage_Api2_Model_Resource
      */
     public function getActionType()
     {
-        if (!$this->_actionType) {
+        if (is_null($this->_actionType)) {
             $this->setActionType($this->getRequest()->getActionType());
         }
 
@@ -596,7 +596,7 @@ abstract class Mage_Api2_Model_Resource
      */
     public function getOperation()
     {
-        if (!$this->_operation) {
+        if (is_null($this->_operation)) {
             $this->setOperation($this->getRequest()->getOperation());
         }
 
@@ -765,6 +765,8 @@ abstract class Mage_Api2_Model_Resource
         } elseif (!is_numeric($pageSize) || $pageSize < 0 || $pageSize > self::PAGE_SIZE_MAX) {
             $this->_critical(self::RESOURCE_COLLECTION_PAGING_LIMIT_ERROR);
         }
+
+        $pageSize = (int) $pageSize;
 
         $orderField = $this->getRequest()->getOrderField();
 
@@ -1106,12 +1108,12 @@ abstract class Mage_Api2_Model_Resource
     /**
      * Retrieve current store according to request and API user type
      *
-     * @return Mage_Core_Model_Store
+     * @return null|Mage_Core_Model_Store
      * @throws Exception
      */
     protected function _getStore()
     {
-        if ($this->_store) {
+        if (!is_null($this->_store)) {
             return $this->_store;
         }
 
@@ -1122,11 +1124,14 @@ abstract class Mage_Api2_Model_Resource
                 $store = $store ? Mage::app()->getStore($store) : Mage::app()->getDefaultStoreView();
             } else {
                 // admin role
-                $store ??= Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID;
-                $store = Mage::app()->getStore($store);
+                $store = Mage::app()->getStore($store ?? Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID);
             }
         } catch (Mage_Core_Model_Store_Exception) {
             // store does not exist
+            $this->_critical('Requested store is invalid', Mage_Api2_Model_Server::HTTP_BAD_REQUEST);
+        }
+
+        if (!$store instanceof Mage_Core_Model_Store) {
             $this->_critical('Requested store is invalid', Mage_Api2_Model_Server::HTTP_BAD_REQUEST);
         }
 

@@ -957,11 +957,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Form/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Create_Form_Abstract::_addAttributesToForm() has parameter $attributes with no value type specified in iterable type array|Varien_Data_Collection.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Form/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Create_Form_Abstract::_getAdditionalFormElementRenderers() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Form/Abstract.php',
@@ -1188,16 +1183,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_System_Config_Tabs::getStoreSelectOptions() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Config/Tabs.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_System_Config_Tabs::getTabs() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Config/Tabs.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Adminhtml_Block_System_Config_Tabs::$_tabs type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Config/Tabs.php',
 ];
@@ -4227,11 +4212,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/View/Media.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Block_Product_View_Media::getGalleryImages() return type has no value type specified in iterable type array|Varien_Data_Collection.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/View/Media.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Block_Product_View_Options::getOptionRender() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/View/Options.php',
@@ -4307,22 +4287,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Seo/Sitemap/Category.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Class Mage_Catalog_Block_Seo_Sitemap_Category has PHPDoc tag @method for method setCollection() parameter #1 $value with no value type specified in iterable type array|Varien_Data_Collection|Varien_Data_Tree_Node_Collection.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Seo/Sitemap/Category.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Block_Seo_Sitemap_Tree_Pager::getPages() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Seo/Sitemap/Tree/Pager.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Helper_Category::getStoreCategories() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Category.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Helper_Category::getStoreCategories() return type has no value type specified in iterable type array|Varien_Data_Collection|Varien_Data_Tree_Node_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Category.php',
 ];
@@ -4978,11 +4948,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Category::getCategories() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Category::getCategories() return type has no value type specified in iterable type array|Varien_Data_Collection|Varien_Data_Tree_Node_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category.php',
 ];
@@ -5783,11 +5748,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Product::getCustomOptions() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Product::getFormatedPrice() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product.php',
 ];
@@ -7168,11 +7128,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Resource_Category_Flat::getCategories() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Flat.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Resource_Category_Flat::getCategories() return type has no value type specified in iterable type array|Varien_Data_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Flat.php',
 ];
@@ -9457,11 +9412,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Stock/Item/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogInventory_Model_Resource_Stock_Item_Collection::addProductsFilter() has parameter $products with no value type specified in iterable type array|Mage_Catalog_Model_Resource_Product_Collection.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Stock/Item/Collection.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogInventory_Model_Resource_Stock_Status::getProductCollection() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Stock/Status.php',
@@ -10442,11 +10392,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Checkout_Model_Cart::getItems() return type has no value type specified in iterable type array|Mage_Sales_Model_Resource_Quote_Item_Collection.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Checkout_Model_Cart::getProductIds() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart.php',
@@ -11053,11 +10998,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Block_Abstract::getItemsTags() has parameter $items with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Block_Abstract::getItemsTags() has parameter $items with no value type specified in iterable type array|Varien_Data_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',
 ];
@@ -11693,11 +11633,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Helper_Validate::getErrorMessages() has parameter $violations with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Helper_Validate::getErrorMessages() has parameter $violations with no value type specified in iterable type array|ArrayObject.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
 ];
@@ -13418,11 +13353,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Resource::_newConnection() has parameter $config with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Model_Resource::_newConnection() has parameter $config with no value type specified in iterable type array|Mage_Core_Model_Config_Element.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource.php',
 ];
@@ -21377,17 +21307,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Print/Shipment.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Block_Order_Print_Shipment::getShipmentsCollection() return type has no value type specified in iterable type array|Mage_Sales_Model_Resource_Order_Shipment_Collection.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Print/Shipment.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Sales_Block_Order_Print_Shipment::$_shipmentsCollection type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Print/Shipment.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Sales_Block_Order_Print_Shipment::$_shipmentsCollection type has no value type specified in iterable type array|Mage_Sales_Model_Resource_Order_Shipment_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Print/Shipment.php',
 ];
@@ -22007,22 +21927,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Creditmemo.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Creditmemo::getPdf() has parameter $creditmemos with no value type specified in iterable type array|Mage_Sales_Model_Resource_Order_Creditmemo_Collection.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Creditmemo.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Creditmemo::newPage() has parameter $settings with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Creditmemo.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Invoice::getPdf() has parameter $invoices with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Invoice.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Invoice::getPdf() has parameter $invoices with no value type specified in iterable type array|Mage_Sales_Model_Resource_Order_Invoice_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Invoice.php',
 ];
@@ -22053,11 +21963,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Shipment::getPdf() has parameter $shipments with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Shipment.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Shipment::getPdf() has parameter $shipments with no value type specified in iterable type array|Mage_Sales_Model_Resource_Order_Shipment_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Shipment.php',
 ];
@@ -23373,11 +23278,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Shipping_Model_Config::_getCarrier() has parameter $config with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Config.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Shipping_Model_Config::getActiveCarriers() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Config.php',
 ];
@@ -26022,11 +25922,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Cache/Core.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Cache_Core::__construct() has parameter $options with no value type specified in iterable type array|Zend_Config.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Cache/Core.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Varien_Cache_Core::_tags() has parameter $tags with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Cache/Core.php',
@@ -28032,16 +27927,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/AdminNotification/Model/InboxTest.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Adminhtml\\Block\\TemplateTest::provideAllActiveModules() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Block/TemplateTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property OpenMage\\Tests\\Unit\\Mage\\Adminhtml\\Block\\TemplateTest::$disabledModules type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Block/TemplateTest.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Adminhtml\\Block\\Widget\\GridTest::testAddColumnDefaultData() has parameter $column with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Block/Widget/GridTest.php',
@@ -28080,16 +27965,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Catalog\\Model\\Product\\ImageTest::testSetSize() has parameter $expected with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Model/Product/ImageTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Catalog\\Model\\Resource\\Eav\\AttributeTest::provideAllActiveModules() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Model/Resource/Eav/AttributeTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property OpenMage\\Tests\\Unit\\Mage\\Catalog\\Model\\Resource\\Eav\\AttributeTest::$disabledModules type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Model/Resource/Eav/AttributeTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Catalog\\Model\\UrlTest::testGetSluggerConfig() has parameter $expectedResult with no value type specified in iterable type array.',
@@ -28182,16 +28057,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/UrlTest.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\AppTest::provideAllActiveModules() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/AppTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\AppTest::$disabledModules type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/AppTest.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getMetadatas() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
@@ -28220,21 +28085,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\PurifierTest::testGetAllowedStyleProperties() has parameter $allowedStyleProperties with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/PurifierTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\PurifierTest::testPurify() has parameter $options with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/PurifierTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\StoreTest::provideAllActiveModules() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/StoreTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\StoreTest::$disabledModules type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/StoreTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Directory\\Helper\\DataTest::testGetCountriesWithOptionalZip() has parameter $expectedResult with no value type specified in iterable type array.',

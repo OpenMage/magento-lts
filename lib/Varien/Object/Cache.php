@@ -107,8 +107,8 @@ class Varien_Object_Cache
      * Load an object from registry
      *
      * @param  object|string $idx
-     * @param  object        $default
-     * @return object
+     * @param  null|object   $default
+     * @return null|object
      */
     public function load($idx, $default = null)
     {
@@ -123,17 +123,14 @@ class Varien_Object_Cache
      * Save an object entry
      *
      * @param  object           $object
-     * @param  string           $idx
+     * @param  null|string      $idx
      * @param  array|string     $tags
-     * @return false|string
+     * @return string
      * @throws Varien_Exception
      */
     public function save($object, $idx = null, $tags = null)
     {
         //Varien_Profiler::start('OBJECT_SAVE');
-        if (!is_object($object)) {
-            return false;
-        }
 
         $hash = spl_object_hash($object);
         if (!is_null($idx) && strpos($idx, '{')) {

@@ -17,7 +17,7 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
     /**
      * Customer model
      *
-     * @var null|Mage_Customer_Model_Customer|string
+     * @var null|string
      */
     protected $_customerModel;
 
@@ -66,7 +66,7 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
     /**
      * Retrieve customer model cache
      *
-     * @return Mage_Customer_Model_Customer|object
+     * @return Mage_Customer_Model_Customer
      */
     public function getCustomerModel()
     {
@@ -75,28 +75,32 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
             $this->_customerModel = Mage::objects()->save($object);
         }
 
-        return Mage::objects()->load($this->_customerModel);
+        /** @var Mage_Customer_Model_Customer $object */
+        $object = Mage::objects()->load($this->_customerModel);
+        return $object;
     }
 
     /**
      * Retrieve customer address model cache
      *
-     * @return Mage_Customer_Model_Address|object
+     * @return Mage_Customer_Model_Address
      */
     public function getBillingAddressModel()
     {
         if (is_null($this->_billingAddressModel)) {
             $object = Mage::getModel('customer/address');
-            $this->_billingAddressModel = Mage::objects()->save($object);
+            $this->_billingAddressModel = (string) Mage::objects()->save($object);
         }
 
-        return Mage::objects()->load($this->_billingAddressModel);
+        /** @var Mage_Customer_Model_Address $object */
+        $object = Mage::objects()->load($this->_billingAddressModel);
+        return $object;
     }
 
     /**
      * Retrieve customer address model cache
      *
-     * @return Mage_Customer_Model_Address|object
+     * @return Mage_Customer_Model_Address
      */
     public function getShippingAddressModel()
     {
@@ -105,7 +109,9 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
             $this->_shippingAddressModel = Mage::objects()->save($object);
         }
 
-        return Mage::objects()->load($this->_shippingAddressModel);
+        /** @var Mage_Customer_Model_Address $object */
+        $object = Mage::objects()->load($this->_shippingAddressModel);
+        return $object;
     }
 
     /**
@@ -358,11 +364,13 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
     }
 
     /**
-     * @return Mage_Customer_Model_Customer|object
+     * @return Mage_Customer_Model_Customer
      */
     public function getCustomer()
     {
-        return Mage::objects()->load(Mage::registry('Object_Cache_Customer'));
+        /** @var Mage_Customer_Model_Customer $customer */
+        $customer = Mage::objects()->load(Mage::registry('Object_Cache_Customer'));
+        return $customer;
     }
 
     /**

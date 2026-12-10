@@ -24,6 +24,7 @@ class Mage_Captcha_Adminhtml_RefreshController extends Mage_Adminhtml_Controller
     public function refreshAction()
     {
         $formId = $this->getRequest()->getPost('formId');
+        /** @var Mage_Captcha_Model_Zend $captchaModel */
         $captchaModel = Mage::helper('captcha')->getCaptcha($formId);
         $this->getLayout()->createBlock($captchaModel->getBlockName())->setFormId($formId)->setIsAjax(true)->toHtml();
         $this->getResponse()->setBody(json_encode(['imgSrc' => $captchaModel->getImgSrc()]));

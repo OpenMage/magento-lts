@@ -22,7 +22,7 @@ class Mage_Catalog_Model_Product_Type_Price
      * Default action to get price of product
      *
      * @param  Mage_Catalog_Model_Product $product
-     * @return float|int|string
+     * @return float
      */
     public function getPrice($product)
     {

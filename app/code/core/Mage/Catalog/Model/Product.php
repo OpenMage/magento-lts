@@ -905,11 +905,11 @@ class Mage_Catalog_Model_Product extends Mage_Catalog_Model_Abstract
     /**
      * Get product price model
      *
-     * @return Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract
+     * @return Mage_Catalog_Model_Product_Type_Price
      */
     public function getPriceModel()
     {
-        return Mage::getSingleton('catalog/product_type')::priceFactory($this->getTypeId());
+        return Mage::getSingleton('catalog/product_type')::priceFactory((string) $this->getTypeId());
     }
 
     /**
@@ -946,8 +946,8 @@ class Mage_Catalog_Model_Product extends Mage_Catalog_Model_Abstract
     /**
      * Get formatted by currency tier price
      *
-     * @param  float       $qty
-     * @return array|float
+     * @param  float              $qty
+     * @return array|float|string
      */
     public function getFormatedTierPrice($qty = null)
     {
@@ -957,7 +957,7 @@ class Mage_Catalog_Model_Product extends Mage_Catalog_Model_Abstract
     /**
      * Get formatted by currency product price
      *
-     * @return array|float
+     * @return float|string
      * @throws Mage_Core_Model_Store_Exception
      */
     public function getFormatedPrice()

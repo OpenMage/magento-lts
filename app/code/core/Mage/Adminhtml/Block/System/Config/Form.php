@@ -380,7 +380,7 @@ class Mage_Adminhtml_Block_System_Config_Form extends Mage_Adminhtml_Block_Widge
 
                 $sharedClass = '';
                 if ($element->shared && $element->config_path) {
-                    $sharedClass = ' shared shared-' . str_replace('/', '-', $element->config_path);
+                    $sharedClass = ' shared shared-' . str_replace('/', '-', (string) $element->config_path);
                 }
 
                 $requiresClass = '';

@@ -17,7 +17,7 @@ class Mage_Customer_Model_Entity_Address_Attribute_Source_Country extends Mage_C
     /**
      * Factory instance
      *
-     * @var Mage_Core_Model_Abstract
+     * @var Mage_Core_Model_Factory
      */
     protected $_factory;
 

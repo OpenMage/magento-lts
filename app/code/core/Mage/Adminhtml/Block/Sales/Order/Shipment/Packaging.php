@@ -105,7 +105,7 @@ class Mage_Adminhtml_Block_Sales_Order_Shipment_Packaging extends Mage_Adminhtml
         $address = $order->getShippingAddress();
         $carrier = $order->getShippingCarrier();
         $countryShipper = Mage::getStoreConfig(Mage_Shipping_Model_Shipping::XML_PATH_STORE_COUNTRY_ID, $storeId);
-        if ($carrier) {
+        if ($carrier instanceof Mage_Shipping_Model_Carrier_Abstract) {
             $params = new Varien_Object([
                 'method' => $order->getShippingMethod(true)->getMethod(),
                 'country_shipper' => $countryShipper,
@@ -125,7 +125,7 @@ class Mage_Adminhtml_Block_Sales_Order_Shipment_Packaging extends Mage_Adminhtml
     protected function _getCustomizableContainers()
     {
         $carrier = $this->getShipment()->getOrder()->getShippingCarrier();
-        if ($carrier) {
+        if ($carrier instanceof Mage_Shipping_Model_Carrier_Abstract) {
             return $carrier->getCustomizableContainerTypes();
         }
 
@@ -141,7 +141,7 @@ class Mage_Adminhtml_Block_Sales_Order_Shipment_Packaging extends Mage_Adminhtml
     public function getContainerTypeByCode($code)
     {
         $carrier = $this->getShipment()->getOrder()->getShippingCarrier();
-        if ($carrier) {
+        if ($carrier instanceof Mage_Shipping_Model_Carrier_Abstract) {
             $containerTypes = $carrier->getContainerTypes();
             return empty($containerTypes[$code]) ? '' : $containerTypes[$code];
         }
@@ -159,7 +159,7 @@ class Mage_Adminhtml_Block_Sales_Order_Shipment_Packaging extends Mage_Adminhtml
     {
         $countryId = $this->getShipment()->getOrder()->getShippingAddress()->getCountryId();
         $carrier = $this->getShipment()->getOrder()->getShippingCarrier();
-        if ($carrier) {
+        if ($carrier instanceof Mage_Shipping_Model_Carrier_Abstract) {
             $params = new Varien_Object(['country_recipient' => $countryId]);
             $confirmationTypes = $carrier->getDeliveryConfirmationTypes($params);
             return empty($confirmationTypes[$code]) ? '' : $confirmationTypes[$code];
@@ -251,7 +251,7 @@ class Mage_Adminhtml_Block_Sales_Order_Shipment_Packaging extends Mage_Adminhtml
         $countryId = $this->getShipment()->getOrder()->getShippingAddress()->getCountryId();
         $carrier = $this->getShipment()->getOrder()->getShippingCarrier();
         $params = new Varien_Object(['country_recipient' => $countryId]);
-        if ($carrier && is_array($carrier->getDeliveryConfirmationTypes($params))) {
+        if ($carrier instanceof Mage_Shipping_Model_Carrier_Abstract && is_array($carrier->getDeliveryConfirmationTypes($params))) {
             return $carrier->getDeliveryConfirmationTypes($params);
         }
 
@@ -284,11 +284,11 @@ class Mage_Adminhtml_Block_Sales_Order_Shipment_Packaging extends Mage_Adminhtml
      */
     public function isGirthAllowed()
     {
-        return $this
-            ->getShipment()
-            ->getOrder()
-            ->getShippingCarrier()
-            ->isGirthAllowed($this->getShipment()->getOrder()->getShippingAddress()->getCountryId());
+        $carrier = $this->getShipment()->getOrder()->getShippingCarrier();
+        if (!$carrier instanceof Mage_Usa_Model_Shipping_Carrier_Abstract) {
+            return false;
+        }
+        return $carrier->isGirthAllowed($this->getShipment()->getOrder()->getShippingAddress()->getCountryId());
     }
 
     /**
@@ -303,7 +303,7 @@ class Mage_Adminhtml_Block_Sales_Order_Shipment_Packaging extends Mage_Adminhtml
         $address = $order->getShippingAddress();
         $carrier = $order->getShippingCarrier();
         $countryShipper = Mage::getStoreConfig(Mage_Shipping_Model_Shipping::XML_PATH_STORE_COUNTRY_ID, $storeId);
-        if ($carrier) {
+        if ($carrier instanceof Mage_Shipping_Model_Carrier_Abstract) {
             $params = new Varien_Object([
                 'method' => $order->getShippingMethod(true)->getMethod(),
                 'country_shipper' => $countryShipper,

@@ -187,6 +187,10 @@ class Mage_Archive_Helper_File
      */
     protected function _write($data)
     {
+        if ($this->_fileHandler === false) {
+            throw new Mage_Exception('Failed to open file ' . $this->_filePath);
+        }
+
         $result = @fwrite($this->_fileHandler, $data);
 
         if (false === $result) {
@@ -202,6 +206,10 @@ class Mage_Archive_Helper_File
      */
     protected function _read($length)
     {
+        if ($this->_fileHandler === false) {
+            throw new Mage_Exception('Failed to open file ' . $this->_filePath);
+        }
+
         $result = fread($this->_fileHandler, $length);
 
         if (false === $result) {
@@ -218,7 +226,7 @@ class Mage_Archive_Helper_File
      */
     protected function _eof()
     {
-        return feof($this->_fileHandler);
+        return $this->_fileHandler !== false && feof($this->_fileHandler);
     }
 
     /**
@@ -226,7 +234,9 @@ class Mage_Archive_Helper_File
      */
     protected function _close()
     {
-        fclose($this->_fileHandler);
+        if ($this->_fileHandler !== false) {
+            fclose($this->_fileHandler);
+        }
     }
 
     /**

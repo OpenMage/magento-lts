@@ -45,7 +45,7 @@ class Mage_Bundle_Model_Product_Price extends Mage_Catalog_Model_Product_Type_Pr
      * Return product base price
      *
      * @param  Mage_Catalog_Model_Product $product
-     * @return float|int|string
+     * @return float
      */
     #[Override]
     public function getPrice($product)

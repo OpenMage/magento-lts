@@ -32,11 +32,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Shipping_Model_Carrier_Abstract::isGirthAllowed().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Shipment/Packaging.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getData().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Convert/Profile/Run.php',
@@ -152,22 +147,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Multicall.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getIsPricesCalculatedByIndex().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getSelectionPreFinalPrice().',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Configuration_Item_Interface::getQty().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Helper/Catalog/Product/Configuration.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getSelectionFinalTotalPrice().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Helper/Catalog/Product/Configuration.php',
 ];
@@ -190,16 +170,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Bundle_Model_Product_Price::getPricesTierPrice().',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getSelectionFinalTotalPrice().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Eav_Model_Entity_Attribute_Frontend_Abstract::getUrl().',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Product.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Core_Model_Resource_Db_Collection_Abstract::setStoreId().',
@@ -662,136 +632,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Api2/Customer/Address.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::generatePassword().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getDefaultBilling().',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getDefaultShipping().',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getId().',
-    'count' => 13,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getResource().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::hashPassword().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::load().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::save().',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setCountryId().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setCustomerId().',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setData().',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setDataUsingMethod().',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setDefaultBilling().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setDefaultShipping().',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setGroupId().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setId().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setImportMode().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setPasswordHash().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setRegionId().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setStoreId().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setWebsiteId().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Eav_Model_Entity_Abstract::setStore().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getDataUsingMethod().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getResource().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::load().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setData().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Dataflow_Model_Convert_Action::getData().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert.php',
@@ -1250,16 +1090,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getId().',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/convert/profile/process.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getTotalPrices().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getTotalPrices().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/rss/catalog/product/price.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getCarrierTitle().',

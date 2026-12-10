@@ -160,18 +160,23 @@ class Mage_Reports_Model_Resource_Quote_Collection extends Mage_Sales_Model_Reso
     {
         $customerEntity          = Mage::getResourceSingleton('customer/customer');
         $attrFirstname           = $customerEntity->getAttribute('firstname');
+        $attrLastname            = $customerEntity->getAttribute('lastname');
+        $attrMiddlename          = $customerEntity->getAttribute('middlename');
+        $attrEmail               = $customerEntity->getAttribute('email');
+
+        if ($attrFirstname === false || $attrMiddlename === false || $attrLastname === false || $attrEmail === false) {
+            return $this;
+        }
+
         $attrFirstnameId         = (int) $attrFirstname->getAttributeId();
         $attrFirstnameTableName  = $attrFirstname->getBackend()->getTable();
 
-        $attrLastname            = $customerEntity->getAttribute('lastname');
         $attrLastnameId          = (int) $attrLastname->getAttributeId();
         $attrLastnameTableName   = $attrLastname->getBackend()->getTable();
 
-        $attrMiddlename          = $customerEntity->getAttribute('middlename');
         $attrMiddlenameId        = (int) $attrMiddlename->getAttributeId();
         $attrMiddlenameTableName = $attrMiddlename->getBackend()->getTable();
 
-        $attrEmail       = $customerEntity->getAttribute('email');
         $attrEmailTableName = $attrEmail->getBackend()->getTable();
 
         $adapter = $this->getSelect()->getAdapter();

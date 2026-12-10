@@ -130,7 +130,7 @@ class Mage_Captcha_Model_Zend extends Image implements Mage_Captcha_Model_Interf
     /**
      * Check is overlimit attempts
      *
-     * @param  string $login
+     * @param  null|string $login
      * @return bool
      */
     protected function _isOverLimitAttempts($login)
@@ -176,12 +176,12 @@ class Mage_Captcha_Model_Zend extends Image implements Mage_Captcha_Model_Interf
     /**
      * Is Over Limit Login Attempts
      *
-     * @param  string $login
+     * @param  null|string $login
      * @return bool
      */
     protected function _isOverLimitLoginAttempts($login)
     {
-        if ($login != false) {
+        if ($login !== null) {
             $countAttemptsByLogin = Mage::getResourceModel('captcha/log')->countAttemptsByUserLogin($login);
             return ($countAttemptsByLogin >= $this->_getAllowedAttemptsForSameLogin());
         }
@@ -310,7 +310,7 @@ class Mage_Captcha_Model_Zend extends Image implements Mage_Captcha_Model_Interf
     /**
      * log Attempt
      *
-     * @param  string $login
+     * @param  null|string $login
      * @return $this
      */
     public function logAttempt($login)
@@ -406,7 +406,7 @@ class Mage_Captcha_Model_Zend extends Image implements Mage_Captcha_Model_Interf
             $max = (int) $length;
         }
 
-        if (($max < $min) || ($min < 1) || ($max < 1)) {
+        if (($max < $min) || ($min < 1)) {
             $min = self::DEFAULT_WORD_LENGTH_FROM;
             $max = self::DEFAULT_WORD_LENGTH_TO;
         }

@@ -373,6 +373,8 @@ abstract class Mage_Catalog_Model_Api2_Product_Rest extends Mage_Catalog_Model_A
 
         $product->setTaxPercent($percent);
 
+        $includingPercent ??= 0;
+
         if (!is_null($includingTax)) {
             if ($priceIncludesTax) {
                 if ($includingTax) {

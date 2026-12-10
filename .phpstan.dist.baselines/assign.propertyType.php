@@ -287,11 +287,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Translate.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Customer_Model_Convert_Adapter_Customer::$_customerModel (Mage_Customer_Model_Customer|string|null) does not accept string|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Dataflow_Model_Convert_Action_Abstract::$_container (Mage_Dataflow_Model_Convert_Container_Abstract) does not accept Mage_Dataflow_Model_Convert_Container_Interface.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Action/Abstract.php',
@@ -505,11 +500,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Sales_Model_Order_Pdf_Abstract::$y (int) does not accept float|int.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_factory (Mage_Catalog_Model_Factory|string) does not accept Mage_Catalog_Model_Factory|string|void.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_attributesCache (array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|void>) does not accept non-empty-array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|array{entity_type_id: mixed, attribute_id: int|string|null, table: string, is_global: int, backend_type: mixed}|void>.',

@@ -45,8 +45,8 @@ class Mage_Catalog_Model_Product_Status extends Mage_Core_Model_Abstract
     /**
      * Retrieve Product Attribute by code
      *
-     * @param  string                                   $attributeCode
-     * @return Mage_Eav_Model_Entity_Attribute_Abstract
+     * @param  string                                          $attributeCode
+     * @return false|Mage_Catalog_Model_Resource_Eav_Attribute
      */
     public function getProductAttribute($attributeCode)
     {
@@ -194,8 +194,11 @@ class Mage_Catalog_Model_Product_Status extends Mage_Core_Model_Abstract
             ->updateAttributes([$productId], ['status' => $value], $storeId);
 
         // add back compatibility event
-        /** @var Mage_Catalog_Model_Resource_Eav_Attribute $status */
         $status = $this->_getResource()->getProductAttribute('status');
+        if ($status === false) {
+            return $this;
+        }
+
         if ($status->isScopeWebsite()) {
             $website = Mage::app()->getStore($storeId)->getWebsite();
             $stores  = $website->getStoreIds();

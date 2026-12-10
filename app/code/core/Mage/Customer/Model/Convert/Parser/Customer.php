@@ -19,7 +19,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Product collections per store
      *
-     * @var array
+     * @var array<Mage_Customer_Model_Entity_Customer_Collection>
      */
     protected $_collections;
 
@@ -42,6 +42,9 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
      */
     protected $_websites;
 
+    /**
+     * @var array<string, Mage_Customer_Model_Attribute>
+     */
     protected $_attributes = [];
 
     protected $_fields;
@@ -67,52 +70,58 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Retrieve customer model cache
      *
-     * @return Mage_Customer_Model_Customer|object
+     * @return Mage_Customer_Model_Customer
      */
     public function getCustomerModel()
     {
         if (is_null($this->_customerModel)) {
             $object = Mage::getModel('customer/customer');
-            $this->_customerModel = Mage::objects()->save($object);
+            $this->_customerModel = (string) Mage::objects()->save($object);
         }
 
-        return Mage::objects()->load($this->_customerModel);
+        /** @var Mage_Customer_Model_Customer $object */
+        $object = Mage::objects()->load($this->_customerModel);
+        return $object;
     }
 
     /**
      * Retrieve customer address model cache
      *
-     * @return Mage_Customer_Model_Address|object
+     * @return Mage_Customer_Model_Address
      */
     public function getCustomerAddressModel()
     {
         if (is_null($this->_customerAddressModel)) {
             $object = Mage::getModel('customer/address');
-            $this->_customerAddressModel = Mage::objects()->save($object);
+            $this->_customerAddressModel = (string) Mage::objects()->save($object);
         }
 
-        return Mage::objects()->load($this->_customerAddressModel);
+        /** @var Mage_Customer_Model_Address $object */
+        $object = Mage::objects()->load($this->_customerAddressModel);
+        return $object;
     }
 
     /**
      * Retrieve newsletter subscribers model cache
      *
-     * @return Mage_Newsletter_Model_Subscriber|object
+     * @return Mage_Newsletter_Model_Subscriber
      */
     public function getNewsletterModel()
     {
         if (is_null($this->_newsletterModel)) {
             $object = Mage::getModel('newsletter/subscriber');
-            $this->_newsletterModel = Mage::objects()->save($object);
+            $this->_newsletterModel = (string) Mage::objects()->save($object);
         }
 
-        return Mage::objects()->load($this->_newsletterModel);
+        /** @var Mage_Newsletter_Model_Subscriber $object */
+        $object = Mage::objects()->load($this->_newsletterModel);
+        return $object;
     }
 
     /**
      * Retrieve current store model
      *
-     * @return Mage_Core_Model_Store
+     * @return null|Mage_Core_Model_Store
      */
     public function getStore()
     {
@@ -133,7 +142,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Retrieve store ID
      *
-     * @return int
+     * @return null|int
      */
     public function getStoreId()
     {
@@ -169,8 +178,8 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Retrieve eav entity attribute model
      *
-     * @param  string                          $code
-     * @return Mage_Eav_Model_Entity_Attribute
+     * @param  string                        $code
+     * @return Mage_Customer_Model_Attribute
      */
     public function getAttribute($code)
     {

@@ -126,7 +126,7 @@ class Mage_Api2_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Check API type support
      *
-     * @param  string $type
+     * @param  null|string $type
      * @return bool
      */
     public function isApiTypeSupported($type)

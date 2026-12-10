@@ -146,7 +146,7 @@ class Mage_Shipping_Model_Shipping
     {
         /** @var Mage_Shipping_Model_Carrier_Abstract $carrier */
         $carrier = $this->getCarrierByCode($carrierCode, $request->getStoreId());
-        if (!$carrier) {
+        if (!$carrier instanceof Mage_Shipping_Model_Carrier_Abstract) {
             return $this;
         }
 
@@ -450,7 +450,7 @@ class Mage_Shipping_Model_Shipping
         $shipmentStoreId = $orderShipment->getStoreId();
         $shipmentCarrier = $order->getShippingCarrier();
         $baseCurrencyCode = Mage::app()->getStore($shipmentStoreId)->getBaseCurrencyCode();
-        if (!$shipmentCarrier) {
+        if (!$shipmentCarrier instanceof Mage_Shipping_Model_Carrier_Abstract) {
             Mage::throwException('Invalid carrier: ' . $shippingMethod->getCarrierCode());
         }
 

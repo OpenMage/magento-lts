@@ -71,7 +71,7 @@ class Mage_Api2_Model_Config extends Varien_Simplexml_Config
     /**
      * Fetch all routes of the given api type from config files api2.xml
      *
-     * @param  string              $apiType
+     * @param  null|string         $apiType
      * @return array
      * @throws Mage_Api2_Exception
      */
@@ -79,7 +79,7 @@ class Mage_Api2_Model_Config extends Varien_Simplexml_Config
     {
         /** @var Mage_Api2_Helper_Data $helper */
         $helper = Mage::helper('api2');
-        if (!$helper->isApiTypeSupported($apiType)) {
+        if (is_null($apiType) || !$helper->isApiTypeSupported($apiType)) {
             throw new Mage_Api2_Exception(
                 sprintf('API type "%s" is not supported', $apiType),
                 Mage_Api2_Model_Server::HTTP_BAD_REQUEST,
@@ -328,12 +328,16 @@ class Mage_Api2_Model_Config extends Varien_Simplexml_Config
     /**
      * Get resource allowed versions sorted in reverse order
      *
-     * @param  string    $node
+     * @param  null|string $node
      * @return array
      * @throws Exception
      */
     public function getVersions($node)
     {
+        if (is_null($node)) {
+            throw new Exception('Resource "null" does not have node <versions> in config.');
+        }
+
         $element = $this->getNode('resources/' . $node . '/versions');
         if (!$element) {
             throw new Exception(
@@ -403,8 +407,8 @@ class Mage_Api2_Model_Config extends Varien_Simplexml_Config
     /**
      * Get latest version of resource model. If second arg is specified - use it as a limiter
      *
-     * @param  string $resourceType    Resource type
-     * @param  int    $lowerOrEqualsTo OPTIONAL If specified - return version equal or lower to
+     * @param  null|string $resourceType    Resource type
+     * @param  int         $lowerOrEqualsTo OPTIONAL If specified - return version equal or lower to
      * @return int
      */
     public function getResourceLastVersion($resourceType, $lowerOrEqualsTo = null)

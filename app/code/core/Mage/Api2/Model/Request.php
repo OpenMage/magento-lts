@@ -122,7 +122,7 @@ class Mage_Api2_Model_Request extends Zend_Controller_Request_Http
     /**
      * Get api type from Request
      *
-     * @return string
+     * @return null|string
      */
     public function getApiType()
     {
@@ -277,7 +277,7 @@ class Mage_Api2_Model_Request extends Zend_Controller_Request_Http
     /**
      * Retrieve resource type
      *
-     * @return string
+     * @return null|string
      */
     public function getResourceType()
     {

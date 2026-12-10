@@ -109,7 +109,7 @@ class Mage_Sales_Model_Order_Shipment_Api_V2 extends Mage_Sales_Model_Order_Ship
         }
 
         $carriers = [];
-        foreach ($this->_getCarriers($order) as $key => $value) {
+        foreach ($this->_getCarriers($order->getStoreId()) as $key => $value) {
             $carriers[] = ['key' => $key, 'value' => $value];
         }
 

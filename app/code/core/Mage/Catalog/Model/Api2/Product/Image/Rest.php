@@ -206,10 +206,13 @@ abstract class Mage_Catalog_Model_Api2_Product_Image_Rest extends Mage_Catalog_M
             }
         }
 
-        if (!($file && $this->_getMediaGallery()->getImage($this->_getProduct(), $file))) {
+        if (is_null($file) || $this->_getMediaGallery()->getImage($this->_getProduct(), $file) === false) {
             $this->_critical(self::RESOURCE_NOT_FOUND);
         }
 
+        /**
+         * @var string $file
+         */
         return $file;
     }
 }

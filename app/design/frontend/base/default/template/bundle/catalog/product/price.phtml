@@ -19,11 +19,10 @@ $_coreHelper = $this->helper('core');
 $_weeeHelper = $this->helper('weee');
 $_taxHelper  = $this->helper('tax');
 
+$_product     = $this->getProduct();
 /**
- * @var Mage_Catalog_Model_Product $_product
  * @var Mage_Bundle_Model_Product_Price $_priceModel
  */
-$_product     = $this->getProduct();
 $_priceModel  = $_product->getPriceModel();
 
 [$_minimalPriceTax, $_maximalPriceTax] = $_priceModel->getTotalPrices($_product, null, null, false);
