@@ -110,18 +110,21 @@ class Mage_Directory_Model_Resource_Currency extends Mage_Core_Model_Resource_Db
                 ->where('currency_from = :currency_from')
                 ->where('currency_to = :currency_to');
 
+            /** @var false|numeric-string $rate */
             $rate    = $adapter->fetchOne($select, $bind);
             if ($rate === false) {
                 $select = $adapter->select()
                     ->from($this->_currencyRateTable, new Zend_Db_Expr('1/rate'))
                     ->where('currency_to = :currency_from')
                     ->where('currency_from = :currency_to');
+                /** @var numeric-string $rate */
                 $rate = $adapter->fetchOne($select, $bind);
             }
 
             if (is_numeric($rate)) {
                 $rate = (float) $rate;
             }
+            /** @var float $rate */
 
             self::$_rateCache[$currencyFrom][$currencyTo] = $rate;
         }

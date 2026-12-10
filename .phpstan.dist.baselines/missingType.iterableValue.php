@@ -9417,11 +9417,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Stock/Item/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogInventory_Model_Resource_Stock_Item_Collection::addProductsFilter() has parameter $products with no value type specified in iterable type array|Mage_Catalog_Model_Resource_Product_Collection.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Stock/Item/Collection.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogInventory_Model_Resource_Stock_Status::getProductCollection() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Stock/Status.php',
@@ -10398,11 +10393,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Checkout_Model_Cart::getItems() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Checkout_Model_Cart::getItems() return type has no value type specified in iterable type array|Mage_Sales_Model_Resource_Quote_Item_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart.php',
 ];
@@ -13373,11 +13363,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Resource::_newConnection() has parameter $config with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Model_Resource::_newConnection() has parameter $config with no value type specified in iterable type array|Mage_Core_Model_Config_Element.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource.php',
 ];
@@ -21332,17 +21317,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Print/Shipment.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Block_Order_Print_Shipment::getShipmentsCollection() return type has no value type specified in iterable type array|Mage_Sales_Model_Resource_Order_Shipment_Collection.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Print/Shipment.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Sales_Block_Order_Print_Shipment::$_shipmentsCollection type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Print/Shipment.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Sales_Block_Order_Print_Shipment::$_shipmentsCollection type has no value type specified in iterable type array|Mage_Sales_Model_Resource_Order_Shipment_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Print/Shipment.php',
 ];
@@ -21962,22 +21937,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Creditmemo.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Creditmemo::getPdf() has parameter $creditmemos with no value type specified in iterable type array|Mage_Sales_Model_Resource_Order_Creditmemo_Collection.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Creditmemo.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Creditmemo::newPage() has parameter $settings with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Creditmemo.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Invoice::getPdf() has parameter $invoices with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Invoice.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Invoice::getPdf() has parameter $invoices with no value type specified in iterable type array|Mage_Sales_Model_Resource_Order_Invoice_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Invoice.php',
 ];
@@ -22008,11 +21973,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Shipment::getPdf() has parameter $shipments with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Shipment.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Pdf_Shipment::getPdf() has parameter $shipments with no value type specified in iterable type array|Mage_Sales_Model_Resource_Order_Shipment_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Shipment.php',
 ];

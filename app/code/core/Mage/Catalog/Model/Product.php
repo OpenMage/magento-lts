@@ -427,7 +427,7 @@ class Mage_Catalog_Model_Product extends Mage_Catalog_Model_Abstract
     /**
      * Get product price through type instance
      *
-     * @return float
+     * @return float|int|string
      */
     public function getPrice()
     {
@@ -947,7 +947,7 @@ class Mage_Catalog_Model_Product extends Mage_Catalog_Model_Abstract
      * Get formatted by currency tier price
      *
      * @param  float       $qty
-     * @return array|float
+     * @return array|float|string
      */
     public function getFormatedTierPrice($qty = null)
     {
@@ -957,7 +957,7 @@ class Mage_Catalog_Model_Product extends Mage_Catalog_Model_Abstract
     /**
      * Get formatted by currency product price
      *
-     * @return array|float
+     * @return float|string
      * @throws Mage_Core_Model_Store_Exception
      */
     public function getFormatedPrice()
