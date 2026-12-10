@@ -357,7 +357,8 @@ class Mage_Adminhtml_Model_Config_Data extends Varien_Object
         if (!$full) {
             /** @var Mage_Core_Helper_EnvironmentConfigLoader $environmentConfigLoaderHelper */
             $environmentConfigLoaderHelper = Mage::helper('core/environmentConfigLoader');
-            $store = $this->getStore();
+            // The store is null (default scope) when the request scope was set again after the first load()
+            $store = $this->getStore() ?? '';
             $envConfig = $environmentConfigLoaderHelper->getAsArray($store);
             $config = array_merge($config, $envConfig);
         }
