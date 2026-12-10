@@ -93,6 +93,43 @@ composer config platform.php 8.4
     composer require "openmage/magento-lts":"dev-next"
     ```
 
+## Patch the OpenMage core
+
+OpenMage applies patches with `vaimo/composer-patches`. It runs after `magento-core-composer-installer` has copied the
+core to `magento-root-dir`, so a patch declared for `openmage/magento-lts` only changes `vendor/openmage/magento-lts`,
+not the deployed files.
+
+Set `cwd` to `project` on the patch to apply it to the deployed files instead:
+
+```json
+{
+    "extra": {
+        "patches": {
+            "openmage/magento-lts": {
+                "Fix something in Mage.php": {
+                    "source": "patches/fix-something.patch",
+                    "cwd": "project"
+                }
+            }
+        }
+    }
+}
+```
+
+The paths in the patch are then relative to the project root and include `magento-root-dir`, e.g. with `pub`:
+
+```diff
+--- a/pub/app/Mage.php
++++ b/pub/app/Mage.php
+```
+
+Patches for other dependencies, such as `shardj/zf1-future`, need no `cwd`.
+
+!!! warning ""
+    `composer patch:redo openmage/magento-lts` does not overwrite deployed files that already exist, so the patch
+    is detected as already applied and fails. Reverse the patch first, e.g. `git apply -R patches/fix-something.patch`,
+    then run `composer patch:redo openmage/magento-lts`.
+
 ## Optimization
 
 When deploying to a production environment, it's recommended to optimize Composer's auto-loader to speed up classes lookup time:
@@ -101,4 +138,4 @@ When deploying to a production environment, it's recommended to optimize Compose
 composer dump-autoload --optimize
 ```
 
-[^1]: <small>Select `y` to trust `magento-hackathon/magento-composer-installer` or `cweagans/composer-patches`.</small>
+[^1]: <small>Select `y` to trust `magento-hackathon/magento-composer-installer` or `vaimo/composer-patches`.</small>

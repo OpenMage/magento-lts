@@ -20,10 +20,22 @@
                     <name>cache:clean</name>
                     <class>OpenMage\Console\Command\Cache\CleanCommand</class>
                 </cache_clean>
+                <cache_disable>
+                    <name>cache:disable</name>
+                    <class>OpenMage\Console\Command\Cache\DisableCommand</class>
+                </cache_disable>
+                <cache_enable>
+                    <name>cache:enable</name>
+                    <class>OpenMage\Console\Command\Cache\EnableCommand</class>
+                </cache_enable>
                 <cache_flush>
                     <name>cache:flush</name>
                     <class>OpenMage\Console\Command\Cache\FlushCommand</class>
                 </cache_flush>
+                <cache_list>
+                    <name>cache:list</name>
+                    <class>OpenMage\Console\Command\Cache\ListCommand</class>
+                </cache_list>
                 <config_get>
                     <name>config:get</name>
                     <class>OpenMage\Console\Command\Config\GetCommand</class>
@@ -32,6 +44,34 @@
                     <name>config:set</name>
                     <class>OpenMage\Console\Command\Config\SetCommand</class>
                 </config_set>
+                <maintenance_disable>
+                    <name>maintenance:disable</name>
+                    <class>OpenMage\Console\Command\Maintenance\DisableCommand</class>
+                </maintenance_disable>
+                <maintenance_enable>
+                    <name>maintenance:enable</name>
+                    <class>OpenMage\Console\Command\Maintenance\EnableCommand</class>
+                </maintenance_enable>
+                <maintenance_status>
+                    <name>maintenance:status</name>
+                    <class>OpenMage\Console\Command\Maintenance\StatusCommand</class>
+                </maintenance_status>
+                <media_cache_clean>
+                    <name>media:cache:clean</name>
+                    <class>OpenMage\Console\Command\Media\CacheCleanCommand</class>
+                </media_cache_clean>
+                <setup_config_generate>
+                    <name>setup:config:generate</name>
+                    <class>OpenMage\Console\Command\Setup\ConfigGenerateCommand</class>
+                </setup_config_generate>
+                <setup_status>
+                    <name>setup:status</name>
+                    <class>OpenMage\Console\Command\Setup\StatusCommand</class>
+                </setup_status>
+                <setup_upgrade>
+                    <name>setup:upgrade</name>
+                    <class>OpenMage\Console\Command\Setup\UpgradeCommand</class>
+                </setup_upgrade>
                 <sys_info>
                     <name>sys:info</name>
                     <class>OpenMage\Console\Command\Sys\InfoCommand</class>
