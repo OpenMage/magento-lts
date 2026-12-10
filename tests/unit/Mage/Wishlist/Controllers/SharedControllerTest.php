@@ -199,8 +199,8 @@ final class SharedControllerTest extends OpenMageTest
     public static function provideRequestWithoutValidFormKey(): iterable
     {
         foreach (['cart', 'allcart'] as $action) {
-            yield "$action without form key" => [$action, null];
-            yield "$action with another form key" => [$action, 'OtherFormKey456'];
+            yield "{$action} without form key" => [$action, null];
+            yield "{$action} with another form key" => [$action, 'OtherFormKey456'];
         }
     }
 

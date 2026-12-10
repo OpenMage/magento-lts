@@ -197,7 +197,11 @@ class Mage_Api2_Adminhtml_Api2_AttributeController extends Mage_Adminhtml_Contro
 
             foreach ($operations as $operation => $attributes) {
                 $offered = $permissions[$resourceId]['operations'][$operation]['attributes'] ?? null;
-                if (!is_array($offered) || !is_array($attributes)) {
+                if (!is_array($offered)) {
+                    continue;
+                }
+
+                if (!is_array($attributes)) {
                     continue;
                 }
 

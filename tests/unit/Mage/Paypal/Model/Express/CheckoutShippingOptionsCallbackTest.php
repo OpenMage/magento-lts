@@ -118,7 +118,7 @@ final class CheckoutShippingOptionsCallbackTest extends OpenMageTest
         $subject = new Subject([
             'quote' => $quote,
             'config' => Mage::getModel('paypal/config', [self::EXPRESS]),
-            'session' => $this->createMock(Mage_Customer_Model_Session::class),
+            'session' => self::createStub(Mage_Customer_Model_Session::class),
         ]);
         (new ReflectionProperty(Subject::class, '_api'))->setValue($subject, $api);
 
@@ -196,7 +196,7 @@ final class CheckoutShippingOptionsCallbackTest extends OpenMageTest
         return new Subject([
             'quote' => $quote,
             'config' => Mage::getModel('paypal/config', [self::EXPRESS]),
-            'session' => $this->createMock(Mage_Customer_Model_Session::class),
+            'session' => self::createStub(Mage_Customer_Model_Session::class),
         ]);
     }
 
@@ -256,7 +256,7 @@ final class CheckoutShippingOptionsCallbackTest extends OpenMageTest
             ->setConstructorArgs([[
                 'quote' => $quote,
                 'config' => $config,
-                'session' => $this->createMock(Mage_Customer_Model_Session::class),
+                'session' => self::createStub(Mage_Customer_Model_Session::class),
             ]])
             ->onlyMethods(['_prepareShippingOptions'])
             ->getMock();

@@ -2105,6 +2105,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
         if ($transactionId === '' && $transaction instanceof Mage_Sales_Model_Order_Payment_Transaction) {
             $transactionId = (string) $transaction->getTxnId();
         }
+
         try {
             if ($payment->voidRolledBackPlacement()) {
                 Mage::log(sprintf(

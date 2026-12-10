@@ -40,6 +40,7 @@ final class FilterSwatchesTemplateTest extends OpenMageTest
         if ($handler === 'mageCoreErrorHandler') {
             restore_error_handler();
         }
+
         parent::tearDown();
     }
 

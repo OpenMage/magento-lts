@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits;
 
-
 /**
  * For test classes with tests that run in a separate process and call Mage::app() there
  */

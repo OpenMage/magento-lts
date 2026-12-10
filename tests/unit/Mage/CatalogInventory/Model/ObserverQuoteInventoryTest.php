@@ -55,6 +55,7 @@ final class ObserverQuoteInventoryTest extends OpenMageTest
 
         // the stock that the order takes, in a nested transaction as Mage_CatalogInventory_Model_Stock does
         $adapter = $this->adapter;
+
         $stock = $this->createPartialMock(Mage_CatalogInventory_Model_Stock::class, ['registerProductsSale', 'revertProductsSale']);
         $stock->method('registerProductsSale')->willReturnCallback(static function () use ($adapter): array {
             $adapter->beginTransaction();

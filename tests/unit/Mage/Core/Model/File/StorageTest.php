@@ -108,7 +108,7 @@ final class StorageTest extends OpenMageTest
 
         foreach (['nginx-admin.conf', 'nginx-frontend.conf'] as $nginxConfig) {
             self::assertStringContainsString(
-                "location /media/$resource/ { deny all; }",
+                "location /media/{$resource}/ { deny all; }",
                 (string) file_get_contents(BP . DS . 'dev' . DS . 'openmage' . DS . $nginxConfig),
             );
         }

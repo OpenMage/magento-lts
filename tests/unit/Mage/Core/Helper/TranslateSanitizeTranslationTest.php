@@ -205,8 +205,8 @@ final class TranslateSanitizeTranslationTest extends OpenMageTest
 
         // Two translations in one call, as in onclick="f('A', 'B')"
         $literal = '(\'(?:[^\'\\\\]|\\\\.)*\')';
-        self::assertMatchesRegularExpression('/^f\\(' . $literal . ', ' . $literal . '\\)$/s', "f('$printed', '$printed')");
-        self::assertSame(1, preg_match('/^f\\(' . $literal . ', /s', "f('$printed', '$printed')", $match));
+        self::assertMatchesRegularExpression('/^f\\(' . $literal . ', ' . $literal . '\\)$/s', "f('{$printed}', '{$printed}')");
+        self::assertSame(1, preg_match('/^f\\(' . $literal . ', /s', "f('{$printed}', '{$printed}')", $match));
         self::assertSame("'" . $printed . "'", $match[1]);
     }
 

@@ -960,7 +960,7 @@ abstract class Mage_Catalog_Model_Product_Type_Abstract
      *
      * @param  Mage_Catalog_Model_Product $product
      * @param  Varien_Object              $buyRequest
-     * @return array
+     * @return array<int, mixed>
      */
     public function checkProductConfiguration($product, $buyRequest)
     {

@@ -134,10 +134,10 @@ trait ActionAclTrait
         yield 'customer reviews denied to pending reviews' => [$customer, 'productReviews', ['id' => '3'], [...$customers, 'catalog/reviews_ratings/reviews/pending'], false];
         yield 'customer tags denied to pending tags' => [$customer, 'productTags', ['id' => '3'], [...$customers, 'catalog/tag/pending'], false];
         foreach (['massSubscribe', 'massUnsubscribe'] as $action) {
-            yield "customer $action denied to customers" => [$customer, $action, [], $customers, false];
-            yield "customer $action allowed with newsletter subscribers" => [$customer, $action, [], [...$customers, 'newsletter/subscriber'], true];
-            yield "customer $action denied to newsletter subscribers without customers" => [$customer, $action, [], ['newsletter/subscriber'], false];
-            yield "customer $action denied to newsletter queue" => [$customer, $action, [], [...$customers, 'newsletter/queue'], false];
+            yield "customer {$action} denied to customers" => [$customer, $action, [], $customers, false];
+            yield "customer {$action} allowed with newsletter subscribers" => [$customer, $action, [], [...$customers, 'newsletter/subscriber'], true];
+            yield "customer {$action} denied to newsletter subscribers without customers" => [$customer, $action, [], ['newsletter/subscriber'], false];
+            yield "customer {$action} denied to newsletter queue" => [$customer, $action, [], [...$customers, 'newsletter/queue'], false];
         }
 
         yield 'customer mass group assignment unchanged for customers' => [$customer, 'massAssignGroup', [], $customers, true];

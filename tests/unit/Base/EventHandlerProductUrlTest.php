@@ -47,7 +47,11 @@ final class EventHandlerProductUrlTest extends TestCase
         $unescaped = [];
         /** @var SplFileInfo $file */
         foreach ($files as $file) {
-            if (!$file->isFile() || $file->getExtension() !== 'phtml') {
+            if (!$file->isFile()) {
+                continue;
+            }
+
+            if ($file->getExtension() !== 'phtml') {
                 continue;
             }
 

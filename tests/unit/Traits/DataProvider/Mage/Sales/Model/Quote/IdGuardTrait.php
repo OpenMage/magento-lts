@@ -42,11 +42,11 @@ trait IdGuardTrait
     public static function provideIdChanges(): Generator
     {
         foreach (self::provideQuoteModels() as $name => [$class]) {
-            yield "$name: another row" => [$class, '5', '6', true];
-            yield "$name: same row" => [$class, '5', '5', false];
-            yield "$name: same row as int" => [$class, '5', 5, false];
-            yield "$name: new object" => [$class, null, '6', false];
-            yield "$name: saved as a new row" => [$class, '5', null, false];
+            yield "{$name}: another row" => [$class, '5', '6', true];
+            yield "{$name}: same row" => [$class, '5', '5', false];
+            yield "{$name}: same row as int" => [$class, '5', 5, false];
+            yield "{$name}: new object" => [$class, null, '6', false];
+            yield "{$name}: saved as a new row" => [$class, '5', null, false];
         }
     }
 

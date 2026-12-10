@@ -56,7 +56,7 @@ final class ItemsTest extends OpenMageTest
         Mage::register('_singleton/core/session', $coreSession);
         // the comparison list helper reads the customer session, which needs an installed store
         Mage::unregister('_singleton/customer/session');
-        Mage::register('_singleton/customer/session', $this->createMock(Mage_Customer_Model_Session::class));
+        Mage::register('_singleton/customer/session', self::createStub(Mage_Customer_Model_Session::class));
         Mage::unregister('_helper/catalog/product_compare');
     }
 
