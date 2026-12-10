@@ -27,11 +27,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/Mage.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::objects() should return Varien_Object_Cache but returns object.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Catalog_Product_Attribute_Set_Main::_getSetId() should return int but returns int|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Attribute/Set/Main.php',
@@ -493,11 +488,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option::formatPriceString() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option::getSelectionPrice() should return float|int but returns float|int|string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
 ];

@@ -1027,11 +1027,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/controllers/Adminhtml/Api2/RoleController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $value of static method Mage_Core_Helper_Data::currencyByStore() expects float, float|int|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $haystack of function in_array expects array, array|int|string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
@@ -1050,11 +1045,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $productIds of method Mage_Bundle_Model_Resource_Price_Index::loadPriceIndex() expects array|int, int|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Price/Index.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $price of method Mage_Catalog_Model_Product::setFinalPrice() expects float|null, float|int|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $product of method Mage_Catalog_Model_Resource_Product_Option_Collection::addProductToFilter() expects array|int|Mage_Catalog_Model_Product, int|null given.',
@@ -1188,11 +1178,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $input of function array_rand expects non-empty-array, array given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Captcha/Model/Zend.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $login of method Mage_Captcha_Model_Zend::_isOverLimitAttempts() expects string, string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Captcha/Model/Zend.php',
 ];
@@ -1560,11 +1545,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $attributeId of method Mage_Catalog_Model_Product_Attribute_Api::options() expects int, int|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Api.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $priceObject of method Mage_Catalog_Model_Product_Attribute_Backend_Groupprice_Abstract::_isPriceFixed() expects Mage_Catalog_Model_Product_Type_Price, Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Backend/Groupprice/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $productId of method Mage_Catalog_Model_Resource_Product_Attribute_Backend_Groupprice_Abstract::deletePriceData() expects int, int|string|null given.',
