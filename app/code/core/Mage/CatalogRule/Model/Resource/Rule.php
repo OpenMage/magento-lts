@@ -181,8 +181,10 @@ class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abst
 
         $customerGroupIds = $rule->getCustomerGroupIds();
 
-        $fromTime = (int) Mage::getModel('core/date')->gmtTimestamp(Carbon::parse((string) $rule->getFromDate())->getTimestamp());
-        $toTime = (int) Mage::getModel('core/date')->gmtTimestamp(Carbon::parse((string) $rule->getToDate())->getTimestamp());
+        $fromDate = (string) $rule->getFromDate();
+        $toDate = (string) $rule->getToDate();
+        $fromTime = $fromDate === '' ? 0 : (int) Mage::getModel('core/date')->gmtTimestamp(Carbon::parse($fromDate)->getTimestamp());
+        $toTime = $toDate === '' ? 0 : (int) Mage::getModel('core/date')->gmtTimestamp(Carbon::parse($toDate)->getTimestamp());
         $toTime = $toTime ? ($toTime + self::SECONDS_IN_DAY - 1) : 0;
 
         $timestamp = Mage::helper('core/clock')->getTimestamp();
