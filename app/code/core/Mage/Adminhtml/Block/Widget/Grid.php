@@ -1190,14 +1190,7 @@ class Mage_Adminhtml_Block_Widget_Grid extends Mage_Adminhtml_Block_Widget
      */
     protected function _getExportHeaders()
     {
-        $row = [];
-        foreach ($this->_columns as $column) {
-            if (!$column->getIsSystem()) {
-                $row[] = $column->getExportHeader();
-            }
-        }
-
-        return $row;
+        return $this->getExportModel()->getHeaders($this->_columns, true);
     }
 
     /**
@@ -1266,150 +1259,73 @@ class Mage_Adminhtml_Block_Widget_Grid extends Mage_Adminhtml_Block_Widget
      */
     protected function _exportCsvItem(Varien_Object $item, Varien_Io_File $adapter)
     {
-        $row = [];
-        foreach ($this->_columns as $column) {
-            if (!$column->getIsSystem()) {
-                $row[] = $column->getRowFieldExport($item);
-            }
-        }
-
-        $adapter->streamWriteCsv(
-            Mage::helper('core')->getEscapedCSVData($row),
-        );
+        $row = $this->getExportModel()->getRow($this->_columns, $item, true);
+        $adapter->streamWriteCsv(Mage::helper('core')->getEscapedCSVData($row));
     }
 
     /**
      * Retrieve a file container array by grid data as CSV
      *
-     * Return array with keys type and value [the original way]
-     * Return array with keys file name, type and value, file mime type [the new way]
+     * Without a file name or with a $limit of 0, returns the file container (keys type, value and rm), as before.
+     * With a file name and a $limit other than 0, returns the arguments for _prepareDownloadResponse(): the file name
+     * with the row count and the date added, the file container, and the content type. A $limit above 0 stops an
+     * export that has more rows with "Too many results"; -1 sets no limit.
      *
-     *  the original way (still working): $this->_prepareDownloadResponse($fileName, $grid->getCsvFile($fileName));
-     *      or (with right content type): $this->_prepareDownloadResponse($fileName, $grid->getCsvFile($fileName), 'text/csv');
+     *  the original way (still working): $this->_prepareDownloadResponse($fileName, $grid->getCsvFile());
      *                       the new way: $this->_prepareDownloadResponse(...$grid->getCsvFile($fileName, -1));
      *
+     * @return array<mixed> the file container, or the download arguments
      * @throws Exception
      */
     public function getCsvFile(string $fileName = '', int $limit = 0): array
     {
         $this->_isExport = true;
         $this->_prepareGrid();
+        $count = $limit === 0 ? 0 : $this->getExportRowCount();
+        $this->checkExportLimit($count, $limit);
 
-        $collection = $this->getCollection();
-        $collection->load();
-        // Needed for reports, where $collection->getSize() would fail
-        $count = $collection->getSize();
-        if (($limit > 0) && ($count > $limit)) {
-            @http_response_code(500);
-            echo "Too many results\n";
-            exit(-1);
-        }
+        $file = $this->getExportModel()->writeFile('csv', function (Varien_Io_File $ioFile): void {
+            $ioFile->streamWriteCsv($this->_getExportHeaders());
+            $this->_exportIterateCollection('_exportCsvItem', [$ioFile]);
+            if ($this->getCountTotals()) {
+                $ioFile->streamWriteCsv(Mage::helper('core')->getEscapedCSVData($this->_getExportTotals()));
+            }
+        });
 
-        $ioFile = new Varien_Io_File();
-
-        $path = Mage::getBaseDir('var') . DS . 'export' . DS;
-        $name = md5(microtime());
-        $file = $path . DS . $name . '.csv';
-
-        $ioFile->setAllowCreateFolders(true);
-        $ioFile->open(['path' => $path]);
-        $ioFile->streamOpen($file, 'w+');
-        $ioFile->streamLock(true);
-        $ioFile->streamWriteCsv($this->_getExportHeaders());
-
-        $this->_exportIterateCollection('_exportCsvItem', [$ioFile]);
-
-        if ($this->getCountTotals()) {
-            $ioFile->streamWriteCsv(
-                Mage::helper('core')->getEscapedCSVData($this->_getExportTotals()),
-            );
-        }
-
-        $ioFile->streamUnlock();
-        $ioFile->streamClose();
-
-        $data = [
-            'type'  => 'filename',
-            'value' => $file,
-            'rm'    => true, // can delete file after use
-        ];
-
-        return (!empty($fileName) && ($limit !== 0)) ? [str_replace('.csv', '-' . $count . '-' . Mage::getModel('core/date')->date('Ymd-His') . '.csv', $fileName), $data, 'text/csv'] : $data;
+        return $this->getExportDownloadArguments($fileName, $limit, $count, $file, 'csv', 'text/csv');
     }
 
     /**
      * Retrieve Grid data as CSV
      *
+     * Returns the content, or with a file name and a $limit other than 0 the arguments for
+     * _prepareDownloadResponse(), as getCsvFile() describes.
+     *
      *  the original way (still working): $this->_prepareDownloadResponse($fileName, $grid->getCsv());
-     *      or (with right content type): $this->_prepareDownloadResponse($fileName, $grid->getCsv(), 'text/csv');
      *                       the new way: $this->_prepareDownloadResponse(...$grid->getCsv($fileName, -1));
      *
-     * @return array{0: string, 1: string, 2: string}|string the download arguments when $fileName and $limit are set, otherwise the content
+     * @return array{0: string, 1: string, 2: string}|string
      * @throws Exception
      */
     public function getCsv(string $fileName = '', int $limit = 0): array|string
     {
-        $csv = '';
         $this->_isExport = true;
         $this->_prepareGrid();
+        $collection = $this->getCollectionForExport();
+        $count = count($collection);
+        $this->checkExportLimit($count, $limit);
 
-        $collection = $this->getCollection();
-        if ($collection instanceof Varien_Data_Collection_Db) {
-            $collection->getSelect()->limit();
-        }
-
-        $collection->setPageSize(0);
-        $this->_beforeLoadCollection();
-        $collection->load();
-        $this->_afterLoadCollection();
-
-        $count = $this->getCollection()->getSize();
-        if (($limit > 0) && ($count > $limit)) {
-            @http_response_code(500);
-            echo "Too many results\n";
-            exit(-1);
-        }
-
-        $data = [];
-        foreach ($this->_columns as $column) {
-            if (!$column->getIsSystem()) {
-                $data[] = '"' . $column->getExportHeader() . '"';
-            }
-        }
-
-        $csv .= implode(',', $data) . "\n";
-
+        $export = $this->getExportModel();
+        $csv = $export->getCsvRow($export->getHeaders($this->_columns, true), escapeBackslashes: false);
         foreach ($collection as $item) {
-            $data = [];
-            foreach ($this->_columns as $column) {
-                if (!$column->getIsSystem()) {
-                    $data[] = '"' . str_replace(
-                        ['"', '\\'],
-                        ['""', '\\\\'],
-                        $column->getRowFieldExport($item),
-                    ) . '"';
-                }
-            }
-
-            $csv .= implode(',', $data) . "\n";
+            $csv .= $export->getCsvRow($export->getRow($this->_columns, $item, true));
         }
 
         if ($this->getCountTotals()) {
-            $data = [];
-            foreach ($this->_columns as $column) {
-                if (!$column->getIsSystem()) {
-                    $data[] = '"' . str_replace(
-                        ['"', '\\'],
-                        ['""', '\\\\'],
-                        $column->getRowFieldExport($this->getTotals()),
-                    ) . '"';
-                }
-            }
-
-            $csv .= implode(',', $data) . "\n";
+            $csv .= $export->getCsvRow($export->getRow($this->_columns, $this->getTotals(), true));
         }
 
-        return (!empty($fileName) && ($limit !== 0)) ? [str_replace('.csv', '-' . $count . '-' . Mage::getModel('core/date')->date('Ymd-His') . '.csv', $fileName), $csv, 'text/csv'] : $csv;
+        return $this->getExportDownloadArguments($fileName, $limit, $count, $csv, 'csv', 'text/csv');
     }
 
     /**
@@ -1421,15 +1337,7 @@ class Mage_Adminhtml_Block_Widget_Grid extends Mage_Adminhtml_Block_Widget
         $this->_isExport = true;
         $this->_prepareGrid();
 
-        $collection = $this->getCollection();
-        if ($collection instanceof Varien_Data_Collection_Db) {
-            $collection->getSelect()->limit();
-        }
-
-        $collection->setPageSize(0);
-        $this->_beforeLoadCollection();
-        $collection->load();
-        $this->_afterLoadCollection();
+        $collection = $this->getCollectionForExport();
         $indexes = [];
         foreach ($this->_columns as $column) {
             if (!$column->getIsSystem()) {
@@ -1459,89 +1367,150 @@ class Mage_Adminhtml_Block_Widget_Grid extends Mage_Adminhtml_Block_Widget
     {
         $parser ??= new Varien_Convert_Parser_Xml_Excel();
 
-        $row = [];
-        foreach ($this->_columns as $column) {
-            if (!$column->getIsSystem()) {
-                $row[] = $column->getRowFieldExport($item);
-            }
-        }
-
-        $data = $parser->getRowXml($row);
-        $adapter->streamWrite($data);
+        $row = $this->getExportModel()->getRow($this->_columns, $item, true);
+        $adapter->streamWrite($parser->getRowXml($row));
     }
 
     /**
      * Retrieve a file container array by grid data as MS Excel 2003 XML Document
      *
-     * Return array with keys type and value [the original way]
-     * Return array with keys file name, type and value, file mime type [the new way]
+     * $sheetName also names the downloaded file. Returns the file container, or with a sheet name and a $limit
+     * other than 0 the arguments for _prepareDownloadResponse(), as getCsvFile() describes.
      *
      *  the original way (still working): $this->_prepareDownloadResponse($fileName, $grid->getExcelFile($fileName));
-     *      or (with right content type): $this->_prepareDownloadResponse($fileName, $grid->getExcelFile($fileName), 'text/csv');
      *                       the new way: $this->_prepareDownloadResponse(...$grid->getExcelFile($fileName, -1));
      *
+     * @return array<mixed> the file container, or the download arguments
      * @throws Exception
      */
     public function getExcelFile(string $sheetName = '', int $limit = 0): array
     {
         $this->_isExport = true;
         $this->_prepareGrid();
-
-        $count = $this->getCollection()->getSize();
-        if (($limit > 0) && ($count > $limit)) {
-            @http_response_code(500);
-            echo "Too many results\n";
-            exit(-1);
-        }
-
+        $count = $limit === 0 ? 0 : $this->getExportRowCount();
+        $this->checkExportLimit($count, $limit);
         $parser = new Varien_Convert_Parser_Xml_Excel();
-        $ioFile = new Varien_Io_File();
 
-        $path = Mage::getBaseDir('var') . DS . 'export' . DS;
-        $name = md5(microtime());
-        $file = $path . DS . $name . '.xml';
+        $file = $this->getExportModel()->writeFile('xml', function (Varien_Io_File $ioFile) use ($parser, $sheetName): void {
+            $ioFile->streamWrite($parser->getHeaderXml($sheetName));
+            $ioFile->streamWrite($parser->getRowXml($this->_getExportHeaders()));
+            $this->_exportIterateCollection('_exportExcelItem', [$ioFile, $parser]);
+            if ($this->getCountTotals()) {
+                $ioFile->streamWrite($parser->getRowXml($this->_getExportTotals()));
+            }
 
-        $ioFile->setAllowCreateFolders(true);
-        $ioFile->open(['path' => $path]);
-        $ioFile->streamOpen($file, 'w+');
-        $ioFile->streamLock(true);
-        $ioFile->streamWrite($parser->getHeaderXml($sheetName));
-        $ioFile->streamWrite($parser->getRowXml($this->_getExportHeaders()));
+            $ioFile->streamWrite($parser->getFooterXml());
+        });
 
-        $this->_exportIterateCollection('_exportExcelItem', [$ioFile, $parser]);
-
-        if ($this->getCountTotals()) {
-            $ioFile->streamWrite($parser->getRowXml($this->_getExportTotals()));
-        }
-
-        $ioFile->streamWrite($parser->getFooterXml());
-        $ioFile->streamUnlock();
-        $ioFile->streamClose();
-
-        $data = [
-            'type'  => 'filename',
-            'value' => $file,
-            'rm'    => true, // can delete file after use
-        ];
-
-        return (!empty($sheetName) && ($limit !== 0)) ? [str_replace('.xml', '-' . $count . '-' . Mage::getModel('core/date')->date('Ymd-His') . '.xml', $sheetName), $data, 'application/vnd.ms-excel'] : $data;
+        return $this->getExportDownloadArguments($sheetName, $limit, $count, $file, 'xml', 'application/vnd.ms-excel');
     }
 
     /**
      * Retrieve grid data as MS Excel 2003 XML Document
      *
+     * $fileName is the workbook sheet name and also names the downloaded file. Returns the content, or with a file
+     * name and a $limit other than 0 the arguments for _prepareDownloadResponse(), as getCsvFile() describes.
+     *
      *  the original way (still working): $this->_prepareDownloadResponse($fileName, $grid->getExcel($fileName));
-     *      or (with right content type): $this->_prepareDownloadResponse($fileName, $grid->getExcel($fileName), 'application/vnd.ms-excel');
      *                       the new way: $this->_prepareDownloadResponse(...$grid->getExcel($fileName, -1));
      *
-     * @return array{0: string, 1: string, 2: string}|string the download arguments when $fileName and $limit are set, otherwise the content
+     * @return array{0: string, 1: string, 2: string}|string
      * @throws Exception
      */
     public function getExcel(string $fileName = '', int $limit = 0): array|string
     {
         $this->_isExport = true;
         $this->_prepareGrid();
+        $collection = $this->getCollectionForExport();
+        $count = count($collection);
+        $this->checkExportLimit($count, $limit);
 
+        $export = $this->getExportModel();
+        $data = [$export->getHeaders($this->_columns)];
+        foreach ($collection as $item) {
+            $data[] = $export->getRow($this->_columns, $item);
+        }
+
+        if ($this->getCountTotals()) {
+            $data[] = $export->getRow($this->_columns, $this->getTotals());
+        }
+
+        return $this->getExportDownloadArguments($fileName, $limit, $count, $export->getExcel($data, $fileName), 'xml', 'application/vnd.ms-excel');
+    }
+
+    /**
+     * Count the item rows a file export writes, without loading the grid's own collection: load the first page of
+     * a copy, so that the collection's load hooks apply their filters, and read its size.
+     */
+    protected function getExportRowCount(): int
+    {
+        $collection = clone $this->getCollection();
+        $collection->setPageSize(1);
+        $collection->setCurPage(1);
+        $collection->load();
+
+        $count = (int) $collection->getSize();
+        $collection->clear();
+
+        return $count;
+    }
+
+    /**
+     * Stop an export that has more item rows than a $limit above 0
+     */
+    protected function checkExportLimit(int $count, int $limit): void
+    {
+        if ($limit > 0 && $count > $limit) {
+            $this->exitExportLimitExceeded();
+        }
+    }
+
+    /**
+     * Answer an export that has too many rows with "Too many results" and end the request
+     */
+    protected function exitExportLimitExceeded(): never
+    {
+        if (!headers_sent()) {
+            http_response_code(500);
+        }
+
+        echo "Too many results\n";
+        exit(-1);
+    }
+
+    /**
+     * Return the export content as it is, or, with a file name and a $limit other than 0, the arguments for
+     * _prepareDownloadResponse(): the file name with the number of item rows and the date added before the
+     * extension, the content, and the content type.
+     *
+     * @template TContent of array|string
+     * @param  TContent                                          $content
+     * @return array{0: string, 1: TContent, 2: string}|TContent
+     */
+    protected function getExportDownloadArguments(string $fileName, int $limit, int $count, array|string $content, string $extension, string $contentType): array|string
+    {
+        if ($fileName === '' || $limit === 0) {
+            return $content;
+        }
+
+        $suffix = '-' . $count . '-' . Mage::getModel('core/date')->date('Ymd-His') . '.' . $extension;
+
+        return [str_replace('.' . $extension, $suffix, $fileName), $content, $contentType];
+    }
+
+    protected function getExportModel(): Mage_Adminhtml_Model_Grid_Export
+    {
+        return Mage::getSingleton('adminhtml/grid_export');
+    }
+
+    /**
+     * String exports load the full collection and invoke the existing load hooks.
+     * File exports retain their separate, overridable paged iterator.
+     *
+     * @return Varien_Data_Collection<Varien_Object>
+     */
+    protected function getCollectionForExport(): Varien_Data_Collection
+    {
         $collection = $this->getCollection();
         if ($collection instanceof Varien_Data_Collection_Db) {
             $collection->getSelect()->limit();
@@ -1552,51 +1521,7 @@ class Mage_Adminhtml_Block_Widget_Grid extends Mage_Adminhtml_Block_Widget
         $collection->load();
         $this->_afterLoadCollection();
 
-        $count = $this->getCollection()->getSize();
-        if (($limit > 0) && ($count > $limit)) {
-            @http_response_code(500);
-            echo "Too many results\n";
-            exit(-1);
-        }
-
-        $headers = [];
-        $data = [];
-        foreach ($this->_columns as $column) {
-            if (!$column->getIsSystem()) {
-                $headers[] = $column->getHeader();
-            }
-        }
-
-        $data[] = $headers;
-
-        foreach ($collection as $item) {
-            $row = [];
-            foreach ($this->_columns as $column) {
-                if (!$column->getIsSystem()) {
-                    $row[] = $column->getRowField($item);
-                }
-            }
-
-            $data[] = $row;
-        }
-
-        if ($this->getCountTotals()) {
-            $row = [];
-            foreach ($this->_columns as $column) {
-                if (!$column->getIsSystem()) {
-                    $row[] = $column->getRowField($this->getTotals());
-                }
-            }
-
-            $data[] = $row;
-        }
-
-        $xmlObj = new Varien_Convert_Parser_Xml_Excel();
-        $xmlObj->setVar('single_sheet', $fileName);
-        $xmlObj->setData($data);
-        $xmlObj->unparse();
-
-        return (!empty($fileName) && ($limit !== 0)) ? [str_replace('.xml', '-' . $count . '-' . Mage::getModel('core/date')->date('Ymd-His') . '.xml', $fileName), $xmlObj->getData(), 'application/vnd.ms-excel'] : $xmlObj->getData();
+        return $collection;
     }
 
     /**

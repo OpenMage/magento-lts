@@ -16,6 +16,15 @@
  */
 class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
 {
+    /**
+     * Keys of the rows getReportExportRows() yields
+     */
+    public const EXPORT_ROW_ITEM = 'item';
+
+    public const EXPORT_ROW_SUBTOTAL = 'subtotal';
+
+    public const EXPORT_ROW_TOTAL = 'total';
+
     protected string $_eventPrefix = 'adminhtml_report_grid';
 
     protected $_storeSwitcherVisibility = true;
@@ -455,91 +464,47 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
     /**
      * Retrieve grid as CSV
      *
+     * Returns the content, or with a file name and a $limit other than 0 the arguments for
+     * _prepareDownloadResponse(), as Mage_Adminhtml_Block_Widget_Grid::getCsvFile() describes. The row count and
+     * the limit cover the report rows, not the subtotal and total rows.
+     *
      *  the original way (still working): $this->_prepareDownloadResponse($fileName, $grid->getCsv());
-     *      or (with right content type): $this->_prepareDownloadResponse($fileName, $grid->getCsv(), 'text/csv');
      *                       the new way: $this->_prepareDownloadResponse(...$grid->getCsv($fileName, -1));
      *
-     * @param  string                                        $fileName
-     * @param  int                                           $limit
-     * @return array{0: string, 1: string, 2: string}|string the download arguments when $fileName and $limit are set, otherwise the content
+     * @return array{0: string, 1: string, 2: string}|string
      * @throws Exception
      * @throws Zend_Date_Exception
      */
     #[Override]
-    public function getCsv($fileName = '', $limit = 0): array|string
+    public function getCsv(string $fileName = '', int $limit = 0): array|string
     {
-        $csv = '';
-        $count = 0;
         $this->_prepareGrid();
-
-        $data = ['"' . $this->__('Period') . '"'];
-        foreach ($this->_columns as $column) {
-            if (!$column->getIsSystem()) {
-                $data[] = '"' . $column->getHeader() . '"';
+        $export = $this->getExportModel();
+        $headers = array_merge([$this->__('Period')], $export->getHeaders($this->_columns));
+        $csv = $export->getCsvRow($headers, escapeBackslashes: false);
+        $separator = $export->getCsvSeparator();
+        $count = 0;
+        foreach ($this->getReportExportRows($export->getCsvField(...)) as $type => $row) {
+            if ($type === self::EXPORT_ROW_ITEM) {
+                $this->checkExportLimit(++$count, $limit);
             }
+
+            $csv .= implode($separator, $row) . "\n";
         }
 
-        $csv .= implode(',', $data) . "\n";
-
-        foreach ($this->getCollection()->getIntervals() as $_index => $_item) {
-            $report = $this->getReport($_item['start'], $_item['end']);
-            foreach ($report as $_subItem) {
-                $data = ['"' . $_index . '"'];
-                foreach ($this->_columns as $column) {
-                    if (!$column->getIsSystem()) {
-                        $data[] = '"' . str_replace(
-                            ['"', '\\'],
-                            ['""', '\\\\'],
-                            $column->getRowField($_subItem),
-                        ) . '"';
-                    }
-                }
-
-                $csv .= implode(',', $data) . "\n";
-                $count++;
-                if (($limit > 0) && ($count > $limit)) {
-                    exit('Too many results');
-                }
-            }
-
-            if ($this->getCountTotals() && $this->getSubtotalVisibility()) {
-                $data = ['"' . $_index . '"'];
-                $j = 0;
-                foreach ($this->_columns as $column) {
-                    $j++;
-                    if (!$column->getIsSystem()) {
-                        $data[] = ($j === 1)
-                                ? '"' . $this->__('Subtotal') . '"'
-                                : '"' . str_replace('"', '""', $column->getRowField($this->getTotals())) . '"';
-                    }
-                }
-
-                $csv .= implode(',', $data) . "\n";
-            }
-        }
-
-        if ($this->getCountTotals()) {
-            $data = ['"' . $this->__('Total') . '"'];
-            foreach ($this->_columns as $column) {
-                if (!$column->getIsSystem()) {
-                    $data[] = '"' . str_replace('"', '""', $column->getRowField($this->getGrandTotals())) . '"';
-                }
-            }
-
-            $csv .= implode(',', $data) . "\n";
-        }
-
-        return (!empty($fileName) && ($limit != 0)) ? [str_replace('.csv', '-' . $count . '-' . Mage::getModel('core/date')->date('Ymd-His') . '.csv', $fileName), $csv, 'text/csv'] : $csv;
+        return $this->getExportDownloadArguments($fileName, $limit, $count, $csv, 'csv', 'text/csv');
     }
 
     /**
      * Retrieve grid as Excel Xml
      *
+     * $fileName is the workbook sheet name and also names the downloaded file. Returns the content, or with a file
+     * name and a $limit other than 0 the arguments for _prepareDownloadResponse(), as getCsv() describes.
+     *
      *  the original way (still working): $this->_prepareDownloadResponse($fileName, $grid->getExcel($fileName));
-     *      or (with right content type): $this->_prepareDownloadResponse($fileName, $grid->getExcel($fileName), 'application/vnd.ms-excel');
      *                       the new way: $this->_prepareDownloadResponse(...$grid->getExcel($fileName, -1));
      *
-     * @return array{0: string, 1: string, 2: string}|string the download arguments when $fileName and $limit are set, otherwise the content
+     * @return array{0: string, 1: string, 2: string}|string
      * @throws Exception
      * @throws Zend_Date_Exception
      */
@@ -547,66 +512,83 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
     public function getExcel(string $fileName = '', int $limit = 0): array|string
     {
         $this->_prepareGrid();
-
+        $export = $this->getExportModel();
+        $data = [array_merge([$this->__('Period')], $export->getHeaders($this->_columns))];
         $count = 0;
-        $data = [];
-        $row = [$this->__('Period')];
-        foreach ($this->_columns as $column) {
-            if (!$column->getIsSystem()) {
-                $row[] = $column->getHeader();
-            }
-        }
-
-        $data[] = $row;
-
-        foreach ($this->getCollection()->getIntervals() as $_index => $_item) {
-            $report = $this->getReport($_item['start'], $_item['end']);
-            foreach ($report as $_subItem) {
-                $row = [$_index];
-                foreach ($this->_columns as $column) {
-                    if (!$column->getIsSystem()) {
-                        $row[] = $column->getRowField($_subItem);
-                    }
-                }
-
-                $data[] = $row;
-                $count++;
-                if (($limit > 0) && ($count > $limit)) {
-                    exit('Too many results');
-                }
-            }
-
-            if ($this->getCountTotals() && $this->getSubtotalVisibility()) {
-                $row = [$_index];
-                $j = 0;
-                foreach ($this->_columns as $column) {
-                    $j++;
-                    if (!$column->getIsSystem()) {
-                        $row[] = ($j === 1) ? $this->__('Subtotal') : $column->getRowField($this->getTotals());
-                    }
-                }
-
-                $data[] = $row;
-            }
-        }
-
-        if ($this->getCountTotals()) {
-            $row = [$this->__('Total')];
-            foreach ($this->_columns as $column) {
-                if (!$column->getIsSystem()) {
-                    $row[] = $column->getRowField($this->getGrandTotals());
-                }
+        foreach ($this->getReportExportRows(static fn($value) => $value) as $type => $row) {
+            if ($type === self::EXPORT_ROW_ITEM) {
+                $this->checkExportLimit(++$count, $limit);
             }
 
             $data[] = $row;
         }
 
-        $xmlObj = new Varien_Convert_Parser_Xml_Excel();
-        $xmlObj->setVar('single_sheet', $fileName);
-        $xmlObj->setData($data);
-        $xmlObj->unparse();
+        return $this->getExportDownloadArguments($fileName, $limit, $count, $export->getExcel($data, $fileName), 'xml', 'application/vnd.ms-excel');
+    }
 
-        return (!empty($fileName) && ($limit !== 0)) ? [str_replace('.xml', '-' . $count . '-' . Mage::getModel('core/date')->date('Ymd-His') . '.xml', $fileName), $xmlObj->getData(), 'application/vnd.ms-excel'] : $xmlObj->getData();
+    /**
+     * Traverse each report interval once for either string format.
+     * The field formatter's flag preserves the legacy CSV backslash escaping,
+     * which only ordinary values have, not labels or totals.
+     * Each key says what its row is: EXPORT_ROW_ITEM, EXPORT_ROW_SUBTOTAL or EXPORT_ROW_TOTAL.
+     *
+     * @template TValue
+     * @param  callable(mixed, bool): TValue   $formatField
+     * @return Generator<string, list<TValue>>
+     */
+    protected function getReportExportRows(callable $formatField): Generator
+    {
+        foreach ($this->getCollection()->getIntervals() as $index => $interval) {
+            $report = $this->getReport($interval['start'], $interval['end']);
+            foreach ($report as $item) {
+                yield self::EXPORT_ROW_ITEM => $this->getReportExportRow(
+                    $index,
+                    $formatField,
+                    static fn($column) => $formatField($column->getRowField($item), true),
+                );
+            }
+
+            if ($this->getCountTotals() && $this->getSubtotalVisibility()) {
+                yield self::EXPORT_ROW_SUBTOTAL => $this->getReportExportRow(
+                    $index,
+                    $formatField,
+                    fn($column, $position) => $position === 1
+                        ? $formatField($this->__('Subtotal'), false)
+                        : $formatField($column->getRowField($this->getTotals()), false),
+                );
+            }
+        }
+
+        if ($this->getCountTotals()) {
+            yield self::EXPORT_ROW_TOTAL => $this->getReportExportRow(
+                $this->__('Total'),
+                $formatField,
+                fn($column) => $formatField($column->getRowField($this->getGrandTotals()), false),
+            );
+        }
+    }
+
+    /**
+     * Keep report labels and the original column positions when projecting a row.
+     * In particular, a leading system column still occupies the subtotal-label position.
+     *
+     * @template TValue
+     * @param  callable(mixed, bool): TValue                                  $formatField
+     * @param  callable(Mage_Adminhtml_Block_Widget_Grid_Column, int): TValue $formatColumn
+     * @return list<TValue>
+     */
+    protected function getReportExportRow(mixed $label, callable $formatField, callable $formatColumn): array
+    {
+        $row = [$formatField($label, false)];
+        $position = 0;
+        foreach ($this->_columns as $column) {
+            $position++;
+            if (!$column->getIsSystem()) {
+                $row[] = $formatColumn($column, $position);
+            }
+        }
+
+        return $row;
     }
 
     /**
