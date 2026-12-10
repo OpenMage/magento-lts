@@ -49,14 +49,14 @@ final class TemplateTest extends OpenMageTest
     public static function provideGetConfigDirectives(): Generator
     {
         yield 'plain field' => ['{{var store.getConfig("general/store_information/name")}}', 'value-of:general/store_information/name'];
-        yield 'encrypted field' => ['{{var store.getConfig("paypal/wpp/api_password")}}', ''];
-        yield 'lower case method' => ['{{var store.getconfig("paypal/wpp/api_password")}}', ''];
-        yield 'upper case method' => ['{{var store.GETCONFIG("paypal/wpp/api_password")}}', ''];
-        yield 'mixed case method' => ['{{var store.GetConfig("paypal/wpp/api_signature")}}', ''];
-        yield 'encrypted parent group' => ['{{var store.getConfig("paypal/wpp")}}', ''];
-        yield 'attribute selector on the field' => ['{{var store.getConfig("paypal/wpp/api_password@x=")}}', ''];
-        yield 'attribute selector on the group' => ['{{var store.getConfig("paypal/wpp@x=/api_password")}}', ''];
-        yield 'attribute selector in a condition' => ['{{depend store.getConfig("paypal/wpp/api_password@x=")}}set{{/depend}}', ''];
+        yield 'encrypted field' => ['{{var store.getConfig("payment/paypal/client_secret")}}', ''];
+        yield 'lower case method' => ['{{var store.getconfig("payment/paypal/client_secret")}}', ''];
+        yield 'upper case method' => ['{{var store.GETCONFIG("payment/paypal/client_secret")}}', ''];
+        yield 'mixed case method' => ['{{var store.GetConfig("carriers/ups/password")}}', ''];
+        yield 'encrypted parent group' => ['{{var store.getConfig("payment/paypal")}}', ''];
+        yield 'attribute selector on the field' => ['{{var store.getConfig("payment/paypal/client_secret@x=")}}', ''];
+        yield 'attribute selector on the group' => ['{{var store.getConfig("payment/paypal@x=/client_secret")}}', ''];
+        yield 'attribute selector in a condition' => ['{{depend store.getConfig("payment/paypal/client_secret@x=")}}set{{/depend}}', ''];
     }
 
     /**
@@ -149,7 +149,7 @@ final class TemplateTest extends OpenMageTest
         yield 'declared method with arguments' => ['{{var object.declaredMethod("a", 2)}}', 'declared:a,2', ['declaredMethod']];
         yield 'declared method, other case' => ['{{var object.DECLAREDMETHOD("a")}}', 'declared:a', ['declaredMethod']];
         yield 'getter with arguments' => ['{{var object.getSecret("x")}}', '', []];
-        yield 'getConfigData with arguments' => ['{{var object.getConfigData("paypal/wpp/api_password")}}', '', []];
+        yield 'getConfigData with arguments' => ['{{var object.getConfigData("payment/paypal/client_secret")}}', '', []];
         yield 'getDataUsingMethod dispatcher' => ['{{var object.getDataUsingMethod("secret", "x")}}', '', []];
         yield 'setter' => ['{{var object.setData("code", "x").getSecret()}}', '', []];
         yield 'setter without arguments' => ['{{var object.unsetData().getSecret()}}', '', []];

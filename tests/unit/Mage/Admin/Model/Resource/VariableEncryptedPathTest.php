@@ -32,10 +32,10 @@ final class VariableEncryptedPathTest extends OpenMageTest
             ['general/locale/code' => 0, 'web/unsecure/base_url' => 1],
             $subject->filterAllowedPaths([
                 'general/locale/code',
-                'paypal/wpp/api_password',
-                'paypal/wpp',
-                'paypal',
-                '/payment/payflow_link/pwd',
+                'payment/paypal/client_secret',
+                'payment/paypal',
+                'payment',
+                '/payment/authorizenet/login/',
                 'web/unsecure/base_url',
             ]),
         );
