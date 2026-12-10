@@ -12,8 +12,10 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\Config;
 
 use Iterator;
+use Mage;
 use Mage_Adminhtml_Model_Config_Data as Subject;
 use Mage_Core_Exception;
+use Mage_Core_Helper_EnvironmentConfigLoader;
 use Mage_Core_Model_Config_Element;
 use Override;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -61,6 +63,42 @@ final class DataTest extends OpenMageTest
         yield 'empty string' => [false, ''];
         yield 'array value' => [false, ['use_custom']];
         yield 'null value' => [false, null];
+    }
+
+    /**
+     * A config data object that was loaded before the request scope was set again (an observer of
+     * controller_action_predispatch that reads the config, then ConfigController::editAction())
+     * keeps a null store, because load() only validates the scope the first time. Extending the
+     * config with a group outside the section (fields with a config_path, like the PayPal ones in
+     * the payment section) must still read the default scope environment overrides.
+     *
+     * @group Model
+     */
+    public function testExtendConfigWithNullStoreAfterLoadReadsDefaultScope(): void
+    {
+        $environment = [
+            Mage_Core_Helper_EnvironmentConfigLoader::ENV_FEATURE_ENABLED => '1',
+            'OPENMAGE_CONFIG__DEFAULT__PAYPAL__GENERAL__MERCHANT_COUNTRY' => 'DE',
+        ];
+        $previous = array_intersect_key($_ENV, $environment);
+        $_ENV = $environment + $_ENV;
+
+        // The environment loader keeps the variables it read and the registry keeps the merged values: start from a new one
+        $this->replaceEnvironmentConfigLoader(new Mage_Core_Helper_EnvironmentConfigLoader());
+
+        try {
+            $subject = new Subject();
+            $subject->setSection('payment')->setWebsite(null)->setStore(null)->load();
+            $subject->setSection('payment')->setWebsite(null)->setStore(null);
+
+            $config = $subject->extendConfig('paypal/general', false);
+
+            self::assertSame('DE', $config['paypal/general/merchant_country'] ?? null);
+        } finally {
+            $_ENV = $previous + array_diff_key($_ENV, $environment);
+
+            $this->replaceEnvironmentConfigLoader(null);
+        }
     }
 
     /**
@@ -151,5 +189,14 @@ final class DataTest extends OpenMageTest
         $this->expectException(Mage_Core_Exception::class);
         $this->expectExceptionMessage('Please use numbers only in this field.');
         $subject->save();
+    }
+
+    private function replaceEnvironmentConfigLoader(?Mage_Core_Helper_EnvironmentConfigLoader $loader): void
+    {
+        Mage::unregister('_helper/core/environmentConfigLoader');
+        Mage::unregister('config_env_array_default');
+        if ($loader instanceof Mage_Core_Helper_EnvironmentConfigLoader) {
+            Mage::register('_helper/core/environmentConfigLoader', $loader);
+        }
     }
 }
