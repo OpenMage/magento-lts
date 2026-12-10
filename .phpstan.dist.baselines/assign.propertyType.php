@@ -287,11 +287,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Translate.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Customer_Model_Convert_Adapter_Customer::$_customerModel (Mage_Customer_Model_Customer|string|null) does not accept string|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Dataflow_Model_Convert_Action_Abstract::$_container (Mage_Dataflow_Model_Convert_Container_Abstract) does not accept Mage_Dataflow_Model_Convert_Container_Interface.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Action/Abstract.php',

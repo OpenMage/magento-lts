@@ -267,11 +267,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between Mage_Sales_Model_Order_Status_History|string and \' \' results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between \'<br/> Coupon Code: \' and array<string|null>|string|null results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rss/Block/Catalog/Salesrule.php',
@@ -299,11 +294,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "+" between float|string and float|string results in an error.',
     'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Payment.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between non-falsy-string and Mage_Sales_Model_Order_Status_History|string results in an error.',
-    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Payment.php',
 ];
 $ignoreErrors[] = [

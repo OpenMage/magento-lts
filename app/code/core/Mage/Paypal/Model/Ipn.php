@@ -649,9 +649,9 @@ class Mage_Paypal_Model_Ipn
      * Generate an "IPN" comment with additional explanation.
      * Returns the generated comment or order status history object
      *
-     * @param  string                                       $comment
-     * @param  bool                                         $addToHistory
-     * @return Mage_Sales_Model_Order_Status_History|string
+     * @param  string                                                                   $comment
+     * @param  bool                                                                     $addToHistory
+     * @return ($addToHistory is true ? Mage_Sales_Model_Order_Status_History : string)
      */
     protected function _createIpnComment($comment = '', $addToHistory = false)
     {

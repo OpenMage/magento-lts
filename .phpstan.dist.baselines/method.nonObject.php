@@ -4987,11 +4987,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method save() on Mage_Sales_Model_Order_Status_History|string.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method save() on Mage_Sales_Model_Order|null.',
     'count' => 7,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
