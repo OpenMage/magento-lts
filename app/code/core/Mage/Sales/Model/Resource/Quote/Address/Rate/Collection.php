@@ -64,7 +64,7 @@ class Mage_Sales_Model_Resource_Quote_Address_Rate_Collection extends Mage_Core_
     /**
      * Don't add item to the collection if only fixed are allowed and its carrier is not fixed
      *
-     * @param Mage_Shipping_Model_Rate_Abstract $rate
+     * @param Mage_Sales_Model_Quote_Address_Rate $rate
      * @inheritDoc
      * @throws Exception
      */
@@ -72,7 +72,7 @@ class Mage_Sales_Model_Resource_Quote_Address_Rate_Collection extends Mage_Core_
     public function addItem(Varien_Object $rate)
     {
         if ($this->_allowFixedOnly) {
-            $carrier = $rate->getCarrierInstance();
+            $carrier = Mage::getModel('shipping/config')->getCarrierInstance($rate->getCarrier());
             if (!$carrier instanceof Mage_Shipping_Model_Carrier_Abstract) {
                 return $this;
             }

@@ -19,7 +19,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Product collections per store
      *
-     * @var array
+     * @var array<Mage_Customer_Model_Entity_Customer_Collection>
      */
     protected $_collections;
 
@@ -67,7 +67,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Retrieve customer model cache
      *
-     * @return Mage_Customer_Model_Customer|object
+     * @return Mage_Customer_Model_Customer
      */
     public function getCustomerModel()
     {
@@ -76,13 +76,15 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
             $this->_customerModel = (string) Mage::objects()->save($object);
         }
 
-        return Mage::objects()->load($this->_customerModel);
+        /** @var Mage_Customer_Model_Customer $object */
+        $object = Mage::objects()->load($this->_customerModel);
+        return $object;
     }
 
     /**
      * Retrieve customer address model cache
      *
-     * @return Mage_Customer_Model_Address|object
+     * @return Mage_Customer_Model_Address
      */
     public function getCustomerAddressModel()
     {
@@ -91,13 +93,15 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
             $this->_customerAddressModel = (string) Mage::objects()->save($object);
         }
 
-        return Mage::objects()->load($this->_customerAddressModel);
+        /** @var Mage_Customer_Model_Address $object */
+        $object = Mage::objects()->load($this->_customerAddressModel);
+        return $object;
     }
 
     /**
      * Retrieve newsletter subscribers model cache
      *
-     * @return Mage_Newsletter_Model_Subscriber|object
+     * @return Mage_Newsletter_Model_Subscriber
      */
     public function getNewsletterModel()
     {
@@ -106,7 +110,9 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
             $this->_newsletterModel = (string) Mage::objects()->save($object);
         }
 
-        return Mage::objects()->load($this->_newsletterModel);
+        /** @var Mage_Newsletter_Model_Subscriber $object */
+        $object = Mage::objects()->load($this->_newsletterModel);
+        return $object;
     }
 
     /**

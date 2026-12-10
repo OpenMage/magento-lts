@@ -142,7 +142,7 @@ class Mage_Directory_Model_Currency extends Mage_Core_Model_Abstract
      * Get currency rate (base=>allowed or allowed=>base)
      *
      * @param  Mage_Directory_Model_Currency|string $toCurrency
-     * @return float
+     * @return float|int|null
      * @throws Mage_Core_Exception
      */
     public function getAnyRate($toCurrency)
