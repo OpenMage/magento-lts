@@ -11,6 +11,8 @@
  * Product Low Stock Report Collection
  *
  * @package    Mage_Reports
+ *
+ * @phpstan-import-type ConfigStoreId from Mage
  */
 class Mage_Reports_Model_Resource_Product_Lowstock_Collection extends Mage_Reports_Model_Resource_Product_Collection
 {
@@ -188,7 +190,7 @@ class Mage_Reports_Model_Resource_Product_Lowstock_Collection extends Mage_Repor
     /**
      * Add Use Manage Stock Condition to collection
      *
-     * @param  null|int $storeId
+     * @param  ConfigStoreId $storeId
      * @return $this
      */
     public function useManageStockFilter($storeId = null)
@@ -206,7 +208,7 @@ class Mage_Reports_Model_Resource_Product_Lowstock_Collection extends Mage_Repor
     /**
      * Add Notify Stock Qty Condition to collection
      *
-     * @param  int   $storeId
+     * @param  ConfigStoreId   $storeId
      * @return $this
      */
     public function useNotifyStockQtyFilter($storeId = null)
