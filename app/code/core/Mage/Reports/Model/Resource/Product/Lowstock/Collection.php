@@ -208,7 +208,7 @@ class Mage_Reports_Model_Resource_Product_Lowstock_Collection extends Mage_Repor
     /**
      * Add Notify Stock Qty Condition to collection
      *
-     * @param  ConfigStoreId   $storeId
+     * @param  ConfigStoreId $storeId
      * @return $this
      */
     public function useNotifyStockQtyFilter($storeId = null)
