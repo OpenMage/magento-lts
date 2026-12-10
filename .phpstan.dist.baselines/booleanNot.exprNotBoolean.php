@@ -6372,11 +6372,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Model/Observer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Weee/Model/Observer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a negated boolean, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Model/Observer.php',
@@ -6607,21 +6602,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/sales/order/creditmemo/items/renderer.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/sales/order/invoice/items/renderer.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/sales/order/items/renderer.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a negated boolean, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/navigation/left.phtml',
@@ -6662,21 +6642,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/onepage/shipping_method/available.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/sales/order/creditmemo/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/sales/order/invoice/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/sales/order/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a negated boolean, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/page/html/breadcrumbs.phtml',
@@ -6697,21 +6662,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/paypal/express/review/shipping/method.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/creditmemo/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/invoice/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a negated boolean, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/print/shipment.phtml',
@@ -6720,11 +6670,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|float|int given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/sales/order/items/renderer.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a negated boolean, array given.',
@@ -6747,11 +6692,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/onepage.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/sales/order/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a negated boolean, int given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/catalog/product/list.phtml',
@@ -6770,21 +6710,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a negated boolean, Mage_Sales_Model_Quote_Address_Rate given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/shipping/method.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/creditmemo/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/invoice/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in a negated boolean, bool|int given.',
-    'count' => 8,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/items/renderer/default.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a negated boolean, string|false|null given.',
