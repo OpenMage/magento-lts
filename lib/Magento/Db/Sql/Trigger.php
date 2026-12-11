@@ -111,8 +111,6 @@ class Magento_Db_Sql_Trigger implements Stringable
     /**
      * Set trigger part
      *
-     * @param                           $part
-     * @param                           $value
      * @return $this
      * @throws InvalidArgumentException
      */
@@ -130,7 +128,6 @@ class Magento_Db_Sql_Trigger implements Stringable
     /**
      * Set trigger part
      *
-     * @param               $part
      * @return array|string
      * @throws Exception
      */
@@ -146,8 +143,6 @@ class Magento_Db_Sql_Trigger implements Stringable
     /**
      * Set body part to trigger
      *
-     * @param                           $part
-     * @param                           $value
      * @return $this
      * @throws InvalidArgumentException
      */
@@ -192,7 +187,6 @@ class Magento_Db_Sql_Trigger implements Stringable
 
     /**
      * Set trigger time {BEFORE/AFTER}
-     * @param                           $time
      * @return $this
      * @throws InvalidArgumentException
      */
@@ -210,7 +204,6 @@ class Magento_Db_Sql_Trigger implements Stringable
     /**
      * Set trigger event {INSERT/UPDATE/DELETE}
      *
-     * @param                           $event
      * @return $this
      * @throws InvalidArgumentException
      */
@@ -228,7 +221,6 @@ class Magento_Db_Sql_Trigger implements Stringable
     /**
      * Set trigger target, table name
      *
-     * @param        $target
      * @return $this
      */
     public function setTarget($target)
@@ -240,7 +232,6 @@ class Magento_Db_Sql_Trigger implements Stringable
     /**
      * Set trigger name
      *
-     * @param        $name
      * @return $this
      */
     public function setName($name)

@@ -185,8 +185,6 @@ interface Varien_Db_Adapter_Interface
     /**
      * Create Varien_Db_Ddl_Table object by data from describe table
      *
-     * @param                      $tableName
-     * @param                      $newTableName
      * @return Varien_Db_Ddl_Table
      */
     public function createTableByDdl($tableName, $newTableName);
