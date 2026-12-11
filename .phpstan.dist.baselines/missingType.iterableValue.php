@@ -2932,11 +2932,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Acl/Global/Rule/Tree.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Api2_Model_Acl_Global_Rule_Tree::_getTreeNode() has parameter $node with no value type specified in iterable type array|Varien_Simplexml_Element.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Acl/Global/Rule/Tree.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Api2_Model_Acl_Global_Rule_Tree::_getTreeNode() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Acl/Global/Rule/Tree.php',
@@ -3578,11 +3573,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Bundle_Model_Product_Price::getTierPrice() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Bundle_Model_Product_Price::getTotalPrices() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
 ];
@@ -5448,11 +5438,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Observer::_addCategoriesToMenu() has parameter $categories with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Observer::_addCategoriesToMenu() has parameter $categories with no value type specified in iterable type array|Varien_Data_Tree_Node_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Observer.php',
 ];
@@ -10072,16 +10057,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Indexer/Fulltext.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogSearch_Model_Resource_Query_Collection::addStoreFilter() has parameter $storeIds with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Query/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogSearch_Model_Resource_Query_Collection::setPopularQueryFilter() has parameter $storeIds with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Query/Collection.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_CatalogSearch_Model_System_Config_Backend_Sitemap::$_cacheTags type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/System/Config/Backend/Sitemap.php',
@@ -14207,11 +14182,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Translate.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Model_Translate::getModulesConfig() return type has no value type specified in iterable type array|SimpleXMLElement.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Translate.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Translate::setConfig() has parameter $config with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Translate.php',
@@ -14923,11 +14893,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Customer_Model_Convert_Parser_Customer::getExternalAttributes() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Customer_Model_Convert_Parser_Customer::$_collections type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',
 ];
@@ -15953,11 +15918,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Eav_Model_Attribute_Data_Date::restoreValue() has parameter $value with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Attribute/Data/Date.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Eav_Model_Attribute_Data_Date::validateValue() has parameter $value with no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Attribute/Data/Date.php',
 ];
@@ -24463,11 +24423,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Usa_Model_Shipping_Carrier_Dhl_Label_Pdf_Page::drawLines() has parameter $lines with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl/Label/Pdf/Page.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Usa_Model_Shipping_Carrier_Dhl_Label_Pdf_Page::drawLines() has parameter $lines with no value type specified in iterable type array|SimpleXMLElement.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl/Label/Pdf/Page.php',
 ];

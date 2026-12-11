@@ -168,9 +168,12 @@ class Mage_Core_Model_Cookie
 
     /**
      * Retrieve use SameSite
+     * @return 'Lax'|'None'|'Strict'
+     
      */
     public function getSameSite(): string
     {
+        /** @var null|'Lax'|'None'|'Strict' $sameSite */
         $sameSite = Mage::getStoreConfig(self::XML_PATH_COOKIE_SAMESITE, $this->getStore());
         if (is_null($sameSite)) {
             return CookieSameSite::NONE;

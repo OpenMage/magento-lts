@@ -12,11 +12,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Block/Checkout/Address/Verification.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot cast string|Varien_Object to string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Observer/PrepareShipmentForLabels.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot cast object|string to string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Abstract.php',

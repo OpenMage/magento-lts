@@ -134,16 +134,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between non-falsy-string and array<string|null>|string|null results in an error.',
     'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Adminhtml/Sales/Order/Items/Renderer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between non-falsy-string and array<string|null>|string|null results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Adminhtml/Sales/Order/View/Items/Renderer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between non-falsy-string and array<string|null>|string|null results in an error.',
-    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Sales/Order/Items/Renderer.php',
 ];
 $ignoreErrors[] = [
@@ -312,11 +302,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between array<string|null>|string|null and string results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/catalog/category/edit/form.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between array<string|null>|string|null and \' \' results in an error.',
     'count' => 6,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/shipment/packaging/packed.phtml',
@@ -327,19 +312,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/info.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between array<string|null>|string|null and string results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/info.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Binary operation "+" between string|false|null and 1 results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Data/Tree/Db.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between literal-string&non-falsy-string and int|list<mixed>|object|string results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Debug.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "+" between int|string and int<1, max> results in an error.',

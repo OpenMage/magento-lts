@@ -435,6 +435,8 @@ class Mage_ImportExport_Model_Import_Entity_Product_Type_Configurable extends Ma
 
                 $attrParams = $this->_superAttributes[$rowData['_super_attribute_code']];
 
+                /** @var int $productId */
+
                 if ($this->_getSuperAttributeId($productId, $attrParams['id'])) {
                     $productSuperAttrId = $this->_getSuperAttributeId($productId, $attrParams['id']);
                 } elseif (!isset($superAttributes['attributes'][$productId][$attrParams['id']])) {

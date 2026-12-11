@@ -237,11 +237,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Carrier/Tablerate.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot access offset \'backend_type\' on array{attribute_id: int, backend_type: string, is_global: bool, table: string}|void.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot access offset 0|int<2, max> on string|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl/Label/Pdf/Page.php',

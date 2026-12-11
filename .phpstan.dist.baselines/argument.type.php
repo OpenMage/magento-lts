@@ -647,11 +647,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/CustomerController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $value of method Zend_Controller_Response_Abstract::setHeader() expects string, array|string|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/CustomerController.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $content of method Zend_Controller_Response_Abstract::setBody() expects string|null, array|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/IndexController.php',
@@ -2517,11 +2512,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Fulltext/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $storeIds of method Mage_CatalogSearch_Model_Resource_Query_Collection::addStoreFilter() expects array|int, int|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Query/Collection.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $entity of method Mage_Eav_Model_Entity_Attribute_Abstract::setEntity() expects Mage_Eav_Model_Entity_Abstract, Mage_Catalog_Model_Resource_Product_Flat|Mage_Eav_Model_Entity_Abstract given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Search/Collection.php',
@@ -3237,11 +3227,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Cookie.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $pattern of function preg_match expects string, array<string, int>|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Date.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $cache of method Varien_Simplexml_Config::setCache() expects Varien_Simplexml_Config_Cache_Abstract, Zend_Cache_Core given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Config.php',
@@ -3497,11 +3482,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Logger.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $level of static method Mage_Core_Helper_Log::getLogLevelValue() expects int|Monolog\\Level|string|null, list<int|string>|Monolog\\Level::Alert|Monolog\\Level::Critical|Monolog\\Level::Debug|Monolog\\Level::Emergency|Monolog\\Level::Error|Monolog\\Level::Info|Monolog\\Level::Notice|Monolog\\Level::Warning|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Logger.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $adapter of method Varien_Db_Adapter_Interface::setCacheAdapter() expects Zend_Cache_Backend_Interface, Zend_Cache_Core given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource.php',
@@ -3583,11 +3563,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $name of method Mage_Core_Model_Cookie::renew() expects string, string|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Session/Abstract/Varien.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $options of function session_set_cookie_params expects array{lifetime?: int, path?: string|null, domain?: string|null, secure?: bool|null, httponly?: bool|null, samesite?: \'Lax\'|\'lax\'|\'None\'|\'none\'|\'Strict\'|\'strict\'}, array{lifetime: int, path: string, domain?: string, secure?: bool, httponly?: true, samesite?: string} given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Session/Abstract/Varien.php',
 ];
@@ -6517,11 +6492,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $string of function mb_convert_encoding expects array|string, string|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $array of function array_key_exists expects array, array|bool given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl.php',
@@ -6594,11 +6564,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $response of method Mage_Usa_Model_Shipping_Carrier_Dhl_International::_parseResponse() expects string, string|null given.',
     'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl/International.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $string of function mb_convert_encoding expects array|string, string|false given.',
-    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl/International.php',
 ];
 $ignoreErrors[] = [
@@ -6788,11 +6753,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #3 $billing of method Mage_Weee_Model_Tax::getProductWeeeAttributes() expects Varien_Object|null, Varien_Object|false|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Weee/Helper/Data.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #5 $calculateTaxes of method Mage_Weee_Helper_Data::getProductWeeeAttributes() expects bool, bool|int given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Helper/Data.php',
 ];
@@ -7000,11 +6960,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $sku of method Mage_Catalog_Helper_Data::splitSku() expects string, array<string|null>|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/create/items/grid.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $shippingMethod of method Mage_Usa_Helper_Data::displayGirthValue() expects string, string|Varien_Object given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/shipment/packaging/popup.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $data of method Mage_Core_Block_Abstract::escapeHtml() expects array<string>|string|null, string|false given.',
@@ -7587,21 +7542,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Mage/Archive/Gz.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $stream of function feof expects resource, resource|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Archive/Helper/File.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $stream of function fread expects resource, resource|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Archive/Helper/File.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $stream of function fwrite expects resource, resource|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Archive/Helper/File.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $length of function fread expects int<1, max>, int given.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Mage/Archive/Helper/File.php',
@@ -8132,36 +8072,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Db/Select.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $haystack of function strpos expects string, int|list<mixed>|object|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Debug.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $object of function spl_object_hash expects object, int|list<mixed>|object|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Debug.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $string of function substr expects string, int|list<mixed>|object|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Debug.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 ...$values of function sprintf expects bool|float|int|string|null, int|list<mixed>|object|string given.',
-    'count' => 2,
-    'path' => __DIR__ . '/../lib/Varien/Debug.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #3 ...$values of function sprintf expects bool|float|int|string|null, int|list<mixed>|object|string given.',
-    'count' => 2,
-    'path' => __DIR__ . '/../lib/Varien/Debug.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #4 ...$values of function sprintf expects bool|float|int|string|null, int|list<mixed>|object|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Debug.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $callback of function call_user_func expects callable(): mixed, non-empty-array given.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Event/Observer.php',
@@ -8170,11 +8080,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $value of function count expects array|Countable, list<string>|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Event/Observer/Cron.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $stream of function fgetcsv expects resource, resource|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/File/Csv.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $value of method Zend_Controller_Response_Abstract::setHeader() expects string, string|null given.',

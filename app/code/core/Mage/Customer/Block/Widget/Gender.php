@@ -11,6 +11,8 @@
  * Block to render customer's gender attribute
  *
  * @package    Mage_Customer
+ * 
+ * @method string getGender()
  */
 class Mage_Customer_Block_Widget_Gender extends Mage_Customer_Block_Widget_Abstract
 {
@@ -31,7 +33,8 @@ class Mage_Customer_Block_Widget_Gender extends Mage_Customer_Block_Widget_Abstr
      */
     public function isEnabled()
     {
-        return (bool) $this->_getAttribute('gender')->getIsVisible();
+        $attribute = $this->_getAttribute('gender');
+        return $attribute === false ? false : (bool) $attribute->getIsVisible();
     }
 
     /**
@@ -41,7 +44,8 @@ class Mage_Customer_Block_Widget_Gender extends Mage_Customer_Block_Widget_Abstr
      */
     public function isRequired()
     {
-        return (bool) $this->_getAttribute('gender')->getIsRequired();
+        $attribute = $this->_getAttribute('gender');
+        return $attribute === false ? false : (bool) $attribute->getIsRequired();
     }
 
     /**
@@ -52,5 +56,14 @@ class Mage_Customer_Block_Widget_Gender extends Mage_Customer_Block_Widget_Abstr
     public function getCustomer()
     {
         return Mage::getSingleton('customer/session')->getCustomer();
+    }
+
+    /**
+     * @return array{'label': string, 'value': string}[]
+     */
+    public function getAllOptions(): array
+    {
+        $attribute = $this->_getAttribute('gender');
+        return $attribute === false ? [] : $attribute->getSource()->getAllOptions();
     }
 }

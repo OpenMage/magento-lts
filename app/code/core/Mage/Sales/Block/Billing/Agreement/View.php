@@ -98,6 +98,8 @@ class Mage_Sales_Block_Billing_Agreement_View extends Mage_Core_Block_Template
                 $value = ($order->getData($key)) ?: $this->__('N/A');
         }
 
+        /** @var string $value */
+
         return ($escape) ? $this->escapeHtml($value) : $value;
     }
 

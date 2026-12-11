@@ -5338,11 +5338,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between mixed and mixed is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/gender.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between mixed and mixed is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/name.phtml',
 ];

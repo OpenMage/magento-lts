@@ -2567,7 +2567,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         $options    = array_change_key_case($options, CASE_UPPER);
         $cUnsigned  = false;
         $cNullable  = true;
-        $cDefault   = false;
+        $cDefault   = null;
         $cIdentity  = false;
 
         // detect and validate column type
@@ -2643,7 +2643,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
          *  where default value can be quoted already.
          *  We need to avoid "double-quoting" here
          */
-        if ($cDefault !== null && strlen($cDefault)) {
+        if (is_string($cDefault) && strlen($cDefault)) {
             $cDefault = str_replace("'", '', $cDefault);
         }
 
@@ -2679,7 +2679,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             $cType,
             $cUnsigned ? ' UNSIGNED' : '',
             $cNullable ? ' NULL' : ' NOT NULL',
-            $cDefault !== false ? $this->quoteInto(' default ?', $cDefault) : '',
+            $cDefault !== null ? $this->quoteInto(' default ?', $cDefault) : '',
             $cIdentity ? ' auto_increment' : '',
             $this->quote($comment),
             $after ? 'AFTER ' . $this->quoteIdentifier($after) : '',
@@ -4035,7 +4035,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * Return ddl type
      *
      * @param  array  $options
-     * @return string
+     * @return null|string
      */
     protected function _getDdlType($options)
     {

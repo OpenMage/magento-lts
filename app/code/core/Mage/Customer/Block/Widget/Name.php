@@ -44,7 +44,8 @@ class Mage_Customer_Block_Widget_Name extends Mage_Customer_Block_Widget_Abstrac
      */
     public function showPrefix()
     {
-        return (bool) $this->_getAttribute('prefix')->getIsVisible();
+        $attribute = $this->_getAttribute('prefix');
+        return $attribute === false ? false : (bool) $attribute->getIsVisible();
     }
 
     /**
@@ -54,7 +55,8 @@ class Mage_Customer_Block_Widget_Name extends Mage_Customer_Block_Widget_Abstrac
      */
     public function isPrefixRequired()
     {
-        return (bool) $this->_getAttribute('prefix')->getIsRequired();
+        $attribute = $this->_getAttribute('prefix');
+        return $attribute === false ? false : (bool) $attribute->getIsRequired();
     }
 
     /**
@@ -82,7 +84,8 @@ class Mage_Customer_Block_Widget_Name extends Mage_Customer_Block_Widget_Abstrac
      */
     public function showMiddlename()
     {
-        return (bool) $this->_getAttribute('middlename')->getIsVisible();
+        $attribute = $this->_getAttribute('middlename');
+        return $attribute === false ? false : (bool) $attribute->getIsVisible();
     }
 
     /**
@@ -92,7 +95,8 @@ class Mage_Customer_Block_Widget_Name extends Mage_Customer_Block_Widget_Abstrac
      */
     public function isMiddlenameRequired()
     {
-        return (bool) $this->_getAttribute('middlename')->getIsRequired();
+        $attribute = $this->_getAttribute('middlename');
+        return $attribute === false ? false : (bool) $attribute->getIsRequired();
     }
 
     /**
@@ -102,7 +106,8 @@ class Mage_Customer_Block_Widget_Name extends Mage_Customer_Block_Widget_Abstrac
      */
     public function showSuffix()
     {
-        return (bool) $this->_getAttribute('suffix')->getIsVisible();
+        $attribute = $this->_getAttribute('suffix');
+        return $attribute === false ? false : (bool) $attribute->getIsVisible();
     }
 
     /**
@@ -112,7 +117,8 @@ class Mage_Customer_Block_Widget_Name extends Mage_Customer_Block_Widget_Abstrac
      */
     public function isSuffixRequired()
     {
-        return (bool) $this->_getAttribute('suffix')->getIsRequired();
+        $attribute = $this->_getAttribute('suffix');
+        return $attribute === false ? false : (bool) $attribute->getIsRequired();
     }
 
     /**

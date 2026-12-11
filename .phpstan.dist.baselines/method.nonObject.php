@@ -3737,46 +3737,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Form/Register.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsRequired() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Dob.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsVisible() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Dob.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsRequired() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Gender.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsVisible() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Gender.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsRequired() on Mage_Customer_Model_Attribute|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Name.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsVisible() on Mage_Customer_Model_Attribute|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Name.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsRequired() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Taxvat.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsVisible() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Taxvat.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getBlockClassName() on Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Helper/Address.php',
@@ -5158,16 +5118,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Quote/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Quote/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Report/Product/Viewed.php',
 ];
@@ -5175,16 +5125,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Report/Product/Viewed.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Review/Customer/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Review/Customer/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method appendChild() on DOMElement|null.',
@@ -5385,11 +5325,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method select() on Varien_Db_Adapter_Interface|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Entity/Sale/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getChildrenIds() on Mage_Catalog_Model_Product_Type_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Observer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getStoresConfigByPath() on Mage_Core_Model_Config|null.',
@@ -5685,16 +5620,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getWeight() on Mage_Sales_Model_Order_Item|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Recurring/Profile.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Billing/Agreement/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Billing/Agreement/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
@@ -6695,11 +6620,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getSelectedMethodCode() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/onepage/payment.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getSource() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/gender.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getMessage() on string.',

@@ -552,11 +552,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Db/Adapter/Pdo/Mysql.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Argument of an invalid type int|list<mixed>|object|string supplied for foreach, only iterables are supported.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Debug.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array<int, string>|false supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Io/Ftp.php',

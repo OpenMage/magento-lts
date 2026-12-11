@@ -30,7 +30,8 @@ class Mage_Customer_Block_Widget_Taxvat extends Mage_Customer_Block_Widget_Abstr
      */
     public function isEnabled()
     {
-        return (bool) $this->_getAttribute('taxvat')->getIsVisible();
+        $attribute = $this->_getAttribute('taxvat');
+        return $attribute === false ? false : (bool) $attribute->getIsVisible();
     }
 
     /**
@@ -38,7 +39,8 @@ class Mage_Customer_Block_Widget_Taxvat extends Mage_Customer_Block_Widget_Abstr
      */
     public function isRequired()
     {
-        return (bool) $this->_getAttribute('taxvat')->getIsRequired();
+        $attribute = $this->_getAttribute('taxvat');
+        return $attribute === false ? false : (bool) $attribute->getIsRequired();
     }
 
     /**

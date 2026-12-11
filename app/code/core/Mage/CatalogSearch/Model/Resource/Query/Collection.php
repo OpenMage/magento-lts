@@ -90,7 +90,7 @@ class Mage_CatalogSearch_Model_Resource_Query_Collection extends Mage_Core_Model
     /**
      * Set Popular Search Query Filter
      *
-     * @param  array|int $storeIds
+     * @param  null|int|int[]|'' $storeIds
      * @return $this
      */
     public function setPopularQueryFilter($storeIds = null)
@@ -106,11 +106,11 @@ class Mage_CatalogSearch_Model_Resource_Query_Collection extends Mage_Core_Model
                 ['main_table' => $this->getTable('catalogsearch/search_query')],
                 ['name' => $ifSynonymFor, 'num_results', 'popularity', 'query_id'],
             );
-        if ($storeIds) {
+        if (is_array($storeIds) || is_int($storeIds)) {
             $this->addStoreFilter($storeIds);
             $this->getSelect()->where('num_results > 0');
         } elseif ($storeIds === null) {
-            $this->addStoreFilter(Mage::app()->getStore()->getId());
+            $this->addStoreFilter((int)Mage::app()->getStore()->getId());
             $this->getSelect()->where('num_results > 0');
         }
 
@@ -133,7 +133,7 @@ class Mage_CatalogSearch_Model_Resource_Query_Collection extends Mage_Core_Model
     /**
      * Filter collection by specified store ids
      *
-     * @param  array|int $storeIds
+     * @param  int|int[] $storeIds
      * @return $this
      */
     public function addStoreFilter($storeIds)
