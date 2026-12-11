@@ -145,11 +145,11 @@ class Mage_Bundle_Model_Product_Price extends Mage_Catalog_Model_Product_Type_Pr
     /**
      * Retrieve Price considering tier price
      *
-     * @param  Mage_Catalog_Model_Product                $product
-     * @param  null|'min'|'max'                          $which
-     * @param  null|bool                                 $includeTax
-     * @param  bool                                      $takeTierPrice
-     * @return ($which is null ? [float, float] : float)
+     * @param  Mage_Catalog_Model_Product                    $product
+     * @param  null|'min'|'max'                              $which
+     * @param  null|bool                                     $includeTax
+     * @param  bool                                          $takeTierPrice
+     * @return ($which is null ? list{float, float} : float)
      * @throws Mage_Core_Model_Store_Exception
      */
     public function getTotalPrices($product, $which = null, $includeTax = null, $takeTierPrice = true)
