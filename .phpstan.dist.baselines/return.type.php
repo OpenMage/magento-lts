@@ -122,11 +122,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Items/Column/Default.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Create_Abstract::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Create_Comment::getCommentNote() should return string but returns array<string|null>|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Comment.php',
@@ -175,11 +170,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Create_Sidebar_Wishlist::getProductId() should return int but returns int|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Sidebar/Wishlist.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Create_Totals_Default::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Totals/Default.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Shipment_Packaging::getContainerTypeByCode() should return string but returns string|void.',
@@ -727,11 +717,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Layer/Filter/Item.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Layer_Filter_Price::_renderRangeLabel() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Layer/Filter/Price.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Layer_Filter_Price_Algorithm::_findPriceSeparator() should return array|null but returns array|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Layer/Filter/Price/Algorithm.php',
@@ -932,11 +917,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Block/Qtyincrements.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_CatalogInventory_Model_Api2_Stock_Item_Rest::_retrieveCollection() should return array but returns array<int<0, max>|string, array|int>|int.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Api2/Stock/Item/Rest.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_CatalogInventory_Model_Resource_Stock_Item_Collection::_initSelect() should return $this(Mage_CatalogInventory_Model_Resource_Stock_Item_Collection) but returns Varien_Db_Select.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Stock/Item/Collection.php',
@@ -1002,24 +982,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Multishipping/Addresses.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Checkout_Block_Multishipping_Overview::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Multishipping/Overview.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Checkout_Block_Multishipping_Shipping::getAddressItems() should return array<Mage_Sales_Model_Quote_Address_Item> but returns array<mixed>|Varien_Object.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Multishipping/Shipping.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Checkout_Block_Total_Nominal::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Total/Nominal.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Checkout_Helper_Data::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Helper/Data.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Checkout_Model_Api_Resource::_getStoreId() should return int but returns int|null.',
@@ -1133,11 +1098,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Helper_Data::currencyByStore() should return float but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Data.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Helper_Data::formatPrice() should return string but returns float|string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Data.php',
 ];
@@ -1552,11 +1512,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Store.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Model_Store::convertPrice() should return float but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Store.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Store::getBaseCurrencyCode() should return string but returns string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Store.php',
@@ -1840,11 +1795,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Eav_Model_Entity_Attribute_Backend_Abstract::getTable() should return string but returns string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Entity/Attribute/Backend/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Eav_Model_Entity_Attribute_Source_Table::getFlatColums() should return array<array{unsigned: bool, default: string|null, extra: string|null, type: string, is_null?: bool, nullable?: bool, comment?: string, length?: int}|void> but returns non-empty-array<string, array{type: \'int\'|\'text\'|\'varchar(255)\', unsigned: false, is_null: true, default: null, extra: null}|array{type: \'integer\'|\'text\', length: 255|\'65535\'|null, unsigned: false, nullable: true, default: null, extra: null, comment: non-falsy-string}>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Entity/Attribute/Source/Table.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Eav_Model_Entity_Collection_Abstract::getAttribute() should return Mage_Eav_Model_Entity_Attribute_Abstract but returns Mage_Catalog_Model_Resource_Eav_Attribute|false.',
@@ -2297,11 +2247,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Recurring_Profile_View_Items::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Adminhtml/Recurring/Profile/View/Items.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Block_Billing_Agreements::getItemValue() should return string but returns array<string|null>|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Billing/Agreements.php',
@@ -2350,11 +2295,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Api2_Order_Address_Rest::_retrieveCollection() should return array but returns int|list<array>.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Api2/Order/Address/Rest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Api2_Order_Comment_Rest::_retrieveCollection() should return array but returns array<int<0, max>|string, array|int>|int.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Api2/Order/Comment/Rest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Entity_Quote::getReservedOrderId() should return string but returns string|false.',
@@ -2670,11 +2610,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Usa_Model_Shipping_Carrier_Ups::getCode() should return array|false but returns array{\'01\': string, \'02\': string, \'03\': string, \'07\': string, \'08\': string, 11: string, 12: string, 13: string, ...}|array{\'01\': string, \'02\': string, \'03\': string, \'07\': string, \'08\': string, 12: string, 14: string, 54: string, ...}|array{\'01\': string, \'02\': string, \'07\': string, \'08\': string, 11: string, 12: string, 14: string, 65: string}|array{\'07\': string, \'08\': string, 11: string, 54: string, 65: string, 82: string, 83: string, 84: string, ...}|array{\'07\': string, \'08\': string, 11: string, 54: string, 65: string}|array{containers: array{\'00\'}, filters: array{within_us: array{method: array{\'01\', \'13\', \'12\', \'59\', \'03\', \'14\', \'02\'}}, from_us: array{method: array{\'07\', \'54\', \'08\', \'65\', \'11\'}}}}|array{containers: array{\'01\', \'04\'}, filters: array{within_us: array{method: array{\'01\', \'14\', \'02\', \'59\', \'13\'}}, from_us: array{method: array{\'07\', \'54\', \'65\'}}}}|array{containers: array{\'04\'}, filters: array{within_us: array{method: array{}}, from_us: array{method: array{\'08\'}}}}|array{containers: array{\'24\', \'25\'}, filters: array{within_us: array{method: array{}}, from_us: array{method: array{\'07\', \'54\', \'65\'}}}}|array{containers: array{\'2a\', \'2b\', \'2c\', \'03\'}, filters: array{within_us: array{method: array{\'01\', \'13\', \'14\', \'02\', \'59\', \'13\'}}, from_us: array{method: array{\'07\', \'54\', \'08\', \'65\'}}}}|array{label: \'Customer Counter\', code: \'03\'}|array{label: \'Letter Center\', code: \'19\'}|array{label: \'On Call Air\', code: \'07\'}|array{label: \'One Time Pickup\', code: \'06\'}|array{label: \'Regular Daily Pickup\', code: \'01\'}|string|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Usa_Model_Shipping_Carrier_Usps::getCode() should return array<string, mixed>|bool but returns array<string, array<int|string, array<string, list<string>>|string>>|string|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Usps.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Weee_Model_Resource_Tax::fetchOne() should return string but returns string|false|null.',

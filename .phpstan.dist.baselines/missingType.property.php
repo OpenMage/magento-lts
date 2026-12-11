@@ -2007,11 +2007,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Customer_Model_Convert_Parser_Customer::$_attributes has no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Customer_Model_Convert_Parser_Customer::$_customerAddressModel has no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',

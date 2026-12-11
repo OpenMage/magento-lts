@@ -142,16 +142,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CurrencySymbol/Block/Adminhtml/System/Currencysymbol.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'PHPDoc tag @var with type Mage_Dataflow_Model_Batch_Export is not subtype of type string|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Batch.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'PHPDoc tag @var with type Mage_Dataflow_Model_Batch_Import is not subtype of type string|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Batch.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'PHPDoc tag @var with type array<Mage_Downloadable_Model_Sample> is not subtype of type Mage_Downloadable_Model_Resource_Sample_Collection.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Adminhtml/Catalog/Product/Edit/Tab/Downloadable/Samples.php',
@@ -175,11 +165,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'PHPDoc tag @var with type Mage_Reports_Model_Report is not subtype of type Mage_Core_Model_Resource_Db_Collection_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Report.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'PHPDoc tag @var with type Mage_Eav_Model_Entity_Attribute is not subtype of type Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Review/Customer/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'PHPDoc tag @var with type Mage_Sales_Model_Order_Invoice_Item is not subtype of type Mage_Sales_Model_Order_Creditmemo_Item.',

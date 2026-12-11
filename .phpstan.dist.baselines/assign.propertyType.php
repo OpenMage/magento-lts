@@ -292,16 +292,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Action/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Dataflow_Model_Convert_Parser_Abstract::$_batchExport (string|null) does not accept string|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Parser/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Dataflow_Model_Convert_Parser_Abstract::$_batchImport (string|null) does not accept string|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Parser/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Directory_Helper_Data::$_optionalZipCountries (array) does not accept list<string>|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Directory/Helper/Data.php',
@@ -500,16 +490,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Sales_Model_Order_Pdf_Abstract::$y (int) does not accept float|int.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_attributesCache (array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|void>) does not accept non-empty-array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|array{entity_type_id: mixed, attribute_id: int|string|null, table: string, is_global: int, backend_type: mixed}|void>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_attributesCache (array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|void>) does not accept non-empty-array<array{entity_type_id?: mixed, attribute_id: int|string|null, table: string, is_global: bool, backend_type: mixed}|void>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Product.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Tag_Model_Resource_Product_Collection::$_customerFilterId (int) does not accept array|int.',

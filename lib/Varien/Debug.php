@@ -11,6 +11,16 @@
  * Varien Debug methods
  *
  * @package    Varien_Debug
+ * 
+ * @phpstan-type TraceLine array{
+ *   function: string,
+ *   line?: int,
+ *   file?: string,
+ *   class?: class-string,
+ *   type?: '->'|'::',
+ *   args?: list<mixed>,
+ *   object?: object
+ * }
  */
 class Varien_Debug
 {
@@ -45,6 +55,7 @@ class Varien_Debug
      */
     public static function backtrace($return = false, $html = true, $withArgs = true)
     {
+        /** @var array<int, TraceLine> $trace */
         $trace  = debug_backtrace();
         return self::trace($trace, $return, $html, $withArgs);
     }
@@ -52,10 +63,10 @@ class Varien_Debug
     /**
      * Prints or return a trace
      *
-     * @param  array<int, array<string, int|list<mixed>|object|string>> $trace    trace array
-     * @param  bool                                                     $return   return or print
-     * @param  bool                                                     $html     output in HTML format
-     * @param  bool                                                     $withArgs add short argumets of methods
+     * @param  array<int, TraceLine> $trace    trace array
+     * @param  bool                  $return   return or print
+     * @param  bool                  $html     output in HTML format
+     * @param  bool                  $withArgs add short argumets of methods
      * @return bool|string
      */
     public static function trace(array $trace, $return = false, $html = true, $withArgs = true)
@@ -82,7 +93,7 @@ class Varien_Debug
             // prepare method's name
             $methodName = '';
             if (isset($data['class']) && isset($data['function'])) {
-                if (is_object($data['object']) && $data['object']::class != $data['class']) {
+                if (isset($data['object']) && is_object($data['object']) && $data['object']::class !== $data['class']) {
                     $className = $data['object']::class . '[' . $data['class'] . ']';
                 } else {
                     $className = $data['class'];
@@ -109,7 +120,7 @@ class Varien_Debug
                     $data['file'] = substr($data['file'], strlen(self::getRootPath()) + 1);
                 }
 
-                $fileName = sprintf('%s:%d', $data['file'], $data['line']);
+                $fileName = sprintf('%s:%d', $data['file'], $data['line'] ?? 0);
             } else {
                 $fileName = false;
             }

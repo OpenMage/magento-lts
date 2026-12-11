@@ -116,18 +116,18 @@ T: {{telephone}}';
     /**
      * Retrieve formats for
      *
-     * @return Mage_Directory_Model_Resource_Country_Format_Collection
+     * @return iterable<Mage_Directory_Model_Country_Format>
      */
     public function getFormats()
     {
-        if (!isset(self::$_format[$this->getId()]) && $this->getId()) {
-            self::$_format[$this->getId()] = Mage::getModel('directory/country_format')
+        if ($this->isObjectNew()) {
+            return [];
+        }
+
+        return self::$_format[$this->getId()] ??= Mage::getModel('directory/country_format')
                 ->getCollection()
                 ->setCountryFilter($this)
                 ->load();
-        }
-
-        return self::$_format[$this->getId()] ?? null;
     }
 
     /**
@@ -138,11 +138,9 @@ T: {{telephone}}';
      */
     public function getFormat($type)
     {
-        if ($this->getFormats()) {
-            foreach ($this->getFormats() as $format) {
-                if ($format->getType() == $type) {
-                    return $format;
-                }
+        foreach ($this->getFormats() as $format) {
+            if ($format->getType() == $type) {
+                return $format;
             }
         }
 

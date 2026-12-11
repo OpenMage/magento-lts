@@ -11,7 +11,7 @@
 <?php if($this->getTitle()): ?>
     <h3><?php echo $this->getTitle() ?></h3>
 <?php endif ?>
-<?php if($this->getTabs()): ?>
+<?php if($this->getTabs() !== []): ?>
 <ul id="<?php echo $this->getId() ?>" class="tabs config-tabs">
 <?php foreach ($this->getTabs() as $_tab): ?>
     <?php if($_tab->getSections()): ?>

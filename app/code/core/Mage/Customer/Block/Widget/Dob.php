@@ -36,7 +36,8 @@ class Mage_Customer_Block_Widget_Dob extends Mage_Customer_Block_Widget_Abstract
      */
     public function isEnabled()
     {
-        return (bool) $this->_getAttribute('dob')->getIsVisible();
+        $attribute = $this->_getAttribute('dob');
+        return $attribute === false ? false : (bool) $attribute->getIsVisible();
     }
 
     /**
@@ -44,7 +45,8 @@ class Mage_Customer_Block_Widget_Dob extends Mage_Customer_Block_Widget_Abstract
      */
     public function isRequired()
     {
-        return (bool) $this->_getAttribute('dob')->getIsRequired();
+        $attribute = $this->_getAttribute('dob');
+        return $attribute === false ? false : (bool) $attribute->getIsRequired();
     }
 
     /**

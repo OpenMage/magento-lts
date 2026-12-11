@@ -87,10 +87,10 @@ class Mage_Sitemap_Model_Resource_Catalog_Category extends Mage_Sitemap_Model_Re
         }
 
         $this->_attributesCache[$attributeCode] = [
-            'entity_type_id' => $attribute->getEntityTypeId(),
-            'attribute_id'   => $attribute->getId(),
+            'entity_type_id' => (int) $attribute->getEntityTypeId(),
+            'attribute_id'   => (int) $attribute->getId(),
             'table'          => $attribute->getBackend()->getTable(),
-            'is_global'      => $attribute->getIsGlobal(),
+            'is_global'      => (bool) $attribute->getIsGlobal(),
             'backend_type'   => $attribute->getBackendType(),
         ];
         return $this;
