@@ -31,9 +31,19 @@ class Unserialize_Reader_ArrValue
 
     public const READING_VALUE = 2;
 
-    public function __construct($key)
+    /**
+     * @var int
+     */
+    protected $_depth;
+
+    /**
+     * @param mixed $key
+     * @param int   $depth number of arrays the value is nested in
+     */
+    public function __construct($key, $depth = 0)
     {
         $this->key = $key;
+        $this->_depth = (int) $depth;
     }
 
     /**
@@ -51,7 +61,7 @@ class Unserialize_Reader_ArrValue
                     $this->_status = self::READING_VALUE;
                     break;
                 case Unserialize_Parser::TYPE_ARRAY:
-                    $this->_reader = new Unserialize_Reader_Arr();
+                    $this->_reader = new Unserialize_Reader_Arr($this->_depth + 1);
                     $this->_status = self::READING_VALUE;
                     break;
                 case Unserialize_Parser::TYPE_INT:
