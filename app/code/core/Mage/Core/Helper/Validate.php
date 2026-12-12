@@ -252,8 +252,8 @@ class Mage_Core_Helper_Validate extends Mage_Core_Helper_Abstract
                 $email,
                 new Regex(
                     pattern: '/[' . self::BIDI_CONTROLS . ']/u',
-                    match: false,
                     message: $email->message,
+                    match: false,
                     groups: $email->groups,
                     payload: $email->payload,
                 ),
