@@ -35,7 +35,9 @@ jobs:
       - name: Validate mysql service
         run: |
           echo "Checking mysql service"
-          sudo apt-get install -y mysql-client
+          # The runner image already has the MySQL client. Installing it again can upgrade the image's
+          # mysql-server package, whose setup fails while the service container holds port 3306.
+          if ! command -v mysql >/dev/null; then sudo apt-get install -y --no-upgrade mysql-client; fi
           mysql --host 127.0.0.1 --port ${{ job.services.mysql.ports['3306'] }} -uroot -proot -e "SHOW DATABASES"
 
       - name: Setup PHP

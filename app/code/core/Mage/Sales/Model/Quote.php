@@ -150,6 +150,8 @@
  */
 class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
 {
+    use Mage_Sales_Model_Quote_RowBindingTrait;
+
     protected $_eventPrefix = 'sales_quote';
 
     protected $_eventObject = 'quote';
@@ -289,6 +291,8 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     #[Override]
     protected function _beforeSave()
     {
+        $this->validateIdUnchanged();
+
         /**
          * Currency logic
          *
@@ -338,6 +342,25 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     }
 
     /**
+     * @inheritDoc
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeDelete()
+    {
+        $this->validateIdUnchanged();
+        return parent::_beforeDelete();
+    }
+
+    /**
+     * @see Mage_Sales_Model_Quote_RowBindingTrait::validateIdUnchanged()
+     */
+    protected function getIdChangedMessage(): string
+    {
+        return Mage::helper('sales')->__('The quote cannot be saved or deleted under the ID of another quote.');
+    }
+
+    /**
      * Save related items
      *
      * @return $this
@@ -347,6 +370,8 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     protected function _afterSave()
     {
         parent::_afterSave();
+        // A new quote is bound to its row from now on as well
+        $this->bindToCurrentRow();
 
         if ($this->_addresses !== null) {
             $this->getAddressesCollection()->save();
@@ -765,7 +790,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
         $old = $this->getBillingAddress();
 
         if (!empty($old)) {
-            $old->addData($address->getData());
+            $old->addData($this->getAddressDataToCopy($address));
         } else {
             $this->addAddress($address->setAddressType(Mage_Sales_Model_Quote_Address::TYPE_BILLING));
         }
@@ -785,13 +810,24 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
             $old = $this->getShippingAddress();
 
             if (!empty($old)) {
-                $old->addData($address->getData());
+                $old->addData($this->getAddressDataToCopy($address));
             } else {
                 $this->addAddress($address->setAddressType(Mage_Sales_Model_Quote_Address::TYPE_SHIPPING));
             }
         }
 
         return $this;
+    }
+
+    /**
+     * Data of an address that is copied onto this quote's address: everything but the record ids
+     *
+     * @return array<string, mixed>
+     * @throws Mage_Core_Exception
+     */
+    protected function getAddressDataToCopy(Mage_Sales_Model_Quote_Address $address): array
+    {
+        return array_diff_key($address->getData(), array_flip([$address->getIdFieldName(), 'quote_id']));
     }
 
     /**
@@ -2107,6 +2143,9 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     #[Override]
     protected function _afterLoad()
     {
+        // The loaded row is the row of this instance now, also for the save below and for saves by load observers
+        $this->bindToCurrentRow();
+
         // collect totals and save me, if required
         if ($this->getDataByKey('trigger_recollect') == 1) {
             $this->setTriggerRecollect(0)->getResource()->save($this);

@@ -24,4 +24,12 @@ trait DataTrait
         yield 'not chosen yet' => ['', null, null];
         yield 'quote with a customer' => [Mage_Sales_Model_Quote::CHECKOUT_METHOD_LOGIN_IN, Mage_Checkout_Model_Type_Onepage::METHOD_GUEST, 5];
     }
+
+    public static function provideGetMinimumAmountErrorData(): Generator
+    {
+        $default = 'Subtotal must exceed minimum order amount';
+        yield 'configured' => ['Orders start at $25.', 'Orders start at $25.'];
+        yield 'empty' => [$default, ''];
+        yield 'not configured' => [$default, null];
+    }
 }

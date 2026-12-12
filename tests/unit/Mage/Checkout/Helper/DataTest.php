@@ -13,6 +13,7 @@ namespace OpenMage\Tests\Unit\Mage\Checkout\Helper;
 
 use Mage;
 use Mage_Checkout_Helper_Data as Subject;
+use Mage_Core_Model_Config;
 use Mage_Sales_Model_Quote;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Checkout\Helper\DataTrait;
@@ -36,5 +37,38 @@ final class DataTest extends OpenMageTest
         $quote->setCustomerId($customerId);
 
         self::assertSame($expected, $subject->getQuoteCheckoutMethod($quote));
+    }
+
+    /**
+     * The cart, the checkout page and order placement refuse a cart below the Minimum Order Amount with the store's
+     * configured message, or a default one
+     *
+     * @group Helper
+     */
+    #[DataProvider('provideGetMinimumAmountErrorData')]
+    public function testGetMinimumAmountError(string $expected, ?string $configured): void
+    {
+        $subject = Mage::helper('checkout');
+        self::assertInstanceOf(Subject::class, $subject);
+
+        $config = Mage::getConfig();
+        self::assertInstanceOf(Mage_Core_Model_Config::class, $config);
+        $store = Mage::app()->getStore();
+        $path = 'sales/minimum_order/error_message';
+        $storeNode = 'stores/' . $store->getCode();
+        $hadSalesNode = (bool) $config->getNode($storeNode . '/sales');
+        $previous = $store->getConfig($path);
+        $store->setConfig($path, $configured);
+
+        try {
+            self::assertSame($expected, $subject->getMinimumAmountError($store));
+        } finally {
+            $store->setConfig($path, $previous);
+            // setConfig() creates the section in the store's config when it has none: remove it again
+            if (!$hadSalesNode) {
+                $node = $config->getNode($storeNode);
+                unset($node->sales);
+            }
+        }
     }
 }

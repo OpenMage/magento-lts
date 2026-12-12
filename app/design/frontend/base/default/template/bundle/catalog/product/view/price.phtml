@@ -52,7 +52,7 @@ $canApplyMAP  = Mage::helper('catalog')->canApplyMsrp($_product);
                         <?php endif ?>
 
                         <?php echo $_weeeSeparator; ?>
-                        <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo Mage::helper('core')::currency($amount, true, true); ?>
+                        <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo Mage::helper('core')::currency($amount, true, true); ?>
                         <?php $_weeeSeparator = ' + '; ?>
                     <?php endforeach ?>
                 </small>)</span>
@@ -83,7 +83,7 @@ $canApplyMAP  = Mage::helper('catalog')->canApplyMsrp($_product);
                     <?php endif ?>
 
                     <?php echo $_weeeSeparator; ?>
-                    <?php echo $_weeeTaxAttribute->getName(); ?>: <?php echo Mage::helper('core')::currency($amount, true, true); ?>
+                    <?php echo $this->escapeHtml($_weeeTaxAttribute->getName()); ?>: <?php echo Mage::helper('core')::currency($amount, true, true); ?>
                     <?php $_weeeSeparator = ' + '; ?>
                 <?php endforeach ?>
             </small>)</span>

@@ -46,6 +46,11 @@ class Mage_Paypal_Model_Express_Checkout
     public const PAYMENT_INFO_BUTTON = 'button';
 
     /**
+     * Request parameter of the shipping options callback URL that carries its signature
+     */
+    public const SHIPPING_OPTIONS_CALLBACK_SIGNATURE = 'signature';
+
+    /**
      * @var Mage_Sales_Model_Quote
      */
     protected $_quote = null;
@@ -361,11 +366,10 @@ class Mage_Paypal_Model_Express_Checkout
             && $this->_config->transferShippingOptions
             && $paypalCart->getItems()
             && (!$this->_quote->getIsVirtual() && !$this->_quote->hasNominalItems())
+            && ($callbackUrl = $this->getShippingOptionsCallbackUrl()) !== null
             && $options = $this->_prepareShippingOptions($address, true)
         ) {
-            $this->_api->setShippingOptionsCallbackUrl(
-                Mage::getUrl('*/*/shippingOptionsCallback', ['quote_id' => $this->_quote->getId()]),
-            )->setShippingOptions($options);
+            $this->_api->setShippingOptionsCallbackUrl($callbackUrl)->setShippingOptions($options);
         }
 
         // add recurring payment profiles information
@@ -537,6 +541,55 @@ class Mage_Paypal_Model_Express_Checkout
     }
 
     /**
+     * Shipping options callback URL for this quote, signed for the quote and this checkout's method
+     *
+     * Null when the URL cannot be signed: the store has no encryption key, or the quote has not been saved yet (it
+     * has no id). start() then sends PayPal no callback URL and no shipping options.
+     */
+    public function getShippingOptionsCallbackUrl(): ?string
+    {
+        $quoteId = (int) $this->_quote->getId();
+        $signature = self::getShippingOptionsCallbackSignature((string) $this->_config->getMethodCode(), $quoteId);
+        if ($signature === null) {
+            return null;
+        }
+
+        return Mage::getUrl('*/*/shippingOptionsCallback', [
+            'quote_id' => $quoteId,
+            self::SHIPPING_OPTIONS_CALLBACK_SIGNATURE => $signature,
+        ]);
+    }
+
+    /**
+     * Signature that binds a shipping options callback URL to one quote and one Express Checkout method
+     *
+     * PayPal calls the callback URL from its servers, without the customer's session, so the URL itself
+     * has to show that the store issued it for the quote it names. The signature is a credential for that quote,
+     * so it is kept out of the logs.
+     *
+     * @return null|string null when the store has no encryption key to sign with, or the quote id is not positive
+     */
+    public static function getShippingOptionsCallbackSignature(string $methodCode, int $quoteId): ?string
+    {
+        $encryptionKey = (string) Mage::getConfig()?->getNode('global/crypt/key');
+        if ($encryptionKey === '' || $quoteId <= 0) {
+            return null;
+        }
+
+        $signingKey = hash_hkdf('sha256', $encryptionKey, 0, 'paypal-shipping-options-callback');
+        return hash_hmac('sha256', $methodCode . '|' . $quoteId, $signingKey);
+    }
+
+    /**
+     * Check a shipping options callback signature against the quote and Express Checkout method
+     */
+    public static function isValidShippingOptionsCallbackSignature(string $methodCode, int $quoteId, mixed $signature): bool
+    {
+        $expected = self::getShippingOptionsCallbackSignature($methodCode, $quoteId);
+        return $expected !== null && is_string($signature) && hash_equals($expected, $signature);
+    }
+
+    /**
      * Return callback response with shipping options
      *
      * @return string
@@ -544,8 +597,9 @@ class Mage_Paypal_Model_Express_Checkout
      */
     public function getShippingOptionsCallbackResponse(array $request)
     {
-        // prepare debug data
-        $logger = Mage::getModel('core/log_adapter', 'payment_' . $this->_methodType . '.log');
+        // prepare debug data; the callback URL's signature stays out of the log
+        $logger = Mage::getModel('core/log_adapter', 'payment_' . $this->_methodType . '.log')
+            ->setFilterDataKeys([self::SHIPPING_OPTIONS_CALLBACK_SIGNATURE]);
         $debugData = ['request' => $request, 'response' => []];
 
         try {

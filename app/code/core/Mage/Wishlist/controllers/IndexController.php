@@ -746,7 +746,8 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
             /** @var Mage_Core_Model_Email_Template $emailModel */
             $emailModel = Mage::getModel('core/email_template');
 
-            $sharingCode = $wishlist->getSharingCode();
+            // recipients add the items to their cart on the shared wishlist page, with their own form key
+            $sharedWishlistUrl = Mage::helper('wishlist')->getSharedWishlistUrl($wishlist);
             foreach ($emails as $email) {
                 $emailModel->sendTransactional(
                     Mage::getStoreConfig('wishlist/email/email_template'),
@@ -757,8 +758,8 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
                         'customer'       => $customer,
                         'salable'        => $wishlist->isSalable() ? 'yes' : '',
                         'items'          => $wishlistBlock,
-                        'addAllLink'     => Mage::getUrl('*/shared/allcart', ['code' => $sharingCode]),
-                        'viewOnSiteLink' => Mage::getUrl('*/shared/index', ['code' => $sharingCode]),
+                        'addAllLink'     => $sharedWishlistUrl,
+                        'viewOnSiteLink' => $sharedWishlistUrl,
                         'message'        => $message,
                     ],
                 );

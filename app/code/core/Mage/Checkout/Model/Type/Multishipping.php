@@ -672,6 +672,9 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
             Mage::throwException(Mage::helper('checkout')->__('Please specify payment method.'));
         }
 
+        // checked when the payment method is chosen, but the cart can change afterwards
+        Mage::getModel('sales/service_quote', $quote)->validatePaymentMethodTotal();
+
         $addresses = $quote->getAllShippingAddresses();
         foreach ($addresses as $address) {
             $addressValidation = $address->validate();
@@ -801,13 +804,17 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
     }
 
     /**
-     * @return mixed
+     * Error message for a cart below the Minimum Order Amount in the multishipping checkout
+     *
+     * The multishipping error message, or else the one of the Minimum Order Amount, or a default one.
+     *
+     * @return string
      */
     public function getMinimumAmountError()
     {
-        $error = Mage::getStoreConfig('sales/minimum_order/multi_address_error_message');
-        if (empty($error)) {
-            return Mage::getStoreConfig('sales/minimum_order/error_message');
+        $error = (string) Mage::getStoreConfig('sales/minimum_order/multi_address_error_message');
+        if ($error === '') {
+            return Mage::helper('checkout')->getMinimumAmountError();
         }
 
         return $error;
