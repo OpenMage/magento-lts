@@ -285,7 +285,7 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
     public function addgroupAction()
     {
         $orderItemIds = $this->getRequest()->getParam('order_items', []);
-        $customerId   = $this->_getCustomerSession()->getCustomerId();
+        $customerId   = $this->_getCustomerSession()->getLoggedInCustomerId();
 
         if (!is_array($orderItemIds) || !$this->_validateFormKey() || !$customerId) {
             $this->_goBack();
