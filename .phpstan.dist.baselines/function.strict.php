@@ -777,11 +777,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/File/Storage.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to function base64_decode() requires parameter #2 to be set.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Http.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to function in_array() requires parameter #3 to be set.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/PsrLogger.php',
