@@ -56,15 +56,30 @@ class Mage_Core_Helper_Http extends Mage_Core_Helper_Abstract
             // IIS Note:: For HTTP Authentication to work with IIS,
             // the PHP directive cgi.rfc2616_headers must be set to 0 (the default value).
             $auth = $_SERVER['HTTP_AUTHORIZATION'];
-            [$user, $pass] = explode(':', base64_decode(substr($auth, strpos($auth, ' ') + 1)));
+            [$user, $pass] = $this->_splitBasicCredentials($auth);
         } elseif (!empty($_SERVER['Authorization'])) {
             $auth = $_SERVER['Authorization'];
-            [$user, $pass] = explode(':', base64_decode(substr($auth, strpos($auth, ' ') + 1)));
+            [$user, $pass] = $this->_splitBasicCredentials($auth);
         }
 
         if (!$user || !$pass) {
             $this->authFailed();
         }
+
+        return [$user, $pass];
+    }
+
+    /**
+     * Split the value of a Basic Authorization header into user name and password
+     *
+     * Only the first colon separates them: a password may contain colons, a user name may not.
+     *
+     * @return array{0: string, 1: string}
+     */
+    protected function _splitBasicCredentials(string $header): array
+    {
+        $credentials = (string) base64_decode(substr($header, (int) strpos($header, ' ') + 1), true);
+        [$user, $pass] = array_pad(explode(':', $credentials, 2), 2, '');
 
         return [$user, $pass];
     }
