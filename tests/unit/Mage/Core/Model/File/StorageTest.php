@@ -13,9 +13,14 @@ namespace OpenMage\Tests\Unit\Mage\Core\Model\File;
 
 use Mage;
 use Mage_Core_Model_File_Storage as Subject;
+use Mage_Core_Model_File_Storage_Database;
+use Mage_Core_Model_File_Storage_Flag;
+use Mage_Core_Model_Resource_File_Storage_Database;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\File\StorageTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
+use Varien_Db_Adapter_Pdo_Mysql;
 
 final class StorageTest extends OpenMageTest
 {
@@ -128,5 +133,92 @@ final class StorageTest extends OpenMageTest
         self::assertFalse($config['use_database']);
         self::assertContains('catalog', $config['allowed_resources']);
         self::assertContainsOnly('string', $config['allowed_resources']);
+    }
+
+    public static function provideSynchronizeDatabaseDestinations(): iterable
+    {
+        $source = ['host' => 'db', 'port' => '3306', 'dbname' => 'shop'];
+        $sourceServer = ['server_host' => 'db1', 'server_port' => '3306', 'database_name' => 'shop'];
+
+        // the configured connection name and names without their own configuration all reach the source's adapter
+        yield 'same connection' => [null, null, false];
+        yield 'inactive connection' => [false, null, false];
+        yield 'other connection to the same database' => [[...$source, 'host' => 'DB'], null, false];
+        yield 'other host name for the same database' => [[...$source, 'host' => '127.0.0.1'], $sourceServer, false];
+        yield 'other database on the same server' => [[...$source, 'dbname' => 'media'], [...$sourceServer, 'database_name' => 'media'], true];
+        yield 'other server' => [[...$source, 'host' => 'db2'], [...$sourceServer, 'server_host' => 'db2'], true];
+    }
+
+    /**
+     * Synchronizing clears the destination before reading the source, so it must refuse a destination that
+     * reaches the source database, whatever connection name was requested.
+     *
+     * @param null|array<string, string>|false $destinationConfig null: the source's adapter, false: no adapter
+     * @param null|array<string, string>       $destinationServer
+     * @group Model
+     */
+    #[DataProvider('provideSynchronizeDatabaseDestinations')]
+    public function testSynchronizeDatabaseToDatabase(null|array|false $destinationConfig, ?array $destinationServer, bool $expectedRun): void
+    {
+        $sourceAdapter = $this->createAdapter(
+            ['host' => 'db', 'port' => '3306', 'dbname' => 'shop'],
+            ['server_host' => 'db1', 'server_port' => '3306', 'database_name' => 'shop'],
+        );
+        $destinationAdapter = match (true) {
+            $destinationConfig === null => $sourceAdapter,
+            $destinationConfig === false => false,
+            default => $this->createAdapter($destinationConfig, $destinationServer ?? []),
+        };
+
+        $source = $this->createDatabaseStorage($sourceAdapter);
+        $source->expects(self::never())->method('clear');
+        $destination = $this->createDatabaseStorage($destinationAdapter);
+
+        $this->assertSynchronizeRuns($source, $destination, Subject::STORAGE_MEDIA_DATABASE, $expectedRun);
+    }
+
+    private function assertSynchronizeRuns(MockObject $source, MockObject $destination, int $type, bool $expectedRun): void
+    {
+        $source->method('exportDirectories')->willReturn(false);
+        $source->method('exportFiles')->willReturn(false);
+        $destination->expects($expectedRun ? self::once() : self::never())->method('clear');
+        $destination->expects($expectedRun ? self::once() : self::never())->method('init');
+
+        $subject = $this->createPartialMock(Subject::class, ['getStorageModel', 'getSyncFlag']);
+        $subject->method('getStorageModel')->willReturnCallback(
+            static fn(?int $storage = null, array $params = []): MockObject => $storage === null ? $source : $destination,
+        );
+        $flag = $this->createMock(Mage_Core_Model_File_Storage_Flag::class);
+        $flag->method('setFlagData')->willReturnSelf();
+        $subject->expects($expectedRun ? self::once() : self::never())->method('getSyncFlag')->willReturn($flag);
+
+        $subject->synchronize(['type' => $type, 'connection' => 'any_connection']);
+    }
+
+    /**
+     * @return Mage_Core_Model_File_Storage_Database&MockObject
+     */
+    private function createDatabaseStorage(false|Varien_Db_Adapter_Pdo_Mysql $adapter): MockObject
+    {
+        $resource = $this->createMock(Mage_Core_Model_Resource_File_Storage_Database::class);
+        $resource->method('getReadConnection')->willReturn($adapter);
+
+        $storage = $this->createMock(Mage_Core_Model_File_Storage_Database::class);
+        $storage->method('getResource')->willReturn($resource);
+
+        return $storage;
+    }
+
+    /**
+     * @param array<string, string> $config
+     * @param array<string, string> $server
+     */
+    private function createAdapter(array $config, array $server): MockObject&Varien_Db_Adapter_Pdo_Mysql
+    {
+        $adapter = $this->createMock(Varien_Db_Adapter_Pdo_Mysql::class);
+        $adapter->method('getConfig')->willReturn($config);
+        $adapter->method('fetchRow')->willReturn($server);
+
+        return $adapter;
     }
 }

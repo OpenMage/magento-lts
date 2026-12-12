@@ -25,6 +25,7 @@ use Mage_Adminhtml_Sales_Order_InvoiceController;
 use Mage_Adminhtml_Sales_Order_ShipmentController;
 use Mage_Adminhtml_Sales_Order_View_GiftmessageController;
 use Mage_Adminhtml_Sales_OrderController;
+use Mage_Adminhtml_System_Config_System_StorageController;
 use Mage_Adminhtml_System_ConfigController;
 use Mage_Adminhtml_Tax_RateController;
 use Mage_Api2_Adminhtml_Api2_AttributeController;
@@ -202,6 +203,12 @@ trait ActionAclTrait
 
         yield 'usps tools denied to design section' => [Mage_Usa_Adminhtml_UspsController::class, 'testconnection', [], ['system/config/design'], false];
         yield 'usps tools allowed with shipping methods' => [Mage_Usa_Adminhtml_UspsController::class, 'createdimensions', [], ['system/config/carriers'], true];
+
+        $mediaStorage = Mage_Adminhtml_System_Config_System_StorageController::class;
+        foreach (['synchronize', 'status'] as $action) {
+            yield "media storage $action denied to contacts section" => [$mediaStorage, $action, [], ['system/config/contacts'], false];
+            yield "media storage $action allowed with advanced system section" => [$mediaStorage, $action, [], ['system/config/system'], true];
+        }
 
         $taxRate = Mage_Adminhtml_Tax_RateController::class;
         yield 'tax rate import denied without import export' => [$taxRate, 'importPost', [], ['sales/tax/rates'], false];
