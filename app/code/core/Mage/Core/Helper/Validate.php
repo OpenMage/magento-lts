@@ -20,6 +20,7 @@ use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Component\Validator\Constraints\Range;
+use Symfony\Component\Validator\Constraints\Sequentially;
 use Symfony\Component\Validator\Constraints\Type;
 use Symfony\Component\Validator\Constraints\Url;
 use Symfony\Component\Validator\Constraints\Callback;
@@ -43,6 +44,9 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 class Mage_Core_Helper_Validate extends Mage_Core_Helper_Abstract
 {
     protected $_moduleName = 'Mage_Core';
+
+    // Unicode Bidi_Control. Keep in sync with js/prototype/validation.js.
+    private const BIDI_CONTROLS = '\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}';
 
     private static ValidatorInterface $validator;
 
@@ -232,21 +236,51 @@ class Mage_Core_Helper_Validate extends Mage_Core_Helper_Abstract
         ?array $groups = null,
         mixed $payload = null
     ): ConstraintViolationListInterface {
-        $validator = self::getValidator();
+        $email = new Email(
+            options: $options,
+            message: $message,
+            mode: $mode,
+            normalizer: $normalizer,
+            groups: $groups,
+            payload: $payload,
+        );
 
-        return $validator->validate($value, [
-            new NotBlank(
-                message: $message,
-            ),
-            new Email(
-                options: $options,
-                message: $message,
-                mode: $mode,
-                normalizer: $normalizer,
-                groups: $groups,
-                payload: $payload,
-            ),
+        // Check the submitted identifier even when the selected email mode accepts it.
+        return self::getValidator()->validate($value, [
+            new NotBlank(message: $message),
+            new Sequentially([
+                $email,
+                new Regex(
+                    pattern: '/[' . self::BIDI_CONTROLS . ']/u',
+                    match: false,
+                    message: $email->message,
+                    groups: $email->groups,
+                    payload: $email->payload,
+                ),
+            ]),
         ]);
+    }
+
+    public function validateEmailSenderName(mixed $value, ?string $message = null): ConstraintViolationListInterface
+    {
+        return self::getValidator()->validate($value, new Sequentially([
+            new NotBlank(message: $message, normalizer: 'trim'),
+            new Regex(pattern: '/\A(?:[^\s' . self::BIDI_CONTROLS . ']| )+\z/u', message: $message),
+        ]));
+    }
+
+    public static function hasBidiControl(string $value): bool
+    {
+        return preg_match('/[' . self::BIDI_CONTROLS . ']/u', $value) === 1;
+    }
+
+    /**
+     * For presence checks only. Keep direction marks in mixed-direction text.
+     */
+    public static function normalizeRequiredText(string $value): string
+    {
+        $pattern = '/\A\s*[' . self::BIDI_CONTROLS . '][\s' . self::BIDI_CONTROLS . ']*\z/u';
+        return preg_match($pattern, $value) === 1 ? '' : $value;
     }
 
     /**
@@ -510,7 +544,7 @@ class Mage_Core_Helper_Validate extends Mage_Core_Helper_Abstract
                 options: $options,
                 message: $message,
                 allowNull: $allowNull,
-                normalizer: $normalizer,
+                normalizer: $normalizer ?? $options['normalizer'] ?? self::normalizeRequiredText(...),
                 groups: $groups,
                 payload: $payload,
             ),
@@ -700,7 +734,7 @@ class Mage_Core_Helper_Validate extends Mage_Core_Helper_Abstract
             'Ip'            => [new Ip($options)],
             'Isbn'          => [new Isbn($options)],
             'LessThan'      => [new LessThan($options)],
-            'NoEmpty'       => [new NotBlank($options)],
+            'NoEmpty'       => [new NotBlank($options, normalizer: $options['normalizer'] ?? self::normalizeRequiredText(...))],
             'Regex'         => [new Regex(pattern: $options['pattern'] ?? '')],
             'StringLength'  => [new Length($options)],
             default         => throw new Mage_Core_Exception("Validator {$type} does not exist")

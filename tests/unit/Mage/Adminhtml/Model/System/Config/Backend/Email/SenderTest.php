@@ -11,23 +11,27 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\System\Config\Backend\Email;
 
-// use Mage;
-// use Mage_Adminhtml_Model_System_Config_Backend_Email_Sender as Subject;
-use Override;
+use Mage;
+use Mage_Adminhtml_Model_System_Config_Backend_Email_Sender as Subject;
+use Mage_Core_Exception;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Model\System\Config\Backend\Email\SenderTrait;
+use ReflectionMethod;
 
 final class SenderTest extends OpenMageTest
 {
     use SenderTrait;
 
-    // private static Subject $subject;
-
-    #[Override]
-    public static function setUpBeforeClass(): void
+    public function testRejectsDirectionControlsButAllowsArabicLetters(): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = Mage::getModel('adminhtml/system_config_backend_email_sender');
-        self::markTestSkipped('');
+        /** @var Subject $sender */
+        $sender = Mage::getModel('adminhtml/system_config_backend_email_sender');
+        $beforeSave = new ReflectionMethod($sender, '_beforeSave');
+        $sender->setValue('متجر المثال');
+        self::assertSame($sender, $beforeSave->invoke($sender));
+
+        $sender->setValue("Example\u{200F}");
+        $this->expectException(Mage_Core_Exception::class);
+        $beforeSave->invoke($sender);
     }
 }

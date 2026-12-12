@@ -55,6 +55,16 @@ final class QueueTest extends OpenMageTest
     /**
      * @group Model
      */
+    public function testSenderNameWithDirectionControlIsRefused(): void
+    {
+        $subject = $this->createSubject("Shop\u{202E}", 'news@example.com');
+        $this->expectException(Mage_Core_Exception::class);
+        $subject->validate();
+    }
+
+    /**
+     * @group Model
+     */
     public function testBlankSenderNameIsRefused(): void
     {
         $subject = $this->createSubject(' ', 'news@example.com');
