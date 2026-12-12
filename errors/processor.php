@@ -181,7 +181,7 @@ class Error_Processor
 
         if (!empty($_SERVER['SERVER_PORT'])
             && preg_match('/\d+/', $_SERVER['SERVER_PORT'])
-            && !in_array((int) $_SERVER['SERVER_PORT'], [80, 443], true)
+            && (int) $_SERVER['SERVER_PORT'] !== ($isSecure ? 443 : 80)
             && !str_ends_with($host, ':' . $_SERVER['SERVER_PORT'])
         ) {
             $url .= ':' . $_SERVER['SERVER_PORT'];
