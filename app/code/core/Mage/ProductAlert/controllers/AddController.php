@@ -33,18 +33,6 @@ class Mage_ProductAlert_AddController extends Mage_Core_Controller_Front_Action
     }
 
     /**
-     * Test observer action
-     *
-     * @return void
-     */
-    public function testObserverAction()
-    {
-        $object = new Varien_Object();
-        $observer = Mage::getSingleton('productalert/observer');
-        $observer->process($object);
-    }
-
-    /**
      * Add product price alert subscription
      *
      * @return void
