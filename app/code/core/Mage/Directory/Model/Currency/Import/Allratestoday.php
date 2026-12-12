@@ -87,7 +87,7 @@ class Mage_Directory_Model_Currency_Import_Allratestoday extends Mage_Directory_
      * Rates from one base currency to the given currencies, null where the
      * reference table has no rate
      *
-     * @param  array<string> $currenciesTo
+     * @param  array<string>             $currenciesTo
      * @return array<string, null|float>
      */
     protected function fetchRatesForBase(string $currencyFrom, array $currenciesTo): array
