@@ -30,6 +30,9 @@ Configure root directory that OpenMage will be installed to, such as `pub`, `htd
 composer config extra.magento-root-dir pub
 ```
 
+Point the web server's document root at this directory, not at the project root: the project root contains
+`vendor/`, which must not be reachable from the web (see [Secure installation](secure-install.md#document-root)).
+
 ## Specify PHP engine version
 
 This is not strictly required, but if you are running composer with a different PHP version than your target environment,

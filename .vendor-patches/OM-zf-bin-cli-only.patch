@@ -1,0 +1,30 @@
+--- ../bin/classmap_generator.php
++++ ../bin/classmap_generator.php
+@@ -19,6 +19,12 @@
+  * @license    http://framework.zend.com/license/new-bsd     New BSD License
+  */
+ 
++if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg') {
++    http_response_code(403);
++    echo 'This script can only be run from the command line.' . PHP_EOL;
++    exit(1);
++}
++
+ /**
+  * Generate class maps for use with autoloading.
+  *
+--- ../bin/zf.php
++++ ../bin/zf.php
+@@ -20,6 +20,12 @@
+  * @version    $Id$
+  */
+ 
++if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg') {
++    http_response_code(403);
++    echo 'This script can only be run from the command line.' . PHP_EOL;
++    exit(1);
++}
++
+ /**
+  * ZF
+  *

@@ -1,5 +1,5 @@
 {
-    "_hash": "15b53751a52090cb68ba5077869ad571774cfc0e08a3bfab3df5c57a2ae6b082",
+    "_hash": "7e4b9c7c9f733be51e7f5d7d068b6d73eaaf98ba139f13c1d32d3d580613b970",
     "patches": {
         "shardj/zf1-future": [
             {
@@ -47,6 +47,16 @@
                 "description": "OM-2050 - Prevent checking known date codes",
                 "url": "https://raw.githubusercontent.com/OpenMage/magento-lts/de83e28a673e3c1a249b51433abf6dc93e59063c/.vendor-patches/OM-2050.patch",
                 "sha256": "417fcce2d3e5162ee701dcbcf5fc4e30628f07a5833381b7d29d6ebc8dbc5d30",
+                "depth": 1,
+                "extra": {
+                    "provenance": "patches-file:patches.json"
+                }
+            },
+            {
+                "package": "shardj/zf1-future",
+                "description": "OM - Allow the Zend_Tool bin scripts to run only from the command line",
+                "url": ".vendor-patches/OM-zf-bin-cli-only.patch",
+                "sha256": "ae18c2b40b1ca94315d5d840afd67e2b4ef065d3aaa8582252e28f0cebacfef8",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
