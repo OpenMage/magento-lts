@@ -207,7 +207,7 @@ class Mage_CatalogInventory_Model_Stock_Item extends Mage_Core_Model_Abstract
             $product = $product->getId();
         }
 
-        $this->_getResource()->loadByProductId($this, $product);
+        $this->_getResource()->loadByProductId($this, (int) $product);
         $this->setOrigData();
         return $this;
     }
@@ -267,7 +267,7 @@ class Mage_CatalogInventory_Model_Stock_Item extends Mage_Core_Model_Abstract
     {
         $storeId = $this->getDataByKey('store_id');
         if (is_null($storeId)) {
-            $storeId = Mage::app()->getStore()->getId();
+            $storeId = (int) Mage::app()->getStore()->getId();
             $this->setData('store_id', $storeId);
         }
 
@@ -282,7 +282,7 @@ class Mage_CatalogInventory_Model_Stock_Item extends Mage_Core_Model_Abstract
     public function assignProduct(Mage_Catalog_Model_Product $product)
     {
         if (!$this->getId() || !$this->getProductId()) {
-            $this->_getResource()->loadByProductId($this, $product->getId());
+            $this->_getResource()->loadByProductId($this, (int) $product->getId());
             $this->setOrigData();
         }
 

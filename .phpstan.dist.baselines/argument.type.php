@@ -42,16 +42,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/Mage.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $encodedValue of method Mage_Core_Helper_Data::jsonDecode() expects string, string|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Admin/Model/Resource/Block.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $encodedValue of method Mage_Core_Helper_Data::jsonDecode() expects string, string|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Admin/Model/Resource/Variable.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $key of method Varien_Object::setData() expects array|string, array|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Admin/Model/User.php',
@@ -2312,11 +2302,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Stock/Item.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $productId of method Mage_CatalogInventory_Model_Resource_Stock_Item::loadByProductId() expects int, int|string|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Stock/Item.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 ...$arrays of function array_merge expects array, array<int>|void given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Stock/Item.php',
@@ -2328,11 +2313,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $productIds of method Mage_CatalogInventory_Model_Stock_Status::getProductStatus() expects array|int, int|string|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Stock/Status.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $productType of method Mage_CatalogInventory_Model_Stock_Status::_processChildren() expects string, string|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Stock/Status.php',
 ];
@@ -4907,11 +4887,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Method/Agreement.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $encodedValue of method Mage_Core_Helper_Data::jsonDecode() expects string, array|string|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Observer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $payment of method Mage_Paypal_Model_Payflowlink::_buildTokenRequest() expects Mage_Sales_Model_Order_Payment, Mage_Sales_Model_Order_Payment|Mage_Sales_Model_Quote_Payment given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Payflowlink.php',
@@ -6654,11 +6629,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $clientSecret of method Mage_Usa_Model_Shipping_Carrier_UpsAuth::getAccessToken() expects string, string|false given.',
     'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $code of method Mage_Usa_Model_Shipping_Carrier_Ups::getCode() expects string, string|false given.',
-    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
 ];
 $ignoreErrors[] = [

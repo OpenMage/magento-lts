@@ -123,7 +123,7 @@ abstract class Mage_Eav_Model_Entity_Attribute_Source_Abstract implements Mage_E
      *     is_null?: bool,
      *     nullable?: bool,
      *     comment?: string,
-     *     length?: int
+     *     length?: null|int
      * }>|array<void>
      */
     public function getFlatColums()

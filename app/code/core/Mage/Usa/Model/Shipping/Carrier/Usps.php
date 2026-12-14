@@ -972,7 +972,11 @@ class Mage_Usa_Model_Shipping_Carrier_Usps extends Mage_Usa_Model_Shipping_Carri
 
         // Check for error response
         if (isset($response['error'])) {
-            $result->append($this->_createRateError($response['error']['message'] ?? $this->getConfigData('specificerrmsg')));
+            $message = $response['error']['message'] ?? $this->getConfigData('specificerrmsg');
+            if ($message === false) {
+                $message = '';
+            }
+            $result->append($this->_createRateError($message));
             return $result;
         }
 
@@ -1145,7 +1149,7 @@ class Mage_Usa_Model_Shipping_Carrier_Usps extends Mage_Usa_Model_Shipping_Carri
      *
      * @param  string                    $type
      * @param  string                    $code
-     * @return array<string, mixed>|bool
+     * @return array<string, mixed>|string|bool
      */
     public function getCode($type, $code = '')
     {
@@ -2104,7 +2108,7 @@ class Mage_Usa_Model_Shipping_Carrier_Usps extends Mage_Usa_Model_Shipping_Carri
                 'mailClass' => $mailClass,
                 'rateIndicator' => $rateIndicator,
                 'weightUOM' => 'lb',
-                'weight' => round($packageWeight, 2),
+                'weight' => round((float) $packageWeight, 2),
                 'processingCategory' => 'MACHINABLE',
                 'mailingDate' => Mage::helper('core/clock')->format('Y-m-d'),
                 'destinationEntryFacilityType' => 'NONE',
@@ -2218,7 +2222,7 @@ class Mage_Usa_Model_Shipping_Carrier_Usps extends Mage_Usa_Model_Shipping_Carri
     /**
      * Return all container types of carrier
      *
-     * @return array<string, string>|bool
+     * @return array<string, string>|bool|string
      */
     public function getContainerTypesAll()
     {
@@ -2228,7 +2232,7 @@ class Mage_Usa_Model_Shipping_Carrier_Usps extends Mage_Usa_Model_Shipping_Carri
     /**
      * Return structured data of containers witch related with shipping methods
      *
-     * @return array<string, array<string, string>>|bool
+     * @return array<string, array<string, string>>|bool|string
      */
     public function getContainerTypesFilter()
     {

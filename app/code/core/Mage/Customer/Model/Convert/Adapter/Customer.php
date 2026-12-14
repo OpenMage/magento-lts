@@ -143,8 +143,8 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
     /**
      * Retrieve eav entity attribute model
      *
-     * @param  string                          $code
-     * @return Mage_Eav_Model_Entity_Attribute
+     * @param  string                              $code
+     * @return false|Mage_Customer_Model_Attribute
      */
     public function getAttribute($code)
     {
@@ -460,7 +460,7 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
 
         $customer->setWebsiteId($website->getId())
             ->loadByEmail($importData['email']);
-        if (!$customer->getId()) {
+        if ($customer->isObjectNew()) {
             $customerGroups = $this->getCustomerGroups();
             /**
              * Check customer group
@@ -517,7 +517,7 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
             }
 
             $attribute = $this->getAttribute($field);
-            if (!$attribute) {
+            if ($attribute === false) {
                 continue;
             }
 
@@ -648,8 +648,8 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
                 $billingAddress->setRegionId($regionId);
             }
 
-            if ($customer->getId()) {
-                $billingAddress->setCustomerId($customer->getId());
+            if (!$customer->isObjectNew()) {
+                $billingAddress->setCustomerId((int) $customer->getId());
 
                 $billingAddress->save();
                 $customer->setDefaultBilling($billingAddress->getId());
@@ -703,8 +703,8 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
                 $shippingAddress->setRegionId($regionId);
             }
 
-            if ($customer->getId()) {
-                $shippingAddress->setCustomerId($customer->getId());
+            if (!$customer->isObjectNew()) {
+                $shippingAddress->setCustomerId((int) $customer->getId());
                 $shippingAddress->save();
                 $customer->setDefaultShipping($shippingAddress->getId());
 
@@ -719,7 +719,7 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
 
         if ($importBillingAddress && !$savedBillingAddress) {
             $saveCustomer = true;
-            $billingAddress->setCustomerId($customer->getId());
+            $billingAddress->setCustomerId((int) $customer->getId());
             $billingAddress->save();
             $customer->setDefaultBilling($billingAddress->getId());
             if ($onlyAddress) {
@@ -729,7 +729,7 @@ class Mage_Customer_Model_Convert_Adapter_Customer extends Mage_Eav_Model_Conver
 
         if ($importShippingAddress && !$savedShippingAddress) {
             $saveCustomer = true;
-            $shippingAddress->setCustomerId($customer->getId());
+            $shippingAddress->setCustomerId((int) $customer->getId());
             $shippingAddress->save();
             $customer->setDefaultShipping($shippingAddress->getId());
         }

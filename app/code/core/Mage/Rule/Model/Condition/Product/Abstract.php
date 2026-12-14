@@ -358,7 +358,7 @@ abstract class Mage_Rule_Model_Condition_Product_Abstract extends Mage_Rule_Mode
             return 'string';
         }
 
-        if ($this->getAttributeObject()->getAttributeCode() == 'category_ids') {
+        if ($this->getAttributeObject()->getAttributeCode() === 'category_ids') {
             return 'category';
         }
 
@@ -573,10 +573,10 @@ abstract class Mage_Rule_Model_Condition_Product_Abstract extends Mage_Rule_Mode
      */
     public function correctOperator($operator, $inputType)
     {
-        if ($inputType == 'category') {
-            if ($operator == '==') {
+        if ($inputType === 'category') {
+            if ($operator === '==') {
                 $operator = '{}';
-            } elseif ($operator == '!=') {
+            } elseif ($operator === '!=') {
                 $operator = '!{}';
             }
         }

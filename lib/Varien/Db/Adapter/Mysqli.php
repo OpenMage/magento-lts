@@ -55,7 +55,7 @@ class Varien_Db_Adapter_Mysqli extends Zend_Db_Adapter_Mysqli
         $conn->options(MYSQLI_OPT_LOCAL_INFILE, 1);
         #$conn->options(MYSQLI_CLIENT_MULTI_QUERIES, 1);
 
-        $port = empty($this->_config['port']) ? null : $this->_config['port'];
+        $port = empty($this->_config['port']) ? null : (int) $this->_config['port'];
         $socket = empty($this->_config['unix_socket']) ? null : $this->_config['unix_socket'];
         // socket specified in host config
         if (str_contains($this->_config['host'], '/')) {
@@ -63,6 +63,7 @@ class Varien_Db_Adapter_Mysqli extends Zend_Db_Adapter_Mysqli
             $this->_config['host'] = null;
         } elseif (str_contains($this->_config['host'], ':')) {
             [$this->_config['host'], $port] = explode(':', $this->_config['host']);
+            $port = (int) $port;
         }
 
         $connectionSuccessful = @$conn->real_connect(

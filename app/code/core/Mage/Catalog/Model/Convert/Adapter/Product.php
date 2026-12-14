@@ -777,7 +777,7 @@ class Mage_Catalog_Model_Convert_Adapter_Product extends Mage_Eav_Model_Convert_
                 $setValue = [];
             }
 
-            if ($value && $attribute->getBackendType() == 'decimal') {
+            if ($value && $attribute->getBackendType() === 'decimal') {
                 $setValue = $this->getNumber($value);
             }
 

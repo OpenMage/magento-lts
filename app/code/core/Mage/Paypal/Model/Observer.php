@@ -75,8 +75,12 @@ class Mage_Paypal_Model_Observer
             if ($payment && in_array($payment->getMethod(), Mage::helper('paypal/hss')->getHssMethods())) {
                 /** @var Mage_Core_Controller_Varien_Action $controller */
                 $controller = $observer->getEvent()->getDataByKey('controller_action');
+                /**
+                 * @var string|null $body
+                 */
+                $body = $controller->getResponse()->getBody('default');
                 $result = Mage::helper('core')->jsonDecode(
-                    $controller->getResponse()->getBody('default'),
+                    $body,
                     Zend_Json::TYPE_ARRAY,
                 );
 

@@ -866,7 +866,7 @@ abstract class Mage_Eav_Model_Entity_Abstract extends Mage_Core_Model_Resource_A
     {
         $adapter = $this->_getReadAdapter();
         $select = $adapter->select();
-        if ($attribute->getBackend()->getType() === 'static') {
+        if ($attribute->isStatic()) {
             $value = $object->getData($attribute->getAttributeCode());
             $bind = [
                 'entity_type_id' => $this->getTypeId(),

@@ -886,7 +886,7 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
             ->where("{$fieldExpr} = ?", Mage_Catalog_Model_Product_Status::STATUS_ENABLED);
         foreach ($this->getAttributes() as $attributeCode => $attribute) {
             /** @var Mage_Eav_Model_Entity_Attribute $attribute */
-            if ($attribute->getBackend()->getType() === 'static') {
+            if ($attribute->isStatic()) {
                 if (!isset($columns[$attributeCode])) {
                     continue;
                 }
@@ -973,7 +973,7 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
         $flatTableName = $this->getFlatTableName($storeId);
         $describe      = $adapter->describeTable($flatTableName);
 
-        if ($attribute->getBackend()->getType() === 'static') {
+        if ($attribute->isStatic()) {
             if (!isset($describe[$attribute->getAttributeCode()])) {
                 return $this;
             }

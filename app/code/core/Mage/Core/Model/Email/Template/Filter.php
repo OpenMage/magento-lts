@@ -438,6 +438,8 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
                     $callback = $modifier;
                 }
 
+                /** @var callable-string $callback */
+
                 array_unshift($params, $value);
                 $value = call_user_func_array($callback, $params);
             }

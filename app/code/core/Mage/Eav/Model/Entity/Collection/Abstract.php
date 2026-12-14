@@ -872,7 +872,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
                     $condArr[] = $this->_getConditionSql($tableAlias . '.' . $key, $value);
                 }
             } else {
-                $condArr[] = str_replace('{{table}}', $tableAlias, $cond);
+                $condArr[] = str_replace('{{table}}', (string) $tableAlias, $cond);
             }
         }
 

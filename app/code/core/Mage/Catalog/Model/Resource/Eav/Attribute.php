@@ -152,11 +152,11 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
             }
         }
 
-        if ($this->getFrontendInput() == 'price' && !$this->getBackendModel()) {
+        if ($this->getFrontendInput() === 'price' && !$this->getBackendModel()) {
             $this->setBackendModel('catalog/product_attribute_backend_price');
         }
 
-        if ($this->getFrontendInput() == 'textarea' && $this->getIsWysiwygEnabled()) {
+        if ($this->getFrontendInput() === 'textarea' && $this->getIsWysiwygEnabled()) {
             $this->setIsHtmlAllowedOnFront(1);
         }
 
@@ -398,7 +398,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     {
         $model = $this->getDataByKey('source_model');
         if (empty($model)
-            && ($this->getBackendType() == 'int' && $this->getFrontendInput() == 'select')
+            && ($this->getBackendType() === 'int' && $this->getFrontendInput() === 'select')
         ) {
             return $this->_getDefaultSourceModel();
         }
@@ -484,7 +484,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
     public function isIndexable()
     {
         // exclude price attribute
-        if ($this->getAttributeCode() == 'price') {
+        if ($this->getAttributeCode() === 'price') {
             return false;
         }
 
@@ -494,15 +494,15 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
 
         $backendType    = $this->getBackendType();
         $frontendInput  = $this->getFrontendInput();
-        if ($backendType == 'int' && $frontendInput == 'select') {
+        if ($backendType === 'int' && $frontendInput === 'select') {
             return true;
         }
 
-        if (($backendType == 'varchar' || $backendType == 'text') && $frontendInput == 'multiselect') {
+        if (($backendType === 'varchar' || $backendType === 'text') && $frontendInput === 'multiselect') {
             return true;
         }
 
-        return $backendType == 'decimal';
+        return $backendType === 'decimal';
     }
 
     /**
@@ -516,7 +516,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
             return false;
         }
 
-        if ($this->getBackendType() == 'decimal') {
+        if ($this->getBackendType() === 'decimal') {
             return 'decimal';
         }
 

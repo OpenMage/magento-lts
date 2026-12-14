@@ -65,7 +65,7 @@ class Mage_Eav_Model_Attribute_Data_Text extends Mage_Eav_Model_Attribute_Data_A
             $errors[] = Mage::helper('eav')->__('"%s" length must be equal or less than %s characters.', $label, $rule);
         }
 
-        $result = $this->_validateInputRule($value);
+        $result = $this->_validateInputRule((string) $value);
         if ($result !== true) {
             $errors = array_merge($errors, $result);
         }

@@ -17,7 +17,7 @@ class Mage_Rss_Model_Observer
     /**
      * Factory instance
      *
-     * @var Mage_Core_Model_Abstract
+     * @var Mage_Core_Model_Factory
      */
     protected $_factory;
 
@@ -65,7 +65,9 @@ class Mage_Rss_Model_Observer
      */
     protected function _cleanCache($tag)
     {
-        if ($this->_factory->getHelper('rss')->isRssEnabled()) {
+        /** @var Mage_Rss_Helper_Data $helper */
+        $helper = $this->_factory->getHelper('rss');
+        if ($helper->isRssEnabled()) {
             $this->_app->cleanCache([$tag]);
         }
     }

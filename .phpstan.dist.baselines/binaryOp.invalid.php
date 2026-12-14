@@ -292,11 +292,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Block/Adminhtml/System/Config/Form/Field/Usps/AbstractTestButton.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "*" between float and string results in an error.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Binary operation "*" between float|int|string|false and 10 results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',

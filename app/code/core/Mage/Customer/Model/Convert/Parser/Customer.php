@@ -19,7 +19,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Product collections per store
      *
-     * @var array<Mage_Customer_Model_Entity_Customer_Collection>
+     * @var array<Mage_Customer_Model_Resource_Customer_Collection>
      */
     protected $_collections;
 
@@ -43,7 +43,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     protected $_websites;
 
     /**
-     * @var array<string, Mage_Customer_Model_Attribute>
+     * @var array<string, Mage_Customer_Model_Attribute|false>
      */
     protected $_attributes = [];
 
@@ -178,8 +178,8 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     /**
      * Retrieve eav entity attribute model
      *
-     * @param  string                        $code
-     * @return Mage_Customer_Model_Attribute
+     * @param  string                              $code
+     * @return false|Mage_Customer_Model_Attribute
      */
     public function getAttribute($code)
     {
@@ -265,7 +265,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
                 }
 
                 $attribute = $this->getAttribute($field);
-                if (!$attribute) {
+                if ($attribute === false) {
                     continue;
                 }
 
@@ -336,7 +336,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
             $newsletter = $this->getNewsletterModel()
                 ->setData([])
                 ->loadByCustomer($customer);
-            $row['is_subscribed'] = ($newsletter->getId()
+            $row['is_subscribed'] = (!$newsletter->isObjectNew()
                 && $newsletter->getSubscriberStatus() == Mage_Newsletter_Model_Subscriber::STATUS_SUBSCRIBED)
                 ? 1 : 0;
 

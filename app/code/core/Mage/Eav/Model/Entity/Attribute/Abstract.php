@@ -237,7 +237,7 @@ abstract class Mage_Eav_Model_Entity_Attribute_Abstract extends Mage_Core_Model_
     }
 
     /**
-     * @param  mixed $data
+     * @param  string $data
      * @return $this
      */
     public function setBackendType($data)
@@ -246,7 +246,7 @@ abstract class Mage_Eav_Model_Entity_Attribute_Abstract extends Mage_Core_Model_
     }
 
     /**
-     * @return mixed
+     * @return string
      */
     public function getBackendType()
     {
@@ -626,11 +626,11 @@ abstract class Mage_Eav_Model_Entity_Attribute_Abstract extends Mage_Core_Model_
      */
     public function isStatic()
     {
-        if ($this->getBackendType() == self::TYPE_STATIC) {
+        if ($this->getBackendType() === self::TYPE_STATIC) {
             return true;
         }
 
-        return $this->getBackendType() == '';
+        return $this->getBackendType() === '';
     }
 
     /**
@@ -667,7 +667,7 @@ abstract class Mage_Eav_Model_Entity_Attribute_Abstract extends Mage_Core_Model_
     public function getFlatColumns()
     {
         // If source model exists - get definition from it
-        if ($this->usesSource() && $this->getBackendType() != self::TYPE_STATIC) {
+        if ($this->usesSource() && $this->getBackendType() !== self::TYPE_STATIC) {
             return $this->getSource()->getFlatColums();
         }
 
@@ -863,7 +863,7 @@ abstract class Mage_Eav_Model_Entity_Attribute_Abstract extends Mage_Core_Model_
         }
 
         if ($condition) {
-            if ($this->usesSource() && $this->getBackendType() != self::TYPE_STATIC) {
+            if ($this->usesSource() && $this->getBackendType() !== self::TYPE_STATIC) {
                 return $this->getSource()->getFlatIndexes();
             }
 
@@ -944,7 +944,7 @@ abstract class Mage_Eav_Model_Entity_Attribute_Abstract extends Mage_Core_Model_
             return $this;
         }
 
-        if ($this->getBackendType() == self::TYPE_STATIC) {
+        if ($this->getBackendType() === self::TYPE_STATIC) {
             return null;
         }
 

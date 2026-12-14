@@ -154,9 +154,7 @@ class Mage_CatalogInventory_Model_Stock_Status extends Mage_Core_Model_Abstract
     public function changeItemStatus(Mage_CatalogInventory_Model_Stock_Item $item)
     {
         $productId  = $item->getProductId();
-        if (!$productType = $item->getProductTypeId()) {
-            $productType    = $this->getProductType($productId);
-        }
+        $productType = $item->getProductTypeId() ?? (string) $this->getProductType($productId);
 
         $status     = (int) $item->getIsInStock();
         $qty        = (int) $item->getQty();
@@ -221,7 +219,7 @@ class Mage_CatalogInventory_Model_Stock_Status extends Mage_Core_Model_Abstract
      */
     public function updateStatus($productId, $productType = null, $websiteId = null)
     {
-        $productType ??= $this->getProductType($productId);
+        $productType ??= (string) $this->getProductType($productId);
 
         $item = $this->getStockItemModel()->loadByProduct($productId);
 
@@ -241,12 +239,12 @@ class Mage_CatalogInventory_Model_Stock_Status extends Mage_Core_Model_Abstract
     /**
      * Process children stock status
      *
-     * @param int       $productId
-     * @param string    $productType
-     * @param float|int $qty
-     * @param int       $status
-     * @param int       $stockId
-     * @param int       $websiteId
+     * @param int         $productId
+     * @param null|string $productType
+     * @param float|int   $qty
+     * @param int         $status
+     * @param int         $stockId
+     * @param int         $websiteId
      *
      * @return $this
      */

@@ -1387,6 +1387,7 @@ class Mage_Usa_Model_Shipping_Carrier_Dhl_International extends Mage_Usa_Model_S
 
         $xml->addChild('LabelImageFormat', 'PDF', '');
 
+        /** @var string $request */
         $request = $xml->asXML();
         $request = mb_convert_encoding($request, 'UTF-8', 'ISO-8859-1');
 
@@ -1597,6 +1598,7 @@ class Mage_Usa_Model_Shipping_Carrier_Dhl_International extends Mage_Usa_Model_S
          */
         //$xml->addChild('PiecesEnabled', 'ALL_CHECK_POINTS');
 
+        /** @var string $request */
         $request = $xml->asXML();
         $request = mb_convert_encoding($request, 'UTF-8', 'ISO-8859-1');
 

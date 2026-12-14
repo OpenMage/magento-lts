@@ -200,7 +200,7 @@ class Mage_Catalog_Model_Product_Attribute_Api extends Mage_Catalog_Model_Api_Re
         $data['frontend_input'] = $frontendInput;
         $data['source_model'] = $helper->getAttributeSourceModelByInputType($frontendInput);
         $data['backend_model'] = $helper->getAttributeBackendModelByInputType($frontendInput);
-        if (!$model->getBackendType() && (is_null($model->getIsUserDefined()) || $model->getIsUserDefined() != 0)) {
+        if (is_null($model->getBackendType()) && (is_null($model->getIsUserDefined()) || $model->getIsUserDefined() != 0)) {
             $data['backend_type'] = $model->getBackendTypeByInput($frontendInput);
         }
 

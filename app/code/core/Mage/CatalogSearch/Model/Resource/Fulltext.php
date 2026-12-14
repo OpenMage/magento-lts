@@ -765,7 +765,7 @@ class Mage_CatalogSearch_Model_Resource_Fulltext extends Mage_Core_Model_Resourc
             }
         }
 
-        return $value === null ? '' : preg_replace("#\s+#siu", ' ', trim(strip_tags($value)));
+        return $value === null ? '' : preg_replace("#\s+#siu", ' ', trim(strip_tags((string) $value)));
     }
 
     /**

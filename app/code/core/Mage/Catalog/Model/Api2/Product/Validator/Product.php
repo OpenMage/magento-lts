@@ -72,7 +72,7 @@ class Mage_Catalog_Model_Api2_Product_Validator_Product extends Mage_Api2_Model_
      */
     protected function _isUpdate()
     {
-        return $this->_operation == Mage_Api2_Model_Resource::OPERATION_UPDATE;
+        return $this->_operation === Mage_Api2_Model_Resource::OPERATION_UPDATE;
     }
 
     /**
@@ -199,7 +199,7 @@ class Mage_Catalog_Model_Api2_Product_Validator_Product extends Mage_Api2_Model_
                 }
 
                 // Validate datetime attributes
-                if ($attribute->getBackendType() == 'datetime') {
+                if ($attribute->getBackendType() === 'datetime') {
                     try {
                         $attribute->getBackend()->formatDate($value);
                     } catch (Zend_Date_Exception) {

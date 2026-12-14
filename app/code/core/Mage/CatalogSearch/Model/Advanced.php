@@ -192,7 +192,7 @@ class Mage_CatalogSearch_Model_Advanced extends Mage_Core_Model_Abstract
                 $this->_addSearchCriteria($attribute, $value);
 
                 $table = $attribute->getBackend()->getTable();
-                $attributeId = $attribute->getBackendType() == 'static' ? $attribute->getAttributeCode() : $attribute->getId();
+                $attributeId = $attribute->isStatic() ? $attribute->getAttributeCode() : $attribute->getId();
 
                 $allConditions[$table][$attributeId] = $condition;
             }
