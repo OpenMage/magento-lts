@@ -308,12 +308,20 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
     /**
      * Action to accept new configuration for a wishlist item
      *
+     * Requires the form key, which the product form and Mage_Wishlist_Helper_Data::getUpdateUrl() carry.
+     *
      * @return void
      * @throws Mage_Core_Exception
      */
     public function updateItemOptionsAction()
     {
         $session = Mage::getSingleton('customer/session');
+        if (!$this->_validateFormKey()) {
+            $session->addError($this->__('An error occurred while updating wishlist.'));
+            $this->_redirect('*/');
+            return;
+        }
+
         $productId = (int) $this->getRequest()->getParam('product');
         if (!$productId) {
             $this->_redirect('*/');
@@ -604,11 +612,20 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
     /**
      * Add cart item to wishlist and remove from cart
      *
+     * Requires the form key, which Mage_Wishlist_Helper_Data::getMoveFromCartUrl() puts in the URL.
+     *
      * @return $this|void
      * @throws Mage_Core_Exception
      */
     public function fromcartAction()
     {
+        if (!$this->_validateFormKey()) {
+            Mage::getSingleton('checkout/session')->addError(
+                Mage::helper('wishlist')->__('Cannot move item to wishlist'),
+            );
+            return $this->_redirectUrl(Mage::helper('checkout/cart')->getCartUrl());
+        }
+
         $wishlist = $this->_getWishlist();
         if (!$wishlist) {
             $this->norouteAction();

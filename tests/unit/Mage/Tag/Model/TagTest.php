@@ -11,9 +11,9 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Tag\Model;
 
-// use Mage;
-// use Mage_Tag_Model_Tag as Subject;
-use Override;
+use Mage;
+use Mage_Core_Model_Session;
+use Mage_Tag_Model_Tag as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Tag\Model\TagTrait;
 
@@ -21,13 +21,39 @@ final class TagTest extends OpenMageTest
 {
     use TagTrait;
 
-    // private static Subject $subject;
+    private const FORM_KEY = 'TestFormKey123';
 
-    #[Override]
-    public static function setUpBeforeClass(): void
+    protected function setUp(): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = Mage::getModel('tag/tag');
-        self::markTestSkipped('');
+        parent::setUp();
+
+        $coreSession = $this->createPartialMock(Mage_Core_Model_Session::class, ['getFormKey']);
+        $coreSession->method('getFormKey')->willReturn(self::FORM_KEY);
+        Mage::unregister('_singleton/core/session');
+        Mage::register('_singleton/core/session', $coreSession);
+    }
+
+    protected function tearDown(): void
+    {
+        Mage::unregister('_singleton/core/session');
+
+        parent::tearDown();
+    }
+
+    /**
+     * The "Delete" link on the customer's tag page carries the session form key, which the controller requires
+     *
+     * @group Model
+     */
+    public function testGetRemoveTagUrlCarriesFormKey(): void
+    {
+        $subject = new Subject();
+        $subject->setTagId(5);
+
+        $result = $subject->getRemoveTagUrl();
+
+        self::assertStringContainsString('/tag/customer/remove/', $result);
+        self::assertStringContainsString('/tagId/5/', $result);
+        self::assertStringContainsString('/form_key/' . self::FORM_KEY . '/', $result);
     }
 }
