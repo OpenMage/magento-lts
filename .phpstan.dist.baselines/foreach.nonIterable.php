@@ -74,11 +74,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array|false supplied for foreach, only iterables are supported.',
     'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Promo/CatalogController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Argument of an invalid type array|false supplied for foreach, only iterables are supported.',
-    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Promo/QuoteController.php',
 ];
 $ignoreErrors[] = [

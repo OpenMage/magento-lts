@@ -8,6 +8,7 @@
  */
 
 use Carbon\Carbon;
+use Monolog\Level;
 
 /**
  * Catalog rules resource model
@@ -195,8 +196,21 @@ class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abst
         $sortOrder = (int) $rule->getSortOrder();
         $actionOperator = $rule->getSimpleAction();
         $actionAmount = (float) $rule->getDiscountAmount();
-        $subActionOperator = $rule->getSubIsEnable() ? $rule->getSubSimpleAction() : '';
+        $subActionOperator = $rule->getSubIsEnable() ? (string) $rule->getSubSimpleAction() : '';
         $subActionAmount = (float) $rule->getSubDiscountAmount();
+
+        // Only a known price action can be applied. A rule saved with any other value (possible before the rule
+        // model checked it) is skipped, so it changes no prices, rather than failing the whole indexing run.
+        if (!$rule->isValidActionOperator($actionOperator)
+            || ($subActionOperator !== '' && !$rule->isValidActionOperator($subActionOperator))
+        ) {
+            Mage::log(
+                sprintf('Catalog price rule %d was not applied: its price action is not valid.', (int) $rule->getId()),
+                Level::Warning,
+            );
+            return;
+        }
+
         $actionStop = (int) $rule->getStopRulesProcessing();
         /** @var Mage_Catalog_Helper_Product_Flat $helper */
         $helper = $this->_factory->getHelper('catalog/product_flat');
@@ -215,14 +229,14 @@ class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abst
                             new Zend_Db_Expr((string) $store->getWebsiteId()),
                             'cg.customer_group_id',
                             'p.entity_id',
-                            new Zend_Db_Expr($rule->getId()),
+                            new Zend_Db_Expr((string) (int) $rule->getId()),
                             new Zend_Db_Expr((string) $fromTime),
                             new Zend_Db_Expr((string) $toTime),
-                            new Zend_Db_Expr("'" . $actionOperator . "'"),
+                            new Zend_Db_Expr($write->quote($actionOperator)),
                             new Zend_Db_Expr((string) $actionAmount),
                             new Zend_Db_Expr((string) $actionStop),
                             new Zend_Db_Expr((string) $sortOrder),
-                            new Zend_Db_Expr("'" . $subActionOperator . "'"),
+                            new Zend_Db_Expr($write->quote($subActionOperator)),
                             new Zend_Db_Expr((string) $subActionAmount),
                         ]);
 
@@ -484,7 +498,7 @@ class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abst
                 ['product_website' => $this->getTable('catalog/product_website')],
                 'product_website.product_id=rp.product_id '
                 . 'AND rp.website_id=product_website.website_id '
-                . 'AND product_website.website_id=' . $websiteId,
+                . 'AND product_website.website_id=' . (int) $websiteId,
                 [],
             );
 
