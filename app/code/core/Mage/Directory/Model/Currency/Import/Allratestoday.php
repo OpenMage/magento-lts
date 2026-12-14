@@ -99,7 +99,8 @@ class Mage_Directory_Model_Currency_Import_Allratestoday extends Mage_Directory_
         );
 
         $response = $this->getServiceResponse($url);
-        $rates = $data = [];
+        $rates = [];
+        $data = [];
         if (isset($response['rates']) && is_array($response['rates'])) {
             $rates = $response['rates'];
         } else {
