@@ -136,7 +136,7 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
      * Getter
      * if $_storeId is null return Design store id
      *
-     * @return int
+     * @return int|null
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */
@@ -557,7 +557,7 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
         $params = $this->_getIncludeParameters($construction[2]);
         if (isset($params['code'])) {
             $variable = Mage::getModel('core/variable')
-                ->setStoreId($this->getStoreId())
+                ->setStoreId((int) $this->getStoreId())
                 ->loadByCode($params['code']);
             $mode = $this->getPlainTemplateMode()
                 ? Mage_Core_Model_Variable::TYPE_TEXT

@@ -76,7 +76,7 @@ class Mage_Paypal_Model_Observer
                 /** @var Mage_Core_Controller_Varien_Action $controller */
                 $controller = $observer->getEvent()->getDataByKey('controller_action');
                 /**
-                 * @var string|null $body
+                 * @var null|string $body
                  */
                 $body = $controller->getResponse()->getBody('default');
                 $result = Mage::helper('core')->jsonDecode(

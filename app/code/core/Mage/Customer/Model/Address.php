@@ -138,7 +138,7 @@ class Mage_Customer_Model_Address extends Mage_Customer_Model_Address_Abstract
     /**
      * Return Entity Type ID
      *
-     * @return int
+     * @return int|string|null
      */
     public function getEntityTypeId()
     {

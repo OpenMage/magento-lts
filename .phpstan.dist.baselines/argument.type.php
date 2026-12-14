@@ -32,11 +32,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/Mage.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $level of method Mage_Core_Model_Logger::log() expects array{\'DEBUG\', \'INFO\', \'NOTICE\', \'WARNING\', \'ERROR\', \'CRITICAL\', \'ALERT\', \'EMERGENCY\'}|array{100, 200, 250, 300, 400, 500, 550, 600}|Monolog\\Level::Alert|Monolog\\Level::Critical|Monolog\\Level::Debug|Monolog\\Level::Emergency|Monolog\\Level::Error|Monolog\\Level::Info|Monolog\\Level::Notice|Monolog\\Level::Warning|null, array{\'DEBUG\', \'INFO\', \'NOTICE\', \'WARNING\', \'ERROR\', \'CRITICAL\', \'ALERT\', \'EMERGENCY\'}|array{100, 200, 250, 300, 400, 500, 550, 600}|int|Monolog\\Level::Alert|Monolog\\Level::Critical|Monolog\\Level::Debug|Monolog\\Level::Emergency|Monolog\\Level::Error|Monolog\\Level::Info|Monolog\\Level::Notice|Monolog\\Level::Warning|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #3 $file of method Mage_Core_Model_Logger::log() expects string, string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/Mage.php',
@@ -98,11 +93,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $entityId of method Mage_Catalog_Model_Resource_Abstract::getAttributeRawValue() expects int, string given.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Widget/Chooser.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #3 $store of method Mage_Catalog_Model_Resource_Abstract::getAttributeRawValue() expects int|Mage_Core_Model_Store, Mage_Core_Model_Store|null given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Widget/Chooser.php',
 ];
@@ -1022,21 +1012,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Price/Index.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $product of method Mage_Catalog_Model_Resource_Product_Option_Collection::addProductToFilter() expects array|int|Mage_Catalog_Model_Product, int|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $productId of method Mage_Bundle_Model_Resource_Bundle::getSelectionsData() expects int, int|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $products of method Mage_CatalogIndex_Model_Resource_Data_Abstract::getAttributeData() expects array|string, int|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $storeId of method Mage_Catalog_Model_Resource_Product_Option_Collection::addPriceToResult() expects int, int|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
@@ -1078,11 +1053,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #3 $storeId of method Mage_Bundle_Model_Resource_Selection::getPriceFromIndex() expects int, int|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #4 $pId of method Mage_CatalogRule_Model_Resource_Rule::getRulePrice() expects int, int|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
 ];
@@ -1672,11 +1642,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option/Value.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $array of function reset expects array|object, int|list<array> given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option/Value/Api.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $productId of method Mage_Catalog_Model_Product_Option::getSearchableData() expects int, int|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Abstract.php',
@@ -1757,11 +1722,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $store of method Mage_Catalog_Model_Resource_Collection_Abstract<Mage_Catalog_Model_Category>::setStore() expects int|Mage_Core_Model_Store|string, Mage_Core_Model_Store|null given.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $sorted of method Mage_Catalog_Model_Resource_Category_Tree::addCollectionData() expects bool, bool|string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category.php',
@@ -1820,11 +1780,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $condition of method Varien_Data_Collection_Db<Mage_Core_Model_Abstract>::addFieldToFilter() expects array|int|string|null, array<string, array<mixed>>|float|int|string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Flat/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $array of function array_keys expects array, array|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Tree.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $connection of method Varien_Data_Tree_Dbp::__construct() expects Varien_Db_Adapter_Interface, Varien_Db_Adapter_Interface|false given.',
@@ -2018,11 +1973,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $storeId of method Mage_Catalog_Model_Resource_Url::prepareRewrites() expects int, int|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Url.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $category of method Mage_Catalog_Model_Url::_refreshProductRewrite() expects Varien_Object, Varien_Object|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Url.php',
 ];
@@ -2592,11 +2542,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Session.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $store of method Mage_Sales_Model_Quote::setStore() expects Mage_Core_Model_Store, Mage_Core_Model_Store|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Session.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $addressId of method Mage_Sales_Model_Quote::removeAddress() expects int, int|string|null given.',
     'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Type/Multishipping.php',
@@ -2650,11 +2595,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $productId of method Mage_Catalog_Helper_Product_View::prepareAndRender() expects int, int|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/controllers/CartController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $store of method Mage_Cms_Model_Resource_Page::setStore() expects Mage_Core_Model_Store, Mage_Core_Model_Store|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Cms/Block/Widget/Page/Link.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $storeId of method Mage_Cms_Model_Page::checkIdentifier() expects int, int|null given.',
@@ -2923,11 +2863,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $frontName of method Mage_Core_Controller_Varien_Router_Standard::getRouteByFrontName() expects string, array|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Router/Standard.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $route of method Mage_Core_Controller_Request_Http::setRouteName() expects string, int|string|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Router/Standard.php',
 ];
@@ -3772,16 +3707,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Customer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $storeId of method Mage_Core_Model_Email_Template_Mailer::setStoreId() expects int, int|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #4 $storeId of method Mage_Customer_Model_Customer::_sendEmailTemplate() expects int|null, int|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Customer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $haystack of function strpos expects string, int<min, -1>|int<1, max>|string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Customer/Attribute/Source/Store.php',
@@ -4482,11 +4407,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Resource/Queue/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $storeId of method Mage_Core_Model_Email_Template_Filter::setStoreId() expects int|Mage_Core_Model_Store, Mage_Core_Model_Store|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Template.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $name of method Zend_Mail::addTo() expects string, string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Template.php',
@@ -4610,11 +4530,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $array of function array_key_exists expects array, array|int given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Payment/Model/Info.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $store of method Mage_Payment_Model_Recurring_Profile::setStore() expects Mage_Core_Model_Store, Mage_Core_Model_Store|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Payment/Model/Observer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $message of static method Mage::throwException() expects string, array given.',
@@ -4817,26 +4732,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $code of static method Mage_Paypal_Model_Info::explainPendingReason() expects string, array|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $code of static method Mage_Paypal_Model_Info::explainReasonCode() expects string, array|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $code of static method Mage_Paypal_Model_Info::isReversalDisputable() expects string, array|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $ipnPaymentStatus of method Mage_Paypal_Model_Ipn::_filterPaymentStatus() expects string, array|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $payment of static method Mage_Paypal_Model_Info::isPaymentFailed() expects Mage_Payment_Model_Info, Mage_Sales_Model_Order_Payment|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
@@ -4852,32 +4747,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $string of function strtolower expects string, array|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $string of function trim expects string, array|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $payment of method Mage_Paypal_Model_Info::importToPayment() expects Mage_Payment_Model_Info, Mage_Sales_Model_Order_Payment|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $txnId of method Mage_Paypal_Helper_Data::getHtmlTransactionId() expects string, array|string given.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $url of method Zend_Http_Client_Adapter_Interface::write() expects Zend_Uri_Http, string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 ...$values of function sprintf expects bool|float|int|string|null, array|string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
 ];
@@ -5347,11 +5222,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Recurring/Profile/View.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $store of method Mage_Payment_Model_Recurring_Profile::setStore() expects Mage_Core_Model_Store, Mage_Core_Model_Store|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Recurring/Profiles.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $ids of method Mage_Sales_Model_Resource_Order_Abstract::updateGridRecords() expects array|int, int|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Abstract.php',
@@ -5360,11 +5230,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $date of method Mage_Core_Model_Locale::storeDate() expects array|int|string|Zend_Date|null, int|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $value of function count expects array|Countable, int|list<array> given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Api2/Order/Address/Rest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $agreementId of method Mage_Sales_Model_Resource_Billing_Agreement::addOrderRelation() expects int, int|string|null given.',
@@ -5627,11 +5492,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $rates of method Mage_Tax_Model_Calculation::reproduceProcess() expects array, int|list<array> given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $storeId of method Mage_Core_Model_App_Emulation::startEnvironmentEmulation() expects int, int|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order.php',
@@ -5830,11 +5690,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $text of method Zend_Pdf_Canvas_Abstract::drawText() expects string, (float|int) given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Shipment/Packaging.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $rates of method Mage_Tax_Model_Calculation::reproduceProcess() expects array, int|list<array> given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Total/Default.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $info of method Mage_Payment_Helper_Data::getInfoBlock() expects Mage_Payment_Model_Info, Mage_Sales_Model_Order_Payment|false given.',
@@ -6367,11 +6222,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Helper/Data.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #4 $store of method Mage_Tax_Helper_Data::_calculatePriceInclTax() expects Mage_Core_Model_Store, Mage_Core_Model_Store|null given.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Helper/Data.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #7 $store of method Mage_Tax_Helper_Data::getPrice() expects Mage_Core_Model_Store|null, bool|int|Mage_Core_Model_Store|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Helper/Data.php',
@@ -6785,11 +6635,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $customerId of method Mage_Wishlist_Model_Resource_Wishlist_Collection::filterByCustomerId() expects int, int|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Resource/Wishlist/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $store of method Mage_Wishlist_Model_Wishlist::setStore() expects Mage_Core_Model_Store, Mage_Core_Model_Store|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Wishlist.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $wishlistId of method Mage_Wishlist_Helper_Data::getListUrl() expects int|null, int|string|null given.',

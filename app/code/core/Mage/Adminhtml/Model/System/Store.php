@@ -18,7 +18,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
      * Website collection
      * websiteId => Mage_Core_Model_Website
      *
-     * @var array
+     * @var array<Mage_Core_Model_Website>
      */
     protected $_websiteCollection = [];
 
@@ -26,7 +26,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
      * Group collection
      * groupId => Mage_Core_Model_Store_Group
      *
-     * @var array
+     * @var array<Mage_Core_Model_Store_Group>
      */
     protected $_groupCollection = [];
 
@@ -34,7 +34,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
      * Store collection
      * storeId => Mage_Core_Model_Store
      *
-     * @var array
+     * @var array<Mage_Core_Model_Store>
      */
     protected $_storeCollection;
 
@@ -121,14 +121,14 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
         foreach ($this->_websiteCollection as $website) {
             $websiteShow = false;
             foreach ($this->_groupCollection as $group) {
-                if ($website->getId() != $group->getWebsiteId()) {
+                if ($website->getId() !== $group->getWebsiteId()) {
                     continue;
                 }
 
                 $values    = [];
                 $groupShow = false;
                 foreach ($this->_storeCollection as $store) {
-                    if ($group->getId() != $store->getGroupId()) {
+                    if ($group->getId() !== $store->getGroupId()) {
                         continue;
                     }
 
@@ -311,7 +311,9 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
     {
         $options = [];
         foreach ($this->_groupCollection as $group) {
-            $options[$group->getId()] = $group->getDataUsingMethod($attribute);
+            if (!is_null($group->getId())) {
+                $options[$group->getId()] = $group->getDataUsingMethod($attribute);
+            }
         }
 
         return $options;
@@ -326,7 +328,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
     public function getWebsiteName($websiteId)
     {
         foreach ($this->_websiteCollection as $website) {
-            if ($website->getId() == $websiteId) {
+            if ($website->getId() === $websiteId) {
                 return $website->getName();
             }
         }
@@ -343,7 +345,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
     public function getGroupName($groupId)
     {
         foreach ($this->_groupCollection as $group) {
-            if ($group->getId() == $groupId) {
+            if ($group->getId() === $groupId) {
                 return $group->getName();
             }
         }
@@ -369,8 +371,8 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
     /**
      * Retrieve store name with website and website store
      *
-     * @param  int                   $storeId
-     * @return Mage_Core_Model_Store
+     * @param  int                        $storeId
+     * @return null|Mage_Core_Model_Store
      **/
     public function getStoreData($storeId)
     {

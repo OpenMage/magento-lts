@@ -133,7 +133,7 @@ class Mage_CatalogIndex_Model_Data_Abstract extends Mage_Core_Model_Abstract
     /**
      * Fetch final price for product
      *
-     * @param  array                     $product
+     * @param  int                       $product
      * @param  Mage_Core_Model_Store     $store
      * @param  Mage_Customer_Model_Group $group
      * @return float
@@ -169,6 +169,10 @@ class Mage_CatalogIndex_Model_Data_Abstract extends Mage_Core_Model_Abstract
                     break;
             }
         }
+        /** @var float $basePrice */
+        /** @var float $specialPrice */
+        /** @var string $specialPriceFrom */
+        /** @var string $specialPriceTo */
 
         return Mage::getSingleton('catalog/product_type')::priceFactory($this->getTypeCode())::calculatePrice(
             $basePrice,
@@ -240,7 +244,7 @@ class Mage_CatalogIndex_Model_Data_Abstract extends Mage_Core_Model_Abstract
     /**
      * Retrieve specified attribute data for specified products from specified store
      *
-     * @param  array|string          $products
+     * @param  array|int|string      $products
      * @param  array                 $attributes
      * @param  Mage_Core_Model_Store $store
      * @return array

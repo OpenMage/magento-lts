@@ -419,9 +419,8 @@ class Mage_Adminhtml_Controller_Action extends Mage_Core_Controller_Varien_Actio
     /**
      * Validate password for current admin user
      *
-     * @param string $password - current password
-     *
-     * @return mixed - returns true or array of errors
+     * @param null|string $password - current password
+     * @return array<string>|true - returns true or array of errors
      */
     protected function _validateCurrentPassword($password)
     {

@@ -945,8 +945,8 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
             }
 
             foreach ($dataRows as $productId => &$productData) {
-                foreach ($productData as $storeId => &$dataRow) {
-                    if ($defaultStoreId !== (int) $storeId) {
+                foreach ($productData as $productStoreId => &$dataRow) {
+                    if ($defaultStoreId !== (int) $productStoreId) {
                         $dataRow[self::COL_SKU]      = null;
                         $dataRow[self::COL_ATTR_SET] = null;
                         $dataRow[self::COL_TYPE]     = null;
@@ -996,9 +996,9 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                         $dataRow = array_merge($dataRow, array_shift($configurableData[$productId]));
                     }
 
-                    if (!empty($rowMultiselects[$productId][$storeId])) {
-                        foreach (array_keys($rowMultiselects[$productId][$storeId]) as $attrKey) {
-                            $dataRow[$attrKey] = array_shift($rowMultiselects[$productId][$storeId][$attrKey]);
+                    if (!empty($rowMultiselects[$productId][$productStoreId])) {
+                        foreach (array_keys($rowMultiselects[$productId][$productStoreId]) as $attrKey) {
+                            $dataRow[$attrKey] = array_shift($rowMultiselects[$productId][$productStoreId][$attrKey]);
                         }
                     }
 
@@ -1038,8 +1038,8 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                         $additionalRowsCount = max($additionalRowsCount, count($configurableData[$productId]));
                     }
 
-                    if (!empty($rowMultiselects[$productId][$storeId])) {
-                        foreach ($rowMultiselects[$productId][$storeId] as $attributes) {
+                    if (!empty($rowMultiselects[$productId][$productStoreId])) {
+                        foreach ($rowMultiselects[$productId][$productStoreId] as $attributes) {
                             $additionalRowsCount = max($additionalRowsCount, count($attributes));
                         }
                     }
@@ -1088,9 +1088,9 @@ class Mage_ImportExport_Model_Export_Entity_Product extends Mage_ImportExport_Mo
                                 $dataRow = array_merge($dataRow, array_shift($configurableData[$productId]));
                             }
 
-                            if (!empty($rowMultiselects[$productId][$storeId])) {
-                                foreach (array_keys($rowMultiselects[$productId][$storeId]) as $attrKey) {
-                                    $dataRow[$attrKey] = array_shift($rowMultiselects[$productId][$storeId][$attrKey]);
+                            if (!empty($rowMultiselects[$productId][$productStoreId])) {
+                                foreach (array_keys($rowMultiselects[$productId][$productStoreId]) as $attrKey) {
+                                    $dataRow[$attrKey] = array_shift($rowMultiselects[$productId][$productStoreId][$attrKey]);
                                 }
                             }
 

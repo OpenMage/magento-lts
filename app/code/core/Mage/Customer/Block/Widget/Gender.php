@@ -11,7 +11,7 @@
  * Block to render customer's gender attribute
  *
  * @package    Mage_Customer
- * 
+ *
  * @method string getGender()
  */
 class Mage_Customer_Block_Widget_Gender extends Mage_Customer_Block_Widget_Abstract

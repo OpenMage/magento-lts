@@ -1534,7 +1534,8 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      * Retrieve array of attributes
      *
      * @param  array $arrRequiredFields
-     * @return array
+     * @return array<mixed>
+     * @phpstan-ignore method.childReturnType
      */
     #[Override]
     public function toArray($arrRequiredFields = [])

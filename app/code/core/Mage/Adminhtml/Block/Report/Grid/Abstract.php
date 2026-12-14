@@ -66,7 +66,7 @@ class Mage_Adminhtml_Block_Report_Grid_Abstract extends Mage_Adminhtml_Block_Wid
     }
 
     /**
-     * @return array
+     * @return array<string>
      */
     protected function _getAggregatedColumns()
     {
@@ -82,7 +82,7 @@ class Mage_Adminhtml_Block_Report_Grid_Abstract extends Mage_Adminhtml_Block_Wid
             }
         }
 
-        return $this->_aggregatedColumns;
+        return $this->_aggregatedColumns ?? [];
     }
 
     /**

@@ -201,7 +201,7 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
      */
     public static function getDefaultTemplates()
     {
-        self::$_defaultTemplates ??= Mage::getConfig()->getNode(self::XML_PATH_TEMPLATE_EMAIL)->asArray();
+        self::$_defaultTemplates ??= (array) Mage::getConfig()->getNode(self::XML_PATH_TEMPLATE_EMAIL)->asArray();
 
         return self::$_defaultTemplates;
     }

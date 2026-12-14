@@ -61,16 +61,16 @@ class Mage_CatalogIndex_Model_Resource_Data_Abstract extends Mage_Core_Model_Res
     /**
      * Retrieve specified attribute data for specified products from specified store
      *
-     * @param  array|string $products
-     * @param  array        $attributes
-     * @param  int          $store
+     * @param  array|int|string $products
+     * @param  array            $attributes
+     * @param  int              $store
      * @return array
      */
     public function getAttributeData($products, $attributes, $store)
     {
         $suffixes = ['decimal', 'varchar', 'int', 'text', 'datetime'];
         if (!is_array($products)) {
-            $products = new Zend_Db_Expr($products);
+            $products = new Zend_Db_Expr((string) $products);
         }
 
         $result = [];

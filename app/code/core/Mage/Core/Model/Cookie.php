@@ -169,7 +169,6 @@ class Mage_Core_Model_Cookie
     /**
      * Retrieve use SameSite
      * @return 'Lax'|'None'|'Strict'
-     
      */
     public function getSameSite(): string
     {

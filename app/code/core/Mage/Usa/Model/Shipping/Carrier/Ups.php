@@ -56,7 +56,7 @@ class Mage_Usa_Model_Shipping_Carrier_Ups extends Mage_Usa_Model_Shipping_Carrie
     /**
      * Base currency rate
      *
-     * @var float|int|null
+     * @var null|float|int
      */
     protected $_baseCurrencyRate;
 
@@ -779,7 +779,7 @@ XMLRequest;
     /**
      * Get base currency rate
      *
-     * @param  string $code
+     * @param  string    $code
      * @return float|int
      */
     protected function _getBaseCurrencyRate($code)

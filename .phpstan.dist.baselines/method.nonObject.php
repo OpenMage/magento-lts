@@ -2782,11 +2782,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getUrlPath() on Varien_Object|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method changeStatus() on Mage_Index_Model_Process|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/System/Config/Backend/Catalog/Category/Flat.php',
@@ -3454,21 +3449,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getFallbackScheme() on Mage_Core_Model_Design_Fallback|null.',
     'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isAdmin() on Mage_Core_Model_Store|string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isAdminUrlSecure() on Mage_Core_Model_Store|string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isFrontUrlSecure() on Mage_Core_Model_Store|string|null.',
-    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
 ];
 $ignoreErrors[] = [

@@ -51,7 +51,7 @@ class Mage_Eav_Model_Config
     protected $_entityTypeAttributes;
 
     /**
-     * @var null|Mage_Eav_Model_Entity_Attribute_Abstract[][][]
+     * @var null|array<array<array<int>>>
      */
     protected $_entityTypeAttributeIdByCode;
 
@@ -72,7 +72,7 @@ class Mage_Eav_Model_Config
 
     /**
      * Special local cache for default attributes to avoid re-hydrating them
-     * @var false[][][]|Mage_Eav_Model_Entity_Attribute_Abstract[][][]
+     * @var array<array<array<Mage_Eav_Model_Entity_Attribute_Abstract|false>>>
      */
     protected $_defaultAttributes = [];
 
@@ -507,11 +507,11 @@ class Mage_Eav_Model_Config
                 $attribute = $attributeData;
             }
         } else {
-            $attribute = $this->_getDefaultAttributeIfExists($entityType, $code, $storeId);
+            $attribute = $this->_getDefaultAttributeIfExists($entityType, (string) $code, $storeId);
         }
 
         // return an empty model to avoid breaking compatibility
-        if (!$attribute) {
+        if ($attribute === false) {
             return $this->_hydrateAttribute(['entity_type_id' => $entityType->getId()]);
         }
 

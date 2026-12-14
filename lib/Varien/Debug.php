@@ -11,7 +11,7 @@
  * Varien Debug methods
  *
  * @package    Varien_Debug
- * 
+ *
  * @phpstan-type TraceLine array{
  *   function: string,
  *   line?: int,

@@ -225,7 +225,7 @@ class Mage_Core_Controller_Request_Http extends Zend_Controller_Request_Http
         if (is_null($this->_directFrontNames)) {
             $names = Mage::getConfig()->getNode(self::XML_NODE_DIRECT_FRONT_NAMES);
             if ($names) {
-                $this->_directFrontNames = $names->asArray();
+                $this->_directFrontNames = (array) $names->asArray();
             } else {
                 return [];
             }
@@ -467,7 +467,7 @@ class Mage_Core_Controller_Request_Http extends Zend_Controller_Request_Http
             if ($this->_rewritedPathInfo !== null && isset($this->_rewritedPathInfo[0])) {
                 $fronName = $this->_rewritedPathInfo[0];
                 $router = Mage::app()->getFrontController()->getRouterByFrontName($fronName);
-                $this->_requestedRouteName = $router->getRouteByFrontName($fronName);
+                $this->_requestedRouteName = (string) $router->getRouteByFrontName($fronName);
             } else {
                 // no rewritten path found, use default route name
                 return $this->getRouteName();

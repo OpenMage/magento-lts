@@ -216,6 +216,7 @@ class Mage_Core_Model_Resource
     {
         if (!isset($this->_connectionTypes[$type])) {
             $config = Mage::getConfig()->getResourceTypeConfig($type);
+            /** @var class-string<Mage_Core_Model_Resource_Type_Abstract> $typeClass */
             $typeClass = $config->getClassName();
             $this->_connectionTypes[$type] = new $typeClass();
         }

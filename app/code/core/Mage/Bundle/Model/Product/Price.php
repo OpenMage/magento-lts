@@ -760,8 +760,8 @@ class Mage_Bundle_Model_Product_Price extends Mage_Catalog_Model_Product_Type_Pr
      *
      * @param  float                           $basePrice
      * @param  float                           $specialPrice
-     * @param  string                          $specialPriceFrom
-     * @param  string                          $specialPriceTo
+     * @param  null|string                     $specialPriceFrom
+     * @param  null|string                     $specialPriceTo
      * @param  null|false|float                $rulePrice
      * @param  mixed                           $wId
      * @param  mixed                           $gId
@@ -796,10 +796,14 @@ class Mage_Bundle_Model_Product_Price extends Mage_Catalog_Model_Product_Type_Pr
         }
 
         if (!$gId) {
+            /** @var int $gId */
             $gId = Mage::getSingleton('customer/session')->getCustomerGroupId();
         } elseif ($gId instanceof Mage_Customer_Model_Group) {
+            /** @var int $gId */
             $gId = $gId->getId();
         }
+
+        /** @var int $productId */
 
         if (!isset(self::$attributeCache[$productId]['price_type'])) {
             $attributes = $resource->getAttributeData($productId, $productPriceTypeId, $store);
@@ -924,8 +928,8 @@ class Mage_Bundle_Model_Product_Price extends Mage_Catalog_Model_Product_Type_Pr
      *
      * @param  float                           $finalPrice
      * @param  float                           $specialPrice
-     * @param  string                          $specialPriceFrom
-     * @param  string                          $specialPriceTo
+     * @param  null|string                     $specialPriceFrom
+     * @param  null|string                     $specialPriceTo
      * @param  mixed                           $store
      * @return float
      * @throws Mage_Core_Model_Store_Exception

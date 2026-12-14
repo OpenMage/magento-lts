@@ -4034,7 +4034,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     /**
      * Return ddl type
      *
-     * @param  array  $options
+     * @param  array       $options
      * @return null|string
      */
     protected function _getDdlType($options)

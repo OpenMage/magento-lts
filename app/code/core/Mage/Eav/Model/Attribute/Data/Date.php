@@ -32,7 +32,7 @@ class Mage_Eav_Model_Attribute_Data_Date extends Mage_Eav_Model_Attribute_Data_A
      * Validate data
      * Return true or array of errors
      *
-     * @param  string                          $value
+     * @param  array<mixed>|string             $value
      * @return array|bool
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
@@ -55,6 +55,8 @@ class Mage_Eav_Model_Attribute_Data_Date extends Mage_Eav_Model_Attribute_Data_A
         if (!$errors && !$attribute->getIsRequired() && empty($value)) {
             return true;
         }
+
+        /** @var string $value */
 
         $result = $this->_validateInputRule($value);
         if ($result !== true) {

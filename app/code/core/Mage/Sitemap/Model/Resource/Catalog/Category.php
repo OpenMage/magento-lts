@@ -32,7 +32,7 @@ class Mage_Sitemap_Model_Resource_Catalog_Category extends Mage_Sitemap_Model_Re
     public function getCollection($storeId)
     {
         $store = Mage::app()->getStore($storeId);
-        if (!$store) {
+        if (is_null($store)) {
             return false;
         }
 

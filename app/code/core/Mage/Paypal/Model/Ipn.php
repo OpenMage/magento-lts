@@ -63,8 +63,8 @@ class Mage_Paypal_Model_Ipn
     /**
      * IPN request data getter
      *
-     * @param  string       $key
-     * @return array|string
+     * @param  string            $key
+     * @return ($key is null ? array : null|string)
      */
     public function getRequestData($key = null)
     {
@@ -236,13 +236,13 @@ class Mage_Paypal_Model_Ipn
     {
         // verify merchant email intended to receive notification
         $merchantEmail = $this->_config->businessAccount;
-        if ($merchantEmail) {
+        if (is_string($merchantEmail) && $merchantEmail !== '') {
             $receiverEmail = $this->getRequestData('business');
-            if (!$receiverEmail) {
+            if (is_null($receiverEmail)) {
                 $receiverEmail = $this->getRequestData('receiver_email');
             }
 
-            if (strtolower($merchantEmail) !== strtolower($receiverEmail)) {
+            if (is_null($receiverEmail) || strtolower($merchantEmail) !== strtolower($receiverEmail)) {
                 throw new Exception(
                     sprintf(
                         'Requested %s and configured %s merchant emails do not match.',
@@ -285,7 +285,7 @@ class Mage_Paypal_Model_Ipn
      */
     protected function _registerAdjustment()
     {
-        $reasonCode = $this->_request['reason_code'] ?? null;
+        $reasonCode = $this->_request['reason_code'] ?? '';
         $reasonComment = $this->_info::explainReasonCode($reasonCode);
         $notificationAmount = $this->_order->getBaseCurrency()->formatTxt($this->_request['mc_gross']);
         /**
@@ -304,7 +304,7 @@ class Mage_Paypal_Model_Ipn
     {
         $reasonCode = $this->_request['reason_code'] ?? null;
         $reasonComment = $this->_info::explainReasonCode($reasonCode);
-        $caseType = $this->_request['case_type'] ?? null;
+        $caseType = $this->_request['case_type'] ?? '';
         $caseTypeLabel = $this->_info::getCaseTypeLabel($caseType);
         $caseId = $this->_request['case_id'] ?? null;
         /**
@@ -369,9 +369,9 @@ class Mage_Paypal_Model_Ipn
      */
     protected function _registerRecurringProfilePaymentCapture()
     {
-        $price = $this->getRequestData('mc_gross') - $this->getRequestData('tax') -  $this->getRequestData('shipping');
+        $price = floatval($this->getRequestData('mc_gross')) - floatval($this->getRequestData('tax')) - floatval($this->getRequestData('shipping'));
         $productItemInfo = new Varien_Object();
-        $type = trim($this->getRequestData('period_type'));
+        $type = trim($this->getRequestData('period_type') ?? '');
         if ($type === 'Trial') {
             $productItemInfo->setPaymentType(Mage_Sales_Model_Recurring_Profile::PAYMENT_TYPE_TRIAL);
         } elseif ($type === 'Regular') {
@@ -411,7 +411,7 @@ class Mage_Paypal_Model_Ipn
      */
     protected function _registerPaymentCapture($skipFraudDetection = false)
     {
-        if ($this->getRequestData('transaction_entity') == 'auth') {
+        if ($this->getRequestData('transaction_entity') === 'auth') {
             return;
         }
 
@@ -425,8 +425,8 @@ class Mage_Paypal_Model_Ipn
             ->setShouldCloseParentTransaction($this->getRequestData('auth_status') === 'Completed')
             ->setIsTransactionClosed(0)
             ->registerCaptureNotification(
-                $this->getRequestData('mc_gross'),
-                $skipFraudDetection && $parentTransactionId,
+                floatval($this->getRequestData('mc_gross')) > 0,
+                $skipFraudDetection && !is_null($parentTransactionId),
             );
         $this->_order->save();
 
@@ -458,7 +458,7 @@ class Mage_Paypal_Model_Ipn
         } else {
             $transactionId = Mage::helper('paypal')->getHtmlTransactionId(
                 $payment->getMethodInstance()->getCode(),
-                $this->getRequestData('txn_id'),
+                (string) $this->getRequestData('txn_id'),
             );
             $comment = Mage::helper('paypal')->__('Transaction ID: "%s"', $transactionId);
             $this->_order->addStatusHistoryComment($this->_createIpnComment($comment), false);
@@ -495,7 +495,7 @@ class Mage_Paypal_Model_Ipn
     protected function _registerPaymentRefund()
     {
         $this->_importPaymentInformation();
-        $reason = $this->getRequestData('reason_code');
+        $reason = (string) $this->getRequestData('reason_code');
         $isRefundFinal = !$this->_info::isReversalDisputable($reason);
 
         /** @var Mage_Sales_Model_Order_Payment $payment */
@@ -505,7 +505,7 @@ class Mage_Paypal_Model_Ipn
 
         $transactionId = Mage::helper('paypal')->getHtmlTransactionId(
             $payment->getMethodInstance()->getCode(),
-            $this->getRequestData('txn_id'),
+            (string) $this->getRequestData('txn_id'),
         );
         $comment = $this->_createIpnComment($this->_info::explainReasonCode($reason))
             . ' '
@@ -542,7 +542,7 @@ class Mage_Paypal_Model_Ipn
             ->getBaseCurrency()
             ->formatTxt($this->_request['mc_gross'] + $this->_request['mc_fee']);
         $paymentStatus = $this->_filterPaymentStatus($this->_request['payment_status'] ?? null);
-        $orderStatus = ($paymentStatus == Mage_Paypal_Model_Info::PAYMENTSTATUS_REVERSED)
+        $orderStatus = ($paymentStatus === Mage_Paypal_Model_Info::PAYMENTSTATUS_REVERSED)
             ? Mage_Paypal_Model_Info::ORDER_STATUS_REVERSED
             : Mage_Paypal_Model_Info::ORDER_STATUS_CANCELED_REVERSAL;
         /**
@@ -567,7 +567,7 @@ class Mage_Paypal_Model_Ipn
      */
     public function _registerPaymentPending()
     {
-        $reason = $this->getRequestData('pending_reason');
+        $reason = (string) $this->getRequestData('pending_reason');
         if ($reason === 'authorization') {
             $this->_registerPaymentAuthorization();
             return;
@@ -579,7 +579,7 @@ class Mage_Paypal_Model_Ipn
 
         // case when was placed using PayPal standard
         if (Mage_Sales_Model_Order::STATE_PENDING_PAYMENT == $this->_order->getState()
-            && !$this->getRequestData('transaction_entity')
+            && is_null($this->getRequestData('transaction_entity'))
         ) {
             $this->_registerPaymentCapture();
             return;
@@ -624,7 +624,7 @@ class Mage_Paypal_Model_Ipn
     {
         $this->_importPaymentInformation();
 
-        $parentTxnId = $this->getRequestData('transaction_entity') == 'auth'
+        $parentTxnId = ((string) $this->getRequestData('transaction_entity') === 'auth')
             ? $this->getRequestData('txn_id') : $this->getRequestData('parent_txn_id');
 
         $this->_order->getPayment()
@@ -697,7 +697,7 @@ class Mage_Paypal_Model_Ipn
             }
 
             $value = $this->getRequestData($privateKey);
-            if ($value) {
+            if (!is_null($value)) {
                 $from[$publicKey] = $value;
             }
         }
@@ -742,7 +742,7 @@ class Mage_Paypal_Model_Ipn
     /**
      * Filter payment status from NVP into paypal/info format
      *
-     * @param  string $ipnPaymentStatus
+     * @param  null|string $ipnPaymentStatus
      * @return string
      */
     protected function _filterPaymentStatus($ipnPaymentStatus)

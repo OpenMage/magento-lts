@@ -667,11 +667,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Request/Http.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Return type (int|string|false) of method Mage_Core_Controller_Varien_Router_Standard::getRouteByFrontName() should be covariant with return type (string) of method Mage_Core_Controller_Varien_Router_Abstract::getRouteByFrontName()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Router/Standard.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Return type (string|false) of method Mage_Core_Controller_Varien_Router_Standard::getFrontNameByRoute() should be covariant with return type (string) of method Mage_Core_Controller_Varien_Router_Abstract::getFrontNameByRoute()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Router/Standard.php',
@@ -850,11 +845,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Return type (array|string|false) of method Mage_Eav_Model_Entity_Attribute_Source_Table::getOptionText() should be covariant with return type (bool|string) of method Mage_Eav_Model_Entity_Attribute_Source_Abstract::getOptionText()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Entity/Attribute/Source/Table.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Return type (array) of method Mage_Eav_Model_Entity_Collection_Abstract::toArray() should be covariant with return type (array<string, int|list<array>>) of method Varien_Data_Collection<T of Mage_Core_Model_Abstract>::toArray()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Entity/Collection/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Return type (stdClass) of method Mage_GiftMessage_Model_Api_V2::_setGiftMessage() should be compatible with return type (array) of method Mage_GiftMessage_Model_Api::_setGiftMessage()',

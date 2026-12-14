@@ -1667,11 +1667,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Router/Standard.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Core_Controller_Varien_Router_Standard::$_routes has no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Router/Standard.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Core_Exception::$_messages has no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Exception.php',

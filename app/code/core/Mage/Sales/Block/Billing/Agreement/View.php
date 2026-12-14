@@ -67,8 +67,8 @@ class Mage_Sales_Block_Billing_Agreement_View extends Mage_Core_Block_Template
     /**
      * Retrieve order item value by key
      *
-     * @param  string $key
-     * @return string
+     * @param  string      $key
+     * @return string|null
      */
     public function getOrderItemValue(Mage_Sales_Model_Order $order, $key)
     {

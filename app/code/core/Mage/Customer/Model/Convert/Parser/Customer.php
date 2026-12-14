@@ -43,7 +43,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
     protected $_websites;
 
     /**
-     * @var array<string, Mage_Customer_Model_Attribute|false>
+     * @var array<string, false|Mage_Customer_Model_Attribute>
      */
     protected $_attributes = [];
 

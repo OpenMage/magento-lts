@@ -341,14 +341,14 @@ class Mage_Paypal_Model_Info
     /**
      * Explain the refund or chargeback reason code
      *
-     * @param  string $code
+     * @param  null|string $code
      * @return string
      * @link https://cms.paypal.com/us/cgi-bin/?&cmd=_render-content&content_ID=developer/e_howto_html_IPNandPDTVariables
      * @link https://cms.paypal.com/us/cgi-bin/?&cmd=_render-content&content_ID=developer/e_howto_api_nvp_r_GetTransactionDetails
      */
     public static function explainReasonCode($code)
     {
-        $comments = [
+        return match ($code) {
             'chargeback'               => Mage::helper('paypal')->__('A reversal has occurred on this transaction due to a chargeback by your customer.'),
             'guarantee'                => Mage::helper('paypal')->__('A reversal has occurred on this transaction due to your customer triggering a money-back guarantee.'),
             'buyer-complaint'          => Mage::helper('paypal')->__('A reversal has occurred on this transaction due to a complaint about the transaction from your customer.'),
@@ -366,10 +366,8 @@ class Mage_Paypal_Model_Info
             'adjustment_reimburse'     => Mage::helper('paypal')->__('A case that has been resolved and close requires a reimbursement.'),
             'duplicate'                => Mage::helper('paypal')->__('Buyer claims that a possible duplicate payment was made to the merchant.'),
             'merchandise'              => Mage::helper('paypal')->__('Buyer claims that the received merchandise is unsatisfactory, defective, or damaged.'),
-        ];
-        return (array_key_exists($code, $comments) && !empty($comments[$code]))
-            ? $comments[$code]
-            : Mage::helper('paypal')->__('Unknown reason. Please contact PayPal customer service.');
+            default => Mage::helper('paypal')->__('Unknown reason. Please contact PayPal customer service.'),
+        };
     }
 
     /**
@@ -451,17 +449,17 @@ class Mage_Paypal_Model_Info
     /**
      * Get case type label
      *
-     * @param  string $key
+     * @param  null|string $key
      * @return string
      */
     public static function getCaseTypeLabel($key)
     {
-        $labels = [
+        return match ($key) {
             'chargeback' => Mage::helper('paypal')->__('Chargeback'),
             'complaint'  => Mage::helper('paypal')->__('Complaint'),
             'dispute'    => Mage::helper('paypal')->__('Dispute'),
-        ];
-        return (array_key_exists($key, $labels) && !empty($labels[$key])) ? $labels[$key] : '';
+            default => '',
+        };
     }
 
     /**

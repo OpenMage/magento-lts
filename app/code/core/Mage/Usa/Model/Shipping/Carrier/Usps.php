@@ -1147,9 +1147,9 @@ class Mage_Usa_Model_Shipping_Carrier_Usps extends Mage_Usa_Model_Shipping_Carri
     /**
      * Get configuration data of carrier
      *
-     * @param  string                    $type
-     * @param  string                    $code
-     * @return array<string, mixed>|string|bool
+     * @param  string                           $type
+     * @param  string                           $code
+     * @return array<string, mixed>|bool|string
      */
     public function getCode($type, $code = '')
     {

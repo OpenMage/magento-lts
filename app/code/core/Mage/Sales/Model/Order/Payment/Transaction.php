@@ -462,8 +462,11 @@ class Mage_Sales_Model_Order_Payment_Transaction extends Mage_Core_Model_Abstrac
             Mage::throwException(Mage::helper('sales')->__('Payment transactions disallow storing objects.'));
         }
 
+        /**
+         * @var array<mixed>|null $info
+         */
         $info = $this->_getData('additional_information');
-        if (!$info) {
+        if (!is_array($info)) {
             $info = [];
         }
 
@@ -473,15 +476,12 @@ class Mage_Sales_Model_Order_Payment_Transaction extends Mage_Core_Model_Abstrac
 
     /**
      * Getter for entire additional_information value or one of its element by key
-     * @param  string           $key
-     * @return null|array|mixed
+     * @param  string                                $key
+     * @return ($key is null ? array<mixed> : mixed)
      */
     public function getAdditionalInformation($key = null)
     {
-        $info = $this->_getData('additional_information');
-        if (!$info) {
-            $info = [];
-        }
+        $info = $this->_getData('additional_information') ?? [];
 
         if ($key) {
             return $info[$key] ?? null;
@@ -686,8 +686,8 @@ class Mage_Sales_Model_Order_Payment_Transaction extends Mage_Core_Model_Abstrac
         // make sure minimum required data is set
         $this->_verifyThisTransactionExists();
         $payment = $this->_verifyPaymentObject(true);
-        $paymentId = $payment ? $payment->getId() : $this->_getData('payment_id');
-        if (!$paymentId) {
+        $paymentId = !is_null($payment) ? $payment->getId() : $this->_getData('payment_id');
+        if ($paymentId > 0) {
             Mage::throwException(Mage::helper('sales')->__('At least a payment ID must be set.'));
         }
 
@@ -701,7 +701,7 @@ class Mage_Sales_Model_Order_Payment_Transaction extends Mage_Core_Model_Abstrac
         // prepare children collection
         $children = $this->getResourceCollection()
             ->setOrderFilter($orderFilter)
-            ->addPaymentIdFilter($paymentId)
+            ->addPaymentIdFilter((int) $paymentId)
             ->addParentIdFilter($this->getId());
 
         // set basic children array and attempt to map them per txn_id, if all of them have txn_id

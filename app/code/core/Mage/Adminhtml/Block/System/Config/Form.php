@@ -755,6 +755,8 @@ class Mage_Adminhtml_Block_System_Config_Form extends Mage_Adminhtml_Block_Widge
             $this->setScopeId($scopeId);
         }
 
+        /** @var int|string $scopeId */
+
         return $scopeId;
     }
 

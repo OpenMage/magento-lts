@@ -649,8 +649,8 @@ class Varien_Data_Collection implements IteratorAggregate, Countable
     /**
      * Convert collection to array
      *
-     * @param  array                          $arrRequiredFields
-     * @return array<string, int|list<array>>
+     * @param  array                                        $arrRequiredFields
+     * @return array{totalRecords: int, items: list<array>}
      */
     public function toArray($arrRequiredFields = [])
     {
