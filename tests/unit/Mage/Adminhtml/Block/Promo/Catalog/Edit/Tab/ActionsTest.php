@@ -11,22 +11,48 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Promo\Catalog\Edit\Tab;
 
-// use Mage_Adminhtml_Block_Promo_Catalog_Edit_Tab_Actions as Subject;
-use Override;
+use Mage;
+use Mage_Adminhtml_Block_Promo_Catalog_Edit_Tab_Actions as Subject;
+use Mage_CatalogRule_Model_Rule;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\Promo\Catalog\Edit\Tab\ActionsTrait;
+use ReflectionMethod;
+use Varien_Data_Form_Element_Select;
 
 final class ActionsTest extends OpenMageTest
 {
     use ActionsTrait;
 
-    // private static Subject $subject;
+    private const REGISTRY_KEY = 'current_promo_catalog_rule';
 
-    #[Override]
-    public static function setUpBeforeClass(): void
+    protected function tearDown(): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = new Subject();
-        self::markTestSkipped('');
+        Mage::unregister(self::REGISTRY_KEY);
+        parent::tearDown();
+    }
+
+    /**
+     * Both Apply selects offer exactly the price actions the rule model accepts
+     *
+     * @group Block
+     */
+    public function testPriceActionOptionsComeFromTheRuleModel(): void
+    {
+        $operators = ['by_percent' => 'By Percentage', 'by_half' => 'By Half'];
+        $rule = $this->getMockBuilder(Mage_CatalogRule_Model_Rule::class)
+            ->onlyMethods(['getActionOperators'])
+            ->getMock();
+        $rule->method('getActionOperators')->willReturn($operators);
+        Mage::unregister(self::REGISTRY_KEY);
+        Mage::register(self::REGISTRY_KEY, $rule);
+
+        $subject = new Subject();
+        (new ReflectionMethod($subject, '_prepareForm'))->invoke($subject);
+
+        foreach (['simple_action', 'sub_simple_action'] as $field) {
+            $element = $subject->getForm()->getElement($field);
+            self::assertInstanceOf(Varien_Data_Form_Element_Select::class, $element);
+            self::assertSame($operators, $element->getOptions(), $field);
+        }
     }
 }
