@@ -59,7 +59,7 @@ class Mage_Cms_Block_Widget_Page_Link extends Mage_Core_Block_Html_Link implemen
      * Prepare anchor title attribute using passed title
      * as parameter or retrieve page title from DB using passed identifier or page id.
      *
-     * @return null|string
+     * @return string
      * @throws Mage_Core_Model_Store_Exception
      */
     public function getTitle()
@@ -97,7 +97,7 @@ class Mage_Cms_Block_Widget_Page_Link extends Mage_Core_Block_Html_Link implemen
 
         if ($this->getDataByKey('anchor_text')) {
             $this->_anchorText = $this->getDataByKey('anchor_text');
-        } elseif (!is_null($this->getTitle())) {
+        } elseif ($this->getTitle() !== '') {
             $this->_anchorText = $this->getTitle();
         } elseif ($this->getDataByKey('href')) {
             $this->_anchorText = $this->getCmsPageTitleByIdentifier($this->getDataByKey('href'));
