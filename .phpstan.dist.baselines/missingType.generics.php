@@ -1167,6 +1167,31 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Model/UrlTest.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\CatalogRule\\Model\\Resource\\RuleInsertRuleDataTest::provideFlatActions() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/CatalogRule/Model/Resource/RuleInsertRuleDataTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\CatalogRule\\Model\\Resource\\RuleInsertRuleDataTest::provideInvalidActions() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/CatalogRule/Model/Resource/RuleInsertRuleDataTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\CatalogRule\\Model\\Resource\\RuleTest::provideRuleDates() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/CatalogRule/Model/Resource/RuleTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\CatalogRule\\Model\\RuleTest::provideBeforeSave() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/CatalogRule/Model/RuleTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\CatalogRule\\Model\\RuleTest::provideValidateData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/CatalogRule/Model/RuleTest.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Checkout\\Model\\Type\\MultishippingTest::provideRefusedShippingItems() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Checkout/Model/Type/MultishippingTest.php',
@@ -1580,6 +1605,26 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Newsletter\\Model\\TemplateTest::provideValidateData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Newsletter/Model/TemplateTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Paypal\\Model\\ConfigTest::provideIsMethodAvailableData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Paypal/Model/ConfigTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Paypal\\Model\\IpnTest::provideProcessRecurringProfileData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Paypal/Model/IpnTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Paypal\\Model\\IpnTest::provideVerifyOrderData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Paypal/Model/IpnTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Paypal\\Model\\IpnTest::provideVerifyRecurringProfileData() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Paypal/Model/IpnTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Rating\\Model\\Resource\\Rating\\OptionTest::provideAddVoteCustomerId() return type with generic class Generator does not specify its types: TKey, TValue, TSend, TReturn',

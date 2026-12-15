@@ -1892,6 +1892,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Simplexml/Config.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method object::getEntityType().',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/CatalogRule/Model/Resource/RuleTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method object::getTypeId().',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/CatalogRule/Model/Resource/RuleTest.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method PHPUnit\\Framework\\MockObject\\MockObject::send().',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Email/TemplateEnvelopeSenderTest.php',
