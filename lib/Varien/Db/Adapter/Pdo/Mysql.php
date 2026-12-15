@@ -2567,7 +2567,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         $options    = array_change_key_case($options, CASE_UPPER);
         $cUnsigned  = false;
         $cNullable  = true;
-        $cDefault   = null;
+        $cDefault   = false;
         $cIdentity  = false;
 
         // detect and validate column type
@@ -2679,7 +2679,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             $cType,
             $cUnsigned ? ' UNSIGNED' : '',
             $cNullable ? ' NULL' : ' NOT NULL',
-            $cDefault !== null ? $this->quoteInto(' default ?', $cDefault) : '',
+            $cDefault !== false ? $this->quoteInto(' default ?', $cDefault) : '',
             $cIdentity ? ' auto_increment' : '',
             $this->quote($comment),
             $after ? 'AFTER ' . $this->quoteIdentifier($after) : '',
