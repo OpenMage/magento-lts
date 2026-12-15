@@ -16,6 +16,7 @@ use Mage;
 use Mage_Catalog_Model_Product;
 use Mage_Core_Model_Session;
 use Mage_Wishlist_Helper_Data as Subject;
+use Mage_Wishlist_Model_Item;
 use Mage_Wishlist_Model_Wishlist;
 use OpenMage\Tests\Unit\OpenMageTest;
 
@@ -107,5 +108,57 @@ final class DataTest extends OpenMageTest
 
         self::assertStringEndsWith('/wishlist/shared/index/code/abc123/', $result);
         self::assertStringNotContainsString('form_key', $result);
+    }
+
+    /**
+     * The "Move to Wishlist" link of a cart item carries the session form key, which the wishlist controller requires
+     *
+     * @group Helper
+     */
+    public function testGetMoveFromCartUrlCarriesFormKey(): void
+    {
+        $result = $this->withFormKey(static fn(): string => (new Subject())->getMoveFromCartUrl(5));
+
+        self::assertStringContainsString('/wishlist/index/fromcart/', $result);
+        self::assertStringContainsString('/item/5/', $result);
+        self::assertStringContainsString('/form_key/TestFormKey123/', $result);
+    }
+
+    /**
+     * The "Update Wishlist" URL of a wishlist item carries the session form key, which the wishlist controller
+     * requires
+     *
+     * @group Helper
+     */
+    public function testGetUpdateUrlCarriesFormKey(): void
+    {
+        $item = new Mage_Wishlist_Model_Item();
+        $item->setId(7);
+
+        $result = $this->withFormKey(static fn(): bool|string => (new Subject())->getUpdateUrl($item));
+
+        self::assertIsString($result);
+        self::assertStringContainsString('/wishlist/index/updateItemOptions/', $result);
+        self::assertStringContainsString('/id/7/', $result);
+        self::assertStringContainsString('/form_key/TestFormKey123/', $result);
+    }
+
+    /**
+     * @template T
+     * @param  callable(): T $callback
+     * @return T
+     */
+    private function withFormKey(callable $callback): mixed
+    {
+        $coreSession = $this->createPartialMock(Mage_Core_Model_Session::class, ['getFormKey']);
+        $coreSession->method('getFormKey')->willReturn('TestFormKey123');
+
+        Mage::unregister('_singleton/core/session');
+        Mage::register('_singleton/core/session', $coreSession);
+        try {
+            return $callback();
+        } finally {
+            Mage::unregister('_singleton/core/session');
+        }
     }
 }

@@ -267,7 +267,9 @@ class Mage_Wishlist_Helper_Data extends Mage_Core_Helper_Abstract
     }
 
     /**
-     * Retrieve url for adding product to wishlist
+     * Retrieve url for moving a shopping cart item to the wishlist
+     *
+     * The URL carries the session form key, which the wishlist controller requires.
      *
      * @param int $itemId
      *
@@ -275,11 +277,16 @@ class Mage_Wishlist_Helper_Data extends Mage_Core_Helper_Abstract
      */
     public function getMoveFromCartUrl($itemId)
     {
-        return $this->_getUrl('wishlist/index/fromcart', ['item' => $itemId]);
+        return $this->_getUrl('wishlist/index/fromcart', [
+            'item' => $itemId,
+            Mage_Core_Model_Url::FORM_KEY => Mage::getSingleton('core/session')->getFormKey(),
+        ]);
     }
 
     /**
      * Retrieve url for updating product in wishlist
+     *
+     * The URL carries the session form key, which the wishlist controller requires.
      *
      * @param Mage_Catalog_Model_Product|Mage_Wishlist_Model_Item $item
      *
@@ -297,7 +304,10 @@ class Mage_Wishlist_Helper_Data extends Mage_Core_Helper_Abstract
         }
 
         if ($itemId) {
-            return $this->_getUrl('wishlist/index/updateItemOptions', ['id' => $itemId]);
+            return $this->_getUrl('wishlist/index/updateItemOptions', [
+                'id' => $itemId,
+                Mage_Core_Model_Url::FORM_KEY => Mage::getSingleton('core/session')->getFormKey(),
+            ]);
         }
 
         return false;

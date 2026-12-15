@@ -3669,8 +3669,9 @@
                                             <proxy_port extends="//paypal_payments/payflow_advanced//express//proxy_port" />
                                         </fields>
                                     </pphs_required_settings_pphs>
-                                    <pphs_enable translate="label">
+                                    <pphs_enable translate="label comment">
                                         <label>Enable this Solution</label>
+                                        <comment>Requires Email Associated with PayPal Merchant Account.</comment>
                                         <config_path>payment/hosted_pro/active</config_path>
                                         <frontend_type>select</frontend_type>
                                         <source_model>adminhtml/system_config_source_yesno</source_model>

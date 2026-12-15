@@ -285,7 +285,7 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
     public function addgroupAction()
     {
         $orderItemIds = $this->getRequest()->getParam('order_items', []);
-        $customerId   = $this->_getCustomerSession()->getCustomerId();
+        $customerId   = $this->_getCustomerSession()->getLoggedInCustomerId();
 
         if (!is_array($orderItemIds) || !$this->_validateFormKey() || !$customerId) {
             $this->_goBack();
@@ -537,10 +537,19 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
 
     /**
      * Initialize shipping information
+     *
+     * Requires the form key, which Mage_Checkout_Block_Cart_Shipping::getFormActionUrl() puts in the URL.
+     *
      * @return void
      */
     public function estimatePostAction()
     {
+        if (!$this->_validateFormKey()) {
+            $this->_getSession()->addError($this->__('Cannot update shopping cart.'));
+            $this->_goBack();
+            return;
+        }
+
         $country    = (string) $this->getRequest()->getParam('country_id');
         $postcode   = (string) $this->getRequest()->getParam('estimate_postcode');
         $city       = (string) $this->getRequest()->getParam('estimate_city');
@@ -578,10 +587,19 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
 
     /**
      * Estimate update action
+     *
+     * Requires the form key, which Mage_Checkout_Block_Cart_Shipping::getUpdateFormActionUrl() puts in the URL.
+     *
      * @return void
      */
     public function estimateUpdatePostAction()
     {
+        if (!$this->_validateFormKey()) {
+            $this->_getSession()->addError($this->__('Cannot update shopping cart.'));
+            $this->_goBack();
+            return;
+        }
+
         $code = $this->getRequest()->getParam('estimate_method');
         if (is_string($code) && $code !== '') {
             $address = $this->_getQuote()->getShippingAddress();
@@ -598,10 +616,19 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
 
     /**
      * Initialize coupon
+     *
+     * Requires the form key, which Mage_Checkout_Block_Cart_Coupon::getFormActionUrl() puts in the URL.
+     *
      * @return void
      */
     public function couponPostAction()
     {
+        if (!$this->_validateFormKey()) {
+            $this->_getSession()->addError($this->__('Cannot apply the coupon code.'));
+            $this->_goBack();
+            return;
+        }
+
         /**
          * No reason continue with empty shopping cart
          */

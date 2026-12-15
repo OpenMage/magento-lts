@@ -132,17 +132,18 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
             }
 
             $sourceModel        = $this->getStorageModel();
-            $destinationModel   = $this->getStorageModel(
-                $storageDest,
-                [
-                    'connection'    => $connection,
-                    'init'          => true,
-                ],
-            );
+            $destinationModel   = $this->getStorageModel($storageDest, ['connection' => $connection]);
 
             if (!$sourceModel || !$destinationModel) {
                 return $this;
             }
+
+            // the destination is cleared before the source is read, so a storage must never be synchronized to itself
+            if ($this->_isSameStorage($sourceModel, $destinationModel)) {
+                return $this;
+            }
+
+            $destinationModel->init();
 
             $hasErrors = false;
             $flag = $this->getSyncFlag();
@@ -196,6 +197,62 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
         }
 
         return $this;
+    }
+
+    /**
+     * Check whether two storage models hold the same media storage
+     *
+     * Database storages are compared by the database their connections reach, not by connection name:
+     * a connection name without its own configuration falls back to the default connection, and two
+     * configured connections can point at the same database.
+     */
+    protected function _isSameStorage(Mage_Core_Model_Abstract $sourceModel, Mage_Core_Model_Abstract $destinationModel): bool
+    {
+        if ($sourceModel instanceof Mage_Core_Model_File_Storage_File) {
+            return $destinationModel instanceof Mage_Core_Model_File_Storage_File;
+        }
+
+        if (!$sourceModel instanceof Mage_Core_Model_File_Storage_Database
+            || !$destinationModel instanceof Mage_Core_Model_File_Storage_Database
+        ) {
+            return false;
+        }
+
+        $sourceAdapter = $sourceModel->getResource()->getReadConnection();
+        $destinationAdapter = $destinationModel->getResource()->getReadConnection();
+        if ($sourceAdapter === $destinationAdapter) {
+            return true;
+        }
+
+        // a connection that cannot be told apart from the source is treated as the source
+        if (!$sourceAdapter instanceof Zend_Db_Adapter_Abstract || !$destinationAdapter instanceof Zend_Db_Adapter_Abstract) {
+            return true;
+        }
+
+        if ($this->_getConnectionTarget($sourceAdapter) === $this->_getConnectionTarget($destinationAdapter)) {
+            return true;
+        }
+
+        $serverQuery = 'SELECT @@hostname AS server_host, @@port AS server_port, DATABASE() AS database_name';
+
+        return $sourceAdapter->fetchRow($serverQuery) === $destinationAdapter->fetchRow($serverQuery);
+    }
+
+    /**
+     * Return the server and database a connection is configured for
+     *
+     * @return array<string, string>
+     */
+    protected function _getConnectionTarget(Zend_Db_Adapter_Abstract $adapter): array
+    {
+        $config = $adapter->getConfig();
+
+        return [
+            'host'          => strtolower((string) ($config['host'] ?? '')),
+            'port'          => (string) ($config['port'] ?? ''),
+            'unix_socket'   => (string) ($config['unix_socket'] ?? ''),
+            'dbname'        => (string) ($config['dbname'] ?? ''),
+        ];
     }
 
     /**

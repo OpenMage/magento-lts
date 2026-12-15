@@ -2297,11 +2297,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/create/sidebar/items.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float given on the left side.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/price.phtml',
@@ -2317,11 +2312,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/price.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/rss/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float given on the left side.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/rss/catalog/product/price.phtml',
@@ -2330,21 +2320,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float|int given on the left side.',
     'count' => 10,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/rss/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/sales/order/creditmemo/items/renderer.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/sales/order/invoice/items/renderer.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/sales/order/items/renderer.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, string given on the left side.',
@@ -2367,11 +2342,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/rss/product/price.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/cart/item/default.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float|int given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/cart/sidebar.phtml',
@@ -2380,41 +2350,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, int<1, max> given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/multishipping/address/select.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/multishipping/overview/item.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/onepage/review/item.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/checkout/cart/item/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/checkout/onepage/review/item.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/sales/order/creditmemo/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/sales/order/invoice/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/sales/order/items/renderer/downloadable.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, Mage_Oauth_Model_Resource_Token_Collection given on the left side.',
@@ -2452,29 +2387,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/rss/list.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/creditmemo/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/invoice/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, int given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/wishlist/button/tocart.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/sales/order/items/renderer.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, Mage_CatalogInventory_Model_Stock_Item given on the left side.',
@@ -2492,11 +2407,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/catalog/product/price.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart/item/default.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float|int given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart/minicart/items.phtml',
@@ -2505,31 +2415,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float|int given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart/sidebar.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/multishipping/overview/item.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/onepage/review/item.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/checkout/cart/item/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/checkout/onepage/review/item.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/sales/order/items/renderer/downloadable.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, Mage_CatalogInventory_Model_Stock_Item given on the left side.',
@@ -2550,21 +2435,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, Mage_Rating_Model_Resource_Rating_Option_Vote_Collection|false given on the left side.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/review/view.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/creditmemo/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/invoice/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the left side.',
-    'count' => 24,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/items/renderer/default.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, int given on the left side.',

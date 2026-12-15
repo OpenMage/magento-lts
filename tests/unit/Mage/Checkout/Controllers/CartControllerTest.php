@@ -111,6 +111,7 @@ final class CartControllerTest extends OpenMageTest
 
         $request = new Mage_Core_Controller_Request_Http('http://localhost/checkout/cart/estimatePost');
         $request->setParam('country_id', $unsanitaryText);
+        $request->setParam('form_key', Mage::getSingleton('core/session')->getFormKey());
         // Need to set request's action name to anything b/c CartController's implementation assumes it's not null
         $request->setActionName('test');
 

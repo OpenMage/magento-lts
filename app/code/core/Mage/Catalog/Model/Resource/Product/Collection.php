@@ -1572,6 +1572,9 @@ class Mage_Catalog_Model_Resource_Product_Collection extends Mage_Catalog_Model_
     #[Override]
     public function addAttributeToSort($attribute, $dir = self::SORT_ORDER_ASC)
     {
+        // the direction is put into the ORDER BY expression as is, and setOrder() passes it on unchanged for price
+        $dir = strtoupper((string) $dir) === self::SORT_ORDER_DESC ? self::SORT_ORDER_DESC : self::SORT_ORDER_ASC;
+
         if ($attribute == 'position') {
             if (isset($this->_joinFields[$attribute])) {
                 return $this->_addFieldOrder($this->_getAttributeFieldName($attribute), $dir);
