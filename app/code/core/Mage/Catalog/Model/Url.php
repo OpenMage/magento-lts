@@ -232,7 +232,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
     /**
      * Returns store root category, uses caching for it
      *
-     * @param  int                              $storeId
+     * @param  int                $storeId
      * @return null|Varien_Object
      */
     public function getStoreRootCategory($storeId)
