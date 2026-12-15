@@ -39,7 +39,7 @@ class Mage_Cms_Block_Widget_Page_Link extends Mage_Core_Block_Html_Link implemen
      * Prepare page url. Use passed identifier
      * or retrieve such using passed page id.
      *
-     * @return string
+     * @return null|string
      */
     public function getHref()
     {
@@ -59,21 +59,23 @@ class Mage_Cms_Block_Widget_Page_Link extends Mage_Core_Block_Html_Link implemen
      * Prepare anchor title attribute using passed title
      * as parameter or retrieve page title from DB using passed identifier or page id.
      *
-     * @return string
+     * @return null|string
      * @throws Mage_Core_Model_Store_Exception
      */
     public function getTitle()
     {
-        if (!$this->_title) {
-            $this->_title = '';
-            if ($this->getDataByKey('title') !== null) {
-                // compare to null used here bc user can specify blank title
-                $this->_title = $this->getDataByKey('title');
-            } elseif ($this->getDataByKey('page_id')) {
-                $this->_title = $this->getCmsPageTitleById($this->getDataByKey('page_id'));
-            } elseif ($this->getDataByKey('href')) {
-                $this->_title = $this->getCmsPageTitleByIdentifier($this->getDataByKey('href'));
-            }
+        if (!is_null($this->_title)) {
+            return $this->_title;
+        }
+        
+        $this->_title = '';
+        if ($this->getDataByKey('title') !== null) {
+            // compare to null used here bc user can specify blank title
+            $this->_title = $this->getDataByKey('title');
+        } elseif ($this->getDataByKey('page_id')) {
+            $this->_title = $this->getCmsPageTitleById($this->getDataByKey('page_id'));
+        } elseif ($this->getDataByKey('href')) {
+            $this->_title = $this->getCmsPageTitleByIdentifier($this->getDataByKey('href'));
         }
 
         return $this->_title;
@@ -89,16 +91,18 @@ class Mage_Cms_Block_Widget_Page_Link extends Mage_Core_Block_Html_Link implemen
      */
     public function getAnchorText()
     {
+        if (!is_null($this->_anchorText)) {
+            return $this->_anchorText;
+        }
+
         if ($this->getDataByKey('anchor_text')) {
             $this->_anchorText = $this->getDataByKey('anchor_text');
-        } elseif ($this->getTitle()) {
+        } elseif (!is_null($this->getTitle())) {
             $this->_anchorText = $this->getTitle();
         } elseif ($this->getDataByKey('href')) {
             $this->_anchorText = $this->getCmsPageTitleByIdentifier($this->getDataByKey('href'));
         } elseif ($this->getDataByKey('page_id')) {
             $this->_anchorText = $this->getCmsPageTitleById($this->getDataByKey('page_id'));
-        } else {
-            $this->_anchorText = $this->getDataByKey('href');
         }
 
         return $this->_anchorText;

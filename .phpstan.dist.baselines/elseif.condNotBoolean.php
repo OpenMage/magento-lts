@@ -332,11 +332,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Cms/Block/Widget/Page/Link.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an elseif condition, string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Cms/Block/Widget/Page/Link.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, Mage_Core_Controller_Varien_Router_Abstract|false given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Front.php',

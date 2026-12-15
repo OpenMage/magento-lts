@@ -391,6 +391,8 @@ class Mage_Catalog_Model_Product_Type_Price
             $gId = $gId->getId();
         }
 
+        /** @var int $gId */
+
         $finalPrice = self::calculateSpecialPrice($finalPrice, $specialPrice, $specialPriceFrom, $specialPriceTo, $sId);
 
         if ($rulePrice === false) {

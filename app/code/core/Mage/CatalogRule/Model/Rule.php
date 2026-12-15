@@ -124,6 +124,7 @@ class Mage_CatalogRule_Model_Rule extends Mage_Rule_Model_Abstract
     public function __construct(array $args = [])
     {
         $this->_factory = empty($args['factory']) ? Mage::getSingleton('core/factory') : $args['factory'];
+        /** @phpstan-ignore assign.propertyType */
         $this->_config  = empty($args['config']) ? Mage::getConfig() : $args['config'];
         $this->_app     = empty($args['app']) ? Mage::app() : $args['app'];
 

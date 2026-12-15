@@ -535,7 +535,7 @@ class Mage_Customer_Model_Convert_Parser_Customer extends Mage_Eav_Model_Convert
 
                     foreach ($row as $field => $value) {
                         $attribute = $entity->getAttribute($field);
-                        if (!$attribute) {
+                        if ($attribute === false) {
                             continue;
                             #$this->addException(Mage::helper('catalog')->__("Unknown attribute: %s.", $field), Varien_Convert_Exception::ERROR);
                         }

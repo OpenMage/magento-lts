@@ -3807,11 +3807,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Onepage/Shipping/Method/Available.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, int|string|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Onepage/Success.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, Mage_Sales_Model_Quote_Payment given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Helper/Data.php',

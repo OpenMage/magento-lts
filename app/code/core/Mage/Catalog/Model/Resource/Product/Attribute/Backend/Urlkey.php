@@ -35,6 +35,8 @@ class Mage_Catalog_Model_Resource_Product_Attribute_Backend_Urlkey extends Mage_
             $object->setLocale($locale);
         }
 
+        /** @var string $urlKey */
+
         $object->setData($attributeName, $object->formatUrlKey($urlKey));
 
         return $this;

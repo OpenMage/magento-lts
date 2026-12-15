@@ -683,8 +683,8 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     /**
      * Load config section cached data
      *
-     * @param  string                 $sectionName
-     * @return false|SimpleXMLElement
+     * @param  string                               $sectionName
+     * @return false|Mage_Core_Model_Config_Element
      */
     protected function _loadSectionCache($sectionName)
     {
@@ -700,7 +700,9 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             return false;
         }
 
-        return simplexml_load_string($xmlString, $this->_elementClass);
+        /** @var false|Mage_Core_Model_Config_Element $result */
+        $result = simplexml_load_string($xmlString, $this->_elementClass);
+        return $result;
     }
 
     /**
@@ -1398,10 +1400,10 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     /**
      * Retrieve class name by class group
      *
-     * @param  string $groupType     currently supported model, block, helper
-     * @param  string $classId       slash separated class identifier, ex. group/class
-     * @param  string $groupRootNode optional config path for group config
-     * @return string
+     * @param  string       $groupType     currently supported model, block, helper
+     * @param  string       $classId       slash separated class identifier, ex. group/class
+     * @param  string       $groupRootNode optional config path for group config
+     * @return class-string
      */
     public function getGroupedClassName($groupType, $classId, $groupRootNode = null)
     {
@@ -1443,6 +1445,8 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
 
             $className = uc_words($className);
         }
+
+        /** @var class-string $className */
 
         $this->_classNameCache[$groupRootNode][$group][$class] = $className;
         return $className;
@@ -1503,13 +1507,14 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     /**
      * Retrieve module class name
      *
-     * @param  string $modelClass
-     * @return string
+     * @param  string       $modelClass
+     * @return class-string
      */
     public function getModelClassName($modelClass)
     {
         $modelClass = trim($modelClass);
         if (!str_contains($modelClass, '/')) {
+            /** @var class-string $modelClass */
             return $modelClass;
         }
 

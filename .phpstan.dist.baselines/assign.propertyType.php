@@ -177,11 +177,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Cms_Block_Widget_Page_Link::$_anchorText (string) does not accept array|float|int|string|false|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Cms/Block/Widget/Page/Link.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Cms_Model_Wysiwyg_Images_Storage::$_config (Mage_Core_Model_Config_Element) does not accept Mage_Core_Model_Config_Element|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Cms/Model/Wysiwyg/Images/Storage.php',

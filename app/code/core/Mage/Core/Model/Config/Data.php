@@ -115,8 +115,8 @@ class Mage_Core_Model_Config_Data extends Mage_Core_Model_Abstract
     /**
      * Get value by key for new user data from <section>/groups/<group>/fields/<field>
      *
-     * @param  string $key
-     * @return string
+     * @param  string      $key
+     * @return null|string
      */
     public function getFieldsetDataValue($key)
     {

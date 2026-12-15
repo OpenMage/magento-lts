@@ -33,9 +33,9 @@ class Mage_CatalogRule_Model_Action_Index_Refresh_Row extends Mage_CatalogRule_M
     public function __construct(array $args)
     {
         parent::__construct($args);
-        $this->_productId = $args['value'] instanceof Mage_Catalog_Model_Product
-            ? $args['value']->getId()
-            : $args['value'];
+        $this->_productId =  $args['value'] instanceof Mage_Catalog_Model_Product
+            ? (int) $args['value']->getId()
+            : (int) $args['value'];
     }
 
     /**

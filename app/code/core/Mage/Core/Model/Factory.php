@@ -31,6 +31,7 @@ class Mage_Core_Model_Factory
      */
     public function __construct(array $arguments = [])
     {
+        /** @phpstan-ignore assign.propertyType */
         $this->_config = empty($arguments['config']) ? Mage::getConfig() : $arguments['config'];
     }
 

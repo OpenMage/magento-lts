@@ -61,7 +61,7 @@ class Mage_Api2_Model_Dispatcher
      * Pack resource model class path from components and try to load it
      *
      * @param  string                   $model
-     * @param  string                   $apiType  API type
+     * @param  null|string              $apiType  API type
      * @param  string                   $userType API User type (e.g. admin, customer, guest)
      * @param  int                      $version  Requested version
      * @return Mage_Api2_Model_Resource

@@ -249,8 +249,8 @@ class Mage_CatalogIndex_Model_Indexer extends Mage_Core_Model_Abstract
              * Delete index data
              */
             $this->_getResource()->clear(
-                $attributeCodes,
-                $priceAttributeCodes,
+                count($attributeCodes) > 0,
+                count($priceAttributeCodes) > 0,
                 count($priceAttributeCodes) > 0,
                 count($priceAttributeCodes) > 0,
                 count($priceAttributeCodes) > 0,

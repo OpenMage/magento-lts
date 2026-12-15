@@ -175,7 +175,7 @@ class Mage_Core_Model_Input_Filter implements Zend_Filter_Interface
             return $this->_filters;
         }
 
-        return $this->_filters[$name] ?? null;
+        return $this->_filters[$name] ?? [];
     }
 
     /**
@@ -316,6 +316,7 @@ class Mage_Core_Model_Input_Filter implements Zend_Filter_Interface
         }
 
         if (is_string($filterData['model'])) {
+            /** @phpstan-ignore argument.type */
             $filter = Mage::getModel($filterData['model'], $filterData['args']);
         }
 
@@ -348,6 +349,8 @@ class Mage_Core_Model_Input_Filter implements Zend_Filter_Interface
                 throw new Exception('Filter is not instance of Zend_Filter_Interface');
             }
         }
+
+        /** @var Zend_Filter_Interface $filter */
 
         return $filter;
     }

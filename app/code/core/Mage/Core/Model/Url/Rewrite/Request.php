@@ -68,6 +68,7 @@ class Mage_Core_Model_Url_Rewrite_Request
     {
         $this->_factory = empty($args['factory']) ? Mage::getModel('core/factory') : $args['factory'];
         $this->_app     = empty($args['app']) ? Mage::app() : $args['app'];
+        /** @phpstan-ignore assign.propertyType */
         $this->_config  = empty($args['config']) ? Mage::getConfig() : $args['config'];
         $this->_request = empty($args['request'])
             ? Mage::app()->getFrontController()->getRequest() : $args['request'];

@@ -71,7 +71,9 @@ class Mage_Core_Model_Layout extends Varien_Simplexml_Config
      */
     public function __construct($data = [])
     {
-        $this->_elementClass = Mage::getConfig()->getModelClassName('core/layout_element');
+        /** @var class-string<Mage_Core_Model_Layout_Element> $class */
+        $class = Mage::getConfig()->getModelClassName('core/layout_element');
+        $this->_elementClass = $class;
         $this->setXml(simplexml_load_string('<layout/>', $this->_elementClass));
         $this->_update = Mage::getModel('core/layout_update');
         parent::__construct($data);
