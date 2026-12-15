@@ -207,19 +207,19 @@ trait ActionAclTrait
 
         $mediaStorage = Mage_Adminhtml_System_Config_System_StorageController::class;
         foreach (['synchronize', 'status'] as $action) {
-            yield "media storage $action denied to contacts section" => [$mediaStorage, $action, [], ['system/config/contacts'], false];
-            yield "media storage $action allowed with advanced system section" => [$mediaStorage, $action, [], ['system/config/system'], true];
+            yield "media storage {$action} denied to contacts section" => [$mediaStorage, $action, [], ['system/config/contacts'], false];
+            yield "media storage {$action} allowed with advanced system section" => [$mediaStorage, $action, [], ['system/config/system'], true];
         }
 
         $validateVat = Mage_Adminhtml_Customer_System_Config_ValidatevatController::class;
         foreach (['validate', 'validateAdvanced'] as $action) {
-            yield "vat $action denied to contacts section" => [$validateVat, $action, [], ['system/config/contacts'], false];
-            yield "vat $action allowed with customer configuration" => [$validateVat, $action, [], ['system/config/customer'], true];
+            yield "vat {$action} denied to contacts section" => [$validateVat, $action, [], ['system/config/contacts'], false];
+            yield "vat {$action} allowed with customer configuration" => [$validateVat, $action, [], ['system/config/customer'], true];
         }
 
         foreach (['create', 'reorder', 'edit'] as $orderAction) {
-            yield "vat validateAdvanced allowed with order $orderAction" => [$validateVat, 'validateAdvanced', [], ["sales/order/actions/$orderAction"], true];
-            yield "vat validate denied with order $orderAction" => [$validateVat, 'validate', [], ["sales/order/actions/$orderAction"], false];
+            yield "vat validateAdvanced allowed with order {$orderAction}" => [$validateVat, 'validateAdvanced', [], ["sales/order/actions/{$orderAction}"], true];
+            yield "vat validate denied with order {$orderAction}" => [$validateVat, 'validate', [], ["sales/order/actions/{$orderAction}"], false];
         }
 
         yield 'vat validateAdvanced denied to order view' => [$validateVat, 'validateAdvanced', [], ['sales/order/actions/view'], false];

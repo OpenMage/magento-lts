@@ -18,7 +18,6 @@ use Mage_Core_Model_File_Storage_Flag;
 use Mage_Core_Model_Resource_File_Storage_Database;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\File\StorageTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use Varien_Db_Adapter_Pdo_Mysql;
 
@@ -153,11 +152,11 @@ final class StorageTest extends OpenMageTest
      * Synchronizing clears the destination before reading the source, so it must refuse a destination that
      * reaches the source database, whatever connection name was requested.
      *
+     * @dataProvider provideSynchronizeDatabaseDestinations
      * @param null|array<string, string>|false $destinationConfig null: the source's adapter, false: no adapter
      * @param null|array<string, string>       $destinationServer
      * @group Model
      */
-    #[DataProvider('provideSynchronizeDatabaseDestinations')]
     public function testSynchronizeDatabaseToDatabase(null|array|false $destinationConfig, ?array $destinationServer, bool $expectedRun): void
     {
         $sourceAdapter = $this->createAdapter(

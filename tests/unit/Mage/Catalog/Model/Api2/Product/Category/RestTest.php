@@ -23,7 +23,6 @@ use Mage_Catalog_Model_Resource_Category_Collection;
 use Mage_Core_Model_Store;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Catalog\Model\Api2\Product\Category\RestTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use ReflectionProperty;
 
@@ -34,10 +33,10 @@ final class RestTest extends OpenMageTest
     /**
      * Customers and guests get the product's categories that are active in the requested store view
      *
+     * @dataProvider provideSubjectClasses
      * @param class-string<Subject> $subjectClass
      * @group Model
      */
-    #[DataProvider('provideSubjectClasses')]
     public function testCategoryIdsUseStoreScope(string $subjectClass): void
     {
         $store = Mage::getModel('core/store');

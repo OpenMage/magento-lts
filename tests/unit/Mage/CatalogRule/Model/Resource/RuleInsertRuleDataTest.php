@@ -19,7 +19,6 @@ use Mage_Core_Model_Factory;
 use Mage_Core_Model_Store;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\CatalogRule\Model\Resource\RuleInsertRuleDataTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use Varien_Db_Adapter_Pdo_Mysql;
 use Varien_Db_Select;
@@ -78,11 +77,11 @@ final class RuleInsertRuleDataTest extends OpenMageTest
     /**
      * A rule whose price action is not a known code is not indexed at all, whether the flat catalog is used or not
      *
+     * @dataProvider provideInvalidActions
      * @param array<string, mixed> $actions
      *
      * @group Model
      */
-    #[DataProvider('provideInvalidActions')]
     public function testInsertRuleDataSkipsARuleWithAnUnknownPriceAction(array $actions, bool $isFlat): void
     {
         $rule = $this->createRule($actions);
@@ -99,11 +98,11 @@ final class RuleInsertRuleDataTest extends OpenMageTest
      * The operator list is extended as an extension could, by a code containing quote characters, so the test
      * reaches the SQL with a value that has to be escaped.
      *
+     * @dataProvider provideFlatActions
      * @param array<string, mixed> $actions
      *
      * @group Model
      */
-    #[DataProvider('provideFlatActions')]
     public function testInsertRuleDataQuotesThePriceActionsInTheFlatCatalogSql(
         array $actions,
         string $expectedAction,

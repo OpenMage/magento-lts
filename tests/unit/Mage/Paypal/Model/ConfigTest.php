@@ -14,7 +14,6 @@ namespace OpenMage\Tests\Unit\Mage\Paypal\Model;
 use Mage_Paypal_Model_Config as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Paypal\Model\ConfigTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
 final class ConfigTest extends OpenMageTest
@@ -23,8 +22,9 @@ final class ConfigTest extends OpenMageTest
 
     /**
      * Methods whose payments are confirmed only by IPN need the merchant email to check the receiver
+     *
+     * @dataProvider provideIsMethodAvailableData
      */
-    #[DataProvider('provideIsMethodAvailableData')]
     public function testIsMethodAvailableRequiresTheMerchantEmail(string $methodCode, string $merchantEmail, bool $expected): void
     {
         $subject = $this->createPartialMock(Subject::class, ['isMethodActive']);

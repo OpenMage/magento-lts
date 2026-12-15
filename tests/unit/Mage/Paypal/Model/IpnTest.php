@@ -20,7 +20,6 @@ use Mage_Sales_Model_Order_Payment_Transaction;
 use Mage_Sales_Model_Recurring_Profile;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Paypal\Model\IpnTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use ReflectionProperty;
 
@@ -33,10 +32,10 @@ final class IpnTest extends OpenMageTest
     use IpnTrait;
 
     /**
+     * @dataProvider provideVerifyOrderData
      * @param array<string, mixed> $request
      * @param list<string>         $recordedTransactionIds
      */
-    #[DataProvider('provideVerifyOrderData')]
     public function testVerifyOrder(string $merchantEmail, array $request, array $recordedTransactionIds, bool $accepted): void
     {
         $payment = $this->createPartialMock(Mage_Sales_Model_Order_Payment::class, ['lookupTransaction']);
@@ -55,9 +54,9 @@ final class IpnTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideVerifyRecurringProfileData
      * @param array<string, mixed> $request
      */
-    #[DataProvider('provideVerifyRecurringProfileData')]
     public function testVerifyRecurringProfile(string $merchantEmail, array $request, string $referenceId, bool $accepted): void
     {
         $profile = new Mage_Sales_Model_Recurring_Profile();
@@ -71,8 +70,9 @@ final class IpnTest extends OpenMageTest
 
     /**
      * The recurring payment is registered only after the notification was matched to the profile
+     *
+     * @dataProvider provideProcessRecurringProfileData
      */
-    #[DataProvider('provideProcessRecurringProfileData')]
     public function testProcessRecurringProfileVerifiesFirst(string $notifiedProfileId, bool $accepted): void
     {
         $profile = new Mage_Sales_Model_Recurring_Profile();

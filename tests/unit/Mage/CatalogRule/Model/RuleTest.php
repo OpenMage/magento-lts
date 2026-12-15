@@ -16,7 +16,6 @@ use Mage_Core_Exception;
 use Mage_CatalogRule_Model_Rule as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\CatalogRule\Model\RuleTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use Varien_Object;
 
@@ -36,12 +35,12 @@ final class RuleTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideValidateData
      * @param array<string, mixed>    $data
      * @param array<int, string>|true $expected
      *
      * @group Model
      */
-    #[DataProvider('provideValidateData')]
     public function testValidateDataChecksThePriceActions(array $data, array|bool $expected): void
     {
         $subject = Mage::getModel('catalogrule/rule');
@@ -51,12 +50,12 @@ final class RuleTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideBeforeSave
      * @param null|array<string, mixed> $stored
      * @param array<string, mixed>      $data
      *
      * @group Model
      */
-    #[DataProvider('provideBeforeSave')]
     public function testBeforeSaveRefusesAnUnknownPriceAction(?array $stored, array $data, ?string $expectedError): void
     {
         $subject = Mage::getModel('catalogrule/rule');

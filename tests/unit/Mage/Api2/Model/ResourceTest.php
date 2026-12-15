@@ -26,7 +26,6 @@ use Mage_Core_Model_Store_Group;
 use Mage_Core_Model_Website;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Api2\Model\ResourceTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use ReflectionProperty;
 
@@ -53,11 +52,11 @@ final class ResourceTest extends OpenMageTest
     /**
      * Customers and guests may only pick an active store view; admin users may pick any store
      *
+     * @dataProvider provideGetStoreData
      * @param null|array<int, string>|string $storeParam
      * @param null|int                       $expected   store id, or null for the error
      * @group Model
      */
-    #[DataProvider('provideGetStoreData')]
     public function testGetStore(string $userType, null|array|string $storeParam, ?int $expected, bool $hasDefaultStoreView = true): void
     {
         $request = $this->createPartialMock(Mage_Api2_Model_Request::class, ['getParam']);
@@ -134,17 +133,17 @@ final class ResourceTest extends OpenMageTest
     public static function provideGetStoreData(): Generator
     {
         foreach ([Mage_Api2_Model_Auth_User_Guest::USER_TYPE, Mage_Api2_Model_Auth_User_Customer::USER_TYPE] as $userType) {
-            yield "$userType, admin store" => [$userType, self::ADMIN_STORE_CODE, null];
-            yield "$userType, inactive store view by code" => [$userType, self::INACTIVE_STORE_CODE, null];
-            yield "$userType, inactive store view by id" => [$userType, (string) self::INACTIVE_STORE_ID, null];
-            yield "$userType, list of stores" => [$userType, [self::ACTIVE_STORE_CODE], null];
-            yield "$userType, active store view by code" => [$userType, self::ACTIVE_STORE_CODE, self::ACTIVE_STORE_ID];
-            yield "$userType, active store view by id" => [$userType, (string) self::ACTIVE_STORE_ID, self::ACTIVE_STORE_ID];
-            yield "$userType, default store view by code" => [$userType, self::DEFAULT_STORE_CODE, null];
-            yield "$userType, no store" => [$userType, null, self::DEFAULT_STORE_ID];
-            yield "$userType, empty store" => [$userType, '', self::DEFAULT_STORE_ID];
-            yield "$userType, store 0" => [$userType, '0', self::DEFAULT_STORE_ID];
-            yield "$userType, no store and no default store view" => [$userType, null, null, false];
+            yield "{$userType}, admin store" => [$userType, self::ADMIN_STORE_CODE, null];
+            yield "{$userType}, inactive store view by code" => [$userType, self::INACTIVE_STORE_CODE, null];
+            yield "{$userType}, inactive store view by id" => [$userType, (string) self::INACTIVE_STORE_ID, null];
+            yield "{$userType}, list of stores" => [$userType, [self::ACTIVE_STORE_CODE], null];
+            yield "{$userType}, active store view by code" => [$userType, self::ACTIVE_STORE_CODE, self::ACTIVE_STORE_ID];
+            yield "{$userType}, active store view by id" => [$userType, (string) self::ACTIVE_STORE_ID, self::ACTIVE_STORE_ID];
+            yield "{$userType}, default store view by code" => [$userType, self::DEFAULT_STORE_CODE, null];
+            yield "{$userType}, no store" => [$userType, null, self::DEFAULT_STORE_ID];
+            yield "{$userType}, empty store" => [$userType, '', self::DEFAULT_STORE_ID];
+            yield "{$userType}, store 0" => [$userType, '0', self::DEFAULT_STORE_ID];
+            yield "{$userType}, no store and no default store view" => [$userType, null, null, false];
         }
 
         $admin = Mage_Api2_Model_Auth_User_Admin::USER_TYPE;

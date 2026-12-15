@@ -31,7 +31,6 @@ use Mage_Core_Model_Config;
 use Mage_Core_Model_Store;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Catalog\Model\Api2\Product\RestTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use ReflectionProperty;
 
@@ -52,6 +51,7 @@ final class RestTest extends OpenMageTest
                 ->setValue(Mage::getConfig(), $this->originalClassNameCache);
             $this->originalClassNameCache = null;
         }
+
         RestTestProductCollectionStub::$instances = [];
         parent::tearDown();
     }
@@ -60,10 +60,10 @@ final class RestTest extends OpenMageTest
      * Customers and guests only get a product of the store's website, whatever the store; admin users keep
      * reading any product at the admin scope
      *
+     * @dataProvider provideGetProductData
      * @param list<int> $productWebsiteIds
      * @group Model
      */
-    #[DataProvider('provideGetProductData')]
     public function testGetProductWebsiteCheck(string $userType, int $storeId, int $storeWebsiteId, array $productWebsiteIds, bool $expectFound): void
     {
         $subject = $this->createSubject($userType, $this->createStore($storeId, $storeWebsiteId));
@@ -100,9 +100,9 @@ final class RestTest extends OpenMageTest
     public static function provideGetProductData(): Generator
     {
         foreach ([Mage_Api2_Model_Auth_User_Guest::USER_TYPE, Mage_Api2_Model_Auth_User_Customer::USER_TYPE] as $userType) {
-            yield "$userType, admin scope" => [$userType, 0, 0, [1], false];
-            yield "$userType, store view of the product's website" => [$userType, 3, 1, [1], true];
-            yield "$userType, store view of another website" => [$userType, 3, 2, [1], false];
+            yield "{$userType}, admin scope" => [$userType, 0, 0, [1], false];
+            yield "{$userType}, store view of the product's website" => [$userType, 3, 1, [1], true];
+            yield "{$userType}, store view of another website" => [$userType, 3, 2, [1], false];
         }
 
         $admin = Mage_Api2_Model_Auth_User_Admin::USER_TYPE;
@@ -172,6 +172,8 @@ final class RestTest extends OpenMageTest
         $request->method('getParam')->willReturnCallback(
             static fn(string $key, mixed $default = null): mixed => $key === 'id' ? (string) self::PRODUCT_ID : $default,
         );
+        // 20.18's paging check passes the page number to abs(), which is deprecated for null
+        $request->method('getPageNumber')->willReturn('1');
 
         $apiUser = Mage::getModel($apiUserModel);
         self::assertInstanceOf(Mage_Api2_Model_Auth_User_Abstract::class, $apiUser);

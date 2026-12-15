@@ -20,12 +20,14 @@ use Mage_Core_Model_Config;
 use Mage_Customer_Model_Session;
 use Mage_Sales_Model_Order_Item;
 use OpenMage\Tests\Unit\OpenMageTest;
-use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
 /**
  * Items of past orders are added to the cart only for the customer who is logged in. A persistent shopping cart
  * sets a customer ID in the session without a login.
+ *
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class CartControllerAddgroupTest extends OpenMageTest
 {
@@ -60,10 +62,10 @@ final class CartControllerAddgroupTest extends OpenMageTest
     }
 
     /**
+     * @dataProvider provideSession
      * @group Controller
      * @param list<int> $expectedItemIds
      */
-    #[DataProvider('provideSession')]
     public function testAddgroupRequiresTheLoggedInCustomer(bool $isLoggedIn, ?int $sessionCustomerId, ?int $loggedInCustomerId, array $expectedItemIds): void
     {
         $session = $this->createPartialMock(Mage_Customer_Model_Session::class, ['isLoggedIn', 'getCustomerId', 'getId']);
