@@ -394,7 +394,7 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
      * Var directive with modifiers support
      *
      * @param  array               $construction
-     * @return string
+     * @return null|string
      * @throws Mage_Core_Exception
      */
     #[Override]
@@ -419,9 +419,9 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
      *
      * Modifier syntax: modifier1[:param1:param2:...][|modifier2:...]
      *
-     * @param  string $value
-     * @param  string $modifiers
-     * @return string
+     * @param  null|string $value
+     * @param  string      $modifiers
+     * @return null|string
      */
     protected function _amplifyModifiers($value, $modifiers)
     {
@@ -635,7 +635,7 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
      *
      * @param  string              $value   raw parameters
      * @param  string              $default default value
-     * @return string
+     * @return null|string
      * @throws Mage_Core_Exception
      */
     #[Override]
