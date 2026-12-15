@@ -15,6 +15,8 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  *
  * @package    Mage_Customer
  *
+ * @phpstan-import-type ConfigStoreId from Mage
+ *
  * @method Mage_Customer_Model_Resource_Customer            _getResource()
  * @method Mage_Customer_Model_Resource_Customer_Collection getCollection()
  * @method string                                           getCompany()
@@ -869,7 +871,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      * @param  string              $template       configuration path of email template
      * @param  string              $sender         configuration path of email identity
      * @param  array               $templateParams
-     * @param  null|int            $storeId
+     * @param  ConfigStoreId       $storeId
      * @param  null|string         $customerEmail
      * @return $this
      * @throws Mage_Core_Exception
@@ -886,7 +888,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
 
         // Set all required params and send emails
         $mailer->setSender(Mage::getStoreConfig($sender, $storeId));
-        $mailer->setStoreId($storeId);
+        $mailer->setStoreId((int) Mage::app()->getStore($storeId)->getId());
         $mailer->setTemplateId(Mage::getStoreConfig($template, $storeId));
         $mailer->setTemplateParams($templateParams);
         $mailer->send();
@@ -1649,7 +1651,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
     /**
      * Return Entity Type ID
      *
-     * @return int
+     * @return null|int|string
      * @throws Mage_Core_Exception
      */
     public function getEntityTypeId()
@@ -1667,7 +1669,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
      * Get either first store ID from a set website or the provided as default
      *
      * @param  null|int|string     $defaultStoreId
-     * @return int
+     * @return null|int|string
      * @throws Mage_Core_Exception
      */
     protected function _getWebsiteStoreId($defaultStoreId = null)

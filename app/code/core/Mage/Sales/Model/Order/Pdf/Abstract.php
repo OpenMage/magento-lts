@@ -30,7 +30,7 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
      * model    => the model name
      * renderer => the renderer model
      *
-     * @var array
+     * @var array<string, array{'model': string, 'renderer': null|Mage_Sales_Model_Order_Pdf_Items_Abstract}>
      */
     protected $_renderers = [];
 
@@ -690,8 +690,8 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
     /**
      * Retrieve renderer model
      *
-     * @param  string                                    $type
-     * @return Mage_Sales_Model_Order_Pdf_Items_Abstract
+     * @param  string                                         $type
+     * @return null|Mage_Sales_Model_Order_Pdf_Items_Abstract
      * @throws Mage_Core_Exception
      */
     protected function _getRenderer($type)
@@ -704,9 +704,21 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
             Mage::throwException(Mage::helper('sales')->__('Invalid renderer model'));
         }
 
-        $this->_renderers[$type]['renderer'] ??= Mage::getSingleton($this->_renderers[$type]['model']);
+        $this->_renderers[$type]['renderer'] ??= $this->_getRendererInstance($this->_renderers[$type]['model']);
 
         return $this->_renderers[$type]['renderer'];
+    }
+
+    /**
+     * @return null|Mage_Sales_Model_Order_Pdf_Items_Abstract
+     */
+    protected function _getRendererInstance(string $model)
+    {
+        /**
+         * @var false|Mage_Sales_Model_Order_Pdf_Items_Abstract $result
+         */
+        $result = Mage::getSingleton($model);
+        return $result === false ? null : $result;
     }
 
     /**
@@ -714,8 +726,8 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
      *
      * Retrieve renderer model
      *
-     * @param  string                                    $type
-     * @return Mage_Sales_Model_Order_Pdf_Items_Abstract
+     * @param  string                                         $type
+     * @return null|Mage_Sales_Model_Order_Pdf_Items_Abstract
      */
     public function getRenderer($type)
     {
@@ -725,12 +737,16 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
     /**
      * Render item
      *
-     * @param Mage_Sales_Model_Order_Pdf_Items_Abstract $renderer
+     * @param null|Mage_Sales_Model_Order_Pdf_Items_Abstract $renderer
      *
      * @return $this
      */
     public function renderItem(Varien_Object $item, Zend_Pdf_Page $page, Mage_Sales_Model_Order $order, $renderer)
     {
+        if (is_null($renderer)) {
+            return $this;
+        }
+
         $renderer->setOrder($order)
             ->setItem($item)
             ->setPdf($this)
@@ -744,7 +760,7 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
     /**
      * Draw Item process
      *
-     * @return Zend_Pdf_Page
+     * @return null|Zend_Pdf_Page
      */
     protected function _drawItem(Varien_Object $item, Zend_Pdf_Page $page, Mage_Sales_Model_Order $order)
     {
@@ -761,13 +777,10 @@ abstract class Mage_Sales_Model_Order_Pdf_Abstract extends Varien_Object
         ]);
 
         foreach ($transportObject->getRendererTypeList() as $type) {
-            $renderer = $this->_getRenderer($type);
-            if ($renderer) {
-                $this->renderItem($orderItem, $page, $order, $renderer);
-            }
+            $this->renderItem($orderItem, $page, $order, $this->_getRenderer($type));
         }
 
-        return $renderer->getPage();
+        return $renderer?->getPage();
     }
 
     /**

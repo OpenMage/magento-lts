@@ -14,6 +14,9 @@ class Mage_Core_Controller_Varien_Router_Standard extends Mage_Core_Controller_V
 {
     protected $_modules = [];
 
+    /**
+     * @var array<string, string>
+     */
     protected $_routes = [];
 
     protected $_dispatchData = [];
@@ -152,7 +155,7 @@ class Mage_Core_Controller_Varien_Router_Standard extends Mage_Core_Controller_V
          */
         $found = false;
         foreach ($modules as $realModule) {
-            $request->setRouteName($this->getRouteByFrontName($module));
+            $request->setRouteName((string) $this->getRouteByFrontName($module));
 
             // get controller name
             if ($request->getControllerName()) {
@@ -403,8 +406,9 @@ class Mage_Core_Controller_Varien_Router_Standard extends Mage_Core_Controller_V
     }
 
     /**
-     * @param  string           $frontName
-     * @return false|int|string
+     * @param  string       $frontName
+     * @return false|string
+     * @phpstan-ignore method.childReturnType
      */
     #[Override]
     public function getRouteByFrontName($frontName)

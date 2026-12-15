@@ -300,8 +300,8 @@ class Mage_CatalogSearch_Model_Resource_Fulltext extends Mage_Core_Model_Resourc
     /**
      * Delete search index data for store
      *
-     * @param  int   $storeId   Store View Id
-     * @param  int   $productId Product Entity Id
+     * @param  int                          $storeId   Store View Id
+     * @param  array<int|string>|int|string $productId Product Entity Id
      * @return $this
      */
     public function cleanIndex($storeId = null, $productId = null)
@@ -765,7 +765,7 @@ class Mage_CatalogSearch_Model_Resource_Fulltext extends Mage_Core_Model_Resourc
             }
         }
 
-        return $value === null ? '' : preg_replace("#\s+#siu", ' ', trim(strip_tags($value)));
+        return $value === null ? '' : preg_replace("#\s+#siu", ' ', trim(strip_tags((string) $value)));
     }
 
     /**

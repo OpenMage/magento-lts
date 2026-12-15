@@ -2433,7 +2433,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Construct empty() is not allowed. Use more strict comparison.',
-    'count' => 3,
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Info.php',
 ];
 $ignoreErrors[] = [

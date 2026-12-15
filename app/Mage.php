@@ -361,8 +361,8 @@ final class Mage
     /**
      * Varien Objects Cache
      *
-     * @param  string              $key optional, if specified will load this key
-     * @return Varien_Object_Cache
+     * @param  null|string                                        $key optional, if specified will load this key
+     * @return ($key is null ? Varien_Object_Cache : null|object)
      */
     public static function objects($key = null)
     {
@@ -868,10 +868,10 @@ final class Mage
     /**
      * log facility (??)
      *
-     * @param array|object|string $message
-     * @param null|int|Level::*   $level
-     * @param null|string         $file
-     * @param bool                $forceLog
+     * @param array|object|string   $message
+     * @param null|int|Level|string $level
+     * @param null|string           $file
+     * @param bool                  $forceLog
      */
     public static function log($message, $level = null, $file = '', $forceLog = false, array $context = [])
     {

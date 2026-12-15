@@ -31,7 +31,7 @@ class Mage_Sitemap_Model_Resource_Catalog_Product extends Mage_Sitemap_Model_Res
     public function getCollection($storeId)
     {
         $store = Mage::app()->getStore($storeId);
-        if (!$store) {
+        if (is_null($store)) {
             return false;
         }
 
@@ -92,8 +92,8 @@ class Mage_Sitemap_Model_Resource_Catalog_Product extends Mage_Sitemap_Model_Res
         }
 
         $this->_attributesCache[$attributeCode] = [
-            'entity_type_id' => $attribute->getEntityTypeId(),
-            'attribute_id'   => $attribute->getId(),
+            'entity_type_id' => (int) $attribute->getEntityTypeId(),
+            'attribute_id'   => (int) $attribute->getId(),
             'table'          => $attribute->getBackend()->getTable(),
             'is_global'      => $attribute->getIsGlobal() == Mage_Catalog_Model_Resource_Eav_Attribute::SCOPE_GLOBAL,
             'backend_type'   => $attribute->getBackendType(),

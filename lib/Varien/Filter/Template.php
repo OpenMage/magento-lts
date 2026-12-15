@@ -300,7 +300,7 @@ class Varien_Filter_Template implements Zend_Filter_Interface
      *
      * @param  string      $value   raw parameters
      * @param  null|string $default default value
-     * @return string
+     * @return null|string
      */
     protected function _getVariable($value, $default = '{no_value_defined}')
     {

@@ -17,7 +17,7 @@ class Mage_Customer_Model_Entity_Address_Attribute_Source_Country extends Mage_C
     /**
      * Factory instance
      *
-     * @var Mage_Core_Model_Abstract
+     * @var Mage_Core_Model_Factory
      */
     protected $_factory;
 
@@ -37,8 +37,9 @@ class Mage_Customer_Model_Entity_Address_Attribute_Source_Country extends Mage_C
     public function getAllOptions($withEmpty = true, $defaultValues = false)
     {
         if (!$this->_options) {
-            $this->_options = $this->_factory->getResourceModel('directory/country_collection')
-                ->loadByStore($this->getAttribute()->getStoreId())->toOptionArray();
+            /** @var Mage_Directory_Model_Resource_Country_Collection $collection */
+            $collection = $this->_factory->getResourceModel('directory/country_collection');
+            $this->_options = $collection->loadByStore($this->getAttribute()->getStoreId())->toOptionArray();
         }
 
         return $this->_options;

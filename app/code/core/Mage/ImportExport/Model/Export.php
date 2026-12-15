@@ -233,17 +233,17 @@ class Mage_ImportExport_Model_Export extends Mage_ImportExport_Model_Abstract
             return self::FILTER_TYPE_SELECT;
         }
 
-        if ($attribute->getBackendType() == 'datetime') {
+        if ($attribute->getBackendType() === 'datetime') {
             return self::FILTER_TYPE_DATE;
         }
 
-        if ($attribute->getBackendType() == 'decimal' || $attribute->getBackendType() == 'int') {
+        if ($attribute->getBackendType() === 'decimal' || $attribute->getBackendType() === 'int') {
             return self::FILTER_TYPE_NUMBER;
         }
 
         if ($attribute->isStatic()
-                  || $attribute->getBackendType() == 'varchar'
-                  || $attribute->getBackendType() == 'text') {
+                  || $attribute->getBackendType() === 'varchar'
+                  || $attribute->getBackendType() === 'text') {
             return self::FILTER_TYPE_INPUT;
         }
 

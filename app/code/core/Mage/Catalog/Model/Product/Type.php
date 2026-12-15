@@ -44,9 +44,9 @@ class Mage_Catalog_Model_Product_Type
     /**
      * Product type instance factory
      *
-     * @param  Mage_Catalog_Model_Product|Varien_Object       $product
-     * @param  bool                                           $singleton
-     * @return false|Mage_Catalog_Model_Product_Type_Abstract
+     * @param  Mage_Catalog_Model_Product|Varien_Object $product
+     * @param  bool                                     $singleton
+     * @return Mage_Catalog_Model_Product_Type_Abstract
      */
     public static function factory($product, $singleton = false)
     {
@@ -61,9 +61,12 @@ class Mage_Catalog_Model_Product_Type
         }
 
         if ($singleton === true) {
+            /** @var Mage_Catalog_Model_Product_Type_Abstract $typeModel */
             $typeModel = Mage::getSingleton($typeModelName);
         } else {
+            /** @var Mage_Catalog_Model_Product_Type_Abstract $typeModel */
             $typeModel = Mage::getModel($typeModelName);
+            /** @phpstan-ignore argument.type */
             $typeModel->setProduct($product);
         }
 
@@ -74,8 +77,8 @@ class Mage_Catalog_Model_Product_Type
     /**
      * Product type price model factory
      *
-     * @param  string                                                         $productType
-     * @return Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract
+     * @param  string                                $productType
+     * @return Mage_Catalog_Model_Product_Type_Price
      */
     public static function priceFactory($productType)
     {
@@ -91,7 +94,11 @@ class Mage_Catalog_Model_Product_Type
             $priceModelName = self::DEFAULT_PRICE_MODEL;
         }
 
-        self::$_priceModels[$productType] = Mage::getModel($priceModelName);
+        /**
+         * @var Mage_Catalog_Model_Product_Type_Price $priceModel
+         */
+        $priceModel = Mage::getModel($priceModelName);
+        self::$_priceModels[$productType] = $priceModel;
         return self::$_priceModels[$productType];
     }
 

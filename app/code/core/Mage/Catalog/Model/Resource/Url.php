@@ -358,7 +358,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
             'value'             => $category->getData($attributeCode),
         ];
 
-        if ($this->_categoryAttributes[$attributeCode]['is_global'] || $category->getStoreId() == 0) {
+        if ($this->_categoryAttributes[$attributeCode]['is_global'] || $category->getStoreId() === 0) {
             $attributeData['store_id'] = 0;
         }
 
@@ -377,7 +377,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
             $adapter->insert($attributeTable, $attributeData);
         }
 
-        if ($attributeData['store_id'] != 0) {
+        if ($attributeData['store_id'] !== 0) {
             $attributeData['store_id'] = 0;
             $select = $adapter->select()
                 ->from($attributeTable)
@@ -442,7 +442,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
                     ['value' => $attributeCode, 'entity_id' => 'entity_id'],
                 )
                 ->where('entity_id IN(?)', $categoryIds);
-        } elseif ($this->_categoryAttributes[$attributeCode]['is_global'] || $storeId == 0) {
+        } elseif ($this->_categoryAttributes[$attributeCode]['is_global'] || $storeId === 0) {
             $select
                 ->from($attributeTable, ['entity_id', 'value'])
                 ->where('attribute_id = :attribute_id')
@@ -798,18 +798,18 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
     /**
      * Retrieve category data object
      *
-     * @param  int                 $categoryId
-     * @param  int                 $storeId
-     * @return false|Varien_Object
+     * @param  int                              $categoryId
+     * @param  int                              $storeId
+     * @return null|Mage_Catalog_Model_Category
      */
     public function getCategory($categoryId, $storeId)
     {
         if (!$categoryId || !$storeId) {
-            return false;
+            return null;
         }
 
         $categories = $this->_getCategories($categoryId, $storeId);
-        return $categories[$categoryId] ?? false;
+        return $categories[$categoryId] ?? null;
     }
 
     /**
@@ -846,7 +846,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
                 $child->setChilds([]);
             }
 
-            if ($child->getParentId() == $category->getId()) {
+            if ($child->getParentId() === $category->getId()) {
                 $category->setChilds($category->getChilds() + [$child->getId() => $child]);
             } elseif (isset($categories[$child->getParentId()])) {
                 if (!is_array($categories[$child->getParentId()]->getChilds())) {
@@ -869,10 +869,10 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
      * Actually this routine can be used to get children ids of any category, not only root.
      * But as far as result is cached in memory, it's not recommended to do so.
      *
-     * @param  int           $categoryId
-     * @param  string        $categoryPath
-     * @param  bool          $includeStart
-     * @return Varien_Object
+     * @param  int    $categoryId
+     * @param  string $categoryPath
+     * @param  bool   $includeStart
+     * @return int[]
      * @deprecated clearStoreCategoriesInvalidRewrites() no longer uses it, see getStoreInvalidRewriteCategoryIds()
      */
     public function getRootChildrenIds($categoryId, $categoryPath, $includeStart = true)
@@ -917,6 +917,9 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
             return '';
         }
 
+        /**
+         * @var Mage_Catalog_Model_Category $parentCategory
+         */
         $parentCategory = $this->getCategory($category->getParentId(), $store->getId());
         return $parentCategory->getUrlPath() . '/';
     }

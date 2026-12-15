@@ -256,7 +256,7 @@ class Mage_Catalog_Model_Resource_Product_Attribute_Backend_Media extends Mage_C
             $this->_attributeId = $attribute->getId();
         }
 
-        return $this->_attributeId;
+        return (int) $this->_attributeId;
     }
 
     /**

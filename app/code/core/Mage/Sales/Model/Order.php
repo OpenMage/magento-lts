@@ -1301,17 +1301,15 @@ class Mage_Sales_Model_Order extends Mage_Sales_Model_Abstract
      */
     public function getTrackingNumbers()
     {
-        if ($this->getDataByKey('tracking_numbers')) {
-            return explode(',', $this->getDataByKey('tracking_numbers'));
-        }
+        $numbers = $this->getDataByKey('tracking_numbers');
+        return is_string($numbers) ? explode(',', $numbers) : [];
 
-        return [];
     }
 
     /**
      * Return model of shipping carrier
      *
-     * @return Mage_Shipping_Model_Carrier_Abstract
+     * @return null|Mage_Shipping_Model_Carrier_Abstract
      */
     public function getShippingCarrier()
     {
@@ -1324,7 +1322,8 @@ class Mage_Sales_Model_Order extends Mage_Sales_Model_Abstract
             $method = $this->getShippingMethod(true);
             if ($method instanceof Varien_Object) {
                 $className = Mage::getStoreConfig('carriers/' . $method->getCarrierCode() . '/model');
-                if ($className) {
+                if (is_string($className)) {
+                    /** @var Mage_Shipping_Model_Carrier_Abstract $carrierModel */
                     $carrierModel = Mage::getModel($className);
                 }
             }
@@ -1332,18 +1331,18 @@ class Mage_Sales_Model_Order extends Mage_Sales_Model_Abstract
             $this->setData('shipping_carrier', $carrierModel);
         }
 
-        return $carrierModel;
+        return $carrierModel === false ? null : $carrierModel;
     }
 
     /**
      * Retrieve shipping method
      *
-     * @param  bool                 $asObject return carrier code and shipping method data as object
-     * @return string|Varien_Object
+     * @param  bool                                         $asObject return carrier code and shipping method data as object
+     * @return ($asObject is true ? Varien_Object : string)
      */
     public function getShippingMethod($asObject = false)
     {
-        $shippingMethod = parent::getShippingMethod();
+        $shippingMethod = $this->getDataByKey('shipping_method');
         if (!$asObject) {
             return $shippingMethod;
         }

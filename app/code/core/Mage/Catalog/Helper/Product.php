@@ -109,59 +109,71 @@ class Mage_Catalog_Helper_Product extends Mage_Core_Helper_Url
      * Retrieve base image url
      *
      * @param  Mage_Catalog_Model_Product $product
-     * @return string
+     * @return false|string
      * @throws Exception
      */
     public function getImageUrl($product)
     {
-        $url = false;
-        if (!$product->getImage()) {
-            $url = Mage::getDesign()->getSkinUrl('images/no_image.jpg');
-        } elseif ($attribute = $product->getResource()->getAttribute('image')) {
-            $url = $attribute->getFrontend()->getUrl($product);
+        if (!is_string($product->getImage())) {
+            return Mage::getDesign()->getSkinUrl('images/no_image.jpg');
         }
 
-        return $url;
+        $attribute = $product->getResource()->getAttribute('image');
+        if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+            return false;
+        }
+
+        /** @var Mage_Catalog_Model_Product_Attribute_Frontend_Image $frontend */
+        $frontend = $attribute->getFrontend();
+        return $frontend->getUrl($product);
     }
 
     /**
      * Retrieve small image url
      *
      * @param  Mage_Catalog_Model_Product $product
-     * @return string
+     * @return false|string
      * @throws Exception
      * @throws Mage_Core_Exception
      */
     public function getSmallImageUrl($product)
     {
-        $url = false;
-        if (!$product->getSmallImage()) {
-            $url = Mage::getDesign()->getSkinUrl('images/no_image.jpg');
-        } elseif ($attribute = $product->getResource()->getAttribute('small_image')) {
-            $url = $attribute->getFrontend()->getUrl($product);
+        if (!is_string($product->getSmallImage())) {
+            return Mage::getDesign()->getSkinUrl('images/no_image.jpg');
         }
 
-        return $url;
+        $attribute = $product->getResource()->getAttribute('small_image');
+        if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+            return false;
+        }
+
+        /** @var Mage_Catalog_Model_Product_Attribute_Frontend_Image $frontend */
+        $frontend = $attribute->getFrontend();
+        return $frontend->getUrl($product);
     }
 
     /**
      * Retrieve thumbnail image url
      *
      * @param  Mage_Catalog_Model_Product $product
-     * @return string
+     * @return false|string
      * @throws Exception
      * @throws Mage_Core_Exception
      */
     public function getThumbnailUrl($product)
     {
-        $url = false;
-        if (!$product->getThumbnail()) {
-            $url = Mage::getDesign()->getSkinUrl('images/no_image.jpg');
-        } elseif ($attribute = $product->getResource()->getAttribute('thumbnail')) {
-            $url = $attribute->getFrontend()->getUrl($product);
+        if (!is_string($product->getThumbnail())) {
+            return Mage::getDesign()->getSkinUrl('images/no_image.jpg');
         }
 
-        return $url;
+        $attribute = $product->getResource()->getAttribute('thumbnail');
+        if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+            return false;
+        }
+
+        /** @var Mage_Catalog_Model_Product_Attribute_Frontend_Image $frontend */
+        $frontend = $attribute->getFrontend();
+        return $frontend->getUrl($product);
     }
 
     /**

@@ -47,14 +47,14 @@ class Mage_Dataflow_Model_Batch extends Mage_Core_Model_Abstract
     /**
      * Dataflow batch export model
      *
-     * @var null|Mage_Dataflow_Model_Batch_Export
+     * @var string
      */
     protected $_batchExport;
 
     /**
      * Dataflow batch import model
      *
-     * @var null|Mage_Dataflow_Model_Batch_Import
+     * @var string
      */
     protected $_batchImport;
 
@@ -136,14 +136,12 @@ class Mage_Dataflow_Model_Batch extends Mage_Core_Model_Abstract
         if (is_null($this->_batchExport)) {
             $object = Mage::getModel('dataflow/batch_export');
             $object->setBatchId($this->getId());
-            /** @var Mage_Dataflow_Model_Batch_Export $cache */
-            $cache = Varien_Object_Cache::singleton()->save($object);
-            $this->_batchExport = $cache;
+            $this->_batchExport = Varien_Object_Cache::singleton()->save($object);
         }
 
-        /** @var Mage_Dataflow_Model_Batch_Export $cache */
-        $cache = Varien_Object_Cache::singleton()->load($this->_batchExport);
-        return $cache;
+        /** @var Mage_Dataflow_Model_Batch_Export $object */
+        $object = Varien_Object_Cache::singleton()->load($this->_batchExport);
+        return $object;
     }
 
     /**
@@ -158,14 +156,12 @@ class Mage_Dataflow_Model_Batch extends Mage_Core_Model_Abstract
         if (is_null($this->_batchImport)) {
             $object = Mage::getModel('dataflow/batch_import');
             $object->setBatchId($this->getId());
-            /** @var Mage_Dataflow_Model_Batch_Import $cache */
-            $cache = Varien_Object_Cache::singleton()->save($object);
-            $this->_batchImport = $cache;
+            $this->_batchImport = Varien_Object_Cache::singleton()->save($object);
         }
 
-        /** @var Mage_Dataflow_Model_Batch_Import $cache */
-        $cache = Varien_Object_Cache::singleton()->load($this->_batchImport);
-        return $cache;
+        /** @var Mage_Dataflow_Model_Batch_Import $object */
+        $object = Varien_Object_Cache::singleton()->load($this->_batchImport);
+        return $object;
     }
 
     /**

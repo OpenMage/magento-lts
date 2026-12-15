@@ -13,6 +13,9 @@ declare(strict_types=1);
  * Captcha interface
  *
  * @package    Mage_Captcha
+ *
+ * @method bool isRequired(null|string $login)
+ * @method self logAttempt(null|string $login)
  */
 interface Mage_Captcha_Model_Interface
 {
@@ -28,7 +31,7 @@ interface Mage_Captcha_Model_Interface
      *
      * @abstract
      * @param  string $word
-     * @return void
+     * @return bool
      */
     public function isCorrect($word);
 

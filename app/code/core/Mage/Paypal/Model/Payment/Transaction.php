@@ -124,8 +124,9 @@ class Mage_Paypal_Model_Payment_Transaction extends Mage_Core_Model_Abstract
             Mage::throwException(Mage::helper('paypal')->__('Payment transactions disallow storing objects.'));
         }
 
+        /** @var null|array<mixed> $info */
         $info = $this->_getData('additional_information');
-        if (!$info) {
+        if (!is_array($info)) {
             $info = [];
         }
 
@@ -135,15 +136,12 @@ class Mage_Paypal_Model_Payment_Transaction extends Mage_Core_Model_Abstract
 
     /**
      * Getter for entire additional_information value or one of its element by key
-     * @param  string           $key
-     * @return null|array|mixed
+     * @param  string                                $key
+     * @return ($key is null ? array<mixed> : mixed)
      */
     public function getAdditionalInformation($key = null)
     {
-        $info = $this->_getData('additional_information');
-        if (!$info) {
-            $info = [];
-        }
+        $info = $this->_getData('additional_information') ?? [];
 
         if ($key) {
             return $info[$key] ?? null;

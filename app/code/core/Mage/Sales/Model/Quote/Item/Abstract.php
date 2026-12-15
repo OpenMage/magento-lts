@@ -613,7 +613,7 @@ abstract class Mage_Sales_Model_Quote_Item_Abstract extends Mage_Core_Model_Abst
     /**
      * Specify custom item price (used in case when we have applied not product price to item)
      *
-     * @param  float $value
+     * @param  null|float $value
      * @return $this
      */
     public function setCustomPrice($value)

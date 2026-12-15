@@ -152,11 +152,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Retreiver.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Argument of an invalid type array|string supplied for foreach, only iterables are supported.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Block/Adminhtml/Form/Field/Customergroup.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array<int>|void supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Stock/Status.php',
@@ -550,11 +545,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type list<string>|false supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Db/Adapter/Pdo/Mysql.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Argument of an invalid type int|list<mixed>|object|string supplied for foreach, only iterables are supported.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Debug.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array<int, string>|false supplied for foreach, only iterables are supported.',

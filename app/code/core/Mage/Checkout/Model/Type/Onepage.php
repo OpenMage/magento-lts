@@ -1083,12 +1083,12 @@ class Mage_Checkout_Model_Type_Onepage
     /**
      * Get last order increment id by order id
      *
-     * @return string
+     * @return null|string
      */
     public function getLastOrderId()
     {
         $lastId  = $this->getCheckout()->getLastOrderId();
-        $orderId = false;
+        $orderId = null;
         if ($lastId) {
             $order = Mage::getModel('sales/order');
             $order->load($lastId);

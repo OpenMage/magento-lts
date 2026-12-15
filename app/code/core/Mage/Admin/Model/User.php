@@ -700,8 +700,8 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
      * Validate password against current user password
      * Returns TRUE or array of errors.
      *
-     * @param  string     $password
-     * @return array|true
+     * @param  null|string        $password
+     * @return array<string>|true
      * @throws Exception
      */
     public function validateCurrentPassword($password)
@@ -709,7 +709,7 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
         $validator  = $this->getValidationHelper();
         $result     = [];
 
-        if ($validator->validateNotEmpty($password)->count() > 0) {
+        if (is_null($password) || $validator->validateNotEmpty($password)->count() > 0) {
             $result[] = $this->_getHelper('adminhtml')->__('Current password field cannot be empty.');
         } elseif (is_null($this->getId()) || !Mage::helper('core')->validateHash($password, $this->getPassword())) {
             $result[] = $this->_getHelper('adminhtml')->__('Invalid current password.');

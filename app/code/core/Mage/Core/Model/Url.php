@@ -250,7 +250,7 @@ class Mage_Core_Model_Url extends Varien_Object
      *
      * @param  string      $key
      * @param  null|string $prefix
-     * @return string
+     * @return null|string
      * @SuppressWarnings("PHPMD.CamelCaseVariableName")
      */
     public function getConfigData($key, $prefix = null)

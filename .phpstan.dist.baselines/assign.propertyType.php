@@ -172,19 +172,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Helper/Data.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Checkout_Block_Total_Default::$_store (Mage_Core_Model_Store) does not accept Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Total/Default.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Checkout_Model_Cart::$_summaryQty (int|null) does not accept float|int.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Cms_Block_Widget_Page_Link::$_anchorText (string) does not accept array|float|int|string|false|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Cms/Block/Widget/Page/Link.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Cms_Model_Wysiwyg_Images_Storage::$_config (Mage_Core_Model_Config_Element) does not accept Mage_Core_Model_Config_Element|false.',
@@ -287,24 +277,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Translate.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Customer_Model_Convert_Adapter_Customer::$_customerModel (Mage_Customer_Model_Customer|string|null) does not accept string|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Dataflow_Model_Convert_Action_Abstract::$_container (Mage_Dataflow_Model_Convert_Container_Abstract) does not accept Mage_Dataflow_Model_Convert_Container_Interface.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Action/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Dataflow_Model_Convert_Parser_Abstract::$_batchExport (string|null) does not accept string|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Parser/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Dataflow_Model_Convert_Parser_Abstract::$_batchImport (string|null) does not accept string|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Parser/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Directory_Helper_Data::$_optionalZipCountries (array) does not accept list<string>|false.',
@@ -365,11 +340,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Eav_Model_Resource_Attribute_Collection::$_website (Mage_Core_Model_Website) does not accept Mage_Core_Model_Website|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Resource/Attribute/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Eav_Model_Resource_Form_Attribute_Collection::$_store (Mage_Core_Model_Store) does not accept Mage_Core_Model_Store|null.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Resource/Form/Attribute/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_ImportExport_Model_Export_Adapter_Csv::$_fileHandler (resource) does not accept resource|false.',
@@ -505,21 +475,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Sales_Model_Order_Pdf_Abstract::$y (int) does not accept float|int.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_factory (Mage_Catalog_Model_Factory|string) does not accept Mage_Catalog_Model_Factory|string|void.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_attributesCache (array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|void>) does not accept non-empty-array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|array{entity_type_id: mixed, attribute_id: int|string|null, table: string, is_global: int, backend_type: mixed}|void>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_attributesCache (array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|void>) does not accept non-empty-array<array{entity_type_id?: mixed, attribute_id: int|string|null, table: string, is_global: bool, backend_type: mixed}|void>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Product.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Tag_Model_Resource_Product_Collection::$_customerFilterId (int) does not accept array|int.',

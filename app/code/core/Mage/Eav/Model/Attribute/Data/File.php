@@ -186,7 +186,7 @@ class Mage_Eav_Model_Attribute_Data_File extends Mage_Eav_Model_Attribute_Data_A
     /**
      * Validate data
      *
-     * @param  array|string        $value
+     * @param  null|array<mixed>|bool|string $value
      * @return array|true
      * @throws Mage_Core_Exception
      */
@@ -234,7 +234,7 @@ class Mage_Eav_Model_Attribute_Data_File extends Mage_Eav_Model_Attribute_Data_A
     /**
      * Export attribute value to entity model
      *
-     * @param  array|string        $value
+     * @param  array<mixed>|bool|string $value
      * @return $this
      * @throws Mage_Core_Exception
      */
@@ -293,7 +293,7 @@ class Mage_Eav_Model_Attribute_Data_File extends Mage_Eav_Model_Attribute_Data_A
     /**
      * Restore attribute value from SESSION to entity model
      *
-     * @param  array|string $value
+     * @param  array<mixed>|bool|string $value
      * @return $this
      */
     public function restoreValue($value)

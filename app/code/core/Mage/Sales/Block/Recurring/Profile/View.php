@@ -329,8 +329,10 @@ class Mage_Sales_Block_Recurring_Profile_View extends Mage_Core_Block_Template
         if (is_array($value)) {
             $value = implode("\n", $value);
         }
+        /** @var string $value */
 
         if (!$row->getSkipHtmlEscaping()) {
+            /** @var string $value */
             $value = $this->escapeHtml($value);
         }
 

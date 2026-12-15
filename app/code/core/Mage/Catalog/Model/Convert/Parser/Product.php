@@ -121,13 +121,13 @@ class Mage_Catalog_Model_Convert_Parser_Product extends Mage_Eav_Model_Convert_P
     /**
      * Retrieve Product type name by code
      *
-     * @param  string $code
-     * @return string
+     * @param  string      $code
+     * @return null|string
      */
     public function getProductTypeName($code)
     {
         $productTypes = $this->getProductTypes();
-        return $productTypes[$code] ?? false;
+        return $productTypes[$code] ?? null;
     }
 
     /**
@@ -170,31 +170,33 @@ class Mage_Catalog_Model_Convert_Parser_Product extends Mage_Eav_Model_Convert_P
      */
     public function getStore()
     {
-        if (is_null($this->_store)) {
-            try {
-                $store = Mage::app()->getStore($this->getVar('store'));
-            } catch (Exception $exception) {
-                $this->addException(
-                    Mage::helper('catalog')->__('Invalid store specified'),
-                    Varien_Convert_Exception::FATAL,
-                );
-                throw $exception;
-            }
-
-            $this->_store = $store;
+        if (!is_null($this->_store)) {
+            return $this->_store;
         }
 
-        return $this->_store;
+        try {
+            /** @var int|string $var */
+            $var = $this->getVar('store');
+            $store = Mage::app()->getStore($var);
+        } catch (Exception $exception) {
+            $this->addException(
+                Mage::helper('catalog')->__('Invalid store specified'),
+                Varien_Convert_Exception::FATAL,
+            );
+            throw $exception;
+        }
+
+        return $this->_store = $store;
     }
 
     /**
      * Retrieve store ID
      *
-     * @return int
+     * @return null|int
      */
     public function getStoreId()
     {
-        $this->_storeId ??= $this->getStore()->getId();
+        $this->_storeId ??= $this->getStore()?->getId();
 
         return $this->_storeId;
     }
@@ -229,8 +231,8 @@ class Mage_Catalog_Model_Convert_Parser_Product extends Mage_Eav_Model_Convert_P
     /**
      * Retrieve eav entity attribute model
      *
-     * @param  string                          $code
-     * @return Mage_Eav_Model_Entity_Attribute
+     * @param  string                                          $code
+     * @return false|Mage_Catalog_Model_Resource_Eav_Attribute
      */
     public function getAttribute($code)
     {
@@ -408,7 +410,7 @@ class Mage_Catalog_Model_Convert_Parser_Product extends Mage_Eav_Model_Convert_P
             $this->setPosition($position);
 
             $row = [
-                'store'         => $this->getStore()->getCode(),
+                'store'         => $this->getStore()?->getCode(),
                 'attribute_set' => $this->getAttributeSetName(
                     $product->getEntityTypeId(),
                     $product->getAttributeSetId(),
@@ -417,7 +419,7 @@ class Mage_Catalog_Model_Convert_Parser_Product extends Mage_Eav_Model_Convert_P
                 'category_ids' => implode(',', $product->getCategoryIds()),
             ];
 
-            if ($this->getStore()->getCode() == Mage_Core_Model_Store::ADMIN_CODE) {
+            if ($this->getStore()?->getCode() == Mage_Core_Model_Store::ADMIN_CODE) {
                 $websiteCodes = [];
                 foreach ($product->getWebsiteIds() as $websiteId) {
                     $websiteCode = Mage::app()->getWebsite($websiteId)->getCode();
@@ -442,7 +444,7 @@ class Mage_Catalog_Model_Convert_Parser_Product extends Mage_Eav_Model_Convert_P
                 }
 
                 $attribute = $this->getAttribute($field);
-                if (!$attribute) {
+                if ($attribute === false) {
                     continue;
                 }
 

@@ -388,6 +388,8 @@ class Mage_Adminhtml_Model_Config_Data extends Varien_Object
             $inherit = true;
         }
 
+        /** @var Varien_Simplexml_Element $data */
+
         return $data;
     }
 

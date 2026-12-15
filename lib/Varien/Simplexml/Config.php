@@ -56,7 +56,7 @@ class Varien_Simplexml_Config
     /**
      * Class name of simplexml elements for this configuration
      *
-     * @var string
+     * @var class-string<Varien_Simplexml_Element>
      */
     protected $_elementClass = 'Varien_Simplexml_Element';
 

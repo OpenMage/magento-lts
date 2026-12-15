@@ -1162,11 +1162,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Attribute/Backend/Data/Boolean.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $value (array|string) of method Mage_Customer_Model_Attribute_Data_Postcode::validateValue() should be contravariant with parameter $value (bool|string|null) of method Mage_Eav_Model_Attribute_Data_Text::validateValue()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Attribute/Data/Postcode.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $data (stdClass) of method Mage_Customer_Model_Customer_Api_V2::_prepareData() should be compatible with parameter $data (array) of method Mage_Customer_Model_Customer_Api::_prepareData()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Customer/Api/V2.php',
@@ -1320,16 +1315,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $row (Mage_Catalog_Model_Resource_Eav_Attribute) of method Mage_Eav_Block_Adminhtml_Attribute_Grid_Abstract::getRowUrl() should be contravariant with parameter $row (Varien_Object) of method Mage_Adminhtml_Block_Widget_Grid::getRowUrl()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Block/Adminhtml/Attribute/Grid/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $value (array|string) of method Mage_Eav_Model_Attribute_Data_Multiline::validateValue() should be contravariant with parameter $value (bool|string|null) of method Mage_Eav_Model_Attribute_Data_Text::validateValue()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Attribute/Data/Multiline.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $value (bool|string|null) of method Mage_Eav_Model_Attribute_Data_Text::validateValue() should be contravariant with parameter $value (array|string) of method Mage_Eav_Model_Attribute_Data_Abstract::validateValue()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Attribute/Data/Text.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $object (Varien_Object) of method Mage_Eav_Model_Entity_Attribute_Backend_Abstract::afterDelete() should be contravariant with parameter $object (object) of method Mage_Eav_Model_Entity_Attribute_Backend_Interface::afterDelete()',

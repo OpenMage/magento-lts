@@ -59,7 +59,7 @@ class Mage_Downloadable_Helper_File extends Mage_Core_Helper_Abstract
     {
         if (isset($file[0])) {
             $fileName = $file[0]['file'] ?? null;
-            if (!$this->isValidRelativeFilePath($fileName)) {
+            if (!is_string($fileName) || !$this->isValidRelativeFilePath($fileName)) {
                 Mage::throwException(Mage::helper('downloadable')->__('An error occurred while saving the file(s).'));
             }
 

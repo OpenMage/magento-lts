@@ -13,6 +13,8 @@
  * @package    Mage_Customer
  *
  * @extends Mage_Eav_Model_Entity_Collection_Abstract<Mage_Customer_Model_Customer>
+ *
+ * @method Mage_Customer_Model_Resource_Customer getEntity()
  */
 class Mage_Customer_Model_Resource_Customer_Collection extends Mage_Eav_Model_Entity_Collection_Abstract
 {

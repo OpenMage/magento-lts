@@ -71,7 +71,7 @@ class Mage_CatalogSearch_Model_Resource_Search_Collection extends Mage_Catalog_M
         return ($attribute->getIsSearchable()
             && !in_array($attribute->getFrontendInput(), ['select', 'multiselect']))
             && (in_array($attribute->getBackendType(), ['varchar', 'text'])
-                || $attribute->getBackendType() == 'static');
+                || $attribute->isStatic());
     }
 
     /**
@@ -109,11 +109,11 @@ class Mage_CatalogSearch_Model_Resource_Search_Collection extends Mage_Catalog_M
             $attributeCode = $attribute->getAttributeCode();
             if ($this->_isAttributeTextAndSearchable($attribute)) {
                 $table = $attribute->getBackendTable();
-                if (!isset($tables[$table]) && $attribute->getBackendType() != 'static') {
+                if (!isset($tables[$table]) && !$attribute->isStatic()) {
                     $tables[$table] = [];
                 }
 
-                if ($attribute->getBackendType() == 'static') {
+                if ($attribute->isStatic()) {
                     $selects[] = $this->getConnection()->select()
                         ->from($table, 'entity_id')
                         ->where($resHelper->getCILike($attributeCode, $this->_searchQuery, $likeOptions));

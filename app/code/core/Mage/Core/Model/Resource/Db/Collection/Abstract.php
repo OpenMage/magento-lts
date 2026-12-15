@@ -564,7 +564,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
 
         if (!isset($this->_joinedTables[$alias])) {
             $this->getSelect()->join(
-                [$alias => $this->getTable($table)],
+                [$alias => $this->getTable((string) $table)],
                 $cond,
                 $cols,
             );

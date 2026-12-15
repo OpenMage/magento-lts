@@ -25,6 +25,7 @@ class Mage_Captcha_Model_Observer
     public function checkForgotpassword($observer)
     {
         $formId = 'user_forgotpassword';
+        /** @var Mage_Captcha_Model_Zend $captchaModel */
         $captchaModel = Mage::helper('captcha')->getCaptcha($formId);
         if ($captchaModel->isRequired()) {
             $controller = $observer->getControllerAction();
@@ -47,6 +48,7 @@ class Mage_Captcha_Model_Observer
     public function checkUserLogin($observer)
     {
         $formId = 'user_login';
+        /** @var Mage_Captcha_Model_Zend $captchaModel */
         $captchaModel = Mage::helper('captcha')->getCaptcha($formId);
         $controller = $observer->getControllerAction();
         $loginParams = $controller->getRequest()->getPost('login');
@@ -75,6 +77,7 @@ class Mage_Captcha_Model_Observer
     public function checkUserCreate(Varien_Event_Observer $observer)
     {
         $formId = 'user_create';
+        /** @var Mage_Captcha_Model_Zend $captchaModel */
         $captchaModel = Mage::helper('captcha')->getCaptcha($formId);
         if ($captchaModel->isRequired()) {
             $controller = $observer->getControllerAction();
@@ -97,6 +100,7 @@ class Mage_Captcha_Model_Observer
     public function checkGuestCheckout(Varien_Event_Observer $observer)
     {
         $formId = 'guest_checkout';
+        /** @var Mage_Captcha_Model_Zend $captchaModel */
         $captchaModel = Mage::helper('captcha')->getCaptcha($formId);
         $checkoutMethod = $this->getQuoteCheckoutMethod(Mage::getSingleton('checkout/type_onepage')->getQuote());
         if ($checkoutMethod === Mage_Checkout_Model_Type_Onepage::METHOD_GUEST && $captchaModel->isRequired()) {
@@ -120,6 +124,7 @@ class Mage_Captcha_Model_Observer
     public function checkRegisterCheckout($observer)
     {
         $formId = 'register_during_checkout';
+        /** @var Mage_Captcha_Model_Zend $captchaModel */
         $captchaModel = Mage::helper('captcha')->getCaptcha($formId);
         $checkoutMethod = $this->getQuoteCheckoutMethod(Mage::getSingleton('checkout/type_onepage')->getQuote());
         if ($checkoutMethod === Mage_Checkout_Model_Type_Onepage::METHOD_REGISTER && $captchaModel->isRequired()) {
@@ -144,6 +149,7 @@ class Mage_Captcha_Model_Observer
     public function checkUserLoginBackend($observer)
     {
         $formId = 'backend_login';
+        /** @var Mage_Captcha_Model_Zend $captchaModel */
         $captchaModel = Mage::helper('captcha')->getCaptcha($formId);
         $loginParams = Mage::app()->getRequest()->getPost('login', []);
         $login = $loginParams['username'] ?? null;
@@ -177,6 +183,7 @@ class Mage_Captcha_Model_Observer
     public function checkUserForgotPasswordBackend($observer)
     {
         $formId = 'backend_forgotpassword';
+        /** @var Mage_Captcha_Model_Zend $captchaModel */
         $captchaModel = Mage::helper('captcha')->getCaptcha($formId);
         $controller = $observer->getControllerAction();
         $email = (string) $observer->getControllerAction()->getRequest()->getParam('email');
@@ -293,6 +300,7 @@ class Mage_Captcha_Model_Observer
     public function checkWishlistSharing($observer)
     {
         $formId = 'wishlist_sharing';
+        /** @var Mage_Captcha_Model_Zend $captchaModel */
         $captchaModel = Mage::helper('captcha')->getCaptcha($formId);
         if ($captchaModel->isRequired()) {
             $controller = $observer->getControllerAction();
@@ -319,6 +327,7 @@ class Mage_Captcha_Model_Observer
     public function checkSendfriendSend($observer)
     {
         $formId = 'sendfriend_send';
+        /** @var Mage_Captcha_Model_Zend $captchaModel */
         $captchaModel = Mage::helper('captcha')->getCaptcha($formId);
         if ($captchaModel->isRequired()) {
             $controller = $observer->getControllerAction();

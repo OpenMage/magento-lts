@@ -257,11 +257,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/View.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an elseif condition, Mage_Catalog_Model_Resource_Eav_Attribute|false given.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Product.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, int|null given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Product/Compare.php',
@@ -334,11 +329,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, mixed given.',
     'count' => 5,
-    'path' => __DIR__ . '/../app/code/core/Mage/Cms/Block/Widget/Page/Link.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an elseif condition, string given.',
-    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Cms/Block/Widget/Page/Link.php',
 ];
 $ignoreErrors[] = [

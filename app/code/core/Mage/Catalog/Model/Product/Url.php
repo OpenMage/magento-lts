@@ -173,7 +173,7 @@ class Mage_Catalog_Model_Product_Url extends Mage_Catalog_Model_Url
      * Retrieve product URL based on requestPath param
      *
      * @param  Mage_Catalog_Model_Product $product
-     * @param  string                     $requestPath
+     * @param  false|string               $requestPath
      * @param  array                      $routeParams
      * @return string
      * @throws Mage_Core_Exception
@@ -199,7 +199,7 @@ class Mage_Catalog_Model_Product_Url extends Mage_Catalog_Model_Url
      *
      * @param  Mage_Catalog_Model_Product $product
      * @param  int                        $categoryId
-     * @return bool|string
+     * @return false|string
      * @throws Mage_Core_Exception
      */
     protected function _getRequestPath($product, $categoryId)

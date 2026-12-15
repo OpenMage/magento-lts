@@ -46,8 +46,8 @@ class Mage_Bundle_Model_Resource_Price_Index extends Mage_Core_Model_Resource_Db
     /**
      * Retrieve attribute object
      *
-     * @param  string                                    $attributeCode
-     * @return Mage_Catalog_Model_Resource_Eav_Attribute
+     * @param  string                                          $attributeCode
+     * @return false|Mage_Catalog_Model_Resource_Eav_Attribute
      */
     protected function _getAttribute($attributeCode)
     {
@@ -114,6 +114,10 @@ class Mage_Bundle_Model_Resource_Price_Index extends Mage_Core_Model_Resource_Db
         }
 
         $priceType = $this->_getAttribute('price_type');
+        if ($priceType === false) {
+            return [];
+        }
+
         $priceTypeAlias = 't_' . $priceType->getAttributeCode();
         $joinConds = [
             $priceTypeAlias . '.attribute_id=:attribute_id',
@@ -331,45 +335,47 @@ class Mage_Bundle_Model_Resource_Price_Index extends Mage_Core_Model_Resource_Db
 
         $store = $website->getDefaultStore();
 
-        // add product status
-        $status = $this->_getAttribute('status');
-        if ($status->isScopeGlobal()) {
-            $select->join(
-                ['t_status' => $status->getBackend()->getTable()],
-                'e.entity_id=t_status.entity_id'
-                . ' AND t_status.attribute_id=:status_attribute_id'
-                . ' AND t_status.store_id=0',
-                ['status' => 't_status.value'],
-            );
-        } else {
-            $statusField = $read->getCheckSql(
-                't2_status.value_id > 0',
-                't2_status.value',
-                't1_status.value',
-            );
-
-            $statusTable = $status->getBackend()->getTable();
-            $select->join(
-                ['t1_status' => $statusTable],
-                'e.entity_id=t1_status.entity_id'
-                . ' AND t1_status.attribute_id=:status_attribute_id'
-                . ' AND t1_status.store_id=0',
-                ['status' => $statusField],
-            )
-            ->joinLeft(
-                ['t2_status' => $statusTable],
-                't1_status.entity_id = t2_status.entity_id'
-                . ' AND t1_status.attribute_id = t2_status.attribute_id'
-                . ' AND t2_status.store_id=:store_id',
-                [],
-            );
-        }
-
         $bind = [
-            'status_attribute_id' => $status->getAttributeId(),
             'website_id'   => $website->getId(),
             'store_id'     => $store->getId(),
         ];
+
+        // add product status
+        $statusAttr = $this->_getAttribute('status');
+        if ($statusAttr !== false) {
+            $bind['status_attribute_id'] = $statusAttr->getAttributeId();
+            if ($statusAttr->isScopeGlobal()) {
+                $select->join(
+                    ['t_status' => $statusAttr->getBackend()->getTable()],
+                    'e.entity_id=t_status.entity_id'
+                    . ' AND t_status.attribute_id=:status_attribute_id'
+                    . ' AND t_status.store_id=0',
+                    ['status' => 't_status.value'],
+                );
+            } else {
+                $statusField = $read->getCheckSql(
+                    't2_status.value_id > 0',
+                    't2_status.value',
+                    't1_status.value',
+                );
+
+                $statusTable = $statusAttr->getBackend()->getTable();
+                $select->join(
+                    ['t1_status' => $statusTable],
+                    'e.entity_id=t1_status.entity_id'
+                    . ' AND t1_status.attribute_id=:status_attribute_id'
+                    . ' AND t1_status.store_id=0',
+                    ['status' => $statusField],
+                )
+                ->joinLeft(
+                    ['t2_status' => $statusTable],
+                    't1_status.entity_id = t2_status.entity_id'
+                    . ' AND t1_status.attribute_id = t2_status.attribute_id'
+                    . ' AND t2_status.store_id=:store_id',
+                    [],
+                );
+            }
+        }
 
         Mage::dispatchEvent('catalog_product_prepare_index_select', [
             'website'   => $website,
@@ -381,7 +387,7 @@ class Mage_Bundle_Model_Resource_Price_Index extends Mage_Core_Model_Resource_Db
         while ($row = $query->fetch()) {
             $salable = $row['salable'] ?? true;
             $website = $row['website_id'] > 0;
-            $status  = $row['status'];
+            $status  = $row['status'] ?? true;
 
             $productsData[$row['entity_id']] = $salable && $status && $website;
         }
@@ -399,6 +405,10 @@ class Mage_Bundle_Model_Resource_Price_Index extends Mage_Core_Model_Resource_Db
     public function getProductsPriceFromIndex($productIds)
     {
         $price  = $this->_getAttribute('price');
+        if ($price === false) {
+            return [];
+        }
+
         $read = $this->_getReadAdapter();
         $key = $read->getConcatSql(['entity_id', 'customer_group_id', 'website_id'], '-');
 
@@ -458,6 +468,10 @@ class Mage_Bundle_Model_Resource_Price_Index extends Mage_Core_Model_Resource_Db
         Mage_Core_Model_Website $website
     ) {
         $attribute  = $this->_getAttribute($attributeCode);
+        if ($attribute === false) {
+            return $this;
+        }
+
         $store      = $website->getDefaultStore();
         if ($attribute->isScopeGlobal()) {
             $table = 't_' . $attribute->getAttributeCode();
@@ -535,10 +549,11 @@ class Mage_Bundle_Model_Resource_Price_Index extends Mage_Core_Model_Resource_Db
         $price   = $this->_getAttribute('price');
         $adapter = $this->_getReadAdapter();
 
+        $priceGlobal = $price !== false && $price->isScopeGlobal();
+
         $bind = [
             ':product_id' => $productId,
             ':store_id'   => $store->getId(),
-
         ];
         $select = $adapter->select()
             ->from(
@@ -547,7 +562,7 @@ class Mage_Bundle_Model_Resource_Price_Index extends Mage_Core_Model_Resource_Db
             )
             ->where('option_table.product_id=:product_id');
 
-        if ($price->isScopeGlobal()) {
+        if ($priceGlobal) {
             $select->join(
                 ['price_table' => $this->getTable('catalog/product_option_price')],
                 'option_table.option_id = price_table.option_id'
@@ -617,7 +632,7 @@ class Mage_Bundle_Model_Resource_Price_Index extends Mage_Core_Model_Resource_Db
             )
             ->where('option_table.product_id=:product_id');
 
-        if ($price->isScopeGlobal()) {
+        if ($priceGlobal) {
             $select->join(
                 ['price_table' => $this->getTable('catalog/product_option_type_price')],
                 'type_table.option_type_id=price_table.option_type_id'

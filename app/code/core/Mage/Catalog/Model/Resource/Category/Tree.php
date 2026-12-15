@@ -369,8 +369,10 @@ class Mage_Catalog_Model_Resource_Category_Tree extends Varien_Data_Tree_Dbp
 
         $attributes = Mage::getConfig()->getNode('frontend/category/collection/attributes');
         if ($attributes) {
-            $attributes = $attributes->asArray();
+            $attributes = (array) $attributes->asArray();
             $attributes = array_keys($attributes);
+        } else {
+            $attributes = [];
         }
 
         $collection->addAttributeToSelect($attributes);

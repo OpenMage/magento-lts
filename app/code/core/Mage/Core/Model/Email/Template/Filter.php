@@ -136,7 +136,7 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
      * Getter
      * if $_storeId is null return Design store id
      *
-     * @return int
+     * @return null|int
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */
@@ -394,7 +394,7 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
      * Var directive with modifiers support
      *
      * @param  array               $construction
-     * @return string
+     * @return null|string
      * @throws Mage_Core_Exception
      */
     #[Override]
@@ -419,9 +419,9 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
      *
      * Modifier syntax: modifier1[:param1:param2:...][|modifier2:...]
      *
-     * @param  string $value
-     * @param  string $modifiers
-     * @return string
+     * @param  null|string $value
+     * @param  string      $modifiers
+     * @return null|string
      */
     protected function _amplifyModifiers($value, $modifiers)
     {
@@ -437,6 +437,8 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
                 if (!$callback) {
                     $callback = $modifier;
                 }
+
+                /** @var callable-string $callback */
 
                 array_unshift($params, $value);
                 $value = call_user_func_array($callback, $params);
@@ -555,7 +557,7 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
         $params = $this->_getIncludeParameters($construction[2]);
         if (isset($params['code'])) {
             $variable = Mage::getModel('core/variable')
-                ->setStoreId($this->getStoreId())
+                ->setStoreId((int) $this->getStoreId())
                 ->loadByCode($params['code']);
             $mode = $this->getPlainTemplateMode()
                 ? Mage_Core_Model_Variable::TYPE_TEXT
@@ -633,7 +635,7 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
      *
      * @param  string              $value   raw parameters
      * @param  string              $default default value
-     * @return string
+     * @return null|string
      * @throws Mage_Core_Exception
      */
     #[Override]

@@ -69,7 +69,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
     /**
      * List of available view types
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $_availableMode       = [];
 
@@ -216,7 +216,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
             $this->_collection->setPageSize($limit);
         }
 
-        if ($this->getCurrentOrder()) {
+        if (!is_null($this->getCurrentOrder())) {
             $this->_collection->setOrder($this->getCurrentOrder(), $this->getCurrentDirection());
         }
 
@@ -307,7 +307,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
     public function getCurrentOrder()
     {
         $order = $this->_getData('_current_grid_order');
-        if ($order) {
+        if (is_string($order)) {
             return $order;
         }
 
@@ -319,9 +319,10 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
             $defaultOrder = $keys[0];
         }
 
+        /** @var string $order */
         $order = $this->getRequest()->getParam($this->getOrderVarName());
-        if ($order && isset($orders[$order])) {
-            if ($order == $defaultOrder) {
+        if (is_string($order) && isset($orders[$order])) {
+            if ($order === $defaultOrder) {
                 Mage::getSingleton('catalog/session')->unsSortOrder();
             } else {
                 $this->_memorizeParam('sort_order', $order);
@@ -348,7 +349,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
     public function getCurrentDirection()
     {
         $dir = $this->_getData('_current_grid_direction');
-        if ($dir) {
+        if (is_string($dir)) {
             return $dir;
         }
 
@@ -365,7 +366,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
         }
 
         // validate direction
-        if (!$dir || !in_array($dir, $directions, true)) {
+        if (!is_string($dir) || !in_array($dir, $directions, true)) {
             $dir = $this->_direction;
         }
 
@@ -509,15 +510,17 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
     public function getCurrentMode()
     {
         $mode = $this->_getData('_current_grid_mode');
-        if ($mode) {
+        if (is_string($mode)) {
             return $mode;
         }
 
         $modes = array_keys($this->_availableMode);
+        /** @var string $defaultMode */
         $defaultMode = current($modes);
+        /** @var string $mode */
         $mode = $this->getRequest()->getParam($this->getModeVarName());
-        if ($mode) {
-            if ($mode == $defaultMode) {
+        if (is_string($mode)) {
+            if ($mode === $defaultMode) {
                 Mage::getSingleton('catalog/session')->unsDisplayMode();
             } else {
                 $this->_memorizeParam('display_mode', $mode);
@@ -526,7 +529,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
             $mode = Mage::getSingleton('catalog/session')->getDisplayMode();
         }
 
-        if (!$mode || !isset($this->_availableMode[$mode])) {
+        if (!is_string($mode) || !isset($this->_availableMode[$mode])) {
             $mode = $defaultMode;
         }
 
@@ -564,7 +567,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
      */
     public function setModes($modes)
     {
-        if (!$this->_availableMode) {
+        if ($this->_availableMode === []) {
             $this->_availableMode = $modes;
         }
 
@@ -708,8 +711,8 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
     /**
      * Retrieve available limits for specified view mode
      *
-     * @param  string $mode
-     * @return array
+     * @param  string                $mode
+     * @return array<string, string>
      */
     protected function _getAvailableLimit($mode)
     {
@@ -737,20 +740,20 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
     public function getLimit()
     {
         $limit = $this->_getData('_current_limit');
-        if ($limit) {
+        if (is_string($limit)) {
             return $limit;
         }
 
         $limits = $this->getAvailableLimit();
         $defaultLimit = $this->getDefaultPerPageValue();
-        if (!$defaultLimit || !isset($limits[$defaultLimit])) {
+        if (is_null($defaultLimit) || !isset($limits[$defaultLimit])) {
             $keys = array_keys($limits);
             $defaultLimit = $keys[0];
         }
 
         $limit = $this->getRequest()->getParam($this->getLimitVarName());
-        if ($limit && isset($limits[$limit])) {
-            if ($limit == $defaultLimit) {
+        if (is_string($limit) && isset($limits[$limit])) {
+            if ($limit === $defaultLimit) {
                 Mage::getSingleton('catalog/session')->unsLimitPage();
             } else {
                 $this->_memorizeParam('limit_page', $limit);
@@ -759,7 +762,7 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
             $limit = Mage::getSingleton('catalog/session')->getLimitPage();
         }
 
-        if (!$limit || !isset($limits[$limit])) {
+        if (!is_string($limit) || !isset($limits[$limit])) {
             $limit = $defaultLimit;
         }
 

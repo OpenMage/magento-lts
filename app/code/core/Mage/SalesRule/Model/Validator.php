@@ -162,12 +162,12 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
     /**
      * Get rules collection for current object state
      *
-     * @return Mage_SalesRule_Model_Resource_Rule_Collection
+     * @return iterable<Mage_SalesRule_Model_Rule>|Mage_SalesRule_Model_Resource_Rule_Collection
      */
     protected function _getRules()
     {
         $key = $this->getWebsiteId() . '_' . $this->getCustomerGroupId() . '_' . $this->getCouponCode();
-        return $this->_rules[$key] ?? null;
+        return $this->_rules[$key] ?? [];
     }
 
     /**
@@ -1142,7 +1142,7 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
      *
      * @param  Mage_Sales_Model_Quote_Item_Abstract $item
      * @param  Mage_SalesRule_Model_Rule            $rule
-     * @return int
+     * @return float|int
      */
     protected function _getItemQty($item, $rule)
     {

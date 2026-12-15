@@ -88,8 +88,8 @@ class Mage_CatalogSearch_Model_Fulltext extends Mage_Core_Model_Abstract
      * (1, 2)       => Clean index of product Id=2 and its store view Id=1
      * (null, 2)    => Clean index of all store views of product Id=2
      *
-     * @param  int   $storeId   Store View Id
-     * @param  int   $productId Product Entity Id
+     * @param  int                          $storeId   Store View Id
+     * @param  array<int|string>|int|string $productId Product Entity Id
      * @return $this
      */
     public function cleanIndex($storeId = null, $productId = null)

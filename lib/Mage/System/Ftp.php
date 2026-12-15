@@ -494,9 +494,9 @@ class Mage_System_Ftp
     /**
      * Get directory contents in PHP array
      *
-     * @param  string               $dir
-     * @param  bool                 $recursive
-     * @return array<string, mixed>
+     * @param  string                     $dir
+     * @param  bool                       $recursive
+     * @return list<array<string, mixed>>
      * @throws Exception
      */
     public function ls($dir = '/', $recursive = false)

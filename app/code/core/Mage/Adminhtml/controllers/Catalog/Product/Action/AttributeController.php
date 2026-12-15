@@ -86,7 +86,7 @@ class Mage_Adminhtml_Catalog_Product_Action_AttributeController extends Mage_Adm
                     $data->setData($attributeCode, $value);
                     $attributeName = $attribute->getFrontendLabel();
                     $attribute->getBackend()->validate($data);
-                    if ($attribute->getBackendType() == 'datetime') {
+                    if ($attribute->getBackendType() === 'datetime') {
                         if (!empty($value)) {
                             $filterInput    = new Zend_Filter_LocalizedToNormalized([
                                 'date_format' => $dateFormat,

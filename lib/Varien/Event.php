@@ -79,7 +79,7 @@ class Varien_Event extends Varien_Object
     /**
      * Retrieve event name
      *
-     * @return string
+     * @return null|string
      */
     public function getName()
     {

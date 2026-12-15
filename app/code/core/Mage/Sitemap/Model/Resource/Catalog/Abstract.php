@@ -24,21 +24,21 @@ abstract class Mage_Sitemap_Model_Resource_Catalog_Abstract extends Mage_Core_Mo
     /**
      * Attribute cache
      *
-     * @var array<void>|array{string: array{attribute_id: int, backend_type: string, is_global: bool, table: string}}
+     * @var array<string, array{entity_type_id: int, attribute_id: int, backend_type: string, is_global: bool, table: string}>
      */
     protected $_attributesCache = [];
 
     /**
      * Catalog factory instance
      *
-     * @var Mage_Catalog_Model_Factory|string
+     * @var Mage_Catalog_Model_Factory
      */
     protected $_factory;
 
     /**
      * Initialize factory instance
      *
-     * @param array<void>|array{factory: string} $args
+     * @param array{factory?: Mage_Catalog_Model_Factory} $args
      */
     public function __construct(array $args = [])
     {

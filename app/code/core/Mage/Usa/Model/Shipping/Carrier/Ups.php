@@ -56,7 +56,7 @@ class Mage_Usa_Model_Shipping_Carrier_Ups extends Mage_Usa_Model_Shipping_Carrie
     /**
      * Base currency rate
      *
-     * @var string
+     * @var null|float|int
      */
     protected $_baseCurrencyRate;
 
@@ -145,13 +145,13 @@ class Mage_Usa_Model_Shipping_Carrier_Ups extends Mage_Usa_Model_Shipping_Carrie
         }
 
         $pickup = $request->getUpsPickup() ? $request->getUpsPickup() : $this->getConfigData('pickup');
-        $result->setPickup($this->getCode('pickup', $pickup));
+        $result->setPickup($this->getCode('pickup', (string) $pickup));
 
         $container = $request->getUpsContainer() ? $request->getUpsContainer() : $this->getConfigData('container');
-        $result->setContainer($this->getCode('container', $container));
+        $result->setContainer($this->getCode('container', (string) $container));
 
         $destType = $request->getUpsDestType() ? $request->getUpsDestType() : $this->getConfigData('dest_type');
-        $result->setDestType($this->getCode('dest_type', $destType));
+        $result->setDestType($this->getCode('dest_type', (string) $destType));
 
         if ($request->getOrigCountry()) {
             $origCountry = $request->getOrigCountry();
@@ -326,7 +326,7 @@ class Mage_Usa_Model_Shipping_Carrier_Ups extends Mage_Usa_Model_Shipping_Carrie
     {
         $origin ??= $this->getConfigData('origin_shipment');
 
-        $arr = $this->getCode('originShipment', $origin);
+        $arr = $this->getCode('originShipment', (string) $origin);
         return $arr[$code] ?? false;
     }
 
@@ -779,18 +779,14 @@ XMLRequest;
     /**
      * Get base currency rate
      *
-     * @param  string $code
-     * @return string
+     * @param  string    $code
+     * @return float|int
      */
     protected function _getBaseCurrencyRate($code)
     {
-        if (!$this->_baseCurrencyRate) {
-            $this->_baseCurrencyRate = Mage::getModel('directory/currency')
+        return $this->_baseCurrencyRate ??= Mage::getModel('directory/currency')
                 ->load($code)
-                ->getAnyRate($this->_request->getBaseCurrency()->getCode());
-        }
-
-        return $this->_baseCurrencyRate;
+                ->getAnyRate($this->_request->getBaseCurrency()->getCode()) ?? 0;
     }
 
     /**
@@ -1292,7 +1288,7 @@ XMLAuth;
     public function getAllowedMethods()
     {
         $allowedMethods = explode(',', (string) $this->getConfigData('allowed_methods'));
-        $availableByTypeMethods = $this->getCode('originShipment', $this->getConfigData('origin_shipment'));
+        $availableByTypeMethods = $this->getCode('originShipment', (string) $this->getConfigData('origin_shipment'));
 
         $methods = [];
         foreach ($availableByTypeMethods as $methodCode => $methodData) {

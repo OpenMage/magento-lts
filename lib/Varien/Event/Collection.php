@@ -87,7 +87,7 @@ class Varien_Event_Collection
      */
     public function addEvent(Varien_Event $event)
     {
-        $this->_events[$event->getName()] = $event;
+        $this->_events[$event->getName() ?? ''] = $event;
         return $this;
     }
 

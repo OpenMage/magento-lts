@@ -232,8 +232,8 @@ class Mage_Catalog_Model_Url extends Varien_Object
     /**
      * Returns store root category, uses caching for it
      *
-     * @param  int           $storeId
-     * @return Varien_Object
+     * @param  int                $storeId
+     * @return null|Varien_Object
      */
     public function getStoreRootCategory($storeId)
     {
@@ -316,7 +316,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
      */
     protected function _refreshCategoryRewrites(Varien_Object $category, $parentPath = null, $refreshProducts = true)
     {
-        if ($category->getId() != $this->getStores($category->getStoreId())->getRootCategoryId()) {
+        if ((int) $category->getId() !== $this->getStores($category->getStoreId())->getRootCategoryId()) {
             $locale = Mage::getStoreConfig(Mage_Core_Model_Locale::XML_PATH_DEFAULT_LOCALE, $category->getStoreId());
             $urlKey = $category->getUrlKey() == '' ? $category->getName() : $category->getUrlKey();
             $urlKey = $this->getCategoryModel()->setLocale($locale)->formatUrlKey($urlKey);
@@ -342,11 +342,11 @@ class Mage_Catalog_Model_Url extends Varien_Object
                 $this->getResource()->saveCategoryAttribute($category, 'url_key');
             }
 
-            if ($category->getUrlPath() != $requestPath) {
+            if ($category->getUrlPath() !== $requestPath) {
                 $category->setUrlPath($requestPath);
                 $this->getResource()->saveCategoryAttribute($category, 'url_path');
             }
-        } elseif ($category->getUrlPath() != '') {
+        } elseif ($category->getUrlPath() !== '') {
             $category->setUrlPath('');
             $this->getResource()->saveCategoryAttribute($category, 'url_path');
         }
@@ -370,7 +370,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
      */
     protected function _refreshProductRewrite(Varien_Object $product, Varien_Object $category)
     {
-        if ($category->getId() == $category->getPath()) {
+        if ($category->getId() === $category->getPath()) {
             return $this;
         }
 
@@ -410,7 +410,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
             $this->getResource()->saveProductAttribute($product, 'url_key');
         }
 
-        if ($updateKeys && $product->getUrlPath() != $requestPath) {
+        if ($updateKeys && $product->getUrlPath() !== $requestPath) {
             $product->setUrlPath($requestPath);
             $this->getResource()->saveProductAttribute($product, 'url_path');
         }
@@ -434,9 +434,9 @@ class Mage_Catalog_Model_Url extends Varien_Object
             if (!$products) {
                 if ($firstIteration) {
                     $this->getResource()->deleteCategoryProductStoreRewrites(
-                        $category->getId(),
+                        (int) $category->getId(),
                         [],
-                        $category->getStoreId(),
+                        (int) $category->getStoreId(),
                     );
                 }
 
@@ -445,7 +445,11 @@ class Mage_Catalog_Model_Url extends Varien_Object
 
             // Prepare rewrites for generation
             $rootCategory = $this->getStoreRootCategory($category->getStoreId());
-            $categoryIds = [$category->getId(), $rootCategory->getId()];
+            $categoryIds = [$category->getId()];
+            if (!is_null($rootCategory)) {
+                $categoryIds[] = $rootCategory->getId();
+            }
+
             $this->_rewrites = $this->getResource()->prepareRewrites(
                 $category->getStoreId(),
                 $categoryIds,
@@ -454,7 +458,10 @@ class Mage_Catalog_Model_Url extends Varien_Object
 
             foreach ($products as $product) {
                 // Product always must have rewrite in root category
-                $this->_refreshProductRewrite($product, $rootCategory);
+                if (!is_null($rootCategory)) {
+                    $this->_refreshProductRewrite($product, $rootCategory);
+                }
+
                 $this->_refreshProductRewrite($product, $category);
             }
 
@@ -487,7 +494,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
         }
 
         $category = $this->getResource()->getCategory($categoryId, $storeId);
-        if (!$category) {
+        if (is_null($category)) {
             return $this;
         }
 
@@ -542,7 +549,9 @@ class Mage_Catalog_Model_Url extends Varien_Object
 
             // Create product url rewrites
             foreach ($categories as $category) {
-                $this->_refreshProductRewrite($product, $category);
+                if (!is_null($category)) {
+                    $this->_refreshProductRewrite($product, $category);
+                }
             }
 
             // Remove all other product rewrites created earlier for this store - they're invalid now
@@ -607,7 +616,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
             foreach ($products as $product) {
                 $this->_refreshProductRewrite($product, $this->_categories[$storeRootCategoryId]);
                 foreach ($product->getCategoryIds() as $categoryId) {
-                    if ($categoryId != $storeRootCategoryId && isset($this->_categories[$categoryId])) {
+                    if ($categoryId !== $storeRootCategoryId && isset($this->_categories[$categoryId])) {
                         if (!str_starts_with($this->_categories[$categoryId]['path'], $storeRootCategoryPath . '/')) {
                             continue;
                         }

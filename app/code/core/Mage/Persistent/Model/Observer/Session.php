@@ -39,6 +39,7 @@ class Mage_Persistent_Model_Observer_Session
 
         // Check if session is wrong or not exists, so create new session
         if (!$sessionModel->getId() || ($sessionModel->getCustomerId() != $customer->getId())) {
+            /** @var Mage_Persistent_Model_Session $sessionModel */
             $sessionModel = Mage::getModel('persistent/session')
                 ->setLoadExpired()
                 ->loadByCustomerId($customer->getId());

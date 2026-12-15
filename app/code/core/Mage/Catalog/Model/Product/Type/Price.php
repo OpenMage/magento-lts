@@ -22,7 +22,7 @@ class Mage_Catalog_Model_Product_Type_Price
      * Default action to get price of product
      *
      * @param  Mage_Catalog_Model_Product $product
-     * @return float|int|string
+     * @return float
      */
     public function getPrice($product)
     {
@@ -360,8 +360,8 @@ class Mage_Catalog_Model_Product_Type_Price
      *
      * @param  float            $basePrice
      * @param  float            $specialPrice
-     * @param  string           $specialPriceFrom
-     * @param  string           $specialPriceTo
+     * @param  null|string      $specialPriceFrom
+     * @param  null|string      $specialPriceTo
      * @param  null|false|float $rulePrice
      * @param  mixed            $wId
      * @param  mixed            $gId
@@ -391,6 +391,8 @@ class Mage_Catalog_Model_Product_Type_Price
             $gId = $gId->getId();
         }
 
+        /** @var int $gId */
+
         $finalPrice = self::calculateSpecialPrice($finalPrice, $specialPrice, $specialPriceFrom, $specialPriceTo, $sId);
 
         if ($rulePrice === false) {
@@ -411,11 +413,11 @@ class Mage_Catalog_Model_Product_Type_Price
     /**
      * Calculate and apply special price
      *
-     * @param  float  $finalPrice
-     * @param  float  $specialPrice
-     * @param  string $specialPriceFrom
-     * @param  string $specialPriceTo
-     * @param  mixed  $store
+     * @param  float       $finalPrice
+     * @param  float       $specialPrice
+     * @param  null|string $specialPriceFrom
+     * @param  null|string $specialPriceTo
+     * @param  mixed       $store
      * @return float
      */
     public static function calculateSpecialPrice(

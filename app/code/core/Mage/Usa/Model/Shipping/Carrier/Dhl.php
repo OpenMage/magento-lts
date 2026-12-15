@@ -482,6 +482,7 @@ class Mage_Usa_Model_Shipping_Carrier_Dhl extends Mage_Usa_Model_Shipping_Carrie
             return;
         }
 
+        /** @var string $request */
         $request = $xml->asXML();
         $request = mb_convert_encoding($request, 'UTF-8', 'ISO-8859-1');
 
@@ -896,7 +897,7 @@ class Mage_Usa_Model_Shipping_Carrier_Dhl extends Mage_Usa_Model_Shipping_Carrie
         * DHL can return with empty result and success code
         * we need to make sure there is shipping estimate and code
         */
-        if ($desc && $totalEstimate) {
+        if ($desc !== null && $totalEstimate !== null) {
             $service = (string) $shipXml->EstimateDetail->Service->Code;
             $description = (string) $shipXml->EstimateDetail->ServiceLevelCommitment->Desc;
             if ($service === 'E') {

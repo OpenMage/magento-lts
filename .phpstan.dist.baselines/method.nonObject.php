@@ -877,11 +877,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Shipment/Packaging.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getMethod() on string|Varien_Object.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Shipment/Packaging.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getQtyOrdered() on Mage_Sales_Model_Order_Item|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Shipment/Packaging.php',
@@ -2382,16 +2377,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method setConfig() on object|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method setProduct() on object|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getApplyTo() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Abstract.php',
@@ -2793,11 +2778,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getRootCategoryPath() on array<Mage_Core_Model_Store>|Mage_Core_Model_Store.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getUrlPath() on Varien_Object|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
 ];
@@ -3472,21 +3452,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isAdmin() on Mage_Core_Model_Store|string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isAdminUrlSecure() on Mage_Core_Model_Store|string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isFrontUrlSecure() on Mage_Core_Model_Store|string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method asArray() on Mage_Core_Model_Config_Element|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Email/Template.php',
@@ -3750,46 +3715,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setTitle() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Form/Register.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsRequired() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Dob.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsVisible() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Dob.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsRequired() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Gender.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsVisible() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Gender.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsRequired() on Mage_Customer_Model_Attribute|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Name.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsVisible() on Mage_Customer_Model_Attribute|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Name.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsRequired() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Taxvat.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getIsVisible() on Mage_Customer_Model_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Taxvat.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getBlockClassName() on Mage_Core_Model_Config|null.',
@@ -5002,11 +4927,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method save() on Mage_Sales_Model_Order_Status_History|string.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method save() on Mage_Sales_Model_Order|null.',
     'count' => 7,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
@@ -5178,16 +5098,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Quote/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Quote/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Report/Product/Viewed.php',
 ];
@@ -5195,16 +5105,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Report/Product/Viewed.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Review/Customer/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Review/Customer/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method appendChild() on DOMElement|null.',
@@ -5405,11 +5305,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method select() on Varien_Db_Adapter_Interface|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Entity/Sale/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getChildrenIds() on Mage_Catalog_Model_Product_Type_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Observer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getStoresConfigByPath() on Mage_Core_Model_Config|null.',
@@ -5708,16 +5603,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Billing/Agreement/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Billing/Agreement/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
     'count' => 5,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Report/Bestsellers.php',
 ];
@@ -5777,11 +5662,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getCarrierCode() on string|Varien_Object.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getCity() on Mage_Sales_Model_Order_Address|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
@@ -5814,11 +5694,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getLastname() on Mage_Sales_Model_Order_Address|false.',
     'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getMethod() on string|Varien_Object.',
-    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
 ];
 $ignoreErrors[] = [
@@ -5865,16 +5740,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getBlockClassName() on Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/controllers/TrackingController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getCategoryUrlRewriteHelper() on Mage_Catalog_Model_Factory|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getProductUrlRewriteHelper() on Mage_Catalog_Model_Factory|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Product.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getCurrentMode() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
@@ -6735,11 +6600,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getSelectedMethodCode() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/onepage/payment.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getSource() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/gender.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getMessage() on string.',

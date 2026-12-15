@@ -93,7 +93,7 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
     #[Override]
     protected function _getDefaultSourceModel()
     {
-        if ($this->getAttributeCode() == 'store_id') {
+        if ($this->getAttributeCode() === 'store_id') {
             return 'eav/entity_attribute_source_store';
         }
 
@@ -166,7 +166,7 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
         $defaultValue   = $this->getDefaultValue();
         $hasDefaultValue = ((string) $defaultValue !== '');
 
-        if ($this->getBackendType() == 'decimal' && $hasDefaultValue) {
+        if ($this->getBackendType() === 'decimal' && $hasDefaultValue) {
             $locale = Mage::app()->getLocale()->getLocaleCode();
             if (!Zend_Locale_Format::isNumber($defaultValue, ['locale' => $locale])) {
                 throw Mage::exception('Mage_Eav', Mage::helper('eav')->__('Invalid default decimal value'));
@@ -182,7 +182,7 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
             }
         }
 
-        if ($this->getBackendType() == 'datetime') {
+        if ($this->getBackendType() === 'datetime') {
             if (!$this->getBackendModel()) {
                 $this->setBackendModel('eav/entity_attribute_backend_datetime');
             }
@@ -203,7 +203,7 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
             }
         }
 
-        if ($this->getBackendType() == 'gallery' && !$this->getBackendModel()) {
+        if ($this->getBackendType() === 'gallery' && !$this->getBackendModel()) {
             $this->setBackendModel('eav/entity_attribute_backend_media');
         }
 

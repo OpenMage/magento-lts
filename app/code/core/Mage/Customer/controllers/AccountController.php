@@ -932,7 +932,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
     }
 
     /**
-     * @return false|string
+     * @return null|int|string
      */
     protected function getCustomerId()
     {
@@ -944,7 +944,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
                 ->addFieldToFilter('rp_customer_id', $customerId);
             $customerId = count($customerCollection) === 1
                 ? $customerCollection->getFirstItem()->getId()
-                : false;
+                : null;
         }
 
         return $customerId;

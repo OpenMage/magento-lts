@@ -115,6 +115,7 @@ class Mage_Core_Controller_Front_Action extends Mage_Core_Controller_Varien_Acti
             }
 
             if ($content['type'] == 'filename') {
+                clearstatcache();
                 $isFile         = true;
                 $file           = $content['value'];
                 $contentLength  = filesize($file);
@@ -131,7 +132,7 @@ class Mage_Core_Controller_Front_Action extends Mage_Core_Controller_Varien_Acti
             ->setHeader('Last-Modified', Mage::helper('core/clock')->format('r'));
 
         if (!is_null($content)) {
-            if ($isFile) {
+            if ($isFile && is_string($file)) {
                 $this->getResponse()->clearBody();
                 $this->getResponse()->sendHeaders();
 
@@ -147,7 +148,7 @@ class Mage_Core_Controller_Front_Action extends Mage_Core_Controller_Varien_Acti
                 }
 
                 $ioAdapter->streamClose();
-                if (!empty($content['rm'])) {
+                if (is_array($content) && !empty($content['rm'])) {
                     $ioAdapter->rm($file);
                 }
 

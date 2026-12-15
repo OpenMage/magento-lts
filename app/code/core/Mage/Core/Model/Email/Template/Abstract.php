@@ -14,6 +14,8 @@ use Pelago\Emogrifier\CssInliner;
  *
  * @package    Mage_Core
  *
+ * @phpstan-import-type ConfigStoreId from Mage
+ *
  * @method string getInlineCssFile()
  * @method string getTemplateStyles()
  * @method string getTemplateText()
@@ -100,7 +102,7 @@ abstract class Mage_Core_Model_Email_Template_Abstract extends Mage_Core_Model_T
      * Return logo URL for emails
      * Take logo from skin if custom logo is undefined
      *
-     * @param  int|Mage_Core_Model_Store|string $store
+     * @param  ConfigStoreId $store
      * @return string
      */
     protected function _getLogoUrl($store)
@@ -121,7 +123,7 @@ abstract class Mage_Core_Model_Email_Template_Abstract extends Mage_Core_Model_T
     /**
      * Return logo alt for emails
      *
-     * @param  int|Mage_Core_Model_Store|string $store
+     * @param  ConfigStoreId $store
      * @return string
      */
     protected function _getLogoAlt($store)
@@ -138,8 +140,8 @@ abstract class Mage_Core_Model_Email_Template_Abstract extends Mage_Core_Model_T
     /**
      * Add variables that are used by transactional emails and newsletter emails
      *
-     * @param  array $variables
-     * @param  int   $storeId
+     * @param  array         $variables
+     * @param  ConfigStoreId $storeId
      * @return array
      */
     protected function _addEmailVariables($variables, $storeId)

@@ -140,7 +140,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
 
         $destinationDir = $destination ?? $this->_fileSrcPath;
 
-        if (!is_writable($destinationDir)) {
+        if (!is_writable($destinationDir) && is_string($destination)) {
             try {
                 $ioFile = new Varien_Io_File();
                 $ioFile->mkdir($destination);

@@ -1667,11 +1667,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Router/Standard.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Core_Controller_Varien_Router_Standard::$_routes has no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Router/Standard.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Core_Exception::$_messages has no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Exception.php',
@@ -2005,11 +2000,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Customer_Model_Convert_Adapter_Customer::$_websites has no type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Customer_Model_Convert_Parser_Customer::$_attributes has no type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Customer_Model_Convert_Parser_Customer::$_customerAddressModel has no type specified.',

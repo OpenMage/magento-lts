@@ -24,7 +24,7 @@ abstract class Mage_Sales_Model_Api2_Order_Comment_Rest extends Mage_Sales_Model
     /**
      * Get sales order comments
      *
-     * @return array
+     * @return array<mixed>
      */
     protected function _retrieveCollection()
     {

@@ -105,9 +105,11 @@ class Mage_Catalog_Model_Api2_Product_Image_Rest_Admin_V1 extends Mage_Catalog_M
             }
         }
 
-        if (!$imageId) {
+        if (is_null($imageId)) {
             $this->_critical('Unknown error during image save', Mage_Api2_Model_Server::HTTP_INTERNAL_ERROR);
         }
+
+        /** @var int $imageId */
 
         return $imageId;
     }
