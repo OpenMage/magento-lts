@@ -52,6 +52,7 @@ final class RestTest extends OpenMageTest
                 ->setValue(Mage::getConfig(), $this->originalClassNameCache);
             $this->originalClassNameCache = null;
         }
+
         RestTestProductCollectionStub::$instances = [];
         parent::tearDown();
     }
