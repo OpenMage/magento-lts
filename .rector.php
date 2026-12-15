@@ -47,8 +47,6 @@ try {
             typeDeclarations: false,
             privatization: true,
             naming: false,
-            instanceOf: true,
-            earlyReturn: true,
             carbon: true,
             rectorPreset: true,
             phpunitCodeQuality: true,

@@ -308,7 +308,7 @@ class Varien_Db_Ddl_Table
     public function addColumn($name, $type, $size = null, $options = [], $comment = null)
     {
         $position           = count($this->_columns);
-        $default            = false;
+        $default            = null;
         $nullable           = true;
         $length             = null;
         $scale              = null;
