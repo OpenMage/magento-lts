@@ -110,7 +110,7 @@ if ($_product->getPriceType() == 1) {
             <?php endif ?>
             </p>
         <?php else: ?>
-            <?php if ($_minimalPriceTax != $_maximalPriceTax): ?>
+            <?php if ($_minimalPriceTax !== $_maximalPriceTax): ?>
             <p class="price-from">
                 <span class="price-label"><?php echo $this->__('From') ?>:</span>
                 <?php if ($this->displayBothPrices()): ?>

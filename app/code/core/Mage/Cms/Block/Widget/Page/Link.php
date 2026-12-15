@@ -67,7 +67,7 @@ class Mage_Cms_Block_Widget_Page_Link extends Mage_Core_Block_Html_Link implemen
         if (!is_null($this->_title)) {
             return $this->_title;
         }
-        
+
         $this->_title = '';
         if ($this->getDataByKey('title') !== null) {
             // compare to null used here bc user can specify blank title

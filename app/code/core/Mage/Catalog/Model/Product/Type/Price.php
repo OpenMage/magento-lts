@@ -417,7 +417,7 @@ class Mage_Catalog_Model_Product_Type_Price
      * @param  float       $specialPrice
      * @param  null|string $specialPriceFrom
      * @param  null|string $specialPriceTo
-     * @param  mixed  $store
+     * @param  mixed       $store
      * @return float
      */
     public static function calculateSpecialPrice(

@@ -124,7 +124,7 @@ class Mage_Paypal_Model_Payment_Transaction extends Mage_Core_Model_Abstract
             Mage::throwException(Mage::helper('paypal')->__('Payment transactions disallow storing objects.'));
         }
 
-        /** @var array<mixed>|null $info */
+        /** @var null|array<mixed> $info */
         $info = $this->_getData('additional_information');
         if (!is_array($info)) {
             $info = [];

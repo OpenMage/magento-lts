@@ -13,7 +13,7 @@
  * @package    Mage_Customer
  *
  * @method false|Mage_Customer_Model_Attribute getAttribute(int|Mage_Core_Model_Config_Element|Mage_Eav_Model_Entity_Attribute_Abstract|string $attribute)
- * @method $this setStore(int $storeId)
+ * @method $this                               setStore(int $storeId)
  */
 class Mage_Customer_Model_Resource_Customer extends Mage_Eav_Model_Entity_Abstract
 {

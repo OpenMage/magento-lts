@@ -63,7 +63,7 @@ class Mage_Paypal_Model_Ipn
     /**
      * IPN request data getter
      *
-     * @param  string            $key
+     * @param  string                               $key
      * @return ($key is null ? array : null|string)
      */
     public function getRequestData($key = null)
@@ -369,7 +369,7 @@ class Mage_Paypal_Model_Ipn
      */
     protected function _registerRecurringProfilePaymentCapture()
     {
-        $price = floatval($this->getRequestData('mc_gross')) - floatval($this->getRequestData('tax')) - floatval($this->getRequestData('shipping'));
+        $price = (float) ($this->getRequestData('mc_gross')) - (float) ($this->getRequestData('tax')) - (float) ($this->getRequestData('shipping'));
         $productItemInfo = new Varien_Object();
         $type = trim($this->getRequestData('period_type') ?? '');
         if ($type === 'Trial') {
@@ -425,7 +425,7 @@ class Mage_Paypal_Model_Ipn
             ->setShouldCloseParentTransaction($this->getRequestData('auth_status') === 'Completed')
             ->setIsTransactionClosed(0)
             ->registerCaptureNotification(
-                floatval($this->getRequestData('mc_gross')) > 0,
+                (float) ($this->getRequestData('mc_gross')) > 0,
                 $skipFraudDetection && !is_null($parentTransactionId),
             );
         $this->_order->save();

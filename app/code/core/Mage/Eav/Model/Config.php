@@ -72,7 +72,7 @@ class Mage_Eav_Model_Config
 
     /**
      * Special local cache for default attributes to avoid re-hydrating them
-     * @var array<array<array<Mage_Eav_Model_Entity_Attribute_Abstract|false>>>
+     * @var array<array<array<false|Mage_Eav_Model_Entity_Attribute_Abstract>>>
      */
     protected $_defaultAttributes = [];
 

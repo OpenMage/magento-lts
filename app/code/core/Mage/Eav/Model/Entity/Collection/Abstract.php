@@ -1533,7 +1533,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     /**
      * Retrieve array of attributes
      *
-     * @param  array $arrRequiredFields
+     * @param  array        $arrRequiredFields
      * @return array<mixed>
      * @phpstan-ignore method.childReturnType
      */

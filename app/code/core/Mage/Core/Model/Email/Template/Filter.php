@@ -136,7 +136,7 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
      * Getter
      * if $_storeId is null return Design store id
      *
-     * @return int|null
+     * @return null|int
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */

@@ -62,7 +62,7 @@ class Mage_Sales_Model_Order_Config extends Mage_Core_Model_Config_Base
      * Retrieve default status for state
      *
      * @param  string       $state
-     * @return string|false
+     * @return false|string
      */
     public function getStateDefaultStatus($state)
     {

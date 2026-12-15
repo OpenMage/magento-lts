@@ -14,7 +14,7 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * Customer model
  *
  * @package    Mage_Customer
- * 
+ *
  * @phpstan-import-type ConfigStoreId from Mage
  *
  * @method Mage_Customer_Model_Resource_Customer            _getResource()

@@ -17,7 +17,7 @@ class Mage_CatalogInventory_Block_Adminhtml_Form_Field_Customergroup extends Mag
     /**
      * Customer groups cache
      *
-     * @var null|array
+     * @var null|array<string>
      */
     private $_customerGroups;
 
@@ -31,8 +31,8 @@ class Mage_CatalogInventory_Block_Adminhtml_Form_Field_Customergroup extends Mag
     /**
      * Retrieve allowed customer groups
      *
-     * @param  int          $groupId return name by customer group id
-     * @return array|string
+     * @param  int                                              $groupId return name by customer group id
+     * @return ($groupId is null ? array<string> : null|string)
      */
     protected function _getCustomerGroups($groupId = null)
     {

@@ -19,7 +19,7 @@ class Mage_ConfigurableSwatches_Helper_Productlist extends Mage_Core_Helper_Abst
     /**
      * ID of attribute to be used for swatches on product listing
      *
-     * @var null|false|string
+     * @var null|string
      */
     protected $_swatchAttributeId = null;
 

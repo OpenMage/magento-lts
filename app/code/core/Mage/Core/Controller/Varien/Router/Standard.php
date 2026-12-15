@@ -406,7 +406,7 @@ class Mage_Core_Controller_Varien_Router_Standard extends Mage_Core_Controller_V
     }
 
     /**
-     * @param  string           $frontName
+     * @param  string       $frontName
      * @return false|string
      * @phpstan-ignore method.childReturnType
      */

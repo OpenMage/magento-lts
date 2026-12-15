@@ -406,7 +406,7 @@ abstract class Mage_Eav_Model_Attribute_Data_Abstract
     /**
      * Validate data
      *
-     * @param  array|string        $value
+     * @param  null|array<mixed>|bool|string $value
      * @return array|true
      * @throws Mage_Core_Exception
      */
@@ -415,7 +415,7 @@ abstract class Mage_Eav_Model_Attribute_Data_Abstract
     /**
      * Export attribute value to entity model
      *
-     * @param  array|string $value
+     * @param  array<mixed>|bool|string $value
      * @return $this
      */
     abstract public function compactValue($value);
@@ -423,7 +423,7 @@ abstract class Mage_Eav_Model_Attribute_Data_Abstract
     /**
      * Restore attribute value from SESSION to entity model
      *
-     * @param  array|string $value
+     * @param  array<mixed>|bool|string $value
      * @return $this
      */
     abstract public function restoreValue($value);

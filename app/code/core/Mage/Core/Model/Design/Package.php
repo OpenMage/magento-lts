@@ -11,7 +11,7 @@ use Monolog\Level;
 
 /**
  * @package    Mage_Core
- * 
+ *
  * @phpstan-import-type ConfigStoreId from Mage
  */
 class Mage_Core_Model_Design_Package

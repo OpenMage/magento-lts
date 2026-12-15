@@ -603,7 +603,7 @@ class Mage_Catalog_Model_Product_Option_Type_File extends Mage_Catalog_Model_Pro
             }
 
             $urlRoute = empty($value['url']['route']) ? '' : $value['url']['route'];
-            $urlParams = empty($value['url']['params']) ? '' : $value['url']['params'];
+            $urlParams = empty($value['url']['params']) ? [] : $value['url']['params'];
             $title = empty($value['title']) ? '' : $value['title'];
 
             return sprintf(

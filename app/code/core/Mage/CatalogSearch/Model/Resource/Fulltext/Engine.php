@@ -93,9 +93,9 @@ class Mage_CatalogSearch_Model_Resource_Fulltext_Engine extends Mage_Core_Model_
     /**
      * Remove entity data from fulltext search table
      *
-     * @param  int    $storeId
-     * @param  int    $entityId
-     * @param  string $entity   'product'|'cms'
+     * @param  int                          $storeId
+     * @param  array<int|string>|int|string $entityId
+     * @param  string                       $entity   'product'|'cms'
      * @return $this
      */
     public function cleanIndex($storeId = null, $entityId = null, $entity = 'product')

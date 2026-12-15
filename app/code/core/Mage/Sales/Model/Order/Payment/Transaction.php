@@ -463,7 +463,7 @@ class Mage_Sales_Model_Order_Payment_Transaction extends Mage_Core_Model_Abstrac
         }
 
         /**
-         * @var array<mixed>|null $info
+         * @var null|array<mixed> $info
          */
         $info = $this->_getData('additional_information');
         if (!is_array($info)) {

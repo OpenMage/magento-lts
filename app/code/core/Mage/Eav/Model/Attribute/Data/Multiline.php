@@ -34,7 +34,7 @@ class Mage_Eav_Model_Attribute_Data_Multiline extends Mage_Eav_Model_Attribute_D
      * Validate data
      * Return true or array of errors
      *
-     * @param  array|string $value
+     * @param  null|array<mixed>|bool|string $value
      * @return array|bool
      */
     #[Override]
@@ -97,7 +97,7 @@ class Mage_Eav_Model_Attribute_Data_Multiline extends Mage_Eav_Model_Attribute_D
     /**
      * Restore attribute value from SESSION to entity model
      *
-     * @param  array|string                       $value
+     * @param  array<mixed>|bool|string           $value
      * @return Mage_Eav_Model_Attribute_Data_Text
      */
     #[Override]

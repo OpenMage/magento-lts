@@ -932,7 +932,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
     }
 
     /**
-     * @return int|string|null
+     * @return null|int|string
      */
     protected function getCustomerId()
     {

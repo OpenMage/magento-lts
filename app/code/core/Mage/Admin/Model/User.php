@@ -700,7 +700,7 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
      * Validate password against current user password
      * Returns TRUE or array of errors.
      *
-     * @param  null|string $password
+     * @param  null|string        $password
      * @return array<string>|true
      * @throws Exception
      */

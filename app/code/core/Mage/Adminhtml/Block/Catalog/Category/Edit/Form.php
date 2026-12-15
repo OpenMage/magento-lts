@@ -11,7 +11,7 @@
  * Category edit block
  *
  * @package    Mage_Adminhtml
- * 
+ *
  * @method string getHeader()
  */
 class Mage_Adminhtml_Block_Catalog_Category_Edit_Form extends Mage_Adminhtml_Block_Catalog_Category_Abstract

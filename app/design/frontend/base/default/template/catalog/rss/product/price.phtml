@@ -57,7 +57,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
         <?php $_finalPriceInclTax = $_taxHelper->getPrice($_product, $_convertedFinalPrice, true) ?>
         <?php $_weeeDisplayType = $_weeeHelper->getPriceDisplayType(); ?>
 
-        <?php if ($_finalPrice == $_price): ?>
+        <?php if ($_finalPrice === $_price): ?>
             <?php if ($this->helper('tax')->displayBothPrices()): ?>
                 <?php if ($_weeeTaxAmount && Mage::helper('weee')->typeOfDisplay($_product, 0)): // including ?>
                     <span class="price-excluding-tax">
@@ -133,7 +133,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
                     <span class="price-excluding-tax">
                     <span class="label"><?php echo Mage::helper('tax')->__('Excl. Tax:') ?></span>
                     <span class="price" id="price-excluding-tax-<?php echo $_id ?><?php echo $this->getIdSuffix() ?>">
-                       <?php if ($_finalPrice == $_price): ?>
+                       <?php if ($_finalPrice === $_price): ?>
                            <?php echo $_coreHelper->formatPrice($_price, false) ?>
                        <?php else: ?>
                            <?php echo $_coreHelper->formatPrice($_finalPrice, false) ?>
@@ -191,7 +191,7 @@ $_specialPriceStoreLabel = $this->getProductAttribute('special_price')->getStore
                           id="product-price-weee-<?php echo $_id ?><?php echo $this->getIdSuffix() ?>"><?php echo Mage::helper('core')::currency($_price + $weeeAmountToDisplay, true, true) ?></span>
                 <?php else: ?>
                     <span class="regular-price" id="product-price-<?php echo $_id ?><?php echo $this->getIdSuffix() ?>">
-                    <?php if ($_finalPrice == $_price): ?>
+                    <?php if ($_finalPrice === $_price): ?>
                         <?php echo $_coreHelper->formatPrice($_price, true) ?>
                     <?php else: ?>
                         <?php echo $_coreHelper->formatPrice($_finalPrice, true) ?>
