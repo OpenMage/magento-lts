@@ -233,7 +233,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
      * Returns store root category, uses caching for it
      *
      * @param  int                              $storeId
-     * @return null|Mage_Catalog_Model_Category
+     * @return null|Varien_Object
      */
     public function getStoreRootCategory($storeId)
     {
@@ -314,7 +314,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
      * @return $this
      * @throws Mage_Core_Exception
      */
-    protected function _refreshCategoryRewrites(Mage_Catalog_Model_Category $category, $parentPath = null, $refreshProducts = true)
+    protected function _refreshCategoryRewrites(Varien_Object $category, $parentPath = null, $refreshProducts = true)
     {
         if ((int) $category->getId() !== $this->getStores($category->getStoreId())->getRootCategoryId()) {
             $locale = Mage::getStoreConfig(Mage_Core_Model_Locale::XML_PATH_DEFAULT_LOCALE, $category->getStoreId());
@@ -368,7 +368,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
      * @return $this
      * @throws Mage_Core_Exception
      */
-    protected function _refreshProductRewrite(Varien_Object $product, Mage_Catalog_Model_Category $category)
+    protected function _refreshProductRewrite(Varien_Object $product, Varien_Object $category)
     {
         if ($category->getId() === $category->getPath()) {
             return $this;
@@ -424,7 +424,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
      * @return $this
      * @throws Mage_Core_Exception
      */
-    protected function _refreshCategoryProductRewrites(Mage_Catalog_Model_Category $category)
+    protected function _refreshCategoryProductRewrites(Varien_Object $category)
     {
         $originalRewrites = $this->_rewrites;
         $lastEntityId = 0;

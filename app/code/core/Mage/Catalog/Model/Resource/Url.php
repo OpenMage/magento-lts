@@ -329,7 +329,7 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
      * @param  string $attributeCode
      * @return $this
      */
-    public function saveCategoryAttribute(Mage_Catalog_Model_Category $category, $attributeCode)
+    public function saveCategoryAttribute(Varien_Object $category, $attributeCode)
     {
         $adapter = $this->_getWriteAdapter();
         if (!isset($this->_categoryAttributes[$attributeCode])) {
@@ -831,9 +831,9 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
     /**
      * Retrieve category children data objects
      *
-     * @return Mage_Catalog_Model_Category
+     * @return Varien_Object
      */
-    public function loadCategoryChilds(Mage_Catalog_Model_Category $category)
+    public function loadCategoryChilds(Varien_Object $category)
     {
         if ($category->getId() === null || $category->getStoreId() === null) {
             return $category;
