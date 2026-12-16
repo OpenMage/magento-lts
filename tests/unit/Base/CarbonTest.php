@@ -22,10 +22,10 @@ final class CarbonTest extends TestCase
      */
     public function testDate(): void
     {
-        $timestamp = mktime(0, 0, 0, 1, 2, random_int(2006, 2007));
+        $timestamp = (int) mktime(0, 0, 0, 1, 2, random_int(2006, 2007));
         self::assertSame(
-            date(Varien_Date::DATETIME_PHP_FORMAT, $timestamp),
-            Carbon::createFromTimestamp($timestamp)->format(Varien_Date::DATETIME_PHP_FORMAT),
+            gmdate(Varien_Date::DATETIME_PHP_FORMAT, $timestamp),
+            Carbon::createFromTimestamp($timestamp, 'UTC')->format(Varien_Date::DATETIME_PHP_FORMAT),
         );
     }
 
