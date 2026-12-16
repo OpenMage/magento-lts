@@ -152,7 +152,7 @@ class Mage_Log_Model_Aggregation extends Mage_Core_Model_Abstract
     {
         $out = $date;
         if (is_numeric($date)) {
-            return Carbon::createFromTimestamp($date)->format(Varien_Date::DATETIME_PHP_FORMAT);
+            return Carbon::createFromTimestamp($date, 'UTC')->format(Varien_Date::DATETIME_PHP_FORMAT);
         }
 
         return $out;
@@ -178,6 +178,6 @@ class Mage_Log_Model_Aggregation extends Mage_Core_Model_Abstract
      */
     private function _round($date)
     {
-        return Carbon::createFromTimestamp($this->_timestamp($date))->format('Y-m-d H:00:00');
+        return Carbon::createFromTimestamp($this->_timestamp($date), 'UTC')->format('Y-m-d H:00:00');
     }
 }
