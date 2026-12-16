@@ -25,6 +25,10 @@ class Mage_Customer_Model_Attribute_Data_Postcode extends Mage_Eav_Model_Attribu
     #[Override]
     public function validateValue($value)
     {
+        if (is_string($value) && Mage_Core_Helper_Validate::hasBidiControl($value)) {
+            return [Mage::helper('core')->__('Please enter a valid zip code.')];
+        }
+
         $countryId      = $this->getExtractedData('country_id');
         $optionalZip    = Mage::helper('directory')->getCountriesWithOptionalZip();
         if (!in_array($countryId, $optionalZip)) {
