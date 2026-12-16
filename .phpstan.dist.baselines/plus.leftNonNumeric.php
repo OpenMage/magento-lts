@@ -27,11 +27,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Stock/Item.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only numeric types are allowed in +, int<0, max>|false given on the left side.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Http.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only numeric types are allowed in +, int|false given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Locale.php',

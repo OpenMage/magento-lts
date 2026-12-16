@@ -380,7 +380,7 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
      */
     public function unsubscribe()
     {
-        if ($this->hasCheckCode() && $this->getCode() != $this->getCheckCode()) {
+        if ($this->hasCheckCode() && !hash_equals((string) $this->getCode(), (string) $this->getCheckCode())) {
             Mage::throwException(Mage::helper('newsletter')->__('Invalid subscription confirmation code.'));
         }
 
@@ -484,7 +484,7 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
      */
     public function confirm($code)
     {
-        if ($this->getCode() == $code) {
+        if (hash_equals((string) $this->getCode(), (string) $code)) {
             $this->setStatus(self::STATUS_SUBSCRIBED)
                 ->setIsStatusChanged(true)
                 ->save();

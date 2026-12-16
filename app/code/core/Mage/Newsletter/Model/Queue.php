@@ -103,7 +103,7 @@ class Mage_Newsletter_Model_Queue extends Mage_Core_Model_Template
      */
     public function validate(): void
     {
-        if (trim((string) $this->getNewsletterSenderName()) === '') {
+        if ($this->getValidationHelper()->validateEmailSenderName($this->getNewsletterSenderName())->count() > 0) {
             Mage::throwException(Mage::helper('newsletter')->__('Please enter a sender name.'));
         }
 
