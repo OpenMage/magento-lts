@@ -58,7 +58,7 @@ final class GraphTest extends OpenMageTest
     #[RunInSeparateProcess]
     public function testThreeMonthChartSumsDailyRowsPerWeek(): void
     {
-        $subject = $this->generateChart('3m', 'UTC', '2026-07-01', '2026-10-01', self::dailyRows('2026-07-01', 92, 1, 2));
+        $subject = $this->generateChart('3m', 'UTC', '2026-07-01', '2026-10-01', $this->dailyRows('2026-07-01', 92, 1, 2));
 
         self::assertSame(array_merge(array_fill(0, 13, 7.0), [1.0]), $this->chartData($subject));
         self::assertSame(array_merge(array_fill(0, 13, 14.0), [2.0]), $subject->getSeries('total'));
@@ -71,7 +71,7 @@ final class GraphTest extends OpenMageTest
     #[RunInSeparateProcess]
     public function testSixMonthChartSumsDailyRowsPerWeek(): void
     {
-        $subject = $this->generateChart('6m', 'UTC', '2026-04-01', '2026-10-01', self::dailyRows('2026-04-01', 183, 1, 2));
+        $subject = $this->generateChart('6m', 'UTC', '2026-04-01', '2026-10-01', $this->dailyRows('2026-04-01', 183, 1, 2));
 
         self::assertSame(array_merge(array_fill(0, 26, 7.0), [1.0]), $this->chartData($subject));
         self::assertSame(array_merge(array_fill(0, 26, 14.0), [2.0]), $subject->getSeries('total'));
@@ -96,7 +96,7 @@ final class GraphTest extends OpenMageTest
     #[RunInSeparateProcess]
     public function testThreeMonthChartKeepsWeeksWholeAcrossDaylightSavingChange(): void
     {
-        $subject = $this->generateChart('3m', 'Europe/Berlin', '2026-10-01', '2027-01-01', self::dailyRows('2026-10-01', 92, 1, 2));
+        $subject = $this->generateChart('3m', 'Europe/Berlin', '2026-10-01', '2027-01-01', $this->dailyRows('2026-10-01', 92, 1, 2));
 
         self::assertSame(92.0, array_sum($this->chartData($subject)));
         self::assertSame(184.0, array_sum($subject->getSeries('total')));
@@ -109,7 +109,7 @@ final class GraphTest extends OpenMageTest
     #[RunInSeparateProcess]
     public function testSevenDayAndOneYearChartsKeepTheirBuckets(): void
     {
-        $week = $this->generateChart('7d', 'UTC', '2026-07-01', '2026-07-08', self::dailyRows('2026-07-01', 7, 1, 2));
+        $week = $this->generateChart('7d', 'UTC', '2026-07-01', '2026-07-08', $this->dailyRows('2026-07-01', 7, 1, 2));
         self::assertSame(array_fill(0, 7, 1.0), $this->chartData($week));
 
         $year = $this->generateChart('1y', 'UTC', '2026-01-01', '2027-01-01', [['2026-03', 4, 0], ['2026-11', 5, 0]]);
@@ -160,7 +160,7 @@ final class GraphTest extends OpenMageTest
     /**
      * @return list<array{0: string, 1: int, 2: int}>
      */
-    private static function dailyRows(string $start, int $days, int $orders, int $total): array
+    private function dailyRows(string $start, int $days, int $orders, int $total): array
     {
         $rows = [];
         $day = new DateTimeImmutable($start);
@@ -179,7 +179,7 @@ final class GraphTest extends OpenMageTest
         /** @var list<float|int> $data */
         $data = json_decode($subject->getChartData(), true);
 
-        return array_map('floatval', $data);
+        return array_map(floatval(...), $data);
     }
 
     /**

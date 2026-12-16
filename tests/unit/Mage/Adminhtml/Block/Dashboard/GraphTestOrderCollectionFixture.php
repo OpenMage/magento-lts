@@ -27,16 +27,11 @@ final class GraphTestOrderCollectionFixture
     public static string $end = '';
 
     /**
-     * @param  mixed                             $range
-     * @param  mixed                             $customStart
-     * @param  mixed                             $customEnd
-     * @param  mixed                             $returnObjects
      * @return array{0: Zend_Date, 1: Zend_Date}
      */
-    public function getDateRange($range, $customStart, $customEnd, $returnObjects = false): array
+    public function getDateRange(): array
     {
         $zone = new DateTimeZone(self::$timezone);
-
         return [
             new Zend_Date((new DateTimeImmutable(self::$start, $zone))->getTimestamp(), Zend_Date::TIMESTAMP),
             new Zend_Date((new DateTimeImmutable(self::$end, $zone))->getTimestamp(), Zend_Date::TIMESTAMP),

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Reports\Model\Resource\Order;
 
+use Iterator;
 use DateTimeImmutable;
 use DateTimeZone;
 use Mage;
@@ -26,20 +27,18 @@ use ReflectionClass;
 final class CollectionDateRangeTest extends OpenMageTest
 {
     /**
-     * @return array<string, array{0: string, 1: string, 2: int}>
+     * @return Iterator<string, array{string, string, int}>
      */
-    public static function provideMonthRanges(): array
+    public static function provideMonthRanges(): Iterator
     {
-        return [
-            'Berlin 3 months' => ['Europe/Berlin', '3m', 2],
-            'Berlin 6 months' => ['Europe/Berlin', '6m', 5],
-            'Tokyo 3 months' => ['Asia/Tokyo', '3m', 2],
-            'Tokyo 6 months' => ['Asia/Tokyo', '6m', 5],
-            'New York 3 months' => ['America/New_York', '3m', 2],
-            'New York 6 months' => ['America/New_York', '6m', 5],
-            'UTC 3 months' => ['UTC', '3m', 2],
-            'UTC 6 months' => ['UTC', '6m', 5],
-        ];
+        yield 'Berlin 3 months' => ['Europe/Berlin', '3m', 2];
+        yield 'Berlin 6 months' => ['Europe/Berlin', '6m', 5];
+        yield 'Tokyo 3 months' => ['Asia/Tokyo', '3m', 2];
+        yield 'Tokyo 6 months' => ['Asia/Tokyo', '6m', 5];
+        yield 'New York 3 months' => ['America/New_York', '3m', 2];
+        yield 'New York 6 months' => ['America/New_York', '6m', 5];
+        yield 'UTC 3 months' => ['UTC', '3m', 2];
+        yield 'UTC 6 months' => ['UTC', '6m', 5];
     }
 
     /**
