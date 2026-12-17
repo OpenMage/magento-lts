@@ -261,6 +261,57 @@ final class ValidatorTest extends OpenMageTest
     }
 
     /**
+     * A percent discount with a rounding remainder rounds the same in every collection of the quote's totals:
+     * the remainder of one collection is not carried into the next.
+     *
+     * @group Model
+     */
+    public function testPercentDiscountRoundsTheSameInEachCollectionOfTheQuote(): void
+    {
+        $subject = $this->createPartialMock(Subject::class, ['_canProcessRule', '_getItemOriginalPrice', '_getItemBaseOriginalPrice']);
+        $subject->method('_canProcessRule')->willReturn(true);
+        $subject->method('_getItemOriginalPrice')->willReturn(159.99);
+        $subject->method('_getItemBaseOriginalPrice')->willReturn(159.99);
+
+        $rule = new Mage_SalesRule_Model_Rule();
+        $rule->setIdFieldName('rule_id')
+            ->setId(self::RULE_ID)
+            ->setRuleId(self::RULE_ID)
+            ->setSimpleAction(Mage_SalesRule_Model_Rule::BY_PERCENT_ACTION)
+            ->setDiscountAmount(45);
+
+        $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, ['getStore', 'getAllAddresses', 'getItemVirtualQty']);
+        $quote->method('getStore')->willReturn($this->createStore());
+        $quote->method('getItemVirtualQty')->willReturn(0);
+        $quote->setIdFieldName('entity_id')->setCustomerGroupId(1);
+
+        $item = $this->createItem($quote);
+        $item->setDiscountCalculationPrice(159.99)->setBaseDiscountCalculationPrice(159.99);
+
+        $address = $this->createPartialMock(Mage_Sales_Model_Quote_Address::class, ['getAllNonNominalItems']);
+        $address->method('getAllNonNominalItems')->willReturn([$item]);
+        $address->setIdFieldName('address_id')->setId(7)->setQuote($quote);
+        $quote->method('getAllAddresses')->willReturn([$address]);
+
+        $websiteId = Mage::app()->getStore($quote->getStoreId())->getWebsiteId();
+        (new ReflectionProperty($subject, '_rules'))->setValue($subject, [$websiteId . '_1_' => [$rule]]);
+
+        $this->withValidator($subject, function () use ($quote, $address, $item): void {
+            $collector = new Mage_SalesRule_Model_Quote_Discount();
+
+            // 45 % of 159.99 is 71.9955
+            for ($collection = 1; $collection <= 3; $collection++) {
+                Mage::dispatchEvent('sales_quote_collect_totals_before', ['quote' => $quote]);
+                Mage::dispatchEvent('sales_quote_address_collect_totals_before', ['quote_address' => $address]);
+                $collector->collect($address);
+
+                self::assertEqualsWithDelta(72.0, (float) $item->getDiscountAmount(), 0.0001, "collection $collection");
+                self::assertEqualsWithDelta(72.0, (float) $item->getBaseDiscountAmount(), 0.0001, "collection $collection");
+            }
+        });
+    }
+
+    /**
      * An item excluded from discounts keeps no original price discount of an earlier collection.
      *
      * @group Model
