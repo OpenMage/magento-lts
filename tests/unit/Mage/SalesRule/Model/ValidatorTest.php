@@ -23,12 +23,15 @@ use Mage_SalesRule_Model_Observer;
 use Mage_SalesRule_Model_Quote_Discount;
 use Mage_SalesRule_Model_Rule;
 use Mage_SalesRule_Model_Validator as Subject;
+use Mage_Tax_Model_Calculation;
+use Mage_Weee_Helper_Data;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\SalesRule\Model\ValidatorTrait;
 use ReflectionMethod;
 use ReflectionProperty;
 use Varien_Event;
 use Varien_Event_Observer;
+use Varien_Object;
 
 final class ValidatorTest extends OpenMageTest
 {
@@ -471,6 +474,65 @@ final class ValidatorTest extends OpenMageTest
     /**
      * Item of the quote, one of 100
      */
+    /**
+     * The rounding remainder of a discounted Fixed Product Tax goes on to the next item, in the display and in
+     * the base currency each, and apart from the remainder of the item discounts.
+     *
+     * @group Model
+     */
+    public function testFixedProductTaxDiscountCarriesItsRoundingRemainder(): void
+    {
+        $helper = $this->createPartialMock(Mage_Weee_Helper_Data::class, ['isEnabled', 'isDiscounted', 'getApplied', 'isTaxable', 'includeInSubtotal']);
+        $helper->method('isEnabled')->willReturn(true);
+        $helper->method('isDiscounted')->willReturn(true);
+        $helper->method('isTaxable')->willReturn(false);
+        $helper->method('includeInSubtotal')->willReturn(true);
+        // 10 % of 0.06 is 0.006 per item, of the base amount 0.02 it is 0.002
+        $helper->method('getApplied')->willReturn([['title' => 'FPT', 'row_amount' => 0.06, 'base_row_amount' => 0.02]]);
+
+        $calculation = $this->createPartialMock(Mage_Tax_Model_Calculation::class, ['getRateRequest', 'getRate']);
+        $calculation->method('getRateRequest')->willReturn(new Varien_Object());
+        $calculation->method('getRate')->willReturn(0.0);
+
+        $subject = $this->createPartialMock(Subject::class, ['_getHelper', '_getSingleton']);
+        $subject->method('_getHelper')->willReturn($helper);
+        $subject->method('_getSingleton')->willReturnCallback(
+            static fn(string $name) => $name === 'tax/calculation' ? $calculation : Mage::getSingleton($name),
+        );
+
+        $rule = new Mage_SalesRule_Model_Rule();
+        $rule->setSimpleAction(Mage_SalesRule_Model_Rule::BY_PERCENT_ACTION)->setDiscountAmount(10);
+        $subject->setWebsiteId(1)->setCustomerGroupId(1)->setCouponCode('');
+        (new ReflectionProperty($subject, '_rules'))->setValue($subject, ['1_1_' => [$rule]]);
+        // remainder the item discounts of the same rule left behind
+        (new ReflectionProperty($subject, '_roundingDeltas'))->setValue($subject, ['10' => 0.004]);
+        (new ReflectionProperty($subject, '_baseRoundingDeltas'))->setValue($subject, ['10' => 0.004]);
+
+        $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, ['getStore', 'getBillingAddress']);
+        $quote->method('getStore')->willReturn($this->createStore());
+        $quote->method('getBillingAddress')->willReturn(new Mage_Sales_Model_Quote_Address());
+        $quote->setIdFieldName('entity_id');
+
+        $address = new Mage_Sales_Model_Quote_Address();
+        $address->setQuote($quote);
+
+        $items = [];
+        for ($i = 0; $i < 3; $i++) {
+            $item = $this->createItem($quote);
+            $item->setDiscountPercent(10)->setDiscountAmount(0)->setBaseDiscountAmount(0);
+            $items[] = $item;
+        }
+
+        $subject->processWeeeAmount($address, $items);
+
+        $discounts = array_map(static fn(Mage_Sales_Model_Quote_Item $item): float => (float) $item->getWeeeDiscount(), $items);
+        $baseDiscounts = array_map(static fn(Mage_Sales_Model_Quote_Item $item): float => (float) $item->getBaseWeeeDiscount(), $items);
+        // 0.018 in total, 0.006 in the base currency
+        self::assertEqualsWithDelta([0.01, 0.0, 0.01], $discounts, 0.0001);
+        self::assertEqualsWithDelta([0.0, 0.0, 0.01], $baseDiscounts, 0.0001);
+        self::assertSame(0.004, (new ReflectionProperty($subject, '_roundingDeltas'))->getValue($subject)['10']);
+    }
+
     private function createItem(Mage_Sales_Model_Quote $quote): Mage_Sales_Model_Quote_Item
     {
         $item = new Mage_Sales_Model_Quote_Item();
