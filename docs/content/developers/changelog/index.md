@@ -105,6 +105,22 @@ If you see SQL errors after upgrading please remember to check for this specific
 
 UPS shut down their old CGI API, so we removed the support for it from the `Mage_Usa` module.
 
+## Since OpenMage 20.19.0
+
+Restricted admin roles no longer inherit access to ACL resources added since the role was last saved,
+even if the parent resource was allowed ([#5757](https://github.com/OpenMage/magento-lts/pull/5757)).
+Roles with **Resource Access** set to **All** are unaffected.
+
+After upgrading, open each restricted role under `System > Permissions > Roles` and select **Role Resources**.
+Keep **Resource Access** set to **Custom** and grant only the permissions the role needs:
+
+- **Last saved before 20.17.0:** Users with access to `CMS > Static Blocks` can still open the grid.
+  Under **Static Blocks**, **Save Block** (`cms/block/save`) lets them create and save blocks and change their status in bulk.
+  **Delete Block** (`cms/block/delete`) lets them delete blocks individually or in bulk.
+- **Last saved before 20.14.0:** Access to the Content Security Policy settings requires `System > Configuration > CSP Protection` (`system/config/csp`).
+
+Click **Save Role** after making changes.
+
 ## Between OpenMage 20.x and 21.x (unreleased, available on branch `next`)
 
 - PHP 8.1 as minimum required version
