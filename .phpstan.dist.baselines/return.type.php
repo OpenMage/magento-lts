@@ -37,19 +37,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Attribute/Set/Main.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Catalog_Product_Composite_Fieldset_Configurable::getCurrentStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Composite/Fieldset/Configurable.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Catalog_Product_Edit::getHeader() should return string but returns string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Catalog_Product_Edit_Js::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Js.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Websites::getProductId() should return int but returns int|string|null.',
@@ -112,11 +102,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Page/Menu.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Promo_Widget_Chooser_Sku::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Promo/Widget/Chooser/Sku.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Report_Grid_Abstract::getCollection() should return Varien_Data_Collection but returns Varien_Data_Collection|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Grid/Abstract.php',
@@ -125,11 +110,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Items_Column_Default::getCustomizedOptionValue() should return string but returns array<string, mixed>|string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Items/Column/Default.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Create_Abstract::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Create_Comment::getCommentNote() should return string but returns array<string|null>|string|null.',
@@ -182,11 +162,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Sidebar/Wishlist.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Create_Totals_Default::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Totals/Default.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Shipment_Packaging::getContainerTypeByCode() should return string but returns string|void.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Shipment/Packaging.php',
@@ -200,11 +175,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Status_Grid::decorateState() should return string but returns array|float|int|string|false|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Status/Grid.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_Totals_Tax::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Totals/Tax.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Order_View::getOrderId() should return int but returns int|string|null.',
@@ -255,11 +225,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_System_Convert_Profile_Edit::getHeaderText() should return string but returns array<string|null>|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Convert/Profile/Edit.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Tag_Assigned_Grid::_getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Tag/Assigned/Grid.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Adminhtml_Block_Urlrewrite_Category_Tree::getTreeArray() should return array|string but returns array<array<mixed>|bool|int|string|null>|int<min, -1>|int<1, max>|string|true.',
@@ -477,11 +442,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Resource.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search_Grid::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Adminhtml/Catalog/Product/Edit/Tab/Bundle/Option/Search/Grid.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Bundle_Block_Adminhtml_Sales_Order_Items_Renderer::getChilds() should return array but returns array<Mage_Sales_Model_Order_Creditmemo_Item|Mage_Sales_Model_Order_Invoice_Item|Mage_Sales_Model_Order_Shipment_Item>|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Adminhtml/Sales/Order/Items/Renderer.php',
@@ -697,24 +657,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category/Api/V2.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Convert_Adapter_Product::getStoreByCode() should return Mage_Core_Model_Store|false but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Product.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Convert_Adapter_Product::getStoreById() should return Mage_Core_Model_Store|false but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Product.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Convert_Parser_Product::getProductTypeId() should return string|false but returns int<min, -1>|int<1, max>|non-falsy-string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Parser/Product.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Layer::getCurrentStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Layer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Layer_Filter_Abstract::getItems() should return array but returns array|null.',
@@ -735,11 +680,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Layer_Filter_Item::getFilter() should return Mage_Catalog_Model_Layer_Filter_Abstract but returns object.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Layer/Filter/Item.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Catalog_Model_Layer_Filter_Price::_renderRangeLabel() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Layer/Filter/Price.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Layer_Filter_Price_Algorithm::_findPriceSeparator() should return array|null but returns array|false.',
@@ -1022,24 +962,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Multishipping/Addresses.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Checkout_Block_Multishipping_Overview::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Multishipping/Overview.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Checkout_Block_Multishipping_Shipping::getAddressItems() should return array<Mage_Sales_Model_Quote_Address_Item> but returns array<mixed>|Varien_Object.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Multishipping/Shipping.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Checkout_Block_Total_Nominal::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Total/Nominal.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Checkout_Helper_Data::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Helper/Data.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Checkout_Model_Api_Resource::_getStoreId() should return int but returns int|null.',
@@ -1088,11 +1013,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Cms_Model_Resource_Page::getCmsPageTitleByIdentifier() should return string but returns string|false|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Cms/Model/Resource/Page.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Cms_Model_Resource_Page::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Cms/Model/Resource/Page.php',
 ];
@@ -1153,11 +1073,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Helper_Data::currencyByStore() should return float but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Data.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Helper_Data::formatPrice() should return string but returns float|string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Data.php',
 ];
@@ -1252,11 +1167,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/App.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Model_App::getSafeStore() should return Varien_Object but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/App.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_App::getWebsite() should return Mage_Core_Model_Website but returns Mage_Core_Model_Website|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/App.php',
@@ -1322,22 +1232,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Cookie.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Model_Cookie::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Cookie.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Date::_getConfigTimezone() should return string but returns string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Date.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Design_Fallback::_getFallbackTheme() should return string but returns string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Fallback.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Model_Design_Fallback::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Fallback.php',
 ];
@@ -1353,11 +1253,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Design_Package::beforeMergeCss() should return string but returns string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Model_Design_Package::getStore() should return int|Mage_Core_Model_Store|string but returns int|Mage_Core_Model_Store|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
 ];
@@ -1572,11 +1467,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Store.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Model_Store::convertPrice() should return float but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Store.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Store::getBaseCurrencyCode() should return string but returns string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Store.php',
@@ -1685,11 +1575,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Customer_Model_Address_Api_V2::create() should return int but returns int|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Address/Api/V2.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Customer_Model_Address_Config::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Address/Config.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Customer_Model_Customer::getAddressItemById() should return Mage_Customer_Model_Address but returns Mage_Customer_Model_Address|null.',
@@ -1907,11 +1792,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Form.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Eav_Model_Form::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Form.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Eav_Model_Form::getSystemAttributes() should return array but returns array|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Form.php',
@@ -1940,11 +1820,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Eav_Model_Resource_Entity_Type::getAdditionalAttributeTable() should return string but returns string|false|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Resource/Entity/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Eav_Model_Resource_Form_Attribute_Collection::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Resource/Form/Attribute/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Eav_Model_Resource_Helper_Mysql4::getDdlTypeByColumnType() should return string but returns int|string|false.',
@@ -2187,17 +2062,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/PaypalUk/Model/Pro.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_ProductAlert_Block_Email_Abstract::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/ProductAlert/Block/Email/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_ProductAlert_Helper_Data::createBlock() should return Mage_ProductAlert_Block_Email_Price|Mage_ProductAlert_Block_Email_Stock but returns Mage_Core_Block_Abstract.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/ProductAlert/Helper/Data.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_ProductAlert_Helper_Data::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/ProductAlert/Helper/Data.php',
 ];
@@ -2317,11 +2182,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Adminhtml_Block_Sales_Recurring_Profile_View_Items::formatPrice() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Adminhtml/Recurring/Profile/View/Items.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Block_Billing_Agreements::getItemValue() should return string but returns array<string|null>|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Billing/Agreements.php',
@@ -2387,11 +2247,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Entity/Sale/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Config::_getState() should return Varien_Simplexml_Element but returns Varien_Simplexml_Element|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Config.php',
@@ -2412,11 +2267,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Creditmemo_Comment::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo/Comment.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Invoice::getBillingAddress() should return Mage_Sales_Model_Order_Address but returns Mage_Sales_Model_Order_Address|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Invoice.php',
@@ -2425,11 +2275,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Invoice::getShippingAddress() should return Mage_Sales_Model_Order_Address but returns Mage_Sales_Model_Order_Address|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Invoice.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Invoice_Comment::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Invoice/Comment.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Invoice_Item::getOrderItem() should return Mage_Sales_Model_Order_Item but returns Mage_Sales_Model_Order_Item|null.',
@@ -2472,32 +2317,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Shipment_Comment::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment/Comment.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Shipment_Track::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment/Track.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Shipment_Track::getStoreId() should return int but returns int|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment/Track.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Status_History::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Status/History.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Quote::addProductAdvanced() should return Mage_Sales_Model_Quote_Item|string but returns Mage_Sales_Model_Quote_Item|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Quote::getStore() should return Mage_Core_Model_Store but returns Mage_Core_Model_Store|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote.php',
 ];

@@ -3472,21 +3472,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isAdmin() on Mage_Core_Model_Store|string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isAdminUrlSecure() on Mage_Core_Model_Store|string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method isFrontUrlSecure() on Mage_Core_Model_Store|string|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design/Package.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method asArray() on Mage_Core_Model_Config_Element|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Email/Template.php',

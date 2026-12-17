@@ -183,7 +183,7 @@ class Mage_Checkout_Block_Cart_Shipping extends Mage_Checkout_Block_Cart_Abstrac
      *
      * @param  float $price
      * @param  bool  $flag
-     * @return float
+     * @return string
      */
     public function getShippingPrice($price, $flag)
     {

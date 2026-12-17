@@ -158,7 +158,7 @@ class Mage_Tax_Helper_Data extends Mage_Core_Helper_Abstract
      * @param  bool                               $format
      * @return ($format is true ? string : float)
      */
-    public function getProductPrice($product, $format = null)
+    public function getProductPrice($product, $format = false)
     {
         try {
             $value = $product->getPrice();

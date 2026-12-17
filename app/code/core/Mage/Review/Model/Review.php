@@ -236,7 +236,7 @@ class Mage_Review_Model_Review extends Mage_Core_Model_Abstract
     public function isAvailableOnStore($store = null)
     {
         $store = Mage::app()->getStore($store);
-        if ($store) {
+        if ($store instanceof Mage_Core_Model_Store) {
             return in_array($store->getId(), (array) $this->getStores());
         }
 

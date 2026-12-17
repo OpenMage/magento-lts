@@ -11,6 +11,8 @@ use Monolog\Level;
 
 /**
  * @package    Mage_Core
+ * 
+ * @phpstan-import-type ConfigStoreId from Mage
  */
 class Mage_Core_Model_Design_Package
 {
@@ -34,7 +36,7 @@ class Mage_Core_Model_Design_Package
     /**
      * Current Store for generation ofr base_dir and base_url
      *
-     * @var null|int|Mage_Core_Model_Store|string
+     * @var null|Mage_Core_Model_Store
      */
     protected $_store = null;
 
@@ -102,7 +104,7 @@ class Mage_Core_Model_Design_Package
     /**
      * Set store
      *
-     * @param  int|Mage_Core_Model_Store|string $store
+     * @param  ConfigStoreId $store
      * @return $this
      */
     public function setStore($store)
@@ -111,14 +113,14 @@ class Mage_Core_Model_Design_Package
             $this->_fallback->setStore($store);
         }
 
-        $this->_store = $store;
+        $this->_store = Mage::app()->getStore($store);
         return $this;
     }
 
     /**
      * Retrieve store
      *
-     * @return int|Mage_Core_Model_Store|string
+     * @return Mage_Core_Model_Store
      */
     public function getStore()
     {
@@ -297,7 +299,7 @@ class Mage_Core_Model_Design_Package
      */
     public function updateParamDefaults(array &$params)
     {
-        if ($this->getStore()) {
+        if (!is_null($this->getStore())) {
             $params['_store'] = $this->getStore();
         }
 
@@ -919,9 +921,6 @@ class Mage_Core_Model_Design_Package
             $pathParts = explode(DS, $uri);
             $fileDirParts = explode(DS, $this->_callbackFileDir);
             $store = $this->getStore();
-            if (is_int($store)) {
-                $store = Mage::app()->getStore($store);
-            }
 
             if ($store->isAdmin()) {
                 $secure = $store->isAdminUrlSecure();
