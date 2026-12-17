@@ -154,9 +154,9 @@ class Mage_Tax_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Get product price including store conversion rate
      *
-     * @param  Mage_Catalog_Model_Product $product
-     * @param  bool                       $format
-     * @return float|string
+     * @param  Mage_Catalog_Model_Product         $product
+     * @param  bool                               $format
+     * @return ($format is true ? string : float)
      */
     public function getProductPrice($product, $format = null)
     {

@@ -171,7 +171,7 @@ class Mage_Checkout_Block_Cart_Shipping extends Mage_Checkout_Block_Cart_Abstrac
      * Convert price from default currency to current currency
      *
      * @param  float $price
-     * @return float
+     * @return string
      */
     public function formatPrice($price)
     {
