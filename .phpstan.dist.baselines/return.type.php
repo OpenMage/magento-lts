@@ -452,11 +452,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option::formatPriceString() should return string but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option::getSelectionPrice() should return float|int but returns float|int|string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
@@ -1070,11 +1065,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Helper_Cookie::getAcceptedSaveCookiesWebsiteIds() should return string but returns string|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Cookie.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Helper_Data::currencyByStore() should return float but returns float|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Data.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Helper_Data::formatTime() should return string but returns string|Zend_Date|null.',

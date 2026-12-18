@@ -120,6 +120,11 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Shipping_Method_Form extends Mage_
         return $this->getRequest()->getParam('collect_shipping_rates');
     }
 
+    /**
+     * @param  float  $price
+     * @param  bool   $flag
+     * @return string
+     */
     public function getShippingPrice($price, $flag)
     {
         return $this->getQuote()->getStore()->convertPrice(

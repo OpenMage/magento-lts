@@ -47,6 +47,12 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Totals_Default extends Mage_Adminh
         return $this->_getSession()->getStore();
     }
 
+    /**
+     * Get formatted price value including order currency rate to order website currency
+     *
+     * @param  float  $value
+     * @return string
+     */
     #[Override]
     public function formatPrice($value)
     {

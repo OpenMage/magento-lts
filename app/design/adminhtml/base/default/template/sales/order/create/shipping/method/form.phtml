@@ -33,7 +33,7 @@
                                 <?php $_incl = $this->getShippingPrice($_rate->getPrice(), true); ?>
 
                                 <?php echo $_excl; ?>
-                                <?php if ($this->helper('tax')->displayShippingBothPrices() && $_incl != $_excl): ?>
+                                <?php if ($this->helper('tax')->displayShippingBothPrices() && $_incl !== $_excl): ?>
                                     (<?php echo $this->__('Incl. Tax'); ?> <?php echo $_incl; ?>)
                                 <?php endif ?>
                             </strong>
@@ -55,7 +55,7 @@
                 <?php $_incl = $this->getShippingPrice($_rate->getPrice(), true); ?>
 
                 <?php echo $_excl; ?>
-                <?php if ($this->helper('tax')->displayShippingBothPrices() && $_incl != $_excl): ?>
+                <?php if ($this->helper('tax')->displayShippingBothPrices() && $_incl !== $_excl): ?>
                     (<?php echo $this->__('Incl. Tax'); ?> <?php echo $_incl; ?>)
                 <?php endif ?>
             </strong>
