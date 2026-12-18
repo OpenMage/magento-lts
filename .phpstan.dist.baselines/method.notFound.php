@@ -152,16 +152,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Multicall.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getIsPricesCalculatedByIndex().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getSelectionPreFinalPrice().',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Configuration_Item_Interface::getQty().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Helper/Catalog/Product/Configuration.php',
