@@ -232,6 +232,12 @@ abstract class Mage_Core_Model_Purifier_Abstract implements Mage_Core_Model_Puri
         // Write invalid tags as escaped text instead of removing the content
         $config->set(self::CONFIG_CORE_ESCAPE_INVALID_TAGS, $escapeInvalidTags);
 
+        Mage::dispatchEvent('core_purifier_config', [
+            'object' => $this,
+            'options' => $options,
+            'config' => $config,
+        ]);
+
         $this->purifier = new HTMLPurifier($config);
     }
 
