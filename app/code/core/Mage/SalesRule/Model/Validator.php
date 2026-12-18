@@ -703,15 +703,16 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
                             continue;
                         }
 
-                        $discountPercentage = $item->getDiscountPercent();
+                        // own key: the deltas of the item discounts are keyed by the discount percent
+                        $deltaKey = 'weee_' . $item->getDiscountPercent();
 
                         $totalWeeeDiscount = $this->_roundWithDeltas(
-                            $discountPercentage,
+                            $deltaKey,
                             $totalWeeeDiscount,
                             $quote->getStore(),
                         );
                         $totalBaseWeeeDiscount = $this->_roundWithDeltasForBase(
-                            $discountPercentage,
+                            $deltaKey,
                             $totalBaseWeeeDiscount,
                             $quote->getStore(),
                         );
@@ -779,10 +780,11 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
      */
     protected function _roundWithDeltas($key, $amount, $store)
     {
-        $delta = $this->_roundingDeltas[$key] ?? 0;
-        $this->_roundingDeltas[$key] = $store->roundPrice($amount + $delta)
-            - $amount;
-        return $store->roundPrice($amount + $delta);
+        $amount += $this->_roundingDeltas[$key] ?? 0;
+        $rounded = $store->roundPrice($amount);
+        $this->_roundingDeltas[$key] = $amount - $rounded;
+
+        return $rounded;
     }
 
     /**
@@ -795,11 +797,11 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
      */
     protected function _roundWithDeltasForBase($key, $amount, $store)
     {
-        $delta = isset($this->_baseRoundingDeltas[$key])
-            ? $this->_roundingDeltas[$key] : 0;
-        $this->_baseRoundingDeltas[$key] = $store->roundPrice($amount + $delta)
-            - $amount;
-        return $store->roundPrice($amount + $delta);
+        $amount += $this->_baseRoundingDeltas[$key] ?? 0;
+        $rounded = $store->roundPrice($amount);
+        $this->_baseRoundingDeltas[$key] = $amount - $rounded;
+
+        return $rounded;
     }
 
     /**
