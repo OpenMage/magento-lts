@@ -136,6 +136,12 @@ class Mage_Adminhtml_Block_Sales_Order_Invoice_Create_Items extends Mage_Adminht
         return $totalbarData;
     }
 
+    /**
+     * Get formatted price value including order currency rate to order website currency
+     *
+     * @param  float  $price
+     * @return string
+     */
     #[Override]
     public function formatPrice($price)
     {

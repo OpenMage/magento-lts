@@ -31,7 +31,7 @@ class Mage_Sitemap_Model_Resource_Catalog_Product extends Mage_Sitemap_Model_Res
     public function getCollection($storeId)
     {
         $store = Mage::app()->getStore($storeId);
-        if (!$store) {
+        if (!$store instanceof Mage_Core_Model_Store) {
             return false;
         }
 

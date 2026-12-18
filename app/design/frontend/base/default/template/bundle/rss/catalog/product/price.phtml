@@ -14,11 +14,16 @@
  * @see Mage_Bundle_Block_Catalog_Product_Price
  * @var Mage_Bundle_Block_Catalog_Product_Price $this 
  */
-?>
 
-<?php $_product = $this->getProduct() ?>
-<?php [$_minimalPrice, $_maximalPrice] = $_product->getPriceModel()->getTotalPrices($_product) ?>
-<?php $_id = $_product->getId() ?>
+$_product     = $this->getProduct();
+/**
+ * @var Mage_Bundle_Model_Product_Price $_priceModel
+ */
+$_priceModel  = $_product->getPriceModel();
+[$_minimalPrice, $_maximalPrice] = $_priceModel->getTotalPrices($_product);
+$_id = $_product->getId();
+
+?>
 
 <?php
 /**
@@ -115,7 +120,7 @@ if ($_product->getPriceType() == 1) {
         <?php endif ?>
     </p>
 <?php else: ?>
-    <?php if ($_minimalPrice != $_maximalPrice): ?>
+    <?php if ($_minimalPrice !== $_maximalPrice): ?>
         <p class="price-from">
             <span class="price-label"><?php echo $this->__('From') ?>:</span>
             <?php if ($this->helper('tax')->displayBothPrices()): ?>

@@ -852,8 +852,8 @@ class Mage_Core_Model_App
     /**
      * Retrieve application store object
      *
-     * @param  null|bool|int|Mage_Core_Model_Store|string $storeId
-     * @return null|Mage_Core_Model_Store
+     * @param  null|bool|int|Mage_Core_Model_Store|string                              $storeId
+     * @return ($storeId is true ? null|Mage_Core_Model_Store : Mage_Core_Model_Store)
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
      */

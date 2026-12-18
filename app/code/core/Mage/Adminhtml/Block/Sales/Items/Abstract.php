@@ -474,6 +474,12 @@ class Mage_Adminhtml_Block_Sales_Items_Abstract extends Mage_Adminhtml_Block_Tem
         return false;
     }
 
+    /**
+     * Get formatted price value including order currency rate to order website currency
+     *
+     * @param  float  $price
+     * @return string
+     */
     public function formatPrice($price)
     {
         return $this->getOrder()->formatPrice($price);

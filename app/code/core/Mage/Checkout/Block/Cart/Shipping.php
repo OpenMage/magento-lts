@@ -170,8 +170,8 @@ class Mage_Checkout_Block_Cart_Shipping extends Mage_Checkout_Block_Cart_Abstrac
     /**
      * Convert price from default currency to current currency
      *
-     * @param  float $price
-     * @return float
+     * @param  float  $price
+     * @return string
      */
     public function formatPrice($price)
     {
@@ -181,9 +181,9 @@ class Mage_Checkout_Block_Cart_Shipping extends Mage_Checkout_Block_Cart_Abstrac
     /**
      * Get Shipping Price
      *
-     * @param  float $price
-     * @param  bool  $flag
-     * @return float
+     * @param  float  $price
+     * @param  bool   $flag
+     * @return string
      */
     public function getShippingPrice($price, $flag)
     {

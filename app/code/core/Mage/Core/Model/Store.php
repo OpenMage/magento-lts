@@ -1034,10 +1034,10 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
     /**
      * Convert price from default currency to current currency
      *
-     * @param  float               $price
-     * @param  bool                $format           Format price to currency format
-     * @param  bool                $includeContainer Enclose into <span class="price"><span>
-     * @return float
+     * @param  float                              $price
+     * @param  bool                               $format           Format price to currency format
+     * @param  bool                               $includeContainer Enclose into <span class="price"><span>
+     * @return ($format is true ? string : float)
      * @throws Exception
      * @throws Mage_Core_Exception
      */
@@ -1075,7 +1075,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
      *
      * @param  float                              $price
      * @param  bool                               $includeContainer
-     * @return float|string
+     * @return string
      * @throws Mage_Core_Exception
      * @throws Zend_Controller_Response_Exception
      */
@@ -1085,7 +1085,7 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
             return $this->getCurrentCurrency()->format($price, [], $includeContainer);
         }
 
-        return $price;
+        return (string) $price;
     }
 
     /**

@@ -172,11 +172,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Helper/Data.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Checkout_Block_Total_Default::$_store (Mage_Core_Model_Store) does not accept Mage_Core_Model_Store|null.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Total/Default.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Checkout_Model_Cart::$_summaryQty (int|null) does not accept float|int.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart.php',
@@ -365,11 +360,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Eav_Model_Resource_Attribute_Collection::$_website (Mage_Core_Model_Website) does not accept Mage_Core_Model_Website|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Resource/Attribute/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Eav_Model_Resource_Form_Attribute_Collection::$_store (Mage_Core_Model_Store) does not accept Mage_Core_Model_Store|null.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Resource/Form/Attribute/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_ImportExport_Model_Export_Adapter_Csv::$_fileHandler (resource) does not accept resource|false.',
