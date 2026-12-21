@@ -234,24 +234,87 @@ class Mage_Paypal_Model_Ipn
      */
     protected function _verifyOrder()
     {
-        // verify merchant email intended to receive notification
-        $merchantEmail = $this->_config->businessAccount;
-        if ($merchantEmail) {
-            $receiverEmail = $this->getRequestData('business');
-            if (!$receiverEmail) {
-                $receiverEmail = $this->getRequestData('receiver_email');
-            }
+        if ($this->_verifyReceiver()) {
+            return;
+        }
 
-            if (strtolower($merchantEmail) !== strtolower($receiverEmail)) {
-                throw new Exception(
-                    sprintf(
-                        'Requested %s and configured %s merchant emails do not match.',
-                        $receiverEmail,
-                        $merchantEmail,
-                    ),
-                );
+        /**
+         * No merchant email is configured, so the receiver cannot be checked. PayPal confirms any notification
+         * it sent, whoever received the payment, so accept this one only when it refers to a transaction that
+         * is already recorded for this order.
+         */
+        $payment = $this->_order instanceof Mage_Sales_Model_Order ? $this->_order->getPayment() : false;
+        if ($payment instanceof Mage_Sales_Model_Order_Payment) {
+            foreach (['txn_id', 'parent_txn_id'] as $key) {
+                $transactionId = $this->getRequestData($key);
+                if (is_string($transactionId)
+                    && $transactionId !== ''
+                    && $payment->lookupTransaction($transactionId) !== false
+                ) {
+                    return;
+                }
             }
         }
+
+        throw new Exception(
+            'The notification cannot be matched to this merchant: no "Email Associated with PayPal Merchant Account"'
+            . ' is configured and the order has no transaction with the notified ID.',
+        );
+    }
+
+    /**
+     * Validate a recurring profile notification the same way as an order notification
+     *
+     * @throws Exception
+     */
+    protected function _verifyRecurringProfile(): void
+    {
+        if ($this->_verifyReceiver()) {
+            return;
+        }
+
+        // without a merchant email, the profile ID that PayPal assigned must be the one stored for this profile
+        $profileId = $this->getRequestData('recurring_payment_id');
+        $referenceId = $this->_recurringProfile instanceof Mage_Sales_Model_Recurring_Profile
+            ? (string) $this->_recurringProfile->getReferenceId()
+            : '';
+        if (!is_string($profileId) || $referenceId === '' || !hash_equals($referenceId, $profileId)) {
+            throw new Exception(
+                'The notification cannot be matched to this merchant: no "Email Associated with PayPal Merchant'
+                . ' Account" is configured and the notified profile ID is not the one of this recurring profile.',
+            );
+        }
+    }
+
+    /**
+     * Verify that the notification was addressed to the configured merchant email
+     *
+     * @return bool      false when no merchant email is configured, so nothing could be checked
+     * @throws Exception when the emails do not match
+     */
+    protected function _verifyReceiver(): bool
+    {
+        $merchantEmail = (string) $this->_config->businessAccount;
+        if ($merchantEmail === '') {
+            return false;
+        }
+
+        $receiverEmail = $this->getRequestData('business');
+        if (!$receiverEmail) {
+            $receiverEmail = $this->getRequestData('receiver_email');
+        }
+
+        if (!is_string($receiverEmail) || strtolower($merchantEmail) !== strtolower($receiverEmail)) {
+            throw new Exception(
+                sprintf(
+                    'Requested %s and configured %s merchant emails do not match.',
+                    is_string($receiverEmail) ? $receiverEmail : '',
+                    $merchantEmail,
+                ),
+            );
+        }
+
+        return true;
     }
 
     /**
@@ -350,6 +413,7 @@ class Mage_Paypal_Model_Ipn
     {
         $this->_recurringProfile = null;
         $this->_getRecurringProfile();
+        $this->_verifyRecurringProfile();
 
         try {
             // handle payment_status

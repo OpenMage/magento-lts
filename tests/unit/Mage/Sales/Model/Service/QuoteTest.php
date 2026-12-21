@@ -12,16 +12,20 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Service;
 
 use Mage_Core_Exception;
+use Mage_Payment_Model_Info_Exception;
+use Mage_Payment_Model_Method_Checkmo;
 use Mage_Sales_Model_Convert_Quote;
 use Mage_Sales_Model_Quote;
 use Mage_Sales_Model_Quote_Address;
 use Mage_Sales_Model_Quote_Address_Rate;
 use Mage_Sales_Model_Quote_Address_Rate_Exception;
 use Mage_Sales_Model_Quote_Item;
+use Mage_Sales_Model_Quote_Payment;
 use Mage_Sales_Model_Service_Quote as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Sales\Model\Service\QuoteTrait;
 use OpenMage\Tests\Unit\Traits\ShippingRatesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 
 /**
@@ -178,6 +182,50 @@ final class QuoteTest extends OpenMageTest
         $this->expectExceptionMessage('Please specify a shipping method.');
 
         (new Subject($quote))->submitOrder();
+    }
+
+    /**
+     * The payment method's Minimum and Maximum Order Total, and the zero total check, are applied again at submit:
+     * the cart can change after the method was chosen. Admin order create (super mode) checks the method itself.
+     *
+     * @group Model
+     */
+    #[DataProvider('providePaymentMethodTotals')]
+    public function testSubmitRefusesPaymentMethodThatDoesNotAcceptTheTotal(
+        float $total,
+        string $minTotal,
+        string $maxTotal,
+        bool $superMode,
+        bool $accepted,
+    ): void {
+        $method = $this->createPartialMock(Mage_Payment_Model_Method_Checkmo::class, ['getConfigData']);
+        $method->method('getConfigData')->willReturnCallback(static fn(string $field): ?string => match ($field) {
+            'min_order_total' => $minTotal,
+            'max_order_total' => $maxTotal,
+            default => null,
+        });
+        $payment = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote_Payment::class, ['getMethodInstance' => $method]);
+        $payment->setMethod('checkmo');
+
+        $billing = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote_Address::class, ['validate' => true]);
+        $quote = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, [
+            'isVirtual' => true,
+            'getBillingAddress' => $billing,
+            'getShippingAddress' => new Mage_Sales_Model_Quote_Address(),
+            'getPayment' => $payment,
+            'hasRecurringItems' => false,
+            'prepareRecurringPaymentProfiles' => [],
+            'getAllVisibleItems' => [],
+        ]);
+        $quote->setBaseGrandTotal($total)->setBaseSubtotal($total)->setIsSuperMode($superMode);
+
+        if (!$accepted) {
+            $this->expectException(Mage_Payment_Model_Info_Exception::class);
+            $this->expectExceptionMessage('The requested Payment Method is not available.');
+        }
+
+        (new Subject($quote))->submitNominalItems();
+        self::assertTrue($accepted);
     }
 
     /**

@@ -16,7 +16,7 @@
 <?php $_htmlName    = $this->getElement()->getName() ?>
 <?php $_multiWebsite = $this->isMultiWebsites(); ?>
 <tr>
-    <td class="label"><?php echo $this->getElement()->getLabel() ?></td>
+    <td class="label"><?php echo $this->escapeHtml($this->getElement()->getLabel()) ?></td>
     <td colspan="10" class="grid weee">
     <table cellspacing="0" class="data border" id="<?php echo $_htmlId; ?>_table">
         <?php if ($_multiWebsite): ?>

@@ -40,4 +40,12 @@ trait ImageTrait
             'imagewebp',
         ];
     }
+
+    public static function provideNotAnImage(): Generator
+    {
+        yield 'empty file' => [''];
+        yield 'two bytes' => ['ab'];
+        yield 'text' => ['not an image'];
+        yield 'php' => ['<?php echo "payload"; ?>'];
+    }
 }

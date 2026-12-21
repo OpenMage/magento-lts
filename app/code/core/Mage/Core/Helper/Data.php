@@ -448,25 +448,40 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     }
 
     /**
+     * Whether the client may use the developer features (Developer Client Restrictions › Allowed IPs)
+     *
+     * With an empty setting every client is allowed. Otherwise only the client address, as returned by
+     * Mage_Core_Helper_Http::getRemoteAddr(), is compared with the list. The Host header is chosen by the
+     * client and is never compared. Addresses are compared with Mage_Core_Helper_Network::getComparableAddress(),
+     * so different spellings of the same IPv6 address, and an IPv4 address written as an IPv4-mapped IPv6
+     * address, match. A client whose address is missing or is not an IP address is refused, and so is every
+     * client when the setting is not empty but lists no address.
+     *
      * @param  ConfigStoreId $storeId
      * @return bool
      */
     public function isDevAllowed($storeId = null)
     {
-        $allow = true;
+        $allowedIps = trim((string) Mage::getStoreConfig(self::XML_PATH_DEV_ALLOW_IPS, $storeId));
+        if ($allowedIps === '') {
+            return true;
+        }
 
-        $allowedIps = Mage::getStoreConfig(self::XML_PATH_DEV_ALLOW_IPS, $storeId);
-        $remoteAddr = Mage::helper('core/http')->getRemoteAddr();
-        if (!empty($allowedIps) && !empty($remoteAddr)) {
-            $allowedIps = preg_split('#\s*,\s*#', $allowedIps, -1, PREG_SPLIT_NO_EMPTY);
-            if (!in_array($remoteAddr, $allowedIps, true)
-                && !in_array(Mage::helper('core/http')->getHttpHost(), $allowedIps, true)
-            ) {
-                $allow = false;
+        /** @var Mage_Core_Helper_Network $network */
+        $network = Mage::helper('core/network');
+        $remoteAddr = $network->getComparableAddress((string) Mage::helper('core/http')->getRemoteAddr());
+        if ($remoteAddr === null) {
+            return false;
+        }
+
+        $allowedIps = preg_split('#\s*,\s*#', $allowedIps, -1, PREG_SPLIT_NO_EMPTY);
+        foreach (is_array($allowedIps) ? $allowedIps : [] as $allowedIp) {
+            if ($network->getComparableAddress($allowedIp) === $remoteAddr) {
+                return true;
             }
         }
 
-        return $allow;
+        return false;
     }
 
     /**

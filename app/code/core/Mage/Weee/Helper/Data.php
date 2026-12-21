@@ -169,11 +169,11 @@ class Mage_Weee_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Returns display type for price accordingly to current zone
      *
-     * @param  mixed                 $product
-     * @param  null|array|int        $compareTo
-     * @param  string                $zone
-     * @param  Mage_Core_Model_Store $store
-     * @return bool|int
+     * @param  mixed                             $product
+     * @param  null|int|int[]                    $compareTo
+     * @param  string                            $zone
+     * @param  ConfigStoreId                     $store
+     * @return ($compareTo is null ? int : bool)
      */
     public function typeOfDisplay($product, $compareTo = null, $zone = null, $store = null)
     {

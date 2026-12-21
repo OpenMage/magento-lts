@@ -5,7 +5,7 @@
 "var logo_alt":"Email Logo Image Alt",
 "store url=\"customer/account/\"":"Customer Account Url",
 "htmlescape var=$customer.name":"Customer Name",
-"var customer.email":"Customer Email",
+"htmlescape var=$customer.email":"Customer Email",
 "store url=\"customer/account/confirm/\" _query_id=$customer.id _query_key=$customer.confirmation _query_back_url=$back_url":"Confirmation Url"
 }
 @-->
@@ -23,10 +23,10 @@
                 <tr>
                     <td class="action-content">
                         <h1>{{htmlescape var=$customer.name}},</h1>
-                        <p>Your email {{var customer.email}} must be confirmed before using it to log in to our store.</p>
+                        <p>Your email {{htmlescape var=$customer.email}} must be confirmed before using it to log in to our store.</p>
                         <p class="highlighted-text">
                             Use the following values when prompted to log in:<br/>
-                            <strong>Email:</strong> {{var customer.email}}<br/>
+                            <strong>Email:</strong> {{htmlescape var=$customer.email}}<br/>
                             <strong>Password</strong>: (the password you set when creating your account)
                         </p>
                         <p>Click here to confirm your email and instantly log in (the link is valid only once):</p>

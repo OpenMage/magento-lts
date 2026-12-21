@@ -17,6 +17,8 @@ class Mage_Tag_IndexController extends Mage_Core_Controller_Front_Action
     /**
      * Saving tag and relation between tag, customer, product and store
      *
+     * Requires the form key, which Mage_Tag_Block_Product_List::getFormAction() puts in the form's URL.
+     *
      * @return void
      * @throws Mage_Core_Exception
      */
@@ -24,6 +26,12 @@ class Mage_Tag_IndexController extends Mage_Core_Controller_Front_Action
     {
         $customerSession = Mage::getSingleton('customer/session');
         if (!$customerSession->authenticate($this)) {
+            return;
+        }
+
+        if (!$this->_validateFormKey()) {
+            Mage::getSingleton('catalog/session')->addError($this->__('Unable to save tag(s).'));
+            $this->_redirectReferer();
             return;
         }
 

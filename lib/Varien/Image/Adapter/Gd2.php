@@ -35,6 +35,8 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
 
     /**
      * Destroy object image
+     *
+     * Dropping the reference frees the image; imagedestroy() has had no effect since PHP 8.0.
      */
     public function destruct()
     {

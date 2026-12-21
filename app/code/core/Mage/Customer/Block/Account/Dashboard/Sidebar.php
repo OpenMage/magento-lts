@@ -117,7 +117,10 @@ class Mage_Customer_Block_Account_Dashboard_Sidebar extends Mage_Core_Block_Temp
      */
     public function getCompareRemoveUrlTemplate()
     {
-        return $this->getUrl('catalog/product_compare/remove', ['product' => '#{id}']);
+        return $this->getUrl('catalog/product_compare/remove', [
+            'product' => '#{id}',
+            Mage_Core_Model_Url::FORM_KEY => $this->getFormKey(),
+        ]);
     }
 
     /**

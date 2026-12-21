@@ -199,7 +199,8 @@ function getMediaFilePath(string $bp, string $mediaDirectory, string $relativeFi
 /**
  * Check resource by whitelist
  *
- * Files under private media directories (custom options, customer, downloadable, import) are never served.
+ * Files under private media directories (custom options, customer, customer address, downloadable, import) are
+ * never served.
  *
  * @param string $resource
  * @see Mage_Core_Model_File_Storage::isScriptResourceAllowed()

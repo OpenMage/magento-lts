@@ -24767,11 +24767,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Helper/Data.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Weee_Helper_Data::typeOfDisplay() has parameter $compareTo with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Weee/Helper/Data.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Weee_Helper_Data::$_storeDisplayConfig type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Helper/Data.php',
@@ -25083,11 +25078,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Widget_Model_Widget_Instance::getStoreIds() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Widget/Instance.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Widget_Model_Widget_Instance::getWidgetParameters() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Widget/Instance.php',
 ];

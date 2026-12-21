@@ -13,7 +13,7 @@
 "var order.getShippingAddress().format('html')":"Shipping Address",
 "var order.getShippingDescription()":"Shipping Description",
 "layout handle=\"sales_email_order_items\" order=$order":"Order Items Grid",
-"var order.getEmailCustomerNote()":"Email Order Note"}
+"htmlescape var=$order.getEmailCustomerNote()":"Email Order Note"}
 @-->
 <!--@styles
 @-->
@@ -60,7 +60,7 @@
             {{if order.getEmailCustomerNote()}}
             <table cellspacing="0" cellpadding="0" class="message-container">
                 <tr>
-                    <td>{{var order.getEmailCustomerNote()}}</td>
+                    <td>{{htmlescape var=$order.getEmailCustomerNote()}}</td>
                 </tr>
             </table>
             {{/if}}

@@ -86,7 +86,8 @@ class Mage_Oauth_AuthorizeController extends Mage_Core_Controller_Front_Action
 
         /** @var Mage_Customer_Model_Session $session */
         $session = Mage::getSingleton($this->_sessionName);
-        if (!$session->getCustomerId()) {
+        // A persistent shopping cart sets a customer ID without a login, so it must not authorize a token
+        if (!$session->isLoggedIn()) {
             $session->addError($this->__('Please login to proceed authorization.'));
             $url = $helper->getAuthorizeUrl(Mage_Oauth_Model_Token::USER_TYPE_CUSTOMER);
             $this->_redirectUrl($url);
@@ -103,7 +104,7 @@ class Mage_Oauth_AuthorizeController extends Mage_Core_Controller_Front_Action
             /** @var Mage_Oauth_Model_Server $server */
             $server = Mage::getModel('oauth/server');
 
-            $token = $server->authorizeToken($session->getCustomerId(), Mage_Oauth_Model_Token::USER_TYPE_CUSTOMER);
+            $token = $server->authorizeToken((int) $session->getCustomer()->getId(), Mage_Oauth_Model_Token::USER_TYPE_CUSTOMER);
 
             if (($callback = $helper->getFullCallbackUrl($token))) { //false in case of OOB
                 $this->_redirectUrl($callback . ($simple ? '&simple=1' : ''));

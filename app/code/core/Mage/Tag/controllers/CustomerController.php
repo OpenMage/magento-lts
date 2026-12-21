@@ -103,6 +103,10 @@ class Mage_Tag_CustomerController extends Mage_Core_Controller_Front_Action
     }
 
     /**
+     * Remove the customer's tag from their products
+     *
+     * Requires the form key, which Mage_Tag_Model_Tag::getRemoveTagUrl() puts in the URL.
+     *
      * @return void
      * @throws Mage_Core_Exception
      */
@@ -110,6 +114,12 @@ class Mage_Tag_CustomerController extends Mage_Core_Controller_Front_Action
     {
         if (!Mage::getSingleton('customer/session')->isLoggedIn()) {
             Mage::getSingleton('customer/session')->authenticate($this);
+            return;
+        }
+
+        if (!$this->_validateFormKey()) {
+            Mage::getSingleton('tag/session')->addError(Mage::helper('tag')->__('Unable to remove tag. Please, try again later.'));
+            $this->_redirect('*/*/');
             return;
         }
 
