@@ -118,7 +118,7 @@ jobs:
           files: build/phpunit/logging/*.xml
 
       - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         continue-on-error: true
         if: ${{ (matrix.php-versions == '8.1') && (matrix.mysql-version == '5.7') }}
         with:
