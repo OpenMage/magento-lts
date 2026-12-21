@@ -362,7 +362,7 @@ class Mage_Checkout_Model_Cart extends Varien_Object implements Mage_Checkout_Mo
                 continue;
             }
 
-            $quoteItem = $this->getQuote()->getItemById($itemId);
+            $quoteItem = $this->getVisibleItemById($itemId);
             if (!$quoteItem) {
                 continue;
             }
@@ -399,7 +399,7 @@ class Mage_Checkout_Model_Cart extends Varien_Object implements Mage_Checkout_Mo
         $session = $this->getCheckoutSession();
         $qtyRecalculatedFlag = false;
         foreach ($data as $itemId => $itemInfo) {
-            $item = $this->getQuote()->getItemById($itemId);
+            $item = $this->getVisibleItemById($itemId);
             if (!$item) {
                 continue;
             }
@@ -446,8 +446,42 @@ class Mage_Checkout_Model_Cart extends Varien_Object implements Mage_Checkout_Mo
      */
     public function removeItem($itemId)
     {
-        $this->getQuote()->removeItem($itemId);
+        if ($this->getVisibleItemById($itemId) !== null) {
+            $this->getQuote()->removeItem($itemId);
+        }
+
         return $this;
+    }
+
+    /**
+     * Retrieve a cart item that the customer can see and change
+     *
+     * The quote also holds the items inside a bundle or configurable product. Their quantity and
+     * configuration are declared by the parent item, so they can't be changed or removed on their own.
+     *
+     * @param  int|string                       $itemId
+     * @return null|Mage_Sales_Model_Quote_Item null for an unknown, deleted or child item
+     */
+    public function getVisibleItemById($itemId)
+    {
+        if (is_string($itemId) && ctype_digit($itemId)) {
+            $itemId = (int) $itemId;
+        }
+
+        if (!is_int($itemId)) {
+            return null;
+        }
+
+        $item = $this->getQuote()->getItemById($itemId);
+        if (!$item instanceof Mage_Sales_Model_Quote_Item
+            || $item->isDeleted()
+            || $item->getParentItemId()
+            || $item->getParentItem() !== null
+        ) {
+            return null;
+        }
+
+        return $item;
     }
 
     /**
@@ -573,7 +607,7 @@ class Mage_Checkout_Model_Cart extends Varien_Object implements Mage_Checkout_Mo
     public function updateItem($itemId, $requestInfo = null, $updatingParams = null)
     {
         try {
-            $item = $this->getQuote()->getItemById($itemId);
+            $item = $this->getVisibleItemById($itemId);
             if (!$item) {
                 Mage::throwException(Mage::helper('checkout')->__('Quote item does not exist.'));
             }

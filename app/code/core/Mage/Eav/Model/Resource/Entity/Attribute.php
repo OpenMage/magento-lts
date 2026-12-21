@@ -140,6 +140,10 @@ class Mage_Eav_Model_Resource_Entity_Attribute extends Mage_Core_Model_Resource_
     #[Override]
     protected function _beforeSave(Mage_Core_Model_Abstract $object)
     {
+        $this->_validateStoredAttribute($object)
+            ->_validateOptionIds($object)
+            ->validateOptionSwatches($object);
+
         $frontendLabel = $object->getFrontendLabel();
         if (is_array($frontendLabel)) {
             if (!isset($frontendLabel[0]) || is_null($frontendLabel[0]) || $frontendLabel[0] == '') {
@@ -158,6 +162,177 @@ class Mage_Eav_Model_Resource_Entity_Attribute extends Mage_Core_Model_Resource_
         }
 
         return parent::_beforeSave($object);
+    }
+
+    /**
+     * Refuse to save an attribute id that does not exist, or to change the entity type or user-defined flag of an
+     * existing attribute
+     *
+     * An attribute belongs to one entity type for its whole life, and its values are stored for that type. Whether
+     * it is user-defined decides whether the admin can delete it, so it changes only through setup scripts. The
+     * stored row is read here because a model saved by id is not always loaded first, so its original data cannot
+     * be trusted for these checks; for the same reason a code that differs from the stored one must be an
+     * identifier, as the model requires of a renamed code.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateStoredAttribute(Mage_Core_Model_Abstract $object)
+    {
+        if ($object->getId() === null) {
+            return $this;
+        }
+
+        $stored = $this->_getStoredAttributeData($object->getId());
+        if ($stored === null) {
+            Mage::throwException(Mage::helper('eav')->__('This attribute no longer exists.'));
+        }
+
+        $entityTypeId = $object->getDataByKey('entity_type_id');
+        if ($entityTypeId !== null && (int) $entityTypeId !== (int) $stored['entity_type_id']) {
+            Mage::throwException(Mage::helper('eav')->__('The entity type of an existing attribute cannot be changed.'));
+        }
+
+        $isUserDefined = $object->getDataByKey('is_user_defined');
+        if ($isUserDefined !== null && (int) $isUserDefined !== (int) $stored['is_user_defined']) {
+            Mage::throwException(Mage::helper('eav')->__('Whether an existing attribute is user-defined cannot be changed.'));
+        }
+
+        $code = $object->getDataByKey('attribute_code');
+        if ($code !== null && $code !== $stored['attribute_code']
+            && (!is_string($code) || preg_match(Mage_Eav_Model_Entity_Attribute::ATTRIBUTE_CODE_PATTERN, $code) !== 1)
+        ) {
+            Mage::throwException(Mage::helper('core')->__('Please use only letters (a-z or A-Z), numbers (0-9) or underscore(_) in this field, first character should be a letter.'));
+        }
+
+        return $this;
+    }
+
+    /**
+     * Retrieve the stored entity type, code and user-defined flag of an attribute
+     *
+     * @param  int|string                $attributeId
+     * @return null|array<string, mixed> entity_type_id, attribute_code and is_user_defined, or null if missing
+     */
+    protected function _getStoredAttributeData($attributeId)
+    {
+        $adapter = $this->_getWriteAdapter();
+        $select  = $adapter->select()
+            ->from($this->getMainTable(), ['entity_type_id', 'attribute_code', 'is_user_defined'])
+            ->where('attribute_id = ?', $attributeId);
+        $row = $adapter->fetchRow($select);
+
+        return is_array($row) ? $row : null;
+    }
+
+    /**
+     * Refuse options posted for update or delete that belong to another attribute
+     *
+     * Option ids are the keys of option[value], option[order], option[delete] and option[swatch], read the way
+     * _saveOption() reads them: a key that is not a number names a new option.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateOptionIds(Mage_Core_Model_Abstract $object)
+    {
+        $option = $object->getOption();
+        if (!is_array($option)) {
+            return $this;
+        }
+
+        $optionIds = [];
+        foreach (['value', 'order', 'delete', 'swatch'] as $key) {
+            if (isset($option[$key]) && is_array($option[$key])) {
+                foreach (array_keys($option[$key]) as $optionId) {
+                    if ((int) $optionId !== 0) {
+                        $optionIds[] = (int) $optionId;
+                    }
+                }
+            }
+        }
+
+        if ($optionIds === []) {
+            return $this;
+        }
+
+        $ownOptionIds = $object->getId() === null ? [] : $this->_getAttributeOptionIds($object->getId());
+        if (array_diff($optionIds, $ownOptionIds) !== []) {
+            Mage::throwException(Mage::helper('eav')->__('The attribute option does not belong to this attribute.'));
+        }
+
+        return $this;
+    }
+
+    /**
+     * Refuse swatch colors that are not hexadecimal colors and store the valid ones as #rrggbb
+     *
+     * A swatch is the color that configurable swatches paints into the fallback swatch image, the only place it is
+     * read as a color, and the attribute editor writes it back into a form field. An empty value removes the swatch.
+     *
+     * @throws Mage_Core_Exception
+     */
+    protected function validateOptionSwatches(Mage_Core_Model_Abstract $object): static
+    {
+        $option = $object->getOption();
+        if (!is_array($option) || !isset($option['swatch'])) {
+            return $this;
+        }
+
+        if (!is_array($option['swatch'])) {
+            Mage::throwException(Mage::helper('eav')->__('The swatch color must be a hexadecimal color such as #ff0000.'));
+        }
+
+        foreach ($option['swatch'] as $optionId => $swatch) {
+            // The values _saveOption() reads as "no swatch"
+            if (in_array($swatch, [null, false, '', '0', 0], true)) {
+                continue;
+            }
+
+            $color = is_string($swatch) ? $this->normalizeSwatchColor($swatch) : null;
+            if ($color === null) {
+                Mage::throwException(Mage::helper('eav')->__('The swatch color must be a hexadecimal color such as #ff0000.'));
+            }
+
+            $option['swatch'][$optionId] = $color;
+        }
+
+        $object->setOption($option);
+
+        return $this;
+    }
+
+    /**
+     * Return a hexadecimal color (#rgb or #rrggbb, any case) as lower-case #rrggbb, or null for anything else
+     */
+    protected function normalizeSwatchColor(string $color): ?string
+    {
+        if (preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/iD', $color, $matches) !== 1) {
+            return null;
+        }
+
+        $hex = strtolower($matches[1]);
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+
+        return '#' . $hex;
+    }
+
+    /**
+     * Retrieve the ids of an attribute's options
+     *
+     * @param  int|string $attributeId
+     * @return int[]
+     */
+    protected function _getAttributeOptionIds($attributeId)
+    {
+        $adapter = $this->_getWriteAdapter();
+        $select  = $adapter->select()
+            ->from($this->getTable('eav/attribute_option'), ['option_id'])
+            ->where('attribute_id = ?', $attributeId);
+
+        return array_map(intval(...), $adapter->fetchCol($select));
     }
 
     /**
@@ -301,7 +476,10 @@ class Mage_Eav_Model_Resource_Entity_Attribute extends Mage_Core_Model_Resource_
                     $intOptionId = (int) $optionId;
                     if (!empty($option['delete'][$optionId])) {
                         if ($intOptionId) {
-                            $adapter->delete($optionTable, ['option_id = ?' => $intOptionId]);
+                            $adapter->delete($optionTable, [
+                                'option_id = ?'    => $intOptionId,
+                                'attribute_id = ?' => $object->getId(),
+                            ]);
                             $adapter->delete($optionSwatchTable, ['option_id = ?' => $intOptionId]);
                         }
 
@@ -318,7 +496,10 @@ class Mage_Eav_Model_Resource_Entity_Attribute extends Mage_Core_Model_Resource_
                         $intOptionId = $adapter->lastInsertId($optionTable);
                     } else {
                         $data  = ['sort_order'    => $sortOrder];
-                        $where = ['option_id =?' => $intOptionId];
+                        $where = [
+                            'option_id =?'    => $intOptionId,
+                            'attribute_id =?' => $object->getId(),
+                        ];
                         $adapter->update($optionTable, $data, $where);
                     }
 

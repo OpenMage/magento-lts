@@ -120,16 +120,18 @@ class Mage_Checkout_Block_Cart extends Mage_Checkout_Block_Cart_Abstract
     }
 
     /**
+     * Continue Shopping URL: the one the session remembered after a product was added, if it is a safe store
+     * URL (see Mage_Checkout_Helper_Cart::getSafeContinueShoppingUrl()), otherwise the home page
+     *
      * @return mixed|string
      */
     public function getContinueShoppingUrl()
     {
         $url = $this->getDataByKey('continue_shopping_url');
         if (is_null($url)) {
-            $url = Mage::getSingleton('checkout/session')->getContinueShoppingUrl(true);
-            if (!$url) {
-                $url = Mage::getUrl();
-            }
+            $url = Mage::helper('checkout/cart')->getSafeContinueShoppingUrl(
+                Mage::getSingleton('checkout/session')->getContinueShoppingUrl(true),
+            ) ?? Mage::getUrl();
 
             $this->setData('continue_shopping_url', $url);
         }

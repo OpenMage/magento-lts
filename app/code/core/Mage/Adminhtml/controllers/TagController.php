@@ -31,8 +31,12 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
      */
     protected function _initTag()
     {
+        $storeId = $this->_getRequestedStoreId();
+        if ($storeId === false) {
+            return false;
+        }
+
         $model = Mage::getModel('tag/tag');
-        $storeId = $this->getRequest()->getParam('store');
         $model->setStoreId($storeId);
 
         if (($id = $this->getRequest()->getParam('tag_id'))) {
@@ -47,6 +51,44 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
         Mage::register('current_tag', $model);
         return $model;
+    }
+
+    /**
+     * Id of the store view the store parameter names
+     *
+     * The parameter reaches the tag load query, so only the id of an existing store is used, never the raw value.
+     *
+     * @return null|false|int null when the request names no store, false when it names one that does not exist
+     */
+    protected function _getRequestedStoreId()
+    {
+        $store = $this->getRequest()->getParam('store');
+        if ($store === null || $store === '') {
+            return null;
+        }
+
+        if (!is_string($store) && !is_int($store)) {
+            return false;
+        }
+
+        $store = (string) $store;
+        if (!ctype_digit($store)) {
+            return false;
+        }
+
+        return $this->_resolveStoreId((int) $store) ?? false;
+    }
+
+    /**
+     * Id of an existing store, or null when there is no store with this id
+     */
+    protected function _resolveStoreId(int $storeId): ?int
+    {
+        try {
+            return (int) Mage::app()->getStore($storeId)->getId();
+        } catch (Mage_Core_Model_Store_Exception) {
+            return null;
+        }
     }
 
     /**
@@ -109,7 +151,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
 
         if (!($model = $this->_initTag())) {
             Mage::getSingleton('adminhtml/session')->addError(Mage::helper('adminhtml')->__('Wrong tag was specified.'));
-            return $this->_redirect('*/*/index', ['store' => $this->getRequest()->getParam('store')]);
+            return $this->_redirect('*/*/index', ['store' => (int) $this->getRequest()->getParam('store')]);
         }
 
         // set entered data if was error when we do save
@@ -137,7 +179,7 @@ class Mage_Adminhtml_TagController extends Mage_Adminhtml_Controller_Action
             $data['name']              = trim($postData['tag_name']);
             $data['status']             = $postData['tag_status'];
             $data['base_popularity']    = $postData['base_popularity'] ?? 0;
-            $data['store']              = $postData['store_id'];
+            $data['store']              = (int) ($postData['store_id'] ?? 0);
 
             if (!$model = $this->_initTag()) {
                 Mage::getSingleton('adminhtml/session')->addError(Mage::helper('adminhtml')->__('Wrong tag was specified.'));

@@ -130,7 +130,8 @@ class Mage_Sales_Model_Quote_Address_Total_Shipping extends Mage_Sales_Model_Quo
 
         if ($method) {
             foreach ($address->getAllShippingRates() as $rate) {
-                if ($rate->getCode() == $method) {
+                // a carrier error row has no price: it must not be charged as a free shipping method
+                if ($rate->getCode() == $method && $rate->isSelectable()) {
                     $amountPrice = $address->getQuote()->getStore()->convertPrice($rate->getPrice(), false);
                     $this->_setAmount($amountPrice);
                     $this->_setBaseAmount($rate->getPrice());

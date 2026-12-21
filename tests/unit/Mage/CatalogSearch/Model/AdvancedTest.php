@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\CatalogSearch\Model;
 
+use Mage;
 use Mage_Catalog_Model_Resource_Eav_Attribute;
 use Mage_CatalogSearch_Model_Advanced as Subject;
 use Mage_CatalogSearch_Model_Resource_Advanced;
@@ -18,6 +19,7 @@ use Mage_CatalogSearch_Model_Resource_Advanced_Collection;
 use Mage_Core_Exception;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\CatalogSearch\Model\AdvancedTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class AdvancedTest extends OpenMageTest
 {
@@ -66,5 +68,29 @@ final class AdvancedTest extends OpenMageTest
 
         self::assertSame([], $deprecations);
         self::assertSame('Please specify at least one search term.', $error);
+    }
+
+    /**
+     * A price[currency] the store does not offer falls back to the base currency instead of failing
+     *
+     * @group Model
+     */
+    #[DataProvider('provideAddFiltersPriceCurrencyData')]
+    public function testAddFiltersPriceCurrency(string $expectedCriteria, mixed $currency): void
+    {
+        Mage::app()->setCurrentStore(1);
+
+        try {
+            $subject = Mage::getModel('catalogsearch/advanced');
+            self::assertInstanceOf(Subject::class, $subject);
+
+            $subject->addFilters(['price' => ['from' => '1', 'to' => '100', 'currency' => $currency]]);
+            $subject->getProductCollection()->load();
+
+            $criteria = $subject->getSearchCriterias();
+            self::assertSame($expectedCriteria, $criteria[0]['value']);
+        } finally {
+            Mage::app()->setCurrentStore(Mage::app()->getDefaultStoreView());
+        }
     }
 }

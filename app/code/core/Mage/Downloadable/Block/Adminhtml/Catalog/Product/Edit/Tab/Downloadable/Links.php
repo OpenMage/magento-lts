@@ -144,18 +144,19 @@ class Mage_Downloadable_Block_Adminhtml_Catalog_Product_Edit_Tab_Downloadable_Li
         $links = $productType->getLinks($this->getProduct());
         $priceWebsiteScope = Mage::helper('downloadable')->getIsPriceWebsiteScope();
         foreach ($links as $item) {
+            // the values are inserted into an HTML template as they are, so every string is escaped here
             $tmpLinkItem = [
-                'link_id' => $item->getId(),
+                'link_id' => (string) (int) $item->getId(),
                 'title' => $this->escapeHtml($item->getTitle()),
                 'price' => $this->getCanReadPrice() ? $this->getPriceValue($item->getPrice()) : '',
-                'number_of_downloads' => $item->getNumberOfDownloads(),
-                'is_shareable' => $item->getIsShareable(),
-                'link_url' => $item->getLinkUrl(),
-                'link_type' => $item->getLinkType(),
-                'sample_file' => $item->getSampleFile(),
-                'sample_url' => $item->getSampleUrl(),
-                'sample_type' => $item->getSampleType(),
-                'sort_order' => $item->getSortOrder(),
+                'number_of_downloads' => (string) (int) $item->getNumberOfDownloads(),
+                'is_shareable' => (string) (int) $item->getIsShareable(),
+                'link_url' => $this->escapeHtml($item->getLinkUrl()),
+                'link_type' => $this->escapeHtml($item->getLinkType()),
+                'sample_file' => $this->escapeHtml($item->getSampleFile()),
+                'sample_url' => $this->escapeHtml($item->getSampleUrl()),
+                'sample_type' => $this->escapeHtml($item->getSampleType()),
+                'sort_order' => (string) (int) $item->getSortOrder(),
             ];
 
             if ($item->getLinkFile()) {
@@ -206,7 +207,7 @@ class Mage_Downloadable_Block_Adminhtml_Catalog_Product_Edit_Tab_Downloadable_Li
             }
 
             if ($this->getProduct()->getStoreId() && $item->getStoreTitle()) {
-                $tmpLinkItem['store_title'] = $item->getStoreTitle();
+                $tmpLinkItem['store_title'] = $this->escapeHtml($item->getStoreTitle());
             }
 
             if ($this->getProduct()->getStoreId() && $priceWebsiteScope) {

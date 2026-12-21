@@ -174,8 +174,8 @@ class Mage_Customer_Model_Customer_Api extends Mage_Customer_Model_Api_Resource
         $collection = Mage::getModel('customer/customer')->getCollection()->addAttributeToSelect('*');
         /** @var Mage_Api_Helper_Data $apiHelper */
         $apiHelper = Mage::helper('api');
-        $filters = $apiHelper->parseFilters($filters, $this->_mapAttributes);
         try {
+            $filters = $apiHelper->parseFilters($filters, $this->_mapAttributes);
             foreach ($filters as $field => $value) {
                 if (!$this->_isAllowedFilter($collection->getEntity(), $field, $value)) {
                     Mage::throwException(Mage::helper('customer')->__('Filtering by "%s" is not allowed.', $field));

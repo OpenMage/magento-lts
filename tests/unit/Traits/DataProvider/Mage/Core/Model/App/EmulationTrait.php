@@ -11,4 +11,20 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\App;
 
-trait EmulationTrait {}
+use Generator;
+
+trait EmulationTrait
+{
+    /**
+     * @return Generator<string, array{string}>
+     */
+    public static function provideStopEnvironmentEmulationData(): Generator
+    {
+        yield 'same locale' => [
+            'en_US',
+        ];
+        yield 'other locale' => [
+            'de_DE',
+        ];
+    }
+}

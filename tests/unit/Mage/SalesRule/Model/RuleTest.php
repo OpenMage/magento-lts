@@ -59,6 +59,29 @@ final class RuleTest extends OpenMageTest
         self::assertSame([], $deprecations);
     }
 
+    /**
+     * Clearing the cached result of one address leaves the other addresses of a multishipping quote alone
+     *
+     * @group Model
+     */
+    public function testUnsIsValidForAddress(): void
+    {
+        /** @var Subject $subject */
+        $subject = Mage::getModel('salesrule/rule');
+        /** @var Mage_Sales_Model_Quote_Address $address */
+        $address = Mage::getModel('sales/quote_address');
+        $address->setId(7);
+        /** @var Mage_Sales_Model_Quote_Address $other */
+        $other = Mage::getModel('sales/quote_address');
+        $other->setId(8);
+
+        $subject->setIsValidForAddress($address, true)->setIsValidForAddress($other, true);
+
+        self::assertSame($subject, $subject->unsIsValidForAddress($address));
+        self::assertFalse($subject->hasIsValidForAddress($address));
+        self::assertTrue($subject->hasIsValidForAddress($other));
+    }
+
     public static function provideIsValidForAddress(): Generator
     {
         yield 'unsaved address, valid' => [null, true];

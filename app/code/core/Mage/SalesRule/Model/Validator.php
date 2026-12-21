@@ -61,8 +61,11 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
     protected $_isFirstTimeProcessRun = false;
 
     /**
-     * Defines if method Mage_SalesRule_Model_Validator::reset() wasn't called
-     * Used for clearing applied rule ids in Quote and in Address
+     * Defines if method Mage_SalesRule_Model_Validator::reset() wasn't called in this request
+     *
+     * The first reset() of the request clears the applied rule ids of the quote and of the address. Each later
+     * collection of the totals is cleared by the observers of its start instead (see resetAddressValidation() and
+     * resetQuoteValidation()).
      *
      * @var bool
      */
@@ -109,6 +112,49 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
         $this->_rules[$key] ??= Mage::getResourceModel('salesrule/rule_collection')
             ->setValidationFilter($websiteId, $customerGroupId, $couponCode)
             ->load();
+
+        return $this;
+    }
+
+    /**
+     * Forget whether the loaded rules are valid for an address, and what the rules set on the address
+     *
+     * The result of _canProcessRule() is cached on the rules, which the validator keeps for the whole
+     * request. A totals collection must validate the rules against the quote as it is now (payment
+     * method, items, addresses), not as it was in an earlier collection of the same request, so the
+     * cache is cleared when a collection of the address starts and only shared by the collectors of
+     * that one collection (the nominal and regular discount and the free shipping collectors).
+     *
+     * The applied rule ids, the coupon code and the discount labels of the address are cleared with it, so that
+     * they name only the rules that apply in this collection: the collectors only add to them.
+     */
+    public function resetAddressValidation(Mage_Sales_Model_Quote_Address $address): static
+    {
+        foreach ((array) $this->_rules as $rules) {
+            foreach ($rules as $rule) {
+                /** @var Mage_SalesRule_Model_Rule $rule */
+                $rule->unsIsValidForAddress($address);
+            }
+        }
+
+        $address->setAppliedRuleIds('');
+        $address->unsCouponCode();
+        $address->setDiscountDescriptionArray([]);
+
+        return $this;
+    }
+
+    /**
+     * Forget which address of the quote a whole-cart fixed rule went to, when a collection of the quote starts
+     *
+     * Each collection gives the rule to the first address it applies to in that collection. An address chosen in
+     * an earlier collection may no longer qualify, and would keep the rule from the address that does.
+     *
+     * @see self::_canApplyCartFixedRuleToAddress()
+     */
+    public function resetQuoteValidation(): static
+    {
+        $this->_cartFixedRuleUsedForAddress = [];
 
         return $this;
     }
@@ -272,7 +318,12 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
     }
 
     /**
-     * Reset quote and address applied rules
+     * Set the address the discount collector processes, and reset quote and address applied rules
+     *
+     * The applied rules are cleared here only on the first call of the request, whoever calls it. A collection
+     * of the address totals clears the address rules when it starts (resetAddressValidation()), before the nominal
+     * and the regular discount collectors both call this method and add their rules, and a collection of the quote
+     * clears the quote rules when it starts (Mage_SalesRule_Model_Observer::resetQuoteRuleValidation()).
      *
      * @return $this
      * @throws Mage_Core_Exception
@@ -301,6 +352,9 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
         $item->setDiscountAmount(0);
         $item->setBaseDiscountAmount(0);
         $item->setDiscountPercent(0);
+        // set again below only by a rule that applies in this collection
+        $item->setOriginalDiscountAmount(0);
+        $item->setBaseOriginalDiscountAmount(0);
 
         $quote      = $item->getQuote();
         $address    = $this->_getAddress($item);
@@ -334,6 +388,8 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
             //discount for original price
             $originalDiscountAmount = 0;
             $baseOriginalDiscountAmount = 0;
+            // false when a whole-cart fixed rule of a multishipping quote went to another address
+            $appliesToAddress = true;
 
             switch ($rule->getSimpleAction()) {
                 case Mage_SalesRule_Model_Rule::TO_PERCENT_ACTION:
@@ -384,16 +440,9 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
                         Mage::throwException(Mage::helper('salesrule')->__('Item totals are not set for rule.'));
                     }
 
-                    /**
-                     * prevent applying whole cart discount for every shipping order, but only for first order
-                     */
-                    if ($quote->getIsMultiShipping()) {
-                        $usedForAddressId = $this->getCartFixedRuleUsedForAddress($rule->getId());
-                        if ($usedForAddressId && $usedForAddressId != $address->getId()) {
-                            break;
-                        } else {
-                            $this->setCartFixedRuleUsedForAddress($rule->getId(), $address->getId());
-                        }
+                    if (!$this->_canApplyCartFixedRuleToAddress($rule, $address)) {
+                        $appliesToAddress = false;
+                        break;
                     }
 
                     $cartRules = $address->getCartFixedRules();
@@ -451,6 +500,17 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
                     $originalDiscountAmount    = $discountQty * $itemOriginalPrice;
                     $baseOriginalDiscountAmount = $discountQty * $baseItemOriginalPrice;
                     break;
+            }
+
+            if (!$appliesToAddress) {
+                // The rule is neither applied nor recorded here, but it still keeps the lower-priority rules from
+                // the address, as it does on a quote with a single address
+                if ($rule->getStopRulesProcessing()) {
+                    $this->_stopFurtherRules = true;
+                    break;
+                }
+
+                continue;
             }
 
             $result = new Varien_Object([
@@ -773,6 +833,8 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
             $discountAmount = 0;
             $baseDiscountAmount = 0;
             $rulePercent = min(100, $rule->getDiscountAmount());
+            // false when a whole-cart fixed rule of a multishipping quote went to another address
+            $appliesToAddress = true;
             switch ($rule->getSimpleAction()) {
                 case Mage_SalesRule_Model_Rule::TO_PERCENT_ACTION:
                     $rulePercent = max(0, 100 - $rule->getDiscountAmount());
@@ -795,6 +857,11 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
                     $baseDiscountAmount = $rule->getDiscountAmount();
                     break;
                 case Mage_SalesRule_Model_Rule::CART_FIXED_ACTION:
+                    if (!$this->_canApplyCartFixedRuleToAddress($rule, $address)) {
+                        $appliesToAddress = false;
+                        break;
+                    }
+
                     $cartRules = $address->getCartFixedRules();
                     $cartRules[$rule->getId()] ??= $rule->getDiscountAmount();
 
@@ -813,6 +880,16 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
 
                     $address->setCartFixedRules($cartRules);
                     break;
+            }
+
+            if (!$appliesToAddress) {
+                // The rule is neither applied nor recorded here, but it still keeps the lower-priority rules from
+                // the address, as it does on a quote with a single address
+                if ($rule->getStopRulesProcessing()) {
+                    break;
+                }
+
+                continue;
             }
 
             $discountAmount     = min($address->getShippingDiscountAmount() + $discountAmount, $shippingAmount);
@@ -884,6 +961,30 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
     public function getCartFixedRuleUsedForAddress($ruleId)
     {
         return $this->_cartFixedRuleUsedForAddress[$ruleId] ?? null;
+    }
+
+    /**
+     * Whether a whole-cart fixed discount may be applied to the address
+     *
+     * Each address of a multishipping quote keeps its own discount budget and becomes its own
+     * order, so the rule goes to the first address that uses it, to its items and its shipping,
+     * and the other addresses get none of it. Other quotes have a single address.
+     */
+    protected function _canApplyCartFixedRuleToAddress(
+        Mage_SalesRule_Model_Rule $rule,
+        Mage_Sales_Model_Quote_Address $address
+    ): bool {
+        if (!$address->getQuote()->getIsMultiShipping()) {
+            return true;
+        }
+
+        $usedForAddressId = $this->getCartFixedRuleUsedForAddress($rule->getId());
+        if ($usedForAddressId && $usedForAddressId != $address->getId()) {
+            return false;
+        }
+
+        $this->setCartFixedRuleUsedForAddress($rule->getId(), $address->getId());
+        return true;
     }
 
     /**

@@ -23,6 +23,16 @@
 class Mage_Sales_Model_Order_Status extends Mage_Core_Model_Abstract
 {
     /**
+     * Format of a new status code: the rule of the admin form's validate-code class
+     */
+    public const STATUS_CODE_PATTERN = '/^[a-z][a-z0-9_]+$/D';
+
+    /**
+     * Length of the status column
+     */
+    public const STATUS_CODE_MAX_LENGTH = 32;
+
+    /**
      * @inheritDoc
      */
     protected function _construct()
@@ -104,6 +114,22 @@ class Mage_Sales_Model_Order_Status extends Mage_Core_Model_Abstract
         }
 
         return Mage::helper('sales')->__($this->getLabel());
+    }
+
+    /**
+     * Check that a status code has the format required for new statuses
+     *
+     * Lowercase letters (a-z), digits and underscores, starting with a letter, at least two and at most
+     * 32 characters. Codes are printed in admin pages as option values and URL parameters, so a code
+     * that does not match is refused when a status is created.
+     *
+     * @param mixed $code
+     */
+    public function isValidStatusCode($code): bool
+    {
+        return is_string($code)
+            && strlen($code) <= self::STATUS_CODE_MAX_LENGTH
+            && preg_match(self::STATUS_CODE_PATTERN, $code) === 1;
     }
 
     /**

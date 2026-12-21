@@ -60,7 +60,9 @@ class Mage_Adminhtml_Block_Promo_Catalog_Edit_Tab_Actions extends Mage_Adminhtml
     #[Override]
     protected function _prepareForm()
     {
+        /** @var Mage_CatalogRule_Model_Rule $model */
         $model = Mage::registry('current_promo_catalog_rule');
+        $actionOperators = $model->getActionOperators();
 
         $form = new Varien_Data_Form();
 
@@ -73,12 +75,7 @@ class Mage_Adminhtml_Block_Promo_Catalog_Edit_Tab_Actions extends Mage_Adminhtml
         $fieldset->addField('simple_action', 'select', [
             'label'     => Mage::helper('catalogrule')->__('Apply'),
             'name'      => 'simple_action',
-            'options'   => [
-                'by_percent'    => Mage::helper('catalogrule')->__('By Percentage of the Original Price'),
-                'by_fixed'      => Mage::helper('catalogrule')->__('By Fixed Amount'),
-                'to_percent'    => Mage::helper('catalogrule')->__('To Percentage of the Original Price'),
-                'to_fixed'      => Mage::helper('catalogrule')->__('To Fixed Amount'),
-            ],
+            'options'   => $actionOperators,
         ]);
 
         $fieldset->addField('discount_amount', 'text', [
@@ -102,12 +99,7 @@ class Mage_Adminhtml_Block_Promo_Catalog_Edit_Tab_Actions extends Mage_Adminhtml
         $fieldset->addField('sub_simple_action', 'select', [
             'label'     => Mage::helper('catalogrule')->__('Apply'),
             'name'      => 'sub_simple_action',
-            'options'   => [
-                'by_percent'    => Mage::helper('catalogrule')->__('By Percentage of the Original Price'),
-                'by_fixed'      => Mage::helper('catalogrule')->__('By Fixed Amount'),
-                'to_percent'    => Mage::helper('catalogrule')->__('To Percentage of the Original Price'),
-                'to_fixed'      => Mage::helper('catalogrule')->__('To Fixed Amount'),
-            ],
+            'options'   => $actionOperators,
         ]);
 
         $fieldset->addField('sub_discount_amount', 'text', [

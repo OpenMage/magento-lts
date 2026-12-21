@@ -306,6 +306,12 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
     public function setQty($qty)
     {
         $qty = $this->_prepareQty($qty);
+        // An item inside a bundle or configurable product always has the quantity its parent declares
+        $declaredQty = $this->getDeclaredChildQty();
+        if ($declaredQty !== null) {
+            $qty = $declaredQty;
+        }
+
         $oldQty = $this->_getData('qty');
         $this->setData('qty', $qty);
 
@@ -316,10 +322,42 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
         }
 
         if ($this->getUseOldQty()) {
-            $this->setData('qty', $oldQty);
+            $this->setData('qty', $declaredQty ?? $oldQty);
         }
 
         return $this;
+    }
+
+    /**
+     * Retrieve the quantity of this child item per unit of its parent, as declared when it was added
+     *
+     * A bundle declares it in the selection_qty_<selection id> option of the parent item, and a configurable
+     * product in its product_qty_<child product id> option. The cart only lets the customer change the
+     * quantity of the parent, and a fixed-price bundle is priced from the declared quantities, so the
+     * child item must not differ from them.
+     *
+     * @return null|float null when the item has no parent, or the parent declares no quantity for it
+     */
+    public function getDeclaredChildQty()
+    {
+        $parentItem = $this->getParentItem();
+        if (!$parentItem instanceof Mage_Sales_Model_Quote_Item) {
+            return null;
+        }
+
+        $declaredOption = null;
+        $selectionOption = $this->getOptionByCode('selection_id');
+        if ($selectionOption !== null) {
+            $declaredOption = $parentItem->getOptionByCode('selection_qty_' . $selectionOption->getValue());
+        }
+
+        $declaredOption ??= $parentItem->getOptionByCode('product_qty_' . $this->getProductId());
+        if ($declaredOption === null) {
+            return null;
+        }
+
+        $declaredQty = (float) $declaredOption->getValue();
+        return $declaredQty > 0 ? $declaredQty : null;
     }
 
     /**

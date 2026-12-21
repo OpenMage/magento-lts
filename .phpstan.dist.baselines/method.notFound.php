@@ -27,59 +27,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Api/Tab/Userroles.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getExistingCategoryIdsBySpecifiedIds().',
+    'rawMessage' => 'Call to an undefined method Varien_Data_Tree_Dbp::addCollectionData().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::load().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::loadByIds().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setStoreId().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Tree.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::loadByIds().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Categories.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getAttributeRawValue().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Widget/Chooser.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::addSubscriberInfo().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Newsletter/Problem.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getSize().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Newsletter/Problem.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::addOnlyUnsentFilter().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Newsletter/Subscriber.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::useOnlyActual().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Newsletter/Template/Grid.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::applyLogToCollection().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Sidebar/Pcompared.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Shipping_Model_Carrier_Abstract::isGirthAllowed().',
@@ -127,11 +77,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Tabs.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::prepareSummary().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Helper/Dashboard/Order.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::loadString().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Config.php',
@@ -172,11 +117,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/IndexController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::deleteOrphanedResources().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Permissions/OrphanedResourceController.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Sales_Model_Order_Creditmemo::void().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/CreditmemoController.php',
@@ -195,11 +135,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::toHtml().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/ShipmentController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::cleanOldSessions().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Cron.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Api_Model_Resource_Roles::update().',
@@ -257,59 +192,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getAttributeData().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getPriceFromIndex().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getSelectionsData().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::reset().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getSelectionFinalTotalPrice().',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getChildrenIds().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getParentIdsByChild().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::processRelations().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Resource/Bundle.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::addExcludeProductFilter().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/List/Related.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::addExcludeProductFilter().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/List/Upsell.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::isBuilt().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Category/Flat.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Eav_Model_Entity_Attribute_Frontend_Abstract::getUrl().',
@@ -382,67 +267,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::load().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category/Api.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Config::_init().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Config.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportAttributeOptions().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportAttributeSets().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportAttributes().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportCategories().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportImageGallery().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportProductLinks().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportProducts().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportProductsInCategories().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::exportProductsInStores().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Catalog.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Product_Flat|Mage_Eav_Model_Entity_Abstract::getStoreId().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Product.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::addProductToStore().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Product.php',
 ];
@@ -457,27 +287,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Design.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::refreshEnabledIndex().',
+    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Category::refreshProductIndex().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Index.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::refreshProductIndex().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Index.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getAttribute().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Layer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::refreshEnabledIndex().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::refreshProductIndex().',
+    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Category::refreshProductIndex().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Observer.php',
 ];
@@ -517,11 +332,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Backend/Media.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getCount().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Compare/List.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Product_Flat_Indexer::prepareFlatTables().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Flat/Indexer.php',
@@ -542,41 +352,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option/Type/File.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getFlatUpdateSelect().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Status.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getChildrenIds().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getConfigurableOptions().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getParentIdsByChild().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getChildrenIds().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Grouped.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getParentIdsByChild().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Grouped.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getFlatUpdateSelect().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Visibility.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Category_Collection::addSortedField().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Flat.php',
@@ -587,12 +362,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Flat/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getAttribute().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Tree.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::move().',
+    'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Category::move().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Tree.php',
 ];
@@ -607,18 +377,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Collection/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getAttributesByCode().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Eav/Attribute.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Category::refreshProductIndex().',
     'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::verifyIds().',
-    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product.php',
 ];
 $ignoreErrors[] = [
@@ -652,44 +412,14 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getRewriteByProductStore().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Collection.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Product_Flat|Mage_Eav_Model_Entity_Abstract::getEntityTable().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Compare/Item/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::clearItems().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Compare/Item/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::processRelations().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Link.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::refreshEnabledIndex().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Status.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::processRelations().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Type/Configurable.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_CatalogIndex_Model_Resource_Attribute::checkCount().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Attribute.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::refreshEnabledIndex().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::cleanup().',
@@ -710,46 +440,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::saveIndices().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::prepareCatalogProductIndexSelect().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::reindexProductIds().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::reindexProducts().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::updateLowStockDate().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::updateSetInStock().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::updateSetOutOfStock().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getRulePrices().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::updateRuleProductData().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Observer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Rule_Model_Condition_Combine::collectValidatedAttributes().',
@@ -842,24 +532,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Fulltext.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getRewriteByProductStore().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Cart.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Sales_Model_Order::createFromQuoteAddress().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Type/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getCmsPageTitleById().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Cms/Block/Widget/Page/Link.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setStore().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Cms/Block/Widget/Page/Link.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getMessages().',
@@ -985,11 +660,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Customer_Model_Api2_Customer_Address::_getDefaultAddressesInfo().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Api2/Customer/Address.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::findEmailDuplicates().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Config/Share.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::generatePassword().',
@@ -1122,11 +792,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::checkCustomerId().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Session.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Dataflow_Model_Convert_Action::getData().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert.php',
@@ -1227,11 +892,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Entity/Attribute/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getValidAttributeIds().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Entity/Attribute/Set.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Eav_Model_Entity_Collection_Abstract::getStoreId().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Entity/Attribute/Source/Table.php',
@@ -1250,11 +910,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::setEntityTypeFilter().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Entity/Type.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getAdditionalAttributeTable().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Resource/Entity/Attribute.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Eav_Model_Entity_Collection_Abstract::getStoreId().',
@@ -1315,11 +970,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::watermark().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Media/Model/Image.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::addFieldToFilter().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Resource/Queue.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getCurPage().',
@@ -1397,11 +1047,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Standard.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::deleteAggregatedRatingsByProductId().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Rating/Model/Observer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Adminhtml_Model_Report_Item|Mage_Core_Model_Abstract::addChild().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Grouped/Collection.php',
@@ -1422,26 +1067,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Event.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getEntityIdField().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Product/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getEntityTable().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Product/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getTypeId().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Product/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getAttribute().',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Quote/Collection.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Reports_Model_Resource_Review_Collection::_joinFields().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Review/Collection.php',
@@ -1455,16 +1080,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getId().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Review/Block/Form.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::deleteReviewsByProductId().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::aggregateEntityByRatingId().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Resource/Review.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getWebsiteIds().',
@@ -1487,11 +1102,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Action/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::loadAllAttributes().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getItems().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Api2/Order.php',
@@ -1502,7 +1112,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Api2/Order/Rest/Customer/V1.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getTypeId().',
+    'rawMessage' => 'Call to an undefined method Mage_Sales_Model_Resource_Order_Item::getTypeId().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Entity/Order/Collection.php',
 ];
@@ -1510,26 +1120,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Sales_Model_Resource_Quote_Collection::addAttributeToSelect().',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Entity/Quote.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::markQuotesRecollect().',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::markQuotesRecollectByAffectedProduct().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::substractProductFromQuotes().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getEmail().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Abstract::getForceApplyDiscountToParentItem().',
@@ -1562,16 +1152,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Recurring/Profile.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getAttribute().',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Billing/Agreement/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getTypeId().',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Billing/Agreement/Collection.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Core_Model_Abstract::isFailsafe().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Order/Payment/Transaction.php',
@@ -1580,16 +1160,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getId().',
     'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Quote/Item/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getMainTable().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Sale/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getReadConnection().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Sale/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Payment_Model_Recurring_Profile::submit().',
@@ -1625,11 +1195,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Eav_Model_Entity_Attribute_Abstract::isScopeGlobal().',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Model/Resource/Attribute/Backend/Weee/Tax.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::loadPreconfiguredWidget().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Template/Filter.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getValue().',
@@ -1695,11 +1260,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Type_Price|Mage_Core_Model_Abstract::getTotalPrices().',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/rss/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getAttribute().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/gender.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getCarrierTitle().',

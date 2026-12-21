@@ -225,6 +225,13 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
     protected $_cacheTag = self::CACHE_TAG;
 
     /**
+     * Reset password link token issued on this instance, for the email that carries it
+     *
+     * Only its hash is stored (rp_token), so the token is kept here until the email is sent.
+     */
+    protected ?string $_resetPasswordLinkToken = null;
+
+    /**
      * Confirmation requirement flag
      *
      * @var bool
@@ -889,6 +896,9 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
     /**
      * Send email with reset password confirmation link
      *
+     * The link carries the token issued with changeResetPasswordLinkToken() on this instance. Only its hash is
+     * stored, so issue the token on the same instance before sending.
+     *
      * @return $this
      * @throws Mage_Core_Exception
      * @throws Mage_Core_Model_Store_Exception
@@ -903,11 +913,28 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
         $this->_sendEmailTemplate(
             self::XML_PATH_FORGOT_EMAIL_TEMPLATE,
             self::XML_PATH_FORGOT_EMAIL_IDENTITY,
-            ['customer' => $this],
+            ['customer' => $this->_getResetPasswordLinkEmailCustomer()],
             $storeId,
         );
 
         return $this;
+    }
+
+    /**
+     * Customer for the templates of reset password link emails
+     *
+     * The templates build the link from customer.rp_token, which holds the token hash. They get a copy of the
+     * customer that holds the token issued on this instance instead (none if no token was issued), so the
+     * hash never reaches an email and the token is never stored.
+     */
+    protected function _getResetPasswordLinkEmailCustomer(): Mage_Customer_Model_Customer
+    {
+        /** @var Mage_Customer_Model_Customer $customer */
+        $customer = Mage::getModel('customer/customer');
+        $customer->setData($this->getData());
+        $customer->setData('rp_token', $this->_resetPasswordLinkToken);
+
+        return $customer;
     }
 
     /**
@@ -938,7 +965,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
         $this->_sendEmailTemplate(
             $template,
             self::XML_PATH_PASSWORD_LINK_EMAIL_IDENTITY,
-            ['customer' => $this],
+            ['customer' => $this->_getResetPasswordLinkEmailCustomer()],
             $storeId,
         );
 
@@ -1657,7 +1684,8 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
     /**
      * Change reset password link token
      *
-     * Stores new reset password link token
+     * Stores the hash of a new reset password link token. The token itself is kept on this instance only, for
+     * sendPasswordResetConfirmationEmail().
      *
      * @param  string              $newResetPasswordLinkToken
      * @return $this
@@ -1675,6 +1703,7 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
         }
 
         $this->_getResource()->changeResetPasswordLinkToken($this, $newResetPasswordLinkToken);
+        $this->_resetPasswordLinkToken = $newResetPasswordLinkToken;
         return $this;
     }
 
@@ -1703,7 +1732,29 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
     }
 
     /**
+     * Whether a token from a reset password link is the customer's current, unexpired token
+     *
+     * Compares the hash of the presented token with the stored hash.
+     *
+     * @param mixed $resetPasswordLinkToken
+     */
+    public function validateResetPasswordLinkToken($resetPasswordLinkToken): bool
+    {
+        if (!is_string($resetPasswordLinkToken) || $resetPasswordLinkToken === ''
+            || $this->isResetPasswordLinkTokenExpired()
+        ) {
+            return false;
+        }
+
+        /** @var Mage_Customer_Helper_Data $helper */
+        $helper = Mage::helper('customer');
+        return hash_equals((string) $this->getRpToken(), $helper->hashResetPasswordLinkToken($resetPasswordLinkToken));
+    }
+
+    /**
      * Check if current reset password link token is expired
+     *
+     * A stored token that is not a hash was issued before tokens were hashed, and counts as expired.
      *
      * @return bool
      */
@@ -1716,7 +1767,13 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
             return true;
         }
 
-        $tokenExpirationPeriod = Mage::helper('customer')->getResetPasswordLinkExpirationPeriod();
+        /** @var Mage_Customer_Helper_Data $helper */
+        $helper = Mage::helper('customer');
+        if (!$helper->isResetPasswordLinkTokenHash($resetPasswordLinkToken)) {
+            return true;
+        }
+
+        $tokenExpirationPeriod = $helper->getResetPasswordLinkExpirationPeriod();
 
         $currentDate = Varien_Date::now();
         $currentTimestamp = Varien_Date::toTimestamp($currentDate);

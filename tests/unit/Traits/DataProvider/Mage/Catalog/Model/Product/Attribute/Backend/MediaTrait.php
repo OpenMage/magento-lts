@@ -38,4 +38,18 @@ trait MediaTrait
         yield 'dispersed upload' => ['/a/b/image.jpg'];
         yield 'double dot inside a name' => ['/a/b/image..jpg'];
     }
+
+    /**
+     * @return Generator<string, array{string}>
+     */
+    public static function provideUnsafeNewImageFileData(): Generator
+    {
+        yield 'single quotes' => ["/a/b/x'onmouseover='alert(1)'.jpg.tmp"];
+        yield 'double quote and markup' => ['/a/b/x"><img src=x onerror=alert(1)>.jpg'];
+        yield 'space' => ['/a/b/my image.jpg'];
+        yield 'not an image extension' => ['/a/b/image.php.tmp'];
+        yield 'no extension' => ['/a/b/image'];
+        yield 'double tmp suffix' => ['/a/b/image.jpg.tmp.tmp'];
+        yield 'trailing newline' => ["/a/b/image.jpg\n"];
+    }
 }

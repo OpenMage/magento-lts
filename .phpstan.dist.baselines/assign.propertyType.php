@@ -77,11 +77,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Request/Internal.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Catalog_Block_Widget_Link::$_entityResource (Mage_Catalog_Model_Resource_Abstract|null) does not accept object.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Category/Widget/Link.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Catalog_Block_Product_View_Options::$_product (Mage_Catalog_Model_Product) does not accept Mage_Catalog_Model_Product|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/View/Options.php',
@@ -107,19 +102,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/Widget/Html/Pager.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Catalog_Block_Widget_Link::$_entityResource (Mage_Catalog_Model_Resource_Abstract|null) does not accept object.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/Widget/Link.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Catalog_Block_Widget_Link::$_anchorText (string) does not accept array|bool|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Widget/Link.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Catalog_Model_Category::$_treeModel (Mage_Catalog_Model_Resource_Category_Tree|null) does not accept object.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Catalog_Model_Convert_Adapter_Product::$_galleryBackendModel (Mage_Catalog_Model_Product_Attribute_Backend_Media) does not accept Mage_Eav_Model_Entity_Attribute_Backend_Abstract.',
@@ -183,7 +168,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_CatalogSearch_Helper_Data::$_engine (Mage_CatalogSearch_Model_Resource_Fulltext_Engine) does not accept object.',
-    'count' => 2,
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Helper/Data.php',
 ];
 $ignoreErrors[] = [
@@ -485,11 +470,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Reports_Model_Resource_Coupons_Collection::$_to (string) does not accept string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Coupons/Collection.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Reports_Model_Resource_Product_Lowstock_Collection::$_inventoryItemResource (Mage_CatalogInventory_Model_Resource_Stock_Item) does not accept object.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Product/Lowstock/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property DOMNode::$nodeValue (string|null) does not accept int<min, -1>|int<1, max>.',

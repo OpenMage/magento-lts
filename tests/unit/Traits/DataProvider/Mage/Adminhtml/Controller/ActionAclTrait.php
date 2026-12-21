@@ -13,6 +13,7 @@ namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Controller;
 
 use Generator;
 use Mage_Adminhtml_Catalog_ProductController;
+use Mage_Adminhtml_Customer_System_Config_ValidatevatController;
 use Mage_Adminhtml_CustomerController;
 use Mage_Adminhtml_Report_CustomerController;
 use Mage_Adminhtml_Report_ProductController;
@@ -25,6 +26,7 @@ use Mage_Adminhtml_Sales_Order_InvoiceController;
 use Mage_Adminhtml_Sales_Order_ShipmentController;
 use Mage_Adminhtml_Sales_Order_View_GiftmessageController;
 use Mage_Adminhtml_Sales_OrderController;
+use Mage_Adminhtml_System_Config_System_StorageController;
 use Mage_Adminhtml_System_ConfigController;
 use Mage_Adminhtml_Tax_RateController;
 use Mage_Api2_Adminhtml_Api2_AttributeController;
@@ -133,6 +135,14 @@ trait ActionAclTrait
         yield 'customer orders denied to order hold' => [$customer, 'orders', ['id' => '3'], [...$customers, ...$hold], false];
         yield 'customer reviews denied to pending reviews' => [$customer, 'productReviews', ['id' => '3'], [...$customers, 'catalog/reviews_ratings/reviews/pending'], false];
         yield 'customer tags denied to pending tags' => [$customer, 'productTags', ['id' => '3'], [...$customers, 'catalog/tag/pending'], false];
+        foreach (['massSubscribe', 'massUnsubscribe'] as $action) {
+            yield "customer $action denied to customers" => [$customer, $action, [], $customers, false];
+            yield "customer $action allowed with newsletter subscribers" => [$customer, $action, [], [...$customers, 'newsletter/subscriber'], true];
+            yield "customer $action denied to newsletter subscribers without customers" => [$customer, $action, [], ['newsletter/subscriber'], false];
+            yield "customer $action denied to newsletter queue" => [$customer, $action, [], [...$customers, 'newsletter/queue'], false];
+        }
+
+        yield 'customer mass group assignment unchanged for customers' => [$customer, 'massAssignGroup', [], $customers, true];
         yield 'customer cart unchanged for customers' => [$customer, 'carts', ['id' => '3'], $customers, true];
         yield 'customer edit unchanged for customers' => [$customer, 'edit', ['id' => '3'], $customers, true];
         yield 'order grid still allowed to order viewers' => [$order, 'index', [], $view, true];
@@ -194,6 +204,25 @@ trait ActionAclTrait
 
         yield 'usps tools denied to design section' => [Mage_Usa_Adminhtml_UspsController::class, 'testconnection', [], ['system/config/design'], false];
         yield 'usps tools allowed with shipping methods' => [Mage_Usa_Adminhtml_UspsController::class, 'createdimensions', [], ['system/config/carriers'], true];
+
+        $mediaStorage = Mage_Adminhtml_System_Config_System_StorageController::class;
+        foreach (['synchronize', 'status'] as $action) {
+            yield "media storage $action denied to contacts section" => [$mediaStorage, $action, [], ['system/config/contacts'], false];
+            yield "media storage $action allowed with advanced system section" => [$mediaStorage, $action, [], ['system/config/system'], true];
+        }
+
+        $validateVat = Mage_Adminhtml_Customer_System_Config_ValidatevatController::class;
+        foreach (['validate', 'validateAdvanced'] as $action) {
+            yield "vat $action denied to contacts section" => [$validateVat, $action, [], ['system/config/contacts'], false];
+            yield "vat $action allowed with customer configuration" => [$validateVat, $action, [], ['system/config/customer'], true];
+        }
+
+        foreach (['create', 'reorder', 'edit'] as $orderAction) {
+            yield "vat validateAdvanced allowed with order $orderAction" => [$validateVat, 'validateAdvanced', [], ["sales/order/actions/$orderAction"], true];
+            yield "vat validate denied with order $orderAction" => [$validateVat, 'validate', [], ["sales/order/actions/$orderAction"], false];
+        }
+
+        yield 'vat validateAdvanced denied to order view' => [$validateVat, 'validateAdvanced', [], ['sales/order/actions/view'], false];
 
         $taxRate = Mage_Adminhtml_Tax_RateController::class;
         yield 'tax rate import denied without import export' => [$taxRate, 'importPost', [], ['sales/tax/rates'], false];

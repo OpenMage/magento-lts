@@ -12,9 +12,11 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Attribute\Backend;
 
 use Mage;
+use Mage_Catalog_Model_Product;
 use Mage_Catalog_Model_Product_Attribute_Backend_Media as Subject;
 use Mage_Catalog_Model_Product_Media_Config;
 use Mage_Core_Exception;
+use Mage_Eav_Model_Entity_Attribute;
 use Override;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Catalog\Model\Product\Attribute\Backend\MediaTrait;
@@ -138,5 +140,85 @@ final class MediaTest extends OpenMageTest
     public function testValidateImageFileAcceptsGalleryNames(string $file): void
     {
         self::assertNull((new ReflectionMethod(self::$subject, '_validateImageFile'))->invoke(self::$subject, $file));
+    }
+
+    /**
+     * @group Model
+     */
+    public function testValidateNewImageFileAcceptsUploadedImage(): void
+    {
+        $this->createTmpImage('/a/b/image.jpg');
+        $method = new ReflectionMethod(self::$subject, '_validateNewImageFile');
+
+        self::assertNull($method->invoke(self::$subject, '/a/b/image.jpg.tmp'));
+        self::assertNull($method->invoke(self::$subject, '/a/b/image.jpg'));
+    }
+
+    /**
+     * The product editor puts the file name of a new gallery row into its row template, so it must be a name
+     * the uploader produces. The file exists, so only the name is refused.
+     *
+     * @dataProvider provideUnsafeNewImageFileData
+     *
+     * @group Model
+     */
+    public function testValidateNewImageFileRefusesUnsafeName(string $file): void
+    {
+        $this->createTmpImage(str_ends_with($file, '.tmp') ? substr($file, 0, -4) : $file);
+
+        $this->expectException(Mage_Core_Exception::class);
+        $this->expectExceptionMessage('The image file name is not valid.');
+
+        (new ReflectionMethod(self::$subject, '_validateNewImageFile'))->invoke(self::$subject, $file);
+    }
+
+    /**
+     * @group Model
+     */
+    public function testValidateNewImageFileRefusesNameWithoutUpload(): void
+    {
+        $this->expectException(Mage_Core_Exception::class);
+        $this->expectExceptionMessage('The uploaded image file was not found.');
+
+        (new ReflectionMethod(self::$subject, '_validateNewImageFile'))->invoke(self::$subject, '/a/b/missing.jpg.tmp');
+    }
+
+    /**
+     * @group Model
+     */
+    public function testBeforeSaveChecksEveryNewImageBeforeMovingAny(): void
+    {
+        $uploaded = $this->createTmpImage('/a/b/image.jpg');
+        $backend = Mage::getModel('catalog/product_attribute_backend_media');
+        $backend->setAttribute((new Mage_Eav_Model_Entity_Attribute())->setAttributeCode('media_gallery'));
+
+        $product = (new Mage_Catalog_Model_Product())->setData('media_gallery', [
+            'images' => json_encode([
+                ['file' => '/a/b/image.jpg.tmp', 'label' => '', 'position' => 1],
+                ['file' => "/a/b/x'onmouseover='alert(1)'.jpg", 'label' => '', 'position' => 2],
+            ]),
+            'values' => '{}',
+        ]);
+
+        $this->expectException(Mage_Core_Exception::class);
+        $this->expectExceptionMessage('The image file name is not valid.');
+
+        try {
+            $backend->beforeSave($product);
+        } finally {
+            // The valid upload listed first was not moved out of the tmp directory.
+            self::assertFileExists($uploaded);
+        }
+    }
+
+    private function createTmpImage(string $file): string
+    {
+        $path = $this->site . DS . 'media' . DS . 'tmp' . DS . 'catalog' . DS . 'product' . str_replace('/', DS, $file);
+        if (!is_dir(dirname($path))) {
+            mkdir(dirname($path), 0777, true);
+        }
+
+        file_put_contents($path, 'jpg');
+        return $path;
     }
 }

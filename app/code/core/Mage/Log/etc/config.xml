@@ -14,6 +14,18 @@
         </Mage_Log>
     </modules>
     <global>
+        <console>
+            <commands>
+                <log_clean>
+                    <name>log:clean</name>
+                    <class>OpenMage\Console\Command\Log\CleanCommand</class>
+                </log_clean>
+                <log_status>
+                    <name>log:status</name>
+                    <class>OpenMage\Console\Command\Log\StatusCommand</class>
+                </log_status>
+            </commands>
+        </console>
         <ignoredModules>
             <entities>
                 <install/>
