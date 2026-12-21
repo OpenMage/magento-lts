@@ -37,6 +37,12 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
     public const XML_PATH_MEDIA_UPDATE_TIME        = 'system/media_storage_configuration/configuration_update_time';
 
     /**
+     * Media directories that hold private files (customer uploads, downloadable products, import files).
+     * get.php never serves files under them, whatever allowed_resources lists.
+     */
+    public const SCRIPT_DENIED_RESOURCES = ['custom_options', 'customer', 'customer_address', 'downloadable', 'import'];
+
+    /**
      * Prefix of model events names
      *
      * @var string
@@ -126,17 +132,18 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
             }
 
             $sourceModel        = $this->getStorageModel();
-            $destinationModel   = $this->getStorageModel(
-                $storageDest,
-                [
-                    'connection'    => $connection,
-                    'init'          => true,
-                ],
-            );
+            $destinationModel   = $this->getStorageModel($storageDest, ['connection' => $connection]);
 
             if (!$sourceModel || !$destinationModel) {
                 return $this;
             }
+
+            // the destination is cleared before the source is read, so a storage must never be synchronized to itself
+            if ($this->_isSameStorage($sourceModel, $destinationModel)) {
+                return $this;
+            }
+
+            $destinationModel->init();
 
             $hasErrors = false;
             $flag = $this->getSyncFlag();
@@ -193,6 +200,62 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
     }
 
     /**
+     * Check whether two storage models hold the same media storage
+     *
+     * Database storages are compared by the database their connections reach, not by connection name:
+     * a connection name without its own configuration falls back to the default connection, and two
+     * configured connections can point at the same database.
+     */
+    protected function _isSameStorage(Mage_Core_Model_Abstract $sourceModel, Mage_Core_Model_Abstract $destinationModel): bool
+    {
+        if ($sourceModel instanceof Mage_Core_Model_File_Storage_File) {
+            return $destinationModel instanceof Mage_Core_Model_File_Storage_File;
+        }
+
+        if (!$sourceModel instanceof Mage_Core_Model_File_Storage_Database
+            || !$destinationModel instanceof Mage_Core_Model_File_Storage_Database
+        ) {
+            return false;
+        }
+
+        $sourceAdapter = $sourceModel->getResource()->getReadConnection();
+        $destinationAdapter = $destinationModel->getResource()->getReadConnection();
+        if ($sourceAdapter === $destinationAdapter) {
+            return true;
+        }
+
+        // a connection that cannot be told apart from the source is treated as the source
+        if (!$sourceAdapter instanceof Zend_Db_Adapter_Abstract || !$destinationAdapter instanceof Zend_Db_Adapter_Abstract) {
+            return true;
+        }
+
+        if ($this->_getConnectionTarget($sourceAdapter) === $this->_getConnectionTarget($destinationAdapter)) {
+            return true;
+        }
+
+        $serverQuery = 'SELECT @@hostname AS server_host, @@port AS server_port, DATABASE() AS database_name';
+
+        return $sourceAdapter->fetchRow($serverQuery) === $destinationAdapter->fetchRow($serverQuery);
+    }
+
+    /**
+     * Return the server and database a connection is configured for
+     *
+     * @return array<string, string>
+     */
+    protected function _getConnectionTarget(Zend_Db_Adapter_Abstract $adapter): array
+    {
+        $config = $adapter->getConfig();
+
+        return [
+            'host'          => strtolower((string) ($config['host'] ?? '')),
+            'port'          => (string) ($config['port'] ?? ''),
+            'unix_socket'   => (string) ($config['unix_socket'] ?? ''),
+            'dbname'        => (string) ($config['dbname'] ?? ''),
+        ];
+    }
+
+    /**
      * Return current media directory, allowed resources for get.php script, etc.
      *
      * @return array<string, mixed>
@@ -207,13 +270,106 @@ class Mage_Core_Model_File_Storage extends Mage_Core_Model_Abstract
             $config['loaded_modules'][] = $loadedModule->getName();
         }
 
+        $config['allowed_resources'] = [];
         $allowedResources = (array) Mage::app()->getConfig()->getNode(self::XML_PATH_MEDIA_RESOURCE_WHITELIST);
         foreach ($allowedResources as $allowedResource) {
-            $config['allowed_resources'][] = $allowedResource;
+            $config['allowed_resources'][] = (string) $allowedResource;
         }
 
         $config['update_time'] = Mage::getStoreConfig(self::XML_PATH_MEDIA_UPDATE_TIME);
+        $config['use_database'] = Mage::helper('core/file_storage_database')->checkDbUsage();
 
         return $config;
+    }
+
+    /**
+     * Return the path of a get.php request relative to the media directory
+     *
+     * Empty and "." segments are dropped and "\" counts as a separator, so the result names the file that the
+     * request reaches. Returns null when the path is not below the media directory or contains "..".
+     *
+     * @param string $pathInfo       request path relative to the Magento root, e.g. "media/catalog/a.jpg"
+     * @param string $mediaDirectory media directory relative to the Magento root, e.g. "media"
+     */
+    public static function getScriptResourcePath(string $pathInfo, string $mediaDirectory): ?string
+    {
+        $pathSegments = self::_splitScriptPath($pathInfo);
+        $mediaSegments = self::_splitScriptPath($mediaDirectory);
+        if ($pathSegments === null || $mediaSegments === null || $mediaSegments === []
+            || count($pathSegments) <= count($mediaSegments)
+        ) {
+            return null;
+        }
+
+        foreach ($mediaSegments as $index => $mediaSegment) {
+            if (strcasecmp($pathSegments[$index], $mediaSegment) !== 0) {
+                return null;
+            }
+        }
+
+        return implode('/', array_slice($pathSegments, count($mediaSegments)));
+    }
+
+    /**
+     * Check whether get.php may serve a file, by its path relative to the media directory
+     *
+     * An allowed_resources entry matches whole path segments, ignoring case: "catalog" allows "catalog/a.jpg"
+     * but not "catalogfoo/a.jpg". Empty entries allow nothing. Files under the directories in
+     * SCRIPT_DENIED_RESOURCES are never allowed.
+     *
+     * @param string       $resource         path relative to the media directory, see getScriptResourcePath()
+     * @param array<mixed> $allowedResources allowed_resources entries
+     */
+    public static function isScriptResourceAllowed(string $resource, array $allowedResources): bool
+    {
+        $segments = self::_splitScriptPath($resource);
+        if ($segments === null || $segments === []) {
+            return false;
+        }
+
+        foreach (self::SCRIPT_DENIED_RESOURCES as $deniedResource) {
+            if (strcasecmp($segments[0], $deniedResource) === 0) {
+                return false;
+            }
+        }
+
+        $resource = strtolower(implode('/', $segments)) . '/';
+        foreach ($allowedResources as $allowedResource) {
+            if (!is_string($allowedResource)) {
+                continue;
+            }
+
+            $allowedSegments = self::_splitScriptPath($allowedResource);
+            if ($allowedSegments === null || $allowedSegments === []) {
+                continue;
+            }
+
+            if (str_starts_with($resource, strtolower(implode('/', $allowedSegments)) . '/')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Split a path on "/" and "\", dropping empty and "." segments
+     *
+     * @return null|list<string> null when a segment is ".."
+     */
+    protected static function _splitScriptPath(string $path): ?array
+    {
+        $segments = [];
+        foreach (explode('/', str_replace('\\', '/', $path)) as $segment) {
+            if ($segment === '..') {
+                return null;
+            }
+
+            if ($segment !== '' && $segment !== '.') {
+                $segments[] = $segment;
+            }
+        }
+
+        return $segments;
     }
 }

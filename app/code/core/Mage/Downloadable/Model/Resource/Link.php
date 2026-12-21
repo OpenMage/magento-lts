@@ -23,6 +23,56 @@ class Mage_Downloadable_Model_Resource_Link extends Mage_Core_Model_Resource_Db_
     }
 
     /**
+     * Refuse to save an existing link under another product
+     *
+     * Saving a link model that has an id updates that link, so a product_id other than the link's own
+     * would move another product's link.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeSave(Mage_Core_Model_Abstract $object)
+    {
+        if ($object->getId() !== null && $object->hasData('product_id')) {
+            $productIds = $this->getProductIdsByLinkIds([$object->getId()]);
+            $productId = reset($productIds);
+            if ($productId !== false && $productId !== (int) $object->getData('product_id')) {
+                Mage::throwException(
+                    Mage::helper('downloadable')->__('The downloadable link with ID "%s" belongs to another product.', $object->getId()),
+                );
+            }
+        }
+
+        parent::_beforeSave($object);
+        return $this;
+    }
+
+    /**
+     * Get the product of each existing link
+     *
+     * Ids are compared as integers, as MySQL compares a string with the integer id column. Reads from the
+     * write connection, so the result is that of the current transaction.
+     *
+     * @param  array<mixed>    $linkIds values that are not scalar are skipped
+     * @return array<int, int> product id by link id, for the links that exist
+     */
+    public function getProductIdsByLinkIds(array $linkIds)
+    {
+        $linkIds = array_values(array_unique(array_map(intval(...), array_filter($linkIds, is_scalar(...)))));
+        if ($linkIds === []) {
+            return [];
+        }
+
+        $adapter = $this->_getWriteAdapter();
+        $select = $adapter->select()
+            ->from($this->getMainTable(), ['link_id', 'product_id'])
+            ->where('link_id IN (?)', $linkIds);
+
+        return array_map(intval(...), $adapter->fetchPairs($select));
+    }
+
+    /**
      * Save title and price of link item
      *
      * @param  Mage_Downloadable_Model_Link $linkObject

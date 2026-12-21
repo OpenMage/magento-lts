@@ -26,4 +26,14 @@ trait InstanceTrait
         // As in setup scripts, which turn foreign key checks off, so ON DELETE CASCADE does not run
         yield 'foreign key checks off' => [1, false];
     }
+
+    /**
+     * @return Generator<string, array{int}>
+     */
+    public static function provideParameterCleanupBatchData(): Generator
+    {
+        yield 'one row per batch' => [1];
+        yield 'two rows per batch' => [2];
+        yield 'all in one batch' => [200];
+    }
 }

@@ -66,6 +66,50 @@
                     <to_purchased>*</to_purchased>
                 </link_type>
             </downloadable_sales_copy_link>
+            <!-- fields Mage_Downloadable_Model_Product_Type::save() copies from a link or sample row -->
+            <downloadable_product_save_link>
+                <title>
+                    <to_link>*</to_link>
+                </title>
+                <price>
+                    <to_link>*</to_link>
+                </price>
+                <number_of_downloads>
+                    <to_link>*</to_link>
+                </number_of_downloads>
+                <is_unlimited>
+                    <to_link>*</to_link>
+                </is_unlimited>
+                <is_shareable>
+                    <to_link>*</to_link>
+                </is_shareable>
+                <link_url>
+                    <to_link>*</to_link>
+                </link_url>
+                <sort_order>
+                    <to_link>*</to_link>
+                </sort_order>
+                <use_default_title>
+                    <to_link>*</to_link>
+                </use_default_title>
+                <use_default_price>
+                    <to_link>*</to_link>
+                </use_default_price>
+            </downloadable_product_save_link>
+            <downloadable_product_save_sample>
+                <title>
+                    <to_sample>*</to_sample>
+                </title>
+                <sample_url>
+                    <to_sample>*</to_sample>
+                </sample_url>
+                <sort_order>
+                    <to_sample>*</to_sample>
+                </sort_order>
+                <use_default_title>
+                    <to_sample>*</to_sample>
+                </use_default_title>
+            </downloadable_product_save_sample>
         </fieldsets>
         <sales>
             <quote>

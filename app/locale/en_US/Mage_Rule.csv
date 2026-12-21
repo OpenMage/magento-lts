@@ -14,6 +14,8 @@
 "Please choose an action to add...","Please choose an action to add..."
 "Remove","Remove"
 "TRUE","TRUE"
+"The condition attribute ""%s"" is not available. Remove the condition and save the rule again.","The condition attribute ""%s"" is not available. Remove the condition and save the rule again."
+"The rule condition is not valid.","The rule condition is not valid."
 "There is no information about associated entity type ""%s"".","There is no information about associated entity type ""%s""."
 "Websites must be specified.","Websites must be specified."
 "by","by"

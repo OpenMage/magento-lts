@@ -76,7 +76,10 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
             if ((strtolower($this->getRequest()->getActionName()) === 'add')
                 && !$this->getRequest()->getParam('in_cart')
             ) {
-                $this->_getSession()->setContinueShoppingUrl($this->_getRefererUrl());
+                $this->_getSession()->setContinueShoppingUrl(
+                    Mage::helper('checkout/cart')->getSafeContinueShoppingUrl($this->_getRefererUrl())
+                        ?? Mage::app()->getStore()->getBaseUrl(),
+                );
             }
 
             $this->_redirect('checkout/cart');
@@ -138,11 +141,14 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
                 && $couponCode = $this->_getSession()->getCartCouponCode()
             ) {
                 $estimatedSessionAddressData = $this->_getSession()->getEstimatedShippingAddressData();
+                // Sessions from before region ids were stored as integers may hold any string
+                $regionId = $estimatedSessionAddressData['region_id'] ?? null;
+                $regionId = is_numeric($regionId) && (int) $regionId > 0 ? (int) $regionId : null;
                 $cart->getQuote()->getShippingAddress()
                     ->setCountryId($estimatedSessionAddressData['country_id'])
                     ->setCity($estimatedSessionAddressData['city'])
                     ->setPostcode($estimatedSessionAddressData['postcode'])
-                    ->setRegionId($estimatedSessionAddressData['region_id'])
+                    ->setRegionId($regionId)
                     ->setRegion($estimatedSessionAddressData['region']);
                 $cart->getQuote()->setCouponCode($couponCode);
             }
@@ -279,7 +285,7 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
     public function addgroupAction()
     {
         $orderItemIds = $this->getRequest()->getParam('order_items', []);
-        $customerId   = $this->_getCustomerSession()->getCustomerId();
+        $customerId   = $this->_getCustomerSession()->getLoggedInCustomerId();
 
         if (!is_array($orderItemIds) || !$this->_validateFormKey() || !$customerId) {
             $this->_goBack();
@@ -324,7 +330,7 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
         $quoteItem = null;
         $cart = $this->_getCart();
         if ($id) {
-            $quoteItem = $cart->getQuote()->getItemById($id);
+            $quoteItem = $cart->getVisibleItemById($id);
         }
 
         if (!$quoteItem) {
@@ -373,7 +379,7 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
                 $params['qty'] = $filter->filter($params['qty']);
             }
 
-            $quoteItem = $cart->getQuote()->getItemById($id);
+            $quoteItem = $cart->getVisibleItemById($id);
             if (!$quoteItem) {
                 Mage::throwException($this->__('Quote item is not found.'));
             }
@@ -531,15 +537,27 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
 
     /**
      * Initialize shipping information
+     *
+     * Requires the form key, which Mage_Checkout_Block_Cart_Shipping::getFormActionUrl() puts in the URL.
+     *
      * @return void
      */
     public function estimatePostAction()
     {
+        if (!$this->_validateFormKey()) {
+            $this->_getSession()->addError($this->__('Cannot update shopping cart.'));
+            $this->_goBack();
+            return;
+        }
+
         $country    = (string) $this->getRequest()->getParam('country_id');
         $postcode   = (string) $this->getRequest()->getParam('estimate_postcode');
         $city       = (string) $this->getRequest()->getParam('estimate_city');
-        $regionId   = (string) $this->getRequest()->getParam('region_id');
+        $regionId   = $this->getRequest()->getParam('region_id');
         $region     = (string) $this->getRequest()->getParam('region');
+
+        // A region id is a positive integer; the cart prints it into the estimate form script
+        $regionId = is_numeric($regionId) && (int) $regionId > 0 ? (int) $regionId : null;
 
         try {
             Mage::getModel('directory/country')->loadByCode($country);
@@ -569,13 +587,28 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
 
     /**
      * Estimate update action
+     *
+     * Requires the form key, which Mage_Checkout_Block_Cart_Shipping::getUpdateFormActionUrl() puts in the URL.
+     *
      * @return void
      */
     public function estimateUpdatePostAction()
     {
-        $code = (string) $this->getRequest()->getParam('estimate_method');
-        if (!empty($code)) {
-            $this->_getQuote()->getShippingAddress()->setShippingMethod($code)/*->collectTotals()*/->save();
+        if (!$this->_validateFormKey()) {
+            $this->_getSession()->addError($this->__('Cannot update shopping cart.'));
+            $this->_goBack();
+            return;
+        }
+
+        $code = $this->getRequest()->getParam('estimate_method');
+        if (is_string($code) && $code !== '') {
+            $address = $this->_getQuote()->getShippingAddress();
+            // only a method offered for the estimated address; a carrier error row is listed but not offered
+            if ($address->getSelectableShippingRateByCode($code) !== false) {
+                $address->setShippingMethod($code)/*->collectTotals()*/->save();
+            } else {
+                $this->_getSession()->addError($this->__('Invalid shipping method.'));
+            }
         }
 
         $this->_goBack();
@@ -583,10 +616,19 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
 
     /**
      * Initialize coupon
+     *
+     * Requires the form key, which Mage_Checkout_Block_Cart_Coupon::getFormActionUrl() puts in the URL.
+     *
      * @return void
      */
     public function couponPostAction()
     {
+        if (!$this->_validateFormKey()) {
+            $this->_getSession()->addError($this->__('Cannot apply the coupon code.'));
+            $this->_goBack();
+            return;
+        }
+
         /**
          * No reason continue with empty shopping cart
          */
@@ -665,7 +707,11 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
                 $result['success'] = 1;
                 $result['message'] = $this->__('Item was removed successfully.');
                 Mage::dispatchEvent('ajax_cart_remove_item_success', ['id' => $id]);
-            } catch (Exception) {
+            } catch (Mage_Core_Exception $mageCoreException) {
+                $result['success'] = 0;
+                $result['error'] = $mageCoreException->getMessage();
+            } catch (Exception $exception) {
+                Mage::logException($exception);
                 $result['success'] = 0;
                 $result['error'] = $this->__('Can not remove the item.');
             }
@@ -698,7 +744,7 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
                     $qty = $filter->filter($qty);
                 }
 
-                $quoteItem = $cart->getQuote()->getItemById($id);
+                $quoteItem = $cart->getVisibleItemById($id);
                 if (!$quoteItem) {
                     Mage::throwException($this->__('Quote item is not found.'));
                 }
@@ -725,7 +771,11 @@ class Mage_Checkout_CartController extends Mage_Core_Controller_Front_Action
                 }
 
                 $result['success'] = 1;
-            } catch (Exception) {
+            } catch (Mage_Core_Exception $mageCoreException) {
+                $result['success'] = 0;
+                $result['error'] = $mageCoreException->getMessage();
+            } catch (Exception $exception) {
+                Mage::logException($exception);
                 $result['success'] = 0;
                 $result['error'] = $this->__('Can not save item.');
             }

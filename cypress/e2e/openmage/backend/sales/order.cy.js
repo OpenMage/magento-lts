@@ -18,7 +18,7 @@ describe(`Checks admin system "${test.index.title}"`, () => {
     });
 
     it(`tests view route`, () => {
-        tools.grid.clickFirstRow(test.index);
+        test.index.openOrder(test.view.sampleOrder);
         validation.pageElements(test, test.view);
     });
 });

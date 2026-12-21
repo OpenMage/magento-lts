@@ -23,6 +23,11 @@ class Mage_Adminhtml_Model_Email_PathValidator
     public const PLAIN_PATH_PATTERN = '#^[A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)*$#';
 
     /**
+     * @var null|list<string>
+     */
+    protected $_encryptedPaths;
+
+    /**
      * Returns true if and only if $value meets the validation requirements
      * If $value fails validation, then this method returns false
      *
@@ -49,9 +54,6 @@ class Mage_Adminhtml_Model_Email_PathValidator
      */
     protected function isEncryptedNodePath($path)
     {
-        /** @var Mage_Adminhtml_Model_Config $configModel */
-        $configModel = Mage::getSingleton('adminhtml/config');
-
         $path = trim((string) $path, '/');
         if ($path === '') {
             return false;
@@ -61,12 +63,151 @@ class Mage_Adminhtml_Model_Email_PathValidator
             return true;
         }
 
-        foreach ($configModel->getEncryptedNodeEntriesPaths() as $encryptedPath) {
+        foreach ($this->getEncryptedPaths() as $encryptedPath) {
             if ($encryptedPath === $path || str_starts_with($encryptedPath, $path . '/')) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * Config paths that hold an encrypted value
+     *
+     * Mage_Adminhtml_Model_Config::getEncryptedNodeEntriesPaths() finds fields by the exact alias of the core
+     * encrypted backend model. A field can also name it another way (a class name, another case) or use a
+     * backend model of its own that extends it, and its value is then decrypted all the same. So system.xml
+     * fields and default config nodes are also matched on the class their backend model resolves to.
+     *
+     * @return list<string>
+     */
+    public function getEncryptedPaths(): array
+    {
+        if ($this->_encryptedPaths === null) {
+            /** @var Mage_Adminhtml_Model_Config $configModel */
+            $configModel = Mage::getSingleton('adminhtml/config');
+            $this->_encryptedPaths = array_values(array_unique(array_merge(
+                $configModel->getEncryptedNodeEntriesPaths(),
+                $this->_getEncryptedSystemConfigPaths(),
+                $this->_getEncryptedDefaultConfigPaths(),
+            )));
+        }
+
+        return $this->_encryptedPaths;
+    }
+
+    /**
+     * Paths of system.xml fields whose backend model is, or extends, the encrypted backend model
+     *
+     * A field stores its value under its <config_path>, or else under section/group/field.
+     *
+     * @return list<string>
+     */
+    protected function _getEncryptedSystemConfigPaths(): array
+    {
+        $sections = $this->_getSystemConfigSections();
+        $fields = $sections instanceof Varien_Simplexml_Element ? $sections->xpath('.//fields/*[backend_model]') : false;
+        if (!is_array($fields)) {
+            return [];
+        }
+
+        $paths = [];
+        foreach ($fields as $field) {
+            if (!$this->_isEncryptedBackendModel((string) $field->backend_model)) {
+                continue;
+            }
+
+            $path = trim((string) $field->config_path, '/');
+            if ($path === '') {
+                $group = $field->xpath('../..');
+                $section = $field->xpath('ancestor::*[parent::sections]');
+                if (!is_array($group) || !isset($group[0]) || !is_array($section) || !isset($section[0])) {
+                    continue;
+                }
+
+                $path = $section[0]->getName() . '/' . $group[0]->getName() . '/' . $field->getName();
+            }
+
+            $paths[] = $path;
+        }
+
+        return $paths;
+    }
+
+    /**
+     * Paths of default config nodes whose backend_model attribute is, or extends, the encrypted backend model
+     *
+     * @return list<string>
+     */
+    protected function _getEncryptedDefaultConfigPaths(): array
+    {
+        $defaultConfig = $this->_getDefaultConfig();
+        $nodes = $defaultConfig instanceof Varien_Simplexml_Element ? $defaultConfig->xpath('.//*[@backend_model]') : false;
+        if (!is_array($nodes)) {
+            return [];
+        }
+
+        $paths = [];
+        foreach ($nodes as $node) {
+            if (!$this->_isEncryptedBackendModel((string) $node['backend_model'])) {
+                continue;
+            }
+
+            // names of the ancestors below <default>, then the node itself
+            $path = [];
+            $ancestors = $node->xpath('ancestor-or-self::*');
+            foreach (is_array($ancestors) ? $ancestors : [] as $ancestor) {
+                $path[] = $ancestor->getName();
+            }
+
+            $defaultIndex = array_search('default', $path, true);
+            if ($defaultIndex !== false) {
+                $paths[] = implode('/', array_slice($path, $defaultIndex + 1));
+            }
+        }
+
+        return $paths;
+    }
+
+    /**
+     * Whether a backend model alias or class name resolves to the encrypted backend model or a subclass of it
+     */
+    protected function _isEncryptedBackendModel(string $backendModel): bool
+    {
+        $backendModel = trim($backendModel);
+        if ($backendModel === '') {
+            return false;
+        }
+
+        $config = Mage::getConfig();
+        $className = $config instanceof Mage_Core_Model_Config ? $config->getModelClassName($backendModel) : $backendModel;
+
+        return is_a($className, Mage_Adminhtml_Model_System_Config_Backend_Encrypted::class, true);
+    }
+
+    /**
+     * The <sections> node of the merged system.xml
+     *
+     * @return null|false|Varien_Simplexml_Element
+     */
+    protected function _getSystemConfigSections()
+    {
+        /** @var Mage_Adminhtml_Model_Config $configModel */
+        $configModel = Mage::getSingleton('adminhtml/config');
+
+        return $configModel->getSections();
+    }
+
+    /**
+     * The <default> node of the merged configuration
+     *
+     * @return false|Varien_Simplexml_Element
+     */
+    protected function _getDefaultConfig()
+    {
+        $config = Mage::getConfig();
+
+        return $config instanceof Mage_Core_Model_Config ? $config->getNode('default') : false;
     }
 }

@@ -118,6 +118,46 @@ final class ViewTest extends OpenMageTest
     }
 
     /**
+     * The address must be rendered without the deprecated Mage_Customer_Model_Address_Abstract::getFormated()
+     *
+     * @group Block
+     */
+    public function testPrepareAddressInfoWithoutDeprecatedAddressMethod(): void
+    {
+        $profile = Mage::getModel('sales/recurring_profile');
+        $profile->setData('billing_address_info', [
+            'firstname' => 'John',
+            'lastname' => 'Doe',
+            'street' => 'Main Street 1',
+            'city' => 'Springfield',
+            'postcode' => '12345',
+            'country_id' => 'US',
+            'telephone' => '555-0100',
+        ]);
+
+        $subject = new Subject();
+        (new ReflectionProperty(Subject::class, '_profile'))->setValue($subject, $profile);
+
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
+            $deprecations[] = $errstr;
+            return true;
+        }, E_USER_DEPRECATED | E_DEPRECATED);
+
+        try {
+            $subject->prepareAddressInfo();
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame([], $deprecations);
+        $info = $subject->getRenderedInfo();
+        self::assertCount(1, $info);
+        self::assertStringContainsString('John Doe', (string) $info[0]['value']);
+        self::assertStringContainsString('Springfield', (string) $info[0]['value']);
+    }
+
+    /**
      * Run prepareItemInfo() on a profile whose order item info holds the given buy request
      */
     private function prepareItemInfo(string $buyRequest): void

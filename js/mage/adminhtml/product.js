@@ -127,7 +127,10 @@ Product.Gallery.prototype = {
         element.setHasChanges();
     },
     createImageRow: function (image) {
-        var vars = Object.clone(image);
+        var vars = {};
+        $H(image).each(function (pair) {
+            vars[pair.key] = this.escapeTemplateValue(pair.value);
+        }.bind(this));
         vars.id = this.prepareId(image.file);
         var html = this.template.evaluate(vars);
         Element.insert(this.getElement('list'), {
@@ -135,8 +138,33 @@ Product.Gallery.prototype = {
         });
 
         $(vars.id).select('input[type="radio"]').each(function (radio) {
+            // The template value is escaped for the event handlers; the radio posts the file name itself.
+            radio.value = image.file;
             radio.observe('change', this.onChangeRadio);
         }.bind(this));
+    },
+    /**
+     * Escape a value for the row template, which puts values inside single-quoted JavaScript strings in
+     * event handler attributes (loadImage('__file__')) and in other attributes: escape for the JavaScript
+     * string first, then for the HTML attribute that contains it.
+     */
+    escapeTemplateValue: function (value) {
+        if (value === null || typeof value == 'undefined') {
+            return '';
+        }
+        return String(value)
+            .replace(/\\/g, '\\\\')
+            .replace(/'/g, '\\\'')
+            .replace(/"/g, '\\"')
+            .replace(/\r/g, '\\r')
+            .replace(/\n/g, '\\n')
+            .replace(/\u2028/g, '\\u2028')
+            .replace(/\u2029/g, '\\u2029')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     },
     prepareId: function (file) {
         if (typeof this.file2id[file] == 'undefined') {
@@ -605,11 +633,12 @@ Product.Configurable.prototype = {
         this.links.each(function (pair) {
             for (var i = 0, length = pair.value.length; i < length; i++) {
                 var attribute = pair.value[i];
+                var attributeId = String(attribute.attribute_id);
                 if (uniqueAttributeValues.keys()
-                    .indexOf(attribute.attribute_id) == -1) {
-                    uniqueAttributeValues.set(attribute.attribute_id, $H({}));
+                    .indexOf(attributeId) == -1) {
+                    uniqueAttributeValues.set(attributeId, $H({}));
                 }
-                uniqueAttributeValues.get(attribute.attribute_id).set(
+                uniqueAttributeValues.get(attributeId).set(
                     attribute.value_index, attribute);
             }
         });
@@ -619,14 +648,15 @@ Product.Configurable.prototype = {
             .each(
                 function (row) {
                     var attribute = row.attributeObject;
+                    var attributeId = String(attribute.attribute_id);
                     for (var i = 0, length = attribute.values.length; i < length; i++) {
                         if (uniqueAttributeValues.keys().indexOf(
-                                attribute.attribute_id) == -1
+                                attributeId) == -1
                             || uniqueAttributeValues
-                                .get(attribute.attribute_id)
+                                .get(attributeId)
                                 .keys()
                                 .indexOf(
-                                    attribute.values[i].value_index) == -1) {
+                                    String(attribute.values[i].value_index)) == -1) {
                             row.attributeValues
                                 .childElements()
                                 .each(
@@ -639,15 +669,15 @@ Product.Configurable.prototype = {
 
                         } else {
                             uniqueAttributeValues.get(
-                                attribute.attribute_id).unset(
+                                attributeId).unset(
                                 attribute.values[i].value_index);
                         }
                     }
                     attribute.values = attribute.values.compact();
                     if (uniqueAttributeValues
-                        .get(attribute.attribute_id)) {
+                        .get(attributeId)) {
                         uniqueAttributeValues.get(
-                            attribute.attribute_id).each(
+                            attributeId).each(
                             function (pair) {
                                 attribute.values.push(pair.value);
                                 this

@@ -773,22 +773,20 @@ abstract class Mage_Sales_Model_Quote_Item_Abstract extends Mage_Core_Model_Abst
     }
 
     /**
-     * Get item tax amount
+     * Get item tax amount, as the tax total (Mage_Tax_Model_Sales_Total_Quote_Tax) sets it
      *
      * @return float
      */
-    #[Deprecated]
     public function getTaxAmount()
     {
         return $this->_getData('tax_amount');
     }
 
     /**
-     * Get item base tax amount
+     * Get item base tax amount, as the tax total (Mage_Tax_Model_Sales_Total_Quote_Tax) sets it
      *
      * @return float
      */
-    #[Deprecated]
     public function getBaseTaxAmount()
     {
         return $this->_getData('base_tax_amount');

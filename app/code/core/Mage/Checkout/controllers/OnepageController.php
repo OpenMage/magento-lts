@@ -190,11 +190,7 @@ class Mage_Checkout_OnepageController extends Mage_Checkout_Controller_Action
         }
 
         if (!$quote->validateMinimumAmount()) {
-            $error = Mage::getStoreConfig('sales/minimum_order/error_message')
-                ? Mage::getStoreConfig('sales/minimum_order/error_message')
-                : Mage::helper('checkout')->__('Subtotal must exceed minimum order amount');
-
-            Mage::getSingleton('checkout/session')->addError($error);
+            Mage::getSingleton('checkout/session')->addError(Mage::helper('checkout')->getMinimumAmountError());
             $this->_redirect('checkout/cart');
             return;
         }
@@ -288,6 +284,8 @@ class Mage_Checkout_OnepageController extends Mage_Checkout_Controller_Action
             return;
         }
 
+        // the checkout of this quote has ended
+        $this->getOnepage()->forgetBillingCheckoutMethod((int) $lastQuoteId);
         $session->clear();
         $this->loadLayout();
         $this->_initLayoutMessages('checkout/session');
@@ -631,6 +629,16 @@ class Mage_Checkout_OnepageController extends Mage_Checkout_Controller_Action
             $result['update_section'] = [
                 'name' => 'payment-method',
                 'html' => $this->_getPaymentMethodsHtml(),
+            ];
+        } catch (Mage_Sales_Model_Quote_Address_Rate_Exception $rateException) {
+            // the shipping method is no longer offered or its price changed: let the customer choose again
+            $result['success'] = false;
+            $result['error'] = true;
+            $result['error_messages'] = $rateException->getMessage();
+            $result['goto_section'] = 'shipping_method';
+            $result['update_section'] = [
+                'name' => 'shipping-method',
+                'html' => $this->_getShippingMethodsHtml(),
             ];
         } catch (Mage_Core_Exception $mageCoreException) {
             Mage::logException($mageCoreException);

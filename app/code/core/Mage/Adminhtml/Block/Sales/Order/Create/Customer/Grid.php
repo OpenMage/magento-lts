@@ -26,6 +26,47 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Customer_Grid extends Mage_Adminht
     }
 
     /**
+     * Whether the current admin may see the customer list
+     *
+     * Choosing the customer creates a new order, so the list of every customer needs Create
+     * in every kind of session, wherever a layout places this grid.
+     */
+    public function canSelectCustomer(): bool
+    {
+        return Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/create');
+    }
+
+    /**
+     * Prepare the grid only for admins who may see the customer list
+     *
+     * @inheritDoc
+     */
+    #[Override]
+    protected function _prepareGrid()
+    {
+        if (!$this->canSelectCustomer()) {
+            return $this;
+        }
+
+        return parent::_prepareGrid();
+    }
+
+    /**
+     * Render the grid only for admins who may see the customer list
+     *
+     * @inheritDoc
+     */
+    #[Override]
+    protected function _toHtml()
+    {
+        if (!$this->canSelectCustomer()) {
+            return '';
+        }
+
+        return parent::_toHtml();
+    }
+
+    /**
      * @inheritDoc
      */
     #[Override]

@@ -135,6 +135,12 @@ class Mage_Adminhtml_Promo_QuoteController extends Mage_Adminhtml_Controller_Act
                     ['request' => $this->getRequest()],
                 );
                 $data = $this->getRequest()->getPost();
+                // The condition trees come only from rule[conditions] and rule[actions], as the form posts them.
+                unset($data['conditions'], $data['actions'], $data['conditions_serialized'], $data['actions_serialized']);
+                if (!isset($data['rule']) || !is_array($data['rule'])) {
+                    $data['rule'] = [];
+                }
+
                 if (Mage::helper('adminhtml')->hasTags($data['rule'], ['attribute'], false)) {
                     Mage::throwException(Mage::helper('catalogrule')->__('Wrong rule specified'));
                 }

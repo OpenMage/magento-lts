@@ -52,6 +52,20 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     protected $_selectAttributes          = [];
 
     /**
+     * Attribute ID lookup, refreshed for each attribute load
+     *
+     * @var array<int|string, string>
+     */
+    protected $_selectedAttributeCodes = [];
+
+    /**
+     * Entity ID field used by the current attribute load
+     *
+     * @var null|string
+     */
+    protected $_attributeValueIdField;
+
+    /**
      * Attributes to be filtered order sorted by
      *
      * @var array
@@ -342,6 +356,29 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     }
 
     /**
+     * Order the select by a field, which can be the SQL expression of a joined attribute
+     *
+     * Zend_Db_Select::order() requires a Zend_Db_Expr for SQL functions. The direction is limited to ASC or DESC
+     * because an expression is not quoted.
+     *
+     * @param  string|Zend_Db_Expr      $field
+     * @param  string                   $dir
+     * @return $this
+     * @throws Zend_Db_Select_Exception
+     */
+    protected function _addFieldOrder($field, $dir)
+    {
+        if ($field instanceof Zend_Db_Expr) {
+            $direction = strtoupper(trim((string) $dir)) === self::SORT_ORDER_DESC ? self::SORT_ORDER_DESC : self::SORT_ORDER_ASC;
+            $this->getSelect()->order(new Zend_Db_Expr($field . ' ' . $direction));
+        } else {
+            $this->getSelect()->order($field . ' ' . $dir);
+        }
+
+        return $this;
+    }
+
+    /**
      * Add attribute to sort order
      *
      * @param  string                   $attribute
@@ -353,8 +390,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
     public function addAttributeToSort($attribute, $dir = self::SORT_ORDER_ASC)
     {
         if (isset($this->_joinFields[$attribute])) {
-            $this->getSelect()->order($this->_getAttributeFieldName($attribute) . ' ' . $dir);
-            return $this;
+            return $this->_addFieldOrder($this->_getAttributeFieldName($attribute), $dir);
         }
 
         if (isset($this->_staticFields[$attribute])) {
@@ -508,7 +544,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      * For some functions like SUM use groupByAttribute.
      *
      * @param  string              $alias
-     * @param  string              $expression
+     * @param  string|Zend_Db_Expr $expression
      * @param  array|string        $attribute
      * @return $this
      * @throws Mage_Core_Exception
@@ -543,15 +579,17 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
                 }
             }
 
-            $fullExpression = str_replace('{{attribute}}', $attrField, $fullExpression);
+            $fullExpression = str_replace('{{attribute}}', $attrField, (string) $fullExpression);
             $fullExpression = str_replace('{{' . $attributeItem . '}}', $attrField, $fullExpression);
         }
 
         $this->getSelect()->columns([$alias => $fullExpression]);
 
+        // Reuse the selected expression for sorting and grouping while keeping column names quotable.
+        $column = $this->_prepareOrderExpression($alias);
         $this->_joinFields[$alias] = [
             'table' => false,
-            'field' => $fullExpression,
+            'field' => $column instanceof Zend_Db_Expr ? $column : $fullExpression,
         ];
 
         return $this;
@@ -1112,10 +1150,12 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
             $object = $this->getNewEmptyItem()
                 ->setData($row);
             $this->addItem($object);
-            if (isset($this->_itemsById[$object->getId()])) {
-                $this->_itemsById[$object->getId()][] = $object;
+            // rows without an entity id (aggregated reports) were always keyed '' by PHP's null offset coercion
+            $entityId = $object->getId() ?? '';
+            if (isset($this->_itemsById[$entityId])) {
+                $this->_itemsById[$entityId][] = $object;
             } else {
-                $this->_itemsById[$object->getId()] = [$object];
+                $this->_itemsById[$entityId] = [$object];
             }
         }
 
@@ -1139,6 +1179,14 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
         }
 
         $entity = $this->getEntity();
+        $this->_attributeValueIdField = $entity->getEntityIdField();
+        $this->_selectedAttributeCodes = [];
+        foreach ($this->_selectAttributes as $attributeCode => $attributeId) {
+            // Static attributes may have no ID; retain the first selected code.
+            if (is_int($attributeId) || is_string($attributeId)) {
+                $this->_selectedAttributeCodes[$attributeId] ??= $attributeCode;
+            }
+        }
 
         $tableAttributes = [];
         $attributeTypes  = [];
@@ -1240,7 +1288,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      */
     protected function _setItemAttributeValue($valueInfo)
     {
-        $entityIdField  = $this->getEntity()->getEntityIdField();
+        $entityIdField  = $this->_attributeValueIdField ?? $this->getEntity()->getEntityIdField();
         $entityId       = $valueInfo[$entityIdField];
         if (!isset($this->_itemsById[$entityId])) {
             throw Mage::exception(
@@ -1249,8 +1297,9 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
             );
         }
 
-        $attributeCode = array_search($valueInfo['attribute_id'], $this->_selectAttributes);
-        if (!$attributeCode) {
+        $attributeCode = $this->_selectedAttributeCodes[$valueInfo['attribute_id']]
+            ?? array_search($valueInfo['attribute_id'], $this->_selectAttributes);
+        if (in_array($attributeCode, [false, '', '0', 0], true)) {
             $attribute = Mage::getSingleton('eav/config')->getAttribute(
                 $this->getEntity()->getType(),
                 $valueInfo['attribute_id'],

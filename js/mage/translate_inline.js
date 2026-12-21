@@ -14,9 +14,10 @@
 
 var TranslateInline = Class.create();
 TranslateInline.prototype = {
-    initialize: function(trigEl, ajaxUrl, area) {
+    initialize: function(trigEl, ajaxUrl, area, formKey) {
         this.ajaxUrl = ajaxUrl;
         this.area = area;
+        this.formKey = formKey;
 
         this.trigTimer = null;
         this.trigContentEl = null;
@@ -168,6 +169,9 @@ TranslateInline.prototype = {
             }
         }
         parameters['area'] = this.area;
+        if (this.formKey) {
+            parameters['form_key'] = this.formKey;
+        }
 
         new Ajax.Request(this.ajaxUrl, {
             method: 'post',
@@ -179,6 +183,13 @@ TranslateInline.prototype = {
     },
 
     ajaxComplete: function(win, transport) {
+        var response = null;
+        try {
+            response = transport.responseText.evalJSON(true);
+        } catch (e) {}
+        if (response && response.error && response.message) {
+            alert(response.message);
+        }
         win.close();
         this.formClose(win);
     },

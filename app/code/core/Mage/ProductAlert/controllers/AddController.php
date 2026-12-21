@@ -33,25 +33,21 @@ class Mage_ProductAlert_AddController extends Mage_Core_Controller_Front_Action
     }
 
     /**
-     * Test observer action
-     *
-     * @return void
-     */
-    public function testObserverAction()
-    {
-        $object = new Varien_Object();
-        $observer = Mage::getSingleton('productalert/observer');
-        $observer->process($object);
-    }
-
-    /**
      * Add product price alert subscription
+     *
+     * Requires the form key, which Mage_ProductAlert_Helper_Data::getSaveUrl() puts in the URL.
      *
      * @return void
      */
     public function priceAction()
     {
         $session = Mage::getSingleton('catalog/session');
+        if (!$this->_validateFormKey()) {
+            $session->addError($this->__('Unable to update the alert subscription.'));
+            $this->_redirectReferer();
+            return;
+        }
+
         $backUrl    = $this->getRequest()->getParam(Mage_Core_Controller_Front_Action::PARAM_NAME_URL_ENCODED);
         $productId  = (int) $this->getRequest()->getParam('product_id');
         if (!$backUrl || !$productId) {
@@ -90,12 +86,20 @@ class Mage_ProductAlert_AddController extends Mage_Core_Controller_Front_Action
     /**
      * Add product stock alert subscription
      *
+     * Requires the form key, which Mage_ProductAlert_Helper_Data::getSaveUrl() puts in the URL.
+     *
      * @return void
      */
     public function stockAction()
     {
         /** @var Mage_Catalog_Model_Session $session */
         $session = Mage::getSingleton('catalog/session');
+        if (!$this->_validateFormKey()) {
+            $session->addError($this->__('Unable to update the alert subscription.'));
+            $this->_redirectReferer();
+            return;
+        }
+
         $backUrl    = $this->getRequest()->getParam(Mage_Core_Controller_Front_Action::PARAM_NAME_URL_ENCODED);
         $productId  = (int) $this->getRequest()->getParam('product_id');
         if (!$backUrl || !$productId) {

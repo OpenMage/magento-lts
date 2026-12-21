@@ -9,6 +9,9 @@
 
 /**
  * @package    Mage_Sales
+ * @deprecated No configuration registers this total any more: the tax total is Mage_Tax_Model_Sales_Total_Quote_Tax
+ *             (tax/sales_total_quote_tax). The quote item methods only this class calls (calcTaxAmount(),
+ *             _calculatePrice()) are deprecated with it.
  */
 class Mage_Sales_Model_Quote_Address_Total_Tax extends Mage_Sales_Model_Quote_Address_Total_Abstract
 {

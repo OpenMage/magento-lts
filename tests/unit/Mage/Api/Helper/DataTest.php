@@ -12,13 +12,15 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Api\Helper;
 
 use Mage;
+use Mage_Core_Exception;
 use Mage_Api_Helper_Data as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Api\Helper\DataTrait;
 use Override;
 
 /**
- * GHSA-23v7-qrrp-4m96
+ * GHSA-23v7-qrrp-4m96: service URLs use a configured host.
+ * parseFilters() accepts only plain column names as filter keys, because they become collection field names.
  */
 final class DataTest extends OpenMageTest
 {
@@ -93,6 +95,31 @@ final class DataTest extends OpenMageTest
         $url = self::$subject->getServiceUrl('api/soap/index');
 
         self::assertSame('devbox', parse_url($url, PHP_URL_HOST));
+    }
+
+    /**
+     * @param null|array<string, string> $fieldsMap
+     * @param array<int|string, mixed>   $expected
+     * @dataProvider provideParseFiltersAcceptsData
+     * @group Mage_Api
+     */
+    public function testParseFiltersAcceptsPlainColumnNames(mixed $filters, ?array $fieldsMap, array $expected): void
+    {
+        self::assertSame($expected, self::$subject->parseFilters($filters, $fieldsMap));
+    }
+
+    /**
+     * @dataProvider provideParseFiltersRefusesData
+     * @group Mage_Api
+     */
+    public function testParseFiltersRefusesKeysThatAreNotColumnNames(mixed $filters): void
+    {
+        try {
+            self::$subject->parseFilters($filters, ['order_id' => 'entity_id']);
+            self::fail('Expected the filter key to be refused');
+        } catch (Mage_Core_Exception $mageCoreException) {
+            self::assertStringStartsWith('Invalid filter field "', $mageCoreException->getMessage());
+        }
     }
 
     private function getBaseHost(): string
