@@ -544,9 +544,9 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
     /**
      * Join table to collection select
      *
-     * @param  array|string              $table Table name
-     * @param  string                    $cond  Join on this condition
-     * @param  array|string              $cols  The columns to select from the joined table
+     * @param  array|string             $table Table name
+     * @param  string                   $cond  Join on this condition
+     * @param  array|string             $cols  The columns to select from the joined table
      * @return $this
      * @throws Zend_Db_Select_Exception
      */
