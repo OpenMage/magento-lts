@@ -72,12 +72,13 @@ class Mage_Downloadable_Block_Adminhtml_Catalog_Product_Edit_Tab_Downloadable_Sa
         /** @var Mage_Downloadable_Model_Sample[] $samples */
         $samples = $productType->getSamples($this->getProduct());
         foreach ($samples as $item) {
+            // the values are inserted into an HTML template as they are, so every string is escaped here
             $tmpSampleItem = [
-                'sample_id' => $item->getId(),
+                'sample_id' => (string) (int) $item->getId(),
                 'title' => $this->escapeHtml($item->getTitle()),
-                'sample_url' => $item->getSampleUrl(),
-                'sample_type' => $item->getSampleType(),
-                'sort_order' => $item->getSortOrder(),
+                'sample_url' => $this->escapeHtml($item->getSampleUrl()),
+                'sample_type' => $this->escapeHtml($item->getSampleType()),
+                'sort_order' => (string) (int) $item->getSortOrder(),
             ];
             $file = Mage::helper('downloadable/file')->getFilePath(
                 Mage_Downloadable_Model_Sample::getBasePath(),
@@ -98,7 +99,7 @@ class Mage_Downloadable_Block_Adminhtml_Catalog_Product_Edit_Tab_Downloadable_Sa
             }
 
             if ($this->getProduct() && $item->getStoreTitle()) {
-                $tmpSampleItem['store_title'] = $item->getStoreTitle();
+                $tmpSampleItem['store_title'] = $this->escapeHtml($item->getStoreTitle());
             }
 
             $samplesArr[] = new Varien_Object($tmpSampleItem);

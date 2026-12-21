@@ -73,8 +73,10 @@ class Mage_Catalog_Block_Product_View_Options_Type_Date extends Mage_Catalog_Blo
         //$require = $this->getOption()->getIsRequire() ? ' required-entry' : '';
         $require = '';
 
-        $yearStart = Mage::getSingleton('catalog/product_option_type_date')->getYearStart();
-        $yearEnd = Mage::getSingleton('catalog/product_option_type_date')->getYearEnd();
+        /** @var Mage_Catalog_Model_Product_Option_Type_Date $dateType */
+        $dateType = Mage::getSingleton('catalog/product_option_type_date');
+        $yearStart = $dateType->getYearStart();
+        $yearEnd = $dateType->getYearEnd();
 
         $calendar = $this->getLayout()
             ->createBlock('core/html_date')
@@ -99,23 +101,24 @@ class Mage_Catalog_Block_Product_View_Options_Type_Date extends Mage_Catalog_Blo
      */
     public function getDropDownsDateHtml()
     {
-        $fieldsSeparator = '&nbsp;';
-        $fieldsOrder = Mage::getSingleton('catalog/product_option_type_date')->getConfigData('date_fields_order');
-        $fieldsOrder = str_replace(',', $fieldsSeparator, $fieldsOrder);
+        /** @var Mage_Catalog_Model_Product_Option_Type_Date $dateType */
+        $dateType = Mage::getSingleton('catalog/product_option_type_date');
 
-        $monthsHtml = $this->_getSelectFromToHtml('month', 1, 12);
-        $daysHtml = $this->_getSelectFromToHtml('day', 1, 31);
+        $yearStart = $dateType->getYearStart();
+        $yearEnd = $dateType->getYearEnd();
 
-        $yearStart = Mage::getSingleton('catalog/product_option_type_date')->getYearStart();
-        $yearEnd = Mage::getSingleton('catalog/product_option_type_date')->getYearEnd();
-        $yearsHtml = $this->_getSelectFromToHtml('year', $yearStart, $yearEnd);
-
-        $translations = [
-            'd' => $daysHtml,
-            'm' => $monthsHtml,
-            'y' => $yearsHtml,
+        $selects = [
+            'd' => $this->_getSelectFromToHtml('day', 1, 31),
+            'm' => $this->_getSelectFromToHtml('month', 1, 12),
+            'y' => $this->_getSelectFromToHtml('year', $yearStart, $yearEnd),
         ];
-        return strtr($fieldsOrder, $translations);
+
+        $html = [];
+        foreach ($dateType->getDateFieldsOrder() as $field) {
+            $html[] = $selects[$field];
+        }
+
+        return implode('&nbsp;', $html);
     }
 
     /**

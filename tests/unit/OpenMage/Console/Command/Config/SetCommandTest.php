@@ -13,6 +13,7 @@ namespace OpenMage\Tests\Unit\OpenMage\Console\Command\Config;
 
 use InvalidArgumentException;
 use Mage;
+use Mage_Adminhtml_Model_Config;
 use Mage_Core_Helper_Data;
 use Mage_Core_Model_Store;
 use OpenMage\Console\Application;
@@ -20,6 +21,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Varien_Simplexml_Element;
 
 final class SetCommandTest extends TestCase
 {
@@ -33,9 +35,32 @@ final class SetCommandTest extends TestCase
 
     private const UNKNOWN_FIELD = 'web/unsecure/base_ur';
 
-    private const CONFIG_PATH_FIELD = 'payment/account/merchant_country';
+    private const CONFIG_PATH_FIELD = 'openmage_console_test/group/saved_elsewhere';
 
-    private const CONFIG_PATH_TARGET = 'paypal/general/merchant_country';
+    private const CONFIG_PATH_TARGET = 'openmage_console_test/elsewhere/field';
+
+    private const NESTED_ENCRYPTED = 'openmage_console_test/elsewhere/secret';
+
+    private const NESTED_FIELD = 'openmage_console_test/nested/plain';
+
+    private const NESTED_SIBLING = 'openmage_console_test/elsewhere/sibling';
+
+    /**
+     * Fields of system.xml that no core module has in this shape: a config_path, and a nested group (type="group")
+     */
+    private const SYSTEM_XML = <<<'XML'
+        <sections><openmage_console_test><groups><group><fields>
+            <saved_elsewhere><config_path>openmage_console_test/elsewhere/field</config_path></saved_elsewhere>
+            <nested type="group"><fields>
+                <secret>
+                    <backend_model>adminhtml/system_config_backend_encrypted</backend_model>
+                    <config_path>openmage_console_test/elsewhere/secret</config_path>
+                </secret>
+                <plain><backend_model>OpenMage\Tests\Unit\OpenMage\Console\Command\Config\RecordingBackend</backend_model></plain>
+                <sibling><config_path>openmage_console_test/elsewhere/sibling</config_path></sibling>
+            </fields></nested>
+        </fields></group></groups></openmage_console_test></sections>
+        XML;
 
     private const FILE_FIELD = 'design/head/shortcut_icon';
 
@@ -47,14 +72,19 @@ final class SetCommandTest extends TestCase
     protected function setUp(): void
     {
         $this->snapshotConfig([
-            self::BASE_URL, self::ENCRYPTED, self::UNKNOWN_FIELD, self::CONFIG_PATH_FIELD, self::CONFIG_PATH_TARGET,
-            self::FILE_FIELD, self::ADMIN_CUSTOM_PATH, ...self::LOG_PATHS,
+            self::BASE_URL, self::ENCRYPTED, self::UNKNOWN_FIELD, self::FILE_FIELD, self::ADMIN_CUSTOM_PATH, ...self::LOG_PATHS,
         ]);
+
+        /** @var Mage_Adminhtml_Model_Config $adminConfig */
+        $adminConfig = Mage::getSingleton('adminhtml/config');
+        $adminConfig->getSections()->extend(new Varien_Simplexml_Element(self::SYSTEM_XML));
+        RecordingBackend::$saved = null;
     }
 
     protected function tearDown(): void
     {
         $this->restoreConfig();
+        Mage::unregister('_singleton/adminhtml/config');
     }
 
     public function testWritesTheDefaultScope(): void
@@ -283,6 +313,49 @@ final class SetCommandTest extends TestCase
         );
         self::assertSame([], $this->storedRows(self::CONFIG_PATH_FIELD));
         self::assertSame([], $this->storedRows(self::CONFIG_PATH_TARGET));
+    }
+
+    public function testValidateFindsAFieldOfANestedGroupByItsConfigPath(): void
+    {
+        $tester = $this->createTester();
+
+        self::assertSame(Command::SUCCESS, $tester->execute(['path' => self::NESTED_ENCRYPTED, 'value' => 'secret', '--validate' => true, '--no-reinit' => true]));
+
+        $stored = (string) ($this->storedRows(self::NESTED_ENCRYPTED)['default/0']['value'] ?? '');
+        self::assertSame('secret', $this->coreHelper()->decrypt($stored));
+        self::assertStringContainsString(self::NESTED_ENCRYPTED . ' => (encrypted)', $tester->getDisplay());
+    }
+
+    public function testValidateGivesTheNestedGroupOfAFieldToTheBackendModel(): void
+    {
+        Mage::app()->getConfig()->saveConfig(self::NESTED_SIBLING, 'sibling value');
+        Mage::app()->getConfig()->reinit();
+
+        $tester = $this->createTester();
+
+        self::assertSame(Command::SUCCESS, $tester->execute(['path' => self::NESTED_FIELD, 'value' => 'new', '--validate' => true, '--no-reinit' => true]));
+        self::assertSame('new', $this->storedRows(self::NESTED_FIELD)['default/0']['value'] ?? null);
+        self::assertSame([
+            'path' => self::NESTED_FIELD,
+            'field' => 'plain',
+            'group_id' => 'nested',
+            'groups' => ['nested' => ['fields' => [
+                'secret' => ['value' => ''],
+                'plain' => ['value' => 'new'],
+                'sibling' => ['value' => 'sibling value'],
+            ]]],
+            'fieldset_data' => ['secret' => '', 'plain' => 'new', 'sibling' => 'sibling value'],
+        ], RecordingBackend::$saved);
+    }
+
+    public function testValidateRejectsThePathOfANestedGroup(): void
+    {
+        $path = 'openmage_console_test/group/nested';
+        $tester = $this->createTester();
+
+        self::assertSame(Command::FAILURE, $tester->execute(['path' => $path, 'value' => 'x', '--validate' => true], ['capture_stderr_separately' => true]));
+        self::assertStringContainsString(sprintf('No field of system.xml has the path "%s"', $path), $tester->getErrorOutput());
+        self::assertSame([], $this->storedRows($path));
     }
 
     public function testValidateRefusesAFileField(): void

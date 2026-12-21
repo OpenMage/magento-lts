@@ -11,14 +11,20 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Quote;
 
+use Mage;
 use ReflectionClass;
+use Mage_Core_Model_Store;
 use Mage_Customer_Model_Group;
 use Mage_Sales_Model_Quote;
 use Mage_Sales_Model_Quote_Address;
+use Mage_Sales_Model_Quote_Address_Rate;
 use OpenMage\Tests\Unit\OpenMageTest;
+use OpenMage\Tests\Unit\Traits\ShippingRatesTrait;
 
 final class AddressTest extends OpenMageTest
 {
+    use ShippingRatesTrait;
+
     /**
      * Test that explicitly set same_as_billing flag is preserved for guest orders
      *
@@ -156,5 +162,94 @@ final class AddressTest extends OpenMageTest
             $address->getSameAsBilling(),
             'Explicitly set same_as_billing=0 should be preserved for registered customers',
         );
+    }
+
+    /**
+     * Only an offered rate can be the shipping method: not a carrier error row and not a replaced rate.
+     *
+     * @group Model
+     */
+    public function testGetSelectableShippingRateByCode(): void
+    {
+        $address = new Mage_Sales_Model_Quote_Address();
+        $deleted = $this->createRate('flatrate_flatrate', 'flatrate', 'flatrate');
+        $deleted->isDeleted(true);
+        $this->setShippingRates($address, [
+            $this->createRate('tablerate_error', 'tablerate', null, 'This shipping method is not available.'),
+            $this->createRate('ups_error', 'ups', null, ''),
+            $deleted,
+            $this->createRate('freeshipping_freeshipping', 'freeshipping', 'freeshipping'),
+        ]);
+
+        self::assertFalse($address->getSelectableShippingRateByCode('tablerate_error'));
+        self::assertFalse($address->getSelectableShippingRateByCode('ups_error'));
+        self::assertFalse($address->getSelectableShippingRateByCode('flatrate_flatrate'));
+        self::assertFalse($address->getSelectableShippingRateByCode(''));
+        $rate = $address->getSelectableShippingRateByCode('freeshipping_freeshipping');
+        self::assertInstanceOf(Mage_Sales_Model_Quote_Address_Rate::class, $rate);
+        self::assertSame('freeshipping_freeshipping', $rate->getCode());
+
+        // the existing lookup is unchanged
+        $errorRow = $address->getShippingRateByCode('tablerate_error');
+        self::assertInstanceOf(Mage_Sales_Model_Quote_Address_Rate::class, $errorRow);
+        self::assertSame('tablerate_error', $errorRow->getCode());
+    }
+
+    /**
+     * Requesting rates again drops a selected carrier error row ("Show Method if Not Applicable").
+     *
+     * @group Model
+     */
+    public function testCollectShippingRatesDropsSelectedCarrierErrorRow(): void
+    {
+        $store = Mage::app()->getStore();
+        $config = [
+            'carriers/flatrate/active' => '1',
+            'carriers/flatrate/sallowspecific' => '1',
+            'carriers/flatrate/specificcountry' => 'CA',
+            'carriers/flatrate/showmethod' => '1',
+        ];
+        $previous = [];
+        foreach ($config as $path => $value) {
+            $previous[$path] = $store->getConfig($path);
+            $store->setConfig($path, $value);
+        }
+
+        try {
+            // the rate request reads currencies from the database: only the store ids are needed here
+            $requestStore = $this->getMockWithCalledMethods(Mage_Core_Model_Store::class, [
+                'getId' => $store->getId(),
+                'getWebsiteId' => $store->getWebsiteId(),
+                'getBaseCurrency' => null,
+                'getCurrentCurrency' => null,
+            ]);
+            $quote = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, ['getStore' => $requestStore, 'getId' => null]);
+            $address = $this->getMockBuilder(Mage_Sales_Model_Quote_Address::class)
+                ->onlyMethods(['getAllItems', 'getRegionId', 'getRegionCode'])
+                ->getMock();
+            $address->method('getAllItems')->willReturn([]);
+            $address->setQuote($quote);
+            $address->setCountryId('US');
+            $address->setShippingMethod('flatrate_error');
+            $address->setShippingAmount(0);
+            $this->setShippingRates($address, []);
+
+            $address->setCollectShippingRates(true)->collectShippingRates();
+
+            // the error row is listed, but no longer the shipping method
+            self::assertInstanceOf(Mage_Sales_Model_Quote_Address_Rate::class, $address->getShippingRateByCode('flatrate_error'));
+            self::assertSame('', $address->getShippingMethod());
+        } finally {
+            foreach ($previous as $path => $value) {
+                $store->setConfig($path, $value);
+            }
+        }
+    }
+
+    private function createRate(string $code, string $carrier, ?string $method, ?string $error = null): Mage_Sales_Model_Quote_Address_Rate
+    {
+        return Mage::getModel('sales/quote_address_rate')->setData([
+            'code' => $code, 'carrier' => $carrier, 'method' => $method, 'error_message' => $error,
+        ]);
     }
 }

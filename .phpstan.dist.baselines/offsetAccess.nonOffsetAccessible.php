@@ -132,11 +132,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Name.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot access offset 1 on list<string>|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Adapter/Http/Curl.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot access offset 0 on string|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Profile.php',
@@ -270,6 +265,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot access offset \'\' on 0|0.0|\'\'|\'0\'|array{}|false|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Block/Adminhtml/Widget/Instance/Edit/Chooser/Layout.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access offset \'parameters\' on array|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Template/Filter.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access offset \'widget_type\' on array|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Template/Filter.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot access offset \'gid\' on array{0: int, 1: int, 2: int, 3: int, 4: int, 5: int, 6: int, 7: int, ...}|false.',

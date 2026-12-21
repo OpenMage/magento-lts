@@ -79,6 +79,17 @@ class Mage_Sales_Model_Quote_Address_Rate extends Mage_Shipping_Model_Rate_Abstr
     }
 
     /**
+     * Check whether the rate can be the shipping method of its address
+     *
+     * A carrier that does not apply to the address is stored as an error row ("Show Method if Not Applicable"),
+     * with an error message, no method and no price. It is shown to the customer but is not a shipping offer.
+     */
+    public function isSelectable(): bool
+    {
+        return !$this->getErrorMessage() && (string) $this->getMethod() !== '';
+    }
+
+    /**
      * @return $this
      */
     public function importShippingRate(Mage_Shipping_Model_Rate_Result_Abstract $rate)

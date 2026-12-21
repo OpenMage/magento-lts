@@ -21,6 +21,32 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Customer extends Mage_Adminhtml_Bl
     }
 
     /**
+     * Whether the current admin may choose the customer of a new order
+     *
+     * The customer list lists every customer, so it needs Create in every kind of session,
+     * wherever a layout places this block.
+     */
+    public function canSelectCustomer(): bool
+    {
+        return Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/create');
+    }
+
+    /**
+     * Render the customer selection only for admins who may choose the customer
+     *
+     * @inheritDoc
+     */
+    #[Override]
+    protected function _toHtml()
+    {
+        if (!$this->canSelectCustomer()) {
+            return '';
+        }
+
+        return parent::_toHtml();
+    }
+
+    /**
      * @return string
      */
     public function getHeaderText()

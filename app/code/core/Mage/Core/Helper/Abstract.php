@@ -268,6 +268,43 @@ abstract class Mage_Core_Helper_Abstract
     }
 
     /**
+     * Escape text for a JavaScript string literal inside an HTML event handler attribute, e.g. onclick="confirm('...')"
+     *
+     * The browser decodes HTML character references in the attribute before the script runs, so the text is
+     * escaped for the string literal first (jsQuoteEscape()) and for the attribute last, where both quote
+     * characters are encoded. Character references already in the text are encoded again: escapeHtml() and
+     * quoteEscape() keep them as they are, and the browser would then hand the script a raw quote for "&#39;".
+     *
+     * @param string $quote the quote character that delimits the string literal
+     */
+    public function escapeJsStringForEventHandler(?string $text, string $quote = "'"): string
+    {
+        return htmlspecialchars(
+            $this->jsQuoteEscape((string) $text, $quote),
+            ENT_QUOTES | ENT_SUBSTITUTE,
+            'UTF-8',
+        );
+    }
+
+    /**
+     * Escape a URL for a JavaScript string literal inside an HTML event handler attribute, e.g. onclick="setLocation('...')"
+     *
+     * Like escapeJsStringForEventHandler(), after removing script schemes from the URL (escapeScriptIdentifiers(),
+     * as escapeUrl() does). URLs built with "_escape" (see Mage_Core_Model_Url::getUrl()) separate query parameters
+     * with "&amp;"; it is turned back into "&" first, as the browser did when such a URL was printed into an
+     * attribute, so the separator is encoded once.
+     *
+     * @param string $quote the quote character that delimits the string literal
+     */
+    public function escapeUrlForEventHandler(?string $url, string $quote = "'"): string
+    {
+        return $this->escapeJsStringForEventHandler(
+            $this->escapeScriptIdentifiers(str_replace('&amp;', '&', (string) $url)),
+            $quote,
+        );
+    }
+
+    /**
      * Remove `\t`,`\n`,`\r`,`\0`,`\x0B:` symbols from the string.
      *
      * @param  string $data

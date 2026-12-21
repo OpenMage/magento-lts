@@ -602,8 +602,9 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
             $response->setAttribute($mageEavModelEntityAttributeException->getAttributeCode());
             $response->setMessage(Mage::helper('core')->escapeHtml($mageEavModelEntityAttributeException->getMessage()));
         } catch (Mage_Core_Exception $mageCoreException) {
+            // varienForm inserts the message as HTML; purify it like session messages.
             $response->setError(true);
-            $response->setMessage($mageCoreException->getMessage());
+            $response->setMessage(Mage::getSingleton('core/purifier_message')->purify($mageCoreException->getMessage()));
         } catch (Exception $exception) {
             $this->_getSession()->addError($exception->getMessage());
             $this->_initLayoutMessages('adminhtml/session');

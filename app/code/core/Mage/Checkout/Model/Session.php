@@ -282,6 +282,8 @@ class Mage_Checkout_Model_Session extends Mage_Core_Model_Session_Abstract
 
         if ($customerQuote->getId() && $this->getQuoteId() != $customerQuote->getId()) {
             if ($this->getQuoteId()) {
+                // the merged items change the cart, so the shipping rate must be requested again
+                $customerQuote->getShippingAddress()->setCollectShippingRates(true);
                 $customerQuote->merge($this->getQuote())
                     ->collectTotals()
                     ->save();
@@ -296,7 +298,8 @@ class Mage_Checkout_Model_Session extends Mage_Core_Model_Session_Abstract
             $this->_quote = $customerQuote;
         } else {
             $this->getQuote()->getBillingAddress();
-            $this->getQuote()->getShippingAddress();
+            // the customer group can change prices and shipping rules, so the shipping rate must be requested again
+            $this->getQuote()->getShippingAddress()->setCollectShippingRates(true);
             $this->getQuote()->setCustomer(Mage::getSingleton('customer/session')->getCustomer())
                 ->setTotalsCollectedFlag(false)
                 ->collectTotals()

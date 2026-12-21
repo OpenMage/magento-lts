@@ -29,6 +29,11 @@ class Mage_Catalog_Product_CompareController extends Mage_Core_Controller_Front_
     protected $_customerId = null;
 
     /**
+     * Show the comparison list
+     *
+     * Products listed in the "items" parameter are added to the list only with the form key, which
+     * Mage_Catalog_Helper_Product_Compare::getListUrl() puts in the URL.
+     *
      * @return void
      */
     public function indexAction()
@@ -41,9 +46,12 @@ class Mage_Catalog_Product_CompareController extends Mage_Core_Controller_Front_
         }
 
         if ($items) {
-            $items = explode(',', $items);
-            $list = Mage::getSingleton('catalog/product_compare_list');
-            $list->addProducts($items);
+            if ($this->_validateFormKey()) {
+                $items = explode(',', $items);
+                $list = Mage::getSingleton('catalog/product_compare_list');
+                $list->addProducts($items);
+            }
+
             $this->_redirect('*/*/*');
             return;
         }
@@ -87,10 +95,24 @@ class Mage_Catalog_Product_CompareController extends Mage_Core_Controller_Front_
 
     /**
      * Remove item from compare list
+     *
+     * Requires the form key, which Mage_Catalog_Helper_Product_Compare::getRemoveUrl() puts in the URL.
+     *
      * @return void
      */
     public function removeAction()
     {
+        if (!$this->_validateFormKey()) {
+            Mage::getSingleton('catalog/session')->addError(
+                Mage::helper('core')->__('Invalid form key. Please refresh the page.'),
+            );
+            if (!(bool) $this->getRequest()->getParam('isAjax', false)) {
+                $this->_redirectReferer();
+            }
+
+            return;
+        }
+
         $productId = (int) $this->getRequest()->getParam('product');
         if ($this->isProductAvailable($productId)) {
             $product = Mage::getModel('catalog/product')
@@ -130,10 +152,21 @@ class Mage_Catalog_Product_CompareController extends Mage_Core_Controller_Front_
 
     /**
      * Remove all items from comparison list
+     *
+     * Requires the form key, which Mage_Catalog_Helper_Product_Compare::getClearListUrl() puts in the URL.
+     *
      * @return void
      */
     public function clearAction()
     {
+        if (!$this->_validateFormKey()) {
+            Mage::getSingleton('catalog/session')->addError(
+                $this->__('An error occurred while clearing comparison list.'),
+            );
+            $this->_redirectReferer();
+            return;
+        }
+
         $items = Mage::getResourceModel('catalog/product_compare_item_collection');
 
         if (Mage::getSingleton('customer/session')->isLoggedIn()) {

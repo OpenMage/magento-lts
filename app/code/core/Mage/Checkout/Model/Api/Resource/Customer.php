@@ -74,7 +74,7 @@ class Mage_Checkout_Model_Api_Resource_Customer extends Mage_Checkout_Model_Api_
     public function prepareCustomerForQuote(Mage_Sales_Model_Quote $quote)
     {
         $isNewCustomer = false;
-        switch ($quote->getCheckoutMethod()) {
+        switch (Mage::helper('checkout')->getQuoteCheckoutMethod($quote)) {
             case self::MODE_GUEST:
                 $this->_prepareGuestQuote($quote);
                 break;

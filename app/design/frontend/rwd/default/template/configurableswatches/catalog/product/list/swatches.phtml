@@ -51,7 +51,7 @@ if (Mage::helper('configurableswatches')->isEnabled() && $_product && $_product-
         ?>
     <li class="option-<?php echo $_optionCode ?><?php echo $_liClass ?>"
         data-product-id="<?php echo $_product->getId() ?>"
-        data-option-label="<?php echo $_optionLabel ?>">
+        data-option-label="<?php echo $this->escapeHtml((string) $_optionLabel) ?>">
         <a href="javascript:void(0)"
            name="<?php echo $_optionCode ?>"
            class="<?php echo $_aClass ?>"
@@ -62,7 +62,7 @@ if (Mage::helper('configurableswatches')->isEnabled() && $_product && $_product-
                   style="height: <?php echo $_swatchInnerHeight ?>px;
                   <?php if (!$_hasImage): ?>min-<?php endif ?>width: <?php echo $_swatchInnerWidth ?>px; line-height: <?php echo $_swatchInnerHeight ?>px;">
             <?php if ($_hasImage): ?>
-                <img src="<?php echo $_swatchUrl ?>"
+                <img src="<?php echo $this->escapeUrl($_swatchUrl) ?>"
                      alt="<?php echo $_label ?>"
                      width="<?php echo $_swatchInnerWidth ?>"
                      height="<?php echo $_swatchInnerHeight ?>" />

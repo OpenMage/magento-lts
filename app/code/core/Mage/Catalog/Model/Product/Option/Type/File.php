@@ -31,8 +31,12 @@ class Mage_Catalog_Model_Product_Option_Type_File extends Mage_Catalog_Model_Pro
      * uploads to an option that has no "Allowed File Extensions" list, whatever
      * catalog/custom_options/forbidden_extensions is set to. An option that lists one of them
      * explicitly still accepts it; such stores must keep media/custom_options private.
+     *
+     * Only the last extension is checked, since an upload is stored under its hash and that extension.
+     *
+     * @see Mage_Core_Helper_File::ACTIVE_CONTENT_EXTENSIONS
      */
-    public const ACTIVE_CONTENT_EXTENSIONS = ['htm', 'html', 'svg', 'svgz', 'xhtml', 'xht', 'xml', 'xsl', 'xslt'];
+    public const ACTIVE_CONTENT_EXTENSIONS = Mage_Core_Helper_File::ACTIVE_CONTENT_EXTENSIONS;
 
     /**
      * Url for custom option download controller

@@ -7,6 +7,8 @@
  * @package    Mage_Core
  */
 
+use Monolog\Level;
+
 /**
  * Core Email Template Filter Model
  *
@@ -191,6 +193,10 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
         }
 
         if (!isset($method) || !is_string($method) || !method_exists($block, $method)) {
+            $method = 'toHtml';
+        } elseif (strcasecmp($method, 'toHtml') !== 0 && !$this->_isMethodCallAllowed($block, $method, [])) {
+            // the same rule as for methods called by template variables: getters and declared methods only
+            $this->_logDisallowedMethodCall($block, $method);
             $method = 'toHtml';
         }
 
@@ -495,6 +501,10 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
     /**
      * Store config directive
      *
+     * Prints a config value whose path is on the allow-list (System > Permissions > Variables). A path that
+     * holds an encrypted value, or a group that contains one, is never printed, whatever the allow-list says:
+     * the roles that edit the allow-list and templates may not be allowed to see those values.
+     *
      * @param  array                           $construction
      * @return string
      * @throws Mage_Core_Exception
@@ -505,11 +515,30 @@ class Mage_Core_Model_Email_Template_Filter extends Varien_Filter_Template
         $configValue = '';
         $params = $this->_getIncludeParameters($construction[2]);
         $storeId = $this->getStoreId();
-        if (isset($params['path']) && $this->_permissionVariable->isPathAllowed($params['path'])) {
-            return Mage::getStoreConfig($params['path'], $storeId);
+        $path = $params['path'] ?? null;
+        if (!is_string($path) || !$this->_permissionVariable->isPathAllowed($path)) {
+            return $configValue;
         }
 
-        return $configValue;
+        if ($this->getEmailPathValidator()->isValid($path)) {
+            Mage::log(
+                sprintf(
+                    'Security problem: config path %s is allowed, but holds an encrypted value.',
+                    preg_replace('/[^-_a-zA-Z0-9\/]/', '?', $path),
+                ),
+                Level::Warning,
+            );
+            return $configValue;
+        }
+
+        // Read the value the way a template expression does, so that Mage_Core_Model_Store hides any node with an
+        // encrypted backend model that the path check above does not know about
+        self::$_variableProcessingDepth++;
+        try {
+            return Mage::getStoreConfig($path, $storeId);
+        } finally {
+            self::$_variableProcessingDepth--;
+        }
     }
 
     /**

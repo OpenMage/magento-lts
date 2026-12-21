@@ -268,9 +268,7 @@ class Mage_Captcha_Model_Observer
      */
     protected function getQuoteCheckoutMethod(Mage_Sales_Model_Quote $quote): string
     {
-        return $quote->getCustomerId()
-            ? Mage_Sales_Model_Quote::CHECKOUT_METHOD_LOGIN_IN
-            : (string) $quote->getData('checkout_method');
+        return Mage::helper('checkout')->getQuoteCheckoutMethod($quote);
     }
 
     /**
