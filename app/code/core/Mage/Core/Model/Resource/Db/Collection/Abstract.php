@@ -544,7 +544,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
     /**
      * Join table to collection select
      *
-     * @param  array|string|Zend_Db_Expr $table Table name
+     * @param  array|string              $table Table name
      * @param  string                    $cond  Join on this condition
      * @param  array|string              $cols  The columns to select from the joined table
      * @return $this
@@ -562,7 +562,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
             $alias = $table;
         }
 
-        if (!isset($this->_joinedTables[$alias])) {
+        if (isset($alias) && !isset($this->_joinedTables[$alias])) {
             $this->getSelect()->join(
                 [$alias => $this->getTable($table)],
                 $cond,
