@@ -1148,6 +1148,10 @@ class Varien_Io_File extends Varien_Io_Abstract
             $type = 'u';
         } /* UNKNOWN */
 
+        $owner = [];
+        $group = [];
+        $world = [];
+
         /* Determine permissions */
         $owner['read'] = ($mode & 00400) ? 'r' : '-';
         $owner['write'] = ($mode & 00200) ? 'w' : '-';
