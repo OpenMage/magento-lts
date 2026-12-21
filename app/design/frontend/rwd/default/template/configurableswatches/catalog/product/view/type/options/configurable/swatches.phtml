@@ -72,7 +72,7 @@ $_swatchArray = $_config->attributes->$_id;
                       style="height: <?php echo $_swatchInnerHeight ?>px;
                       <?php if (!$_hasImage): ?>min-<?php endif ?>width: <?php echo $_swatchInnerWidth ?>px; line-height: <?php echo $_swatchInnerHeight ?>px;">
                 <?php if ($_hasImage): ?>
-                    <img src="<?php echo $_swatchUrl ?>"
+                    <img src="<?php echo $this->escapeUrl($_swatchUrl) ?>"
                          alt="<?php echo $_label ?>"
                          width="<?php echo $_swatchInnerWidth ?>"
                          height="<?php echo $_swatchInnerHeight ?>" />

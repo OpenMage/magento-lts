@@ -305,7 +305,6 @@ class Mage_ConfigurableSwatches_Helper_Productimg extends Mage_Core_Helper_Abstr
         $backgroundColor = imagecolorallocate($newImage, (int) $rgbR, (int) $rgbG, (int) $rgbB);
         imagefill($newImage, 0, 0, $backgroundColor);
         imagepng($newImage, Mage::getBaseDir(Mage_Core_Model_Store::URL_TYPE_MEDIA) . DS . $destPath);
-        imagedestroy($newImage);
         Mage::helper('core/file_storage_database')->saveFile($destPath);
 
         return $destPath;

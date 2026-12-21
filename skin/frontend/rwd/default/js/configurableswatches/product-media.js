@@ -15,17 +15,28 @@ var ConfigurableMediaImages = {
         return a.intersect(b);
     },
 
+    // option labels are keys of the fallback object: read only its own keys, never Object.prototype members
+    getOptionLabelImages: function(productFallback, optionLabel) {
+        var optionLabels = productFallback['option_labels'];
+        if (!optionLabels || !Object.prototype.hasOwnProperty.call(optionLabels, optionLabel)) {
+            return null;
+        }
+
+        return optionLabels[optionLabel];
+    },
+
     getCompatibleProductImages: function(productFallback, selectedLabels) {
         //find compatible products
         var compatibleProducts = [];
         var compatibleProductSets = [];
         selectedLabels.each(function(selectedLabel) {
             if(typeof(productFallback['option_labels']) != 'undefined') {
-                if (!productFallback['option_labels'][selectedLabel]) {
+                var optionLabelImages = ConfigurableMediaImages.getOptionLabelImages(productFallback, selectedLabel);
+                if (!optionLabelImages) {
                     return;
                 }
 
-                var optionProducts = productFallback['option_labels'][selectedLabel]['products'];
+                var optionProducts = optionLabelImages['products'];
                 compatibleProductSets.push(optionProducts);
 
                 //optimistically push all products
@@ -58,12 +69,10 @@ var ConfigurableMediaImages = {
         }
 
         //first, try to get label-matching image on config product for this option's label
-        if(typeof(fallback['option_labels']) != 'undefined') {
-            var currentLabelImage = fallback['option_labels'][optionLabel];
-            if (currentLabelImage && fallback['option_labels'][optionLabel]['configurable_product'][ConfigurableMediaImages.imageType]) {
-                //found label image on configurable product
-                return fallback['option_labels'][optionLabel]['configurable_product'][ConfigurableMediaImages.imageType];
-            }
+        var currentLabelImage = ConfigurableMediaImages.getOptionLabelImages(fallback, optionLabel);
+        if (currentLabelImage && currentLabelImage['configurable_product'][ConfigurableMediaImages.imageType]) {
+            //found label image on configurable product
+            return currentLabelImage['configurable_product'][ConfigurableMediaImages.imageType];
         }
 
         var compatibleProducts = ConfigurableMediaImages.getCompatibleProductImages(fallback, selectedLabels);
@@ -75,7 +84,7 @@ var ConfigurableMediaImages = {
         //second, get any product which is compatible with currently selected option(s)
         var optionLabels = fallback['option_labels'];
         for (var key in optionLabels) {
-            if (optionLabels.hasOwnProperty(key)) {
+            if (Object.prototype.hasOwnProperty.call(optionLabels, key)) {
                 var value = optionLabels[key];
                 var image = value['configurable_product'][ConfigurableMediaImages.imageType];
                 var products = value['products'];

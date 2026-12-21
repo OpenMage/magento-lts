@@ -67,13 +67,15 @@ class Mage_Core_Helper_EnvironmentConfigLoader extends Mage_Core_Helper_Abstract
             return;
         }
 
-        // Stores are loaded by Mage_Core_Model_App::_initStores(), which runs after the config cache is built and
-        // calls getConfig() before filling them: leave the registry unset so the next call applies the overrides.
+        // Mage_Core_Model_App::_initStores() calls getConfig() before filling the stores, then calls this method
+        // once they are filled: leave the registry unset until then.
         if (Mage::app()->getStores(withDefault: true) === []) {
             return;
         }
 
-        $env = $this->getEnv();
+        $env = $this->getEnvSortedByScope();
+        $overriddenStores = [];
+        $overriddenWebsites = [];
 
         foreach ($env as $configKey => $value) {
             if (!$this->isConfigKeyValid($configKey)) {
@@ -93,14 +95,20 @@ class Mage_Core_Helper_EnvironmentConfigLoader extends Mage_Core_Helper_Abstract
                         if ($store instanceof Mage_Core_Model_Store) {
                             $nodePath = $this->buildNodePath($scope, $path, $storeCode);
                             $xmlConfig->setNode($nodePath, $value);
-                            $this->setCache($store, $value, $path);
+                            $overriddenStores[] = $store;
+                        }
+
+                        foreach (Mage::app()->getWebsites() as $website) {
+                            $nodePath = $this->buildNodePath(self::CONFIG_KEY_WEBSITES, $path, $website->getCode());
+                            $xmlConfig->setNode($nodePath, (string) $value);
+                            $overriddenWebsites[] = $website;
                         }
 
                         $stores = Mage::app()->getStores(withDefault: true);
                         foreach ($stores as $store) {
                             $nodePath = $this->buildNodePath(self::CONFIG_KEY_STORES, $path, $store->getCode());
                             $xmlConfig->setNode($nodePath, $value);
-                            $this->setCache($store, $value, $path);
+                            $overriddenStores[] = $store;
                         }
                     } catch (Throwable) {
                         // invalid store, intentionally empty
@@ -118,13 +126,14 @@ class Mage_Core_Helper_EnvironmentConfigLoader extends Mage_Core_Helper_Abstract
 
                             $nodePath = $this->buildNodePath($scope, $path, $storeCode);
                             $xmlConfig->setNode($nodePath, $value);
+                            $overriddenWebsites[] = $website;
 
                             $stores = $website->getStores();
                             foreach ($stores as $store) {
                                 if ($store instanceof Mage_Core_Model_Store && $store->getId()) {
                                     $nodePath = $this->buildNodePath(self::CONFIG_KEY_STORES, $path, $store->getCode());
                                     $xmlConfig->setNode($nodePath, $value);
-                                    $this->setCache($store, $value, $path);
+                                    $overriddenStores[] = $store;
                                 }
                             }
                         }
@@ -144,7 +153,7 @@ class Mage_Core_Helper_EnvironmentConfigLoader extends Mage_Core_Helper_Abstract
 
                             $nodePath = $this->buildNodePath($scope, $path, $store->getCode());
                             $xmlConfig->setNode($nodePath, $value);
-                            $this->setCache($store, $value, $path);
+                            $overriddenStores[] = $store;
                         }
                     } catch (Throwable) {
                         // invalid store, intentionally empty
@@ -152,6 +161,16 @@ class Mage_Core_Helper_EnvironmentConfigLoader extends Mage_Core_Helper_Abstract
 
                     break;
             }
+        }
+
+        // The store config cache holds values derived from the overridden ones ({{secure_base_url}}...):
+        // clear it so they are resolved again from the updated XML.
+        foreach ($overriddenStores as $store) {
+            $store->setConfigCache([]);
+        }
+
+        foreach ($overriddenWebsites as $website) {
+            $website->setConfigCache([]);
         }
 
         try {
@@ -262,7 +281,7 @@ class Mage_Core_Helper_EnvironmentConfigLoader extends Mage_Core_Helper_Abstract
             return $data;
         }
 
-        $env = $this->getEnv();
+        $env = $this->getEnvSortedByScope();
         $config = [];
 
         foreach ($env as $configKey => $value) {
@@ -332,6 +351,31 @@ class Mage_Core_Helper_EnvironmentConfigLoader extends Mage_Core_Helper_Abstract
         return $this->envStore;
     }
 
+    /**
+     * Variables of a wider scope come first so that a narrower scope overrides them, whatever their order in $_ENV.
+     *
+     * @return array<string, int|string>
+     */
+    protected function getEnvSortedByScope(): array
+    {
+        $env = $this->getEnv();
+        $rank = static function (string $configKey): int {
+            $parts = explode(self::ENV_KEY_SEPARATOR, $configKey);
+            return match ($parts[1] ?? '') {
+                self::CONFIG_KEY_DEFAULT => 0,
+                self::CONFIG_KEY_WEBSITES => 1,
+                default => 2,
+            };
+        };
+
+        uksort($env, static fn(string $a, string $b): int => $rank($a) <=> $rank($b));
+
+        return $env;
+    }
+
+    /**
+     * @deprecated overrideEnvironment() clears the store config cache instead
+     */
     protected function setCache(Mage_Core_Model_Store $store, string $value, string $path): void
     {
         $refObject = new ReflectionObject($store);

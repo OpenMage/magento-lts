@@ -425,13 +425,19 @@ class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Ty
     }
 
     /**
-     * Refuse a link or sample URL that is not an http or https URL
+     * Refuse a link or sample URL that is not an http or https URL with a host downloads accept
      *
      * @param  mixed               $url
      * @throws Mage_Core_Exception
      */
     protected function _validateRowUrl($url): void
     {
+        if (is_string($url) && $this->getDownloadHelper()->hasRefusedHostForm($url)) {
+            Mage::throwException(Mage::helper('downloadable')->__(
+                'The download URL host must be an IP address or an ASCII host name. Enter internationalized domain names in their punycode (xn--) form.',
+            ));
+        }
+
         if (!$this->isValidDownloadableUrl($url)) {
             Mage::throwException(Mage::helper('downloadable')->__(
                 'Please enter a valid http or https URL for each link and sample of URL type.',
@@ -440,7 +446,10 @@ class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Ty
     }
 
     /**
-     * Check that a link or sample URL is an http or https URL
+     * Check that a link or sample URL is an http or https URL with a host in a form downloads accept
+     *
+     * The host rule is the one downloads apply, see Mage_Downloadable_Helper_Download::hasRefusedHostForm(),
+     * so that a link that could never be downloaded is not saved.
      *
      * @param mixed $url
      */
@@ -459,7 +468,16 @@ class Mage_Downloadable_Model_Product_Type extends Mage_Catalog_Model_Product_Ty
         $scheme = parse_url($url, PHP_URL_SCHEME);
 
         return is_string($scheme) && in_array(strtolower($scheme), ['http', 'https'], true)
-            && is_string(parse_url($url, PHP_URL_HOST));
+            && is_string(parse_url($url, PHP_URL_HOST))
+            && !$this->getDownloadHelper()->hasRefusedHostForm($url);
+    }
+
+    protected function getDownloadHelper(): Mage_Downloadable_Helper_Download
+    {
+        /** @var Mage_Downloadable_Helper_Download $helper */
+        $helper = Mage::helper('downloadable/download');
+
+        return $helper;
     }
 
     /**

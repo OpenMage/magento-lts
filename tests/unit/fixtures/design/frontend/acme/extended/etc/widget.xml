@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Academic Free License (AFL 3.0)
+ * @package    OpenMage_Tests
+ */
+-->
+<!-- A theme that declares one more parameter for the recently viewed products widget -->
+<widgets>
+    <recently_viewed>
+        <parameters>
+            <show_title translate="label">
+                <visible>1</visible>
+                <label>Show Title</label>
+                <type>select</type>
+                <source_model>adminhtml/system_config_source_yesno</source_model>
+            </show_title>
+        </parameters>
+    </recently_viewed>
+</widgets>

@@ -54,6 +54,20 @@ class Mage_Payment_Model_Info extends Mage_Core_Model_Abstract
     protected $_additionalInformation = -1;
 
     /**
+     * Method instance that getMethodInstance() created and cached
+     *
+     * An instance set from outside (setMethodInstance(), the constructor data) is not tracked and kept as it is.
+     * The instance need not extend Mage_Payment_Model_Method_Abstract: the configured model of a payment method
+     * may implement the method API on another base class.
+     */
+    private ?object $cachedMethodInstance = null;
+
+    /**
+     * Payment method that the cached method instance was created for
+     */
+    private string $cachedMethodInstanceCode = '';
+
+    /**
      * Retrieve data
      *
      * @inheritDoc
@@ -79,17 +93,19 @@ class Mage_Payment_Model_Info extends Mage_Core_Model_Abstract
     /**
      * Retrieve payment method model object
      *
+     * The instance is cached, and created again when the payment's method changed since.
+     *
      * @return Mage_Payment_Model_Method_Abstract
      * @throws Mage_Core_Exception
      */
     public function getMethodInstance()
     {
+        $this->dropStaleMethodInstance();
         if (!$this->hasMethodInstance()) {
             if ($this->getMethod()) {
                 $instance = Mage::helper('payment')->getMethodInstance($this->getMethod());
                 if ($instance) {
-                    $instance->setInfoInstance($this);
-                    $this->setMethodInstance($instance);
+                    $this->cacheMethodInstance($instance);
                     return $instance;
                 }
             }
@@ -98,6 +114,38 @@ class Mage_Payment_Model_Info extends Mage_Core_Model_Abstract
         }
 
         return $this->_getData('method_instance');
+    }
+
+    /**
+     * Cache a method instance created for the payment's current method
+     *
+     * @param Mage_Payment_Model_Method_Abstract|Varien_Object $instance the configured model of the method, which
+     *                                                                   may not extend the abstract method class
+     */
+    protected function cacheMethodInstance(object $instance): void
+    {
+        $instance->setInfoInstance($this);
+        $this->setMethodInstance($instance);
+        $this->cachedMethodInstance = $instance;
+        $this->cachedMethodInstanceCode = (string) $this->getMethod();
+    }
+
+    /**
+     * Forget the cached method instance when the payment's method changed since it was created
+     *
+     * An instance cached before the method was changed (setMethod(), addData(), importData()) would check,
+     * validate and process the payment as the previous method.
+     */
+    protected function dropStaleMethodInstance(): void
+    {
+        $method = (string) $this->getMethod();
+        if ($method !== ''
+            && $method !== $this->cachedMethodInstanceCode
+            && $this->cachedMethodInstance !== null
+            && $this->_getData('method_instance') === $this->cachedMethodInstance
+        ) {
+            $this->unsMethodInstance();
+        }
     }
 
     /**

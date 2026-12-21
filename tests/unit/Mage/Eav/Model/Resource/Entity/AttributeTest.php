@@ -94,6 +94,33 @@ final class AttributeTest extends OpenMageTest
         yield 'option of another attribute given a swatch' => [
             ['attribute_id' => 135, 'option' => ['swatch' => ['77abc' => '#fff']]],
         ];
+        yield 'swatch that ends the form field' => [
+            ['attribute_id' => 135, 'option' => ['value' => [10 => ['Red']], 'swatch' => [10 => '"><img src=x onerror=alert(1)>']]],
+        ];
+        yield 'swatch that is a color name' => [
+            ['attribute_id' => 135, 'option' => ['swatch' => [10 => 'red']]],
+        ];
+        yield 'swatch with five digits' => [
+            ['attribute_id' => 135, 'option' => ['swatch' => [10 => '#ff000']]],
+        ];
+        yield 'swatch with seven digits' => [
+            ['attribute_id' => 135, 'option' => ['swatch' => [10 => '#ff00000']]],
+        ];
+        yield 'swatch without the hash' => [
+            ['attribute_id' => 135, 'option' => ['swatch' => [10 => 'ff0000']]],
+        ];
+        yield 'swatch followed by a newline' => [
+            ['attribute_id' => 135, 'option' => ['swatch' => [10 => "#ff0000\n"]]],
+        ];
+        yield 'swatch posted as an array' => [
+            ['attribute_id' => 135, 'option' => ['swatch' => [10 => ['#ff0000']]]],
+        ];
+        yield 'swatch of a new option that is not a color' => [
+            ['entity_type_id' => self::PRODUCT_TYPE, 'option' => ['value' => ['option_0' => ['Red']], 'swatch' => ['option_0' => 'url(x)']]],
+        ];
+        yield 'swatches posted as a string' => [
+            ['attribute_id' => 135, 'option' => ['swatch' => '#ff0000']],
+        ];
         yield 'existing option posted for a new attribute' => [
             ['entity_type_id' => self::PRODUCT_TYPE, 'option' => ['value' => [10 => ['Red']]]],
         ];
@@ -137,6 +164,34 @@ final class AttributeTest extends OpenMageTest
                 'swatch' => [10 => '#f00'],
             ]],
         ];
+    }
+
+    /**
+     * Swatches are stored as lower-case #rrggbb, the format the fallback swatch image reads, and an empty value
+     * still removes a swatch
+     *
+     * @dataProvider provideSwatchColor
+     * @group Model
+     */
+    public function testBeforeSaveNormalizesSwatchColors(mixed $posted, mixed $saved): void
+    {
+        $attribute = new Mage_Eav_Model_Entity_Attribute(['attribute_id' => 135, 'option' => [
+            'value' => [10 => ['Red']],
+            'swatch' => [10 => $posted],
+        ]]);
+        $this->callBeforeSave($attribute);
+
+        self::assertSame($saved, $attribute->getOption()['swatch'][10]);
+    }
+
+    public static function provideSwatchColor(): Iterator
+    {
+        yield 'color picker value' => ['#1a2b3c', '#1a2b3c'];
+        yield 'upper case' => ['#FF00AA', '#ff00aa'];
+        yield 'short form' => ['#F0a', '#ff00aa'];
+        yield 'removed swatch' => ['', ''];
+        yield 'removed swatch as zero' => ['0', '0'];
+        yield 'removed swatch as null' => [null, null];
     }
 
     /**

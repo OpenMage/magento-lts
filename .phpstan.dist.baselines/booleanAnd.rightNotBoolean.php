@@ -1807,39 +1807,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/catalog/product/composite/fieldset/configurable.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 13,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/creditmemo/create/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/creditmemo/view/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/invoice/create/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/invoice/view/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/view/items/renderer/downloadable.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, int given on the right side.',
@@ -1867,24 +1837,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/tax/notifications.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 10,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float|int given on the right side.',
     'count' => 4,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/price.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 12,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/rss/catalog/product/price.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float|int given on the right side.',
@@ -1907,11 +1862,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/sales/order/items/renderer.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 13,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float given on the right side.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/product/price.phtml',
@@ -1920,11 +1870,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, int<0, max> given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/product/view/type/options/configurable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 13,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/rss/product/price.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float given on the right side.',
@@ -2030,11 +1975,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/catalog/product/list.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in &&, bool|int given on the right side.',
-    'count' => 13,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/catalog/product/price.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, float given on the right side.',

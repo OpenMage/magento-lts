@@ -27,7 +27,8 @@
                 "source": ".vendor-patches/OM-2047-legacy.patch",
                 "version": "<=1.25.0"
             },
-            "OM-2050 - Prevent checking known date codes": "https://raw.githubusercontent.com/OpenMage/magento-lts/de83e28a673e3c1a249b51433abf6dc93e59063c/.vendor-patches/OM-2050.patch"
+            "OM-2050 - Prevent checking known date codes": "https://raw.githubusercontent.com/OpenMage/magento-lts/de83e28a673e3c1a249b51433abf6dc93e59063c/.vendor-patches/OM-2050.patch",
+            "OM - Allow the Zend_Tool bin scripts to run only from the command line": ".vendor-patches/OM-zf-bin-cli-only.patch"
         },
         "magento-ecg/coding-standard": {
             "ECG-72 - Fix LoopSniff": "https://raw.githubusercontent.com/OpenMage/magento-lts/de83e28a673e3c1a249b51433abf6dc93e59063c/.vendor-patches/ECG-72.patch"

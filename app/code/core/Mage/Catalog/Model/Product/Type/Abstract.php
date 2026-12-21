@@ -317,7 +317,12 @@ abstract class Mage_Catalog_Model_Product_Type_Abstract
 
         // try to found super product configuration
         // (if product was buying within grouped product)
+        // The posted product_type only marks the request as made through a parent product. Only a grouped parent
+        // that really contains this product is accepted, and the stored type is always "grouped", the value
+        // Mage_Catalog_Model_Product_Type_Grouped::_prepareProduct() stores when the product is first added
+        // through the parent (also for a type that extends the grouped type under its own code).
         $superProductConfig = $buyRequest->getSuperProductConfig();
+        $isSuperProductConfigValid = false;
         if (!empty($superProductConfig['product_id'])
             && !empty($superProductConfig['product_type'])
         ) {
@@ -328,19 +333,25 @@ abstract class Mage_Catalog_Model_Product_Type_Abstract
                     Mage::register('used_super_product_' . $superProductId, $superProduct);
                 }
 
-                if ($superProduct->getId()) {
-                    $assocProductIds = $superProduct->getTypeInstance(true)->getAssociatedProductIds($superProduct);
-                    if (in_array($product->getId(), $assocProductIds)) {
-                        $productType = $superProductConfig['product_type'];
-                        $product->addCustomOption('product_type', $productType, $superProduct);
+                $superTypeInstance = $superProduct->getId() ? $superProduct->getTypeInstance(true) : null;
+                if ($superTypeInstance instanceof Mage_Catalog_Model_Product_Type_Grouped
+                    && in_array($product->getId(), $superTypeInstance->getAssociatedProductIds($superProduct))
+                ) {
+                    $productType = Mage_Catalog_Model_Product_Type_Grouped::TYPE_CODE;
+                    $product->addCustomOption('product_type', $productType, $superProduct);
 
-                        $buyRequest->setData('super_product_config', [
-                            'product_type' => $productType,
-                            'product_id'   => $superProduct->getId(),
-                        ]);
-                    }
+                    $buyRequest->setData('super_product_config', [
+                        'product_type' => $productType,
+                        'product_id'   => $superProduct->getId(),
+                    ]);
+                    $isSuperProductConfigValid = true;
                 }
             }
+        }
+
+        if (!$isSuperProductConfigValid && $buyRequest->hasData('super_product_config')) {
+            // Do not keep an unverified parent product reference in the stored buy request
+            $buyRequest->unsetData('super_product_config');
         }
 
         $product->prepareCustomOptions();

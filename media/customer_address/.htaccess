@@ -1,0 +1,9 @@
+<IfModule !mod_authz_core.c>
+    #Apache 2.2
+    Order allow,deny
+    Deny from all
+</IfModule>
+<IfModule mod_authz_core.c>
+    #Apache 2.3+
+    Require all denied
+</IfModule>

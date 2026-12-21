@@ -141,7 +141,8 @@ class Mage_Eav_Model_Resource_Entity_Attribute extends Mage_Core_Model_Resource_
     protected function _beforeSave(Mage_Core_Model_Abstract $object)
     {
         $this->_validateStoredAttribute($object)
-            ->_validateOptionIds($object);
+            ->_validateOptionIds($object)
+            ->validateOptionSwatches($object);
 
         $frontendLabel = $object->getFrontendLabel();
         if (is_array($frontendLabel)) {
@@ -261,6 +262,61 @@ class Mage_Eav_Model_Resource_Entity_Attribute extends Mage_Core_Model_Resource_
         }
 
         return $this;
+    }
+
+    /**
+     * Refuse swatch colors that are not hexadecimal colors and store the valid ones as #rrggbb
+     *
+     * A swatch is the color that configurable swatches paints into the fallback swatch image, the only place it is
+     * read as a color, and the attribute editor writes it back into a form field. An empty value removes the swatch.
+     *
+     * @throws Mage_Core_Exception
+     */
+    protected function validateOptionSwatches(Mage_Core_Model_Abstract $object): static
+    {
+        $option = $object->getOption();
+        if (!is_array($option) || !isset($option['swatch'])) {
+            return $this;
+        }
+
+        if (!is_array($option['swatch'])) {
+            Mage::throwException(Mage::helper('eav')->__('The swatch color must be a hexadecimal color such as #ff0000.'));
+        }
+
+        foreach ($option['swatch'] as $optionId => $swatch) {
+            // The values _saveOption() reads as "no swatch"
+            if (in_array($swatch, [null, false, '', '0', 0], true)) {
+                continue;
+            }
+
+            $color = is_string($swatch) ? $this->normalizeSwatchColor($swatch) : null;
+            if ($color === null) {
+                Mage::throwException(Mage::helper('eav')->__('The swatch color must be a hexadecimal color such as #ff0000.'));
+            }
+
+            $option['swatch'][$optionId] = $color;
+        }
+
+        $object->setOption($option);
+
+        return $this;
+    }
+
+    /**
+     * Return a hexadecimal color (#rgb or #rrggbb, any case) as lower-case #rrggbb, or null for anything else
+     */
+    protected function normalizeSwatchColor(string $color): ?string
+    {
+        if (preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/iD', $color, $matches) !== 1) {
+            return null;
+        }
+
+        $hex = strtolower($matches[1]);
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+
+        return '#' . $hex;
     }
 
     /**
