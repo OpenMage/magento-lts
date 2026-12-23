@@ -380,7 +380,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
     /**
      * Retrieve store name with website and website store
      *
-     * @param  int    $storeId
+     * @param  int|int[] $storeId
      * @return string
      **/
     public function getStoreNameWithWebsite($storeId)
@@ -468,7 +468,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
     /**
      * Retrieve store path with website and website store
      *
-     * @param  int    $storeId
+     * @param  int|int[] $storeId
      * @return string
      **/
     public function getStoreNamePath($storeId)
