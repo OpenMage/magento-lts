@@ -63,20 +63,17 @@
                     <strong class="notice"><?php echo $this->escapeHtml($catalog->__('Remove on save')) ?></strong>
                 </div>
             </template>
-            <p id="<?php echo $this->getHtmlId() ?>_required" class="notice" role="status" hidden>
+            <p id="<?php echo $this->getHtmlId() ?>_required" class="notice" aria-live="polite" hidden>
                 <?php echo $this->escapeHtml($catalog->__('Keep at least one attribute. Choose a replacement or undo the removal.')) ?>
             </p>
-            <p id="<?php echo $this->getHtmlId() ?>_warning" class="note" role="status" hidden>
+            <p id="<?php echo $this->getHtmlId() ?>_warning" class="note" aria-live="polite" hidden>
                 <?php echo $this->escapeHtml($catalog->__('Removing an attribute also deletes its labels and price adjustments for this product in all stores.')) ?>
             </p>
             <?php if ($form['choices']['add'] !== []): ?>
-                <?php $filter = $this->escapeHtml($catalog->__('Filter by name or code')) ?>
                 <template id="<?php echo $this->getHtmlId() ?>_new">
-                    <li class="attribute" data-empty="<?php echo $this->escapeHtml($catalog->__('No matching attributes')) ?>">
+                    <li class="attribute">
                         <div class="values-container right">
                             <input type="hidden" value="add" />
-                            <input type="text" class="input-text no-changes" size="26" placeholder="<?php echo $filter ?>"
-                                   aria-label="<?php echo $filter ?>" autocomplete="off" />
                             <?php echo $this->getAttributeSelectHtml($form['choices']['add']) ?>
                             <?php echo $undo ?>
                         </div>
@@ -218,21 +215,17 @@ superProduct.createQuickUrl = '<?php echo $this->getQuickCreationUrl() ?>';
     }
     const add = $(prefix + 'add');
     const template = $(prefix + 'new').content.firstElementChild;
-    const [placeholder, ...options] = template.querySelector('select').options;
+    const options = Array.from(template.querySelector('select').options).slice(1);
 
-    function updateOptions(current) {
+    function updateOptions() {
         const selects = added.select('select');
         const used = new Set(selects.map(select => select.value));
-        for (const select of current ? [current] : selects) {
-            const row = select.up('li');
+        for (const select of selects) {
             const value = select.value;
-            const filter = row.down('input[type=text]').value.trim().toLowerCase();
-            const available = options.filter(option => option.value === value
-                || (!used.has(option.value) && option.text.toLowerCase().includes(filter)));
-            select.options[0].text = available.length ? placeholder.text : template.dataset.empty;
+            const available = options.filter(option => option.value === value || !used.has(option.value));
             select.replaceChildren(select.options[0], ...available.map(option => option.cloneNode(true)));
             select.value = value;
-            row.down('input[type=hidden]').name = select.value ? fieldName(select.value) : '';
+            select.up('li').down('input[type=hidden]').name = value ? fieldName(value) : '';
         }
         $(prefix + 'prices').hidden = !selects.length;
         add.disabled = used.has('') || used.size === options.length;
@@ -243,23 +236,10 @@ superProduct.createQuickUrl = '<?php echo $this->getQuickCreationUrl() ?>';
     add.observe('click', function () {
         const row = $(template.cloneNode(true));
         const select = row.down('select');
-        const filter = row.down('input[type=text]');
         row.down('label').htmlFor = select.identify();
         select.onchange = function () {
-            filter.value = '';
             updateOptions();
             added.setHasChanges();
-        };
-        filter.oninput = function () {
-            const previous = select.value;
-            select.value = '';
-            updateOptions(previous ? null : select);
-        };
-        filter.onkeydown = function (event) {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                select.focus();
-            }
         };
         row.down('button').onclick = function () {
             row.remove();
@@ -268,7 +248,7 @@ superProduct.createQuickUrl = '<?php echo $this->getQuickCreationUrl() ?>';
         };
         added.appendChild(row);
         updateOptions();
-        filter.focus();
+        select.focus();
     });
 })(superProduct);
 <?php endif ?>
