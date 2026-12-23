@@ -18,6 +18,40 @@ trait StoreTrait
     /**
      * @return Generator<string, array<bool|int>, void, void>
      */
+    public static function provideGetStoreValuesForForm(): Generator
+    {
+        yield 'no empty, no all' => [2, false, false];
+        yield 'empty, no all' => [3, true, false];
+        yield 'no empty, all' => [3, true, false];
+        yield 'empty, all' => [4, true, true];
+    }
+
+    /**
+     * @return Generator<string, array<bool|int|int[]>, void, void>
+     */
+    public static function provideGetStoresStructure(): Generator
+    {
+        $storeIds = [1, 6661];
+        $groupIds = [1, 6662];
+        $websiteIds = [1, 6663];
+        yield 'no all' => [1, false, $storeIds, $groupIds, $websiteIds];
+        yield 'all' => [2, true, $storeIds, $groupIds, $websiteIds];
+    }
+
+    /**
+     * @return Generator<string, array<bool|int>, void, void>
+     */
+    public static function provideGetWebsiteValuesForForm(): Generator
+    {
+        yield 'no empty, no all' => [1, false, false];
+        yield 'empty, no all' => [2, true, false];
+        yield 'no empty, all' => [2, true, false];
+        yield 'empty, all' => [3, true, true];
+    }
+
+    /**
+     * @return Generator<string, array<bool|int>, void, void>
+     */
     public static function provideGetWebsiteOptionHash(): Generator
     {
         yield 'true' => [2, true];
