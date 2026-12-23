@@ -156,6 +156,21 @@ final class AttributeEditorTest extends OpenMageTest
         self::assertSame([], $this->editor->getChoices($this->product));
     }
 
+    public function testInitialSelectionStillUsesTheCreationForm(): void
+    {
+        /** @var Mage_Catalog_Model_Product_Type_Configurable $type */
+        $type = $this->product->getTypeInstance();
+        foreach ($type->getConfigurableAttributes() as $attribute) {
+            $attribute->setId(null);
+        }
+
+        $rows = $type->getConfigurableAttributesAsArray();
+        $this->product->setConfigurableAttributesData($rows);
+        self::assertSame([], $this->editor->getChoices($this->product));
+        $this->editor->prepare($this->product, null);
+        self::assertSame($rows, $this->product->getConfigurableAttributesData());
+    }
+
     public function testStaleFormCannotOverwriteExistingAttributes(): void
     {
         $rows = $this->product->getConfigurableAttributesData();

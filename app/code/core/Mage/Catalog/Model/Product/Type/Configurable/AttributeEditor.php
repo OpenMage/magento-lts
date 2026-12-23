@@ -29,11 +29,11 @@ class Mage_Catalog_Model_Product_Type_Configurable_AttributeEditor
 
         /** @var Mage_Catalog_Model_Product_Type_Configurable $type */
         $type = $product->getTypeInstance();
-        $used = $type->getUsedProductAttributes();
-        if ($used === []) {
+        if ($this->getSavedIds($type) === []) {
             return [];
         }
 
+        $used = $type->getUsedProductAttributes();
         $choices = ['remove' => $used, 'add' => []];
         foreach ($type->getSetAttributes() as $attribute) {
             $id = (int) $attribute->getId();
@@ -54,9 +54,7 @@ class Mage_Catalog_Model_Product_Type_Configurable_AttributeEditor
         $type = $product->getTypeInstance();
         if ($changes === null) {
             // An ordinary price/label edit must not change the selection through the hidden JSON.
-            if ($type->getUsedProductAttributeIds() !== []) {
-                $this->getCurrentData($type, $product->getConfigurableAttributesData());
-            }
+            $this->getCurrentData($type, $product->getConfigurableAttributesData());
 
             return;
         }
@@ -70,22 +68,7 @@ class Mage_Catalog_Model_Product_Type_Configurable_AttributeEditor
         }
 
         $data = $this->getCurrentData($type, $product->getConfigurableAttributesData());
-        $selected = $choices['remove'];
-        foreach ($changes as $id => $action) {
-            if (!is_string($action) || !isset($choices[$action][$id])) {
-                Mage::throwException(Mage::helper('catalog')->__('The attribute selection is invalid. Reload the product and try again.'));
-            }
-
-            if ($action === 'remove') {
-                unset($selected[$id]);
-            } else {
-                $selected[$id] = $choices['add'][$id];
-            }
-        }
-
-        if ($selected === []) {
-            Mage::throwException(Mage::helper('catalog')->__('Please select one or more attributes.'));
-        }
+        $selected = $this->getSelection($choices, $changes);
 
         // The grid omits linked products missing a current attribute. Never silently drop those links.
         if (array_diff($type->getUsedProductCollection()->getAllIds(), $type->getUsedProductIds()) !== []) {
@@ -104,7 +87,7 @@ class Mage_Catalog_Model_Product_Type_Configurable_AttributeEditor
 
         $position = max([-1, ...array_map(intval(...), array_column($data, 'position'))]) + 1;
         foreach (array_diff_key($selected, $data) as $id => $attribute) {
-            $product->setData($attribute->getAttributeCode(), null);
+            $product->setData($attribute->getAttributeCode());
             $data[$id] = [
                 'attribute_id' => $id,
                 'position' => $position++,
@@ -119,15 +102,59 @@ class Mage_Catalog_Model_Product_Type_Configurable_AttributeEditor
     }
 
     /**
+     * @param  array<string, array<int, Mage_Catalog_Model_Resource_Eav_Attribute>> $choices
+     * @param  array<int|string, mixed>                                             $changes
+     * @return array<int, Mage_Catalog_Model_Resource_Eav_Attribute>
+     */
+    private function getSelection(array $choices, array $changes): array
+    {
+        $selected = $choices['remove'];
+        foreach ($changes as $id => $action) {
+            if (!is_int($id) || !is_string($action) || !isset($choices[$action][$id])) {
+                Mage::throwException(Mage::helper('catalog')->__('The attribute selection is invalid. Reload the product and try again.'));
+            }
+
+            if ($action === 'remove') {
+                unset($selected[$id]);
+            } else {
+                $selected[$id] = $choices['add'][$id];
+            }
+        }
+
+        if ($selected === []) {
+            Mage::throwException(Mage::helper('catalog')->__('Please select one or more attributes.'));
+        }
+
+        return $selected;
+    }
+
+    /**
+     * The initial attribute selection uses temporary rows without a database ID.
+     *
+     * @return array<int, string>
+     */
+    private function getSavedIds(Mage_Catalog_Model_Product_Type_Configurable $type): array
+    {
+        $ids = [];
+        foreach ($type->getConfigurableAttributes() as $attribute) {
+            if ($attribute->getId() !== null) {
+                $ids[$attribute->getAttributeId()] = (string) $attribute->getId();
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
      * The price and label fields must still describe the saved rows, even on a stale form.
      *
      * @return array<int, array<string, mixed>>
      */
     private function getCurrentData(Mage_Catalog_Model_Product_Type_Configurable $type, mixed $rows): array
     {
-        $expected = [];
-        foreach ($type->getConfigurableAttributes() as $attribute) {
-            $expected[$attribute->getAttributeId()] = (string) $attribute->getId();
+        $expected = $this->getSavedIds($type);
+        if ($expected === []) {
+            return [];
         }
 
         $data = [];

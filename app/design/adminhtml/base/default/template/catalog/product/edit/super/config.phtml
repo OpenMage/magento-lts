@@ -51,8 +51,8 @@
         </ul>
         <?php if (($choices = $this->getAttributeChanges()) !== []): ?>
             <details>
-                <summary><strong><?php echo Mage::helper('catalog')->__('Change Configurable Attributes') ?></strong></summary>
-                <p><?php echo Mage::helper('catalog')->__('Save the product to update the grid. Removing an attribute deletes its labels and price adjustments for this product in all stores.') ?></p>
+                <summary><strong><?php echo $this->escapeHtml(Mage::helper('catalog')->__('Change Configurable Attributes')) ?></strong></summary>
+                <p><?php echo $this->escapeHtml(Mage::helper('catalog')->__('Save the product to update the grid. Removing an attribute deletes its labels and price adjustments for this product in all stores.')) ?></p>
                 <?php foreach ($choices as $action => $attributes): ?>
                     <?php foreach ($attributes as $id => $attribute): ?>
                         <div>
