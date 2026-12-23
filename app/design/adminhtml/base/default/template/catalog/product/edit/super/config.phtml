@@ -49,27 +49,51 @@
                 <ul><li><?php echo Mage::helper('catalog')->__('Attrribute names can be specified per store.')?></li></ul>
             </li>
         </ul>
-        <?php if (($form = $this->getAttributeChanges()) !== []): ?>
-            <input type="hidden" name="configurable_attribute_version" value="<?php echo $this->escapeHtml($form['version']) ?>" />
-            <details>
-                <summary><strong><?php echo $this->escapeHtml(Mage::helper('catalog')->__('Change Configurable Attributes')) ?></strong></summary>
-                <p><?php echo $this->escapeHtml(Mage::helper('catalog')->__('Save the product to update the grid. Removing an attribute deletes its labels and price adjustments for this product in all stores.')) ?></p>
-                <?php foreach ($form['choices'] as $action => $attributes): ?>
-                    <?php foreach ($attributes as $id => $attribute): ?>
-                        <div>
-                            <label>
-                                <input type="checkbox" class="checkbox" name="configurable_attribute_changes[<?php echo (int) $id ?>]" value="<?php echo $this->escapeHtml($action) ?>" />
-                                <?php echo $this->escapeHtml($action === 'add'
-                                    ? Mage::helper('catalog')->__('Add %s', $attribute->getFrontendLabel())
-                                    : Mage::helper('catalog')->__('Remove %s', $attribute->getFrontendLabel())) ?>
-                            </label>
-                        </div>
-                    <?php endforeach ?>
-                <?php endforeach ?>
-            </details>
-        <?php endif ?>
         <ul id="<?php echo $this->getHtmlId() ?>_attributes" class="super-attributes">
         </ul>
+        <?php $form = $this->getAttributeChanges() ?>
+        <?php if ($form !== []): ?>
+            <?php $catalog = Mage::helper('catalog') ?>
+            <?php $undo = $this->getButtonHtml($catalog->__('Undo'), '', 'back right', '') ?>
+            <input type="hidden" name="configurable_attribute_version" value="<?php echo $this->escapeHtml($form['version']) ?>" />
+            <template id="<?php echo $this->getHtmlId() ?>_remove">
+                <div class="values-container right">
+                    <?php echo $undo ?>
+                    <input type="hidden" value="remove" />
+                    <strong class="notice"><?php echo $this->escapeHtml($catalog->__('Remove on save')) ?></strong>
+                </div>
+            </template>
+            <p id="<?php echo $this->getHtmlId() ?>_required" class="notice" role="status" hidden>
+                <?php echo $this->escapeHtml($catalog->__('Keep at least one attribute. Choose a replacement or undo the removal.')) ?>
+            </p>
+            <p id="<?php echo $this->getHtmlId() ?>_warning" class="note" role="status" hidden>
+                <?php echo $this->escapeHtml($catalog->__('Removing an attribute also deletes its labels and price adjustments for this product in all stores.')) ?>
+            </p>
+            <?php if ($form['choices']['add'] !== []): ?>
+                <?php $filter = $this->escapeHtml($catalog->__('Filter by name or code')) ?>
+                <template id="<?php echo $this->getHtmlId() ?>_new">
+                    <li class="attribute" data-empty="<?php echo $this->escapeHtml($catalog->__('No matching attributes')) ?>">
+                        <div class="values-container right">
+                            <input type="hidden" value="add" />
+                            <input type="text" class="input-text no-changes" size="26" placeholder="<?php echo $filter ?>"
+                                   aria-label="<?php echo $filter ?>" autocomplete="off" />
+                            <?php echo $this->getAttributeSelectHtml($form['choices']['add']) ?>
+                            <?php echo $undo ?>
+                        </div>
+                        <label class="left bold" style="margin: 2px 0 2px 15px">
+                            <?php echo $this->escapeHtml($catalog->__('New Attribute')) ?> <span class="required">*</span>
+                        </label>
+                    </li>
+                </template>
+                <ul id="<?php echo $this->getHtmlId() ?>_added" class="super-attributes" aria-live="polite"></ul>
+                <p class="note" id="<?php echo $this->getHtmlId() ?>_prices" hidden>
+                    <?php echo $this->escapeHtml($catalog->__('Save the product to refresh the grid and set prices for new options.')) ?>
+                </p>
+                <div class="a-right" style="margin-top: 8px">
+                    <?php echo $this->getButtonHtml($catalog->__('Add Attribute'), '', 'add', $this->getHtmlId() . '_add') ?>
+                </div>
+            <?php endif ?>
+        <?php endif ?>
     </fieldset>
 </div>
 <div class="no-display" id="<?php echo $this->getHtmlId() ?>_attribute_template">
@@ -77,6 +101,9 @@
         '{{frontend_label}}'
     </div>
     <div class="values-container right">
+        <?php if ($form !== []): ?>
+            <?php echo $this->getButtonHtml($catalog->__('Remove'), '', 'delete right', '') ?>
+        <?php endif ?>
         <label for="__id___label" class="bold"><?php echo Mage::helper('catalog')->__('Attribute Name:') ?></label>
         <input id="__id___label" type="text" <?php if ($this->isAttributesConfigurationReadonly()): ?> disabled="disabled" <?php endif ?> class="input-text attribute-label required-entry template no-display" value="'{{label}}'" readonly="label" />
         <input id="__id___label_use_default" type="checkbox" value="1" " checked="use_default" class="attribute-use-default-label">
@@ -148,6 +175,103 @@ var superProduct = new Product.Configurable(<?php echo $this->getAttributesJson(
 superProduct.createEmptyUrl = '<?php echo $this->getNewEmptyProductUrl() ?>';
 superProduct.createNormalUrl = '<?php echo $this->getNewProductUrl() ?>';
 superProduct.createQuickUrl = '<?php echo $this->getQuickCreationUrl() ?>';
+
+<?php if ($form !== []): ?>
+(function (product) {
+    const prefix = product.idPrefix;
+    const added = $(prefix + 'added');
+    const fieldName = id => 'configurable_attribute_changes[' + id + ']';
+
+    function updateNotices() {
+        const removed = product.container.select('.attribute-name-container.strike').length;
+        $(prefix + 'warning').hidden = !removed;
+        $(prefix + 'required').hidden = removed < product.attributes.length
+            || (added && added.select('select').some(select => select.value));
+    }
+
+    product.container.childElements().each(function (row) {
+        const fields = row.down('.values-container');
+        const label = row.down('.attribute-name-container');
+        const remove = fields.down('button.delete');
+        remove.observe('click', function () {
+            const change = $(prefix + 'remove').content.firstElementChild.cloneNode(true);
+            change.querySelector('input').name = fieldName(row.attributeObject.attribute_id);
+            fields.addClassName('ignore-validate').hide();
+            label.addClassName('strike');
+            row.appendChild(change);
+            row.setHasChanges();
+            updateNotices();
+            const undo = change.querySelector('button');
+            undo.onclick = function () {
+                change.remove();
+                fields.removeClassName('ignore-validate').show();
+                label.removeClassName('strike');
+                updateNotices();
+                remove.focus();
+            };
+            undo.focus();
+        });
+    });
+
+    if (!added) {
+        return;
+    }
+    const add = $(prefix + 'add');
+    const template = $(prefix + 'new').content.firstElementChild;
+    const [placeholder, ...options] = template.querySelector('select').options;
+
+    function updateOptions(current) {
+        const selects = added.select('select');
+        const used = new Set(selects.map(select => select.value));
+        for (const select of current ? [current] : selects) {
+            const row = select.up('li');
+            const value = select.value;
+            const filter = row.down('input[type=text]').value.trim().toLowerCase();
+            const available = options.filter(option => option.value === value
+                || (!used.has(option.value) && option.text.toLowerCase().includes(filter)));
+            select.options[0].text = available.length ? placeholder.text : template.dataset.empty;
+            select.replaceChildren(select.options[0], ...available.map(option => option.cloneNode(true)));
+            select.value = value;
+            row.down('input[type=hidden]').name = select.value ? fieldName(select.value) : '';
+        }
+        $(prefix + 'prices').hidden = !selects.length;
+        add.disabled = used.has('') || used.size === options.length;
+        add.toggleClassName('disabled', add.disabled);
+        updateNotices();
+    }
+
+    add.observe('click', function () {
+        const row = $(template.cloneNode(true));
+        const select = row.down('select');
+        const filter = row.down('input[type=text]');
+        row.down('label').htmlFor = select.identify();
+        select.onchange = function () {
+            filter.value = '';
+            updateOptions();
+            added.setHasChanges();
+        };
+        filter.oninput = function () {
+            const previous = select.value;
+            select.value = '';
+            updateOptions(previous ? null : select);
+        };
+        filter.onkeydown = function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                select.focus();
+            }
+        };
+        row.down('button').onclick = function () {
+            row.remove();
+            updateOptions();
+            (added.select('select').find(item => !item.value) || add).focus();
+        };
+        added.appendChild(row);
+        updateOptions();
+        filter.focus();
+    });
+})(superProduct);
+<?php endif ?>
 
 Validation.add(
     'validate-configurable',

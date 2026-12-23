@@ -144,6 +144,23 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Super_Config extends Mage_Ad
     }
 
     /**
+     * @param array<int, Mage_Catalog_Model_Resource_Eav_Attribute> $attributes
+     */
+    public function getAttributeSelectHtml(array $attributes): string
+    {
+        $options = [];
+        foreach ($attributes as $id => $attribute) {
+            $options[$id] = $attribute->getStoreLabel() . ' (' . $attribute->getAttributeCode() . ')';
+        }
+        asort($options, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $this->getLayout()->createBlock('adminhtml/html_select')
+            ->setClass('select validate-select')
+            ->setOptions(['' => Mage::helper('catalog')->__('-- Please Select --')] + $options)
+            ->getHtml();
+    }
+
+    /**
      * Retrieve attributes data in JSON format
      *
      * @return string
