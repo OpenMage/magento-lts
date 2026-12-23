@@ -49,11 +49,12 @@
                 <ul><li><?php echo Mage::helper('catalog')->__('Attrribute names can be specified per store.')?></li></ul>
             </li>
         </ul>
-        <?php if (($choices = $this->getAttributeChanges()) !== []): ?>
+        <?php if (($form = $this->getAttributeChanges()) !== []): ?>
+            <input type="hidden" name="configurable_attribute_version" value="<?php echo $this->escapeHtml($form['version']) ?>" />
             <details>
                 <summary><strong><?php echo $this->escapeHtml(Mage::helper('catalog')->__('Change Configurable Attributes')) ?></strong></summary>
                 <p><?php echo $this->escapeHtml(Mage::helper('catalog')->__('Save the product to update the grid. Removing an attribute deletes its labels and price adjustments for this product in all stores.')) ?></p>
-                <?php foreach ($choices as $action => $attributes): ?>
+                <?php foreach ($form['choices'] as $action => $attributes): ?>
                     <?php foreach ($attributes as $id => $attribute): ?>
                         <div>
                             <label>

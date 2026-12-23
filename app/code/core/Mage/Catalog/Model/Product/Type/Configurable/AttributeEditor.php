@@ -14,9 +14,9 @@ class Mage_Catalog_Model_Product_Type_Configurable_AttributeEditor
     public const XML_PATH_ALLOW_ATTRIBUTE_CHANGES = 'catalog/configurable/allow_attribute_changes';
 
     /**
-     * @return array<string, array<int, Mage_Catalog_Model_Resource_Eav_Attribute>>
+     * @return array{version: string, choices: array<string, array<int, Mage_Catalog_Model_Resource_Eav_Attribute>>}|array{}
      */
-    public function getChoices(Mage_Catalog_Model_Product $product): array
+    public function getFormData(Mage_Catalog_Model_Product $product): array
     {
         if (!Mage::getStoreConfigFlag(self::XML_PATH_ALLOW_ATTRIBUTE_CHANGES)
             || !$product->isConfigurable() || $product->getId() === null
@@ -29,7 +29,8 @@ class Mage_Catalog_Model_Product_Type_Configurable_AttributeEditor
 
         /** @var Mage_Catalog_Model_Product_Type_Configurable $type */
         $type = $product->getTypeInstance();
-        if ($this->getSavedIds($type) === []) {
+        $rows = $type->getConfigurableAttributesAsArray();
+        if (!isset($rows[0]['id'])) {
             return [];
         }
 
@@ -42,13 +43,17 @@ class Mage_Catalog_Model_Product_Type_Configurable_AttributeEditor
             }
         }
 
-        return $choices;
+        // A stale grid must not overwrite associations or prices changed by another editor.
+        $ids = $type->getUsedProductIds();
+        sort($ids, SORT_NUMERIC);
+
+        return ['version' => hash('sha256', serialize([$ids, $rows])), 'choices' => $choices];
     }
 
     /**
      * Validate the final selection before changing the product. Only explicit removals may delete a row.
      */
-    public function prepare(Mage_Catalog_Model_Product $product, mixed $changes): void
+    public function prepare(Mage_Catalog_Model_Product $product, mixed $changes, mixed $version = null): void
     {
         /** @var Mage_Catalog_Model_Product_Type_Configurable $type */
         $type = $product->getTypeInstance();
@@ -59,16 +64,20 @@ class Mage_Catalog_Model_Product_Type_Configurable_AttributeEditor
             return;
         }
 
-        $choices = $this->getChoices($product);
+        $form = $this->getFormData($product);
         $links = $product->getConfigurableProductsData();
-        if ($choices === [] || !is_array($changes) || $changes === []
+        if ($form === [] || !is_array($changes) || $changes === []
             || !$product->getCanSaveConfigurableAttributes() || !is_array($links)
         ) {
             Mage::throwException(Mage::helper('catalog')->__('Configurable attributes cannot be changed for this product.'));
         }
 
+        if ($version !== $form['version']) {
+            Mage::throwException(Mage::helper('catalog')->__('The attributes or associated products have changed. Reload the product and try again.'));
+        }
+
         $data = $this->getCurrentData($type, $product->getConfigurableAttributesData());
-        $selected = $this->getSelection($choices, $changes);
+        $selected = $this->getSelection($form['choices'], $changes);
 
         // The grid omits linked products missing a current attribute. Never silently drop those links.
         if (array_diff($type->getUsedProductCollection()->getAllIds(), $type->getUsedProductIds()) !== []) {
@@ -79,13 +88,13 @@ class Mage_Catalog_Model_Product_Type_Configurable_AttributeEditor
 
         foreach ($type->getConfigurableAttributes() as $attribute) {
             $id = $attribute->getAttributeId();
-            if (!isset($selected[$id])) {
+            if (($changes[$id] ?? null) === 'remove') {
                 $attribute->isDeleted(true);
                 unset($data[$id]);
             }
         }
 
-        $position = max([-1, ...array_map(intval(...), array_column($data, 'position'))]) + 1;
+        $position = (int) max([-1, ...array_column($data, 'position')]) + 1;
         foreach (array_diff_key($selected, $data) as $id => $attribute) {
             $product->setData($attribute->getAttributeCode());
             $data[$id] = [
@@ -129,30 +138,20 @@ class Mage_Catalog_Model_Product_Type_Configurable_AttributeEditor
     }
 
     /**
-     * The initial attribute selection uses temporary rows without a database ID.
-     *
-     * @return array<int, string>
-     */
-    private function getSavedIds(Mage_Catalog_Model_Product_Type_Configurable $type): array
-    {
-        $ids = [];
-        foreach ($type->getConfigurableAttributes() as $attribute) {
-            if ($attribute->getId() !== null) {
-                $ids[$attribute->getAttributeId()] = (string) $attribute->getId();
-            }
-        }
-
-        return $ids;
-    }
-
-    /**
      * The price and label fields must still describe the saved rows, even on a stale form.
      *
      * @return array<int, array<string, mixed>>
      */
     private function getCurrentData(Mage_Catalog_Model_Product_Type_Configurable $type, mixed $rows): array
     {
-        $expected = $this->getSavedIds($type);
+        $expected = [];
+        foreach ($type->getConfigurableAttributes() as $attribute) {
+            if ($attribute->getId() !== null) {
+                $expected[$attribute->getAttributeId()] = (string) $attribute->getId();
+            }
+        }
+
+        // The initial selection only has temporary rows.
         if ($expected === []) {
             return [];
         }

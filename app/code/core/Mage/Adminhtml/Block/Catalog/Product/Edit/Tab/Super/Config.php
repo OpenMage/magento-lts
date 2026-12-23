@@ -136,11 +136,11 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Super_Config extends Mage_Ad
     }
 
     /**
-     * @return array<string, array<int, Mage_Catalog_Model_Resource_Eav_Attribute>>
+     * @return array{version: string, choices: array<string, array<int, Mage_Catalog_Model_Resource_Eav_Attribute>>}|array{}
      */
     public function getAttributeChanges(): array
     {
-        return Mage::getModel('catalog/product_type_configurable_attributeEditor')->getChoices($this->_getProduct());
+        return Mage::getModel('catalog/product_type_configurable_attributeEditor')->getFormData($this->_getProduct());
     }
 
     /**

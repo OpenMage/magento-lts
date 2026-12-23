@@ -30,6 +30,11 @@ final class AttributeEditorTest extends OpenMageTest
 
     private mixed $originalFlag;
 
+    private string $version;
+
+    /** @var int[] */
+    private array $linkedIds;
+
     #[Override]
     protected function setUp(): void
     {
@@ -63,7 +68,8 @@ final class AttributeEditorTest extends OpenMageTest
         ]);
         $type->method('getSetAttributes')->willReturn($attributes);
         $type->method('getUsedProductCollection')->willReturn($collection);
-        $type->method('getUsedProductIds')->willReturn(array_keys($children));
+        $this->linkedIds = array_keys($children);
+        $type->method('getUsedProductIds')->willReturnCallback(fn() => $this->linkedIds);
         $rows = [];
         $saved = [];
         foreach ([11, 12] as $position => $id) {
@@ -79,6 +85,9 @@ final class AttributeEditorTest extends OpenMageTest
             ->setTypeInstance($type)->setCanSaveConfigurableAttributes(true)
             ->setConfigurableAttributesData($rows)->setConfigurableProductsData([]);
         $type->setProduct($this->product);
+        $form = $this->editor->getFormData($this->product);
+        self::assertArrayHasKey('version', $form);
+        $this->version = $form['version'];
     }
 
     #[Override]
@@ -90,7 +99,7 @@ final class AttributeEditorTest extends OpenMageTest
     public function testReplaceOnEmptyProductRetainsPriceLabelAndIdentity(): void
     {
         $original = $this->product->getConfigurableAttributesData();
-        $this->editor->prepare($this->product, [12 => 'remove', 13 => 'add']);
+        $this->editor->prepare($this->product, [12 => 'remove', 13 => 'add'], $this->version);
         $rows = $this->product->getConfigurableAttributesData();
         self::assertSame($original[0], $rows[0]);
         self::assertSame(13, $rows[1]['attribute_id']);
@@ -101,14 +110,14 @@ final class AttributeEditorTest extends OpenMageTest
 
     /**
      * @dataProvider provideInvalidChanges
-     * @param array<int, string> $changes
+     * @param array<int|string, string> $changes
      */
     public function testInvalidSelectionLeavesProductUnchanged(array $changes, string $message): void
     {
         $this->product->setConfigurableProductsData([21 => [], 22 => []]);
         $original = $this->product->getConfigurableAttributesData();
         try {
-            $this->editor->prepare($this->product, $changes);
+            $this->editor->prepare($this->product, $changes, $this->version);
             self::fail('Invalid change accepted');
         } catch (Mage_Core_Exception $mageCoreException) {
             self::assertStringContainsString($message, $mageCoreException->getMessage());
@@ -122,6 +131,7 @@ final class AttributeEditorTest extends OpenMageTest
         yield 'unknown attribute' => [[14 => 'add'], 'invalid'];
         yield 'already present' => [[11 => 'add'], 'invalid'];
         yield 'invalid operation' => [[13 => 'replace'], 'invalid'];
+        yield 'malformed id' => [['11x' => 'remove'], 'invalid'];
         yield 'duplicate combination' => [[11 => 'remove'], '"A" and "B"'];
         yield 'missing option' => [[13 => 'add'], '"finish" on SKU "B"'];
     }
@@ -130,7 +140,7 @@ final class AttributeEditorTest extends OpenMageTest
     {
         $links = [21 => [], 22 => []];
         $this->product->setConfigurableProductsData($links);
-        $this->editor->prepare($this->product, [12 => 'remove']);
+        $this->editor->prepare($this->product, [12 => 'remove'], $this->version);
         /** @var Mage_Catalog_Model_Product_Type_Configurable $type */
         $type = $this->product->getTypeInstance();
         $saved = $type->getConfigurableAttributes();
@@ -143,17 +153,17 @@ final class AttributeEditorTest extends OpenMageTest
     public function testDisabledSettingAlsoBlocksDirectSubmission(): void
     {
         Mage::app()->getStore()->setConfig(Subject::XML_PATH_ALLOW_ATTRIBUTE_CHANGES, '0');
-        self::assertSame([], $this->editor->getChoices($this->product));
+        self::assertSame([], $this->editor->getFormData($this->product));
         $this->expectException(Mage_Core_Exception::class);
-        $this->editor->prepare($this->product, [12 => 'remove']);
+        $this->editor->prepare($this->product, [12 => 'remove'], $this->version);
     }
 
     public function testStoreViewAndReadOnlyProductHideChoices(): void
     {
         $this->product->setStoreId(1);
-        self::assertSame([], $this->editor->getChoices($this->product));
+        self::assertSame([], $this->editor->getFormData($this->product));
         $this->product->setStoreId(0)->setCompositeReadonly(true);
-        self::assertSame([], $this->editor->getChoices($this->product));
+        self::assertSame([], $this->editor->getFormData($this->product));
     }
 
     public function testInitialSelectionStillUsesTheCreationForm(): void
@@ -166,9 +176,26 @@ final class AttributeEditorTest extends OpenMageTest
 
         $rows = $type->getConfigurableAttributesAsArray();
         $this->product->setConfigurableAttributesData($rows);
-        self::assertSame([], $this->editor->getChoices($this->product));
+        self::assertSame([], $this->editor->getFormData($this->product));
         $this->editor->prepare($this->product, null);
         self::assertSame($rows, $this->product->getConfigurableAttributesData());
+    }
+
+    public function testAStaleGridCannotUndoNewAssociations(): void
+    {
+        $this->linkedIds[] = 23;
+        $this->expectExceptionMessage('associated products have changed');
+        $this->editor->prepare($this->product, [12 => 'remove'], $this->version);
+    }
+
+    public function testAStaleGridCannotOverwriteLabels(): void
+    {
+        /** @var Mage_Catalog_Model_Product_Type_Configurable $type */
+        $type = $this->product->getTypeInstance();
+        $type->getConfigurableAttributes()[0]->setLabel('Updated');
+
+        $this->expectExceptionMessage('Reload the product');
+        $this->editor->prepare($this->product, [12 => 'remove'], $this->version);
     }
 
     public function testStaleFormCannotOverwriteExistingAttributes(): void

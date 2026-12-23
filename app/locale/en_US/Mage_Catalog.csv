@@ -719,6 +719,7 @@
 "The attribute model is not defined","The attribute model is not defined"
 "The attribute selection is invalid. Reload the product and try again.","The attribute selection is invalid. Reload the product and try again."
 "The attribute set has been saved.","The attribute set has been saved."
+"The attributes or associated products have changed. Reload the product and try again.","The attributes or associated products have changed. Reload the product and try again."
 "The base directory to upload file is not specified.","The base directory to upload file is not specified."
 "The category has been deleted.","The category has been deleted."
 "The category has been saved.","The category has been saved."
