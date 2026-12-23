@@ -11,4 +11,17 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Uploader\Model\Config;
 
-trait BrowsebuttonTrait {}
+use Generator;
+
+trait BrowsebuttonTrait
+{
+    /**
+     * @return Generator<string, string[], void, void>
+     */
+    public static function provideGetMimeTypesByExtensions(): Generator
+    {
+        yield 'xxx' => ['application/octet-stream', 'xxx'];
+        yield 'jpg' => ['image/jpeg', 'jpg'];
+        yield 'css' => ['text/css', 'css'];
+    }
+}
