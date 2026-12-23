@@ -219,7 +219,7 @@ class Mage_Wishlist_Model_Resource_Item_Collection extends Mage_Core_Model_Resou
      */
     public function addWishlistFilter(Mage_Wishlist_Model_Wishlist $wishlist)
     {
-        $this->addFieldToFilter('wishlist_id', $wishlist->getId());
+        $this->addFieldToFilter('main_table.wishlist_id', $wishlist->getId());
         return $this;
     }
 
