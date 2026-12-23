@@ -35,7 +35,8 @@ final class StoreTest extends OpenMageTest
      * @dataProvider provideGetStoreValuesForForm
      * @group Model
      */
-    public function testGetStoreValuesForForm(int $expected, bool $empty = false, bool $all = false): void {
+    public function testGetStoreValuesForForm(int $expected, bool $empty = false, bool $all = false): void
+    {
         $result = self::$subject->getStoreValuesForForm($empty, $all);
         self::assertIsArray($result);
         self::assertCount($expected, $result);

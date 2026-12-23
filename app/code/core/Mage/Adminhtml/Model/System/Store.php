@@ -168,7 +168,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
     /**
      * Retrieve stores structure
      *
-     * @param  bool  $isAll
+     * @param  bool       $isAll
      * @param  array<int> $storeIds
      * @param  array<int> $groupIds
      * @param  array<int> $websiteIds
