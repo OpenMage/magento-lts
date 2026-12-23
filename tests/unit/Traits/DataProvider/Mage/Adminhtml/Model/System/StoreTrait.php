@@ -22,7 +22,7 @@ trait StoreTrait
     {
         yield 'no empty, no all' => [2, false, false];
         yield 'empty, no all' => [3, true, false];
-        yield 'no empty, all' => [3, true, false];
+        yield 'no empty, all' => [3, false, true];
         yield 'empty, all' => [4, true, true];
     }
 
@@ -45,7 +45,7 @@ trait StoreTrait
     {
         yield 'no empty, no all' => [1, false, false];
         yield 'empty, no all' => [2, true, false];
-        yield 'no empty, all' => [2, true, false];
+        yield 'no empty, all' => [2, false, true];
         yield 'empty, all' => [3, true, true];
     }
 
