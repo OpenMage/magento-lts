@@ -134,7 +134,12 @@ class Mage_Media_Model_Image extends Mage_Core_Model_Abstract
     {
         $changes = $useParams && count($this->getParams()) ? '.' . $this->getParamsSum() : '';
 
-        return $this->getConfig()->getBaseMediaPath() . DS . $this->getName() . $changes . '.'
+        $config = $this->getConfig();
+        if (is_null($config)) {
+            return '';
+        }
+
+        return $config->getBaseMediaPath() . DS . $this->getName() . $changes . '.'
              . (($useParams && $this->getParam('extension')) ? $this->getParam('extension') : $this->getExtension());
     }
 
@@ -146,7 +151,12 @@ class Mage_Media_Model_Image extends Mage_Core_Model_Abstract
     {
         $changes = $useParams && count($this->getParams()) ? '.' . $this->getParamsSum() : '';
 
-        return $this->getConfig()->getBaseMediaUrl() . '/' . $this->getName() . $changes . '.'
+        $config = $this->getConfig();
+        if (is_null($config)) {
+            return '';
+        }
+
+        return $config->getBaseMediaUrl() . '/' . $this->getName() . $changes . '.'
              . (($useParams && $this->getParam('extension')) ? $this->getParam('extension') : $this->getExtension());
     }
 
