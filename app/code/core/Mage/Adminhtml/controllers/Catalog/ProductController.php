@@ -596,6 +596,11 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
             $resource->getAttribute('custom_design_from')
                 ->setMaxValue($product->getCustomDesignTo());
 
+            if ($this->getRequest()->getPost('configurable_attribute_changes') !== null) {
+                $this->initConfigurableData($product);
+                $this->prepareAttributeChanges($product);
+            }
+
             $product->validate();
         } catch (Mage_Eav_Model_Entity_Attribute_Exception $mageEavModelEntityAttributeException) {
             $response->setError(true);
@@ -694,25 +699,7 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
             $product->setCategoryIds($categoryIds);
         }
 
-        /**
-         * Initialize data for configurable product
-         */
-        if (($data = $this->getRequest()->getPost('configurable_products_data'))
-            && !$product->getConfigurableReadonly()
-        ) {
-            $product->setConfigurableProductsData(Mage::helper('core')->jsonDecode($data));
-        }
-
-        if (($data = $this->getRequest()->getPost('configurable_attributes_data'))
-            && !$product->getConfigurableReadonly()
-        ) {
-            $product->setConfigurableAttributesData(Mage::helper('core')->jsonDecode($data));
-        }
-
-        $product->setCanSaveConfigurableAttributes(
-            (bool) $this->getRequest()->getPost('affect_configurable_product_attributes')
-                && !$product->getConfigurableReadonly(),
-        );
+        $this->initConfigurableData($product);
 
         /**
          * Initialize product options
@@ -732,6 +719,36 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
         );
 
         return $product;
+    }
+
+    private function initConfigurableData(Mage_Catalog_Model_Product $product): void
+    {
+        if (($data = $this->getRequest()->getPost('configurable_products_data'))
+            && !$product->getConfigurableReadonly()
+        ) {
+            $product->setConfigurableProductsData(Mage::helper('core')->jsonDecode($data));
+        }
+
+        if (($data = $this->getRequest()->getPost('configurable_attributes_data'))
+            && !$product->getConfigurableReadonly()
+        ) {
+            $product->setConfigurableAttributesData(Mage::helper('core')->jsonDecode($data));
+        }
+
+        $product->setCanSaveConfigurableAttributes(
+            (bool) $this->getRequest()->getPost('affect_configurable_product_attributes')
+                && !$product->getConfigurableReadonly(),
+        );
+    }
+
+    private function prepareAttributeChanges(Mage_Catalog_Model_Product $product): void
+    {
+        $changes = $this->getRequest()->getPost('configurable_attribute_changes');
+        if ($changes !== null
+            || ($product->isConfigurable() && $product->getId() !== null && $product->getConfigurableAttributesData())
+        ) {
+            Mage::getModel('catalog/product_type_configurable_attributeEditor')->prepare($product, $changes);
+        }
     }
 
     /**
@@ -801,6 +818,7 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
             }
 
             try {
+                $this->prepareAttributeChanges($product);
                 $product->validate();
                 $product->save();
                 $productId = $product->getId();

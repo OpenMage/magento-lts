@@ -49,6 +49,24 @@
                 <ul><li><?php echo Mage::helper('catalog')->__('Attrribute names can be specified per store.')?></li></ul>
             </li>
         </ul>
+        <?php if (($choices = $this->getAttributeChanges()) !== []): ?>
+            <details>
+                <summary><strong><?php echo Mage::helper('catalog')->__('Change Configurable Attributes') ?></strong></summary>
+                <p><?php echo Mage::helper('catalog')->__('Save the product to update the grid. Removing an attribute deletes its labels and price adjustments for this product in all stores.') ?></p>
+                <?php foreach ($choices as $action => $attributes): ?>
+                    <?php foreach ($attributes as $id => $attribute): ?>
+                        <div>
+                            <label>
+                                <input type="checkbox" class="checkbox" name="configurable_attribute_changes[<?php echo (int) $id ?>]" value="<?php echo $this->escapeHtml($action) ?>" />
+                                <?php echo $this->escapeHtml($action === 'add'
+                                    ? Mage::helper('catalog')->__('Add %s', $attribute->getFrontendLabel())
+                                    : Mage::helper('catalog')->__('Remove %s', $attribute->getFrontendLabel())) ?>
+                            </label>
+                        </div>
+                    <?php endforeach ?>
+                <?php endforeach ?>
+            </details>
+        <?php endif ?>
         <ul id="<?php echo $this->getHtmlId() ?>_attributes" class="super-attributes">
         </ul>
     </fieldset>

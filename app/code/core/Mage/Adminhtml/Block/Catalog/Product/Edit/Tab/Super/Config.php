@@ -136,6 +136,14 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Super_Config extends Mage_Ad
     }
 
     /**
+     * @return array<string, array<int, Mage_Catalog_Model_Resource_Eav_Attribute>>
+     */
+    public function getAttributeChanges(): array
+    {
+        return Mage::getModel('catalog/product_type_configurable_attributeEditor')->getChoices($this->_getProduct());
+    }
+
+    /**
      * Retrieve attributes data in JSON format
      *
      * @return string

@@ -429,6 +429,12 @@ class Mage_Catalog_Model_Product_Type_Configurable extends Mage_Catalog_Model_Pr
          * Save Attributes Information
          */
         if ($data = $this->getProduct($product)->getConfigurableAttributesData()) {
+            foreach ($this->getConfigurableAttributes($product) as $attribute) {
+                if ($attribute->isDeleted()) {
+                    $attribute->delete();
+                }
+            }
+
             foreach ($data as $attributeData) {
                 $id = $attributeData['id'] ?? null;
                 Mage::getModel('catalog/product_type_configurable_attribute')
