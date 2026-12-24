@@ -170,6 +170,6 @@ class Varien_Date
         }
 
         $format = $includeTime ? self::DATETIME_PHP_FORMAT : self::DATE_PHP_FORMAT;
-        return Carbon::createFromTimestamp($date)->format($format);
+        return Carbon::createFromTimestamp($date, 'UTC')->format($format);
     }
 }

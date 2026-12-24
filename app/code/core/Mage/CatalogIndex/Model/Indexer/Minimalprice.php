@@ -109,6 +109,7 @@ class Mage_CatalogIndex_Model_Indexer_Minimalprice extends Mage_CatalogIndex_Mod
 
         $result = [];
         $data = [];
+        $search = [];
 
         $data['store_id'] = $object->getStoreId();
         $data['entity_id'] = $object->getId();
