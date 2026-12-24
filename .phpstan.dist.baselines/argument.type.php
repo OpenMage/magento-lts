@@ -8637,16 +8637,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../shell/abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $timestamp of static method Carbon\\Carbon::createFromTimestamp() expects float|int|string, int|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Base/CarbonTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $timestamp of function date expects int|null, int|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Base/CarbonTest.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $string of method Mage_Catalog_Helper_Product_Url::format() expects string, string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Helper/Product/UrlTest.php',
