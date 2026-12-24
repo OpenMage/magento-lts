@@ -107,6 +107,6 @@ trait ImageTrait
 
     public static function getImageModel(): Mage_Media_Model_Image
     {
-        return Mage::getModel('media/image');
+        return new Mage_Media_Model_Image();
     }
 }
