@@ -1208,9 +1208,12 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      * Escape html entities
      *
      * @template T of mixed|string|string[]
-     * @param  T                                                                          $data
-     * @param  null|string[]                                                              $allowedTags
-     * @return (T is string[] ? string[] : (T is null|array|bool|int|string ? T : mixed))
+     * @param T             $data
+     * @param null|string[] $allowedTags
+     * @return (T is string[] ? list<string> :
+     *         (T is array ? list<mixed> :
+     *         (T is null|bool|int|string ? T : mixed
+     * )))
      */
     public function escapeHtml($data, $allowedTags = null)
     {
