@@ -17,10 +17,13 @@ use Mage_Catalog_Model_Resource_Eav_Attribute;
 use Mage_Catalog_Model_Resource_Product_Flat_Indexer as Subject;
 use Mage_Core_Model_Store;
 use OpenMage\Tests\Unit\OpenMageTest;
+use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Catalog\Model\Resource\Product\Flat\IndexerTrait;
 use Varien_Db_Adapter_Pdo_Mysql;
 
 final class IndexerTest extends OpenMageTest
 {
+    use IndexerTrait;
+
     public function testGroupedUpdatesRetainDefaultValuesAndExplicitNulls(): void
     {
         $subject = Mage::getResourceModel('catalog/product_flat_indexer');

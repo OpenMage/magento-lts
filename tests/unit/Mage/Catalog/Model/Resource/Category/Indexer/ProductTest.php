@@ -16,10 +16,13 @@ use Mage_Catalog_Model_Resource_Category_Indexer_Product as Subject;
 use Mage_Catalog_Model_Resource_Eav_Attribute;
 use Mage_Core_Model_Store;
 use OpenMage\Tests\Unit\OpenMageTest;
+use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Catalog\Model\Resource\Category\Indexer\ProductTrait;
 use Varien_Db_Adapter_Pdo_Mysql;
 
 final class ProductTest extends OpenMageTest
 {
+    use ProductTrait;
+
     public function testFullRebuildRepairsMissingAndChangedRowsAndRemovesDisabledProducts(): void
     {
         $index = Mage::getResourceModel('catalog/category_indexer_product');
