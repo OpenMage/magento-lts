@@ -437,7 +437,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Helper/Sales.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $format of function vsprintf expects string, array<string>|string given.',
+    'rawMessage' => 'Parameter #1 $format of function vsprintf expects string, list<string>|string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Helper/Sales.php',
 ];
