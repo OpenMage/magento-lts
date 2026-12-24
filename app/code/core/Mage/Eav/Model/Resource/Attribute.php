@@ -132,7 +132,7 @@ abstract class Mage_Eav_Model_Resource_Attribute extends Mage_Eav_Model_Resource
             }
 
             $data['attribute_id']   = (int) $object->getId();
-            $data['website_id']     = (int) $websiteId;
+            $data['website_id']     = $websiteId;
             unset($describe['attribute_id']);
             unset($describe['website_id']);
 

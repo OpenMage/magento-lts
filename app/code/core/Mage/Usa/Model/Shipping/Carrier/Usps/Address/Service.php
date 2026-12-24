@@ -229,7 +229,6 @@ class Mage_Usa_Model_Shipping_Carrier_Usps_Address_Service extends Mage_Usa_Mode
             $quote->setTotalsCollectedFlag(false)->collectTotals()->save();
 
             return ['success' => true, 'message' => 'Address updated successfully'];
-
         } catch (Exception $exception) {
             Mage::logException($exception);
             return ['success' => false, 'message' => 'Failed to update address'];
@@ -351,5 +350,4 @@ class Mage_Usa_Model_Shipping_Carrier_Usps_Address_Service extends Mage_Usa_Mode
         $id = $region->getId();
         return $id ? (int) $id : null;
     }
-
 }

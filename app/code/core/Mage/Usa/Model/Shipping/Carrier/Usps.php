@@ -728,7 +728,6 @@ class Mage_Usa_Model_Shipping_Carrier_Usps extends Mage_Usa_Model_Shipping_Carri
 
             // Parse the single response containing all rates
             return $this->_parseRestRateResponse($responseBody, $isDomestic);
-
         } catch (Exception $exception) {
             $this->_debug(['message' => 'USPS: Exception', 'error' => $exception->getMessage()]);
             $result->append($this->_createRateError());

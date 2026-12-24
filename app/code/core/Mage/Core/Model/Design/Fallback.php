@@ -84,7 +84,6 @@ class Mage_Core_Model_Design_Fallback
         $cacheKey = $area . '/' . $package . '/' . $theme;
 
         if (!isset($this->_cachedSchemes[$cacheKey])) {
-
             // First, we have to check if theme exists
             $path = $area . DS . $package . DS . $theme;
             $fallback = !is_dir(Mage::getBaseDir('design') . DS . $path);

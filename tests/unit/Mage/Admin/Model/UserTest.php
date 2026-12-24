@@ -171,7 +171,7 @@ final class UserTest extends OpenMageTest
     /**
      * @group Model
      */
-    public function testHasAvailableResources()
+    public function testHasAvailableResources(): void
     {
         self::assertIsBool(self::$subject->hasAvailableResources());
     }
@@ -179,7 +179,7 @@ final class UserTest extends OpenMageTest
     /**
      * @group Model
      */
-    public function testFindFirstAvailableMenu()
+    public function testFindFirstAvailableMenu(): void
     {
         self::assertIsString(self::$subject->findFirstAvailableMenu());
     }
@@ -187,7 +187,7 @@ final class UserTest extends OpenMageTest
     /**
      * @group Model
      */
-    public function testGetStartupPageUrl()
+    public function testGetStartupPageUrl(): void
     {
         self::assertIsString(self::$subject->getStartupPageUrl());
     }

@@ -47,8 +47,6 @@ try {
             typeDeclarations: false,
             privatization: true,
             naming: false,
-            instanceOf: true,
-            earlyReturn: true,
             carbon: true,
             rectorPreset: true,
             phpunitCodeQuality: true,
@@ -118,6 +116,8 @@ try {
             Php80\Class_\ClassPropertyAssignToConstructorPromotionRector::class,
             # skip: changes method signature
             TypeDeclaration\ClassMethod\ReturnNeverTypeRector::class,
+            # skip: changes unit tests
+            TypeDeclaration\Class_\TypedPropertyFromCreateMockAssignRector::class,
         ])
         # skip: ... @todo: check later
         ->withSkip([

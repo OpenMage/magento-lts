@@ -136,7 +136,6 @@ class Mage_Usa_Adminhtml_UspsController extends Mage_Adminhtml_Controller_Action
             }
 
             $this->_sendJson(['success' => true, 'message' => $message]);
-
         } catch (Exception $exception) {
             Mage::logException($exception);
             $this->_sendJson(['success' => false, 'message' => 'Error: ' . $exception->getMessage()]);
@@ -239,7 +238,6 @@ class Mage_Usa_Adminhtml_UspsController extends Mage_Adminhtml_Controller_Action
                     'debug' => json_encode($rateData, JSON_PRETTY_PRINT),
                 ]);
             }
-
         } catch (Exception $exception) {
             $this->_sendJson(['success' => false, 'message' => $exception->getMessage()]);
         }

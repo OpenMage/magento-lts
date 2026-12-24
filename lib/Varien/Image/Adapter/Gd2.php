@@ -241,7 +241,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
     /**
      * @throws Exception
      */
-    private function _fillBackgroundColor(&$imageResourceTo)
+    private function _fillBackgroundColor(&$imageResourceTo): false|int
     {
         // try to keep transparency, if any
         if ($this->_keepTransparency) {
@@ -315,7 +315,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
         return (ord(file_get_contents($fileName, false, null, 25, 1)) & 6 & 4) === 4;
     }
 
-    private function _getTransparency($imageResource, $fileType, &$isAlpha = false, &$isTrueColor = false)
+    private function _getTransparency($imageResource, $fileType, &$isAlpha = false, &$isTrueColor = false): false|int
     {
         $isAlpha     = false;
         $isTrueColor = false;
@@ -658,7 +658,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
         }
     }
 
-    private function refreshImageDimensions()
+    private function refreshImageDimensions(): void
     {
         $this->_imageSrcWidth = imagesx($this->_imageHandler);
         $this->_imageSrcHeight = imagesy($this->_imageHandler);
@@ -667,7 +667,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
     /*
      * Fixes saving PNG alpha channel
      */
-    private function _saveAlpha($imageHandler)
+    private function _saveAlpha($imageHandler): void
     {
         $background = imagecolorallocate($imageHandler, 0, 0, 0);
         imagecolortransparent($imageHandler, $background);

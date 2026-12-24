@@ -57,7 +57,6 @@ final class ProcessTest extends OpenMageTest
         } catch (Mage_Core_Exception $mageCoreException) {
             self::assertSame(self::INDEXER_MODEL_IS_NOT_DEFINED, $mageCoreException->getMessage());
         }
-
     }
 
     /**

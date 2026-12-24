@@ -8,13 +8,12 @@ use Monolog\Level;
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Object destructor
  *
  * @param mixed $object
  */
-function destruct($object)
+function destruct($object): void
 {
     if (is_array($object)) {
         foreach ($object as $obj) {
@@ -197,16 +196,16 @@ function mageDebugBacktrace($return = false, $html = true, $showFirst = false)
     return null;
 }
 
-function mageSendErrorHeader() {}
+function mageSendErrorHeader(): void {}
 
-function mageSendErrorFooter() {}
+function mageSendErrorFooter(): void {}
 
 /**
  * @param string $path
  *
  * @SuppressWarnings("PHPMD.ErrorControlOperator")
  */
-function mageDelTree($path)
+function mageDelTree($path): void
 {
     if (is_dir($path)) {
         $entries = scandir($path);
@@ -223,14 +222,14 @@ function mageDelTree($path)
 }
 
 /**
- * @param  string $string
- * @param  string $delimiter
- * @param  string $enclosure
- * @param  string $escape
- * @return array
+ * @param  string                 $string
+ * @param  string                 $delimiter
+ * @param  string                 $enclosure
+ * @param  string                 $escape
+ * @return non-empty-list<string>
  * @phpstan-ignore function.unusedParameter
  */
-function mageParseCsv($string, $delimiter = ',', $enclosure = '"', $escape = '\\')
+function mageParseCsv($string, $delimiter = ',', $enclosure = '"', $escape = '\\'): array
 {
     $elements = explode($delimiter, $string);
     $counter = count($elements);

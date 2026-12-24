@@ -205,7 +205,7 @@ function getMediaFilePath(string $bp, string $mediaDirectory, string $relativeFi
  * @param string $resource
  * @see Mage_Core_Model_File_Storage::isScriptResourceAllowed()
  */
-function checkResource($resource, array $allowedResources)
+function checkResource($resource, array $allowedResources): void
 {
     if (!Mage_Core_Model_File_Storage::isScriptResourceAllowed((string) $resource, $allowedResources)) {
         sendNotFoundPage();
@@ -217,7 +217,7 @@ function checkResource($resource, array $allowedResources)
  *
  * @param string $file
  */
-function sendFile($file)
+function sendFile($file): void
 {
     if (is_readable($file) && filesize($file) > 0) {
         $transfer = new Varien_File_Transfer_Adapter_Http();

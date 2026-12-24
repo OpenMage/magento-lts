@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       pr_number:
-        description: "Pull request number(s) to label (newline separated)"
+        description: "Pull request number to label"
         required: true
         type: string
 

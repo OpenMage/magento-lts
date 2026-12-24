@@ -66,7 +66,7 @@ final class LoggerTest extends OpenMageTest
      * @dataProvider provideLogData
      * @group Model
      */
-    public function testLog($message, $level, $file, $forceLog, $context)
+    public function testLog($message, $level, $file, $forceLog, $context): void
     {
         if (!in_array($file, ['php://stdout', 'php://stderr'], true)) {
             self::$subject->log($message, $level, $file, $forceLog, $context);
