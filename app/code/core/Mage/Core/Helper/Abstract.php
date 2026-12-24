@@ -180,7 +180,7 @@ abstract class Mage_Core_Helper_Abstract
      * @template T of mixed|string|string[]
      * @param  T                                                                 $data
      * @param  null|string[]                                                     $allowedTags
-     * @return (T is array ? string[] : (T is null|bool|int|string ? T : mixed))
+     * @return (T is string[] ? string[] : (T is null|array|bool|int|string ? T : mixed))
      */
     public function escapeHtml($data, $allowedTags = null)
     {

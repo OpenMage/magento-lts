@@ -23512,6 +23512,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Class Mage_Shipping_Model_Tracking_Result_Abstract has PHPDoc tag @method for method getProgressdetail() return type with no value type specified in iterable type array.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Tracking/Result/Abstract.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Shipping_Model_Tracking_Result_Error::getAllData() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Tracking/Result/Error.php',
