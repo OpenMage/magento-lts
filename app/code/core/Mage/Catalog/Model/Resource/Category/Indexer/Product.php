@@ -14,6 +14,9 @@
  */
 class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Model_Resource_Abstract
 {
+    // One extra row distinguishes a complete anchor set from a truncated result.
+    private const MAX_CACHED_ANCHORS = 10000;
+
     /**
      * Category table
      *
@@ -804,6 +807,10 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
             $this->clearTemporaryIndexTable();
             $idxTable = $this->getIdxTable();
             $idxAdapter = $this->_getIndexAdapter();
+            $directAnchors = $this->canProjectAnchors();
+            $sourceStore = null;
+            $sourceAnchors = [];
+            $sourceRoot = null;
             $stores = $this->_getStoresInfo();
             /**
              * Build index for each store
@@ -821,6 +828,23 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                  * Select information about anchor categories
                  */
                 $anchorTable = $this->_prepareAnchorCategories($storeId, $rootPath);
+                if ($directAnchors && count($stores) > 1) {
+                    // Cache one anchor set. Never assume that a shared
+                    // root implies the same store-specific is_anchor values.
+                    $anchors = $idxAdapter->fetchPairs($idxAdapter->select()
+                        ->from($anchorTable, ['category_id', 'path'])
+                        ->order('category_id')
+                        ->limit(self::MAX_CACHED_ANCHORS + 1));
+                    if ($sourceStore !== null && $sourceRoot === $rootId && $sourceAnchors === $anchors
+                        && $this->copyStoreRelations($sourceStore, (int) $storeId, (int) $rootId, $enabledTable)
+                    ) {
+                        continue;
+                    }
+                    $sourceStore = count($anchors) <= self::MAX_CACHED_ANCHORS ? (int) $storeId : null;
+                    $sourceAnchors = $anchors;
+                    $sourceRoot = $rootId;
+                }
+
                 /**
                  * Add relations between not anchor categories and products
                  */
@@ -842,32 +866,9 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 $idxAdapter->query($query);
 
                 /**
-                 * Assign products not associated to any category to root category in index
-                 */
-
-                $select = $idxAdapter->select();
-                $select->from(
-                    ['pv' => $enabledTable],
-                    [new Zend_Db_Expr($rootId), 'product_id', new Zend_Db_Expr('0'), new Zend_Db_Expr('1'),
-                        new Zend_Db_Expr($storeId), 'visibility'],
-                )
-                ->joinLeft(['cp' => $this->_categoryProductTable], 'pv.product_id=cp.product_id', [])
-                ->where('cp.product_id IS NULL');
-
-                $query = $select->insertFromSelect(
-                    $idxTable,
-                    ['category_id', 'product_id', 'position', 'is_parent', 'store_id', 'visibility'],
-                    false,
-                );
-                $idxAdapter->query($query);
-
-                /**
                  * Prepare anchor categories products
                  */
                 $anchorProductsTable = $this->_getAnchorCategoriesProductsTemporaryTable();
-                // phpcs:ignore Ecg.Performance.Loop.ModelLSD
-                $idxAdapter->delete($anchorProductsTable);
-
                 $position = 'MIN('
                     . $idxAdapter->getCheckSql(
                         'ca.category_id = ce.entity_id',
@@ -878,9 +879,14 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                     )
                 . ')';
 
+                // In the default non-strict session the previous unsigned
+                // staging column clipped negative positions to zero.
+                if ($directAnchors) {
+                    $position = "GREATEST(0, {$position})";
+                }
+
                 $select = $idxAdapter->select()
                 ->useStraightJoin(true)
-                ->distinct()
                 ->from(['ca' => $anchorTable], ['category_id'])
                 ->joinInner(
                     ['ce' => $this->_categoryTable],
@@ -899,30 +905,43 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                     ['position' => $position],
                 )
                 ->group(['ca.category_id', 'cp.product_id']);
-                $query = $select->insertFromSelect(
-                    $anchorProductsTable,
-                    ['category_id', 'product_id', 'position'],
-                    false,
-                );
-                $idxAdapter->query($query);
+                if ($directAnchors) {
+                    // A direct assignment can coexist with a lower inherited
+                    // position. Compute membership independently of MIN(position).
+                    $select->columns([
+                        'is_parent' => new Zend_Db_Expr('MAX(ca.category_id = ce.entity_id AND cp.product_id > 0)'),
+                        'store_id' => new Zend_Db_Expr($storeId),
+                        'visibility' => new Zend_Db_Expr('MAX(pv.visibility)'),
+                    ]);
+                } else {
+                    // phpcs:ignore Ecg.Performance.Loop.ModelLSD
+                    $idxAdapter->delete($anchorProductsTable);
+                    $select->distinct();
+                    $query = $select->insertFromSelect(
+                        $anchorProductsTable,
+                        ['category_id', 'product_id', 'position'],
+                        false,
+                    );
+                    $idxAdapter->query($query);
 
-                /**
-                 * Add anchor categories products to index
-                 */
-                $select = $idxAdapter->select()
-                ->from(
-                    ['ap' => $anchorProductsTable],
-                    ['category_id', 'product_id',
-                        'position', // => new Zend_Db_Expr('MIN('. $idxAdapter->quoteIdentifier('ap.position').')'),
-                        'is_parent' => $idxAdapter->getCheckSql('cp.product_id > 0', '1', '0'),
-                        'store_id' => new Zend_Db_Expr($storeId)],
-                )
-                ->joinLeft(
-                    ['cp' => $this->_categoryProductTable],
-                    'cp.category_id=ap.category_id AND cp.product_id=ap.product_id',
-                    [],
-                )
-                ->joinInner(['pv' => $enabledTable], 'pv.product_id = ap.product_id', ['visibility']);
+                    /**
+                     * Add anchor categories products to index
+                     */
+                    $select = $idxAdapter->select()
+                    ->from(
+                        ['ap' => $anchorProductsTable],
+                        ['category_id', 'product_id',
+                            'position',
+                            'is_parent' => $idxAdapter->getCheckSql('cp.product_id > 0', '1', '0'),
+                            'store_id' => new Zend_Db_Expr($storeId)],
+                    )
+                    ->joinLeft(
+                        ['cp' => $this->_categoryProductTable],
+                        'cp.category_id=ap.category_id AND cp.product_id=ap.product_id',
+                        [],
+                    )
+                    ->joinInner(['pv' => $enabledTable], 'pv.product_id = ap.product_id', ['visibility']);
+                }
 
                 $query = $select->insertFromSelect(
                     $idxTable,
@@ -931,6 +950,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 );
                 $idxAdapter->query($query);
 
+                // This covers every missing root link, including products without a category.
                 $select = $idxAdapter->select()
                     ->from(['e' => $this->getTable('catalog/product')], null)
                     ->join(
@@ -962,7 +982,7 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
                 $idxAdapter->query($query, ['store_id' => $storeId, 'category_id' => $rootId]);
             }
 
-            $this->syncData();
+            $this->publishCategoryProducts();
 
             /**
              * Clean up temporary tables
@@ -987,6 +1007,91 @@ class Mage_Catalog_Model_Resource_Category_Indexer_Product extends Mage_Index_Mo
         }
 
         return $this;
+    }
+
+    /**
+     * Every indexed product has a root row. If the previous result covers all
+     * currently enabled products, only visibility and store_id are store-specific.
+     * Always read the current build, never the published index.
+     */
+    private function copyStoreRelations(int $source, int $storeId, int $rootId, string $enabled): bool
+    {
+        $adapter = $this->_getIndexAdapter();
+        $stage = $this->getIdxTable();
+        $missing = $adapter->select()
+            ->from(['pv' => $enabled], ['product_id'])
+            ->joinLeft(
+                ['i' => $stage],
+                "i.product_id = pv.product_id AND i.category_id = {$rootId} AND i.store_id = {$source}",
+                [],
+            )
+            ->where('i.product_id IS NULL')
+            ->limit(1);
+        if ($adapter->fetchOne($missing) !== false) {
+            return false;
+        }
+
+        $select = $adapter->select()
+            ->from(['i' => $stage], ['category_id', 'product_id', 'position', 'is_parent', new Zend_Db_Expr((string) $storeId)])
+            ->joinInner(['pv' => $enabled], 'pv.product_id = i.product_id', ['visibility'])
+            ->where('i.store_id = ?', $source);
+        $columns = ['category_id', 'product_id', 'position', 'is_parent', 'store_id', 'visibility'];
+        $adapter->query($select->insertFromSelect($stage, $columns));
+        return true;
+    }
+
+    /**
+     * Keep the original unsigned conversion and error behavior in strict SQL
+     * sessions and when a module replaces the resource or staging column.
+     */
+    private function canProjectAnchors(): bool
+    {
+        if (static::class !== self::class) {
+            return false;
+        }
+
+        $adapter = $this->_getIndexAdapter();
+        $position = $adapter->describeTable($this->_getAnchorCategoriesProductsTemporaryTable())['position'] ?? null;
+        return $position !== null && (bool) $position['UNSIGNED']
+            && in_array($position['DATA_TYPE'], ['int', 'int unsigned'], true)
+            && $adapter->fetchOne('SELECT @@SESSION.sql_mode') === '';
+    }
+
+    /**
+     * Publish inside the existing reindex transaction. The first pass removes stale
+     * keys and changed payloads. The second restores changed rows and adds new keys.
+     * Keep the original table copy for extensions and non-standard index layouts.
+     */
+    private function publishCategoryProducts(): void
+    {
+        $adapter = $this->_getIndexAdapter();
+        $main = $this->getMainTable();
+        $stage = $this->getIdxTable();
+        $fields = ['category_id', 'product_id', 'position', 'is_parent', 'store_id', 'visibility'];
+        if (static::class !== self::class
+            || Mage::getResourceHelper('index')::class !== Mage_Index_Model_Resource_Helper_Mysql4::class
+            || array_keys($adapter->describeTable($main)) !== $fields
+            || array_keys($adapter->describeTable($stage)) !== $fields
+            || ($adapter->getIndexList($main)['PRIMARY']['COLUMNS_LIST'] ?? []) !== ['category_id', 'product_id', 'store_id']
+            || !in_array(['product_id', 'category_id', 'store_id'], array_column($adapter->getIndexList($stage), 'COLUMNS_LIST'), true)
+        ) {
+            $this->syncData();
+            return;
+        }
+
+        $key = 'm.category_id = s.category_id AND m.product_id = s.product_id AND m.store_id = s.store_id';
+        $delete = $adapter->select()
+            ->from(['m' => $main], [])
+            ->joinLeft(['s' => $stage], $key, [])
+            ->where('s.category_id IS NULL')
+            ->orWhere('NOT (m.position <=> s.position AND m.is_parent <=> s.is_parent AND m.visibility <=> s.visibility)');
+        $adapter->query($delete->deleteFromSelect('m'));
+
+        $insert = $adapter->select()
+            ->from(['s' => $stage], $fields)
+            ->joinLeft(['m' => $main], $key, [])
+            ->where('m.category_id IS NULL');
+        $adapter->query($insert->insertFromSelect($main, $fields));
     }
 
     /**
