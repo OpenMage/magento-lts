@@ -163,21 +163,13 @@ class Mage_Core_Model_Translate
     public function setConfig($config)
     {
         $this->_config = $config;
-        if (!isset($this->_config[self::CONFIG_KEY_LOCALE])) {
-            $this->_config[self::CONFIG_KEY_LOCALE] = $this->getLocale();
-        }
+        $this->_config[self::CONFIG_KEY_LOCALE] ??= $this->getLocale();
 
-        if (!isset($this->_config[self::CONFIG_KEY_STORE])) {
-            $this->_config[self::CONFIG_KEY_STORE] = Mage::app()->getStore()->getId();
-        }
+        $this->_config[self::CONFIG_KEY_STORE] ??= Mage::app()->getStore()->getId();
 
-        if (!isset($this->_config[self::CONFIG_KEY_DESIGN_PACKAGE])) {
-            $this->_config[self::CONFIG_KEY_DESIGN_PACKAGE] = Mage::getDesign()->getPackageName();
-        }
+        $this->_config[self::CONFIG_KEY_DESIGN_PACKAGE] ??= Mage::getDesign()->getPackageName();
 
-        if (!isset($this->_config[self::CONFIG_KEY_DESIGN_THEME])) {
-            $this->_config[self::CONFIG_KEY_DESIGN_THEME] = Mage::getDesign()->getTheme('locale');
-        }
+        $this->_config[self::CONFIG_KEY_DESIGN_THEME] ??= Mage::getDesign()->getTheme('locale');
 
         return $this;
     }
@@ -279,12 +271,21 @@ class Mage_Core_Model_Translate
     /**
      * Loading current store translation from DB
      *
+     * Database translations come from inline translation, so each is reduced to what a translation of its string may
+     * contain (see Mage_Core_Helper_Translate::sanitizeTranslation()), including rows saved by earlier versions.
+     *
      * @param  bool  $forceReload
      * @return $this
      */
     protected function _loadDbTranslation($forceReload = false)
     {
-        $arr = $this->getResource()->getTranslationArray(null, $this->getLocale());
+        /** @var Mage_Core_Helper_Translate $helper */
+        $helper = Mage::helper('core/translate');
+        $arr = [];
+        foreach ($this->getResource()->getTranslationArray(null, $this->getLocale()) as $string => $translation) {
+            $arr[$string] = $translation === null ? null : $helper->sanitizeTranslation((string) $string, $translation);
+        }
+
         $this->_addData($arr, $this->getConfig(self::CONFIG_KEY_STORE), $forceReload);
         return $this;
     }
@@ -343,9 +344,7 @@ class Mage_Core_Model_Translate
      */
     public function getLocale()
     {
-        if (is_null($this->_locale)) {
-            $this->_locale = Mage::app()->getLocale()->getLocaleCode();
-        }
+        $this->_locale ??= Mage::app()->getLocale()->getLocaleCode();
 
         return $this->_locale;
     }
@@ -377,9 +376,7 @@ class Mage_Core_Model_Translate
      */
     public function getTranslate()
     {
-        if (is_null($this->_translate)) {
-            $this->_translate = new Zend_Translate('array', $this->getData(), $this->getLocale());
-        }
+        $this->_translate ??= new Zend_Translate('array', $this->getData(), $this->getLocale());
 
         return $this->_translate;
     }
@@ -413,6 +410,14 @@ class Mage_Core_Model_Translate
 
             $code = $module . self::SCOPE_SEPARATOR . $text;
             $translated = $this->_getTranslatedString($text, $code);
+        }
+
+        if ($args !== [] && str_contains((string) $translated, '%')) {
+            // "%c" prints the character whose code is the argument: a translation (or a third-party source string)
+            // could print any character with it, such as a quote, so it is printed literally
+            /** @var Mage_Core_Helper_Translate $helper */
+            $helper = Mage::helper('core/translate');
+            $translated = $helper->escapeCharConversions((string) $translated);
         }
 
         try {
@@ -502,7 +507,9 @@ class Mage_Core_Model_Translate
     public function getCacheId()
     {
         if (is_null($this->_cacheId)) {
-            $this->_cacheId = 'translate';
+            // The suffix changes when the cached data changes meaning ("_s1": database translations are sanitized),
+            // so data cached by an earlier version is never used
+            $this->_cacheId = 'translate_s1';
             if (isset($this->_config[self::CONFIG_KEY_LOCALE])) {
                 $this->_cacheId .= '_' . $this->_config[self::CONFIG_KEY_LOCALE];
             }

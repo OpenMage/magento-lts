@@ -165,7 +165,7 @@ class Mage_Catalog_Model_Product_Option_Type_Date extends Mage_Catalog_Model_Pro
                     ->date($optionValue, Varien_Date::DATETIME_INTERNAL_FORMAT, null, false)->toString($format);
             } elseif ($this->getOption()->getType() == Mage_Catalog_Model_Product_Option::OPTION_TYPE_TIME) {
                 $date = new Zend_Date($optionValue);
-                $result = Carbon::createFromTimestamp($date->getTimestamp())->format($this->is24hTimeFormat() ? 'H:i' : 'h:i a');
+                $result = Carbon::createFromTimestamp($date->getTimestamp(), 'UTC')->format($this->is24hTimeFormat() ? 'H:i' : 'h:i a');
             } else {
                 $result = $optionValue;
             }
@@ -237,7 +237,7 @@ class Mage_Catalog_Model_Product_Option_Type_Date extends Mage_Catalog_Model_Pro
         $confItem = $this->getConfigurationItem();
         $infoBuyRequest = $confItem->getOptionByCode('info_buyRequest');
         try {
-            $value = unserialize($infoBuyRequest->getValue());
+            $value = Mage::helper('core/unserializeArray')->unserialize($infoBuyRequest->getValue());
             if (is_array($value) && isset($value['options']) && isset($value['options'][$this->getOption()->getId()])) {
                 return $value['options'][$this->getOption()->getId()];
             }
@@ -269,33 +269,56 @@ class Mage_Catalog_Model_Product_Option_Type_Date extends Mage_Catalog_Model_Pro
     }
 
     /**
+     * Order of the day, month and year drop-downs
+     *
+     * Returns the configured order only when it is a permutation of d, m and y, otherwise the default order.
+     *
+     * @return string[]
+     */
+    public function getDateFieldsOrder()
+    {
+        $default = ['m', 'd', 'y'];
+        $order = array_map(trim(...), explode(',', (string) $this->getConfigData('date_fields_order')));
+        $sorted = $order;
+        sort($sorted);
+
+        return $sorted === ['d', 'm', 'y'] ? $order : $default;
+    }
+
+    /**
      * Year range start
      *
-     * @return string
+     * @return int
      */
     public function getYearStart()
     {
-        $_range = explode(',', $this->getConfigData('year_range'));
-        if (isset($_range[0]) && !empty($_range[0])) {
-            return $_range[0];
-        }
-
-        return Mage::helper('core/clock')->format('Y');
+        return $this->_getYearRangePart(0);
     }
 
     /**
      * Year range end
      *
-     * @return string
+     * @return int
      */
     public function getYearEnd()
     {
-        $_range = explode(',', $this->getConfigData('year_range'));
-        if (isset($_range[1]) && !empty($_range[1])) {
-            return $_range[1];
+        return $this->_getYearRangePart(1);
+    }
+
+    /**
+     * One year of the configured year range, or the current year when that part is empty or not a year
+     *
+     * @param int $index 0 for the start, 1 for the end
+     */
+    protected function _getYearRangePart(int $index): int
+    {
+        $range = explode(',', (string) $this->getConfigData('year_range'));
+        $year = trim($range[$index] ?? '');
+        if (preg_match('/^\d{1,4}$/', $year) && (int) $year > 0) {
+            return (int) $year;
         }
 
-        return Mage::helper('core/clock')->format('Y');
+        return (int) Mage::helper('core/clock')->format('Y');
     }
 
     /**
@@ -307,9 +330,7 @@ class Mage_Catalog_Model_Product_Option_Type_Date extends Mage_Catalog_Model_Pro
     protected function _setInternalInRequest($internalValue)
     {
         $requestOptions = $this->getRequest()->getOptions();
-        if (!isset($requestOptions[$this->getOption()->getId()])) {
-            $requestOptions[$this->getOption()->getId()] = [];
-        }
+        $requestOptions[$this->getOption()->getId()] ??= [];
 
         $requestOptions[$this->getOption()->getId()]['date_internal'] = $internalValue;
         $this->getRequest()->setOptions($requestOptions);

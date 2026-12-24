@@ -40,10 +40,9 @@ class Mage_Dataflow_Model_Convert_Parser_Xml_Excel extends Mage_Dataflow_Model_C
         }
 
         try {
-            $adapter = Mage::getModel($adapterName);
-        } catch (Exception) {
-            $message = Mage::helper('dataflow')->__('Declared adapter %s was not found.', $adapterName);
-            $this->addException($message, Mage_Dataflow_Model_Convert_Exception::FATAL);
+            $adapter = Mage_Dataflow_Model_Batch::createAdapter($adapterName);
+        } catch (Mage_Core_Exception $mageCoreException) {
+            $this->addException($mageCoreException->getMessage(), Mage_Dataflow_Model_Convert_Exception::FATAL);
             return $this;
         }
 
@@ -75,14 +74,16 @@ class Mage_Dataflow_Model_Convert_Parser_Xml_Excel extends Mage_Dataflow_Model_C
         $xmlString = '';
         $isWorksheet = false;
         while (($xmlOriginalString = $batchIoAdapter->read()) !== false) {
+            if (!is_string($xmlOriginalString)) {
+                break;
+            }
+
             $xmlString .= $xmlOriginalString;
             if (!$isWorksheet) {
                 $strposS = strpos($xmlString, '<Worksheet');
-                $substrL = 10;
                 //fix for OpenOffice
                 if ($strposS === false) {
                     $strposS = strpos($xmlString, '<ss:Worksheet');
-                    $substrL = 13;
                 }
 
                 if ($strposS === false) {

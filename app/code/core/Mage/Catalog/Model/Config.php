@@ -11,6 +11,8 @@
  * Class Mage_Catalog_Model_Config
  *
  * @package    Mage_Catalog
+ *
+ * @method false|Mage_Catalog_Model_Resource_Eav_Attribute getAttribute($entityType, $code, $storeId = null)
  */
 class Mage_Catalog_Model_Config extends Mage_Eav_Model_Config
 {
@@ -295,9 +297,7 @@ class Mage_Catalog_Model_Config extends Mage_Eav_Model_Config
      */
     public function getProductAttributes()
     {
-        if (is_null($this->_productAttributes)) {
-            $this->_productAttributes = array_keys($this->getAttributesUsedInProductListing());
-        }
+        $this->_productAttributes ??= array_keys($this->getAttributesUsedInProductListing());
 
         return $this->_productAttributes;
     }

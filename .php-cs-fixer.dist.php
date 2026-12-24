@@ -19,6 +19,7 @@ return ECSConfig::configure()
         __DIR__ . '/errors',
         __DIR__ . '/lib/Mage',
         __DIR__ . '/lib/Magento',
+        __DIR__ . '/lib/OpenMage',
         __DIR__ . '/lib/Varien',
         __DIR__ . '/shell',
         __DIR__ . '/tests',
@@ -26,7 +27,7 @@ return ECSConfig::configure()
     ->withFileExtensions(['php'])
     ->withRootFiles()
     ->withCache(directory: __DIR__ . '/.cache/.ecs.cache')
-    ->withPhpCsFixerSets(perCS30: true)
+    ->withPreparedSets(perCs: true)
     ->withRules([
         // RISKY: Replaces intval, floatval, doubleval, strval and boolval function calls with according type casting operators
         PhpCsFixer\CastNotation\ModernizeTypesCastingFixer::class,

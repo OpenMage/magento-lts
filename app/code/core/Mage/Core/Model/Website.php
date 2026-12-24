@@ -219,6 +219,18 @@ class Mage_Core_Model_Website extends Mage_Core_Model_Abstract
     }
 
     /**
+     * Sets the internal configuration cache for this website
+     *
+     * @param  array<string, mixed> $data
+     * @return $this
+     */
+    public function setConfigCache(array $data)
+    {
+        $this->_configCache = $data;
+        return $this;
+    }
+
+    /**
      * Load group collection and set internal data
      *
      * @throws Mage_Core_Exception
@@ -471,10 +483,8 @@ class Mage_Core_Model_Website extends Mage_Core_Model_Abstract
             return false;
         }
 
-        if (is_null($this->_isCanDelete)) {
-            $this->_isCanDelete = (Mage::getModel('core/website')->getCollection()->getSize() > 2)
-                && !$this->getIsDefault();
-        }
+        $this->_isCanDelete ??= (Mage::getModel('core/website')->getCollection()->getSize() > 2)
+            && !$this->getIsDefault();
 
         return $this->_isCanDelete;
     }

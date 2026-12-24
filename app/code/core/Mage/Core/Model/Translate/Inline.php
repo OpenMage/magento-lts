@@ -15,6 +15,11 @@
 class Mage_Core_Model_Translate_Inline
 {
     /**
+     * Length of the string and translation columns of core_translate, in characters
+     */
+    private const MAX_STRING_LENGTH = 255;
+
+    /**
      * Regular Expression for detected and replace translate
      *
      * @var string
@@ -118,9 +123,7 @@ class Mage_Core_Model_Translate_Inline
      */
     public function isAllowed($store = null)
     {
-        if (is_null($store)) {
-            $store = Mage::app()->getStore();
-        }
+        $store ??= Mage::app()->getStore();
         if (!$store instanceof Mage_Core_Model_Store) {
             $store = Mage::app()->getStore($store);
         }
@@ -149,14 +152,33 @@ class Mage_Core_Model_Translate_Inline
      */
     public function processAjaxPost($translate)
     {
-        if (!$this->isAllowed()) {
+        // Admin translations are only written from the admin: the design area alone must not pick the
+        // "Enabled for Admin" switch for a storefront request
+        $isAdminArea = Mage::getDesign()->getArea() == Mage_Core_Model_App_Area::AREA_ADMINHTML;
+        if ($isAdminArea && !Mage::app()->getStore()->isAdmin()) {
+            return $this;
+        }
+
+        if (!is_array($translate) || !$this->isAllowed()) {
             return $this;
         }
 
         /** @var Mage_Core_Model_Resource_Translate_String $resource */
         $resource = Mage::getResourceModel('core/translate_string');
+        /** @var Mage_Core_Helper_Translate $helper */
+        $helper = Mage::helper('core/translate');
         foreach ($translate as $value) {
-            if (Mage::getDesign()->getArea() == 'adminhtml') {
+            if (!is_array($value)
+                || !isset($value['original'], $value['custom'])
+                || !is_string($value['original'])
+                || !is_string($value['custom'])
+                // A longer string could never be found again, as the table cuts it
+                || mb_strlen($value['original'], 'UTF-8') > self::MAX_STRING_LENGTH
+            ) {
+                continue;
+            }
+
+            if ($isAdminArea) {
                 $storeId = 0;
             } elseif (empty($value['perstore'])) {
                 $resource->deleteTranslate($value['original'], null, false);
@@ -165,7 +187,11 @@ class Mage_Core_Model_Translate_Inline
                 $storeId = Mage::app()->getStore()->getId();
             }
 
-            $resource->saveTranslate($value['original'], $value['custom'], null, $storeId);
+            // Templates print translations without escaping, also inside HTML attributes. The table cuts a longer
+            // translation anyway, and the limit bounds the work of sanitizing it.
+            $custom = mb_substr($value['custom'], 0, self::MAX_STRING_LENGTH, 'UTF-8');
+            $custom = $helper->sanitizeTranslation($value['original'], $custom);
+            $resource->saveTranslate($value['original'], $custom, null, $storeId);
         }
 
         return $this;
@@ -237,9 +263,11 @@ class Mage_Core_Model_Translate_Inline
         $urlPrefix = Mage::app()->getStore()->isAdmin() ? 'adminhtml' : 'core';
         $ajaxUrl = Mage::getUrl(
             $urlPrefix . '/ajax/translate',
-            ['_secure' => Mage::app()->getStore()->isCurrentlySecure()],
+            ['_secure' => Mage::app()->isCurrentlySecure()],
         );
         $trigImg = Mage::getDesign()->getSkinUrl('images/fam_book_open.png');
+        $formKey = Mage::getSingleton('core/session')->getFormKey();
+        $coreHelper = Mage::helper('core');
 
         ob_start();
         $magentoSkinUrl = Mage::getDesign()->getSkinUrl('lib/prototype/windows/themes/magento.css'); ?>
@@ -253,8 +281,9 @@ class Mage_Core_Model_Translate_Inline
 
 <div id="translate-inline-trig"><img src="<?php echo $trigImg ?>" alt="[TR]"/></div>
 <script type="text/javascript">
-    new TranslateInline('translate-inline-trig', '<?php echo $ajaxUrl ?>', '<?php
-        echo Mage::getDesign()->getArea() ?>');
+    new TranslateInline('translate-inline-trig', '<?php echo $coreHelper->jsQuoteEscape($ajaxUrl) ?>', '<?php
+        echo $coreHelper->jsQuoteEscape(Mage::getDesign()->getArea()) ?>', '<?php
+        echo $coreHelper->jsQuoteEscape($formKey) ?>');
 </script>
         <?php
         $html = ob_get_clean();
@@ -541,8 +570,8 @@ class Mage_Core_Model_Translate_Inline
      * Check is a Request contain Json flag
      *
      * @return bool
-     * @deprecated 1.3.2.2
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_3_2_0)]
     public function getIsAjaxRequest()
     {
         return (bool) Mage::app()->getRequest()->getQuery('isAjax');
@@ -553,8 +582,8 @@ class Mage_Core_Model_Translate_Inline
      *
      * @param  bool  $flag
      * @return $this
-     * @deprecated 1.3.2.2
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_3_2_0)]
     public function setIsAjaxRequest($flag)
     {
         Mage::app()->getRequest()->setQuery('isAjax', (int) (bool) $flag);

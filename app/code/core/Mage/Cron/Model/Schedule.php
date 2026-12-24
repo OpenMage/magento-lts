@@ -106,7 +106,7 @@ class Mage_Cron_Model_Schedule extends Mage_Core_Model_Abstract
 
         if ($match) {
             $this->setCreatedAt(date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT));
-            $this->setScheduledAt(Carbon::createFromTimestamp((int) $time)->format('Y-m-d H:i:00'));
+            $this->setScheduledAt(Carbon::createFromTimestamp((int) $time, 'UTC')->format('Y-m-d H:i:00'));
         }
 
         return $match;
@@ -127,13 +127,7 @@ class Mage_Cron_Model_Schedule extends Mage_Core_Model_Abstract
 
         // handle multiple options
         if (str_contains($expr, ',')) {
-            foreach (explode(',', $expr) as $value) {
-                if ($this->matchCronExpression($value, $num)) {
-                    return true;
-                }
-            }
-
-            return false;
+            return array_any(explode(',', $expr), fn($value) => $this->matchCronExpression($value, $num));
         }
 
         // handle modulus

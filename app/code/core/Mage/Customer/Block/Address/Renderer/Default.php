@@ -43,7 +43,7 @@ class Mage_Customer_Block_Address_Renderer_Default extends Mage_Core_Block_Abstr
     }
 
     /**
-     * @return string
+     * @return null|string
      */
     public function getFormat(?Mage_Customer_Model_Address_Abstract $address = null)
     {
@@ -120,19 +120,18 @@ class Mage_Customer_Block_Address_Renderer_Default extends Mage_Core_Block_Abstr
 
     /**
      * Get address template data without url and js code
-     * @param  string $data
+     * @param  null|string $data
      * @return string
      */
     protected function _prepareAddressTemplateData($data)
     {
-        $result = '';
-        if (is_string($data)) {
-            $urlRegExp = "@(https?://([-\w\.]+[-\w])+(:\d+)?(/([\w/_\.#-]*(\?\S+)?[^\.\s])?)?)@";
-            /** @var Mage_Core_Model_Input_Filter_MaliciousCode $maliciousCodeFilter */
-            $maliciousCodeFilter = Mage::getSingleton('core/input_filter_maliciousCode');
-            $result = preg_replace($urlRegExp, ' ', $maliciousCodeFilter->filter($data));
+        if (!is_string($data)) {
+            return '';
         }
 
-        return $result;
+        $urlRegExp = "@(https?://([-\w\.]+[-\w])+(:\d+)?(/([\w/_\.#-]*(\?\S+)?[^\.\s])?)?)@";
+        /** @var Mage_Core_Model_Input_Filter_MaliciousCode $maliciousCodeFilter */
+        $maliciousCodeFilter = Mage::getSingleton('core/input_filter_maliciousCode');
+        return preg_replace($urlRegExp, ' ', $maliciousCodeFilter->filter($data)) ?? '';
     }
 }

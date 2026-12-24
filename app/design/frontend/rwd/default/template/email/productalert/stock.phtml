@@ -10,25 +10,31 @@
  * @var Mage_ProductAlert_Block_Email_Stock $this
  */
 ?>
-<?php if ($products = $this->getProducts()): ?>
+<?php if (!$this->isProductsEmpty()): ?>
 <p><?php echo $this->__('You are receiving this notification because you subscribed to receive alerts when the following products are back in stock:') ?></p>
 <table>
-<?php foreach ($products as $product): ?>
+<?php foreach ($this->getProducts() as $product): ?>
     <tr>
-        <td><a href="<?php echo $product->getProductUrl() ?>" title="<?php echo $this->escapeHtml($product->getName()) ?>"><img src="<?php echo $this->helper('catalog/image')->init($product, 'thumbnail')->resize(75, 75) ?>" border="0" align="left" height="75" width="75" alt="<?php echo $this->escapeHtml($product->getName()) ?>" /></a></td>
+        <?php
+            /** @var string $productName */
+            $productName = $product->getName();
+            /** @var int $productId */
+            $productId = $product->getId();
+        ?>
+        <td><a href="<?php echo $product->getProductUrl() ?>" title="<?php echo $this->escapeHtml($productName) ?>"><img src="<?php echo $this->helper('catalog/image')->init($product, 'thumbnail')->resize(75, 75) ?>" border="0" align="left" height="75" width="75" alt="<?php echo $this->escapeHtml($productName) ?>" /></a></td>
         <td>
-            <p><a href="<?php echo $product->getProductUrl() ?>"><strong><?php echo $this->escapeHtml($product->getName()) ?></strong></a></p>
+            <p><a href="<?php echo $product->getProductUrl() ?>"><strong><?php echo $this->escapeHtml($productName) ?></strong></a></p>
             <?php $shortDescription = $this->_getFilteredProductShortDescription($product) ?>
-            <?php if ($shortDescription): ?>
+            <?php if ($shortDescription !== ''): ?>
                 <p><small><?php echo $shortDescription ?></small></p>
             <?php endif ?>
-            <p><?php if ($product->getPrice() != $product->getFinalPrice()): ?>
+            <p><?php if (abs($product->getPrice() - $product->getFinalPrice()) > 0.001): ?>
                 <?php echo $this->__('Regular Price:') ?> <strong style="text-decoration:line-through;"><?php echo Mage::helper('core')::currency($product->getPrice()) ?></strong><br />
                 <strong><?php echo $this->__('Special price:') ?> <span style="color:#FF0000;"><?php echo Mage::helper('core')::currency($product->getFinalPrice()) ?></span></strong>
             <?php else: ?>
                 <strong><?php echo $this->__('Price:') ?></strong> <?php echo Mage::helper('core')::currency($product->getPrice()) ?>
             <?php endif ?></p>
-            <p><small><a href="<?php echo $this->getProductUnsubscribeUrl($product->getId()) ?>"><?php echo $this->__('Click here not to receive alerts for this product') ?></a></small></p>
+            <p><small><a href="<?php echo $this->getProductUnsubscribeUrl($productId) ?>"><?php echo $this->__('Click here not to receive alerts for this product') ?></a></small></p>
         </td>
     </tr>
 <?php endforeach ?>

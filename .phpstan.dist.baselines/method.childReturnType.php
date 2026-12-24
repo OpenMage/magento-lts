@@ -47,11 +47,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Page/Menu.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Return type (mixed) of method Mage_Adminhtml_Block_Report_Grid::getExcel() should be covariant with return type (string) of method Mage_Adminhtml_Block_Widget_Grid::getExcel()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Grid.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Return type (Mage_Adminhtml_Block_Report_Grid_Abstract) of method Mage_Adminhtml_Block_Report_Grid_Abstract::addColumn() should be covariant with return type ($this(Mage_Adminhtml_Block_Widget_Grid)) of method Mage_Adminhtml_Block_Widget_Grid::addColumn()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Grid/Abstract.php',
@@ -292,11 +287,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Session.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Return type (void) of method Mage_Api_Model_Session::revalidateCookie() should be compatible with return type ($this(Mage_Core_Model_Session_Abstract_Varien)) of method Mage_Core_Model_Session_Abstract_Varien::revalidateCookie()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Session.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Return type (Mage_Core_Model_Abstract) of method Mage_Api_Model_User::delete() should be covariant with return type ($this(Mage_Core_Model_Abstract)) of method Mage_Core_Model_Abstract::delete()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/User.php',
@@ -342,7 +332,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Wsdl/Config/Element.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Return type (array) of method Mage_Api_Model_Wsdl_Config_Element::getChildren() should be compatible with return type (RecursiveIterator|null) of method SimpleXMLElement::getChildren()',
+    'rawMessage' => 'Return type (array) of method Mage_Api_Model_Wsdl_Config_Element::getChildren() should be compatible with return type (SimpleXMLElement|null) of method SimpleXMLElement::getChildren()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Wsdl/Config/Element.php',
 ];
@@ -1342,11 +1332,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Return type (string|null) of method Mage_Usa_Model_Shipping_Carrier_Abstract::getCarrierCode() should be covariant with return type (string) of method Mage_Shipping_Model_Carrier_Abstract::getCarrierCode()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Return type (array|bool) of method Mage_Usa_Model_Shipping_Carrier_Dhl::getContainerTypes() should be covariant with return type (array<string|void>) of method Mage_Shipping_Model_Carrier_Abstract::getContainerTypes()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl.php',
@@ -1422,34 +1407,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/controllers/IndexController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Return type (array|bool) of method Mage_Cache_Backend_File::_getMetadatas() should be covariant with return type (array|false) of method Zend_Cache_Backend_File::_getMetadatas()',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Cache/Backend/File.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Return type (array|string) of method Mage_Cache_Backend_File::_path() should be covariant with return type (string) of method Zend_Cache_Backend_File::_path()',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Cache/Backend/File.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Return type (bool|string) of method Mage_Cache_Backend_File::load() should be covariant with return type (string|false) of method Zend_Cache_Backend_File::load()',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Mage/Cache/Backend/File.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Return type (bool|string) of method Mage_Cache_Backend_File::load() should be covariant with return type (string|false) of method Zend_Cache_Backend_Interface::load()',
-    'count' => 2,
-    'path' => __DIR__ . '/../lib/Mage/Cache/Backend/File.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Return type (float|string) of method Magento_Db_Adapter_Pdo_Mysql::_quote() should be covariant with return type (string) of method Zend_Db_Adapter_Pdo_Abstract::_quote()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Magento/Db/Adapter/Pdo/Mysql.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Return type (array|false) of method Varien_Cache_Backend_Database::getMetadatas() should be covariant with return type (array) of method Zend_Cache_Backend_ExtendedInterface::getMetadatas()',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Cache/Backend/Database.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Return type (int|true) of method Varien_Cache_Backend_Database::touch() should be covariant with return type (bool) of method Zend_Cache_Backend_ExtendedInterface::touch()',
@@ -1555,11 +1515,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Return type (bool|string) of method Varien_Http_Adapter_Curl::read() should be covariant with return type (string) of method Zend_Http_Client_Adapter_Interface::read()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Return type (array|false) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getMetadatas() should be covariant with return type (array) of method Zend_Cache_Backend_ExtendedInterface::getMetadatas()',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

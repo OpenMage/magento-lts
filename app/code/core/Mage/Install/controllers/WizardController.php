@@ -351,9 +351,13 @@ class Mage_Install_WizardController extends Mage_Install_Controller_Action
         $this->_prepareLayout();
         $this->_initLayoutMessages('install/session');
 
-        $this->getLayout()->getBlock('content')->append(
-            $this->getLayout()->createBlock('install/end', 'install.end'),
-        );
+        $endBlock = $this->getLayout()->createBlock('install/end', 'install.end');
+        if ($endBlock instanceof Mage_Install_Block_End) {
+            // the block shows the key only when it is given one, see Mage_Install_Block_End::getEncryptionKey()
+            $endBlock->setEncryptionKey((string) Mage::getConfig()?->getNode('global/crypt/key'));
+        }
+
+        $this->getLayout()->getBlock('content')->append($endBlock);
         $this->renderLayout();
         Mage::getSingleton('install/session')->clear();
     }

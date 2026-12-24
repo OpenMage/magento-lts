@@ -54,9 +54,7 @@ class Mage_Core_Model_App_Emulation extends Varien_Object
         $area = Mage_Core_Model_App_Area::AREA_FRONTEND,
         $emulateStoreInlineTranslation = false
     ) {
-        if (is_null($area)) {
-            $area = Mage_Core_Model_App_Area::AREA_FRONTEND;
-        }
+        $area ??= Mage_Core_Model_App_Area::AREA_FRONTEND;
 
         if ($emulateStoreInlineTranslation) {
             $initialTranslateInline = $this->_emulateInlineTranslation($storeId, $area);
@@ -219,8 +217,9 @@ class Mage_Core_Model_App_Emulation extends Varien_Object
         $currentLocaleCode = $this->_app->getLocale()->getLocaleCode();
         if ($currentLocaleCode != $initialLocaleCode) {
             $this->_app->getLocale()->setLocaleCode($initialLocaleCode);
-            $this->_factory->getSingleton('core/translate')->setLocale($initialLocaleCode)->init($initialArea, true);
         }
+
+        $this->_factory->getSingleton('core/translate')->setLocale($initialLocaleCode)->init($initialArea, true);
 
         return $this;
     }

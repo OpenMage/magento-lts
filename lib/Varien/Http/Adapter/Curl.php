@@ -24,7 +24,7 @@ class Varien_Http_Adapter_Curl implements Zend_Http_Client_Adapter_Interface
     /**
      * Curl handle
      *
-     * @var null|CurlHandle|resource
+     * @var null|CurlHandle
      */
     protected $_resource;
 
@@ -65,7 +65,8 @@ class Varien_Http_Adapter_Curl implements Zend_Http_Client_Adapter_Interface
         $verifyPeer = $this->_config['verifypeer'] ?? 0;
         curl_setopt($this->_getResource(), CURLOPT_SSL_VERIFYPEER, (bool) $verifyPeer);
 
-        $verifyHost = $this->_config['verifyhost'] ?? 0;
+        // unless told otherwise, check the certificate's host name whenever the certificate itself is checked
+        $verifyHost = $this->_config['verifyhost'] ?? ($verifyPeer ? 2 : 0);
         curl_setopt($this->_getResource(), CURLOPT_SSL_VERIFYHOST, $verifyHost);
 
         foreach (array_keys($this->_config) as $param) {
@@ -131,8 +132,8 @@ class Varien_Http_Adapter_Curl implements Zend_Http_Client_Adapter_Interface
      * @param  int                      $port
      * @param  bool                     $secure
      * @return Varien_Http_Adapter_Curl
-     * @deprecated since 1.4.0.0-rc1
      */
+    #[Deprecated(message: 'since 1.4.0.0-rc1')]
     public function connect($host, $port = 80, $secure = false)
     {
         return $this->_applyConfig();
@@ -223,12 +224,16 @@ class Varien_Http_Adapter_Curl implements Zend_Http_Client_Adapter_Interface
     /**
      * Returns a cURL handle on success
      *
-     * @return CurlHandle|resource
+     * @return CurlHandle
      */
     protected function _getResource()
     {
-        if (is_null($this->_resource)) {
-            $this->_resource = curl_init();
+        if ($this->_resource === null) {
+            // curl_init might return false
+            $curl = curl_init();
+            if ($curl !== false) {
+                $this->_resource = $curl;
+            }
         }
 
         return $this->_resource;

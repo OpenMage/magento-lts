@@ -297,9 +297,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
         }
 
         if (is_array($field)) {
-            if ($this->_fieldsToSelect === null) {
-                $this->_fieldsToSelect = $this->_getInitialFieldsToSelect();
-            }
+            $this->_fieldsToSelect ??= $this->_getInitialFieldsToSelect();
 
             foreach ($field as $key => $value) {
                 $this->addFieldToSelect(
@@ -400,9 +398,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
     protected function _init($model, $resourceModel = null)
     {
         $this->setModel($model);
-        if (is_null($resourceModel)) {
-            $resourceModel = $model;
-        }
+        $resourceModel ??= $model;
 
         $this->setResourceModel($resourceModel);
         return $this;
@@ -548,9 +544,9 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
     /**
      * Join table to collection select
      *
-     * @param  array|string|Zend_Db_Expr $table Table name
-     * @param  string                    $cond  Join on this condition
-     * @param  array|string              $cols  The columns to select from the joined table
+     * @param  array|string             $table Table name
+     * @param  string                   $cond  Join on this condition
+     * @param  array|string             $cols  The columns to select from the joined table
      * @return $this
      * @throws Zend_Db_Select_Exception
      */
@@ -566,7 +562,7 @@ abstract class Mage_Core_Model_Resource_Db_Collection_Abstract extends Varien_Da
             $alias = $table;
         }
 
-        if (!isset($this->_joinedTables[$alias])) {
+        if (isset($alias) && !isset($this->_joinedTables[$alias])) {
             $this->getSelect()->join(
                 [$alias => $this->getTable($table)],
                 $cond,

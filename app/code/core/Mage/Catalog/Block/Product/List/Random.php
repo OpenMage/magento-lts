@@ -25,7 +25,7 @@ class Mage_Catalog_Block_Product_List_Random extends Mage_Catalog_Block_Product_
         if (is_null($this->_productCollection)) {
             $collection = Mage::getResourceModel('catalog/product_collection');
             Mage::getModel('catalog/layer')->prepareProductCollection($collection);
-            $collection->getSelect()->order('rand()');
+            $collection->getSelect()->orderRand();
             $collection->addStoreFilter();
             $numProducts = $this->getNumProducts() ? $this->getNumProducts() : 0;
             $collection->setPage(1, $numProducts);

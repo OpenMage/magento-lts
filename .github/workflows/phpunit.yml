@@ -35,7 +35,9 @@ jobs:
       - name: Validate mysql service
         run: |
           echo "Checking mysql service"
-          sudo apt-get install -y mysql-client
+          # The runner image already has the MySQL client. Installing it again can upgrade the image's
+          # mysql-server package, whose setup fails while the service container holds port 3306.
+          if ! command -v mysql >/dev/null; then sudo apt-get install -y --no-upgrade mysql-client; fi
           mysql --host 127.0.0.1 --port ${{ job.services.mysql.ports['3306'] }} -uroot -proot -e "SHOW DATABASES"
 
       - name: Setup PHP
@@ -46,14 +48,14 @@ jobs:
         env:
           COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Get composer cache directory
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
       - name: Cache dependencies
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
@@ -91,7 +93,7 @@ jobs:
           --skip_url_validation 'yes'
 
       - name: Restore result cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: .cache/.phpunit.result.cache
           key: phpunit-result-cache-${{ matrix.php-versions }}-${{ matrix.mysql-version }}-${{ github.run_id }}
@@ -99,10 +101,10 @@ jobs:
             phpunit-result-cache-
 
       - name: Run phpUnit
-        run: php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,Varien
+        run: php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,OpenMage,Varien
 
       - name: Save result cache
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         if: always()
         with:
           path: .cache/.phpunit.result.cache
@@ -116,7 +118,7 @@ jobs:
           files: build/phpunit/logging/*.xml
 
       - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         continue-on-error: true
         if: ${{ (matrix.php-versions == '8.1') && (matrix.mysql-version == '5.7') }}
         with:

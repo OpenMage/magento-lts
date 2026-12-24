@@ -134,6 +134,14 @@
     RewriteRule ^(.*)$ / [R=404,L]
 
 ############################################
+## Prevent serving Composer dependencies, but leave store URLs starting with "vendor/" to index.php
+
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d [OR]
+    RewriteCond %{REQUEST_FILENAME} -l
+    RewriteRule ^(vendor|vendor-bin)(/|$) - [R=404,L,NC]
+
+############################################
 ## uncomment next line to enable light API calls processing
 
 #    RewriteRule ^api/([a-z][0-9a-z_]+)/?$ api.php?type=$1 [QSA,L]

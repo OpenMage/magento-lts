@@ -25,33 +25,35 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
 
     public const XML_PATH_PUBLIC_FILES_VALID_PATHS     = 'general/file/public_files_valid_paths';
 
+    /**
+     * Extensions that stay protected whatever general/file/protected_extensions is set to
+     *
+     * The configured list can only add to these. The configuration default is only a default: a
+     * store with its own saved value would otherwise keep an older, shorter list and lose every
+     * extension added to the default later.
+     */
+    public const PROTECTED_FILE_EXTENSIONS_MINIMUM = [
+        'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'pht', 'phar', 'phps',
+        'pl', 'py', 'cgi', 'sh', 'asp', 'aspx', 'jsp', 'htaccess', 'shtml',
+    ];
+
     public const XML_PATH_ENCRYPTION_MODEL             = 'global/helpers/core/encryption_model';
 
     public const XML_PATH_DEV_ALLOW_IPS                = 'dev/restrict/allow_ips';
 
-    /**
-     * @deprecated use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_ENABLED instead
-     */
+    #[Deprecated(message: 'use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_ENABLED instead')]
     public const XML_PATH_DEV_LOG_ENABLED              = Mage_Core_Helper_Log::XML_PATH_DEV_LOG_ENABLED;
 
-    /**
-     * @deprecated use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_ALLOWED_EXTENSIONS instead
-     */
+    #[Deprecated(message: 'use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_ALLOWED_EXTENSIONS instead')]
     public const XML_PATH_DEV_LOG_ALLOWED_EXTENSIONS   = Mage_Core_Helper_Log::XML_PATH_DEV_LOG_ALLOWED_EXTENSIONS;
 
-    /**
-     * @deprecated use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_FILE instead
-     */
+    #[Deprecated(message: 'use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_FILE instead')]
     public const XML_PATH_DEV_LOG_FILE                 = Mage_Core_Helper_Log::XML_PATH_DEV_LOG_FILE;
 
-    /**
-     * @deprecated use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_EXCEPTION_FILE instead
-     */
+    #[Deprecated(message: 'use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_EXCEPTION_FILE instead')]
     public const XML_PATH_DEV_LOG_EXCEPTION_FILE       = Mage_Core_Helper_Log::XML_PATH_DEV_LOG_EXCEPTION_FILE;
 
-    /**
-     * @deprecated use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_MAX_LEVEL instead
-     */
+    #[Deprecated(message: 'use Mage_Core_Helper_Log::XML_PATH_DEV_LOG_MAX_LEVEL instead')]
     public const XML_PATH_DEV_LOG_MAX_LEVEL            = Mage_Core_Helper_Log::XML_PATH_DEV_LOG_MAX_LEVEL;
 
     public const XML_PATH_CACHE_BETA_TYPES             = 'global/cache/betatypes';
@@ -273,11 +275,18 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Decrypt data using application key
      *
+     * Returns an empty string while a template expression is being evaluated: template content is
+     * edited by admin roles that may not see secrets, and no template needs to decrypt anything.
+     *
      * @param  string $data
      * @return string
      */
     public function decrypt($data)
     {
+        if (Varien_Filter_Template::isProcessingVariable()) {
+            return '';
+        }
+
         if (!Mage::isInstalled()) {
             return $data;
         }
@@ -301,9 +310,7 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
      */
     public function getRandomString($len, $chars = null)
     {
-        if (is_null($chars)) {
-            $chars = self::CHARS_LOWERS . self::CHARS_UPPERS . self::CHARS_DIGITS;
-        }
+        $chars ??= self::CHARS_LOWERS . self::CHARS_UPPERS . self::CHARS_DIGITS;
 
         for ($i = 0, $str = '', $lc = strlen($chars) - 1; $i < $len; $i++) {
             $str .= $chars[random_int(0, $lc)];
@@ -388,7 +395,9 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     {
         static $replacements;
 
-        if (empty($replacements[$german])) {
+        $arrayKey = $german ? 'true' : 'false';
+
+        if (empty($replacements[$arrayKey])) {
             $subst = [
                 // single ISO-8859-1 letters
                 192 => 'A', 193 => 'A', 194 => 'A', 195 => 'A', 196 => 'A', 197 => 'A', 199 => 'C',
@@ -420,9 +429,9 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
                 ] + $subst;
             }
 
-            $replacements[$german] = [];
+            $replacements[$arrayKey] = [];
             foreach ($subst as $key => $value) {
-                $replacements[$german][$key < 256 ? chr($key) : '&#' . $key . ';'] = $value;
+                $replacements[$arrayKey][$key < 256 ? chr($key) : '&#' . $key . ';'] = $value;
             }
         }
 
@@ -433,31 +442,46 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
         }
 
         // Replace
-        $string = strtr($string, $replacements[$german]);
+        $string = strtr($string, $replacements[$arrayKey]);
 
         return $string;
     }
 
     /**
+     * Whether the client may use the developer features (Developer Client Restrictions › Allowed IPs)
+     *
+     * With an empty setting every client is allowed. Otherwise only the client address, as returned by
+     * Mage_Core_Helper_Http::getRemoteAddr(), is compared with the list. The Host header is chosen by the
+     * client and is never compared. Addresses are compared with Mage_Core_Helper_Network::getComparableAddress(),
+     * so different spellings of the same IPv6 address, and an IPv4 address written as an IPv4-mapped IPv6
+     * address, match. A client whose address is missing or is not an IP address is refused, and so is every
+     * client when the setting is not empty but lists no address.
+     *
      * @param  ConfigStoreId $storeId
      * @return bool
      */
     public function isDevAllowed($storeId = null)
     {
-        $allow = true;
+        $allowedIps = trim((string) Mage::getStoreConfig(self::XML_PATH_DEV_ALLOW_IPS, $storeId));
+        if ($allowedIps === '') {
+            return true;
+        }
 
-        $allowedIps = Mage::getStoreConfig(self::XML_PATH_DEV_ALLOW_IPS, $storeId);
-        $remoteAddr = Mage::helper('core/http')->getRemoteAddr();
-        if (!empty($allowedIps) && !empty($remoteAddr)) {
-            $allowedIps = preg_split('#\s*,\s*#', $allowedIps, -1, PREG_SPLIT_NO_EMPTY);
-            if (!in_array($remoteAddr, $allowedIps, true)
-                && !in_array(Mage::helper('core/http')->getHttpHost(), $allowedIps, true)
-            ) {
-                $allow = false;
+        /** @var Mage_Core_Helper_Network $network */
+        $network = Mage::helper('core/network');
+        $remoteAddr = $network->getComparableAddress((string) Mage::helper('core/http')->getRemoteAddr());
+        if ($remoteAddr === null) {
+            return false;
+        }
+
+        $allowedIps = preg_split('#\s*,\s*#', $allowedIps, -1, PREG_SPLIT_NO_EMPTY);
+        foreach (is_array($allowedIps) ? $allowedIps : [] as $allowedIp) {
+            if ($network->getComparableAddress($allowedIp) === $remoteAddr) {
+                return true;
             }
         }
 
-        return $allow;
+        return false;
     }
 
     /**
@@ -768,34 +792,31 @@ XML;
      */
     public function jsonDecode($encodedValue, $objectDecodeType = Zend_Json::TYPE_ARRAY)
     {
-        switch (true) {
-            case ($encodedValue === null):
-                $encodedValue = 'null';
-                break;
-            case ($encodedValue === true):
-                $encodedValue = 'true';
-                break;
-            case ($encodedValue === false):
-                $encodedValue = 'false';
-                break;
-            case ($encodedValue === ''):
-                $encodedValue = '""';
-                break;
-            default:
-                // do nothing
-        }
+        $encodedValue = match ($encodedValue) {
+            null => 'null',
+            true => 'true',
+            false => 'false',
+            '' => '""',
+            default => $encodedValue
+        };
 
         return Zend_Json::decode($encodedValue, $objectDecodeType);
     }
 
     /**
-     * Generate a hash from unique ID
+     * Generate a random hash, optionally prefixed
+     *
+     * Uses a cryptographically secure RNG (random_bytes) so the result is safe
+     * for security-sensitive tokens (password-reset links, wishlist sharing
+     * codes, newsletter confirmation keys). Output shape is unchanged: the
+     * prefix followed by 32 hexadecimal characters.
+     *
      * @param  string $prefix
      * @return string
      */
     public function uniqHash($prefix = '')
     {
-        return $prefix . md5(uniqid(microtime() . mt_rand(), true));
+        return $prefix . bin2hex(random_bytes(16));
     }
 
     /**
@@ -919,12 +940,55 @@ XML;
     /**
      * Return list with protected file extensions
      *
+     * The configured list (an array of nodes, or a comma separated string when a store has saved
+     * its own value) is returned in the same form, extended by PROTECTED_FILE_EXTENSIONS_MINIMUM.
+     *
      * @param  int|Mage_Core_Model_Store|string $store
-     * @return array
+     * @return array|string
      */
     public function getProtectedFileExtensions($store = null)
     {
-        return Mage::getStoreConfig(self::XML_PATH_PROTECTED_FILE_EXTENSIONS, $store);
+        return $this->_addMinimumProtectedFileExtensions(
+            Mage::getStoreConfig(self::XML_PATH_PROTECTED_FILE_EXTENSIONS, $store),
+        );
+    }
+
+    /**
+     * Add the PROTECTED_FILE_EXTENSIONS_MINIMUM entries missing from a configured extension list
+     *
+     * @param  mixed                           $extensions array of extension nodes or comma separated string
+     * @return array<int|string, mixed>|string
+     */
+    protected function _addMinimumProtectedFileExtensions($extensions)
+    {
+        $configured = [];
+        foreach (is_string($extensions) ? explode(',', $extensions) : (array) $extensions as $extension) {
+            if (is_scalar($extension)) {
+                $configured[] = strtolower(trim((string) $extension));
+            }
+        }
+
+        $missing = array_values(array_diff(self::PROTECTED_FILE_EXTENSIONS_MINIMUM, $configured));
+        if ($missing === []) {
+            return $extensions;
+        }
+
+        if (is_string($extensions)) {
+            return trim($extensions) === ''
+                ? implode(',', $missing)
+                : $extensions . ',' . implode(',', $missing);
+        }
+
+        $extensions = is_array($extensions) ? $extensions : [];
+        foreach ($missing as $extension) {
+            if (isset($extensions[$extension])) {
+                $extensions[] = $extension;
+            } else {
+                $extensions[$extension] = $extension;
+            }
+        }
+
+        return $extensions;
     }
 
     /**

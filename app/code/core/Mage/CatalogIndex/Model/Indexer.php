@@ -630,7 +630,6 @@ class Mage_CatalogIndex_Model_Indexer extends Mage_Core_Model_Abstract
                         }
 
                         if (is_array($values[$code])) {
-                            $rateConversion = 1;
                             $filter[$code]->distinct(true);
 
                             if (isset($values[$code]['from']) && isset($values[$code]['to'])) {
@@ -764,8 +763,8 @@ class Mage_CatalogIndex_Model_Indexer extends Mage_Core_Model_Abstract
      *
      * @param  Mage_Catalog_Model_Resource_Product_Collection $collection
      * @return $this
-     * @deprecated
      */
+    #[Deprecated]
     protected function _addFilterableAttributesToCollection($collection)
     {
         $attributeCodes = $this->_getIndexableAttributeCodes();

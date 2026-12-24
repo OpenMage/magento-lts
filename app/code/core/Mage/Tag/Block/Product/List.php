@@ -86,6 +86,11 @@ class Mage_Tag_Block_Product_List extends Mage_Core_Block_Template
     }
 
     /**
+     * URL of the "Add Your Tags" form
+     *
+     * It carries the session form key, which the tag controller requires, in the URL path, so the key is kept
+     * when the form is submitted with GET.
+     *
      * @return string
      */
     public function getFormAction()
@@ -93,6 +98,7 @@ class Mage_Tag_Block_Product_List extends Mage_Core_Block_Template
         return Mage::getUrl('tag/index/save', [
             'product' => $this->getProductId(),
             Mage_Core_Controller_Front_Action::PARAM_NAME_URL_ENCODED => Mage::helper('core/url')->getEncodedUrl(),
+            Mage_Core_Model_Url::FORM_KEY => $this->getFormKey(),
             '_secure' => $this->_isSecure(),
         ]);
     }
@@ -128,9 +134,7 @@ class Mage_Tag_Block_Product_List extends Mage_Core_Block_Template
      */
     public function getUniqueHtmlId($prefix = '')
     {
-        if (is_null($this->_uniqueHtmlId)) {
-            $this->_uniqueHtmlId = Mage::helper('core/data')->uniqHash($prefix);
-        }
+        $this->_uniqueHtmlId ??= Mage::helper('core/data')->uniqHash($prefix);
 
         return $this->_uniqueHtmlId;
     }

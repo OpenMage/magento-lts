@@ -18,7 +18,22 @@ class Mage_Api2_Adminhtml_Api2_AttributeController extends Mage_Adminhtml_Contro
      * ACL resource
      * @see Mage_Adminhtml_Controller_Action::_isAllowed()
      */
-    public const ADMIN_RESOURCE = 'system/api';
+    public const ADMIN_RESOURCE = 'system/api/rest_attributes';
+
+    /**
+     * @inheritDoc
+     */
+    #[Override]
+    protected function _isAllowed(): bool
+    {
+        $action = strtolower($this->getRequest()->getActionName());
+        $aclPath = match ($action) {
+            'save' => self::ADMIN_RESOURCE . '/edit',
+            default => self::ADMIN_RESOURCE,
+        };
+
+        return Mage::getSingleton('admin/session')->isAllowed($aclPath);
+    }
 
     /**
      * Controller pre-dispatch method
@@ -44,7 +59,7 @@ class Mage_Api2_Adminhtml_Api2_AttributeController extends Mage_Adminhtml_Contro
 
         $this->loadLayout()->_setActiveMenu('system/api/rest_attributes');
 
-        $this->_addBreadcrumb($this->__('Web services'), $this->__('Web services'))
+        $this->_addBreadcrumb($this->__('Web Services'), $this->__('Web Services'))
             ->_addBreadcrumb($this->__('REST Attributes'), $this->__('REST Attributes'))
             ->_addBreadcrumb($this->__('Attributes'), $this->__('Attributes'));
 
@@ -90,9 +105,10 @@ class Mage_Api2_Adminhtml_Api2_AttributeController extends Mage_Adminhtml_Contro
 
         $type = $request->getParam('type');
 
-        if (!$type) {
+        $userTypes = Mage_Api2_Model_Auth_User::getUserTypes();
+        if (!is_string($type) || !isset($userTypes[$type])) {
             $this->_getSession()->addError(
-                $this->__('User type "%s" no longer exists', $type),
+                $this->__('User type "%s" not found.', is_string($type) ? $type : ''),
             );
             $this->_redirect('*/*/');
             return;
@@ -107,6 +123,13 @@ class Mage_Api2_Adminhtml_Api2_AttributeController extends Mage_Adminhtml_Contro
                 ['type' => Mage_Api2_Model_Acl_Global_Rule_Tree::TYPE_ATTRIBUTE],
             );
 
+            /** @var Mage_Api2_Model_Acl_Filter_Attribute_ResourcePermission $permissions */
+            $permissions = Mage::getModel('api2/acl_filter_attribute_resourcePermission');
+            $postResources = $this->filterPostResources(
+                $ruleTree->getPostResources(),
+                $permissions->setFilterValue($type)->getResourcesPermissions(),
+            );
+
             /** @var Mage_Api2_Model_Acl_Filter_Attribute $attribute */
             $attribute = Mage::getModel('api2/acl_filter_attribute');
 
@@ -118,7 +141,7 @@ class Mage_Api2_Adminhtml_Api2_AttributeController extends Mage_Adminhtml_Contro
                 $model->delete();
             }
 
-            foreach ($ruleTree->getPostResources() as $resourceId => $operations) {
+            foreach ($postResources as $resourceId => $operations) {
                 if (Mage_Api2_Model_Acl_Global_Rule::RESOURCE_ALL === $resourceId) {
                     $attribute->setUserType($type)
                         ->setResourceId($resourceId)
@@ -145,5 +168,43 @@ class Mage_Api2_Adminhtml_Api2_AttributeController extends Mage_Adminhtml_Contro
         }
 
         $this->_redirect('*/*/edit', ['type' => $type]);
+    }
+
+    /**
+     * Keep only the resources, operations and attributes that the edit page offers the user type
+     *
+     * Stored rules then match the page: attributes it does not offer (such as admin-only product attributes for
+     * guests) are not saved. The REST ACL filter also ignores attributes that are not offered, for rules saved
+     * before this check.
+     *
+     * @param  array<array-key, mixed>                                     $postResources see Mage_Api2_Model_Acl_Global_Rule_Tree::getPostResources()
+     * @param  array<array-key, mixed>                                     $permissions   see Mage_Api2_Model_Acl_Filter_Attribute_ResourcePermission::getResourcesPermissions()
+     * @return array<array-key, array<array-key, array<array-key, mixed>>> resource => operation => attribute code => value,
+     *                                                                     and an empty "all" resource when all are allowed
+     */
+    protected function filterPostResources(array $postResources, array $permissions): array
+    {
+        $resources = [];
+        foreach ($postResources as $resourceId => $operations) {
+            if (Mage_Api2_Model_Acl_Global_Rule::RESOURCE_ALL === $resourceId) {
+                $resources[$resourceId] = [];
+                continue;
+            }
+
+            if (!is_array($operations)) {
+                continue;
+            }
+
+            foreach ($operations as $operation => $attributes) {
+                $offered = $permissions[$resourceId]['operations'][$operation]['attributes'] ?? null;
+                if (!is_array($offered) || !is_array($attributes)) {
+                    continue;
+                }
+
+                $resources[$resourceId][$operation] = array_intersect_key($attributes, $offered);
+            }
+        }
+
+        return $resources;
     }
 }

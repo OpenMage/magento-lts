@@ -23,6 +23,8 @@ class Mage_Adminhtml_Helper_Dashboard_Data extends Mage_Core_Helper_Data
 
     public const XML_PATH_CHART_TYPE    = 'admin/dashboard/chart_type';
 
+    public const DEFAULT_CHART_TYPE     = 'bar';
+
     protected $_moduleName = 'Mage_Adminhtml';
 
     protected $_locale = null;
@@ -88,16 +90,23 @@ class Mage_Adminhtml_Helper_Dashboard_Data extends Mage_Core_Helper_Data
      *
      * @param  string $data
      * @return string
-     * @deprecated
      */
+    #[Deprecated]
     public function getChartDataHash($data)
     {
         $secret = (string) Mage::getConfig()->getNode(Mage_Core_Model_App::XML_PATH_INSTALL_DATE);
         return md5($data . $secret);
     }
 
+    /**
+     * Configured chart type, or the default type when the stored value is not one of the chart type options
+     */
     public function getChartType(): string
     {
-        return Mage::getStoreConfig(self::XML_PATH_CHART_TYPE);
+        $type = (string) Mage::getStoreConfig(self::XML_PATH_CHART_TYPE);
+        /** @var Mage_Adminhtml_Model_System_Config_Source_Dashboard_Chart_Type $source */
+        $source = Mage::getModel('adminhtml/system_config_source_dashboard_chart_type');
+
+        return array_key_exists($type, $source->toArray()) ? $type : self::DEFAULT_CHART_TYPE;
     }
 }

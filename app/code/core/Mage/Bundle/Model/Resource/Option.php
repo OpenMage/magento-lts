@@ -23,6 +23,56 @@ class Mage_Bundle_Model_Resource_Option extends Mage_Core_Model_Resource_Db_Abst
     }
 
     /**
+     * Refuse to save an existing bundle option under another product
+     *
+     * Saving a option model that has an id updates that option, so a parent_id other than the option's own
+     * would move another product's option.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeSave(Mage_Core_Model_Abstract $object)
+    {
+        if ($object->getId() !== null && $object->hasData('parent_id')) {
+            $parentIds = $this->getParentIdsByOptionIds([$object->getId()]);
+            $parentId = reset($parentIds);
+            if ($parentId !== false && $parentId !== (int) $object->getData('parent_id')) {
+                Mage::throwException(
+                    Mage::helper('bundle')->__('The bundle option with ID "%s" belongs to another product.', $object->getId()),
+                );
+            }
+        }
+
+        parent::_beforeSave($object);
+        return $this;
+    }
+
+    /**
+     * Get the bundle product of each existing option
+     *
+     * Ids are compared as integers, as MySQL compares a string with the integer id column. Reads from the
+     * write connection, so the result is that of the current transaction.
+     *
+     * @param  array<mixed>    $optionIds values that are not scalar are skipped
+     * @return array<int, int> bundle product id by option id, for the options that exist
+     */
+    public function getParentIdsByOptionIds(array $optionIds)
+    {
+        $optionIds = array_values(array_unique(array_map(intval(...), array_filter($optionIds, is_scalar(...)))));
+        if ($optionIds === []) {
+            return [];
+        }
+
+        $adapter = $this->_getWriteAdapter();
+        $select = $adapter->select()
+            ->from($this->getMainTable(), ['option_id', 'parent_id'])
+            ->where('option_id IN (?)', $optionIds);
+
+        return array_map(intval(...), $adapter->fetchPairs($select));
+    }
+
+    /**
      * @return $this
      */
     #[Override]

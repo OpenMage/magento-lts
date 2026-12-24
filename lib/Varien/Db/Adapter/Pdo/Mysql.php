@@ -528,7 +528,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
 
             // Detect implicit rollback - MySQL SQLSTATE: ER_LOCK_WAIT_TIMEOUT or ER_LOCK_DEADLOCK
             if ($this->_transactionLevel > 0
-                && $exception->getPrevious() && isset($exception->getPrevious()->errorInfo[1])
+                && $exception->getPrevious() instanceof Throwable && isset($exception->getPrevious()->errorInfo[1])
                 && in_array($exception->getPrevious()->errorInfo[1], [1205, 1213], true)
             ) {
                 if ($this->_debug) {
@@ -844,8 +844,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @param  string                           $schemaName
      * @return bool|Zend_Db_Statement_Interface
      * @throws Throwable
-     *@deprecated since 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function dropKey($tableName, $keyName, $schemaName = null)
     {
         return $this->dropIndex($tableName, $keyName, $schemaName);
@@ -911,8 +911,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @param  bool                                                       $purge
      * @return PDOStatement|Zend_Db_Statement|Zend_Db_Statement_Interface
      * @throws Throwable
-     * @deprecated since 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function addConstraint(
         $fkName,
         $tableName,
@@ -1164,8 +1164,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @param  string               $schemaName
      * @return array
      * @throws Zend_Cache_Exception
-     * @deprecated use getIndexList()
      */
+    #[Deprecated(message: 'use getIndexList()')]
     public function getKeyList($tableName, $schemaName = null)
     {
         $keyList   = [];
@@ -1438,8 +1438,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @param  string                      $schemaName
      * @return Zend_Db_Statement_Interface
      * @throws Zend_Db_Exception
-     * @deprecated since 1.5.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     public function addKey($tableName, $indexName, $fields, $indexType = 'index', $schemaName = null)
     {
         return $this->addIndex($tableName, $indexName, $fields, $indexType, $schemaName);
@@ -1462,7 +1462,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             $where[] = $this->quoteInto($field . '=?', $ids[$index++]);
         }
 
-        if (!$where) {
+        if ($where === []) {
             return $this;
         }
 
@@ -1778,7 +1778,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     {
         $matches = [];
         if (preg_match('/^((?:var)?binary)\((\d+)\)/', $tableColumnInfo['DATA_TYPE'], $matches)) {
-            [$fieldFullDescription, $fieldType, $fieldLength] = $matches;
+            [, $fieldType, $fieldLength] = $matches;
             $tableColumnInfo['DATA_TYPE'] = $fieldType;
             $tableColumnInfo['LENGTH'] = $fieldLength;
         }
@@ -2025,8 +2025,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * @param  string $tableName
      * @param  string $schemaName
      * @return $this
-     * @deprecated since 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function truncate($tableName, $schemaName = null)
     {
         return $this->truncateTable($tableName, $schemaName);
@@ -2165,7 +2165,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         }
 
         $insertSql = $this->_getInsertSqlQuery($table, $cols, $values);
-        if ($updateFields) {
+        if ($updateFields !== []) {
             $insertSql .= ' ON DUPLICATE KEY UPDATE ' . implode(', ', $updateFields);
         }
 
@@ -2571,9 +2571,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         $cIdentity  = false;
 
         // detect and validate column type
-        if ($ddlType === null) {
-            $ddlType = $this->_getDdlType($options);
-        }
+        $ddlType ??= $this->_getDdlType($options);
 
         if (empty($ddlType) || !isset($this->_ddlColumnTypes[$ddlType])) {
             throw new Zend_Db_Exception('Invalid column definition data');
@@ -3113,9 +3111,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         $query = '';
         if (is_array($condition)) {
             $key = key(array_intersect_key($condition, $conditionKeyMap));
-            if (is_null($key)) {
-                $key = '';
-            }
+            $key ??= '';
 
             if (isset($condition['from']) || isset($condition['to'])) {
                 if (isset($condition['from'])) {
@@ -3153,7 +3149,11 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     /**
      * Prepare Sql condition
      *
-     * @param  string $text      Condition value
+     * The field name and the quoted value are substituted in a single pass, so neither inserted
+     * text is scanned again: a value containing "{{fieldName}}" stays inside its string literal,
+     * and a "?" inside the field name is not replaced by the value.
+     *
+     * @param  string $text      Condition template with "{{fieldName}}" and at most one "?"
      * @param  mixed  $value
      * @param  string $fieldName
      * @return string
@@ -3161,8 +3161,10 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     protected function _prepareQuotedSqlCondition($text, $value, $fieldName)
     {
         $value = is_string($value) ? str_replace("\0", '', $value) : $value;
-        $sql = $this->quoteInto($text, $value);
-        return str_replace('{{fieldName}}', (string) $fieldName, $sql);
+        return strtr($text, [
+            '{{fieldName}}' => (string) $fieldName,
+            '?'             => $this->quoteInto('?', $value),
+        ]);
     }
 
     /**
@@ -3689,7 +3691,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         }
 
         $query = sprintf('%s INTO %s', $query, $this->quoteIdentifier($table));
-        if ($fields) {
+        if ($fields !== []) {
             $columns = array_map($this->quoteIdentifier(...), $fields);
             $query = sprintf('%s (%s)', $query, implode(', ', $columns));
         }
@@ -3697,7 +3699,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         $query = sprintf('%s %s', $query, $select->assemble());
 
         if ($mode == self::INSERT_ON_DUPLICATE) {
-            if (!$fields) {
+            if ($fields === []) {
                 $describe = $this->describeTable($table);
                 foreach ($describe as $column) {
                     if ($column['PRIMARY'] === false) {
@@ -3730,7 +3732,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
                 }
             }
 
-            if ($update) {
+            if ($update !== []) {
                 $query = sprintf('%s ON DUPLICATE KEY UPDATE %s', $query, implode(', ', $update));
             }
         }
@@ -3866,7 +3868,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             $joinConds[] = $join;
         }
 
-        if ($joinConds) {
+        if ($joinConds !== []) {
             $query = sprintf("%s\n%s", $query, implode("\n", $joinConds));
         }
 
@@ -3885,7 +3887,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
             $columns[] = sprintf('%s = %s', $this->quoteIdentifier([$tableAlias, $alias]), $column);
         }
 
-        if (!$columns) {
+        if ($columns === []) {
             throw new Varien_Db_Exception('The columns for UPDATE statement are not defined');
         }
 
@@ -4152,8 +4154,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      * or specific date supported by all RDBMS.
      *
      * @return string
-     * @deprecated after 1.5.1.0
      */
+    #[Deprecated(message: 'after 1.5.1.0')]
     public function getSuggestedZeroDate()
     {
         return '0000-00-00 00:00:00';
@@ -4164,8 +4166,8 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
      *
      * @param  string $fkName
      * @return string
-     * @deprecated after 1.6.0.0
      */
+    #[Deprecated(message: 'after 1.6.0.0')]
     protected function _getForeignKeyName($fkName)
     {
         if (!str_starts_with($fkName, 'FK_')) {

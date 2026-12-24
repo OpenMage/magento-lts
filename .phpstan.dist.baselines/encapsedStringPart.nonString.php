@@ -11,10 +11,5 @@ $ignoreErrors[] = [
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/File/Validator/AvailablePath.php',
 ];
-$ignoreErrors[] = [
-    'rawMessage' => 'Part $this->jsQuoteEscape($accountId) (array<string>|string) of encapsed string cannot be cast to string.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/GoogleAnalytics/Block/Ga.php',
-];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

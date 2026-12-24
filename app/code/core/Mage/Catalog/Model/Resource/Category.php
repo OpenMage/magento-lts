@@ -928,7 +928,7 @@ class Mage_Catalog_Model_Resource_Category extends Mage_Catalog_Model_Resource_A
             $select = $adapter->select()
                 ->from($table, 'position')
                 ->where('entity_id = :entity_id');
-            $position = $adapter->fetchOne($select, ['entity_id' => $afterCategoryId]);
+            $position = (int) $adapter->fetchOne($select, ['entity_id' => $afterCategoryId]);
 
             $bind = [
                 'position' => new Zend_Db_Expr($positionField . ' + 1'),
@@ -952,7 +952,7 @@ class Mage_Catalog_Model_Resource_Category extends Mage_Catalog_Model_Resource_A
             $select = $adapter->select()
                 ->from($table, ['position' => new Zend_Db_Expr('MIN(' . $positionField . ')')])
                 ->where('parent_id = :parent_id');
-            $position = $adapter->fetchOne($select, ['parent_id' => $newParent->getId()]);
+            $position = (int) $adapter->fetchOne($select, ['parent_id' => $newParent->getId()]);
         }
 
         ++$position;

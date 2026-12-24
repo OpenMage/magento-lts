@@ -91,7 +91,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Sorted children list
      *
-     * @var array
+     * @var array<int, string>
      */
     protected $_sortedChildren = [];
 
@@ -165,7 +165,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Array of block sort priority instructions
      *
-     * @var array
+     * @var array<string, list{string, bool, bool}>
      */
     protected $_sortInstructions = [];
 
@@ -728,7 +728,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
         } else {
             $key = array_search($siblingName, $this->_sortedChildren);
             if ($key !== false) {
-                if ($after) {
+                if ($after && is_int($key)) {
                     $key++;
                 }
 
@@ -753,8 +753,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     public function sortChildren($force = false)
     {
-        foreach ($this->_sortInstructions as $name => $list) {
-            [$siblingName, $after, $exists] = $list;
+        foreach ($this->_sortInstructions as $name => [$siblingName, $after, $exists]) {
             if ($exists && !$force) {
                 continue;
             }
@@ -763,17 +762,13 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
 
             $index = array_search($name, $this->_sortedChildren);
             $siblingKey = array_search($siblingName, $this->_sortedChildren);
-            if ($index === false) {
-                continue;
-            }
-
-            if ($siblingKey === false) {
+            if ($index === false || $siblingKey === false) {
                 continue;
             }
 
             if ($after) {
                 // insert after block
-                if ($index == $siblingKey + 1) {
+                if ((int) $index === ((int) $siblingKey) + 1) {
                     continue;
                 }
 
@@ -783,7 +778,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
                 array_splice($this->_sortedChildren, $siblingKey + 1, 0, [$name]);
             } else {
                 // insert before block
-                if ($index == $siblingKey - 1) {
+                if ((int) $index === ((int) $siblingKey) - 1) {
                     continue;
                 }
 
@@ -817,9 +812,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     public function addToChildGroup($groupName, Mage_Core_Block_Abstract $child)
     {
-        if (!isset($this->_childGroups[$groupName])) {
-            $this->_childGroups[$groupName] = [];
-        }
+        $this->_childGroups[$groupName] ??= [];
 
         if (!in_array($child->getBlockAlias(), $this->_childGroups[$groupName])) {
             $this->_childGroups[$groupName][] = $child->getBlockAlias();
@@ -1280,6 +1273,17 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     }
 
     /**
+     * Escape a URL for a JavaScript string literal inside an HTML event handler attribute, e.g. onclick="setLocation('...')"
+     *
+     * @param string $quote the quote character that delimits the string literal
+     * @see Mage_Core_Helper_Abstract::escapeUrlForEventHandler()
+     */
+    public function escapeUrlForEventHandler(?string $url, string $quote = "'"): string
+    {
+        return $this->helper('core')->escapeUrlForEventHandler($url, $quote);
+    }
+
+    /**
      * Escape quotes inside html attributes
      * Use $addSlashes = false for escaping js that inside html attribute (onClick, onSubmit etc)
      *
@@ -1295,9 +1299,9 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Escape quotes in java scripts
      *
-     * @param  mixed           $data
-     * @param  string          $quote
-     * @return string|string[]
+     * @param  mixed                                $data
+     * @param  string                               $quote
+     * @return ($data is array ? string[] : string)
      */
     public function jsQuoteEscape($data, $quote = "'")
     {
@@ -1492,8 +1496,8 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
         $cacheData = $this->_getApp()->loadCache($cacheKey);
         if ($cacheData) {
             return str_replace(
-                $this->_getSidPlaceholder($cacheKey),
-                $session->getSessionIdQueryParam() . '=' . $session->getEncryptedSessionId(),
+                [$this->_getSidPlaceholder($cacheKey), $this->_getFormKeyPlaceholder($cacheKey)],
+                [$session->getSessionIdQueryParam() . '=' . $session->getEncryptedSessionId(), $session->getFormKey()],
                 $cacheData,
             );
         }
@@ -1521,6 +1525,8 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
             $this->_getSidPlaceholder($cacheKey),
             $data,
         );
+        // The form key belongs to the visitor who rendered the block; cached HTML must not hand it to others
+        $data = str_replace($session->getFormKey(), $this->_getFormKeyPlaceholder($cacheKey), $data);
 
         $tags = $this->getCacheTags();
 
@@ -1554,11 +1560,22 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     protected function _getSidPlaceholder($cacheKey = null)
     {
-        if (is_null($cacheKey)) {
-            $cacheKey = $this->getCacheKey();
-        }
+        $cacheKey ??= $this->getCacheKey();
 
         return '<!--SID=' . $cacheKey . '-->';
+    }
+
+    /**
+     * Get form key placeholder for cache
+     *
+     * @param  null|string $cacheKey
+     * @return string
+     */
+    protected function _getFormKeyPlaceholder($cacheKey = null)
+    {
+        $cacheKey ??= $this->getCacheKey();
+
+        return '<!--FORM_KEY=' . $cacheKey . '-->';
     }
 
     /**
@@ -1598,9 +1615,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
 
     public function isModuleEnabled(?string $moduleName = null, string $helperAlias = 'core'): bool
     {
-        if ($moduleName === null) {
-            $moduleName = $this->getModuleName();
-        }
+        $moduleName ??= $this->getModuleName();
 
         return Mage::helper($helperAlias)->isModuleEnabled($moduleName);
     }
@@ -1613,9 +1628,7 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
      */
     public function isModuleOutputEnabled(?string $moduleName = null, string $helperAlias = 'core'): bool
     {
-        if ($moduleName === null) {
-            $moduleName = $this->getModuleName();
-        }
+        $moduleName ??= $this->getModuleName();
 
         return Mage::helper($helperAlias)->isModuleOutputEnabled($moduleName);
     }

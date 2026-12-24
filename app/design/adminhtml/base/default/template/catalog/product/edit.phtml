@@ -93,7 +93,7 @@
     }
 
     function openDuplicateDialog(keepImagesUrl, skipImagesUrl) {
-        var html = '<p><?php echo $this->__('This product has images. Do you want to create a duplicate product that includes them?'); ?></p>';
+        var html = '<p><?php echo $this->jsQuoteEscape($this->quoteEscape($this->__('This product has images. Do you want to create a duplicate product that includes them?'))); ?></p>';
 
         function duplicateKeepImages(dialogWindow) {
             dialogWindow.close();
@@ -111,15 +111,15 @@
             closable: true,
             className: "magento",
             windowClassName: "popup-window",
-            title: '<?php echo $this->__('Duplicate Product') ?>',
+            title: '<?php echo $this->jsQuoteEscape($this->quoteEscape($this->__('Duplicate Product'))) ?>',
             recenterAuto: false,
             hideEffect: Element.hide,
             showEffect: Element.show,
             id: "duplicate-product",
             buttonClass: "form-button",
-            okLabel: "<?php echo $this->__('Duplicate with images'); ?>",
+            okLabel: "<?php echo $this->jsQuoteEscape($this->quoteEscape($this->__('Duplicate with images')), '"'); ?>",
             ok: duplicateKeepImages.bind(this),
-            cancelLabel: "<?php echo $this->__('Duplicate without images'); ?>",
+            cancelLabel: "<?php echo $this->jsQuoteEscape($this->quoteEscape($this->__('Duplicate without images')), '"'); ?>",
             cancel: duplicateSkipImages.bind(this),
 
             onShow: function(dialogWindow) {

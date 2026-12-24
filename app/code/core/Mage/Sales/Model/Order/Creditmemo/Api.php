@@ -37,10 +37,10 @@ class Mage_Sales_Model_Order_Creditmemo_Api extends Mage_Sales_Model_Api_Resourc
         $creditmemos = [];
         /** @var Mage_Api_Helper_Data $apiHelper */
         $apiHelper = Mage::helper('api');
-        $filters = $apiHelper->parseFilters($filters, $this->_attributesMap['creditmemo']);
         /** @var Mage_Sales_Model_Order_Creditmemo $creditmemoModel */
         $creditmemoModel = Mage::getModel('sales/order_creditmemo');
         try {
+            $filters = $apiHelper->parseFilters($filters, $this->_attributesMap['creditmemo']);
             $creditMemoCollection = $creditmemoModel->getFilteredCollectionItems($filters);
             foreach ($creditMemoCollection as $creditmemo) {
                 $creditmemos[] = $this->_getAttributes($creditmemo, 'creditmemo');
@@ -57,8 +57,8 @@ class Mage_Sales_Model_Order_Creditmemo_Api extends Mage_Sales_Model_Api_Resourc
      *
      * @param  null|array $filter
      * @return null|array
-     * @deprecated since 1.7.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_7_0_1)]
     protected function _prepareListFilter($filter = null)
     {
         // prepare filter, map field creditmemo_id to entity_id

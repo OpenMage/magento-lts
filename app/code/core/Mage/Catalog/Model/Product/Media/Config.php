@@ -186,6 +186,83 @@ class Mage_Catalog_Model_Product_Media_Config implements Mage_Media_Model_Image_
     }
 
     /**
+     * Check that a stored image value can be joined onto a media directory without leaving it
+     *
+     * Product image attributes, gallery rows and placeholder settings hold a path relative
+     * to the product media directory, such as "/c/a/file.jpg". The value is appended to that
+     * directory and to the image cache directory, so it must not contain a NUL byte or a
+     * parent directory segment (with either slash).
+     *
+     * @param mixed $file
+     */
+    public function isValidFile($file): bool
+    {
+        return is_string($file)
+            && $file !== ''
+            && !str_contains($file, chr(0))
+            && preg_match('#(^|[\\\\/])\.\.($|[\\\\/])#', $file) !== 1;
+    }
+
+    /**
+     * Check that a path lies inside a directory, either as written or once symlinks are resolved
+     *
+     * As written, "." segments and repeated separators are ignored and a ".." segment never
+     * counts as inside. Resolved, both paths must exist. Accepting either keeps a symlink that
+     * the merchant placed inside the directory (a subdirectory or file on other storage)
+     * working, as Varien_Io_File does for its working directory. Callers refuse NUL bytes and
+     * ".." segments with isValidFile() first; that syntax check is the boundary.
+     */
+    public function isPathInsideDirectory(string $path, string $directory): bool
+    {
+        $writtenPath = $this->_normalizePath($path);
+        $writtenDirectory = $this->_normalizePath($directory);
+        if ($writtenPath !== null && $writtenDirectory !== null
+            && $this->_isPathBelow($writtenPath, $writtenDirectory)
+        ) {
+            return true;
+        }
+
+        $realPath = realpath($path);
+        $realDirectory = realpath($directory);
+
+        return $realPath !== false && $realDirectory !== false && $this->_isPathBelow($realPath, $realDirectory);
+    }
+
+    /**
+     * Check that a path lies below a directory, on a separator boundary
+     */
+    protected function _isPathBelow(string $path, string $directory): bool
+    {
+        return str_starts_with($path, rtrim($directory, '\\/') . DIRECTORY_SEPARATOR);
+    }
+
+    /**
+     * Collapse repeated separators and "." segments without touching the file system
+     *
+     * Returns null for a path with a ".." segment, whose place cannot be known without resolving it.
+     */
+    protected function _normalizePath(string $path): ?string
+    {
+        $segments = [];
+        $parts = preg_split('#[\\\\/]+#', $path);
+        foreach ($parts === false ? [] : $parts as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+
+            if ($segment === '..') {
+                return null;
+            }
+
+            $segments[] = $segment;
+        }
+
+        $prefix = preg_match('#^[\\\\/]#', $path) === 1 ? DIRECTORY_SEPARATOR : '';
+
+        return $prefix . implode(DIRECTORY_SEPARATOR, $segments);
+    }
+
+    /**
      * @param  string $file
      * @return string
      */

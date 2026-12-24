@@ -33,6 +33,33 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
     protected $_publicActions = ['edit'];
 
     /**
+     * Product edit tab grids that gridOnly may render ("adminhtml/catalog_product_edit_tab_<name>")
+     *
+     * They show products only. Tabs that show other data have their own actions and permissions.
+     */
+    protected const GRID_ONLY_BLOCKS = ['related', 'upsell', 'crosssell', 'super_group'];
+
+    /**
+     * @inheritDoc
+     */
+    #[Override]
+    protected function _isAllowed(): bool
+    {
+        if (!parent::_isAllowed()) {
+            return false;
+        }
+
+        // Each tab action needs the permission that shows its tab (Mage_Adminhtml_Block_Catalog_Product_Edit_Tabs)
+        $session = Mage::getSingleton('admin/session');
+        return match (strtolower($this->getRequest()->getActionName())) {
+            'reviews' => $session->isAllowed('catalog/reviews_ratings/reviews/all'),
+            'taggrid', 'tagcustomergrid' => $session->isAllowed('catalog/tag/all'),
+            'gridonly' => in_array($this->getRequest()->getParam('gridOnlyBlock'), static::GRID_ONLY_BLOCKS, true),
+            default => true,
+        };
+    }
+
+    /**
      * Controller pre-dispatch method
      *
      * @return Mage_Adminhtml_Controller_Action
@@ -499,8 +526,8 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
     /**
      * @return void
      * @throws Mage_Core_Exception
-     * @deprecated since 1.2
      */
+    #[Deprecated(message: 'since 1.2')]
     public function bundlesAction()
     {
         $product = $this->_initProduct();
@@ -569,14 +596,20 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
             $resource->getAttribute('custom_design_from')
                 ->setMaxValue($product->getCustomDesignTo());
 
+            if ($this->getRequest()->getPost('configurable_attribute_changes') !== null) {
+                $this->initConfigurableData($product);
+                $this->prepareAttributeChanges($product);
+            }
+
             $product->validate();
         } catch (Mage_Eav_Model_Entity_Attribute_Exception $mageEavModelEntityAttributeException) {
             $response->setError(true);
             $response->setAttribute($mageEavModelEntityAttributeException->getAttributeCode());
             $response->setMessage(Mage::helper('core')->escapeHtml($mageEavModelEntityAttributeException->getMessage()));
         } catch (Mage_Core_Exception $mageCoreException) {
+            // varienForm inserts the message as HTML; purify it like session messages.
             $response->setError(true);
-            $response->setMessage($mageCoreException->getMessage());
+            $response->setMessage(Mage::getSingleton('core/purifier_message')->purify($mageCoreException->getMessage()));
         } catch (Exception $exception) {
             $this->_getSession()->addError($exception->getMessage());
             $this->_initLayoutMessages('adminhtml/session');
@@ -599,9 +632,7 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
             $this->_filterStockData($productData['stock_data']);
         }
 
-        if (!isset($productData['website_ids'])) {
-            $productData['website_ids'] = [];
-        }
+        $productData['website_ids'] ??= [];
 
         $wasLockedMedia = false;
         if ($product->isLockedAttribute('media')) {
@@ -668,25 +699,7 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
             $product->setCategoryIds($categoryIds);
         }
 
-        /**
-         * Initialize data for configurable product
-         */
-        if (($data = $this->getRequest()->getPost('configurable_products_data'))
-            && !$product->getConfigurableReadonly()
-        ) {
-            $product->setConfigurableProductsData(Mage::helper('core')->jsonDecode($data));
-        }
-
-        if (($data = $this->getRequest()->getPost('configurable_attributes_data'))
-            && !$product->getConfigurableReadonly()
-        ) {
-            $product->setConfigurableAttributesData(Mage::helper('core')->jsonDecode($data));
-        }
-
-        $product->setCanSaveConfigurableAttributes(
-            (bool) $this->getRequest()->getPost('affect_configurable_product_attributes')
-                && !$product->getConfigurableReadonly(),
-        );
+        $this->initConfigurableData($product);
 
         /**
          * Initialize product options
@@ -708,6 +721,46 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
         return $product;
     }
 
+    private function initConfigurableData(Mage_Catalog_Model_Product $product): void
+    {
+        if ($product->getConfigurableReadonly()) {
+            $product->setCanSaveConfigurableAttributes(false);
+            return;
+        }
+
+        foreach (['configurable_products_data', 'configurable_attributes_data'] as $key) {
+            $value = $this->getRequest()->getPost($key);
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            $data = is_string($value) ? json_decode($value, true) : null;
+            if (!is_array($data)) {
+                Mage::throwException($this->__('The attribute selection is invalid. Reload the product and try again.'));
+            }
+
+            $product->setData($key, $data);
+        }
+
+        $product->setCanSaveConfigurableAttributes(
+            (bool) $this->getRequest()->getPost('affect_configurable_product_attributes'),
+        );
+    }
+
+    private function prepareAttributeChanges(Mage_Catalog_Model_Product $product): void
+    {
+        $changes = $this->getRequest()->getPost('configurable_attribute_changes');
+        if ($changes !== null
+            || ($product->isConfigurable() && $product->getId() !== null && $product->getConfigurableAttributesData())
+        ) {
+            Mage::getModel('catalog/product_type_configurable_attributeEditor')->prepare(
+                $product,
+                $changes,
+                $this->getRequest()->getPost('configurable_attribute_version'),
+            );
+        }
+    }
+
     /**
      * Filter product stock data
      *
@@ -719,9 +772,7 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
             return;
         }
 
-        if (!isset($stockData['use_config_manage_stock'])) {
-            $stockData['use_config_manage_stock'] = 0;
-        }
+        $stockData['use_config_manage_stock'] ??= 0;
 
         if (isset($stockData['qty']) && (float) $stockData['qty'] > self::MAX_QTY_VALUE) {
             $stockData['qty'] = self::MAX_QTY_VALUE;
@@ -764,19 +815,20 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
         if ($data) {
             $this->_filterStockData($data['product']['stock_data']);
 
-            $product = $this->_initProductSave();
-            // check sku attribute
-            $productSku = $product->getSku();
-            if ($productSku && $productSku != Mage::helper('core')->stripTags($productSku)) {
-                $this->_getSession()->addError($this->__('HTML tags are not allowed in SKU attribute.'));
-                $this->_redirect('*/*/edit', [
-                    'id' => $productId,
-                    '_current' => true,
-                ]);
-                return;
-            }
-
             try {
+                $product = $this->_initProductSave();
+                // check sku attribute
+                $productSku = $product->getSku();
+                if ($productSku && $productSku != Mage::helper('core')->stripTags($productSku)) {
+                    $this->_getSession()->addError($this->__('HTML tags are not allowed in SKU attribute.'));
+                    $this->_redirect('*/*/edit', [
+                        'id' => $productId,
+                        '_current' => true,
+                    ]);
+                    return;
+                }
+
+                $this->prepareAttributeChanges($product);
                 $product->validate();
                 $product->save();
                 $productId = $product->getId();
@@ -864,9 +916,7 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
         }
     }
 
-    /**
-     * @deprecated since 1.4.0.0-alpha2
-     */
+    #[Deprecated(message: 'since 1.4.0.0-alpha2')]
     protected function _decodeInput($encoded)
     {
         parse_str($encoded, $data);
@@ -932,8 +982,8 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
 
     /**
      * @return $this
-     * @deprecated since 1.5.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_5_0_0)]
     public function addCustomersToAlertQueueAction()
     {
         return $this;
@@ -1005,6 +1055,9 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
      */
     public function massStatusAction()
     {
+        /**
+         * @var list<int|string> $productIds
+         */
         $productIds = (array) $this->getRequest()->getParam('product');
         $storeId    = (int) $this->getRequest()->getParam('store', 0);
         $status     = (int) $this->getRequest()->getParam('status');
@@ -1031,6 +1084,7 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
     /**
      * Validate batch of products before theirs status will be set
      *
+     * @param  list<int|string>    $productIds
      * @param  int                 $status
      * @throws Mage_Core_Exception
      */

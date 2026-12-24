@@ -12,11 +12,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/File.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Offset int|string|null might not exist on array<int, array<string>|string>.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Offset 0 might not exist on array|null.',
     'count' => 7,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Layer/Filter/Price/Algorithm.php',
@@ -158,7 +153,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Offset mixed might not exist on array<array<array<mixed>>>|null.',
-    'count' => 2,
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Config.php',
 ];
 $ignoreErrors[] = [
@@ -180,21 +175,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Offset \'_custom_option_title\' might not exist on array{_custom_option_title?: mixed, _custom_option_row_title: mixed, _custom_option_row_price: string, _custom_option_row_sku: mixed, _custom_option_row_sort: mixed, _custom_option_store?: mixed}|array{_custom_option_type: mixed, _custom_option_title: mixed, _custom_option_is_required: mixed, _custom_option_price: string, _custom_option_sku: mixed, _custom_option_max_characters: mixed, _custom_option_sort_order: mixed, _custom_option_row_title: mixed, ...}|array{_custom_option_type: mixed, _custom_option_title: mixed, _custom_option_is_required: mixed, _custom_option_price: string, _custom_option_sku: mixed, _custom_option_max_characters: mixed, _custom_option_sort_order: mixed, _custom_option_row_title?: mixed, ...}|non-empty-array{_custom_option_title?: mixed, _custom_option_row_title?: mixed, _custom_option_store?: mixed}.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Export/Entity/Product.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Offset 1 might not exist on array{}|array{0: non-empty-string, 1: string, 2: numeric-string, 3?: string}.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Import.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Offset 2 might not exist on array{}|array{0: non-empty-string, 1: string, 2: numeric-string, 3?: string}.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Import.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Offset 3 might not exist on array{}|array{0: non-empty-string, 1: string, 2: numeric-string, 3?: string}.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Import.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Offset \'extension\' might not exist on array{dirname?: string, basename: string, extension?: string, filename: string}.',
@@ -235,16 +215,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Offset 0 might not exist on array|null.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Mage/System/Ftp.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Offset \'dirname\' might not exist on array{dirname?: string, basename: string, extension?: string, filename: string}.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/File/Uploader.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Offset \'extension\' might not exist on array{dirname?: string, basename: string, extension?: string, filename: string}.',
-    'count' => 3,
-    'path' => __DIR__ . '/../lib/Varien/File/Uploader.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Offset \'dirname\' might not exist on array{dirname?: string, basename: string, extension?: string, filename: string}.',

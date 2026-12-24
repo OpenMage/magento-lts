@@ -1,0 +1,23 @@
+<?php
+/**
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Academic Free License (AFL 3.0)
+ * @package     base_default
+ */
+?>
+<?php
+/**
+ * @see Mage_Payment_Block_Info
+ * @var Mage_Payment_Block_Info $this
+ */
+?>
+<?php echo $this->escapeHtml($this->getMethod()->getTitle()) ?>{{pdf_row_separator}}
+
+<?php if (is_array($_specificInfo = $this->getSpecificInformation()) && $_specificInfo !== []):?>
+<?php foreach ($_specificInfo as $_label => $_value):?>
+<?php echo $this->escapeHtml($_label) ?>: <?php echo implode(' ', $this->getValueAsArray($_value, true))?>{{pdf_row_separator}}
+<?php endforeach ?>
+<?php endif ?>
+
+<?php echo implode('{{pdf_row_separator}}', $this->getChildPdfAsArray()) ?>

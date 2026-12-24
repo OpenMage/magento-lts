@@ -38,12 +38,6 @@ after 1.3.2.4',
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/giftmessage/form.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to method getEscapedForJs() of deprecated class Mage_GiftMessage_Block_Message_Form:
-after 1.3.2.4',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/giftmessage/form.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to method getFormHtml() of deprecated class Mage_GiftMessage_Block_Message_Form:
 after 1.3.2.4',
     'count' => 1,

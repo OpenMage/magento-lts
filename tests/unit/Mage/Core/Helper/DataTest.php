@@ -11,11 +11,14 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use Iterator;
 use Override;
 use Mage;
 use Mage_Core_Helper_Data as Subject;
+use Mage_Core_Helper_Http;
 use Mage_Core_Model_Encryption;
 use Mage_Core_Model_Locale;
+use ReflectionMethod;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Helper\DataTrait;
 use Varien_Crypt_Mcrypt;
@@ -133,12 +136,51 @@ final class DataTest extends OpenMageTest
 
     /**
      * @covers Mage_Core_Helper_Data::isDevAllowed()
+     * @dataProvider provideIsDevAllowed
      * @group Helper
+     * @param list<string>          $remoteAddrHeaders
+     * @param array<string, string> $server
      */
-    public function testIsDevAllowed(): void
-    {
-        self::assertIsBool(self::$subject->isDevAllowed());
-        self::markTestIncomplete('add tests for IPS');
+    public function testIsDevAllowed(
+        bool $expected,
+        string $allowedIps,
+        ?string $remoteAddr,
+        string $httpHost,
+        array $remoteAddrHeaders = [],
+        array $server = []
+    ): void {
+        $store = Mage::app()->getStore();
+        // read the value first, so that setConfig() also updates the store's config cache
+        $originalAllowedIps = Mage::getStoreConfig(Subject::XML_PATH_DEV_ALLOW_IPS);
+        $originalServer = $_SERVER;
+        $originalHttpHelper = Mage::registry('_helper/core/http');
+
+        $store->setConfig(Subject::XML_PATH_DEV_ALLOW_IPS, $allowedIps);
+        unset($_SERVER['REMOTE_ADDR']);
+        if ($remoteAddr !== null) {
+            $_SERVER['REMOTE_ADDR'] = $remoteAddr;
+        }
+
+        $_SERVER['HTTP_HOST'] = $httpHost;
+        $_SERVER = array_merge($_SERVER, $server);
+        // the HTTP helper remembers the remote address, so use a fresh one
+        $httpHelper = $this->createPartialMock(Mage_Core_Helper_Http::class, ['getRemoteAddrHeaders']);
+        $httpHelper->method('getRemoteAddrHeaders')->willReturn($remoteAddrHeaders);
+        Mage::unregister('_helper/core/http');
+        Mage::register('_helper/core/http', $httpHelper);
+
+        try {
+            $result = self::$subject->isDevAllowed();
+        } finally {
+            $store->setConfig(Subject::XML_PATH_DEV_ALLOW_IPS, $originalAllowedIps);
+            $_SERVER = $originalServer;
+            Mage::unregister('_helper/core/http');
+            if ($originalHttpHelper !== null) {
+                Mage::register('_helper/core/http', $originalHttpHelper);
+            }
+        }
+
+        self::assertSame($expected, $result);
     }
 
     /**
@@ -180,6 +222,13 @@ final class DataTest extends OpenMageTest
     {
         $prefix = 'string';
         self::assertStringStartsWith($prefix, self::$subject->uniqHash($prefix));
+
+        // Random part is 32 hexadecimal characters, unchanged output shape.
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', self::$subject->uniqHash());
+        self::assertMatchesRegularExpression('/^' . $prefix . '[0-9a-f]{32}$/', self::$subject->uniqHash($prefix));
+
+        // Cryptographically random: successive calls must not collide.
+        self::assertNotSame(self::$subject->uniqHash(), self::$subject->uniqHash());
     }
 
     /**
@@ -203,11 +252,15 @@ final class DataTest extends OpenMageTest
             'php4' => 'php4',
             'php5' => 'php5',
             'php7' => 'php7',
+            'php8' => 'php8',
+            'phar' => 'phar',
+            'phps' => 'phps',
             'htaccess' => 'htaccess',
             'jsp' => 'jsp',
             'pl' => 'pl',
             'py' => 'py',
             'asp' => 'asp',
+            'aspx' => 'aspx',
             'sh' => 'sh',
             'cgi' => 'cgi',
             'htm' => 'htm',
@@ -217,6 +270,53 @@ final class DataTest extends OpenMageTest
             'shtml' => 'shtml',
         ];
         self::assertSame($expectedResult, self::$subject->getProtectedFileExtensions());
+    }
+
+    /**
+     * A saved general/file/protected_extensions value can extend the protected list but not
+     * shrink it below the built-in minimum (GHSA-4fxg-469f-r6fc).
+     *
+     * @dataProvider provideConfiguredProtectedFileExtensions
+     * @group Helper
+     * @param array<string, string>|string $configured
+     */
+    public function testProtectedFileExtensionsKeepTheMinimum($configured, string $extra): void
+    {
+        $method = new ReflectionMethod(Subject::class, '_addMinimumProtectedFileExtensions');
+        $result = $method->invoke(self::$subject, $configured);
+
+        self::assertSame(is_string($configured) ? 'string' : 'array', gettype($result));
+        $list = is_string($result) ? explode(',', $result) : array_values($result);
+        $list = array_map(static fn(string $extension): string => strtolower(trim($extension)), $list);
+
+        foreach (Subject::PROTECTED_FILE_EXTENSIONS_MINIMUM as $extension) {
+            self::assertContains($extension, $list);
+        }
+
+        self::assertContains($extra, $list);
+        self::assertSame(array_unique($list), $list);
+    }
+
+    /**
+     * @return Iterator<string, array{(array<string, string> | string), string}>
+     */
+    public static function provideConfiguredProtectedFileExtensions(): Iterator
+    {
+        yield 'saved string from an older release' => ['php,php3,php4,php5,htaccess,jsp,pl,py,asp,sh,cgi,htm,html,phtml,shtml', 'html'];
+        yield 'saved string with spaces and upper case' => [' PHP , Phtml ,exe', 'exe'];
+        yield 'saved string with a merchant addition' => ['php,foo', 'foo'];
+        yield 'empty saved string' => ['', 'php'];
+        yield 'node list missing new entries' => [['php' => 'php', 'exe' => 'exe'], 'exe'];
+        yield 'node list with an emptied entry' => [['php' => '', 'html' => 'html'], 'html'];
+    }
+
+    public function testProtectedFileExtensionsLeaveACompleteListUnchanged(): void
+    {
+        $configured = array_combine(Subject::PROTECTED_FILE_EXTENSIONS_MINIMUM, Subject::PROTECTED_FILE_EXTENSIONS_MINIMUM);
+        $configured['html'] = 'html';
+
+        $method = new ReflectionMethod(Subject::class, '_addMinimumProtectedFileExtensions');
+        self::assertSame($configured, $method->invoke(self::$subject, $configured));
     }
 
     /**

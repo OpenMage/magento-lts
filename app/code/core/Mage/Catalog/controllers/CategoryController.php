@@ -64,8 +64,8 @@ class Mage_Catalog_CategoryController extends Mage_Core_Controller_Front_Action
      * @param Mage_Core_Model_Layout_Update $update
      *
      * @return $this
-     * @deprecated after 1.4.2.0-beta1, functionality moved to Mage_Catalog_Model_Design
      */
+    #[Deprecated(message: 'after 1.4.2.0-beta1, functionality moved to Mage_Catalog_Model_Design')]
     protected function _applyCustomDesignSettings($category, $update)
     {
         if ($category->getCustomUseParentSettings() && $category->getLevel() > 1) {
@@ -86,7 +86,10 @@ class Mage_Catalog_CategoryController extends Mage_Core_Controller_Front_Action
                     ->applyHandle($category->getPageLayout());
             }
 
-            $update->addUpdate($category->getCustomLayoutUpdate());
+            $update->addUpdate(
+                Mage::getModel('core/layout_validator')
+                    ->getValidStoredUpdate($category->getCustomLayoutUpdate(), 'category ' . $category->getId()),
+            );
         }
 
         return $this;

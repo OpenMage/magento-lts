@@ -58,7 +58,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
     /**
      * Encrypted session id cache
      *
-     * @var string
+     * @var null|string
      */
     protected static $_encryptedSessionId;
 
@@ -216,7 +216,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      */
     public function getMessages($clear = false)
     {
-        if (!$this->getDataByKey('messages')) {
+        if ($this->getDataByKey('messages') === null) {
             $this->setMessages(Mage::getModel('core/message_collection'));
         }
 
@@ -332,7 +332,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
             $messages = [$messages];
         }
 
-        if (!$messages) {
+        if ($messages === []) {
             return $this;
         }
 
@@ -377,21 +377,36 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
     /**
      * Specify session identifier
      *
+     * Without an id, take the one in the URL (SID) of a request that comes from a page on another store domain.
+     * Once the session has started, start() keeps it only if it carries an existing session over from that
+     * domain. A link on the same host never carries a session, so its SID is not even opened.
+     *
      * @inheritDoc
      * @SuppressWarnings("PHPMD.Superglobals")
      */
     #[Override]
     public function setSessionId($id = null)
     {
+        $fromUrl = false;
         if (is_null($id) && $this->useSid()) {
             $queryParam = $this->getSessionIdQueryParam();
-            if (isset($_GET[$queryParam]) && Mage::getSingleton('core/url')->isOwnOriginUrl()) {
+            if (isset($_GET[$queryParam]) && is_string($_GET[$queryParam])
+                && Mage::getSingleton('core/url')->isOwnOriginUrl()
+                && $this->isLinkFromAnotherHost(...$this->resolveRefererAndCurrentHost())
+            ) {
                 $id = $_GET[$queryParam];
+                $fromUrl = true;
             }
         }
 
         $this->addHost(true);
-        return parent::setSessionId($id);
+        parent::setSessionId($id);
+
+        if ($fromUrl && $this->getSessionId() === $id) {
+            $this->_sessionIdFromUrl = $id;
+        }
+
+        return $this;
     }
 
     /**
@@ -402,9 +417,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
      */
     public function getEncryptedSessionId()
     {
-        if (!self::$_encryptedSessionId) {
-            self::$_encryptedSessionId = $this->getSessionId();
-        }
+        self::$_encryptedSessionId ??= $this->getSessionId();
 
         return self::$_encryptedSessionId;
     }
@@ -458,7 +471,7 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
         }
 
         $httpHost = Mage::app()->getFrontController()->getRequest()->getHttpHost();
-        if (!$httpHost) {
+        if ($httpHost === false) {
             return '';
         }
 
@@ -468,6 +481,9 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
         }
 
         $urlPath = empty($urlHostArr[3]) ? '' : $urlHostArr[3];
+        // start() never takes a session id from a link on the same host, so such a URL gets none even outside
+        // the cookie path
+        $isCurrentHost = explode(':', $urlHost)[0] === $httpHost;
 
         if (!isset(self::$_urlHostCache[$urlHost])) {
             $urlHostArr = explode(':', $urlHost);
@@ -477,7 +493,8 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
             self::$_urlHostCache[$urlHost] = $sessionId;
         }
 
-        return Mage::app()->getStore()->isAdmin() || $this->isValidForPath($urlPath) ? self::$_urlHostCache[$urlHost]
+        return Mage::app()->getStore()->isAdmin() || $isCurrentHost || $this->isValidForPath($urlPath)
+            ? self::$_urlHostCache[$urlHost]
             : $this->getEncryptedSessionId();
     }
 
@@ -515,16 +532,16 @@ class Mage_Core_Model_Session_Abstract extends Mage_Core_Model_Session_Abstract_
     /**
      * Add hostname to session
      *
-     * @param  string $host
+     * @param  bool|string $host
      * @return $this
      */
     public function addHost($host)
     {
-        if ($host === true && !$host = Mage::app()->getFrontController()->getRequest()->getHttpHost()) {
-            return $this;
+        if ($host === true) {
+            $host = Mage::app()->getFrontController()->getRequest()->getHttpHost();
         }
 
-        if (!$host) {
+        if ($host === '' || $host === false) {
             return $this;
         }
 

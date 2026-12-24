@@ -19,17 +19,25 @@ trait SitemapTrait
     {
         yield 'default' => [
             [
-                'getSitemapFilename' => 'text.xml',
+                'sitemap_filename' => 'text.xml',
             ],
         ];
+    }
+
+    /**
+     * @return Generator<string, array{string, string}>
+     */
+    public static function provideGetHomePageIdentifierData(): Generator
+    {
+        yield 'identifier' => ['home', 'home'];
+        yield 'identifier with page id' => ['home', 'home|2'];
     }
 
     public static function provideGenerateXmlData(): Generator
     {
         yield 'default' => [
             [
-                'isDeleted' => true,  # do not save to DB
-                'getSitemapFilename' => '???phpunit.sitemap.xml',
+                'sitemap_filename' => '???phpunit.sitemap.xml',
             ],
         ];
     }

@@ -40,7 +40,7 @@ class Mage_Sales_Model_Observer
             /** @var Mage_Sales_Model_Resource_Quote_Collection $quotes */
             $quotes = Mage::getResourceModel('sales/quote_collection');
             $quotes->addFieldToFilter('store_id', $storeId);
-            $quotes->addFieldToFilter('updated_at', ['to' => Carbon::createFromTimestamp(Mage::helper('core/clock')->getTimestamp() - $lifetime)->format('Y-m-d')]);
+            $quotes->addFieldToFilter('updated_at', ['to' => Carbon::createFromTimestamp(Mage::helper('core/clock')->getTimestamp() - $lifetime, 'UTC')->format('Y-m-d')]);
             if ($day === 0) {
                 $quotes->addFieldToFilter('is_active', 0);
             }
@@ -300,10 +300,11 @@ class Mage_Sales_Model_Observer
                 ? [Mage::app()->getWebsite($customer->getWebsiteId())]
                 : Mage::app()->getWebsites();
 
-            /** @var Mage_Sales_Model_Quote $quote */
-            $quote = Mage::getSingleton('sales/quote');
-
             foreach ($websites as $website) {
+                // A new instance for each website: an instance that held another quote keeps that quote's data
+                // when the website has no quote, and its addresses, items and payments in any case
+                /** @var Mage_Sales_Model_Quote $quote */
+                $quote = Mage::getModel('sales/quote');
                 $quote->setWebsite($website);
                 $quote->loadByCustomer($customer);
 
@@ -442,7 +443,6 @@ class Mage_Sales_Model_Observer
         $merchantCountryCode = $coreHelper->getMerchantCountryCode();
         $merchantVatNumber = $coreHelper->getMerchantVatNumber();
 
-        $gatewayResponse = null;
         if ($addressHelper->getValidateOnEachTransaction($storeId)
             || $customerCountryCode != $quoteAddress->getValidatedCountryCode()
             || $customerVatNumber != $quoteAddress->getValidatedVatNumber()

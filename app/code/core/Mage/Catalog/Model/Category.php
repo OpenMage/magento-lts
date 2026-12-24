@@ -217,9 +217,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
      */
     public function getTreeModelInstance()
     {
-        if (is_null($this->_treeModel)) {
-            $this->_treeModel = Mage::getResourceSingleton('catalog/category_tree');
-        }
+        $this->_treeModel ??= Mage::getResourceSingleton('catalog/category_tree');
 
         return $this->_treeModel;
     }
@@ -642,7 +640,10 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
     {
         $result = [];
         foreach ($this->_designAttributes as $attrName) {
-            $result[] = $this->_getAttribute($attrName);
+            $attr = $this->_getAttribute($attrName);
+            if ($attr instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+                $result[] = $attr;
+            }
         }
 
         return $result;
@@ -651,8 +652,8 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
     /**
      * Retrieve attribute by code
      *
-     * @param  string                                   $attributeCode
-     * @return Mage_Eav_Model_Entity_Attribute_Abstract
+     * @param  string                                          $attributeCode
+     * @return false|Mage_Catalog_Model_Resource_Eav_Attribute
      * @throws Mage_Core_Exception
      */
     // phpcs:ignore Ecg.PHP.PrivateClassMember.PrivateClassMemberError
@@ -980,7 +981,7 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
             }
         }
 
-        if (!$availableSortBy) {
+        if ($availableSortBy === []) {
             return $defaultSortBy;
         }
 

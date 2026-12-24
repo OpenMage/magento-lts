@@ -7,6 +7,8 @@
  * @package    Mage_Adminhtml
  */
 
+use Monolog\Level;
+
 /**
  * Order create model
  *
@@ -16,6 +18,46 @@
  */
 class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements Mage_Checkout_Model_Cart_Interface
 {
+    /**
+     * Config path of the posted keys that extensions add to the lists below, one child node per key, e.g.
+     * <adminhtml><sales><order><create><post_data><comment><my_field/></comment></post_data></create></order></sales></adminhtml>
+     *
+     * @see self::getPostDataKeys()
+     */
+    public const XML_PATH_POST_DATA_KEYS = 'adminhtml/sales/order/create/post_data';
+
+    /**
+     * Keys of the posted order data that importPostData() accepts: the fields of the order create form
+     */
+    public const POST_DATA_ORDER_KEYS = [
+        'account', 'comment', 'billing_address', 'shipping_address', 'shipping_method', 'payment_method',
+        'coupon', 'send_confirmation', 'currency', 'has_shipping',
+    ];
+
+    /**
+     * Keys of the posted order comment that importPostData() copies onto the quote
+     */
+    public const POST_DATA_COMMENT_KEYS = ['customer_note', 'customer_note_notify'];
+
+    /**
+     * Keys of a posted address that are not customer address form attributes
+     *
+     * The attributes of the adminhtml_customer_address form are accepted as well.
+     */
+    public const POST_DATA_ADDRESS_KEYS = ['customer_address_id', 'save_in_address_book'];
+
+    /**
+     * Payment method checks that a method used for an admin order must pass
+     *
+     * The posted payment data is imported with these checks, and the method the order is placed with is checked
+     * with them again before the order is created.
+     */
+    public const PAYMENT_METHOD_CHECKS = Mage_Payment_Model_Method_Abstract::CHECK_USE_INTERNAL
+        | Mage_Payment_Model_Method_Abstract::CHECK_USE_FOR_COUNTRY
+        | Mage_Payment_Model_Method_Abstract::CHECK_USE_FOR_CURRENCY
+        | Mage_Payment_Model_Method_Abstract::CHECK_ORDER_TOTAL_MIN_MAX
+        | Mage_Payment_Model_Method_Abstract::CHECK_ZERO_TOTAL;
+
     /**
      * Quote session object
      *
@@ -325,7 +367,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
         $this->setShippingMethod($order->getShippingMethod());
         $quote->getShippingAddress()->setShippingDescription($order->getShippingDescription());
 
-        $quote->getPayment()->addData($order->getPayment()->getData());
+        // The quote payment creates its own method instance, the order payment's instance works on the order payment
+        $quote->getPayment()->addData(array_diff_key($order->getPayment()->getData(), ['method_instance' => true]));
 
         $orderCouponCode = $order->getCouponCode();
         if ($orderCouponCode) {
@@ -604,7 +647,6 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
                     break;
                 case 'wishlist':
-                    $wishlist = null;
                     if (!isset($moveTo[1])) {
                         $wishlist = Mage::getModel('wishlist/wishlist')->loadByCustomer(
                             $this->getSession()->getCustomer(),
@@ -661,11 +703,14 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      */
     public function applySidebarData($data)
     {
-        if (isset($data['add_order_item'])) {
+        if (isset($data['add_order_item']) && is_array($data['add_order_item'])) {
             foreach (array_keys($data['add_order_item']) as $orderItemId) {
-                /** @var Mage_Sales_Model_Order_Item $orderItem */
-                // phpcs:ignore Ecg.Performance.Loop.ModelLSD
-                $orderItem = Mage::getModel('sales/order_item')->load($orderItemId);
+                $orderItem = $this->loadOrderItem((int) $orderItemId);
+                // The id comes from the request: only an item of the customer's orders or of the edited order
+                if (!$this->isSessionOrderItem($orderItem)) {
+                    continue;
+                }
+
                 $item = $this->initFromOrderItem($orderItem);
                 if (is_string($item)) {
                     Mage::throwException($item);
@@ -683,11 +728,10 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             }
         }
 
-        if (isset($data['add_wishlist_item'])) {
-            foreach ($data['add_wishlist_item'] as $itemId => $qty) {
-                $item = Mage::getModel('wishlist/item')
-                    ->loadWithOptions($itemId, 'info_buyRequest');
-                if ($item->getId()) {
+        if (isset($data['add_wishlist_item']) && is_array($data['add_wishlist_item'])) {
+            foreach (array_keys($data['add_wishlist_item']) as $itemId) {
+                $item = $this->loadWishlistItem((int) $itemId);
+                if ($this->isSessionCustomerWishlistItem($item)) {
                     $this->addProduct($item->getProduct(), $item->getBuyRequest()->toArray());
                 }
             }
@@ -735,21 +779,96 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
                 break;
             case 'wishlist':
-                if ($this->getCustomerWishlist()) {
-                    # todo: check load/delete
-                    $item = Mage::getModel('wishlist/item')->load($itemId);
+                // The id comes from the request: only an item of the customer's wishlist
+                $item = $this->loadWishlistItem((int) $itemId);
+                if ($this->isSessionCustomerWishlistItem($item)) {
                     $item->delete();
                 }
 
                 break;
             case 'compared':
-                # todo: check load/delete
-                $item = Mage::getModel('catalog/product_compare_item')->load($itemId);
-                $item->delete();
+                // The id comes from the request: only an item of the customer's comparison list
+                $item = $this->loadCompareItem((int) $itemId);
+                if ($this->isSessionCustomerCompareItem($item)) {
+                    $item->delete();
+                }
+
                 break;
         }
 
         return $this;
+    }
+
+    /**
+     * Whether an order item may be added to the order being built
+     *
+     * Accepted are the items of the customer's own orders, which the sidebar offers, and of the order being edited
+     * or reordered.
+     */
+    protected function isSessionOrderItem(Mage_Sales_Model_Order_Item $orderItem): bool
+    {
+        $orderId = (int) $orderItem->getOrderId();
+        if ((int) $orderItem->getId() === 0 || $orderId === 0) {
+            return false;
+        }
+
+        $session = $this->getSession();
+        if ($orderId === (int) $session->getOrderId() || $orderId === (int) $session->getReordered()) {
+            return true;
+        }
+
+        $customerId = (int) $session->getCustomerId();
+        return $customerId > 0 && (int) $orderItem->getOrder()->getCustomerId() === $customerId;
+    }
+
+    /**
+     * Whether a wishlist item is an item of the wishlist of the customer the order is created for
+     */
+    protected function isSessionCustomerWishlistItem(Mage_Wishlist_Model_Item $item): bool
+    {
+        if ((int) $item->getId() === 0 || (int) $this->getSession()->getCustomerId() === 0) {
+            return false;
+        }
+
+        $wishlist = $this->getCustomerWishlist();
+        return $wishlist instanceof Mage_Wishlist_Model_Wishlist
+            && (int) $wishlist->getId() > 0
+            && (int) $item->getWishlistId() === (int) $wishlist->getId();
+    }
+
+    /**
+     * Whether a product comparison item is an item of the customer the order is created for
+     */
+    protected function isSessionCustomerCompareItem(Mage_Catalog_Model_Product_Compare_Item $item): bool
+    {
+        $customerId = (int) $this->getSession()->getCustomerId();
+
+        // getData(): getCustomerId() falls back to the storefront session's customer for an item without one
+        return $customerId > 0 && (int) $item->getId() > 0 && (int) $item->getData('customer_id') === $customerId;
+    }
+
+    /**
+     * Load an order item by id
+     */
+    protected function loadOrderItem(int $itemId): Mage_Sales_Model_Order_Item
+    {
+        return Mage::getModel('sales/order_item')->load($itemId);
+    }
+
+    /**
+     * Load a wishlist item by id, with the buy request it was added with
+     */
+    protected function loadWishlistItem(int $itemId): Mage_Wishlist_Model_Item
+    {
+        return Mage::getModel('wishlist/item')->loadWithOptions($itemId, 'info_buyRequest');
+    }
+
+    /**
+     * Load a product comparison item by id
+     */
+    protected function loadCompareItem(int $itemId): Mage_Catalog_Model_Product_Compare_Item
+    {
+        return Mage::getModel('catalog/product_compare_item')->load($itemId);
     }
 
     /**
@@ -1079,11 +1198,9 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      */
     protected function _getCustomerForm()
     {
-        if (is_null($this->_customerForm)) {
-            $this->_customerForm = Mage::getModel('customer/form')
-                ->setFormCode('adminhtml_checkout')
-                ->ignoreInvisible(false);
-        }
+        $this->_customerForm ??= Mage::getModel('customer/form')
+            ->setFormCode('adminhtml_checkout')
+            ->ignoreInvisible(false);
 
         return $this->_customerForm;
     }
@@ -1095,11 +1212,9 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      */
     protected function _getCustomerAddressForm()
     {
-        if (is_null($this->_customerAddressForm)) {
-            $this->_customerAddressForm = Mage::getModel('customer/form')
-                ->setFormCode('adminhtml_customer_address')
-                ->ignoreInvisible(false);
-        }
+        $this->_customerAddressForm ??= Mage::getModel('customer/form')
+            ->setFormCode('adminhtml_customer_address')
+            ->ignoreInvisible(false);
 
         return $this->_customerAddressForm;
     }
@@ -1160,6 +1275,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     public function setShippingAddress($address)
     {
         if (is_array($address)) {
+            $address = $this->filterAddressPostData($address);
             $address['save_in_address_book'] = isset($address['save_in_address_book'])
                 && !empty($address['save_in_address_book']);
             $shippingAddress = Mage::getModel('sales/quote_address')
@@ -1215,6 +1331,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
     public function setBillingAddress($address)
     {
         if (is_array($address)) {
+            $address = $this->filterAddressPostData($address);
             $address['save_in_address_book'] = isset($address['save_in_address_book']) ? 1 : 0;
             $billingAddress = Mage::getModel('sales/quote_address')
                 ->setData($address)
@@ -1268,15 +1385,52 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
     public function setPaymentMethod($method)
     {
-        $this->getQuote()->getPayment()->setMethod($method);
+        $payment = $this->getQuote()->getPayment();
+        if ((string) $payment->getMethod() !== (string) $method) {
+            // Totals collected for the previous method (cart rules with a Payment Method condition, the totals the
+            // method checks) are collected again, by saveQuote() or before the order is created
+            $this->getQuote()->setTotalsCollectedFlag(false);
+            $this->setRecollect(true);
+        }
+
+        $payment->setMethod($method);
+        return $this;
+    }
+
+    /**
+     * Keep the payment form data posted while the order is being built
+     *
+     * The data goes through the payment method's assignData(), which takes only the fields the method accepts and
+     * never the record ids or the state kept by the method (Mage_Payment_Model_Method_Abstract::INTERNAL_INFO_KEYS).
+     * Whether the method may be used is checked when the order is placed (setPaymentData() and _validate()).
+     *
+     * @param array<string, mixed> $data
+     */
+    public function assignPaymentData(array $data): static
+    {
+        if (isset($data['method']) && is_string($data['method']) && $data['method'] !== '') {
+            $this->setPaymentMethod($data['method']);
+        }
+
+        $payment = $this->getQuote()->getPayment();
+        if (!$payment->getMethod()) {
+            return $this;
+        }
+
+        try {
+            $method = $payment->getMethodInstance();
+        } catch (Mage_Core_Exception) {
+            // Unknown method: there is nothing to assign the data to, and _validate() refuses the order
+            return $this;
+        }
+
+        $method->assignData(new Varien_Object($data));
         return $this;
     }
 
     public function setPaymentData($data)
     {
-        if (!isset($data['method'])) {
-            $data['method'] = $this->getQuote()->getPayment()->getMethod();
-        }
+        $data['method'] ??= $this->getQuote()->getPayment()->getMethod();
 
         $this->getQuote()->getPayment()->importData($data);
         return $this;
@@ -1329,17 +1483,24 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      */
     public function importPostData($data)
     {
-        if (is_array($data)) {
-            $this->addData($data);
-        } else {
+        if (!is_array($data)) {
             return $this;
         }
+
+        // Only the fields of the order create form: the quote, its addresses and this model must not take
+        // record ids, totals or other state from the request
+        $data = $this->filterPostData($data, 'order');
+        if (isset($data['comment']) && is_array($data['comment'])) {
+            $data['comment'] = $this->filterPostData($data['comment'], 'comment');
+        }
+
+        $this->addData($data);
 
         if (isset($data['account'])) {
             $this->setAccountData($data['account']);
         }
 
-        if (isset($data['comment'])) {
+        if (isset($data['comment']) && is_array($data['comment'])) {
             $this->getQuote()->addData($data['comment']);
             if (empty($data['comment']['customer_note_notify'])) {
                 $this->getQuote()->setCustomerNoteNotify(false);
@@ -1369,6 +1530,93 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
         }
 
         return $this;
+    }
+
+    /**
+     * Keys of the posted data that importPostData() accepts for a group of fields
+     *
+     * @param  string   $group order (top level), comment or address
+     * @return string[]
+     */
+    public function getPostDataKeys(string $group): array
+    {
+        $keys = match ($group) {
+            'order' => self::POST_DATA_ORDER_KEYS,
+            'comment' => self::POST_DATA_COMMENT_KEYS,
+            'address' => array_merge(self::POST_DATA_ADDRESS_KEYS, $this->getAddressFormAttributeCodes()),
+            default => [],
+        };
+
+        $node = Mage::app()->getConfig()->getNode(self::XML_PATH_POST_DATA_KEYS . '/' . $group);
+        if ($node !== false) {
+            foreach ($node->children() as $child) {
+                $keys[] = $child->getName();
+            }
+        }
+
+        return array_values(array_unique($keys));
+    }
+
+    /**
+     * Keep only the accepted keys of posted data
+     *
+     * @param  array<array-key, mixed> $data
+     * @param  string                  $group see getPostDataKeys()
+     * @return array<array-key, mixed>
+     */
+    protected function filterPostData(array $data, string $group): array
+    {
+        return array_intersect_key($data, array_flip($this->getPostDataKeys($group)));
+    }
+
+    /**
+     * Keep only the accepted keys of a posted address, and its customer address only if it is the customer's
+     *
+     * @param  array<array-key, mixed> $address
+     * @return array<array-key, mixed>
+     */
+    protected function filterAddressPostData(array $address): array
+    {
+        $address = $this->filterPostData($address, 'address');
+        if (isset($address['customer_address_id'])
+            && $address['customer_address_id'] !== ''
+            && !$this->isSessionCustomerAddress($address['customer_address_id'])
+        ) {
+            unset($address['customer_address_id']);
+        }
+
+        return $address;
+    }
+
+    /**
+     * Whether a customer address belongs to the customer the order is created for
+     */
+    protected function isSessionCustomerAddress(mixed $addressId): bool
+    {
+        if (!is_scalar($addressId) || !ctype_digit((string) $addressId)) {
+            return false;
+        }
+
+        $customer = $this->getSession()->getCustomer();
+        if ((int) $customer->getId() === 0) {
+            return false;
+        }
+
+        // getAddressById() returns an empty address for an address of another customer
+        return (int) $customer->getAddressById((int) $addressId)->getId() > 0;
+    }
+
+    /**
+     * Codes of the attributes on the customer address form of the order create page
+     *
+     * @return string[]
+     */
+    protected function getAddressFormAttributeCodes(): array
+    {
+        $form = $this->_getCustomerAddressForm()
+            ->setEntityType(Mage::getSingleton('eav/config')->getEntityType('customer_address'));
+
+        return array_map(static fn($code): string => (string) $code, array_keys($form->getAttributes()));
     }
 
     /**
@@ -1566,15 +1814,22 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      */
     public function createOrder()
     {
+        /** @var Mage_Sales_Model_Order $oldOrder */
+        $oldOrder = $this->getSession()->getOrder();
+        $isEdit = (bool) $oldOrder->getId();
+        // see submitOrderEdit()
+        if ($isEdit && $this->getTransactionLevel() !== 0) {
+            Mage::throwException(Mage::helper('adminhtml')->__('An order cannot be edited inside another database transaction.'));
+        }
+
         $this->_prepareCustomer();
+        $this->collectPendingTotals();
         $this->_validate();
         $quote = $this->getQuote();
         $this->_prepareQuoteItems();
 
-        $service = Mage::getModel('sales/service_quote', $quote);
-        /** @var Mage_Sales_Model_Order $oldOrder */
-        $oldOrder = $this->getSession()->getOrder();
-        if ($oldOrder->getId()) {
+        $service = $this->createQuoteService($quote);
+        if ($isEdit) {
             $originalId = $oldOrder->getOriginalIncrementId();
             if (!$originalId) {
                 $originalId = $oldOrder->getIncrementId();
@@ -1590,33 +1845,16 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             $quote->setReservedOrderId($orderData['increment_id']);
             $service->setOrderData($orderData);
 
-            $oldOrder->cancel();
-
-            if (!$oldOrder->isCanceled()) {
-                Mage::throwException('Could not cancel the old order during order edit.');
+            $order = $this->submitOrderEdit($service, $quote, $oldOrder);
+        } else {
+            $order = $service->submitOrder();
+            if ($this->isNewAccount($quote)) {
+                $customer = $quote->getCustomer();
+                $customer->setCreatedAt($order->getCreatedAtStoreDate());
+                $customer
+                    ->save()
+                    ->sendNewAccountEmail('registered', '', $quote->getStoreId());
             }
-        }
-
-        /** @var Mage_Sales_Model_Order $order */
-        $order = $service->submit();
-        $customer = $quote->getCustomer();
-        if ((!$customer->getId() || !$customer->isInStore($this->getSession()->getStore()))
-            && !$quote->getCustomerIsGuest()
-        ) {
-            $customer->setCreatedAt($order->getCreatedAtStoreDate());
-            $customer
-                ->save()
-                ->sendNewAccountEmail('registered', '', $quote->getStoreId());
-        }
-
-        if ($oldOrder->getId()) {
-            $oldOrder->setRelationChildId($order->getId());
-            $oldOrder->setRelationChildRealId($order->getIncrementId());
-
-            Mage::dispatchEvent('adminhtml_sales_order_create_save_before', ['new_order' => $order, 'old_order' => $oldOrder]);
-
-            $oldOrder->save();
-            $order->save();
         }
 
         if ($this->getSendConfirmation()) {
@@ -1626,6 +1864,285 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
         Mage::dispatchEvent('checkout_submit_all_after', ['order' => $order, 'quote' => $quote]);
 
         return $order;
+    }
+
+    /**
+     * The service that places the order of a quote
+     */
+    protected function createQuoteService(Mage_Sales_Model_Quote $quote): Mage_Sales_Model_Service_Quote
+    {
+        return Mage::getModel('sales/service_quote', $quote);
+    }
+
+    /**
+     * Whether the order creates the customer's account, or adds the customer to the order's website
+     */
+    protected function isNewAccount(Mage_Sales_Model_Quote $quote): bool
+    {
+        $customer = $quote->getCustomer();
+        return (!$customer->getId() || !$customer->isInStore($this->getSession()->getStore()))
+            && !$quote->getCustomerIsGuest();
+    }
+
+    /**
+     * Cancel the edited order and place the new order in one transaction, and return the new order
+     *
+     * The old order is cancelled before the new one is placed, so that the new order can take the stock the old one
+     * held. The cancellation, the new order and the saves of both orders are one transaction: an edit that fails
+     * leaves the old order, its stock and its payment as they were. The order, quote and stock tables share the write
+     * connection.
+     *
+     * The payment gateway is not part of the transaction:
+     * - The authorization of the old order is voided after the commit (voidEditedOrderPayment()).
+     * - The new order's payment is authorized or captured in the transaction (Mage_Sales_Model_Order::place() runs
+     *   while the order is saved). When the edit is rolled back after that, that payment is voided
+     *   (voidRolledBackOrderPayment()).
+     *
+     * The edit must be its own transaction, and createOrder() refuses an edit inside another one: the payment
+     * gateway is kept in step with the database only when the edit's commit or rollback is final. Inside a caller's
+     * transaction, a rollback by the caller would leave the new order's payment open at the gateway.
+     *
+     * The stock rows of both orders stay locked until the commit, including while the payment gateway is called:
+     * concurrent orders of the same products wait for the edit. Placing the payment outside the transaction would
+     * need the stock to be taken and returned outside it as well, which is what let a failed edit change the stock.
+     *
+     * @throws Throwable the reason the edit failed, after the rollback
+     */
+    protected function submitOrderEdit(
+        Mage_Sales_Model_Service_Quote $service,
+        Mage_Sales_Model_Quote $quote,
+        Mage_Sales_Model_Order $oldOrder
+    ): Mage_Sales_Model_Order {
+        $resource = $oldOrder->getResource();
+        $order = null;
+        $isNewAccount = false;
+        $isCommitting = false;
+        $resource->beginTransaction();
+        try {
+            $this->lockEditedStock($oldOrder, $quote);
+            $this->cancelEditedOrder($oldOrder);
+
+            $order = $service->submitOrder();
+            $isNewAccount = $this->isNewAccount($quote);
+            if ($isNewAccount) {
+                $customer = $quote->getCustomer();
+                $customer->setCreatedAt($order->getCreatedAtStoreDate());
+                $customer->save();
+            }
+
+            $oldOrder->setRelationChildId($order->getId());
+            $oldOrder->setRelationChildRealId($order->getIncrementId());
+
+            Mage::dispatchEvent('adminhtml_sales_order_create_save_before', ['new_order' => $order, 'old_order' => $oldOrder]);
+
+            $oldOrder->save();
+            $order->save();
+
+            $isCommitting = true;
+            $resource->commit();
+        } catch (Throwable $throwable) {
+            // commit() runs the after-commit callbacks once the transaction is committed: their failure does not
+            // undo the edit. A COMMIT that fails leaves the transaction open.
+            if (!$isCommitting || $this->getTransactionLevel() !== 0) {
+                try {
+                    $resource->rollBack();
+                } finally {
+                    $this->voidRolledBackOrderPayment($order, $quote);
+                }
+
+                throw $throwable;
+            }
+
+            Mage::logException($throwable);
+            $this->addAdminError(Mage::helper('adminhtml')->__(
+                'Order #%s was saved, but processing after the save failed. Error: %s',
+                $order->getIncrementId(),
+                $throwable->getMessage(),
+            ));
+        }
+
+        $this->voidEditedOrderPayment($oldOrder);
+        if ($isNewAccount) {
+            $quote->getCustomer()->sendNewAccountEmail('registered', '', $quote->getStoreId());
+        }
+
+        return $order;
+    }
+
+    /**
+     * The transaction level of the sales connection (0: no transaction is open)
+     */
+    protected function getTransactionLevel(): int
+    {
+        $connection = Mage::getSingleton('core/resource')->getConnection('sales_write');
+        return $connection instanceof Varien_Db_Adapter_Interface ? (int) $connection->getTransactionLevel() : 0;
+    }
+
+    /**
+     * Lock the stock rows of the edited order's and the new order's products, inside the transaction of the edit
+     *
+     * One locking read, in the order of the stock table's index as when an order takes its stock: the edit does not
+     * lock some rows while it waits for others that a concurrent order holds, which would deadlock.
+     */
+    protected function lockEditedStock(Mage_Sales_Model_Order $oldOrder, Mage_Sales_Model_Quote $quote): void
+    {
+        $productIds = [];
+        foreach ([...$oldOrder->getAllItems(), ...$quote->getAllItems()] as $item) {
+            $productId = (int) $item->getProductId();
+            if ($productId > 0) {
+                $productIds[$productId] = $productId;
+            }
+        }
+
+        if ($productIds !== []) {
+            ksort($productIds);
+            Mage::getSingleton('cataloginventory/stock')->lockProductItems(array_values($productIds));
+        }
+    }
+
+    /**
+     * Cancel the order being edited, inside the transaction of the edit
+     *
+     * The cancellation returns the order's items to stock. The payment gateway is not called: an authorization is
+     * voided once the edit is committed (voidEditedOrderPayment()).
+     *
+     * @throws Mage_Core_Exception
+     */
+    protected function cancelEditedOrder(Mage_Sales_Model_Order $oldOrder): void
+    {
+        $payment = $oldOrder->getPayment();
+        if ($payment instanceof Mage_Sales_Model_Order_Payment) {
+            $payment->deferCancellationVoid();
+        }
+
+        $oldOrder->cancel();
+
+        if (!$oldOrder->isCanceled()) {
+            Mage::throwException('Could not cancel the old order during order edit.');
+        }
+    }
+
+    /**
+     * Void the payment authorization of the edited order, after the edit is committed
+     *
+     * The edit is complete at this point: a failure is logged and shown to the admin. When the gateway refuses the
+     * void, the order's comments say that the authorization is still open.
+     */
+    protected function voidEditedOrderPayment(Mage_Sales_Model_Order $oldOrder): void
+    {
+        $payment = $oldOrder->getPayment();
+        if (!$payment instanceof Mage_Sales_Model_Order_Payment) {
+            return;
+        }
+
+        $helper = Mage::helper('adminhtml');
+        try {
+            if (!$payment->voidDeferredCancellation()) {
+                return;
+            }
+        } catch (Throwable $throwable) {
+            Mage::logException($throwable);
+            $this->addAdminError($helper->__(
+                'Order #%s was canceled, but its payment authorization could not be voided. Void it at the payment gateway. Error: %s',
+                $oldOrder->getIncrementId(),
+                $throwable->getMessage(),
+            ));
+            try {
+                $oldOrder->addStatusHistoryComment(
+                    $helper->__('The payment authorization could not be voided when the order was edited. Void it at the payment gateway.'),
+                );
+                $oldOrder->save();
+            } catch (Throwable $commentFailure) {
+                Mage::logException($commentFailure);
+            }
+
+            return;
+        }
+
+        try {
+            $oldOrder->save();
+        } catch (Throwable $throwable) {
+            Mage::logException($throwable);
+            $this->addAdminError($helper->__(
+                'The payment authorization of order #%s was voided, but the void could not be recorded on the order. Error: %s',
+                $oldOrder->getIncrementId(),
+                $throwable->getMessage(),
+            ));
+        }
+    }
+
+    /**
+     * Void at the payment gateway the payment of a new order that a failed edit rolled back
+     *
+     * A failure is logged and shown to the admin, who voids or refunds the payment at the gateway.
+     *
+     * @param null|Mage_Sales_Model_Order $order the new order, when submitOrder() returned it
+     */
+    protected function voidRolledBackOrderPayment(?Mage_Sales_Model_Order $order, Mage_Sales_Model_Quote $quote): void
+    {
+        // submitOrder() registers the new order before saving and placing it
+        if (!$order instanceof Mage_Sales_Model_Order) {
+            $order = Mage::registry('current_order');
+            if (!$order instanceof Mage_Sales_Model_Order || $order->getQuote() !== $quote) {
+                return;
+            }
+        }
+
+        $payment = $order->getPayment();
+        if (!$payment instanceof Mage_Sales_Model_Order_Payment) {
+            return;
+        }
+
+        $transactionId = (string) $payment->getLastTransId();
+        $transaction = $payment->getCreatedTransaction();
+        if ($transactionId === '' && $transaction instanceof Mage_Sales_Model_Order_Payment_Transaction) {
+            $transactionId = (string) $transaction->getTxnId();
+        }
+        try {
+            if ($payment->voidRolledBackPlacement()) {
+                Mage::log(sprintf(
+                    'Order edit: voided payment transaction "%s" of order #%s, which was rolled back.',
+                    $transactionId,
+                    $order->getIncrementId(),
+                ), Level::Warning);
+            }
+        } catch (Throwable $throwable) {
+            Mage::logException($throwable);
+            $helper = Mage::helper('adminhtml');
+            $this->addAdminError($transactionId === ''
+                ? $helper->__(
+                    'Order #%s was not saved, but its payment could not be voided at the payment gateway. Void or refund it at the payment gateway. Error: %s',
+                    $order->getIncrementId(),
+                    $throwable->getMessage(),
+                )
+                : $helper->__(
+                    'Order #%s was not saved, but its payment transaction "%s" could not be voided at the payment gateway. Void or refund it at the payment gateway. Error: %s',
+                    $order->getIncrementId(),
+                    $transactionId,
+                    $throwable->getMessage(),
+                ));
+        }
+    }
+
+    /**
+     * Show an error message to the admin
+     */
+    protected function addAdminError(string $message): void
+    {
+        Mage::getSingleton('adminhtml/session')->addError(Mage::helper('adminhtml')->escapeHtml($message));
+    }
+
+    /**
+     * Collect the quote totals if a change since the last collection asked for it
+     *
+     * The order is validated and created with the totals of the quote as it is now, for example after the payment
+     * method was changed by the posted order data (setPaymentMethod()).
+     */
+    protected function collectPendingTotals(): void
+    {
+        if ($this->_needCollect && !$this->getQuote()->getTotalsCollectedFlag()) {
+            $this->getQuote()->collectTotals();
+        }
     }
 
     /**
@@ -1661,13 +2178,17 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             $this->_errors[] = Mage::helper('adminhtml')->__('Shipping method must be specified.');
         }
 
-        if (!$this->getQuote()->getPayment()->getMethod()) {
+        $payment = $this->getQuote()->getPayment();
+        if (!$payment->getMethod()) {
             $this->_errors[] = Mage::helper('adminhtml')->__('Payment method must be specified.');
         } else {
-            $method = $this->getQuote()->getPayment()->getMethodInstance();
+            // The instance of the method the order is placed with (getMethodInstance() drops one cached for another)
+            $method = $payment->getMethodInstance();
             if (!$method) {
                 $this->_errors[] = Mage::helper('adminhtml')->__('Payment method instance is not available.');
-            } elseif (!$method->isAvailable($this->getQuote())) {
+            } elseif (!$method->isAvailable($this->getQuote())
+                || !$method->isApplicableToQuote($this->getQuote(), static::PAYMENT_METHOD_CHECKS)
+            ) {
                 $this->_errors[] = Mage::helper('adminhtml')->__('Payment method is not available.');
             } else {
                 try {
@@ -1702,7 +2223,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
             $host = $this->getSession()
                 ->getStore()
                 ->getConfig(Mage_Customer_Model_Customer::XML_PATH_DEFAULT_EMAIL_DOMAIN);
-            $account = $customer->getIncrementId() ? $customer->getIncrementId() : $this->getClockHelper()->getTimestamp();
+            $account = $customer->getIncrementId() ? $customer->getIncrementId() : Mage::helper('core/clock')->getTimestamp();
             $email = $account . '@' . $host;
             $account = $this->getDataByKey('account');
             $account['email'] = $email;
@@ -1714,8 +2235,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
     /**
      * Create customer model and assign it to quote
-     * @deprecated after 1.4.0.0.
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_0)]
     protected function _putCustomerIntoQuote()
     {
         if (!$this->getSession()->getCustomer()->getId()) {
@@ -1750,8 +2271,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
      * Save customer
      *
      * @param Mage_Customer_Model_Customer $order
-     * @deprecated after 1.4.0.0.
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_0)]
     protected function _saveCustomerAfterOrder($order)
     {
         if ($this->_customer) {
@@ -1812,8 +2333,8 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
     /**
      * @return $this
-     * @deprecated after 1.1.7
      */
+    #[Deprecated(message: 'after 1.1.7')]
     protected function _saveCustomer()
     {
         if (!$this->getSession()->getCustomer()->getId()) {

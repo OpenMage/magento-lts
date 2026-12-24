@@ -120,7 +120,7 @@ addressesModel.prototype = {
         this.baseItemId   = 'new_item';
 
         this.defaultCountries = <?php echo $this->getDefaultCountriesJson(); ?>;
-        this.itemContentTemplate = new Template('<?php echo $this->helper('customer/address')->getFormat('js_template')?>');
+        this.itemContentTemplate = new Template(<?php echo Mage::helper('core')->jsonEncode((string) $this->helper('customer/address')->getFormat('js_template')) ?>);
 
         this.onNewAddressClick  = this.addNewAddress.bindAsEventListener(this);
         this.onItemMouseOver    = this.itemMouseOver.bindAsEventListener(this);

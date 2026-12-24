@@ -28,8 +28,10 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Load extends Mage_Core_Block_Templ
 
         $resultJson = Mage::helper('core')->jsonEncode($result);
         $jsVarname = $this->getRequest()->getParam('as_js_varname');
-        if ($jsVarname) {
-            return Mage::helper('adminhtml/js')->getScript(sprintf('var %s = %s', $jsVarname, $resultJson));
+        /** @var Mage_Adminhtml_Helper_Js $jsHelper */
+        $jsHelper = Mage::helper('adminhtml/js');
+        if ($jsHelper->isJsVarName($jsVarname)) {
+            return $jsHelper->getScript(sprintf('var %s = %s', $jsVarname, $resultJson));
         }
 
         return $resultJson;

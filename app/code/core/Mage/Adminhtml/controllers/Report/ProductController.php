@@ -29,9 +29,8 @@ class Mage_Adminhtml_Report_ProductController extends Mage_Adminhtml_Controller_
 
     /**
      * Bestsellers
-     *
-     * @deprecated after 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function orderedAction()
     {
         return $this->_forward('bestsellers', 'report_sales');
@@ -39,9 +38,8 @@ class Mage_Adminhtml_Report_ProductController extends Mage_Adminhtml_Controller_
 
     /**
      * Export products bestsellers report to CSV format
-     *
-     * @deprecated after 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function exportOrderedCsvAction()
     {
         return $this->_forward('exportBestsellersCsv', 'report_sales');
@@ -49,9 +47,8 @@ class Mage_Adminhtml_Report_ProductController extends Mage_Adminhtml_Controller_
 
     /**
      * Export products bestsellers report to XML format
-     *
-     * @deprecated after 1.4.0.1
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_1)]
     public function exportOrderedExcelAction()
     {
         return $this->_forward('exportBestsellersExcel', 'report_sales');
@@ -249,9 +246,11 @@ class Mage_Adminhtml_Report_ProductController extends Mage_Adminhtml_Controller_
     {
         $action = strtolower($this->getRequest()->getActionName());
         $aclPath = match ($action) {
-            'viewed' => 'report/products/viewed',
-            'sold' => 'report/products/sold',
-            'lowstock' => 'report/products/lowstock',
+            'viewed', 'exportviewedcsv', 'exportviewedexcel' => 'report/products/viewed',
+            'sold', 'exportsoldcsv', 'exportsoldexcel' => 'report/products/sold',
+            'lowstock', 'exportlowstockcsv', 'exportlowstockexcel' => 'report/products/lowstock',
+            'downloads', 'exportdownloadscsv', 'exportdownloadsexcel' => 'report/products/downloads',
+            'ordered', 'exportorderedcsv', 'exportorderedexcel' => 'report/products/bestsellers',
             default => 'report/products',
         };
 

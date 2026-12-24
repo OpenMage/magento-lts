@@ -515,6 +515,8 @@ class Mage_Paypal_Model_Api_Nvp extends Mage_Paypal_Model_Api_Abstract
     protected $_debugReplacePrivateDataKeys = [
 
         'ACCT', 'EXPDATE', 'CVV2', 'CARDISSUE', 'CARDSTART', 'CREDITCARDTYPE', 'USER', 'PWD', 'SIGNATURE',
+        // the shipping options callback URL carries a signature for the quote
+        'CALLBACK',
 
     ];
 
@@ -1308,8 +1310,8 @@ class Mage_Paypal_Model_Api_Nvp extends Mage_Paypal_Model_Api_Abstract
      * Prepare request data basing on provided address
      *
      * @return array
-     * @deprecated after 1.4.2.0-beta1, use _importAddresses() instead
      */
+    #[Deprecated(message: 'after 1.4.2.0-beta1, use _importAddresses() instead')]
     protected function _importAddress(Varien_Object $address, array $target)
     {
         $this->setAddress($address);

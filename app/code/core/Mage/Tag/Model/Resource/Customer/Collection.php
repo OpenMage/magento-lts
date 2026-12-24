@@ -55,8 +55,8 @@ class Mage_Tag_Model_Resource_Customer_Collection extends Mage_Customer_Model_Re
      *
      * @param  string $table
      * @return $this
-     * @deprecated after 1.3.2.3
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_3_2_3)]
     public function setJoinFlag($table)
     {
         $this->setFlag($table, true);
@@ -69,8 +69,8 @@ class Mage_Tag_Model_Resource_Customer_Collection extends Mage_Customer_Model_Re
      *
      * @param  string $table
      * @return bool
-     * @deprecated after 1.3.2.3
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_3_2_3)]
     public function getJoinFlag($table)
     {
         return $this->getFlag($table);
@@ -82,8 +82,8 @@ class Mage_Tag_Model_Resource_Customer_Collection extends Mage_Customer_Model_Re
      *
      * @param  string $table
      * @return $this
-     * @deprecated after 1.3.2.3
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_3_2_3)]
     public function unsetJoinFlag($table = null)
     {
         $this->setFlag($table, false);
@@ -308,7 +308,7 @@ class Mage_Tag_Model_Resource_Customer_Collection extends Mage_Customer_Model_Re
             $attr = $resource->getAttribute($field);
             $this->_select->joinLeft(
                 [$field => $attr->getBackend()->getTable()],
-                'tr.product_id = ' . $field . '.entity_id AND ' . $field . '.attribute_id = ' . $attr->getId(),
+                'tr.product_id = ' . $field . '.entity_id AND ' . $field . '.attribute_id = ' . (int) $attr->getId(),
                 ['product_' . $field => $fieldName],
             );
         }

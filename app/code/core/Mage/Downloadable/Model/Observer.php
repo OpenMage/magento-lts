@@ -100,10 +100,8 @@ class Mage_Downloadable_Model_Observer
                             $links[$linkId],
                             $linkPurchasedItem,
                         );
-                        $linkHash = strtr(base64_encode(microtime() . $linkPurchased->getId() . $orderItem->getId()
-                            . $product->getId()), '+/=', '-_,');
                         $numberOfDownloads = $links[$linkId]->getNumberOfDownloads() * $orderItem->getQtyOrdered();
-                        $linkPurchasedItem->setLinkHash($linkHash)
+                        $linkPurchasedItem->setLinkHash($linkPurchasedItem->generateLinkHash())
                             ->setNumberOfDownloadsBought($numberOfDownloads)
                             ->setStatus(Mage_Downloadable_Model_Link_Purchased_Item::LINK_STATUS_PENDING)
                             ->setCreatedAt($orderItem->getCreatedAt())
@@ -231,7 +229,7 @@ class Mage_Downloadable_Model_Observer
             }
         }
 
-        if ($downloadableItemsStatuses) {
+        if ($downloadableItemsStatuses !== []) {
             $linkPurchased = Mage::getResourceModel('downloadable/link_purchased_item_collection')
             ->addFieldToFilter('order_item_id', ['in' => array_keys($downloadableItemsStatuses)]);
             /** @var Mage_Downloadable_Model_Link_Purchased_Item $link */

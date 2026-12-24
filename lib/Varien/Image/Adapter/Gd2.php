@@ -28,22 +28,20 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
      */
     protected $_resized = false;
 
-    public function __construct()
-    {
-        // Initialize shutdown function
-        register_shutdown_function([$this, 'destruct']);
-    }
+    /**
+     * Kept for subclasses that call parent::__construct()
+     */
+    public function __construct() {}
 
     /**
-     * Destroy object image on shutdown
+     * Destroy object image
      *
-     * @SuppressWarnings("PHPMD.ErrorControlOperator")
+     * Dropping the reference frees the image; imagedestroy() has had no effect since PHP 8.0.
      */
     public function destruct()
     {
-        if (is_resource($this->_imageHandler) || (class_exists('GdImage') && $this->_imageHandler instanceof GdImage)) {
-            @imagedestroy($this->_imageHandler);
-        }
+        // @phpstan-ignore assign.propertyType (Restore the handler's initial unopened state.)
+        $this->_imageHandler = null;
     }
 
     /**
@@ -65,8 +63,8 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
      * Checks whether memory limit is reached.
      *
      * @return bool
-     * @deprecated
      */
+    #[Deprecated]
     protected function _isMemoryLimitReached()
     {
         $limit = $this->_convertToByte(ini_get('memory_limit'));
@@ -90,9 +88,9 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
      *
      * @param  string $memoryValue
      * @return int
-     * @deprecated
      * @see http://php.net/manual/en/faq.using.php#faq.using.shorthandbytes
      */
+    #[Deprecated]
     protected function _convertToByte($memoryValue)
     {
         $memoryValue = trim($memoryValue);
@@ -227,9 +225,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
      */
     private function _getCallback($callbackType, $fileType = null, $unsupportedText = 'Unsupported image format.')
     {
-        if (null === $fileType) {
-            $fileType = $this->_fileType;
-        }
+        $fileType ??= $this->_fileType;
 
         if (empty(self::$_callbacks[$fileType])) {
             throw new Exception("{$unsupportedText}. Type: {$fileType}. File: {$this->_fileName}");
@@ -280,7 +276,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
                     $transparentColor = false;
                     if ($transparentIndex >= 0 && $transparentIndex < imagecolorstotal($this->_imageHandler)) {
                         [$rgbR, $rgbG, $rgbB]  = array_values(imagecolorsforindex($this->_imageHandler, $transparentIndex));
-                        $transparentColor = imagecolorallocate($imageResourceTo, (int) $rgbR, (int) $rgbG, (int) $rgbB);
+                        $transparentColor = imagecolorallocate($imageResourceTo, $rgbR, $rgbG, $rgbB);
                     }
 
                     if (false === $transparentColor) {
@@ -454,7 +450,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
      */
     public function watermark($watermarkImage, $positionX = 0, $positionY = 0, $watermarkImageOpacity = 30, $repeat = false)
     {
-        [$watermarkSrcWidth, $watermarkSrcHeight, $watermarkFileType, ] = getimagesize($watermarkImage);
+        [, , $watermarkFileType, ] = getimagesize($watermarkImage);
         $this->_getFileAttributes();
         $watermark = call_user_func($this->_getCallback(
             'create',
@@ -615,7 +611,6 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
             }
         }
 
-        imagedestroy($watermark);
         $this->refreshImageDimensions();
     }
 

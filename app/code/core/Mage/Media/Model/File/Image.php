@@ -152,9 +152,7 @@ class Mage_Media_Model_File_Image extends Mage_Core_Model_Resource_Abstract
      */
     public function saveAs(Mage_Media_Model_Image $object, $extension = null)
     {
-        if (is_null($extension)) {
-            $extension = $object->getExtension();
-        }
+        $extension ??= $object->getExtension();
 
         $result = false;
         switch (strtolower($extension)) {
@@ -200,12 +198,15 @@ class Mage_Media_Model_File_Image extends Mage_Core_Model_Resource_Abstract
     /**
      * Destroys resource object
      *
-     * @param  GdImage|resource $resource
+     * Dropping the reference frees the image; imagedestroy() has had no effect since PHP 8.0.
+     *
+     * @param null|GdImage|resource $resource
+     * @param-out null $resource
      * @return $this
      */
     public function destroyResource(&$resource)
     {
-        imagedestroy($resource);
+        $resource = null;
         return $this;
     }
 

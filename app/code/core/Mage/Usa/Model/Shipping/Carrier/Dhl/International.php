@@ -292,7 +292,7 @@ class Mage_Usa_Model_Shipping_Carrier_Dhl_International extends Mage_Usa_Model_S
             ->setValueWithDiscount($request->getPackageValueWithDiscount())
             ->setCustomsValue($request->getPackageCustomsValue())
             ->setDestStreet(
-                Mage::helper('core/string')->substr(str_replace("\n", '', $request->getDestStreet()), 0, 35),
+                Mage::helper('core/string')->substr(str_replace("\n", '', (string) $request->getDestStreet()), 0, 35),
             )
             ->setDestStreetLine2($request->getDestStreetLine2())
             ->setDestCity($request->getDestCity())
@@ -355,7 +355,6 @@ class Mage_Usa_Model_Shipping_Carrier_Dhl_International extends Mage_Usa_Model_S
     public function getAllowedMethods()
     {
         $contentType = $this->getConfigData('content_type');
-        $allowedMethods = [];
         if ($this->_isDomestic) {
             $allowedMethods = array_merge(
                 explode(',', $this->getConfigData('doc_methods')),

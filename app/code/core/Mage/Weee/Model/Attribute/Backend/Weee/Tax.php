@@ -37,6 +37,8 @@ class Mage_Weee_Model_Attribute_Backend_Weee_Tax extends Mage_Catalog_Model_Prod
     #[Override]
     public function validate($object)
     {
+        $this->_validateTaxRows($object);
+
         $taxes = $object->getData($this->getAttribute()->getName());
         if (empty($taxes)) {
             return $this;
@@ -62,6 +64,83 @@ class Mage_Weee_Model_Attribute_Backend_Weee_Tax extends Mage_Catalog_Model_Prod
         }
 
         return $this;
+    }
+
+    /**
+     * Refuse tax rows with values the product editor cannot hold
+     *
+     * @param  object              $object
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    public function beforeSave($object)
+    {
+        if (!$object instanceof Varien_Object) {
+            return $this;
+        }
+
+        $this->_validateTaxRows($object);
+        return parent::beforeSave($object);
+    }
+
+    /**
+     * Check the rows that afterSave() stores: the website id must be an integer, and the state empty, "*" or a
+     * numeric region id, which is all the product editor can post
+     *
+     * Rows unchanged since load are not checked, because afterSave() does not store them again.
+     *
+     * @throws Mage_Core_Exception
+     */
+    protected function _validateTaxRows(Varien_Object $object): void
+    {
+        $attributeCode = $this->getAttribute()->getName();
+        $taxes = $object->getData($attributeCode);
+        if (!is_array($taxes) || $taxes === $object->getOrigData($attributeCode)) {
+            return;
+        }
+
+        foreach ($taxes as $tax) {
+            if (!is_array($tax)) {
+                $this->_throwInvalidTaxRow();
+            }
+
+            // Rows that afterSave() skips
+            if ((bool) ($tax['delete'] ?? false) || !(bool) ($tax['price'] ?? false) || !(bool) ($tax['country'] ?? false)) {
+                continue;
+            }
+
+            $state = $tax['state'] ?? '';
+            if (!$this->_isUnsignedInt($tax['website_id'] ?? null)
+                || !is_string($tax['country'])
+                || ($state !== '' && $state !== '*' && !$this->_isUnsignedInt($state))
+            ) {
+                $this->_throwInvalidTaxRow();
+            }
+        }
+    }
+
+    /**
+     * @param mixed $value
+     */
+    protected function _isUnsignedInt($value): bool
+    {
+        if (is_int($value)) {
+            return $value >= 0;
+        }
+
+        return is_string($value) && ctype_digit($value);
+    }
+
+    /**
+     * @throws Mage_Core_Exception
+     */
+    protected function _throwInvalidTaxRow(): never
+    {
+        throw Mage::exception(
+            'Mage_Core',
+            Mage::helper('weee')->__('A Fixed Product Tax row has an invalid website, country or state.'),
+        );
     }
 
     /**

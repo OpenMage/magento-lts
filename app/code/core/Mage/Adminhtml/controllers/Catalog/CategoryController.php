@@ -89,6 +89,7 @@ class Mage_Adminhtml_Catalog_CategoryController extends Mage_Adminhtml_Controlle
      */
     public function editAction()
     {
+        $params = [];
         $params['_current'] = true;
         $redirect = false;
 
@@ -326,7 +327,12 @@ class Mage_Adminhtml_Catalog_CategoryController extends Mage_Adminhtml_Controlle
                 if ($validate !== true) {
                     foreach ($validate as $code => $error) {
                         if ($error === true) {
-                            Mage::throwException(Mage::helper('catalog')->__('Attribute "%s" is required.', $category->getResource()->getAttribute($code)->getFrontend()->getLabel()));
+                            $attribute = $category->getResource()->getAttribute($code);
+                            if (!$attribute instanceof Mage_Catalog_Model_Resource_Eav_Attribute) {
+                                continue;
+                            }
+
+                            Mage::throwException(Mage::helper('catalog')->__('Attribute "%s" is required.', $attribute->getFrontend()->getLabel()));
                         } else {
                             Mage::throwException($error);
                         }
@@ -342,9 +348,11 @@ class Mage_Adminhtml_Catalog_CategoryController extends Mage_Adminhtml_Controlle
                 Mage::getSingleton('adminhtml/session')->addSuccess(Mage::helper('catalog')->__('The category has been saved.'));
                 $refreshTree = 'true';
             } catch (Exception $exception) {
+                // the image data contains the wrong format and are not used by the editAction
+                unset($data['general']['image']);
+
                 $this->_getSession()->addError($exception->getMessage())
                     ->setCategoryData($data);
-                $refreshTree = 'false';
             }
         }
 

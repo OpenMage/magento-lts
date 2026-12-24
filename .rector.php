@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use OpenMage\Rector\Migration;
-use Rector\Arguments\Rector\ClassMethod\ReplaceArgumentDefaultValueRector;
+use OpenMage\Rector\Rector\ReplaceArgumentValueRector;
 use Rector\Carbon\Rector as Carbon;
 use Rector\Caching\ValueObject\Storage\FileCacheStorage;
 use Rector\CodeQuality\Rector as CodeQuality;
@@ -49,7 +49,6 @@ try {
             naming: false,
             instanceOf: true,
             earlyReturn: true,
-            strictBooleans: false,
             carbon: true,
             rectorPreset: true,
             phpunitCodeQuality: true,
@@ -61,10 +60,6 @@ try {
             __DIR__,
         ])
         ->withSkipPath(__DIR__ . '/vendor')
-        ->withRules([
-            Php83\ClassMethod\AddOverrideAttributeToOverriddenMethodsRector::class,
-            Php85\ArrayDimFetch\ArrayFirstLastRector::class,
-        ])
         ->withRules(Migration\TypeDeclarationDocblocks::getRules())
         ->withConfiguredRule(Renaming\ClassConstFetch\RenameClassConstFetchRector::class, Migration\Zend\Log::renameClassConst())
         ->withConfiguredRule(Renaming\ClassConstFetch\RenameClassConstFetchRector::class, Migration\Zend\Measure::renameClassConst())
@@ -86,21 +81,18 @@ try {
         ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Wishlist::renameMethod())
         ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Zend\Acl::renameMethod())
         ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Zend\Captcha::renameMethod())
-        ->withConfiguredRule(ReplaceArgumentDefaultValueRector::class, Migration\Mage\Adminhtml::replaceArgumentDefaultValue())
+        ->withConfiguredRule(ReplaceArgumentValueRector::class, Migration\Mage\Adminhtml::replaceArgumentValue())
         ->withConfiguredRule(TypeDeclaration\ClassMethod\AddReturnTypeDeclarationRector::class, Migration\Mage\Adminhtml::addReturnTypeDeclaration())
         # skip: do not apply
         ->withSkip([
             # skip avoid renaming of methods in tests
             Carbon\FuncCall\DateFuncCallToCarbonRector::class => [
                 __DIR__ . '/tests/unit/Base/CarbonTest.php',
+                __DIR__ . '/errors/report.php',
             ],
             # skip avoid renaming of methods in tests
             Carbon\FuncCall\TimeFuncCallToCarbonRector::class => [
                 __DIR__ . '/tests/unit/Base/CarbonTest.php',
-            ],
-            # skip adding dynamic property to class ... not sure about
-            CodeQuality\Class_\CompleteDynamicPropertiesRector::class => [
-                __DIR__ . '/lib/3Dsecure/XMLParser.php',
             ],
             # skip classes that throw an exception as a return value, which is not supported by Rector yet
             # see https://github.com/rectorphp/rector/issues/9719
@@ -114,6 +106,10 @@ try {
                 __DIR__ . '/app/code/core/Mage/Sales/Model/Order/Payment.php',
                 __DIR__ . '/app/code/core/Mage/Usa/Model/Shipping/Carrier/Abstract/Backend/Abstract.php',
             ],
+            # skip: empty constructor is kept for subclasses that call parent::__construct()
+            DeadCode\ClassMethod\RemoveEmptyClassMethodRector::class => [
+                __DIR__ . '/lib/Varien/Image/Adapter/Gd2.php',
+            ],
             # changes method signature
             CodingStyle\ClassMethod\FuncGetArgsToVariadicParamRector::class,
             # skip: conflicts with phpstan strict rules
@@ -122,8 +118,6 @@ try {
             Php80\Class_\ClassPropertyAssignToConstructorPromotionRector::class,
             # skip: changes method signature
             TypeDeclaration\ClassMethod\ReturnNeverTypeRector::class,
-            # skip: strict_type cannot be applied to OpenMage codebase - yet
-            TypeDeclaration\StmtsAwareInterface\DeclareStrictTypesRector::class,
         ])
         # skip: ... @todo: check later
         ->withSkip([
@@ -131,18 +125,12 @@ try {
             CodeQuality\Catch_\ThrowWithPreviousExceptionRector::class => [
                 __DIR__ . '/app/code/core/Mage/Api2/Model/Auth/Adapter/Oauth.php',
             ],
-            # ... +300 occurrences
-            CodeQuality\If_\ExplicitBoolCompareRector::class,
             # ... review autoloading at all
             CodeQuality\Include_\AbsolutizeRequireAndIncludePathRector::class,
             # ... breaks loading website
             CodeQuality\Isset_\IssetOnPropertyObjectToPropertyExistsRector::class,
-            # ... +250 occurrences
-            CodingStyle\Encapsed\EncapsedStringsToSprintfRector::class,
             # --- wait for phpstan strict rules
             CodingStyle\FuncCall\StrictArraySearchRector::class,
-            # ... +200 occurrences, need closer review
-            CodingStyle\PostInc\PostIncDecToPreIncDecRector::class,
             # ... needs closer review
             DeadCode\ClassMethod\RemoveUnusedConstructorParamRector::class,
             # ... messes up code
@@ -151,12 +139,10 @@ try {
             ],
             # ... +400 occurrences, needs closer review
             DeadCode\PropertyProperty\RemoveNullPropertyInitializationRector::class,
+            # SOON
+            CodeQuality\BooleanNot\NegatedAndsToPositiveOrsRector::class,
             # ... needs closer review
             DeadCode\TryCatch\RemoveDeadTryCatchRector::class,
-            # ... check again https://github.com/rectorphp/rector/issues/9732
-            EarlyReturn\Foreach_\ChangeNestedForeachIfsToEarlyContinueRector::class => [
-                __DIR__ . '/app/code/core/Mage/Checkout/Model/Cart/Payment/Api.php',
-            ],
             # ... needs closer review and docblock fixes for magic methods
             Php71\FuncCall\RemoveExtraParametersRector::class,
             # ... needs closer review
@@ -165,12 +151,6 @@ try {
             Php80\ClassMethod\AddParamBasedOnParentClassMethodRector::class => [
                 __DIR__ . '/lib/Varien/Directory/Collection.php',
             ],
-            # ... +300 occurrences
-            Php81\FuncCall\NullToStrictStringFuncCallArgRector::class,
-            # ... ~100 occurrences
-            Strict\Empty_\DisallowedEmptyRuleFixerRector::class,
-            # ... needs closer review
-            TypeDeclaration\BooleanAnd\BinaryOpNullableToInstanceofRector::class,
         ])
         # wait for rector support
         ->withSkip([

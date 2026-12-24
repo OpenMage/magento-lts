@@ -152,9 +152,7 @@ class Mage_Adminhtml_Block_Dashboard_Graph extends Mage_Adminhtml_Block_Dashboar
         return $this->_allSeries;
     }
 
-    /**
-     * @deprecated
-     */
+    #[Deprecated]
     public function getChartUrl($directUrl = true)
     {
         return '';
@@ -257,6 +255,22 @@ class Mage_Adminhtml_Block_Dashboard_Graph extends Mage_Adminhtml_Block_Dashboar
         $datas = [];
         $period = $this->getDataHelper()->getParam('period');
 
+        $isWeeklyPeriod = in_array($period, [
+            Mage_Reports_Helper_Data::PERIOD_3_MONTHS,
+            Mage_Reports_Helper_Data::PERIOD_6_MONTHS,
+        ], true);
+
+        $weekDates = [];
+        if ($isWeeklyPeriod) {
+            /** @var Zend_Date $weekCursor */
+            $weekCursor = clone $dateStart;
+            while ($weekCursor->compare($dateEnd) < 0) {
+                $weekDates[] = $weekCursor->toString('yyyy-MM-dd');
+                $weekCursor->addWeek(1);
+            }
+        }
+
+        $step = 0;
         while ($dateStart->compare($dateEnd) < 0) {
             switch ($period) {
                 case Mage_Reports_Helper_Data::PERIOD_24_HOURS:
@@ -280,35 +294,22 @@ class Mage_Adminhtml_Block_Dashboard_Graph extends Mage_Adminhtml_Block_Dashboar
                     break;
             }
 
-            if (in_array($period, [
-                Mage_Reports_Helper_Data::PERIOD_3_MONTHS,
-                Mage_Reports_Helper_Data::PERIOD_6_MONTHS,
-            ])) {
-                $axisTimestamps = [];
-                foreach ($this->_axisLabels['x'] as $axisDate) {
-                    $axisTimestamps[] = (new Zend_Date($axisDate, 'yyyy-MM-dd'))->getTimestamp();
-                }
-            }
-
-            foreach (array_keys($this->getAllSeries()) as $index) {
-                if (isset($axisTimestamps)) {
-                    $dateObj = new Zend_Date($date, 'yyyy-MM-dd');
-                    $weekStartTs = $dateObj->getTimestamp();
-                    $weekEndTs = $dateObj->addWeek(1)->getTimestamp();
-
-                    $found = false;
-                    foreach ($axisTimestamps as $axisTs) {
-                        if ($axisTs >= $weekStartTs && $axisTs < $weekEndTs) {
-                            $datas[$index][] = (float) array_shift($this->_allSeries[$index]);
-                            $found = true;
-                            break;
+            if ($isWeeklyPeriod) {
+                $weekStart = $weekDates[$step];
+                $weekEnd = $weekDates[$step + 1] ?? null;
+                $weekSums = array_fill_keys(array_keys($this->getAllSeries()), 0.0);
+                foreach ($this->_axisLabels['x'] as $axisIndex => $axisDay) {
+                    if ($axisDay >= $weekStart && ($weekEnd === null || $axisDay < $weekEnd)) {
+                        foreach (array_keys($this->getAllSeries()) as $index) {
+                            $weekSums[$index] += (float) ($this->_allSeries[$index][$axisIndex] ?? 0);
                         }
                     }
-
-                    if (!$found) {
-                        $datas[$index][] = 0;
-                    }
-                } else {
+                }
+                foreach ($weekSums as $index => $sum) {
+                    $datas[$index][] = $sum;
+                }
+            } else {
+                foreach (array_keys($this->getAllSeries()) as $index) {
                     $datas[$index][] = in_array($date, $this->_axisLabels['x'])
                         ? (float) array_shift($this->_allSeries[$index])
                         : 0;
@@ -316,6 +317,7 @@ class Mage_Adminhtml_Block_Dashboard_Graph extends Mage_Adminhtml_Block_Dashboar
             }
 
             $dates[] = $date;
+            $step++;
         }
 
         return [$datas, $dates];
@@ -351,13 +353,11 @@ class Mage_Adminhtml_Block_Dashboard_Graph extends Mage_Adminhtml_Block_Dashboar
 
     private function getChartYLabels(): array
     {
-        $localmaxlength = [];
         $localmaxvalue = [];
         $localminvalue = [];
 
         // process each string in the array, and find the max length
         foreach ($this->getAllSeries() as $index => $serie) {
-            $localmaxlength[$index] = count($serie);
             $localmaxvalue[$index] = max($serie);
             $localminvalue[$index] = min($serie);
         }

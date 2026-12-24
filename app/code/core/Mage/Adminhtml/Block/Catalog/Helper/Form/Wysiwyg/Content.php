@@ -14,6 +14,8 @@
  */
 class Mage_Adminhtml_Block_Catalog_Helper_Form_Wysiwyg_Content extends Mage_Adminhtml_Block_Widget_Form
 {
+    protected string $_eventPrefix = 'adminhtml_catalog_helper_form_wysiwyg_content';
+
     /**
      * Prepare form.
      * Adding editor field to render
@@ -25,6 +27,7 @@ class Mage_Adminhtml_Block_Catalog_Helper_Form_Wysiwyg_Content extends Mage_Admi
     {
         $form = new Varien_Data_Form(['id' => 'wysiwyg_edit_form', 'action' => $this->getDataByKey('action'), 'method' => 'post']);
 
+        $config                          = [];
         $config['document_base_url']     = $this->getDataByKey('store_media_url');
         $config['store_id']              = $this->getDataByKey('store_id');
         $config['add_variables']         = false;

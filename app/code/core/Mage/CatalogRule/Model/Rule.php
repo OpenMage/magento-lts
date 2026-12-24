@@ -161,6 +161,108 @@ class Mage_CatalogRule_Model_Rule extends Mage_Rule_Model_Abstract
     }
 
     /**
+     * Price actions a rule can apply, as code => label
+     *
+     * The Actions tab offers these for the action and the subproduct action, validateData() and _beforeSave() accept
+     * only these codes, and the resource model skips a rule whose stored action is not one of them. An extension that
+     * adds a code must also teach Mage_CatalogRule_Helper_Data::calcPriceRule() and the rule indexer to apply it.
+     *
+     * @return array<string, string>
+     */
+    public function getActionOperators()
+    {
+        $helper = Mage::helper('catalogrule');
+
+        return [
+            'by_percent' => $helper->__('By Percentage of the Original Price'),
+            'by_fixed'   => $helper->__('By Fixed Amount'),
+            'to_percent' => $helper->__('To Percentage of the Original Price'),
+            'to_fixed'   => $helper->__('To Fixed Amount'),
+        ];
+    }
+
+    /**
+     * Whether the value is one of the price action codes of getActionOperators()
+     *
+     * @param mixed $operator
+     */
+    public function isValidActionOperator($operator): bool
+    {
+        return is_string($operator) && array_key_exists($operator, $this->getActionOperators());
+    }
+
+    /**
+     * Validate rule data, including the price action and the subproduct price action
+     *
+     * As in the parent, a field is checked only when the data has it. The subproduct action may be empty while the
+     * subproduct discount is disabled.
+     *
+     * @return array<int, string>|true - true if validation passed, otherwise an array of error messages
+     */
+    #[Override]
+    public function validateData(Varien_Object $object)
+    {
+        $result = parent::validateData($object);
+        $errors = is_array($result) ? $result : [];
+
+        if ($object->hasSimpleAction() && !$this->isValidActionOperator($object->getSimpleAction())) {
+            $errors[] = Mage::helper('catalogrule')->__('Invalid price action.');
+        }
+
+        if ($object->hasSubSimpleAction() || $object->hasSubIsEnable()) {
+            $subAction = $object->hasSubSimpleAction() ? $object->getSubSimpleAction() : $this->getSubSimpleAction();
+            $subIsEnable = $object->hasSubIsEnable() ? $object->getSubIsEnable() : $this->getSubIsEnable();
+            if (!$this->_isValidSubActionOperator($subAction, (bool) $subIsEnable)) {
+                $errors[] = Mage::helper('catalogrule')->__('Invalid subproduct price action.');
+            }
+        }
+
+        return $errors === [] ? true : $errors;
+    }
+
+    /**
+     * Refuse to save a price action that is not one of getActionOperators()
+     *
+     * Only a new rule or a changed value is checked, so a rule stored with an unknown action before this check
+     * existed can still be saved, for example to disable it. The resource model does not apply such a rule.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeSave()
+    {
+        $isNew = $this->isObjectNew();
+        if (($isNew || $this->dataHasChangedFor('simple_action'))
+            && !$this->isValidActionOperator($this->getSimpleAction())
+        ) {
+            Mage::throwException(Mage::helper('catalogrule')->__('Invalid price action.'));
+        }
+
+        if (($isNew || $this->dataHasChangedFor('sub_simple_action') || $this->dataHasChangedFor('sub_is_enable'))
+            && !$this->_isValidSubActionOperator($this->getSubSimpleAction(), (bool) $this->getSubIsEnable())
+        ) {
+            Mage::throwException(Mage::helper('catalogrule')->__('Invalid subproduct price action.'));
+        }
+
+        return parent::_beforeSave();
+    }
+
+    /**
+     * Whether the subproduct price action is valid: a known code, or empty while the subproduct discount is disabled
+     *
+     * @param mixed $operator
+     */
+    protected function _isValidSubActionOperator($operator, bool $isEnabled): bool
+    {
+        if ($operator === null || $operator === '') {
+            return !$isEnabled;
+        }
+
+        return $this->isValidActionOperator($operator);
+    }
+
+    /**
      * Get catalog rule customer group Ids
      *
      * @return array
@@ -281,9 +383,7 @@ class Mage_CatalogRule_Model_Rule extends Mage_Rule_Model_Abstract
             $product = $this->_factory->getModel('catalog/product')->load($product);
         }
 
-        if (is_null($websiteIds)) {
-            $websiteIds = $this->getWebsiteIds();
-        }
+        $websiteIds ??= $this->getWebsiteIds();
 
         $this->getResource()->applyToProduct($this, $product, $websiteIds);
         $this->getResource()->applyAllRules($product);
@@ -365,7 +465,7 @@ class Mage_CatalogRule_Model_Rule extends Mage_Rule_Model_Abstract
         }
 
         $dateTs     = Mage::app()->getLocale()->date()->getTimestamp();
-        $cacheKey   = Carbon::createFromTimestamp($dateTs)->format('Y-m-d') . "|{$websiteId}|{$customerGroupId}|{$productId}|{$price}";
+        $cacheKey   = Carbon::createFromTimestamp($dateTs, 'UTC')->format('Y-m-d') . "|{$websiteId}|{$customerGroupId}|{$productId}|{$price}";
 
         if (!array_key_exists($cacheKey, self::$_priceRulesData)) {
             $rulesData = $this->_getResource()->getRulesFromProduct($dateTs, $websiteId, $customerGroupId, $productId);
@@ -448,9 +548,9 @@ class Mage_CatalogRule_Model_Rule extends Mage_Rule_Model_Abstract
      * @param string $format
      *
      * @return string
-     * @deprecated after 1.11.2.0
      */
     #[Override]
+    #[Deprecated(message: 'after 1.11.2.0')]
     public function toString($format = '')
     {
         return '';
@@ -469,9 +569,9 @@ class Mage_CatalogRule_Model_Rule extends Mage_Rule_Model_Abstract
      * )
      *
      * @return array
-     * @deprecated after 1.11.2.0
      */
     #[Override]
+    #[Deprecated(message: 'after 1.11.2.0')]
     public function toArray(array $arrAttributes = [])
     {
         return parent::toArray($arrAttributes);

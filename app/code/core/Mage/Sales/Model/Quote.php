@@ -150,6 +150,8 @@
  */
 class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
 {
+    use Mage_Sales_Model_Quote_RowBindingTrait;
+
     protected $_eventPrefix = 'sales_quote';
 
     protected $_eventObject = 'quote';
@@ -289,6 +291,8 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     #[Override]
     protected function _beforeSave()
     {
+        $this->validateIdUnchanged();
+
         /**
          * Currency logic
          *
@@ -338,6 +342,25 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     }
 
     /**
+     * @inheritDoc
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeDelete()
+    {
+        $this->validateIdUnchanged();
+        return parent::_beforeDelete();
+    }
+
+    /**
+     * @see Mage_Sales_Model_Quote_RowBindingTrait::validateIdUnchanged()
+     */
+    protected function getIdChangedMessage(): string
+    {
+        return Mage::helper('sales')->__('The quote cannot be saved or deleted under the ID of another quote.');
+    }
+
+    /**
      * Save related items
      *
      * @return $this
@@ -347,6 +370,8 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     protected function _afterSave()
     {
         parent::_afterSave();
+        // A new quote is bound to its row from now on as well
+        $this->bindToCurrentRow();
 
         if ($this->_addresses !== null) {
             $this->getAddressesCollection()->save();
@@ -765,7 +790,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
         $old = $this->getBillingAddress();
 
         if (!empty($old)) {
-            $old->addData($address->getData());
+            $old->addData($this->getAddressDataToCopy($address));
         } else {
             $this->addAddress($address->setAddressType(Mage_Sales_Model_Quote_Address::TYPE_BILLING));
         }
@@ -785,13 +810,24 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
             $old = $this->getShippingAddress();
 
             if (!empty($old)) {
-                $old->addData($address->getData());
+                $old->addData($this->getAddressDataToCopy($address));
             } else {
                 $this->addAddress($address->setAddressType(Mage_Sales_Model_Quote_Address::TYPE_SHIPPING));
             }
         }
 
         return $this;
+    }
+
+    /**
+     * Data of an address that is copied onto this quote's address: everything but the record ids
+     *
+     * @return array<string, mixed>
+     * @throws Mage_Core_Exception
+     */
+    protected function getAddressDataToCopy(Mage_Sales_Model_Quote_Address $address): array
+    {
+        return array_diff_key($address->getData(), array_flip([$address->getIdFieldName(), 'quote_id']));
     }
 
     /**
@@ -1059,9 +1095,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function addProductAdvanced(Mage_Catalog_Model_Product $product, $request = null, $processMode = null)
     {
-        if ($request === null) {
-            $request = 1;
-        }
+        $request ??= 1;
 
         if (is_numeric($request)) {
             $request = new Varien_Object(['qty' => $request]);
@@ -1579,7 +1613,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
         }
 
         $sortedTotals = [];
-        foreach ($this->getBillingAddress()->getTotalModels() as $total) {
+        foreach ($this->getBillingAddress()->getTotalCollector()->getRetrievers() as $total) {
             /** @var Mage_Sales_Model_Quote_Address_Total_Abstract $total */
             if (isset($totals[$total->getCode()])) {
                 $sortedTotals[$total->getCode()] = $totals[$total->getCode()];
@@ -1597,9 +1631,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     public function addMessage($message, $index = 'error')
     {
         $messages = $this->getDataByKey('messages');
-        if (is_null($messages)) {
-            $messages = [];
-        }
+        $messages ??= [];
 
         if (isset($messages[$index])) {
             return $this;
@@ -1705,9 +1737,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function addErrorInfo($type = 'error', $origin = null, $code = null, $message = null, $additionalData = null)
     {
-        if (!isset($this->_errorInfoGroups[$type])) {
-            $this->_errorInfoGroups[$type] = Mage::getModel('sales/status_list');
-        }
+        $this->_errorInfoGroups[$type] ??= Mage::getModel('sales/status_list');
 
         $this->_errorInfoGroups[$type]->addItem($origin, $code, $message, $additionalData);
 
@@ -1776,9 +1806,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     public function removeMessageByText($type, $text)
     {
         $messages = $this->getDataByKey('messages');
-        if (is_null($messages)) {
-            $messages = [];
-        }
+        $messages ??= [];
 
         if (!isset($messages[$type])) {
             return $this;
@@ -2115,6 +2143,9 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     #[Override]
     protected function _afterLoad()
     {
+        // The loaded row is the row of this instance now, also for the save below and for saves by load observers
+        $this->bindToCurrentRow();
+
         // collect totals and save me, if required
         if ($this->getDataByKey('trigger_recollect') == 1) {
             $this->setTriggerRecollect(0)->getResource()->save($this);
@@ -2124,9 +2155,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
         return parent::_afterLoad();
     }
 
-    /**
-     * @deprecated after 1.4 beta1 - one page checkout responsibility
-     */
+    #[Deprecated(message: 'after 1.4 beta1 - one page checkout responsibility')]
     public const CHECKOUT_METHOD_REGISTER  = 'register';
 
     public const CHECKOUT_METHOD_GUEST     = 'guest';
@@ -2138,8 +2167,8 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      *
      * @param  bool   $originalMethod if true return defined method from beginning
      * @return string
-     * @deprecated after 1.4 beta1 it is checkout module responsibility
      */
+    #[Deprecated(message: 'after 1.4 beta1 it is checkout module responsibility')]
     public function getCheckoutMethod($originalMethod = false)
     {
         if ($this->getCustomerId() && !$originalMethod) {
@@ -2153,8 +2182,8 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      * Check is allow Guest Checkout
      *
      * @return bool
-     * @deprecated after 1.4 beta1 it is checkout module responsibility
      */
+    #[Deprecated(message: 'after 1.4 beta1 it is checkout module responsibility')]
     public function isAllowedGuestCheckout()
     {
         return Mage::helper('checkout')->isAllowedGuestCheckout($this, $this->getStoreId());

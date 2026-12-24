@@ -131,8 +131,8 @@ class Mage_Wishlist_Helper_Data extends Mage_Core_Helper_Abstract
      * Retrieve wishlist items availability
      *
      * @return bool
-     * @deprecated after 1.6.0.0
      */
+    #[Deprecated(message: 'after 1.6.0.0')]
     public function hasItems()
     {
         return $this->getWishlist()->getItemsCount() > 0;
@@ -179,9 +179,7 @@ class Mage_Wishlist_Helper_Data extends Mage_Core_Helper_Abstract
      */
     public function getWishlistItemCollection()
     {
-        if (is_null($this->_wishlistItemCollection)) {
-            $this->_wishlistItemCollection = $this->_createWishlistItemCollection();
-        }
+        $this->_wishlistItemCollection ??= $this->_createWishlistItemCollection();
 
         return $this->_wishlistItemCollection;
     }
@@ -190,9 +188,9 @@ class Mage_Wishlist_Helper_Data extends Mage_Core_Helper_Abstract
      * Retrieve wishlist product items collection
      *
      * @return Mage_Wishlist_Model_Resource_Product_Collection
-     * @deprecated after 1.4.2.0
      * @see Mage_Wishlist_Model_Wishlist::getItemCollection()
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_2_0)]
     public function getProductCollection()
     {
         if (is_null($this->_productCollection)) {
@@ -269,7 +267,9 @@ class Mage_Wishlist_Helper_Data extends Mage_Core_Helper_Abstract
     }
 
     /**
-     * Retrieve url for adding product to wishlist
+     * Retrieve url for moving a shopping cart item to the wishlist
+     *
+     * The URL carries the session form key, which the wishlist controller requires.
      *
      * @param int $itemId
      *
@@ -277,11 +277,16 @@ class Mage_Wishlist_Helper_Data extends Mage_Core_Helper_Abstract
      */
     public function getMoveFromCartUrl($itemId)
     {
-        return $this->_getUrl('wishlist/index/fromcart', ['item' => $itemId]);
+        return $this->_getUrl('wishlist/index/fromcart', [
+            'item' => $itemId,
+            Mage_Core_Model_Url::FORM_KEY => Mage::getSingleton('core/session')->getFormKey(),
+        ]);
     }
 
     /**
      * Retrieve url for updating product in wishlist
+     *
+     * The URL carries the session form key, which the wishlist controller requires.
      *
      * @param Mage_Catalog_Model_Product|Mage_Wishlist_Model_Item $item
      *
@@ -299,7 +304,10 @@ class Mage_Wishlist_Helper_Data extends Mage_Core_Helper_Abstract
         }
 
         if ($itemId) {
-            return $this->_getUrl('wishlist/index/updateItemOptions', ['id' => $itemId]);
+            return $this->_getUrl('wishlist/index/updateItemOptions', [
+                'id' => $itemId,
+                Mage_Core_Model_Url::FORM_KEY => Mage::getSingleton('core/session')->getFormKey(),
+            ]);
         }
 
         return false;
@@ -356,6 +364,8 @@ class Mage_Wishlist_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Retrieve URL for adding item to shoping cart from shared wishlist
      *
+     * The URL carries the session form key, which the shared wishlist controller requires.
+     *
      * @param  Mage_Catalog_Model_Product|Mage_Wishlist_Model_Item|string $item
      * @return string
      */
@@ -371,8 +381,25 @@ class Mage_Wishlist_Helper_Data extends Mage_Core_Helper_Abstract
             'item' => is_string($item) ? $item : $item->getWishlistItemId(),
             'code' => $this->getWishlist()->getSharingCode(),
             Mage_Core_Controller_Front_Action::PARAM_NAME_URL_ENCODED => $continueUrl,
+            Mage_Core_Model_Url::FORM_KEY => Mage::getSingleton('core/session')->getFormKey(),
         ];
         return $this->_getUrlStore($item)->getUrl('wishlist/shared/cart', $params);
+    }
+
+    /**
+     * Retrieve URL of a shared wishlist's page, where visitors add its items to their own shopping cart
+     *
+     * Unlike getSharedAddToCartUrl(), it carries no form key, so it can be sent to other people, as the wishlist
+     * sharing email does.
+     *
+     * @param null|Mage_Wishlist_Model_Wishlist $wishlist the current wishlist if null
+     */
+    public function getSharedWishlistUrl(?Mage_Wishlist_Model_Wishlist $wishlist = null): string
+    {
+        $wishlist ??= $this->getWishlist();
+
+        // sent in emails and used in redirects, so it never carries a session id
+        return $this->_getUrl('wishlist/shared/index', ['code' => (string) $wishlist->getSharingCode(), '_nosid' => true]);
     }
 
     /**

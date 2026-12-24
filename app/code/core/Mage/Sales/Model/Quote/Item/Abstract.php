@@ -723,8 +723,8 @@ abstract class Mage_Sales_Model_Quote_Item_Abstract extends Mage_Core_Model_Abst
      * Calculate item tax amount
      *
      * @return $this
-     * @deprecated logic moved to tax totals calculation model
      */
+    #[Deprecated(message: 'logic moved to tax totals calculation model')]
     public function calcTaxAmount()
     {
         $store = $this->getStore();
@@ -773,10 +773,9 @@ abstract class Mage_Sales_Model_Quote_Item_Abstract extends Mage_Core_Model_Abst
     }
 
     /**
-     * Get item tax amount
+     * Get item tax amount, as the tax total (Mage_Tax_Model_Sales_Total_Quote_Tax) sets it
      *
      * @return float
-     * @deprecated
      */
     public function getTaxAmount()
     {
@@ -784,10 +783,9 @@ abstract class Mage_Sales_Model_Quote_Item_Abstract extends Mage_Core_Model_Abst
     }
 
     /**
-     * Get item base tax amount
+     * Get item base tax amount, as the tax total (Mage_Tax_Model_Sales_Total_Quote_Tax) sets it
      *
      * @return float
-     * @deprecated
      */
     public function getBaseTaxAmount()
     {
@@ -801,8 +799,8 @@ abstract class Mage_Sales_Model_Quote_Item_Abstract extends Mage_Core_Model_Abst
      * @param  bool                            $saveTaxes
      * @return float
      * @throws Mage_Core_Model_Store_Exception
-     * @deprecated
      */
+    #[Deprecated]
     protected function _calculatePrice($value, $saveTaxes = true)
     {
         $store = $this->getQuote()->getStore();

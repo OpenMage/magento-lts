@@ -35,7 +35,7 @@ class Mage_Rss_OrderController extends Mage_Rss_Controller_Abstract
     public function customerAction()
     {
         if ($this->checkFeedEnable('order/customer')) {
-            if (Mage::app()->getStore()->isCurrentlySecure()) {
+            if (Mage::app()->isCurrentlySecure()) {
                 Mage::helper('rss')->authFrontend();
             } else {
                 $this->_redirect('rss/order/customer', ['_secure' => true]);
@@ -58,7 +58,7 @@ class Mage_Rss_OrderController extends Mage_Rss_Controller_Abstract
             $order = Mage::helper('rss/order')->getOrderByStatusUrlKey((string) $this->getRequest()->getParam('data'));
             if (!is_null($order)) {
                 Mage::register('current_order', $order);
-                $this->getResponse()->setHeader('Content-type', 'text/xml; charset=UTF-8');
+                $this->_setFeedContentType();
                 $this->loadLayout(false);
                 $this->renderLayout();
                 return;

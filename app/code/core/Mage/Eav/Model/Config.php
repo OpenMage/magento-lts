@@ -93,8 +93,8 @@ class Mage_Eav_Model_Config
      * Reset object state
      *
      * @return $this
-     * @deprecated
      */
+    #[Deprecated]
     public function clear()
     {
         $this->_storeInitialized = [];
@@ -487,6 +487,7 @@ class Mage_Eav_Model_Config
             return $code;
         }
 
+        $code ??= '';
         $storeId ??= $this->_storeId();
         $this->_initializeStore($storeId);
         $entityType = $this->getEntityType($entityType);
@@ -497,7 +498,6 @@ class Mage_Eav_Model_Config
         }
 
         // get model
-        $attribute = null;
         if (isset($this->_entityTypeAttributes[$storeId][$entityType->getId()][$code])) {
             $attributeData = $this->_entityTypeAttributes[$storeId][$entityType->getId()][$code];
             if (is_array($attributeData)) {
@@ -530,8 +530,9 @@ class Mage_Eav_Model_Config
         $entityType = $this->getEntityType($entityType);
         $attributes = [];
         $storeId = $this->_storeId();
+        $this->_initializeStore($storeId);
         // need to access attributes to ensure they are hydrated and initialized
-        foreach (array_keys($this->_entityTypeAttributes[$storeId][$entityType->getId()]) as $attributeId) {
+        foreach (array_keys($this->_entityTypeAttributes[$storeId][$entityType->getId()] ?? []) as $attributeId) {
             $attributes[] = $this->getAttribute($entityType, $attributeId, $storeId);
         }
 
@@ -631,12 +632,13 @@ class Mage_Eav_Model_Config
     }
 
     /**
+     * Prepare attributes for usage in EAV collection
+     *
      * @param  mixed $entityType
      * @param  array $attributes
      * @return $this
-     * @deprecated No longer required to preload only collection attributes explicitly
-     * Prepare attributes for usage in EAV collection
      */
+    #[Deprecated(message: 'No longer required to preload only collection attributes explicitly')]
     public function loadCollectionAttributes($entityType, $attributes)
     {
         return $this;
@@ -645,8 +647,8 @@ class Mage_Eav_Model_Config
     /**
      * @param  Mage_Eav_Model_Entity_Type|string $entityType
      * @return $this
-     * @deprecated No longer required. All attribute data is cached on-access.
      */
+    #[Deprecated(message: 'No longer required. All attribute data is cached on-access.')]
     public function importAttributesData($entityType, array $attributes)
     {
         return $this;

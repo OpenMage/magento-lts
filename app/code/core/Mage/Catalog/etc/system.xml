@@ -161,6 +161,25 @@
                         </lines_perpage>
                     </fields>
                 </sitemap>
+                <configurable translate="label">
+                    <label>Configurable Products</label>
+                    <sort_order>150</sort_order>
+                    <show_in_default>1</show_in_default>
+                    <show_in_website>0</show_in_website>
+                    <show_in_store>0</show_in_store>
+                    <fields>
+                        <allow_attribute_changes translate="label comment">
+                            <label>Allow Changes to Configurable Attributes</label>
+                            <comment>Allow adding and removing attributes on existing products under Associated Products in All Store Views.</comment>
+                            <frontend_type>select</frontend_type>
+                            <source_model>adminhtml/system_config_source_yesno</source_model>
+                            <sort_order>10</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>0</show_in_website>
+                            <show_in_store>0</show_in_store>
+                        </allow_attribute_changes>
+                    </fields>
+                </configurable>
                 <product_image translate="label">
                     <label>Product Image</label>
                     <sort_order>200</sort_order>
@@ -442,6 +461,7 @@
                             <label>Date Fields Order</label>
                             <frontend_type>select</frontend_type>
                             <frontend_model>adminhtml/catalog_form_renderer_config_dateFieldsOrder</frontend_model>
+                            <backend_model>adminhtml/system_config_backend_catalog_customoptions_datefieldsorder</backend_model>
                             <sort_order>2</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>
@@ -462,6 +482,7 @@
                             <label>Year Range</label>
                             <comment>Use four-digit year format.</comment>
                             <frontend_model>adminhtml/catalog_form_renderer_config_yearRange</frontend_model>
+                            <backend_model>adminhtml/system_config_backend_catalog_customoptions_yearrange</backend_model>
                             <sort_order>4</sort_order>
                             <show_in_default>1</show_in_default>
                             <show_in_website>1</show_in_website>

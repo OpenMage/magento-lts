@@ -20,7 +20,6 @@
         "ext-json": "*",
         "ext-libxml": "*",
         "ext-mbstring": "*",
-        "ext-mysqli": "*",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
         "ext-posix": "*",
@@ -29,10 +28,9 @@
         "ext-spl": "*",
         "ext-zlib": "*",
         "composer-runtime-api": "^2",
-        "colinmollenhour/cache-backend-redis": "^1.14",
-        "colinmollenhour/magento-redis-session": "^3.2.0",
+        "colinmollenhour/cache-backend-redis": "^1.19.1",
+        "colinmollenhour/magento-redis-session": "^3.5.0",
         "components/jquery": "^3.7.1 <4",
-        "cweagans/composer-patches": "^2.0",
         "empiricompany/openmage_ignition": "^1.5",
         "ezyang/htmlpurifier": "^4.17",
         "flowjs/flowjs": "dev-master",
@@ -40,15 +38,16 @@
         "magento-hackathon/magento-composer-installer": "^3.1 || ^2.1 || ^4.0",
         "mklkj/tinymce-i18n": "^26.1",
         "monolog/monolog": "^3.9",
-        "nesbot/carbon": "^2.73",
+        "nesbot/carbon": "^2.73 || ^3.15.2",
         "nnnick/chartjs": "^4.4",
         "openmage/composer-plugin": "^3.1",
         "pelago/emogrifier": "^8.0",
         "php-units-of-measure/php-units-of-measure": "^2.2",
         "phpseclib/mcrypt_compat": "^2.0.3",
         "phpseclib/phpseclib": "^3.0.14",
-        "shardj/zf1-future": "^1.24.1",
+        "shardj/zf1-future": "^1.27.2",
         "shipstream/fedex-rest-sdk": "^1.4",
+        "symfony/console": "^5.4 || ^6.4",
         "symfony/mime": "^6.4",
         "symfony/polyfill-php82": "^1.33",
         "symfony/polyfill-php83": "^1.33",
@@ -58,10 +57,12 @@
         "symfony/translation-contracts": "^3.5",
         "symfony/validator": "^6.4",
         "tinymce/tinymce": "^8.0",
+        "vaimo/composer-patches": "^6.0",
         "vlucas/phpdotenv": "^5.6"
     },
     "require-dev": {
         "ext-xmlreader": "*",
+        "bamarni/composer-bin-plugin": "^1.9",
         "composer/composer": ">= 2.2.27 <2.3 || >= 2.9.6",
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0.0",
         "friendsofphp/php-cs-fixer": "^3.6",
@@ -72,16 +73,15 @@
         "phpcompatibility/php-compatibility": "^9.3",
         "phpmd/phpmd": "^2.13",
         "phpstan/extension-installer": "^1.4",
-        "phpstan/phpstan": "^2.1.18",
+        "phpstan/phpstan": "^2.3.5",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-phpunit": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
-        "phpunit/phpunit": "^9.6",
-        "rector/rector": "^2.1.12",
+        "phpunit/phpunit": "^10.5",
+        "rector/rector": "^2.8.3",
         "shipmonk/phpstan-baseline-per-identifier": "^2.3",
         "squizlabs/php_codesniffer": "^3.7",
-        "symplify/easy-coding-standard": "^13.0",
-        "symplify/vendor-patches": "^12.0, !=12.0.5, !=12.0.6"
+        "symplify/easy-coding-standard": "^13.0"
     },
     "replace": {
         "symfony/polyfill-ctype": "*",
@@ -137,7 +137,10 @@
     "autoload": {
         "classmap": [
             "app/OpenMageVersionInterface.php"
-        ]
+        ],
+        "psr-4": {
+            "OpenMage\\Console\\": "lib/OpenMage/Console"
+        }
     },
     "autoload-dev": {
         "classmap": [
@@ -150,6 +153,9 @@
             "OpenMage\\Tests\\Unit\\": "tests/unit"
         }
     },
+    "bin": [
+        "bin/openmage"
+    ],
     "extra": {
         "magento-root-dir": ".",
         "magento-deploystrategy": "copy",
@@ -158,15 +164,22 @@
             "openmage/dev-translations": "copy",
             "openmage/legacy-frontend-themes": "copy"
         },
-        "magento-force": true
+        "magento-force": true,
+        "patches-file": "patches.json",
+        "bamarni-bin": {
+            "target-directory": "vendor-bin",
+            "bin-links": true,
+            "forward-command": true
+        }
     },
     "config": {
         "allow-plugins": {
-            "cweagans/composer-patches": true,
+            "bamarni/composer-bin-plugin": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "magento-hackathon/magento-composer-installer": true,
             "openmage/composer-plugin": true,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": true,
+            "vaimo/composer-patches": true
         },
         "audit": {
             "block-insecure": false
@@ -177,6 +190,7 @@
         "sort-packages": true
     },
     "suggest": {
+        "ext-mysqli": "Only for a connection configured with the deprecated mysqli adapter (Varien_Db_Adapter_Mysqli); OpenMage connects with pdo_mysql.",
         "n98/magerun": "The n98 magerun cli tools provides some handy tools to work with Magento from command line."
     },
     "scripts": {
@@ -190,9 +204,9 @@
             "split-phpstan-baseline .phpstan.dist.baselines/_loader.php --no-error-count",
             "git add .phpstan.dist.baselines/*"
         ],
-        "phpunit:test": "XDEBUG_MODE=off php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,Varien --no-coverage",
-        "phpunit:coverage": "XDEBUG_MODE=coverage php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,Varien --testdox",
-        "phpunit:coverage-local": "XDEBUG_MODE=coverage php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,Varien --coverage-html build/phpunit/coverage",
+        "phpunit:test": "XDEBUG_MODE=off php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,OpenMage,Varien --no-coverage",
+        "phpunit:coverage": "XDEBUG_MODE=coverage php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,OpenMage,Varien --testdox",
+        "phpunit:coverage-local": "XDEBUG_MODE=coverage php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,OpenMage,Varien --coverage-html build/phpunit/coverage",
         "rector:test": "vendor/bin/rector process --config .rector.php --dry-run",
         "rector:test:debug": "vendor/bin/rector process --config .rector.php --dry-run --debug",
         "rector:fix": "vendor/bin/rector process --config .rector.php",

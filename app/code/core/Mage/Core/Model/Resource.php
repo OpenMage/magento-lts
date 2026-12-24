@@ -320,6 +320,7 @@ class Mage_Core_Model_Resource
      */
     public function cleanDbRow(&$row)
     {
+        /** @phpstan-ignore method.deprecated */
         $zeroDate = $this->getConnection(self::DEFAULT_READ_RESOURCE)->getSuggestedZeroDate();
         if (!empty($row) && is_array($row)) {
             foreach ($row as &$value) {

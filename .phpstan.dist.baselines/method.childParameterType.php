@@ -2242,6 +2242,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Db/Select.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Parameter #3 $cond (string) of method Varien_Db_Select::_join() should be contravariant with parameter $cond (string|null) of method Zend_Db_Select::_join()',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Db/Select.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $array (array) of method Varien_Filter_Array::filter() should be contravariant with parameter $value (mixed) of method Zend_Filter::filter()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Filter/Array.php',
@@ -2288,6 +2293,11 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $method (\'1.0\'|\'1.1\'|\'application/x-www…\'|\'basic\'|\'CONNECT\'|\'Content-Length\'|\'Content-Type\'|\'DELETE\'|\'FILE\'|\'GET\'|\'HEAD\'|\'MERGE\'|\'multipart/form-data\'|\'OPTIONS\'|\'PATCH\'|\'POST\'|\'PUT\'|\'SCALAR\'|\'TRACE\') of method Varien_Http_Adapter_Curl::write() should be contravariant with parameter $method (string) of method Zend_Http_Client_Adapter_Interface::write()',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #2 $port (int) of method Varien_Http_Adapter_Curl::connect() should be contravariant with parameter $port (int|string) of method Zend_Http_Client_Adapter_Interface::connect()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
 ];
@@ -2455,26 +2465,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #3 $recursive (bool) of method Varien_Io_Ftp::mkdir() should be contravariant with parameter $recursive (mixed) of method Varien_Io_Interface::mkdir()',
     'count' => 2,
     'path' => __DIR__ . '/../lib/Varien/Io/Ftp.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $offset (string) of method Varien_Object::offsetExists() should be contravariant with parameter $offset (mixed) of method ArrayAccess<mixed,mixed>::offsetExists()',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Object.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $offset (string) of method Varien_Object::offsetGet() should be contravariant with parameter $offset (mixed) of method ArrayAccess<mixed,mixed>::offsetGet()',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Object.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $offset (string) of method Varien_Object::offsetSet() should be contravariant with parameter $offset (mixed) of method ArrayAccess<mixed,mixed>::offsetSet()',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Object.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $offset (string) of method Varien_Object::offsetUnset() should be contravariant with parameter $offset (mixed) of method ArrayAccess<mixed,mixed>::offsetUnset()',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Object.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $tags (array<string>) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getIdsMatchingAnyTags() should be contravariant with parameter $tags (array) of method Zend_Cache_Backend_ExtendedInterface::getIdsMatchingAnyTags()',

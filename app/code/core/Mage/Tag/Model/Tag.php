@@ -221,8 +221,8 @@ class Mage_Tag_Model_Tag extends Mage_Core_Model_Abstract
      *
      * @param  int   $storeId
      * @return $this
-     * @deprecated after 1.4.0.0
      */
+    #[Deprecated(since: OpenMageVersionInterface::VERSION_1_4_0_0)]
     public function addSummary($storeId)
     {
         $this->setStoreId($storeId);
@@ -295,11 +295,18 @@ class Mage_Tag_Model_Tag extends Mage_Core_Model_Abstract
     }
 
     /**
+     * URL that removes the tag from the logged-in customer's products
+     *
+     * It carries the session form key, which the controller requires.
+     *
      * @return string
      */
     public function getRemoveTagUrl()
     {
-        return Mage::getUrl('tag/customer/remove', ['tagId' => $this->getTagId()]);
+        return Mage::getUrl('tag/customer/remove', [
+            'tagId' => $this->getTagId(),
+            Mage_Core_Model_Url::FORM_KEY => Mage::getSingleton('core/session')->getFormKey(),
+        ]);
     }
 
     /**
