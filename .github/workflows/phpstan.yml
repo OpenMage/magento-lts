@@ -35,7 +35,7 @@ jobs:
       - name: Restore result cache
         uses: actions/cache/restore@v6
         with:
-          path: .phpstan.cache
+          path: .cache/.phpstan.cache
           key: phpstan-result-cache-${{ github.run_id }}
           restore-keys: |
             phpstan-result-cache-
@@ -47,5 +47,5 @@ jobs:
         uses: actions/cache/save@v6
         if: always()
         with:
-          path: .phpstan.cache
+          path: .cache/.phpstan.cache
           key: phpstan-result-cache-${{ github.run_id }}

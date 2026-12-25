@@ -87,7 +87,7 @@ class Mage_Core_Model_Date
             return false;
         }
 
-        return Carbon::createFromTimestamp((int) $date)->format($format);
+        return Carbon::createFromTimestamp((int) $date, 'UTC')->format($format);
     }
 
     /**
@@ -102,7 +102,7 @@ class Mage_Core_Model_Date
     {
         $format ??= Varien_Date::DATETIME_PHP_FORMAT;
 
-        return Carbon::createFromTimestamp($this->timestamp($input))->format($format);
+        return Carbon::createFromTimestamp($this->timestamp($input), 'UTC')->format($format);
     }
 
     /**
