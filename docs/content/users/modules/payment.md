@@ -52,6 +52,17 @@ The module was only tested with the default theme and one-page checkout.
 
     No composer install via packagist.org available. [^6]
 
+## `77pay/openmage-payment`
+
+Accept one-time cryptocurrency payments through 77 Pay hosted checkout. Tested with the standard checkout on OpenMage 20.19.6. Requires a 77 Pay merchant account and PHP 8.1 or later.
+
+- [Installation and configuration](https://github.com/77pay/openmage-payment#installation)
+- [Packagist](https://packagist.org/packages/77pay/openmage-payment)
+
+```bash
+composer require 77pay/openmage-payment
+```
+
 [^2]: [https://github.com/justinbeaty/module-gene-braintree](https://github.com/justinbeaty/module-gene-braintree)
 [^3]: [https://github.com/braintree/braintree_php](https://github.com/braintree/braintree_php)
 [^4]: [https://github.com/hipay/hipay-fullservice-sdk-magento1](https://github.com/hipay/hipay-fullservice-sdk-magento1)
