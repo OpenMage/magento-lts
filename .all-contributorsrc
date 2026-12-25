@@ -1771,6 +1771,15 @@
       "contributions": [
         "bug"
       ]
+    },
+    {
+      "login": "mdabydeen",
+      "name": "Mike Dabydeen",
+      "avatar_url": "https://avatars.githubusercontent.com/u/454038?v=4",
+      "profile": "https://www.michaeldabydeen.com",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "commitType": "docs"
