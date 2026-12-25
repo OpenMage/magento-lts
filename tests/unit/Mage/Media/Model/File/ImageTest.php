@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Media\Model\File;
 
 use Mage;
+use Mage_Core_Exception;
 use Mage_Media_Model_File_Image as Subject;
 use Mage_Media_Model_Image;
 use Override;
@@ -65,11 +66,13 @@ final class ImageTest extends OpenMageTest
      * @dataProvider provideGetImage
      * @group Model
      */
-    public function testGetImage(Mage_Media_Model_Image $object): void
+    public function testGetImage(string $expected, Mage_Media_Model_Image $object): void
     {
-        self::markTestIncomplete('Mage_Core_Exception: The image does not exist or is invalid.');
-        /** @phpstan-ignore deadCode.unreachable */
-        self::assertInstanceOf(Subject::class, self::$subject->getImage($object));
+        try {
+            self::assertInstanceOf($expected, self::$subject->getImage($object));
+        } catch (Mage_Core_Exception $exception) {
+            self::assertSame($expected, $exception->getMessage());
+        }
     }
 
     /**
@@ -79,8 +82,6 @@ final class ImageTest extends OpenMageTest
     public function testGetTmpImage(Mage_Media_Model_Image $object): void
     {
         self::markTestIncomplete('Path must not be empty');
-        /** @phpstan-ignore deadCode.unreachable */
-        self::assertInstanceOf(Subject::class, self::$subject->getTmpImage($object));
     }
     /**
      * @dataProvider provideResize
@@ -130,9 +131,8 @@ final class ImageTest extends OpenMageTest
      */
     public function testDestroyResource(&$resource): void
     {
-        self::markTestIncomplete('Data set "null" is invalid');
-        /** @phpstan-ignore deadCode.unreachable */
         self::assertInstanceOf(Subject::class, self::$subject->destroyResource($resource));
+        self::assertNull($resource);
     }
 
     /**

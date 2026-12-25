@@ -501,4 +501,12 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
         $this->_isAdminScopeAllowed = (bool) $value;
         return $this;
     }
+
+    /**
+     * Whether to show admin-scope options
+     */
+    public function getIsAdminScopeAllowed(): bool
+    {
+        return $this->_isAdminScopeAllowed;
+    }
 }

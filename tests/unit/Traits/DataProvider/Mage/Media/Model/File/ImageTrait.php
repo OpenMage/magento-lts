@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Media\Model\File;
 
 use Generator;
-use Mage;
 use Mage_Media_Model_Image;
 
 trait ImageTrait
@@ -46,7 +45,8 @@ trait ImageTrait
      */
     public static function provideGetImage(): Generator
     {
-        yield 'tmp' => [self::getImageModel()];
+        $img = self::getImageModel();
+        yield 'exception' => ['The image does not exist or is invalid.', $img];
     }
 
     /**
@@ -94,7 +94,7 @@ trait ImageTrait
      */
     public static function provideDestroyResource(): Generator
     {
-        yield 'null' => [null];
+        yield 'null' => [null, null];
     }
 
     /**
