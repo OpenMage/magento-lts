@@ -252,7 +252,7 @@ abstract class Mage_Core_Helper_Abstract
         }
 
         $result = strip_tags($data, $allowableTags);
-        return $escape ? $this->escapeHtml($result, (array) $allowableTags) : $result;
+        return $escape ? $this->escapeHtml($result, is_array($allowableTags) ? $allowableTags : null) : $result;
     }
 
     /**
