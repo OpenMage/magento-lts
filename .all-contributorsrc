@@ -1789,6 +1789,15 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "khoipn21",
+      "name": "Pham Ngoc Khoi",
+      "avatar_url": "https://avatars.githubusercontent.com/u/129938185?v=4",
+      "profile": "https://portfolio.khoipn.com",
+      "contributions": [
+        "doc"
+      ]
     }
   ],
   "commitType": "docs"
