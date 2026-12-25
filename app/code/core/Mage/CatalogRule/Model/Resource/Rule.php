@@ -774,7 +774,7 @@ class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abst
 
             if ($this->validateProduct($rule, $product, $websiteIds)) {
                 $this->insertRuleData($rule, $websiteIds, [
-                    $productId => array_combine(array_values($websiteIds), array_values($websiteIds))]);
+                    (string) $productId => array_combine(array_values($websiteIds), array_values($websiteIds))]);
             } else {
                 $write->delete($this->getTable('catalogrule/rule_product_price'), [
                     $write->quoteInto('product_id = ?', $productId),
