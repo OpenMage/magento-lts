@@ -65,12 +65,13 @@ class Mage_Sales_Block_Order_Email_Items_Default extends Mage_Core_Block_Templat
 
     /**
      * @param  Mage_Core_Model_Abstract|Mage_Sales_Model_Order_Creditmemo_Item|Mage_Sales_Model_Order_Invoice_Item $item
-     * @return array|string
+     * @return string
      */
     public function getSku($item)
     {
-        if ($item->getOrderItem()->getProductOptionByCode('simple_sku')) {
-            return $item->getOrderItem()->getProductOptionByCode('simple_sku');
+        $sku = $item->getOrderItem()->getProductOptionByCode('simple_sku');
+        if (is_string($sku) && $sku !== '') {
+            return $sku;
         }
 
         return $item->getSku();

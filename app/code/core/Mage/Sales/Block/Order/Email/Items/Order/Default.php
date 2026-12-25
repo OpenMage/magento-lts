@@ -66,12 +66,13 @@ class Mage_Sales_Block_Order_Email_Items_Order_Default extends Mage_Core_Block_T
 
     /**
      * @param  Mage_Sales_Model_Order_Item $item
-     * @return array|string
+     * @return string
      */
     public function getSku($item)
     {
-        if ($item->getProductOptionByCode('simple_sku')) {
-            return $item->getProductOptionByCode('simple_sku');
+        $sku = $item->getProductOptionByCode('simple_sku');
+        if (is_string($sku) && $sku !== '') {
+            return $sku;
         }
 
         return $item->getSku();

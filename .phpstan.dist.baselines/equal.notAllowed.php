@@ -2997,11 +2997,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Link/Purchased/Item.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between array|null and string is not allowed.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Observer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between int and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Observer.php',
@@ -3014,11 +3009,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "==" between mixed and string is not allowed.',
     'count' => 10,
-    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "==" between string|null and string is not allowed.',
-    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Observer.php',
 ];
 $ignoreErrors[] = [
