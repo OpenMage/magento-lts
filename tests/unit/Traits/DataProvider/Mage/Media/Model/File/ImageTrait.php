@@ -46,7 +46,7 @@ trait ImageTrait
     public static function provideGetImage(): Generator
     {
         $img = self::getImageModel();
-        yield 'exception' => ['The image does not exist or is invalid.', $img];
+        yield 'exception' => [$img];
     }
 
     /**

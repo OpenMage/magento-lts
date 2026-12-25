@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Media\Model\File;
 
+use GdImage;
 use Mage;
 use Mage_Core_Exception;
 use Mage_Media_Model_File_Image as Subject;
@@ -66,13 +67,9 @@ final class ImageTest extends OpenMageTest
      * @dataProvider provideGetImage
      * @group Model
      */
-    public function testGetImage(string $expected, Mage_Media_Model_Image $object): void
+    public function testGetImage(Mage_Media_Model_Image $object): void
     {
-        try {
-            self::assertInstanceOf($expected, self::$subject->getImage($object));
-        } catch (Mage_Core_Exception $exception) {
-            self::assertSame($expected, $exception->getMessage());
-        }
+        self::assertInstanceOf(GdImage::class, self::$subject->getImage($object));
     }
 
     /**
@@ -81,7 +78,7 @@ final class ImageTest extends OpenMageTest
      */
     public function testGetTmpImage(Mage_Media_Model_Image $object): void
     {
-        self::markTestIncomplete('Path must not be empty');
+        self::assertInstanceOf(GdImage::class, self::$subject->getTmpImage($object));
     }
     /**
      * @dataProvider provideResize
