@@ -130,7 +130,7 @@ class Mage_Downloadable_Model_Observer
             foreach ($order->getAllItems() as $item) {
                 /** @var Mage_Sales_Model_Order_Item $item */
                 if ($item->getProductType() == Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
-                    || $item->getRealProductType() == Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
+                    || $item->getRealProductType() === Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
                     || $item->getProductOptionByCode('is_downloadable')
                 ) {
                     $session->setHasDownloadableProducts(true);
@@ -186,7 +186,7 @@ class Mage_Downloadable_Model_Observer
             ];
             foreach ($order->getAllItems() as $item) {
                 if ($item->getProductType() == Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
-                    || $item->getRealProductType() == Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
+                    || $item->getRealProductType() === Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
                 ) {
                     if (in_array($item->getStatusId(), $expiredStatuses)) {
                         $downloadableItemsStatuses[$item->getId()] = $linkStatuses['expired'];
@@ -203,7 +203,7 @@ class Mage_Downloadable_Model_Observer
             $availableStatuses = [$orderItemStatusToEnable, Mage_Sales_Model_Order_Item::STATUS_INVOICED];
             foreach ($order->getAllItems() as $item) {
                 if ($item->getProductType() == Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
-                    || $item->getRealProductType() == Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
+                    || $item->getRealProductType() === Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
                 ) {
                     if ($item->getStatusId() == Mage_Sales_Model_Order_Item::STATUS_BACKORDERED
                         && $orderItemStatusToEnable == Mage_Sales_Model_Order_Item::STATUS_PENDING
@@ -222,7 +222,7 @@ class Mage_Downloadable_Model_Observer
         if (!$downloadableItemsStatuses && $status) {
             foreach ($order->getAllItems() as $item) {
                 if ($item->getProductType() == Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
-                    || $item->getRealProductType() == Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
+                    || $item->getRealProductType() === Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
                 ) {
                     $downloadableItemsStatuses[$item->getId()] = $status;
                 }
@@ -262,7 +262,7 @@ class Mage_Downloadable_Model_Observer
 
         foreach ($quote->getAllItems() as $item) {
             if (($product = $item->getProduct())
-                && $product->getTypeId() == Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
+                && $product->getTypeId() === Mage_Downloadable_Model_Product_Type::TYPE_DOWNLOADABLE
             ) {
                 $isContain = true;
             }

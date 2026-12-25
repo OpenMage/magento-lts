@@ -128,8 +128,11 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
     /**
      * get address street
      *
-     * @param  int          $line address line index
-     * @return array|string
+     * @param int $line address line index
+     * @return ($line is int<1,max> ? string :
+     *         ($line is int<0,0> ? string[] :
+     *         ($line is int<-1,-1> ? string|string[] : string
+     * )))
      */
     public function getStreet($line = 0)
     {

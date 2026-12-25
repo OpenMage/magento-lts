@@ -14717,11 +14717,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Dob.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Customer_Block_Widget_Name::getPrefixOptions() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Name.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Customer_Block_Widget_Name::getSuffixOptions() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Name.php',
@@ -14783,11 +14778,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Customer_Model_Address_Abstract::_getErrors() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Address/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Customer_Model_Address_Abstract::getStreet() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Address/Abstract.php',
 ];
@@ -21322,36 +21312,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Items/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Block_Order_Email_Items_Default::getItemOptions() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items/Default.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Block_Order_Email_Items_Default::getSku() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items/Default.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Block_Order_Email_Items_Default::getValueHtml() has parameter $value with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items/Default.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Block_Order_Email_Items_Order_Default::getItemOptions() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items/Order/Default.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Block_Order_Email_Items_Order_Default::getSku() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items/Order/Default.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Block_Order_Email_Items_Order_Default::getValueHtml() has parameter $value with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items/Order/Default.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Block_Order_Info::getLinks() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Info.php',
@@ -21893,11 +21853,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Item::getProductOptions() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Item.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Item::getRealProductType() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Item.php',
 ];
@@ -23515,6 +23470,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Shipping_Model_Shipping::$_orig type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Class Mage_Shipping_Model_Tracking_Result_Abstract has PHPDoc tag @method for method getProgressdetail() return type with no value type specified in iterable type array.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Tracking/Result/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Shipping_Model_Tracking_Result_Error::getAllData() return type has no value type specified in iterable type array.',

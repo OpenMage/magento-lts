@@ -227,11 +227,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Address/Renderer/Default.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Argument of an invalid type array|string supplied for foreach, only iterables are supported.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Address/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type (iterable<Mage_Core_Model_Config_Element>&SimpleXMLElement)|null supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
@@ -500,11 +495,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array<Mage_Customer_Model_Address>|true supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/address/book.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Argument of an invalid type array|true supplied for foreach, only iterables are supported.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/name.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type (iterable<Mage_Sales_Model_Order_Creditmemo>&Mage_Sales_Model_Resource_Order_Creditmemo_Collection)|false supplied for foreach, only iterables are supported.',

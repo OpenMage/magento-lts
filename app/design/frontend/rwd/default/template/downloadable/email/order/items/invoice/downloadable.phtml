@@ -20,7 +20,7 @@
     <td class="cell-content product-info">
         <p class="product-name"><?php echo $this->escapeHtml($_item->getName()) ?></p>
         <p class="sku"><?php echo $this->__('SKU'); ?>: <?php echo $this->escapeHtml($this->getSku($_item)) ?></p>
-        <?php if ($this->getItemOptions()): ?>
+        <?php if ($this->getItemOptions() !== []): ?>
             <dl style="margin:0; padding:0;">
                 <?php foreach ($this->getItemOptions() as $option): ?>
                     <dt><strong><em><?php echo $option['label'] ?></em></strong></dt>
@@ -54,7 +54,7 @@
                 <?php echo $_order->formatPrice($_item->getRowTotal()) ?>
             <?php endif ?>
 
-            <?php if (Mage::helper('weee')->getApplied($_item)): ?>
+            <?php if (Mage::helper('weee')->getApplied($_item) !== []): ?>
                 <br/>
                 <?php if (Mage::helper('weee')->typeOfDisplay($_item, 1, 'email', $_order->getStore())): ?>
                     <small>
@@ -97,7 +97,7 @@
             <?php else: ?>
                 <?php echo $_order->formatPrice($_incl - $_item->getWeeeTaxRowDisposition()) ?>
             <?php endif ?>
-            <?php if (Mage::helper('weee')->getApplied($_item)): ?>
+            <?php if (Mage::helper('weee')->getApplied($_item) !== []): ?>
                 <br/>
                 <?php if (Mage::helper('weee')->typeOfDisplay($_item, 1, 'email', $_order->getStore())): ?>
                     <small>

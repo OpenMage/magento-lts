@@ -661,11 +661,12 @@ class Mage_Sales_Model_Order_Item extends Mage_Core_Model_Abstract
     /**
      * Return real product type of item or NULL if item is not composite
      *
-     * @return null|array
+     * @return null|string
      */
     public function getRealProductType()
     {
-        if ($productType = $this->getProductOptionByCode('real_product_type')) {
+        $productType = $this->getProductOptionByCode('real_product_type');
+        if (is_string($productType) && $productType !== '') {
             return $productType;
         }
 

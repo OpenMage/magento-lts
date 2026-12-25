@@ -178,9 +178,12 @@ abstract class Mage_Core_Helper_Abstract
      * Escape html entities
      *
      * @template T of mixed|string|string[]
-     * @param  T                                                                 $data
-     * @param  null|string[]                                                     $allowedTags
-     * @return (T is array ? string[] : (T is null|bool|int|string ? T : mixed))
+     * @param T             $data
+     * @param null|string[] $allowedTags
+     * @return (T is string[] ? list<string> :
+     *         (T is array ? list<mixed> :
+     *         (T is null|bool|int|string ? T : mixed
+     * )))
      */
     public function escapeHtml($data, $allowedTags = null)
     {
@@ -249,7 +252,7 @@ abstract class Mage_Core_Helper_Abstract
         }
 
         $result = strip_tags($data, $allowableTags);
-        return $escape ? $this->escapeHtml($result, $allowableTags) : $result;
+        return $escape ? $this->escapeHtml($result, is_array($allowableTags) ? $allowableTags : null) : $result;
     }
 
     /**
