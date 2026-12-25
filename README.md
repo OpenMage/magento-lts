@@ -288,6 +288,7 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
       <td align="center" valign="top" width="14.28%"><a href="http://www.resultate.com.br"><img src="https://avatars.githubusercontent.com/u/1283883?v=4&size=100" loading="lazy" width="100" alt=""/><br /><sub><b>Tomir Schmite</b></sub></a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://www.michaeldabydeen.com"><img src="https://avatars.githubusercontent.com/u/454038?v=4&size=100" loading="lazy" width="100" alt=""/><br /><sub><b>Mike Dabydeen</b></sub></a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/cahthuranag"><img src="https://avatars.githubusercontent.com/u/58804605?v=4&size=100" loading="lazy" width="100" alt=""/><br /><sub><b>Chathuranga Basnayaka</b></sub></a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://portfolio.khoipn.com"><img src="https://avatars.githubusercontent.com/u/129938185?v=4&size=100" loading="lazy" width="100" alt=""/><br /><sub><b>Pham Ngoc Khoi</b></sub></a></td>
     </tr>
   </tbody>
 </table>
