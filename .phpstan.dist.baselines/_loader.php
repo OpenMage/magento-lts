@@ -3,7 +3,6 @@
 return ['includes' => [
     __DIR__ . '/argument.type.php',
     __DIR__ . '/arguments.count.php',
-    __DIR__ . '/array.invalidKey.php',
     __DIR__ . '/arrayFilter.strict.php',
     __DIR__ . '/arrayValues.list.php',
     __DIR__ . '/assign.propertyType.php',

@@ -494,7 +494,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
      * @dataProvider envHasPathDataProvider
      * @group Helper
      *
-     * @param array<string, bool|string> $config
+     * @param array{env_path: string, xml_path: string, expected: bool} $config
      */
     public function testHasPath(array $config): void
     {

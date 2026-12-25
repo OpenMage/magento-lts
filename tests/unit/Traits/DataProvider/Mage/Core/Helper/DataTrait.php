@@ -20,8 +20,8 @@ trait DataTrait
     {
         /** @phpstan-ignore method.nonObject */
         $date           = date_create()->getTimestamp();
-        $dateShort      = Carbon::createFromTimestamp($date)->format('n/j/Y');
-        $dateLong       = Carbon::createFromTimestamp($date)->format('F j, Y');
+        $dateShort      = Carbon::createFromTimestamp($date, 'UTC')->format('n/j/Y');
+        $dateLong       = Carbon::createFromTimestamp($date, 'UTC')->format('F j, Y');
 
         yield 'null' => [
             $dateShort,

@@ -17,6 +17,10 @@
         <currency>
             <import>
                 <services>
+                    <allratestoday>
+                        <name>AllRatesToday (ECB reference rates)</name>
+                        <model>directory/currency_import_allratestoday</model>
+                    </allratestoday>
                     <currencyconverterapi>
                         <name>CurrencyConverterAPI</name>
                         <model>directory/currency_import_currencyconverterapi</model>
@@ -130,6 +134,10 @@
                 <base>USD</base>
                 <default>USD</default>
             </options>
+            <allratestoday>
+                <timeout>100</timeout>
+                <active>0</active>
+            </allratestoday>
             <currencyconverterapi>
                 <timeout>100</timeout>
                 <api_key backend_model="adminhtml/system_config_backend_encrypted"/>
