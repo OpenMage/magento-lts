@@ -54,7 +54,7 @@ The module was only tested with the default theme and one-page checkout.
 
 ## `77pay/openmage-payment`
 
-Accept one-time cryptocurrency payments through 77 Pay hosted checkout. Tested with the standard checkout on OpenMage 20.19.6. Requires a 77 Pay merchant account and PHP 8.1 or later.
+Accept one-time cryptocurrency payments through 77 Pay hosted checkout. Supported assets include BTC, ETH and USDT, with networks including Bitcoin, Ethereum and TRON. Processing fees range from 0.3% to 1%. Automatic conversion to stablecoins is available. Tested with the standard checkout on OpenMage 20.19.6. Requires a 77 Pay merchant account and PHP 8.1 or later.
 
 - [Installation and configuration](https://github.com/77pay/openmage-payment#installation)
 - [Packagist](https://packagist.org/packages/77pay/openmage-payment)
