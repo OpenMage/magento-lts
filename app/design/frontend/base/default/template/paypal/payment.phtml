@@ -10,6 +10,9 @@
 /**
  * @var Mage_Paypal_Block_Form $this
  */
+
+// The browser blocks a script on an https page from calling an http URL
+$urlParams = ['_secure' => Mage::app()->isCurrentlySecure()];
 ?>
 
 <script type="text/javascript">
@@ -18,9 +21,9 @@
             'formKey' => $this->getFormKey(),
             'methodCode' => $this->getMethodCode(),
             'sdk' => $this->getSdkConfig(),
-            'createOrderUrl' => $this->getUrl('paypal/payment/create'),
-            'captureUrl' => $this->getUrl('paypal/payment/process'),
-            'cancelUrl' => $this->getUrl('paypal/payment/cancel'),
+            'createOrderUrl' => $this->getUrl('paypal/payment/create', $urlParams),
+            'captureUrl' => $this->getUrl('paypal/payment/process', $urlParams),
+            'cancelUrl' => $this->getUrl('paypal/payment/cancel', $urlParams),
             'errorMessage' => $this->__('An error occurred while processing your payment. Please try again.'),
             'cancelMessage' => $this->__('Your payment was not completed. Please try again or choose another payment method.'),
             'containerId' => 'paypal-button-container',

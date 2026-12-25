@@ -119,15 +119,18 @@ class Mage_Paypal_Block_Express_Shortcut extends Mage_Core_Block_Template
      */
     public function getShortcutConfig(): array
     {
+        // The browser blocks a script on an https page from calling an http URL
+        $urlParams = ['_secure' => Mage::app()->isCurrentlySecure()];
+
         return [
             'context' => $this->getShortcutContext(),
             'containerId' => $this->getContainerId(),
             'formId' => $this->isProductContext() ? 'product_addtocart_form' : null,
             'formKey' => $this->getFormKey(),
             'sdk' => $this->getSdkConfig(),
-            'startUrl' => $this->getUrl('paypal/express/start'),
-            'approveUrl' => $this->getUrl('paypal/express/approve'),
-            'cancelUrl' => $this->getUrl('paypal/express/cancel'),
+            'startUrl' => $this->getUrl('paypal/express/start', $urlParams),
+            'approveUrl' => $this->getUrl('paypal/express/approve', $urlParams),
+            'cancelUrl' => $this->getUrl('paypal/express/cancel', $urlParams),
             'errorMessage' => $this->__('An error occurred while processing your PayPal checkout. Please try again.'),
             'validationMessage' => $this->__('Please specify the required product options.'),
         ];

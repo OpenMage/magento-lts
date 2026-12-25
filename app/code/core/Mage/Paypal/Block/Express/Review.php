@@ -200,7 +200,7 @@ class Mage_Paypal_Block_Express_Review extends Mage_Core_Block_Template
      */
     public function getPlaceOrderUrl(): string
     {
-        return $this->getUrl('paypal/express/placeOrder');
+        return $this->getUrl('paypal/express/placeOrder', ['_secure' => Mage::app()->isCurrentlySecure()]);
     }
 
     /**
@@ -208,7 +208,7 @@ class Mage_Paypal_Block_Express_Review extends Mage_Core_Block_Template
      */
     public function getSaveShippingMethodUrl(): string
     {
-        return $this->getUrl('paypal/express/saveShippingMethod');
+        return $this->getUrl('paypal/express/saveShippingMethod', ['_secure' => Mage::app()->isCurrentlySecure()]);
     }
 
     /**

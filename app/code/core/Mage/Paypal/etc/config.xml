@@ -121,6 +121,10 @@
         </events>
     </global>
     <frontend>
+        <!-- Only the review page: the shortcut also runs on http pages, where its script URLs must stay http -->
+        <secure_url>
+            <paypal_express_review>/paypal/express/review</paypal_express_review>
+        </secure_url>
         <routers>
             <paypal>
                 <use>standard</use>
