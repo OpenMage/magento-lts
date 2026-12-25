@@ -31,7 +31,7 @@
     <tbody>
         <?php foreach ($_misc as $_feed): ?>
         <tr>
-            <td><?php echo $this->escapeHtml($_feed->getLabel()) ?></td>
+            <td><?php echo $this->escapeHtml((string) $_feed->getLabel()) ?></td>
             <td><a href="<?php echo $_feed->getUrl() ?>" class="link-rss"><?php echo $this->__('Get Feed'); ?></a></td>
         </tr>
         <?php endforeach ?>
@@ -53,7 +53,7 @@
     <tbody>
         <?php foreach ($_categories as $_category): ?>
         <tr>
-            <td><?php echo $this->escapeHtml($_category->getLabel()) ?></td>
+            <td><?php echo $this->escapeHtml((string) $_category->getLabel()) ?></td>
             <td><a href="<?php echo $_category->getUrl() ?>" class="link-rss"><?php echo $this->__('Get Feed'); ?></a></td>
         </tr>
         <?php endforeach ?>

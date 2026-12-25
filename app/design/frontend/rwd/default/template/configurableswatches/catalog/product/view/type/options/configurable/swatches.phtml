@@ -27,7 +27,7 @@ $_swatchArray = $_config->attributes->$_id;
 ?>
 <dt class="swatch-attr">
     <label id="<?php echo $_attrCode ?>_label" class="required">
-        <em>*</em><?php echo $this->escapeHtml($_attribute->getLabel()) ?>:
+        <em>*</em><?php echo $this->escapeHtml((string) $_attribute->getLabel()) ?>:
         <span id="select_label_<?php echo $_attrCode ?>" class="select-label"></span>
     </label>
 </dt>
