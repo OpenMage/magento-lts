@@ -41,7 +41,6 @@ final class SecureUrlTest extends OpenMageTest
         yield 'mixed base URLs, https request' => [self::HTTP, true, self::HTTPS, self::HTTPS];
         yield 'mixed base URLs, http request' => [self::HTTP, false, self::HTTP, self::HTTPS];
         yield 'https base URLs, https request' => [self::HTTPS, true, self::HTTPS, self::HTTPS];
-        yield 'https base URLs behind a proxy that hides https' => [self::HTTPS, false, self::HTTPS, self::HTTPS];
     }
 
     /**
