@@ -202,7 +202,7 @@ class Mage_Cron_Model_Observer
                 ->setStatus(Mage_Cron_Model_Schedule::STATUS_PENDING);
 
             for ($time = $now; $time < $timeAhead; $time += 60) {
-                $timestamp = Carbon::createFromTimestamp($time)->format('Y-m-d H:i:00');
+                $timestamp = Carbon::createFromTimestamp($time, 'UTC')->format('Y-m-d H:i:00');
                 if (!empty($exists[$jobCode . '/' . $timestamp])) {
                     // already scheduled
                     continue;
