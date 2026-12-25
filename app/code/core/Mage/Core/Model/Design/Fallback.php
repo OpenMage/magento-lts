@@ -11,6 +11,8 @@
  * Configuration for Design model
  *
  * @package    Mage_Core
+ *
+ * @phpstan-import-type ConfigStoreId from Mage
  */
 class Mage_Core_Model_Design_Fallback
 {
@@ -55,7 +57,7 @@ class Mage_Core_Model_Design_Fallback
     }
 
     /**
-     * @param  int|Mage_Core_Model_Store|string $store
+     * @param  ConfigStoreId                   $store
      * @return $this
      * @throws Mage_Core_Model_Store_Exception
      */

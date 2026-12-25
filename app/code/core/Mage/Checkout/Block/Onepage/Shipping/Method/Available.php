@@ -68,9 +68,9 @@ class Mage_Checkout_Block_Onepage_Shipping_Method_Available extends Mage_Checkou
     }
 
     /**
-     * @param  float $price
-     * @param  bool  $flag
-     * @return float
+     * @param  float  $price
+     * @param  bool   $flag
+     * @return string
      */
     public function getShippingPrice($price, $flag)
     {

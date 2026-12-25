@@ -11,6 +11,8 @@
  * Helper for preparing properties for configurable product
  *
  * @package    Mage_Catalog
+ *
+ * @phpstan-import-type ConfigStoreId from Mage
  */
 class Mage_Catalog_Helper_Product_Type_Composite extends Mage_Core_Helper_Abstract
 {
@@ -22,7 +24,7 @@ class Mage_Catalog_Helper_Product_Type_Composite extends Mage_Core_Helper_Abstra
      * @param  Mage_Catalog_Model_Product      $product
      * @param  float                           $price
      * @param  bool                            $isPercent
-     * @param  null|int                        $storeId
+     * @param  ConfigStoreId                   $storeId
      * @return string
      * @throws Mage_Core_Model_Store_Exception
      */
@@ -41,7 +43,7 @@ class Mage_Catalog_Helper_Product_Type_Composite extends Mage_Core_Helper_Abstra
      * @param  Mage_Catalog_Model_Product      $product
      * @param  float                           $price
      * @param  bool                            $isPercent
-     * @param  null|int                        $storeId
+     * @param  ConfigStoreId                   $storeId
      * @return string
      * @throws Mage_Core_Model_Store_Exception
      */
@@ -70,7 +72,7 @@ class Mage_Catalog_Helper_Product_Type_Composite extends Mage_Core_Helper_Abstra
      *
      * @param  float                           $price
      * @param  bool                            $round
-     * @param  null|int                        $storeId
+     * @param  ConfigStoreId                   $storeId
      * @return float|int
      * @throws Mage_Core_Model_Store_Exception
      */
@@ -91,7 +93,7 @@ class Mage_Catalog_Helper_Product_Type_Composite extends Mage_Core_Helper_Abstra
     /**
      * Retrieve current store
      *
-     * @param  null|bool|int|Mage_Core_Model_Store|string $storeId
+     * @param  ConfigStoreId                   $storeId
      * @return Mage_Core_Model_Store
      * @throws Mage_Core_Model_Store_Exception
      */

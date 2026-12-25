@@ -52,9 +52,9 @@ class Mage_Checkout_Helper_Data extends Mage_Core_Helper_Abstract
     }
 
     /**
-     * @param  float $price
-     * @param  bool  $format
-     * @return float
+     * @param  float                              $price
+     * @param  bool                               $format
+     * @return ($format is true ? string : float)
      */
     public function convertPrice($price, $format = true)
     {

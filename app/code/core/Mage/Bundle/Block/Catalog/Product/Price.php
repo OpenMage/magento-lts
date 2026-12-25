@@ -46,10 +46,14 @@ class Mage_Bundle_Block_Catalog_Product_Price extends Mage_Catalog_Block_Product
     public function displayBothPrices()
     {
         $product = $this->getProduct();
-        if ($product->getPriceType() == Mage_Bundle_Model_Product_Price::PRICE_TYPE_DYNAMIC
-            && $product->getPriceModel()->getIsPricesCalculatedByIndex() !== false
-        ) {
-            return false;
+        if ($product->getPriceType() == Mage_Bundle_Model_Product_Price::PRICE_TYPE_DYNAMIC) {
+            /**
+             * @var Mage_Bundle_Model_Product_Price $priceModel
+             */
+            $priceModel = $product->getPriceModel();
+            if ($priceModel->getIsPricesCalculatedByIndex() !== false) {
+                return false;
+            }
         }
 
         /** @var Mage_Tax_Helper_Data $helper */

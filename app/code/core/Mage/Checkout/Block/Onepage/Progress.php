@@ -111,8 +111,8 @@ class Mage_Checkout_Block_Onepage_Progress extends Mage_Checkout_Block_Onepage_A
     }
 
     /**
-     * @param  float        $price
-     * @return float|string
+     * @param  float  $price
+     * @return string
      */
     public function formatPrice($price)
     {

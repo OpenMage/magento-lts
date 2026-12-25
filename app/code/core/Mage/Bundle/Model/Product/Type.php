@@ -758,7 +758,11 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
                  * Create extra attributes that will be converted to product options in order item
                  * for selection (not for all bundle)
                  */
-                $price = $product->getPriceModel()->getSelectionFinalTotalPrice($product, $selection, 0, $qty);
+                /**
+                 * @var Mage_Bundle_Model_Product_Price $priceModel
+                 */
+                $priceModel = $product->getPriceModel();
+                $price = $priceModel->getSelectionFinalTotalPrice($product, $selection, 0, $qty);
                 $attributes = [
                     'price'         => Mage::app()->getStore()->convertPrice($price),
                     'qty'           => $qty,
@@ -979,6 +983,11 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
 
         $product = $this->getProduct($product);
 
+        /**
+         * @var Mage_Bundle_Model_Product_Price $priceModel
+         */
+        $priceModel = $product->getPriceModel();
+
         if ($product->hasCustomOptions()) {
             $customOption = $product->getCustomOption('bundle_option_ids');
             $optionIds = unserialize($customOption->getValue(), ['allowed_classes' => false]);
@@ -990,7 +999,7 @@ class Mage_Bundle_Model_Product_Type extends Mage_Catalog_Model_Product_Type_Abs
                 if ($selection->isSalable()) {
                     $selectionQty = $product->getCustomOption('selection_qty_' . $selection->getSelectionId());
                     if ($selectionQty) {
-                        $price = $product->getPriceModel()->getSelectionFinalTotalPrice(
+                        $price = $priceModel->getSelectionFinalTotalPrice(
                             $product,
                             $selection,
                             0,

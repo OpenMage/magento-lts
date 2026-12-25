@@ -122,10 +122,10 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Convert and format price value for current application store
      *
-     * @param  float $value
-     * @param  bool  $format
-     * @param  bool  $includeContainer
-     * @return mixed
+     * @param  float                              $value
+     * @param  bool                               $format
+     * @param  bool                               $includeContainer
+     * @return ($format is true ? string : float)
      */
     public static function currency($value, $format = true, $includeContainer = true)
     {
@@ -135,11 +135,11 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Convert and format price value for specified store
      *
-     * @param  float                                                    $value
-     * @param  null|bool|int|Mage_Core_Model_Store|string|Varien_Object $store
-     * @param  bool                                                     $format
-     * @param  bool                                                     $includeContainer
-     * @return float
+     * @param  float                              $value
+     * @param  ConfigStoreId                      $store
+     * @param  bool                               $format
+     * @param  bool                               $includeContainer
+     * @return ($format is true ? string : float)
      */
     public static function currencyByStore($value, $store = null, $format = true, $includeContainer = true)
     {

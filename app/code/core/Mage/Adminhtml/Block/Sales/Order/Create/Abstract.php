@@ -95,6 +95,15 @@ abstract class Mage_Adminhtml_Block_Sales_Order_Create_Abstract extends Mage_Adm
         return $this->getStore()->formatPrice($value);
     }
 
+    /**
+     * Convert price from default currency to current currency
+     *
+     * @param  float                              $value
+     * @param  bool                               $format Format price to currency format
+     * @return ($format is true ? string : float)
+     * @throws Exception
+     * @throws Mage_Core_Exception
+     */
     public function convertPrice($value, $format = true)
     {
         return $this->getStore()->convertPrice($value, $format);

@@ -149,7 +149,7 @@ class Mage_Checkout_Block_Multishipping_Shipping extends Mage_Sales_Block_Items_
      * @param  Mage_Sales_Model_Quote_Address $address
      * @param  float                          $price
      * @param  bool                           $flag
-     * @return float
+     * @return string
      */
     public function getShippingPrice($address, $price, $flag)
     {

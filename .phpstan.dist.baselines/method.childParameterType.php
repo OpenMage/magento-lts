@@ -347,16 +347,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Grid.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $price (float) of method Mage_Adminhtml_Block_Sales_Order_Invoice_View_Items::formatPrice() should be contravariant with parameter $price (mixed) of method Mage_Adminhtml_Block_Sales_Items_Abstract::formatPrice()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Invoice/View/Items.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $price (float) of method Mage_Adminhtml_Block_Sales_Order_Shipment_Create_Items::formatPrice() should be contravariant with parameter $price (mixed) of method Mage_Adminhtml_Block_Sales_Items_Abstract::formatPrice()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Shipment/Create/Items.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $row (Mage_Sales_Model_Order_Status) of method Mage_Adminhtml_Block_Sales_Order_Status_Grid::getRowUrl() should be contravariant with parameter $row (Varien_Object) of method Mage_Adminhtml_Block_Widget_Grid::getRowUrl()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Status/Grid.php',
@@ -1820,11 +1810,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $row (Mage_Sales_Model_Recurring_Profile) of method Mage_Sales_Block_Adminhtml_Recurring_Profile_Grid::getRowUrl() should be contravariant with parameter $row (Varien_Object) of method Mage_Adminhtml_Block_Widget_Grid::getRowUrl()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Adminhtml/Recurring/Profile/Grid.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $value (float) of method Mage_Adminhtml_Block_Sales_Recurring_Profile_View_Items::formatPrice() should be contravariant with parameter $price (mixed) of method Mage_Adminhtml_Block_Sales_Items_Abstract::formatPrice()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Adminhtml/Recurring/Profile/View/Items.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $object (Mage_Sales_Model_Order) of method Mage_Sales_Model_Entity_Order_Attribute_Backend_Billing::afterSave() should be contravariant with parameter $object (Varien_Object) of method Mage_Eav_Model_Entity_Attribute_Backend_Abstract::afterSave()',

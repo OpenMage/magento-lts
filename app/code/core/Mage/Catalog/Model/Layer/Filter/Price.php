@@ -194,7 +194,7 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
     protected function _renderRangeLabel($fromPrice, $toPrice)
     {
         $store      = Mage::app()->getStore();
-        $formattedFromPrice  = $store->formatPrice($fromPrice);
+        $formattedFromPrice  = $store->formatPrice((float) $fromPrice);
         if ($toPrice === '') {
             return Mage::helper('catalog')->__('%s and above', $formattedFromPrice);
         }
@@ -207,7 +207,7 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
             $toPrice = (float) $toPrice - .01;
         }
 
-        return Mage::helper('catalog')->__('%s - %s', $formattedFromPrice, $store->formatPrice($toPrice));
+        return Mage::helper('catalog')->__('%s - %s', $formattedFromPrice, $store->formatPrice((float) $toPrice));
     }
 
     /**

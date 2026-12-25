@@ -619,8 +619,11 @@ class Mage_Sales_Model_Order extends Mage_Sales_Model_Abstract
      */
     public function getStore()
     {
+        /**
+         * @var int|string $storeId
+         */
         $storeId = $this->getStoreId();
-        if ($storeId) {
+        if (!is_null($storeId)) {
             return Mage::app()->getStore($storeId);
         }
 

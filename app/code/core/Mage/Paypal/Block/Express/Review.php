@@ -176,8 +176,8 @@ class Mage_Paypal_Block_Express_Review extends Mage_Core_Block_Template
     /**
      * Format price base on store convert price method
      *
-     * @param  float $price
-     * @return float
+     * @param  float  $price
+     * @return string
      */
     protected function _formatPrice($price)
     {
