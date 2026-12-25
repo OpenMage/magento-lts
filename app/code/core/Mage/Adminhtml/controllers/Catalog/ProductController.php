@@ -596,6 +596,11 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
             $resource->getAttribute('custom_design_from')
                 ->setMaxValue($product->getCustomDesignTo());
 
+            if ($this->getRequest()->getPost('configurable_attribute_changes') !== null) {
+                $this->initConfigurableData($product);
+                $this->prepareAttributeChanges($product);
+            }
+
             $product->validate();
         } catch (Mage_Eav_Model_Entity_Attribute_Exception $mageEavModelEntityAttributeException) {
             $response->setError(true);
@@ -694,25 +699,7 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
             $product->setCategoryIds($categoryIds);
         }
 
-        /**
-         * Initialize data for configurable product
-         */
-        if (($data = $this->getRequest()->getPost('configurable_products_data'))
-            && !$product->getConfigurableReadonly()
-        ) {
-            $product->setConfigurableProductsData(Mage::helper('core')->jsonDecode($data));
-        }
-
-        if (($data = $this->getRequest()->getPost('configurable_attributes_data'))
-            && !$product->getConfigurableReadonly()
-        ) {
-            $product->setConfigurableAttributesData(Mage::helper('core')->jsonDecode($data));
-        }
-
-        $product->setCanSaveConfigurableAttributes(
-            (bool) $this->getRequest()->getPost('affect_configurable_product_attributes')
-                && !$product->getConfigurableReadonly(),
-        );
+        $this->initConfigurableData($product);
 
         /**
          * Initialize product options
@@ -732,6 +719,46 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
         );
 
         return $product;
+    }
+
+    private function initConfigurableData(Mage_Catalog_Model_Product $product): void
+    {
+        if ($product->getConfigurableReadonly()) {
+            $product->setCanSaveConfigurableAttributes(false);
+            return;
+        }
+
+        foreach (['configurable_products_data', 'configurable_attributes_data'] as $key) {
+            $value = $this->getRequest()->getPost($key);
+            if ($value === null || $value === '') {
+                continue;
+            }
+
+            $data = is_string($value) ? json_decode($value, true) : null;
+            if (!is_array($data)) {
+                Mage::throwException($this->__('The attribute selection is invalid. Reload the product and try again.'));
+            }
+
+            $product->setData($key, $data);
+        }
+
+        $product->setCanSaveConfigurableAttributes(
+            (bool) $this->getRequest()->getPost('affect_configurable_product_attributes'),
+        );
+    }
+
+    private function prepareAttributeChanges(Mage_Catalog_Model_Product $product): void
+    {
+        $changes = $this->getRequest()->getPost('configurable_attribute_changes');
+        if ($changes !== null
+            || ($product->isConfigurable() && $product->getId() !== null && $product->getConfigurableAttributesData())
+        ) {
+            Mage::getModel('catalog/product_type_configurable_attributeEditor')->prepare(
+                $product,
+                $changes,
+                $this->getRequest()->getPost('configurable_attribute_version'),
+            );
+        }
     }
 
     /**
@@ -788,19 +815,20 @@ class Mage_Adminhtml_Catalog_ProductController extends Mage_Adminhtml_Controller
         if ($data) {
             $this->_filterStockData($data['product']['stock_data']);
 
-            $product = $this->_initProductSave();
-            // check sku attribute
-            $productSku = $product->getSku();
-            if ($productSku && $productSku != Mage::helper('core')->stripTags($productSku)) {
-                $this->_getSession()->addError($this->__('HTML tags are not allowed in SKU attribute.'));
-                $this->_redirect('*/*/edit', [
-                    'id' => $productId,
-                    '_current' => true,
-                ]);
-                return;
-            }
-
             try {
+                $product = $this->_initProductSave();
+                // check sku attribute
+                $productSku = $product->getSku();
+                if ($productSku && $productSku != Mage::helper('core')->stripTags($productSku)) {
+                    $this->_getSession()->addError($this->__('HTML tags are not allowed in SKU attribute.'));
+                    $this->_redirect('*/*/edit', [
+                        'id' => $productId,
+                        '_current' => true,
+                    ]);
+                    return;
+                }
+
+                $this->prepareAttributeChanges($product);
                 $product->validate();
                 $product->save();
                 $productId = $product->getId();
