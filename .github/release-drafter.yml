@@ -60,7 +60,7 @@ categories:
         - 'bugfix'
         - 'bug'
   - type: 'version-resolver'
-    semver-increment: 'patch'
+    semver-increment: 'minor'
 template: |
   ## Changes
 
