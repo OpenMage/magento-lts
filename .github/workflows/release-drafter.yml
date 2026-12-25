@@ -13,7 +13,7 @@ permissions:
 jobs:
   update_release_draft:
     permissions:
-      # write permission is required to create a github release
+      # write permission is required to create a GitHub release
       contents: write
       # write permission is required for autolabeler
       # otherwise, read permission is required at least
@@ -22,7 +22,5 @@ jobs:
     steps:
       # Drafts your next Release notes as Pull Requests are merged into "master"
       - uses: release-drafter/release-drafter@v8
-        with:
-          disable-autolabeler: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
