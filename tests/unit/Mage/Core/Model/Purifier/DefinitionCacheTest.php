@@ -171,7 +171,7 @@ final class DefinitionCacheTest extends OpenMageTest
             }
 
             /**
-             * @param array $directives
+             * @param array<mixed> $directives
              */
             public function setDirectives($directives) {}
 

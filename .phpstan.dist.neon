@@ -115,12 +115,14 @@ parameters:
                 - app/design/adminhtml/base/default/template/tax/toolbar/class/save.phtml
                 - app/design/adminhtml/base/default/template/tax/toolbar/rule/save.phtml
         -
+            identifier: method.childParameterType
+            paths:
+                - tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php
+        -
             # update phpstan plugin
             identifier: method.protected
             paths:
                 - app/design/*/*/template/*
-        -
-            identifier: phpunit.coversMethod
         -
             # update phpstan plugin
             identifier: property.protected
