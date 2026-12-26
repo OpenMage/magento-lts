@@ -113,7 +113,6 @@ class Mage_Usa_AddressController extends Mage_Core_Controller_Front_Action
             } else {
                 $result['message'] = $verificationResult['error'] ?? $this->__('Address verification failed.');
             }
-
         } catch (Exception $exception) {
             Mage::logException($exception);
             $result['status'] = 'error';

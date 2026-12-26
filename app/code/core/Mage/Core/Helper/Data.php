@@ -652,7 +652,7 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
      * @param bool          $dontSkip
      */
     // phpcs:ignore Ecg.PHP.PrivateClassMember.PrivateClassMemberError
-    private function _decorateArrayObject($element, $key, $value, $dontSkip)
+    private function _decorateArrayObject($element, $key, $value, $dontSkip): void
     {
         if ($dontSkip) {
             if ($element instanceof Varien_Object) {

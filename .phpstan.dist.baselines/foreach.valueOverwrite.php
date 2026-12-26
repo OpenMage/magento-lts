@@ -17,6 +17,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Type/Abstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Foreach overwrites $storeId with its value variable.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Export/Entity/Product.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Foreach overwrites $rate with its value variable.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Tax.php',

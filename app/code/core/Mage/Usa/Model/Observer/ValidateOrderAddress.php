@@ -58,7 +58,6 @@ final class Mage_Usa_Model_Observer_ValidateOrderAddress implements Mage_Core_Ob
 
             // Store verification flag on order for reference
             $order->setData('usps_address_verified', true);
-
         } catch (Exception $exception) {
             Mage::logException($exception);
         }

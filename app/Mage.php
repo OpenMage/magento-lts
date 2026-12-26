@@ -11,8 +11,12 @@ use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Monolog\Level;
 
-defined('DS') || define('DS', DIRECTORY_SEPARATOR);
-defined('PS') || define('PS', PATH_SEPARATOR);
+if (!defined('DS')) {
+    define('DS', DIRECTORY_SEPARATOR);
+}
+if (!defined('PS')) {
+    define('PS', PATH_SEPARATOR);
+}
 
 define('BP', dirname(__DIR__));
 
@@ -201,6 +205,7 @@ final class Mage
      * Gets the detailed OpenMage version information
      * @link https://openmage.github.io/supported-versions.html
      * @link https://semver.org/
+     * @return array{major: string, minor: string, patch: string, stability: string, number: string}
      */
     public static function getOpenMageVersionInfo(): array
     {
@@ -251,7 +256,7 @@ final class Mage
     /**
      * Set all my static data to defaults
      */
-    public static function reset()
+    public static function reset(): void
     {
         self::$_registry        = [];
         self::$_appRoot         = null;
@@ -272,7 +277,7 @@ final class Mage
      * @param  bool                $graceful
      * @throws Mage_Core_Exception
      */
-    public static function register($key, $value, $graceful = false)
+    public static function register($key, $value, $graceful = false): void
     {
         if (isset(self::$_registry[$key])) {
             if ($graceful) {
@@ -290,7 +295,7 @@ final class Mage
      *
      * @param string $key
      */
-    public static function unregister($key)
+    public static function unregister($key): void
     {
         if (isset(self::$_registry[$key])) {
             if (is_object(self::$_registry[$key]) && (method_exists(self::$_registry[$key], '__destruct'))) {
@@ -318,7 +323,7 @@ final class Mage
      * @param  string              $appRoot
      * @throws Mage_Core_Exception
      */
-    public static function setRoot($appRoot = '')
+    public static function setRoot($appRoot = ''): void
     {
         if (self::$_appRoot) {
             return ;
@@ -662,7 +667,7 @@ final class Mage
      * @param  string              $messageStorage
      * @throws Mage_Core_Exception
      */
-    public static function throwException($message, $messageStorage = null)
+    public static function throwException($message, $messageStorage = null): never
     {
         if ($messageStorage && ($storage = self::getSingleton($messageStorage))) {
             $storage->addError($message);
@@ -704,7 +709,7 @@ final class Mage
      * @param array        $options
      * @param array|string $modules
      */
-    public static function init($code = '', $type = 'store', $options = [], $modules = [])
+    public static function init($code = '', $type = 'store', $options = [], $modules = []): void
     {
         try {
             self::setRoot();
@@ -736,7 +741,7 @@ final class Mage
      * @param string       $type
      * @param array|string $options
      */
-    public static function run($code = '', $type = 'store', $options = [])
+    public static function run($code = '', $type = 'store', $options = []): void
     {
         try {
             Varien_Profiler::start('mage');
@@ -791,7 +796,7 @@ final class Mage
      *
      * @param array $options
      */
-    private static function _setIsInstalled($options = [])
+    private static function _setIsInstalled($options = []): void
     {
         if (isset($options['is_installed']) && $options['is_installed']) {
             self::$_isInstalled = true;
@@ -803,7 +808,7 @@ final class Mage
      *
      * @param array $options
      */
-    private static function _setConfigModel($options = [])
+    private static function _setConfigModel($options = []): void
     {
         if (isset($options['config_model']) && class_exists($options['config_model'])) {
             $alternativeConfigModelName = $options['config_model'];
@@ -873,7 +878,7 @@ final class Mage
      * @param null|string         $file
      * @param bool                $forceLog
      */
-    public static function log($message, $level = null, $file = '', $forceLog = false, array $context = [])
+    public static function log($message, $level = null, $file = '', $forceLog = false, array $context = []): void
     {
         if (!self::getConfig()) {
             return;
@@ -891,7 +896,7 @@ final class Mage
     /**
      * Write exception to log
      */
-    public static function logException(Throwable $throwable)
+    public static function logException(Throwable $throwable): void
     {
         if (!self::getConfig()) {
             return;
@@ -926,7 +931,7 @@ final class Mage
     /**
      * Display exception
      */
-    public static function printException(Throwable $throwable, $extra = '')
+    public static function printException(Throwable $throwable, $extra = ''): never
     {
         if (self::$_isDeveloperMode) {
             print '<pre>';

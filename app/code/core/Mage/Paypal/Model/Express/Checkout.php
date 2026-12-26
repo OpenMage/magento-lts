@@ -443,7 +443,6 @@ class Mage_Paypal_Model_Express_Checkout
             $shippingAddress = $quote->getShippingAddress();
             if ($shippingAddress) {
                 if ($exportedShippingAddress) {
-
                     if (!$exportedShippingAddress->getRegion()) {
                         $shippingAddress->setRegion(null);
                         $shippingAddress->setRegionId(null);
@@ -735,7 +734,7 @@ class Mage_Paypal_Model_Express_Checkout
      *
      * @throws Mage_Core_Exception
      */
-    private function _ignoreAddressValidation()
+    private function _ignoreAddressValidation(): void
     {
         $this->_quote->getBillingAddress()->setShouldIgnoreValidation(true);
         if (!$this->_quote->getIsVirtual()) {

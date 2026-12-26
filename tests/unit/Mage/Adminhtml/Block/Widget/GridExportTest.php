@@ -439,7 +439,6 @@ CSV . "\n"];
                 $this->hooks[] = 'excel item';
                 $adapter->streamWrite($parser->getRowXml(['custom row']));
             }
-
         };
         $grid->setCountTotals();
 

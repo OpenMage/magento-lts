@@ -32,6 +32,26 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/Mage.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method init() on Mage_Core_Model_App|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/Mage.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method initSpecified() on Mage_Core_Model_App|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/Mage.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method loadAreaPart() on Mage_Core_Model_App|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/Mage.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method run() on Mage_Core_Model_App|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/Mage.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Admin/Helper/Data.php',
@@ -4883,7 +4903,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAmount() on Varien_Object|void.',
-    'count' => 1,
+    'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
 ];
 $ignoreErrors[] = [

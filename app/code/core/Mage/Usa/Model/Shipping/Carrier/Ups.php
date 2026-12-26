@@ -1232,7 +1232,7 @@ XMLAuth;
      * @param string $trackingValue
      * @param string $errorTitle
      */
-    private function setTrackingResultData($resultArr, $trackingValue, $errorTitle)
+    private function setTrackingResultData($resultArr, $trackingValue, $errorTitle): void
     {
         if (!$this->_trackingResult) {
             $this->_trackingResult = Mage::getModel('shipping/tracking_result');

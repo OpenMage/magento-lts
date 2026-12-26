@@ -107,7 +107,6 @@ class Mage_Usa_Model_Shipping_Carrier_Usps_Label_Service extends Mage_Usa_Model_
             }
 
             return $this->_parseLabelResponse($response['data'], $result);
-
         } catch (Exception $exception) {
             Mage::logException($exception);
             $result->setErrors($exception->getMessage());
@@ -148,7 +147,6 @@ class Mage_Usa_Model_Shipping_Carrier_Usps_Label_Service extends Mage_Usa_Model_
             }
 
             return $this->_parseInternationalLabelResponse($response['data'], $result);
-
         } catch (Exception $exception) {
             Mage::logException($exception);
             $result->setErrors($exception->getMessage());
@@ -425,7 +423,6 @@ class Mage_Usa_Model_Shipping_Carrier_Usps_Label_Service extends Mage_Usa_Model_
             ]);
 
             return $response['success'];
-
         } catch (Exception $exception) {
             Mage::logException($exception);
             return false;

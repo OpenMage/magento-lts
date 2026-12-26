@@ -42,7 +42,6 @@ final class Mage_Usa_Model_Observer_PrepareShipmentForLabels implements Mage_Cor
 
             // Mark shipment as eligible for USPS label
             $shipment->setData('usps_label_eligible', true);
-
         } catch (Exception $exception) {
             Mage::logException($exception);
         }

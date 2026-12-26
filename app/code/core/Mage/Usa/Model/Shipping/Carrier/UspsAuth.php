@@ -125,7 +125,6 @@ class Mage_Usa_Model_Shipping_Carrier_UspsAuth extends Mage_Usa_Model_Shipping_C
             $response = json_decode($responseData, true);
 
             if (isset($response['error'])) {
-
                 $this->_debug([
                     'error' => $response['error'] . ': ' . ($response['error_description'] ?? 'Unknown error'),
                     '__pid' => getmypid(),
@@ -134,7 +133,6 @@ class Mage_Usa_Model_Shipping_Carrier_UspsAuth extends Mage_Usa_Model_Shipping_C
             }
 
             if (!isset($response['access_token'])) {
-
                 $this->_debug([
                     'error' => 'No access_token in response',
                     'response' => $response,

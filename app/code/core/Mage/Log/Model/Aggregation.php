@@ -90,7 +90,7 @@ class Mage_Log_Model_Aggregation extends Mage_Core_Model_Abstract
      * @param  string              $dateTo
      * @throws Mage_Core_Exception
      */
-    private function _save($data, $dateFrom, $dateTo)
+    private function _save($data, $dateFrom, $dateTo): void
     {
         if ($logId = $this->_getResource()->getLogId($dateFrom, $dateTo)) {
             $this->_update($logId, $data);
@@ -104,7 +104,7 @@ class Mage_Log_Model_Aggregation extends Mage_Core_Model_Abstract
      * @param  array               $data
      * @throws Mage_Core_Exception
      */
-    private function _update($id, $data)
+    private function _update($id, $data): void
     {
         $this->_getResource()->saveLog($data, $id);
     }
@@ -113,19 +113,19 @@ class Mage_Log_Model_Aggregation extends Mage_Core_Model_Abstract
      * @param  array               $data
      * @throws Mage_Core_Exception
      */
-    private function _insert($data)
+    private function _insert($data): void
     {
         $this->_getResource()->saveLog($data);
     }
 
     /**
-     * @param  null|string         $dateFrom
-     * @param  null|string         $dateTo
-     * @param  int                 $store
-     * @return array
+     * @param  null|string                         $dateFrom
+     * @param  null|string                         $dateTo
+     * @param  int                                 $store
+     * @return array<string, null|bool|int|string>
      * @throws Mage_Core_Exception
      */
-    private function _getCounts($dateFrom, $dateTo, $store)
+    private function _getCounts($dateFrom, $dateTo, $store): array
     {
         return $this->_getResource()->getCounts($dateFrom, $dateTo, $store);
     }

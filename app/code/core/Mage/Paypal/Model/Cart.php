@@ -513,7 +513,7 @@ class Mage_Paypal_Model_Cart
      *
      * @param Mage_Core_Model_Abstract $salesEntity
      */
-    private function _applyHiddenTaxWorkaround($salesEntity)
+    private function _applyHiddenTaxWorkaround($salesEntity): void
     {
         $this->_totals[self::TOTAL_TAX] += (float) $salesEntity->getBaseHiddenTaxAmount();
         $this->_totals[self::TOTAL_TAX] += (float) $salesEntity->getBaseShippingHiddenTaxAmount();

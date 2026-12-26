@@ -1,6 +1,7 @@
 <?php declare(strict_types = 1);
 
 return ['includes' => [
+    __DIR__ . '/argument.templateType.php',
     __DIR__ . '/argument.type.php',
     __DIR__ . '/arguments.count.php',
     __DIR__ . '/arrayFilter.strict.php',
@@ -22,7 +23,6 @@ return ['includes' => [
     __DIR__ . '/booleanOr.rightNotBoolean.php',
     __DIR__ . '/cast.int.php',
     __DIR__ . '/cast.string.php',
-    __DIR__ . '/cast.useless.php',
     __DIR__ . '/catch.neverThrown.php',
     __DIR__ . '/class.extendsDeprecatedClass.php',
     __DIR__ . '/class.notFound.php',
@@ -35,10 +35,10 @@ return ['includes' => [
     __DIR__ . '/elseif.condNotBoolean.php',
     __DIR__ . '/empty.notAllowed.php',
     __DIR__ . '/encapsedStringPart.nonString.php',
+    __DIR__ . '/equal.alwaysTrue.php',
     __DIR__ . '/equal.invalid.php',
     __DIR__ . '/equal.notAllowed.php',
     __DIR__ . '/for.variableOverwrite.php',
-    __DIR__ . '/foreach.emptyArray.php',
     __DIR__ . '/foreach.keyOverwrite.php',
     __DIR__ . '/foreach.nonIterable.php',
     __DIR__ . '/foreach.valueOverwrite.php',
@@ -88,6 +88,7 @@ return ['includes' => [
     __DIR__ . '/return.empty.php',
     __DIR__ . '/return.missing.php',
     __DIR__ . '/return.type.php',
+    __DIR__ . '/smaller.alwaysFalse.php',
     __DIR__ . '/staticMethod.notFound.php',
     __DIR__ . '/switch.type.php',
     __DIR__ . '/ternary.alwaysTrue.php',

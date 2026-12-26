@@ -63,7 +63,7 @@
  * @method $this                                              setTemplateSubject(string $value)
  * @method $this                                              setTemplateText(string $value)
  * @method $this                                              setTemplateType(int $value)
- * @method setUseAbsoluteLinks(bool $value)
+ * @method $this                                              setUseAbsoluteLinks(bool $value)
  */
 class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abstract
 {

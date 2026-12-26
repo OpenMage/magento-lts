@@ -351,6 +351,9 @@ class Mage_Adminhtml_Block_Dashboard_Graph extends Mage_Adminhtml_Block_Dashboar
         return str_replace(($this->dataDelimiter . $this->dataDelimiter), $this->dataSetdelimiter, $buffer);
     }
 
+    /**
+     * @return list<float|int>
+     */
     private function getChartYLabels(): array
     {
         $localmaxvalue = [];
