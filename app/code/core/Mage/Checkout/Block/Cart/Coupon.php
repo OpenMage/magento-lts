@@ -25,10 +25,15 @@ class Mage_Checkout_Block_Cart_Coupon extends Mage_Checkout_Block_Cart_Abstract
     /**
      * Return "discount" form action url
      *
+     * It carries the session form key, which the cart controller requires.
+     *
      * @return string
      */
     public function getFormActionUrl()
     {
-        return $this->getUrl('checkout/cart/couponPost', ['_secure' => $this->_isSecure()]);
+        return $this->getUrl('checkout/cart/couponPost', [
+            '_secure' => $this->_isSecure(),
+            Mage_Core_Model_Url::FORM_KEY => $this->getFormKey(),
+        ]);
     }
 }

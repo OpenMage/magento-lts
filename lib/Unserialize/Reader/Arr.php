@@ -43,6 +43,29 @@ class Unserialize_Reader_Arr
     public const FINISHED_ARR = 5;
 
     /**
+     * Maximum number of nested arrays, counting the outermost one
+     */
+    public const MAX_DEPTH = 64;
+
+    /**
+     * @var int
+     */
+    protected $_depth;
+
+    /**
+     * @param  int       $depth nesting level of this array, 1 for the outermost one
+     * @throws Exception
+     */
+    public function __construct($depth = 1)
+    {
+        if ($depth > self::MAX_DEPTH) {
+            throw new Exception('Error during unserialization: arrays are nested too deeply');
+        }
+
+        $this->_depth = (int) $depth;
+    }
+
+    /**
      * @param             $char
      * @param             $prevChar
      * @return null|array
@@ -81,7 +104,7 @@ class Unserialize_Reader_Arr
             $key = $this->_reader->read($char, $prevChar);
             if (!is_null($key)) {
                 $this->_status = self::READING_VALUE;
-                $this->_reader = new Unserialize_Reader_ArrValue($key);
+                $this->_reader = new Unserialize_Reader_ArrValue($key, $this->_depth);
                 return null;
             }
         }

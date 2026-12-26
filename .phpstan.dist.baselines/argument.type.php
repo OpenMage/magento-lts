@@ -282,11 +282,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/View.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $data of method Mage_Adminhtml_Block_Sales_Order_View_Info::_prepareAccountDataSortOrder() expects array<int, array<string, array<string>|string|null>>, array<int, array<string, mixed>> given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/View/Info.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $array of function implode expects array<string>, array<int, array<string|null>|string|null> given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/View/Info.php',
@@ -2422,11 +2417,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Observer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $expression of class Zend_Db_Expr constructor expects string, int|string|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Resource/Rule.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $ruleId of method Mage_CatalogRule_Model_Resource_Rule::_isProductMatchedRule() expects int, int|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Resource/Rule.php',
@@ -3034,11 +3024,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $storeId of method Mage_Core_Model_App::getStore() expects bool|int|Mage_Core_Model_Store|string|null, bool|int|string|Varien_Object|null given.',
     'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Data.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $haystack of function in_array expects array, list<string>|false given.',
-    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Data.php',
 ];
 $ignoreErrors[] = [
@@ -3990,11 +3975,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $container of method Mage_Dataflow_Model_Convert_Action_Abstract::setContainer() expects Mage_Dataflow_Model_Convert_Container_Interface, object given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Action/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $subject of function preg_split expects string, bool|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Adapter/Http/Curl.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $stream of function fread expects resource, resource|false given.',
@@ -4957,11 +4937,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $string of function strtolower expects string, array|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $string of function trim expects string, array|string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
@@ -4978,11 +4953,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $url of method Zend_Http_Client_Adapter_Interface::write() expects Zend_Uri_Http, string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 ...$values of function sprintf expects bool|float|int|string|null, array|string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
 ];
@@ -6862,11 +6832,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Helper/Data.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #5 $calculateTaxes of method Mage_Weee_Helper_Data::getProductWeeeAttributes() expects bool, bool|int given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Weee/Helper/Data.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #2 $value of method Varien_Db_Select::where() expects array|float|int|string|Zend_Db_Expr|Zend_Db_Select|null, int|false given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Model/Resource/Tax.php',
@@ -8672,16 +8637,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../shell/abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $timestamp of static method Carbon\\Carbon::createFromTimestamp() expects float|int|string, int|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Base/CarbonTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $timestamp of function date expects int|null, int|false given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Base/CarbonTest.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $string of method Mage_Catalog_Helper_Product_Url::format() expects string, string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Helper/Product/UrlTest.php',
@@ -8695,11 +8650,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $scope of static method Mage_Cms_Helper_Page::getScopeInfoFromConfigScope() expects \'default\'|\'env\'|\'stores\'|\'websites\', string given.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Cms/Helper/PageTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $wantedPath of method Mage_Core_Helper_EnvironmentConfigLoader::hasPath() expects string, bool|string given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/EnvironmentConfigLoaderTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $content of method Mage_Core_Helper_Purifier::purify() expects string, array|string given.',

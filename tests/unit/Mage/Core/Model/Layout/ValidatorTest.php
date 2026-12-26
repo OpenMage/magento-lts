@@ -13,9 +13,13 @@ namespace OpenMage\Tests\Unit\Mage\Core\Model\Layout;
 
 use Generator;
 use Mage;
+use Mage_Core_Block_Abstract;
 use Mage_Core_Helper_Abstract;
+use Mage_Core_Model_Layout;
+use Mage_Core_Model_Layout_Element;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Override;
+use ReflectionMethod;
 use OpenMage\Tests\Unit\Traits\DataProvider\Base\UrlTrait;
 
 final class ValidatorTest extends OpenMageTest
@@ -409,7 +413,7 @@ final class ValidatorTest extends OpenMageTest
     }
 
     /**
-     * Arguments listed in "translate" are checked as the layout generator passes them, after translation
+     * Values inside an action with "translate" are also checked as translated, as the layout generator may pass them
      *
      * @group Model
      */
@@ -449,9 +453,28 @@ final class ValidatorTest extends OpenMageTest
             self::assertFalse(Mage::getModel('core/layout_validator')->isValid(
                 sprintf($template, 'addData', 'd.x', '<d><x>innocent</x></d>'),
             ));
-            // without "translate" the argument is passed as written
-            self::assertTrue(Mage::getModel('core/layout_validator')->isValid(
+            // every value inside an action with "translate" is checked as translated, whatever the paths say:
+            // a path that goes on below the argument, a path that does not match and an attribute value
+            self::assertFalse(Mage::getModel('core/layout_validator')->isValid(
+                sprintf($template, 'addTab', 'title block.x', sprintf($tab, 'innocent')),
+            ));
+            self::assertFalse(Mage::getModel('core/layout_validator')->isValid(
                 sprintf($template, 'addTab', 'title', sprintf($tab, 'innocent')),
+            ));
+            self::assertFalse(Mage::getModel('core/layout_validator')->isValid(
+                sprintf($template, 'setData', 'v.x.y', '<k>area</k><v>switch</v>'),
+            ));
+            self::assertFalse(Mage::getModel('core/layout_validator')->isValid(
+                sprintf($template, 'addData', 'd.x.@.a', '<d><x a="innocent">y</x></d>'),
+            ));
+            self::assertFalse(Mage::getModel('core/layout_validator')->isValid(
+                sprintf($template, 'setData', 'v.0', '<k>area</k><v>content</v><v>switch</v>'),
+            ));
+            // without "translate" the arguments are passed as written
+            $untranslated = '<reference name="content"><block type="catalog/product_view_tabs" name="t">'
+                . '<action method="addTab">%s</action></block></reference>';
+            self::assertTrue(Mage::getModel('core/layout_validator')->isValid(
+                sprintf($untranslated, sprintf($tab, 'innocent')),
             ));
             self::assertTrue(Mage::getModel('core/layout_validator')->isValid(
                 sprintf($template, 'addTab', 'title missing.path', sprintf($tab, 'catalog/product_view_attributes')),
@@ -459,6 +482,68 @@ final class ValidatorTest extends OpenMageTest
         } finally {
             Mage::unregister('_helper/openmagetest');
         }
+    }
+
+    /**
+     * The validator checks one translation of each value, and the layout generator never passes more than
+     * one, even when "translate" lists a path twice, so a chain of translations cannot reach a block method
+     *
+     * @group Model
+     */
+    public function testIsValidChecksTheTranslationTheGeneratorPasses(): void
+    {
+        $translations = [
+            'innocent' => 'step',
+            'step' => 'adminhtml',
+        ];
+        $helper = new class ($translations) extends Mage_Core_Helper_Abstract {
+            /**
+             * @param array<string, string> $translations
+             */
+            public function __construct(private readonly array $translations) {}
+
+            #[Override]
+            public function __()
+            {
+                $text = (string) func_get_arg(0);
+                return $this->translations[$text] ?? $text;
+            }
+        };
+
+        $block = new class extends Mage_Core_Block_Abstract {
+            /** @var array<mixed> */
+            public array $captured = [];
+
+            public function capture(mixed ...$args): void
+            {
+                $this->captured = $args;
+            }
+        };
+
+        $action = '<action method="capture" block="validatorTranslateTestBlock" translate="%s" module="openmagetest">'
+            . '<k>area</k><v>%s</v></action>';
+        $update = '<reference name="content"><block type="core/text" name="t">%s</block></reference>';
+
+        Mage::register('_helper/openmagetest', $helper);
+        try {
+            // one translation of the written value is refused
+            self::assertFalse(Mage::getModel('core/layout_validator')->isValid(
+                sprintf($update, sprintf($action, 'v', 'step')),
+            ));
+
+            // a repeated path: the validator checks "step", and the generator passes "step", not its translation
+            $repeated = sprintf($action, 'v v', 'innocent');
+            self::assertTrue(Mage::getModel('core/layout_validator')->isValid(sprintf($update, $repeated)));
+
+            $layout = Mage::getModel('core/layout');
+            $layout->setBlock('validatorTranslateTestBlock', $block);
+            $node = new Mage_Core_Model_Layout_Element($repeated);
+            (new ReflectionMethod(Mage_Core_Model_Layout::class, '_generateAction'))->invoke($layout, $node, $node);
+        } finally {
+            Mage::unregister('_helper/openmagetest');
+        }
+
+        self::assertSame(['area', 'step'], $block->captured);
     }
 
     /**

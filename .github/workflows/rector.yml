@@ -36,7 +36,7 @@ jobs:
       - name: Restore result cache
         uses: actions/cache/restore@v6
         with:
-          path: .rector.result.cache
+          path: .cache/.rector.result.cache
           key: rector-result-cache-${{ github.run_id }}
           restore-keys: |
             rector-result-cache-
@@ -48,5 +48,5 @@ jobs:
         uses: actions/cache/save@v6
         if: always()
         with:
-          path: .rector.result.cache
+          path: .cache/.rector.result.cache
           key: rector-result-cache-${{ github.run_id }}

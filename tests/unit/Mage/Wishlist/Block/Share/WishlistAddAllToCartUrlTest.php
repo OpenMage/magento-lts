@@ -13,18 +13,39 @@ namespace OpenMage\Tests\Unit\Mage\Wishlist\Block\Share;
 
 use Mage;
 use Mage_Core_Controller_Request_Http;
+use Mage_Core_Model_Session;
 use Mage_Wishlist_Block_Share_Wishlist as Subject;
 use Mage_Wishlist_Model_Wishlist;
 use OpenMage\Tests\Unit\OpenMageTest;
 
 /**
- * GHSA-3p6w-8ppw-569c: the shared wishlist's "Add All to Cart" URL carries only the sharing code
+ * GHSA-3p6w-8ppw-569c: the shared wishlist's "Add All to Cart" URL carries only the sharing code and the form key
  *
  * Both wishlist/shared.phtml templates (base, rwd) print it with escapeUrl(), as they do the item
- * "Add to Cart" and "Add to Wishlist" URLs.
+ * "Add to Cart" and "Add to Wishlist" URLs. The shared wishlist controller refuses to add items without
+ * the visitor's form key.
  */
 final class WishlistAddAllToCartUrlTest extends OpenMageTest
 {
+    private const FORM_KEY = 'TestFormKey123';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $coreSession = $this->createPartialMock(Mage_Core_Model_Session::class, ['getFormKey']);
+        $coreSession->method('getFormKey')->willReturn(self::FORM_KEY);
+        Mage::unregister('_singleton/core/session');
+        Mage::register('_singleton/core/session', $coreSession);
+    }
+
+    protected function tearDown(): void
+    {
+        Mage::unregister('_singleton/core/session');
+
+        parent::tearDown();
+    }
+
     /**
      * @group Block
      */
@@ -55,7 +76,10 @@ final class WishlistAddAllToCartUrlTest extends OpenMageTest
         }
 
         // the session id may be appended as a query string, depending on the environment
-        self::assertStringEndsWith('/wishlist/shared/allcart/code/abc123/', (string) parse_url($url, PHP_URL_PATH));
+        self::assertStringEndsWith(
+            '/wishlist/shared/allcart/code/abc123/form_key/' . self::FORM_KEY . '/',
+            (string) parse_url($url, PHP_URL_PATH),
+        );
         self::assertStringNotContainsString('extra', $url);
         self::assertStringNotContainsString('apos', $url);
     }

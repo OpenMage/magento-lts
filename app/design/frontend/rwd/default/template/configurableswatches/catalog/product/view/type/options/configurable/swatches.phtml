@@ -27,7 +27,7 @@ $_swatchArray = $_config->attributes->$_id;
 ?>
 <dt class="swatch-attr">
     <label id="<?php echo $_attrCode ?>_label" class="required">
-        <em>*</em><?php echo $_attribute->getLabel() ?>:
+        <em>*</em><?php echo $this->escapeHtml((string) $_attribute->getLabel()) ?>:
         <span id="select_label_<?php echo $_attrCode ?>" class="select-label"></span>
     </label>
 </dt>
@@ -72,7 +72,7 @@ $_swatchArray = $_config->attributes->$_id;
                       style="height: <?php echo $_swatchInnerHeight ?>px;
                       <?php if (!$_hasImage): ?>min-<?php endif ?>width: <?php echo $_swatchInnerWidth ?>px; line-height: <?php echo $_swatchInnerHeight ?>px;">
                 <?php if ($_hasImage): ?>
-                    <img src="<?php echo $_swatchUrl ?>"
+                    <img src="<?php echo $this->escapeUrl($_swatchUrl) ?>"
                          alt="<?php echo $_label ?>"
                          width="<?php echo $_swatchInnerWidth ?>"
                          height="<?php echo $_swatchInnerHeight ?>" />

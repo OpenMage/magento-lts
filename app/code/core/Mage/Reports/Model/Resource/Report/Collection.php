@@ -123,7 +123,7 @@ class Mage_Reports_Model_Resource_Report_Collection extends Varien_Data_Collecti
 
                         $time['end'] = ($lastInterval) ? $dateStart->setDay($dateEnd->getDay())
                             ->toString('yyyy-MM-dd 23:59:59')
-                            : $dateStart->toString('yyyy-MM-' . Carbon::createFromTimestamp($dateStart->getTimestamp())->format('t') . ' 23:59:59');
+                            : $dateStart->toString('yyyy-MM-' . Carbon::createFromTimestamp($dateStart->getTimestamp(), 'UTC')->format('t') . ' 23:59:59');
 
                         $dateStart->addMonth(1);
 

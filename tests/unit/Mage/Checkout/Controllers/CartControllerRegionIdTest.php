@@ -78,6 +78,7 @@ final class CartControllerRegionIdTest extends OpenMageTest
             'estimate_postcode' => '90210',
             'estimate_city'     => 'Beverly Hills',
             'region_id'         => $regionId,
+            'form_key'          => Mage::getSingleton('core/session')->getFormKey(),
         ]);
 
         $address = Mage::getModel('sales/quote_address');

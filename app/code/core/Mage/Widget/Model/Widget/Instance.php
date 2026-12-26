@@ -185,14 +185,66 @@ class Mage_Widget_Model_Widget_Instance extends Mage_Core_Model_Abstract
             $this->setData('store_ids', implode(',', $this->getDataByKey('store_ids')));
         }
 
-        if (is_array($this->getDataByKey('widget_parameters'))) {
-            $this->setData('widget_parameters', serialize($this->getDataByKey('widget_parameters')));
+        if ($this->hasData('widget_parameters')) {
+            $this->prepareWidgetParametersForSave();
         }
 
         $this->setData('page_groups', $tmpPageGroups);
         $this->setData('page_group_ids', $pageGroupIds);
 
         return parent::_beforeSave();
+    }
+
+    /**
+     * Keep only the declared widget parameters, serialized, before the instance is saved
+     *
+     * Parameters posted as an array, or stored as a serialized array (by an older release that did
+     * not filter them), are filtered with filterWidgetParameters(), and the names of the dropped
+     * ones are logged. Any other value, such as a stored value that cannot be unserialized or does
+     * not hold an array, is saved as it is and logged: the widget uses none of it (see
+     * getWidgetParameters()), and it is kept for review, as the Mage_Widget 1.6.0.3 data upgrade
+     * keeps it. Both messages are written even when logging is off.
+     */
+    protected function prepareWidgetParametersForSave(): void
+    {
+        $stored = $this->getDataByKey('widget_parameters');
+        $parameters = match (true) {
+            is_array($stored)  => $stored,
+            is_string($stored) => $this->unserializeWidgetParameters($stored),
+            default            => null,
+        };
+
+        if ($parameters === null) {
+            if ($stored !== null && $stored !== '') {
+                Mage::log(
+                    message: sprintf(
+                        'Saved the parameters of widget instance %s unchanged: they are not a serialized array, so the widget uses none of them.',
+                        $this->_getLogLabel(),
+                    ),
+                    level: Level::Warning,
+                    forceLog: true,
+                );
+            }
+
+            return;
+        }
+
+        $declaredParameters = $this->filterWidgetParameters($parameters);
+        $undeclaredParameters = array_diff_key($parameters, $declaredParameters);
+        if ($undeclaredParameters !== []) {
+            Mage::log(
+                message: sprintf(
+                    'Dropped parameters %s of widget instance %s: its type %s does not declare them in widget.xml.',
+                    json_encode(array_map(strval(...), array_keys($undeclaredParameters)), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR),
+                    $this->_getLogLabel(),
+                    json_encode($this->getType(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR),
+                ),
+                level: Level::Warning,
+                forceLog: true,
+            );
+        }
+
+        $this->setData('widget_parameters', serialize($declaredParameters));
     }
 
     /**
@@ -343,6 +395,49 @@ class Mage_Widget_Model_Widget_Instance extends Mage_Core_Model_Abstract
         return is_string($type)
             && $type !== ''
             && Mage::getSingleton('widget/widget')->isWidgetTypeDeclared($type);
+    }
+
+    /**
+     * Names of the parameters that this instance's widget type declares in widget.xml
+     *
+     * The instance's theme can declare more in its etc/widget.xml (see getWidgetConfig()). The
+     * "template" parameter is included: it selects the block template and is never passed to the
+     * block as data.
+     *
+     * @return list<string>
+     */
+    public function getDeclaredParameterNames(): array
+    {
+        if (!$this->isTypeDeclared()) {
+            return [];
+        }
+
+        $config = $this->getWidgetConfig();
+        if (!$config instanceof Varien_Simplexml_Element || !$config->parameters instanceof Varien_Simplexml_Element) {
+            return [];
+        }
+
+        $names = [];
+        foreach ($config->parameters->children() as $parameter) {
+            $names[] = $parameter->getName();
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * Keep only the parameters that this instance's widget type declares in widget.xml
+     *
+     * Every other parameter would reach the widget block through setData(), and could set data
+     * the block does not expect from a widget, so it is dropped. The widget form only shows
+     * declared parameters.
+     *
+     * @param  array<mixed> $parameters widget parameters, by name
+     * @return array<mixed>
+     */
+    public function filterWidgetParameters(array $parameters): array
+    {
+        return array_intersect_key($parameters, array_flip($this->getDeclaredParameterNames()));
     }
 
     /**
@@ -526,19 +621,52 @@ class Mage_Widget_Model_Widget_Instance extends Mage_Core_Model_Abstract
      * Getter
      * Unserialize if serialized string is set
      *
-     * @return array
+     * A stored value that does not hold a serialized array gives no parameters, and is logged.
+     *
+     * @return array<mixed>
      */
     public function getWidgetParameters()
     {
-        if (is_string($this->getDataByKey('widget_parameters'))) {
-            try {
-                return Mage::helper('core/unserializeArray')->unserialize($this->getDataByKey('widget_parameters'));
-            } catch (Exception $exception) {
-                Mage::logException($exception);
-            }
+        $parameters = $this->getDataByKey('widget_parameters');
+        if (is_array($parameters)) {
+            return $parameters;
         }
 
-        return (is_array($this->getDataByKey('widget_parameters'))) ? $this->getDataByKey('widget_parameters') : [];
+        if (is_string($parameters) && $parameters !== '') {
+            $unserialized = $this->unserializeWidgetParameters($parameters);
+            if ($unserialized !== null) {
+                return $unserialized;
+            }
+
+            Mage::log(
+                message: sprintf(
+                    'Ignored the stored parameters of widget instance %s: they are not a serialized array.',
+                    $this->_getLogLabel(),
+                ),
+                level: Level::Warning,
+            );
+        }
+
+        return [];
+    }
+
+    /**
+     * Widget parameters from their stored, serialized form, or null if the value does not hold an array
+     *
+     * The value may not unserialize at all, or may hold null, false, a string, a number or an
+     * object (written by an extension or a script). None of these are widget parameters.
+     *
+     * @return null|array<mixed>
+     */
+    public function unserializeWidgetParameters(string $stored): ?array
+    {
+        try {
+            $parameters = Mage::helper('core/unserializeArray')->unserialize($stored);
+        } catch (Exception) {
+            return null;
+        }
+
+        return is_array($parameters) ? $parameters : null;
     }
 
     /**
@@ -676,6 +804,8 @@ class Mage_Widget_Model_Widget_Instance extends Mage_Core_Model_Abstract
      *
      * Nothing is generated for an incomplete new instance, for an unreadable template, or for a
      * type that no widget.xml declares (_beforeSave() refuses to save such an instance, and logs it).
+     * Only the parameters the type declares are passed to the block, so an instance saved with
+     * other parameters (before they were dropped on save) cannot set any other block data.
      *
      * @param  string $blockReference
      * @param  string $templatePath
@@ -701,25 +831,40 @@ class Mage_Widget_Model_Widget_Instance extends Mage_Core_Model_Abstract
             return '';
         }
 
-        $parameters = $this->getWidgetParameters();
-        $xml = '<reference name="' . $this->_escapeXml($blockReference) . '">';
-        $template = '';
-        if (isset($parameters['template'])) {
-            unset($parameters['template']);
-        }
+        return $this->buildLayoutUpdateXml(
+            (string) $blockReference,
+            Mage::helper('core')->uniqHash(),
+            $templatePath,
+            $this->getWidgetParameters(),
+        );
+    }
 
-        if ($templatePath) {
+    /**
+     * Build the layout update XML of this instance's block, with the parameters its type declares
+     *
+     * Undeclared parameters and "template" are left out; every value is escaped.
+     *
+     * @param array<mixed> $parameters widget parameters, by name
+     */
+    protected function buildLayoutUpdateXml(string $blockReference, string $blockName, string $templatePath, array $parameters): string
+    {
+        $template = '';
+        if ($templatePath !== '') {
             $template = ' template="' . $this->_escapeXml($templatePath) . '"';
         }
 
-        $hash = Mage::helper('core')->uniqHash();
-        $xml .= '<block type="' . $this->_escapeXml($this->getType()) . '" name="' . $this->_escapeXml($hash) . '"' . $template . '>';
-        foreach ($parameters as $name => $value) {
+        $xml = '<reference name="' . $this->_escapeXml($blockReference) . '">'
+            . '<block type="' . $this->_escapeXml($this->getType()) . '" name="' . $this->_escapeXml($blockName) . '"' . $template . '>';
+        foreach ($this->filterWidgetParameters($parameters) as $name => $value) {
+            if ($name === 'template') {
+                continue;
+            }
+
             if (is_array($value)) {
                 $value = implode(',', $value);
             }
 
-            if ($name && strlen((string) $value)) {
+            if ($name !== '' && strlen((string) $value)) {
                 $xml .= '<action method="setData">'
                     . '<name>' . $this->_escapeXml($name) . '</name>'
                     . '<value>' . $this->_escapeXml($value) . '</value>'
@@ -728,6 +873,42 @@ class Mage_Widget_Model_Widget_Instance extends Mage_Core_Model_Abstract
         }
 
         return $xml . '</block></reference>';
+    }
+
+    /**
+     * Rebuild a stored layout update of this instance without the parameters its widget type does not declare
+     *
+     * The block reference, block name, template and declared parameters are kept as they are.
+     * Layout updates of any other shape are left to getLayoutUpdateRemovalReason().
+     *
+     * @param  string                                         $xml layout update XML as stored in core_layout_update.xml
+     * @return null|array{xml: string, removed: list<string>} the rebuilt XML and the names of the removed parameters,
+     *                                                        or null if there is nothing to remove or the XML is not
+     *                                                        the shape generateLayoutUpdateXml() produces for this type
+     */
+    public function removeUndeclaredParametersFromLayoutUpdateXml(string $xml): ?array
+    {
+        $parsed = $this->parseGeneratedLayoutUpdateXml($xml);
+        if ($parsed === null || !$this->isTypeDeclared() || $parsed['type'] !== $this->getType()) {
+            return null;
+        }
+
+        $declared = array_flip($this->getDeclaredParameterNames());
+        $removed = [];
+        foreach (array_keys($parsed['parameters']) as $name) {
+            if (!isset($declared[$name])) {
+                $removed[] = (string) $name;
+            }
+        }
+
+        if ($removed === []) {
+            return null;
+        }
+
+        return [
+            'xml'     => $this->buildLayoutUpdateXml($parsed['reference'], $parsed['name'], $parsed['template'], $parsed['parameters']),
+            'removed' => $removed,
+        ];
     }
 
     /**
@@ -787,7 +968,22 @@ class Mage_Widget_Model_Widget_Instance extends Mage_Core_Model_Abstract
      */
     public function getGeneratedLayoutUpdateBlockType($xml): ?string
     {
-        if (!is_string($xml) || trim($xml) === '') {
+        if (!is_string($xml)) {
+            return null;
+        }
+
+        return $this->parseGeneratedLayoutUpdateXml($xml)['type'] ?? null;
+    }
+
+    /**
+     * Parts of a layout update that has the shape generateLayoutUpdateXml() produces, or null for any other XML
+     *
+     * @param  string                                                                                                             $xml layout update XML as stored in core_layout_update.xml
+     * @return null|array{reference: string, type: string, name: string, template: string, parameters: array<int|string, string>}
+     */
+    protected function parseGeneratedLayoutUpdateXml(string $xml): ?array
+    {
+        if (trim($xml) === '') {
             return null;
         }
 
@@ -821,6 +1017,7 @@ class Mage_Widget_Model_Widget_Instance extends Mage_Core_Model_Abstract
             return null;
         }
 
+        $parameters = [];
         foreach ($actions as $action) {
             if (!$this->_isPlainElement($action, 'action', ['method'], ['method'])
                 || $action->getAttribute('method') !== 'setData'
@@ -839,9 +1036,17 @@ class Mage_Widget_Model_Widget_Instance extends Mage_Core_Model_Abstract
             ) {
                 return null;
             }
+
+            $parameters[$arguments[0]->textContent] = $arguments[1]->textContent;
         }
 
-        return $blocks[0]->getAttribute('type');
+        return [
+            'reference'  => $references[0]->getAttribute('name'),
+            'type'       => $blocks[0]->getAttribute('type'),
+            'name'       => $blocks[0]->getAttribute('name'),
+            'template'   => $blocks[0]->getAttribute('template'),
+            'parameters' => $parameters,
+        ];
     }
 
     /**

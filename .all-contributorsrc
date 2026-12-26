@@ -1771,6 +1771,51 @@
       "contributions": [
         "bug"
       ]
+    },
+    {
+      "login": "mdabydeen",
+      "name": "Mike Dabydeen",
+      "avatar_url": "https://avatars.githubusercontent.com/u/454038?v=4",
+      "profile": "https://www.michaeldabydeen.com",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "cahthuranag",
+      "name": "Chathuranga Basnayaka",
+      "avatar_url": "https://avatars.githubusercontent.com/u/58804605?v=4",
+      "profile": "https://github.com/cahthuranag",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "khoipn21",
+      "name": "Pham Ngoc Khoi",
+      "avatar_url": "https://avatars.githubusercontent.com/u/129938185?v=4",
+      "profile": "https://portfolio.khoipn.com",
+      "contributions": [
+        "doc"
+      ]
+    },
+    {
+      "login": "adamdew",
+      "name": "Adam Dew",
+      "avatar_url": "https://avatars.githubusercontent.com/u/11200671?v=4",
+      "profile": "https://blog.dewstack.dev",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "tlq5l",
+      "name": "tlq5l",
+      "avatar_url": "https://avatars.githubusercontent.com/u/186405119?v=4",
+      "profile": "https://github.com/tlq5l",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "commitType": "docs"

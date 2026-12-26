@@ -20,6 +20,7 @@ class Mage_Paygate_Authorizenet_PaymentController extends Mage_Core_Controller_F
      */
     public function cancelAction()
     {
+        $result = [];
         $result['success'] = false;
         try {
             $paymentMethod = Mage::helper('payment')->getMethodInstance(Mage_Paygate_Model_Authorizenet::METHOD_CODE);
