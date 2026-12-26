@@ -17,6 +17,7 @@ use Mage_Paypal_Model_Ipn as Subject;
 use Mage_Sales_Model_Order;
 use Mage_Sales_Model_Order_Payment;
 use Mage_Sales_Model_Order_Payment_Transaction;
+use Mage_Sales_Model_Order_Status_History;
 use Mage_Sales_Model_Recurring_Profile;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Paypal\Model\IpnTrait;
@@ -95,6 +96,34 @@ final class IpnTest extends OpenMageTest
         ]);
 
         $this->assertVerification($accepted, $subject, '_processRecurringProfile');
+    }
+
+    /**
+     * A "Pending" refund, such as one funded by eCheck, is only noted: the payment is not put under review
+     */
+    public function testPendingRefundOnlyAddsComment(): void
+    {
+        $history = $this->createPartialMock(Mage_Sales_Model_Order_Status_History::class, ['save']);
+        $history->expects(self::once())->method('save');
+
+        $order = $this->createPartialMock(Mage_Sales_Model_Order::class, ['addStatusHistoryComment', 'getPayment', 'save']);
+        $order->expects(self::once())->method('addStatusHistoryComment')
+            ->with(self::stringContains('pending at PayPal (reason: echeck). Transaction ID: "REFUND-1".'))
+            ->willReturn($history);
+        $order->expects(self::never())->method('getPayment');
+        $order->expects(self::never())->method('save');
+
+        $subject = $this->createSubject('', [
+            'payment_status' => 'Pending',
+            'pending_reason' => 'echeck',
+            'reason_code' => 'refund',
+            'mc_gross' => '-11.35',
+            'txn_id' => 'REFUND-1',
+            'parent_txn_id' => 'CAPTURE-1',
+        ]);
+        (new ReflectionProperty(Subject::class, '_order'))->setValue($subject, $order);
+
+        $subject->_registerPaymentPending();
     }
 
     /**
