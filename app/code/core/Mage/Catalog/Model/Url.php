@@ -61,6 +61,11 @@ class Mage_Catalog_Model_Url extends Varien_Object
      */
     protected $_rewrites = [];
 
+    private bool $canSkipProductWrites = false;
+
+    /** @var null|array{product: Varien_Object, key: string} */
+    private ?array $productKey = null;
+
     /**
      * Current url rewrite rule
      *
@@ -374,9 +379,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
             return $this;
         }
 
-        $locale = Mage::getStoreConfig(Mage_Core_Model_Locale::XML_PATH_DEFAULT_LOCALE, $product->getStoreId());
-        $urlKey = $product->getUrlKey() == '' ? $product->getName() : $product->getUrlKey();
-        $urlKey = $this->getProductModel()->setLocale($locale)->formatUrlKey($urlKey);
+        $urlKey = $this->formatProductUrlKey($product);
 
         $idPath      = $this->generatePath('id', $product, $category);
         $targetPath  = $this->generatePath('target', $product, $category);
@@ -399,13 +402,20 @@ class Mage_Catalog_Model_Url extends Varien_Object
             'is_system'     => 1,
         ];
 
-        $this->getResource()->saveRewrite($rewriteData, $this->_rewrite);
-
-        if ($this->getShouldSaveRewritesHistory($category->getStoreId())) {
-            $this->_saveRewriteHistory($rewriteData, $this->_rewrite);
+        if (!$this->canSkipProductWrites || !$this->matchesProductRewrite($rewriteData)) {
+            // A redirect update can also change the target of another loaded
+            // rewrite. Do not rely on that snapshot again after a path change.
+            if ($this->_rewrite === null || $this->_rewrite->getRequestPath() !== $requestPath) {
+                $this->canSkipProductWrites = false;
+            }
+            $this->getResource()->saveRewrite($rewriteData, $this->_rewrite);
+            if ($this->getShouldSaveRewritesHistory($category->getStoreId())) {
+                $this->_saveRewriteHistory($rewriteData, $this->_rewrite);
+            }
         }
 
         if ($updateKeys && $product->getUrlKey() != $urlKey) {
+            $this->productKey = null;
             $product->setUrlKey($urlKey);
             $this->getResource()->saveProductAttribute($product, 'url_key');
         }
@@ -416,6 +426,34 @@ class Mage_Catalog_Model_Url extends Varien_Object
         }
 
         return $this;
+    }
+
+    private function formatProductUrlKey(Varien_Object $product): mixed
+    {
+        if ($this->productKey !== null && $this->productKey['product'] === $product) {
+            return $this->productKey['key'];
+        }
+
+        $key = $product->getUrlKey();
+        $locale = Mage::getStoreConfig(Mage_Core_Model_Locale::XML_PATH_DEFAULT_LOCALE, $product->getStoreId());
+        return $this->getProductModel()->setLocale($locale)->formatUrlKey($key == '' ? $product->getName() : $key);
+    }
+
+    /**
+     * The lookup fixes store, system flag and id_path. Compare every remaining
+     * field, including the target, so a full rebuild still repairs damaged URLs.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function matchesProductRewrite(array $row): bool
+    {
+        $current = $this->_rewrite;
+        return $current !== null && ($this->_rewrites[$row['id_path']] ?? null) === $current
+            && (string) $current->getData('store_id') === (string) $row['store_id']
+            && $current->getData('request_path') === $row['request_path']
+            && $current->getData('target_path') === $row['target_path']
+            && (string) $current->getData('product_id') === (string) $row['product_id']
+            && (string) $current->getData('category_id') === (string) $row['category_id'];
     }
 
     /**
@@ -576,17 +614,21 @@ class Mage_Catalog_Model_Url extends Varien_Object
         $this->_categories      = [];
         $storeRootCategoryId    = $store->getRootCategoryId();
         $storeRootCategoryPath  = $store->getRootCategoryPath();
-        $this->_categories[$storeRootCategoryId] = $this->getResource()->getCategory($storeRootCategoryId, $storeId);
+        $resource = $this->getResource();
+        $this->_categories[$storeRootCategoryId] = $resource->getCategory($storeRootCategoryId, $storeId);
 
+        $standard = static::class === self::class && $resource::class === Mage_Catalog_Model_Resource_Url::class;
         $lastEntityId = 0;
 
         while (true) {
-            $products = $this->getResource()->getProductsByStore($storeId, $lastEntityId);
+            $products = $resource->getProductsByStore($storeId, $lastEntityId);
             if (!$products) {
                 break;
             }
 
-            $this->_rewrites = $this->getResource()->prepareRewrites($storeId, false, array_keys($products));
+            $productIds = array_keys($products);
+            $locked = $standard ? $resource->lockProductRewrites((int) $storeId, $productIds) : null;
+            $this->_rewrites = $locked ?? $resource->prepareRewrites($storeId, false, $productIds);
 
             $loadCategories = [];
             foreach ($products as $product) {
@@ -598,27 +640,39 @@ class Mage_Catalog_Model_Url extends Varien_Object
             }
 
             if ($loadCategories !== []) {
-                $categories = $this->getResource()->getCategories($loadCategories, $storeId) ?: [];
+                $categories = $resource->getCategories($loadCategories, $storeId) ?: [];
                 foreach ($categories as $category) {
                     $this->_categories[$category->getId()] = $category;
                 }
             }
 
-            foreach ($products as $product) {
-                $this->_refreshProductRewrite($product, $this->_categories[$storeRootCategoryId]);
-                foreach ($product->getCategoryIds() as $categoryId) {
-                    if ($categoryId != $storeRootCategoryId && isset($this->_categories[$categoryId])) {
-                        if (!str_starts_with($this->_categories[$categoryId]['path'], $storeRootCategoryPath . '/')) {
-                            continue;
-                        }
+            $reuseKey = $locked !== null && $this->getProductModel()::class === Mage_Catalog_Model_Product::class
+                && $this->getProductModel()->getUrlModel()::class === Mage_Catalog_Model_Product_Url::class;
+            $this->canSkipProductWrites = $locked !== null;
+            unset($locked);
+            try {
+                foreach ($products as $product) {
+                    // A category helper may ask for a different product on this same model.
+                    if ($reuseKey) {
+                        $this->productKey = ['product' => $product, 'key' => $this->formatProductUrlKey($product)];
+                    }
 
-                        $this->_refreshProductRewrite($product, $this->_categories[$categoryId]);
+                    $this->_refreshProductRewrite($product, $this->_categories[$storeRootCategoryId]);
+                    foreach ($product->getCategoryIds() as $categoryId) {
+                        $category = $this->_categories[$categoryId] ?? null;
+                        if ($categoryId != $storeRootCategoryId && $category !== null
+                            && str_starts_with($category['path'], $storeRootCategoryPath . '/')
+                        ) {
+                            $this->_refreshProductRewrite($product, $category);
+                        }
                     }
                 }
+            } finally {
+                $this->productKey = null;
+                $this->canSkipProductWrites = false;
+                $this->_rewrites = [];
             }
-
             unset($products);
-            $this->_rewrites = [];
         }
 
         $this->_categories = [];
@@ -817,9 +871,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
      */
     public function getProductRequestPath($product, $category)
     {
-        $locale = Mage::getStoreConfig(Mage_Core_Model_Locale::XML_PATH_DEFAULT_LOCALE, $product->getStoreId());
-        $urlKey = $product->getUrlKey() == '' ? $product->getName() : $product->getUrlKey();
-        $urlKey = $this->getProductModel()->setLocale($locale)->formatUrlKey($urlKey);
+        $urlKey = $this->formatProductUrlKey($product);
 
         $storeId = $category->getStoreId();
         $suffix  = $this->getProductUrlSuffix($storeId);
@@ -851,6 +903,10 @@ class Mage_Catalog_Model_Url extends Varien_Object
         if (isset($this->_rewrites[$idPath])) {
             $this->_rewrite = $this->_rewrites[$idPath];
             $existingRequestPath = $this->_rewrites[$idPath]->getRequestPath();
+
+            if ($existingRequestPath === $requestPath . $suffix) {
+                return $existingRequestPath;
+            }
 
             $regexp = '/^' . preg_quote($requestPath, '/') . '(\-[0-9]+)?' . preg_quote($suffix, '/') . '$/i';
             if (preg_match($regexp, $existingRequestPath)) {
@@ -965,9 +1021,7 @@ class Mage_Catalog_Model_Url extends Varien_Object
                 Mage::throwException(Mage::helper('core')->__('A category object is required for determining the product request path.')); // why?
             }
 
-            $locale = Mage::getStoreConfig(Mage_Core_Model_Locale::XML_PATH_DEFAULT_LOCALE, $product->getStoreId());
-            $urlKey = $product->getUrlKey() == '' ? $product->getName() : $product->getUrlKey();
-            $urlKey = $this->getProductModel()->setLocale($locale)->formatUrlKey($urlKey);
+            $urlKey = $this->formatProductUrlKey($product);
 
             $productUrlSuffix  = $this->getProductUrlSuffix($category->getStoreId());
             if ($category->getLevel() > 1) {

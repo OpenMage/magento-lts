@@ -12,8 +12,10 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Resource;
 
 use Mage;
+use Mage_Catalog_Helper_Category;
 use Mage_Catalog_Model_Resource_Url as Subject;
 use Mage_Core_Model_Store;
+use Varien_Object;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Catalog\Model\Resource\UrlTrait;
 use Override;
@@ -175,6 +177,155 @@ final class UrlTest extends OpenMageTest
         self::assertSame($this->subject, $this->subject->clearStoreCategoriesInvalidRewrites(999999));
     }
 
+    /**
+     * Exercise both the fast path and the normal write path on the same model.
+     */
+    public function testProductRebuildSkipsUnchangedRewritesAndRepairsTargetsAndAttributes(): void
+    {
+        $storeId = (int) $this->store->getId();
+        $key = uniqid('reindex-');
+        $product = $this->createProduct($key);
+        $productId = (int) $product->getId();
+        $model = Mage::getModel('catalog/url');
+        $model->setShouldSaveRewritesHistory(true);
+
+        $other = $this->createProduct($key . '-OTHER');
+        $model->refreshProductRewrites($storeId);
+        $second = $this->subject->getProduct($other->getId(), $storeId);
+        self::assertInstanceOf(Varien_Object::class, $second);
+        self::assertSame($key . '-other', $second->getUrlKey());
+
+        $path = 'product/' . $productId;
+        $rewrite = $this->subject->getRewriteByIdPath($path, $storeId);
+        self::assertInstanceOf(Varien_Object::class, $rewrite);
+        $request = $rewrite->getRequestPath();
+        $target = 'catalog/product/view/id/' . $productId;
+        self::assertSame($target, $rewrite->getTargetPath());
+
+        $product->setUrlPath('stale');
+        $this->subject->saveProductAttribute($product, 'url_path');
+        $profiler = self::$adapter->getProfiler();
+        $enabled = $profiler->getEnabled();
+        $profiler->setEnabled(true);
+        $start = $profiler->getTotalNumQueries();
+        try {
+            $model->refreshProductRewrites($storeId);
+            $profiles = $profiler->getQueryProfiles();
+            self::assertIsArray($profiles);
+            $queries = array_slice($profiles, $start);
+        } finally {
+            $profiler->setEnabled($enabled);
+        }
+
+        $locked = false;
+        foreach ($queries as $query) {
+            $sql = $query->getQuery();
+            if (str_contains($sql, $this->subject->getMainTable())) {
+                self::assertStringStartsWith('SELECT', $sql);
+                $locked = $locked || str_contains($sql, 'FOR UPDATE');
+            }
+        }
+        self::assertTrue($locked);
+
+        $updated = $this->subject->getProduct($productId, $storeId);
+        self::assertInstanceOf(Varien_Object::class, $updated);
+        self::assertSame($request, $updated->getUrlPath());
+
+        self::$adapter->update($this->subject->getMainTable(), ['target_path' => 'bad-target'], [
+            'url_rewrite_id = ?' => $rewrite->getId(),
+        ]);
+        $model->refreshProductRewrites($storeId);
+
+        $repaired = $this->subject->getRewriteByIdPath($path, $storeId);
+        self::assertInstanceOf(Varien_Object::class, $repaired);
+        self::assertSame($target, $repaired->getTargetPath());
+
+        $product->setUrlKey($key . '-new');
+        $this->subject->saveProductAttribute($product, 'url_key');
+        $model->refreshProductRewrites($storeId);
+
+        $changed = $this->subject->getRewriteByIdPath($path, $storeId);
+        self::assertInstanceOf(Varien_Object::class, $changed);
+        $newRequest = $changed->getRequestPath();
+        self::assertNotSame($request, $newRequest);
+        $redirect = $this->subject->getRewriteByRequestPath($request, $storeId);
+        self::assertInstanceOf(Varien_Object::class, $redirect);
+        self::assertSame('RP', $redirect->getOptions());
+        self::assertSame($newRequest, $redirect->getTargetPath());
+    }
+
+    public function testLockedProductRewritesRespectStoreAndSystemScope(): void
+    {
+        $storeId = (int) $this->store->getId();
+        $id = (int) $this->createProduct(uniqid('scope-'))->getId();
+        $expected = $this->createRewrite($storeId, null, true, $id);
+        $this->createRewrite($storeId, null, false, $id);
+        $this->createRewrite(0, null, true, $id);
+        $this->createRewrite($storeId, null);
+
+        self::assertSame([], $this->subject->lockProductRewrites($storeId, []));
+        $rows = $this->subject->lockProductRewrites($storeId, [$id]);
+        self::assertIsArray($rows);
+        self::assertCount(1, $rows);
+        self::assertSame($expected, (int) reset($rows)->getId());
+    }
+
+    public function testNestedProductPathUsesItsOwnKey(): void
+    {
+        $storeId = (int) $this->store->getId();
+        $product = $this->createProduct(uniqid('outer-'));
+        $categoryId = $this->createCategory((int) $this->store->getRootCategoryId(), $this->store->getRootCategoryPath());
+        self::$adapter->insert($this->subject->getTable('catalog/category_product'), [
+            'category_id' => $categoryId,
+            'product_id'  => $product->getId(),
+        ]);
+
+        $model = Mage::getModel('catalog/url');
+        $root = $model->getStoreRootCategory($storeId);
+        $key = uniqid('nested-');
+        $other = new Varien_Object(['id' => 999999, 'url_key' => $key, 'store_id' => $storeId]);
+        $original = Mage::helper('catalog/category');
+        $helper = $this->createPartialMock(Mage_Catalog_Helper_Category::class, ['getCategoryUrlPath']);
+        $nested = null;
+        $helper->method('getCategoryUrlPath')->willReturnCallback(
+            static function ($path, $slash, $store) use ($model, $root, $other, $original, &$nested) {
+                $nested ??= $model->getProductRequestPath($other, $root);
+                return $original->getCategoryUrlPath($path, $slash, $store);
+            },
+        );
+
+        Mage::unregister('_helper/catalog/category');
+        Mage::register('_helper/catalog/category', $helper);
+        try {
+            $model->refreshProductRewrites($storeId);
+        } finally {
+            Mage::unregister('_helper/catalog/category');
+            Mage::register('_helper/catalog/category', $original);
+        }
+        self::assertSame($key . $model->getProductUrlSuffix($storeId), $nested);
+    }
+
+    private function createProduct(string $key): Varien_Object
+    {
+        $resource = Mage::getResourceSingleton('catalog/product');
+        $table = $this->subject->getTable('catalog/product');
+        self::$adapter->insert($table, [
+            'entity_type_id'   => (int) $resource->getTypeId(),
+            'attribute_set_id' => (int) $resource->getEntityType()->getDefaultAttributeSetId(),
+            'sku'              => $key,
+            'type_id'          => 'simple',
+        ]);
+        $id = (int) self::$adapter->lastInsertId($table);
+        self::$adapter->insert($this->subject->getTable('catalog/product_website'), [
+            'product_id' => $id,
+            'website_id' => (int) $this->store->getWebsiteId(),
+        ]);
+        $product = new Varien_Object(['id' => $id, 'store_id' => $this->store->getId(), 'url_key' => $key]);
+        $this->subject->saveProductAttribute($product, 'url_key');
+
+        return $product;
+    }
+
     private function createCategory(int $parentId, string $parentPath): int
     {
         $resource = Mage::getResourceSingleton('catalog/category');
@@ -219,13 +370,14 @@ final class UrlTest extends OpenMageTest
         return $orphaned;
     }
 
-    private function createRewrite(int $storeId, ?int $categoryId, bool $isSystem = true): int
+    private function createRewrite(int $storeId, ?int $categoryId, bool $isSystem = true, ?int $productId = null): int
     {
         $table = $this->subject->getMainTable();
         $path = uniqid('url-test-', true);
         self::$adapter->insert($table, [
             'store_id'     => $storeId,
             'category_id'  => $categoryId,
+            'product_id'   => $productId,
             'id_path'      => $path,
             'request_path' => $path . '.html',
             'target_path'  => 'catalog/category/view/id/' . (int) $categoryId,

@@ -38,6 +38,10 @@ class Mage_Catalog_Model_Resource_Helper_Mysql4 extends Mage_Eav_Model_Resource_
     public function compareIndexColumnProperties($column, $describe)
     {
         $type = $column['type'];
+        if (is_string($type)) {
+            return $this->matchesDdlColumn($column, $describe);
+        }
+
         $type = isset($column['length']) ? sprintf('%s(%s)', $type[0], $column['length']) : $type[0];
 
         $length     = null;
@@ -67,6 +71,59 @@ class Mage_Catalog_Model_Resource_Helper_Mysql4 extends Mage_Eav_Model_Resource_
             && ($describe['LENGTH'] == $length)
             && ($describe['SCALE'] == $scale)
             && ($describe['PRECISION'] == $precision);
+    }
+
+    /**
+     * Normalized DDL uses a type name, not the legacy list of SQL fragments.
+     * Only accept representations that the MySQL adapter can round-trip.
+     *
+     * @param array<string, mixed> $column
+     * @param array<string, mixed> $describe
+     */
+    private function matchesDdlColumn(array $column, array $describe): bool
+    {
+        $type = $column['type'];
+        $size = (string) ($column['length'] ?? '');
+        $length = null;
+        $scale = null;
+        $precision = null;
+        switch ($type) {
+            case Varien_Db_Ddl_Table::TYPE_INTEGER:
+                $type = 'int';
+                break;
+            case Varien_Db_Ddl_Table::TYPE_TEXT:
+                if (ctype_digit($size) && (int) $size >= 1 && (int) $size <= 255) {
+                    $type = 'varchar';
+                    $length = $size;
+                } elseif (!in_array(strtolower($size), ['64k', '65535', '65536'], true)) {
+                    return false;
+                }
+                break;
+            case Varien_Db_Ddl_Table::TYPE_DECIMAL:
+                if (preg_match('/^(\d+),(\d+)$/D', $size, $parts) !== 1) {
+                    return false;
+                }
+                [, $precision, $scale] = $parts;
+                break;
+            case Varien_Db_Ddl_Table::TYPE_SMALLINT:
+            case Varien_Db_Ddl_Table::TYPE_DATETIME:
+            case Varien_Db_Ddl_Table::TYPE_TIMESTAMP:
+                break;
+            default:
+                return false;
+        }
+
+        $default = $column['default'] ?? null;
+        // MySQL 8 can return 'int unsigned' where MariaDB returns 'int'.
+        $actualType = preg_replace('/ unsigned$/D', '', $describe['DATA_TYPE']);
+        return $actualType === $type
+            && $describe['DEFAULT'] === ($default === null || $default === false ? null : (string) $default)
+            && (bool) $describe['NULLABLE'] === (bool) ($column['nullable'] ?? true)
+            && (bool) $describe['UNSIGNED'] === (bool) ($column['unsigned'] ?? false)
+            && (bool) $describe['IDENTITY'] === (bool) ($column['identity'] ?? false)
+            && (string) $describe['LENGTH'] === (string) $length
+            && (string) $describe['SCALE'] === (string) $scale
+            && (string) $describe['PRECISION'] === (string) $precision;
     }
 
     /**
