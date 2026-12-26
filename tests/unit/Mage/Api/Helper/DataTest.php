@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Api\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Core_Exception;
 use Mage_Api_Helper_Data as Subject;
@@ -100,18 +102,16 @@ final class DataTest extends OpenMageTest
     /**
      * @param null|array<string, string> $fieldsMap
      * @param array<int|string, mixed>   $expected
-     * @dataProvider provideParseFiltersAcceptsData
-     * @group Mage_Api
      */
+    #[Group('Mage_Api')]
+    #[DataProvider('provideParseFiltersAcceptsData')]
     public function testParseFiltersAcceptsPlainColumnNames(mixed $filters, ?array $fieldsMap, array $expected): void
     {
         self::assertSame($expected, self::$subject->parseFilters($filters, $fieldsMap));
     }
 
-    /**
-     * @dataProvider provideParseFiltersRefusesData
-     * @group Mage_Api
-     */
+    #[Group('Mage_Api')]
+    #[DataProvider('provideParseFiltersRefusesData')]
     public function testParseFiltersRefusesKeysThatAreNotColumnNames(mixed $filters): void
     {
         try {

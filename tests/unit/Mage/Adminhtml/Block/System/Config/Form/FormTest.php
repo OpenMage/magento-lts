@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\System\Config\Form;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage_Adminhtml_Block_System_Config_Form as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -26,9 +27,7 @@ final class FormTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testInitForm(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->initForm());

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Customer\Block\Widget;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage_Customer_Block_Widget_Dob as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -29,10 +31,8 @@ final class DobTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @group Block
-     * @dataProvider provideGetYearData
-     */
+    #[Group('Block')]
+    #[DataProvider('provideGetYearData')]
     public function testGetYear(string $expectedYear, string $date): void
     {
         self::$subject->setDate($date);

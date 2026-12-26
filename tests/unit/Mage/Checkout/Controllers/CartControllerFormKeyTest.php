@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
@@ -53,9 +54,9 @@ final class CartControllerFormKeyTest extends OpenMageTest
 
     /**
      * @param 'couponPost'|'estimatePost'|'estimateUpdatePost' $action
-     * @group Controller
      */
     #[DataProvider('provideActionWithoutValidFormKey')]
+    #[Group('Controller')]
     public function testActionWithoutValidFormKeyChangesNothing(string $action, string $error, ?string $formKey): void
     {
         $session = $this->createPartialMock(Mage_Checkout_Model_Session::class, ['addError', 'addSuccess']);
@@ -83,9 +84,8 @@ final class CartControllerFormKeyTest extends OpenMageTest
     /**
      * With an empty cart the discount code action only returns to the cart; with the form key it gets that far
      * without an error
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testCouponPostWithFormKeyProceeds(): void
     {
         $session = $this->createPartialMock(Mage_Checkout_Model_Session::class, ['addError']);

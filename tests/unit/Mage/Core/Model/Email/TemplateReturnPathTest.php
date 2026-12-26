@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Email_Queue;
 use Mage_Core_Model_Email_Template as Subject;
@@ -54,10 +55,8 @@ final class TemplateReturnPathTest extends OpenMageTest
         yield 'specified email' => ['2', self::RETURN_PATH_EMAIL];
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideReturnPathConfig')]
+    #[Group('Model')]
     public function testSendUsesConfiguredReturnPath(string $setReturnPath, ?string $expected): void
     {
         $store = Mage::app()->getStore();

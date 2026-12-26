@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\Email;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage_Adminhtml_Model_Email_PathValidator as Subject;
 use OpenMage\Tests\Unit\Mage\Adminhtml\Model\Email\Fixtures\EncryptedSubclassBackend;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -23,10 +25,8 @@ use Varien_Simplexml_Element;
  */
 final class PathValidatorBackendModelTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideEncryptedPaths
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideEncryptedPaths')]
     public function testEncryptedPathsAreBlocked(string $path): void
     {
         self::assertTrue($this->createSubject()->isValid($path));
@@ -45,10 +45,8 @@ final class PathValidatorBackendModelTest extends OpenMageTest
         yield 'core encrypted field is still found' => ['paypal/wpp/api_password'];
     }
 
-    /**
-     * @dataProvider provideUnencryptedPaths
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideUnencryptedPaths')]
     public function testUnencryptedPathsAreAllowed(string $path): void
     {
         self::assertFalse($this->createSubject()->isValid($path));

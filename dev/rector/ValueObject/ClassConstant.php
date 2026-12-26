@@ -18,14 +18,14 @@ use Rector\Validation\RectorAssert;
  *
  * Existence of the constant is verified by ReplaceArgumentValueRector via static reflection
  */
-final class ClassConstant
+final readonly class ClassConstant
 {
     /**
      * @param class-string $class
      */
     public function __construct(
-        public readonly string $class,
-        public readonly string $constant,
+        public string $class,
+        public string $constant,
     ) {
         RectorAssert::className($class);
     }

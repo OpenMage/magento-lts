@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Page\Model\Source;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Page_Model_Source_Layout as Subject;
@@ -27,9 +28,7 @@ final class LayoutTest extends OpenMageTest
         self::$subject = Mage::getModel('page/source_layout');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testToOptionArray(): void
     {
         self::assertIsArray(self::$subject->toOptionArray(true));

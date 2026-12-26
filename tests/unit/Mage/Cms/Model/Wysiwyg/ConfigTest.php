@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Cms\Model\Wysiwyg;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Cms_Model_Wysiwyg_Config as Subject;
@@ -30,41 +31,31 @@ final class ConfigTest extends OpenMageTest
         self::$subject = Mage::getModel('cms/wysiwyg_config');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetConfig(): void
     {
         self::assertInstanceOf(Varien_Object::class, self::$subject->getConfig());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetSkinImagePlaceholderUrl(): void
     {
         self::assertIsString(self::$subject->getSkinImagePlaceholderUrl());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetSkinImagePlaceholderPath(): void
     {
         self::assertIsString(self::$subject->getSkinImagePlaceholderPath());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testIsEnabled(): void
     {
         self::assertIsBool(self::$subject->isEnabled());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testIsHidden(): void
     {
         self::assertIsBool(self::$subject->isHidden());

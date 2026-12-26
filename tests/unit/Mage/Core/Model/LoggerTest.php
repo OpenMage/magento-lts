@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Core_Helper_Log as HelperLog;
@@ -62,10 +64,8 @@ final class LoggerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideLogData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideLogData')]
     public function testLog($message, $level, $file, $forceLog, $context): void
     {
         if (!in_array($file, ['php://stdout', 'php://stderr'], true)) {
@@ -86,9 +86,7 @@ final class LoggerTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLogToSyslogUdp(): void
     {
         if (!extension_loaded('sockets')) {
@@ -119,9 +117,7 @@ final class LoggerTest extends OpenMageTest
         self::assertFileDoesNotExist(Mage::getBaseDir('var') . DS . 'log' . DS . $name . '.log');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLogFallsBackToFileWhenSyslogIsMisconfigured(): void
     {
         $this->setConfig(HelperLog::XML_PATH_DEV_LOG_HANDLER, HelperLog::HANDLER_SYSLOG);

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Category\Attribute\Backend;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Catalog_Model_Category;
@@ -24,10 +26,8 @@ final class ImageTest extends OpenMageTest
 {
     use ImageTrait;
 
-    /**
-     * @dataProvider provideFileNameData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideFileNameData')]
     public function testIsValidFileName(mixed $value, bool $expected): void
     {
         self::assertSame($expected, $this->createSubject()->isValidFileName($value));
@@ -58,9 +58,8 @@ final class ImageTest extends OpenMageTest
     /**
      * Valid values, values from the upload form (arrays) and values unchanged since load are saved as before;
      * a new string value that is not a bare file name is refused, so the API returns a data_invalid fault.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testBeforeSaveChecksNewStringValues(): void
     {
         $subject = $this->createSubject();
@@ -87,9 +86,7 @@ final class ImageTest extends OpenMageTest
         $subject->beforeSave($category);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testBeforeSaveRejectsInvalidValueOnNewCategory(): void
     {
         /** @var Mage_Catalog_Model_Category $category */

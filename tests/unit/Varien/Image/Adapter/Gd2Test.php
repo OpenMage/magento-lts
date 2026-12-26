@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Image\Adapter;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use PHPUnit\Framework\TestCase;
 use Varien_Image_Adapter_Gd2 as Subject;
@@ -34,9 +35,7 @@ final class Gd2Test extends TestCase
         unlink(self::$fileName);
     }
 
-    /**
-     * @group Varien_Image
-     */
+    #[Group('Varien_Image')]
     public function testSubclassCanCallParentConstructor(): void
     {
         $subject = new class extends Subject {
@@ -52,9 +51,7 @@ final class Gd2Test extends TestCase
         self::assertTrue($subject->initialized);
     }
 
-    /**
-     * @group Varien_Image
-     */
+    #[Group('Varien_Image')]
     public function testAdapterIsReleasedAfterUnset(): void
     {
         $subject = new Subject();
@@ -67,9 +64,7 @@ final class Gd2Test extends TestCase
         self::assertNull($reference->get());
     }
 
-    /**
-     * @group Varien_Image
-     */
+    #[Group('Varien_Image')]
     public function testMemoryIsFreedAfterOpeningImages(): void
     {
         $memoryBefore = memory_get_usage();

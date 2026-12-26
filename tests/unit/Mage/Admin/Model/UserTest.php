@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Admin_Model_Resource_User_Collection;
@@ -39,91 +41,69 @@ final class UserTest extends OpenMageTest
         self::$subject = Mage::getModel('admin/user');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSaveExtra(): void
     {
         $data = [];
         self::assertInstanceOf(Subject::class, self::$subject->saveExtra($data));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSaveRelations(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->saveRelations());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetRoles(): void
     {
         self::assertIsArray(self::$subject->getRoles());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetRole(): void
     {
         self::assertInstanceOf(Mage_Admin_Model_Roles::class, self::$subject->getRole());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testDeleteFromRole(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->deleteFromRole());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testRoleUserExists(): void
     {
         self::assertIsBool(self::$subject->roleUserExists());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAdd(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->add());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testUserExists(): void
     {
         self::assertIsBool(self::$subject->userExists());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetCollection(): void
     {
         self::assertInstanceOf(Mage_Admin_Model_Resource_User_Collection::class, self::$subject->getCollection());
     }
 
-    /**
-     * @group Model
-     */
     #[IgnoreDeprecations]
+    #[Group('Model')]
     public function testSendNewPasswordEmail(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->sendNewPasswordEmail());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetUserId(): void
     {
         self::assertNull(self::$subject->getUserId());
@@ -132,9 +112,7 @@ final class UserTest extends OpenMageTest
         self::assertIsInt(self::$subject->getUserId());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetAclRole(): void
     {
         self::assertStringStartsWith('U', self::$subject->getAclRole());
@@ -143,9 +121,9 @@ final class UserTest extends OpenMageTest
     /**
      * @phpstan-param AuthenticateData $data
      * @phpstan-param AuthenticateMethods $methods
-     * @dataProvider provideAuthenticateData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideAuthenticateData')]
     public function testAuthenticate(bool|string $expectedResult, array $data, array $methods): void
     {
         $defaultMethods = ['loadByUsername', 'save'];
@@ -168,114 +146,92 @@ final class UserTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testHasAvailableResources(): void
     {
         self::assertIsBool(self::$subject->hasAvailableResources());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testFindFirstAvailableMenu(): void
     {
         self::assertIsString(self::$subject->findFirstAvailableMenu());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetStartupPageUrl(): void
     {
         self::assertIsString(self::$subject->getStartupPageUrl());
     }
 
     /**
-     * @dataProvider provideValidateAdminUserData
      * @param bool|string[] $expectedResult
      * @phpstan-param ValidateData $data
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideValidateAdminUserData')]
     public function testValidate(array|bool $expectedResult, array $data): void
     {
         self::$subject->setData($data);
         self::assertSame($expectedResult, self::$subject->validate());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testValidateCurrentPassword(): void
     {
         self::assertIsArray(self::$subject->validateCurrentPassword(''));
         self::assertIsArray(self::$subject->validateCurrentPassword('123'));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testValidatePasswordHash(): void
     {
         self::assertIsBool(self::$subject->validatePasswordHash('a', 'b'));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLogin(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->login('a', 'b'));
     }
 
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testReload(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->reload());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLoadByUsername(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->loadByUsername('invalid-user'));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testHasAssigned2Role(): void
     {
         self::assertIsArray(self::$subject->hasAssigned2Role(1));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testChangeResetPasswordLinkToken(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->changeResetPasswordLinkToken('123'));
     }
 
     /**
-     * @dataProvider provideIsResetPasswordLinkTokenExpiredData
      * @param array<string, string> $data
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideIsResetPasswordLinkTokenExpiredData')]
     public function testIsResetPasswordLinkTokenExpired(bool $expectedResult, array $data): void
     {
         self::$subject->setData($data);
         self::assertSame($expectedResult, self::$subject->isResetPasswordLinkTokenExpired());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSendPasswordResetConfirmationEmail(): void
     {
         $store = Mage::app()->getStore();
@@ -288,9 +244,7 @@ final class UserTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCleanPasswordsValidationData(): void
     {
         self::$subject->setData('password', 'test123');
@@ -306,9 +260,7 @@ final class UserTest extends OpenMageTest
         self::assertNull(self::$subject->getDataByKey('password_confirmation'));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSendAdminNotification(): void
     {
         $store = Mage::app()->getStore();
@@ -325,17 +277,13 @@ final class UserTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetUserCreateAdditionalEmail(): void
     {
         self::assertSame([0 => ''], self::$subject->getUserCreateAdditionalEmail());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetMinAdminPasswordLength(): void
     {
         self::assertSame(14, self::$subject->getMinAdminPasswordLength());

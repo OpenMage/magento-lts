@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Cms\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Cms_Helper_Page as Subject;
 use ReflectionMethod;
@@ -21,21 +23,15 @@ final class PageTest extends OpenMageTest
 {
     use CmsTrait;
 
-    /**
-     * @covers Mage_Cms_Helper_Page::getUsedInStoreConfigPaths()
-     * @dataProvider provideGetUsedInStoreConfigPaths
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideGetUsedInStoreConfigPaths')]
     public function testGetUsedInStoreConfigPaths(array $expectedResult, ?array $path): void
     {
         self::assertSame($expectedResult, Subject::getUsedInStoreConfigPaths($path));
     }
 
-    /**
-     * @covers Mage_Cms_Helper_Page::getConfigLabelFromConfigPath()
-     * @dataProvider provideGetConfigLabelFromConfigPath
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideGetConfigLabelFromConfigPath')]
     public function testGetConfigLabelFromConfigPath(string $expectedResult, string $paths): void
     {
         self::assertSame($expectedResult, Subject::getConfigLabelFromConfigPath($paths));
@@ -43,10 +39,9 @@ final class PageTest extends OpenMageTest
 
     /**
      * @param non-empty-string $expectedResult
-     * @covers Mage_Cms_Helper_Page::getScopeInfoFromConfigScope()
-     * @dataProvider provideGetScopeInfoFromConfigScope
-     * @group Helper
      */
+    #[Group('Helper')]
+    #[DataProvider('provideGetScopeInfoFromConfigScope')]
     public function testGetScopeInfoFromConfigScope(string $expectedResult, string $scope, string $scopeId): void
     {
         self::assertStringStartsWith($expectedResult, Subject::getScopeInfoFromConfigScope($scope, $scopeId));
@@ -54,10 +49,9 @@ final class PageTest extends OpenMageTest
 
     /**
      * Stored CMS page layout updates are validated again when the page is rendered
-     *
-     * @dataProvider provideGetValidLayoutUpdate
-     * @group Helper
      */
+    #[Group('Helper')]
+    #[DataProvider('provideGetValidLayoutUpdate')]
     public function testGetValidLayoutUpdate(string $expectedResult, string $layoutUpdate): void
     {
         $method = new ReflectionMethod(Subject::class, '_getValidLayoutUpdate');

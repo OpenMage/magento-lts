@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Dataflow\Model\Convert\Parser\Xml;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Dataflow_Model_Convert_Parser_Xml_Excel as Subject;
 use Mage_Dataflow_Model_Convert_Exception;
 use Mage_Dataflow_Model_Convert_Profile;
@@ -28,9 +29,7 @@ final class ExcelTest extends OpenMageTest
         BatchTestFixture::reset();
     }
 
-    /**
-     * @group Mage_Dataflow
-     */
+    #[Group('Mage_Dataflow')]
     public function testParseRefusesAdapterThatIsNotADataflowAdapter(): void
     {
         $profile = new Mage_Dataflow_Model_Convert_Profile();

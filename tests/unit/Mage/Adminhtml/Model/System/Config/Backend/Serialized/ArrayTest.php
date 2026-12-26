@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\System\Config\Backend\Serialized;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Adminhtml_Model_System_Config_Backend_Serialized_Array as Subject;
@@ -22,10 +24,8 @@ final class ArrayTest extends OpenMageTest
 {
     use ArrayTrait;
 
-    /**
-     * @dataProvider provideRowKeyData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideRowKeyData')]
     public function testGetSafeRowKey(int|string $rowKey, string $expected): void
     {
         self::assertSame($expected, Subject::getSafeRowKey($rowKey));
@@ -50,9 +50,8 @@ final class ArrayTest extends OpenMageTest
 
     /**
      * Rows are stored under safe keys, in their posted order, without the "__empty" marker.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testBeforeSaveReplacesUnsafeRowKeys(): void
     {
         $payload = "x'),alert(1),('";

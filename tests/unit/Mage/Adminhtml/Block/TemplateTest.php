@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage_Adminhtml_Block_Template as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -31,26 +33,21 @@ final class TemplateTest extends OpenMageTest
 
     /**
      * @see Mage_Core_Model_Session::getFormKey()
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetFormKey(): void
     {
         self::assertIsString(self::$subject->getFormKey());
     }
 
-    /**
-     * @covers Mage_Adminhtml_Block_Template::isModuleOutputEnabled()
-     * @dataProvider provideIsModuleOutputEnabledData
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideIsModuleOutputEnabledData')]
     public function testIsModuleOutputEnabled(bool $expectedResult, ?string $moduleName): void
     {
         self::assertSame($expectedResult, self::$subject->isModuleOutputEnabled($moduleName));
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetModuleName(): void
     {
         self::assertSame('Mage_Adminhtml', self::$subject->getModuleName());
@@ -58,8 +55,8 @@ final class TemplateTest extends OpenMageTest
 
     /**
      * @see Mage_Core_Model_Input_Filter_MaliciousCode::filter()
-     * @group Block
      */
+    #[Group('Block')]
     public function testMaliciousCodeFilter(): void
     {
         self::assertIsString(self::$subject->maliciousCodeFilter(''));

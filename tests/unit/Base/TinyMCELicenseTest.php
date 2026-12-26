@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Base;
 
+use PHPUnit\Framework\Attributes\Group;
 use Composer\InstalledVersions;
 use PHPUnit\Framework\TestCase;
 
@@ -22,10 +23,8 @@ final class TinyMCELicenseTest extends TestCase
 
     public const SKIP_MESSAGE = 'TinyMCE is not installed.';
 
-    /**
-     * @group Base
-     * @group TinyMCE
-     */
+    #[Group('Base')]
+    #[Group('TinyMCE')]
     public function testRootLicenseFilesExists(): void
     {
         if (InstalledVersions::isInstalled(self::TINY_MCE_NAMESPACE)) {
@@ -37,10 +36,8 @@ final class TinyMCELicenseTest extends TestCase
         }
     }
 
-    /**
-     * @group Base
-     * @group TinyMCE
-     */
+    #[Group('Base')]
+    #[Group('TinyMCE')]
     public function testVendorLicenseFilesExists(): void
     {
         if (InstalledVersions::isInstalled(self::TINY_MCE_NAMESPACE)) {

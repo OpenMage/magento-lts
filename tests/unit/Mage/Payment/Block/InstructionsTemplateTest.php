@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Payment\Block;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Payment_Block_Form_Banktransfer;
 use Mage_Payment_Block_Form_Cashondelivery;
@@ -25,10 +27,10 @@ use Varien_Object;
 final class InstructionsTemplateTest extends OpenMageTest
 {
     /**
-     * @dataProvider provideTemplate
-     * @group Block
      * @param class-string<Mage_Payment_Block_Form_Banktransfer|Mage_Payment_Block_Form_Cashondelivery|Mage_Payment_Block_Info_Banktransfer> $blockClass
      */
+    #[Group('Block')]
+    #[DataProvider('provideTemplate')]
     public function testInstructionsAreEscaped(string $blockClass, string $area, string $template): void
     {
         $block = $this->createPartialMock($blockClass, ['getInstructions', 'getMethod']);

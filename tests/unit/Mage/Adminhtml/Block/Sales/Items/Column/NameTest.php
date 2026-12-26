@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Sales\Items\Column;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage_Adminhtml_Block_Sales_Items_Column_Name as Subject;
 use Override;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -30,11 +32,10 @@ final class NameTest extends OpenMageTest
     }
 
     /**
-     * @covers Mage_Adminhtml_Block_Sales_Items_Column_Name::getFormattedOption()
-     * @dataProvider provideGetFormattedOptionData
-     * @group Block
      * @param array<string, string> $expectedResult
      */
+    #[Group('Block')]
+    #[DataProvider('provideGetFormattedOptionData')]
     public function testGetFormattedOption(array $expectedResult, string $value): void
     {
         self::assertSame($expectedResult, self::$subject->getFormattedOption($value));

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\System\Config\Form\Field;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_Block_System_Config_Form_Field_Regexceptions as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -25,9 +26,8 @@ final class RegexceptionsTest extends OpenMageTest
 
     /**
      * Stored row keys are used as HTML ids and inside JavaScript, so only plain identifiers are kept.
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetArrayRowsReplacesRowKeysThatAreNotPlainIdentifiers(): void
     {
         $subject = $this->createSubject([
@@ -49,9 +49,7 @@ final class RegexceptionsTest extends OpenMageTest
         self::assertSame('&lt;b&gt;', $rows[$safeKey]->getData('regexp'));
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetArrayRowsSkipsRowsThatAreNotArrays(): void
     {
         $rows = $this->createSubject(['_1' => ['regexp' => 'a', 'value' => 'b'], '_2' => 'broken'])->getArrayRows();
@@ -61,9 +59,8 @@ final class RegexceptionsTest extends OpenMageTest
 
     /**
      * The rendered field does not contain a stored row key that is not a plain identifier.
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testRenderedFieldDoesNotContainUnsafeRowKey(): void
     {
         $design = Mage::getDesign();

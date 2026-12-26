@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers\Sales\Order\View;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Adminhtml_Model_Giftmessage_Save;
 use Mage_Adminhtml_Model_Session;
@@ -27,12 +29,12 @@ final class GiftmessageControllerTest extends OpenMageTest
     /**
      * The order view saves only the messages of the order it names, and only their message fields.
      *
-     * @dataProvider provideSaveData
      * @param array<mixed>                                   $posted
      * @param null|array{order_id: int, item_ids: list<int>} $order
      * @param null|array<int|string, array<string, mixed>>   $expectedSaved null when the request is refused
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideSaveData')]
     public function testSave(string $type, array $posted, ?array $order, ?array $expectedSaved): void
     {
         $saveModel = $this->createPartialMock(Mage_Adminhtml_Model_Giftmessage_Save::class, ['saveAllInOrder']);

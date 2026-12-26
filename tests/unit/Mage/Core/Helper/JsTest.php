@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Core_Helper_Js as Subject;
@@ -29,61 +30,45 @@ final class JsTest extends OpenMageTest
         self::$subject = Mage::helper('core/js');
     }
 
-    /**
-     * @covers Mage_Core_Helper_Js::getTranslateJson()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetTranslateJson(): void
     {
         self::assertIsString(self::$subject->getTranslateJson());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Js::getTranslatorScript()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetTranslatorScript(): void
     {
         self::assertIsString(self::$subject->getTranslatorScript());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIncludeScript(): void
     {
         self::assertStringContainsString(self::TEST_URL, self::$subject->includeScript(self::TEST_URL));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIncludeSkinScript(): void
     {
         self::assertStringContainsString(self::TEST_URL, self::$subject->includeSkinScript(self::TEST_URL));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetDeleteConfirmJs(): void
     {
         self::assertStringStartsWith('deleteConfirm', self::$subject->getDeleteConfirmJs('foo'));
         self::assertStringStartsWith('deleteConfirm', self::$subject->getDeleteConfirmJs('foo', 'bar'));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetConfirmSetLocationJs(): void
     {
         self::assertStringStartsWith('confirmSetLocation', self::$subject->getConfirmSetLocationJs('foo'));
         self::assertStringStartsWith('confirmSetLocation', self::$subject->getConfirmSetLocationJs('foo', 'bar'));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetSetLocationJs(): void
     {
         $result = self::$subject->getSetLocationJs(self::TEST_URL);
@@ -91,10 +76,7 @@ final class JsTest extends OpenMageTest
         self::assertStringContainsString(self::TEST_URL, $result);
     }
 
-    /**
-     * @covers Mage_Core_Helper_Js::getSaveAndContinueEditJs()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetSaveAndContinueEditJs(): void
     {
         $result = self::$subject->getSaveAndContinueEditJs(self::TEST_URL);

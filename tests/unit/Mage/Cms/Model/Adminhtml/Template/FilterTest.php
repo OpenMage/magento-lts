@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Cms\Model\Adminhtml\Template;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Cms_Model_Adminhtml_Template_Filter as Subject;
@@ -72,9 +73,7 @@ final class FilterTest extends OpenMageTest
         self::assertSame(realpath($this->mediaDir . DS . 'image.png'), $path);
     }
 
-    /**
-     * @dataProvider provideRejectedDirectives
-     */
+    #[DataProvider('provideRejectedDirectives')]
     public function testGetMediaFilePathRejects(string $directive): void
     {
         $this->expectException(Mage_Core_Exception::class);

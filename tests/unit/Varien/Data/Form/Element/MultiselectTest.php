@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Data\Form\Element;
 
+use PHPUnit\Framework\Attributes\Group;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Varien_Data_Form;
 use Varien_Data_Form_Element_Multiselect as Subject;
@@ -24,9 +25,7 @@ final class MultiselectTest extends OpenMageTest
 
     private const ESCAPED = 'x&quot; onfocus=&quot;alert(1)&quot; autofocus=&quot;';
 
-    /**
-     * @group Varien_Data
-     */
+    #[Group('Varien_Data')]
     public function testOptionGroupLabelAndOptionStyleAreEscaped(): void
     {
         $subject = new Subject([

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Config;
 use Mage_Core_Model_Website;
@@ -31,9 +32,8 @@ final class ObserverTest extends OpenMageTest
     /**
      * With accounts shared by all websites, each website's quote of the customer gets the new group, and a website
      * without a quote does not save the quote of another website again.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCustomerSaveAfterUpdatesTheQuoteOfEachWebsiteSeparately(): void
     {
         $quoteClass = (new class extends Mage_Sales_Model_Quote {

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Dashboard;
 
+use PHPUnit\Framework\Attributes\Group;
 use DateTimeImmutable;
 use Mage;
 use Mage_Adminhtml_Block_Dashboard_Graph as Subject;
@@ -30,9 +31,8 @@ final class GraphTest extends OpenMageTest
 
     /**
      * The chart type is printed into the chart script as a JSON string
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testTemplateEncodesChartType(): void
     {
         $subject = $this->createPartialMock(

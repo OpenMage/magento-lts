@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Widget\Grid;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use DOMDocument;
 use Generator;
 use Mage_Adminhtml_Block_Widget_Grid_Column as Subject;
@@ -31,9 +33,7 @@ final class ColumnTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetType(): void
     {
         self::assertSame('', self::$subject->getType());
@@ -48,10 +48,9 @@ final class ColumnTest extends OpenMageTest
      *
      * The base renderer returns the raw value from getCopyableText(); the text
      * renderer returns it already escaped, so escaping must not double-encode.
-     *
-     * @dataProvider provideGetRowFieldCopyableData
-     * @group Block
      */
+    #[Group('Block')]
+    #[DataProvider('provideGetRowFieldCopyableData')]
     public function testGetRowFieldCopyableEscapesAttribute(string $rendererType, string $value): void
     {
         $column = new Subject();
@@ -112,9 +111,8 @@ final class ColumnTest extends OpenMageTest
 
     /**
      * A static ["Class", "method"] frame callback, the only kind layout XML can express, is not called
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testStaticFrameCallbackIsNotCalled(): void
     {
         $column = $this->createColumn();
@@ -130,9 +128,7 @@ final class ColumnTest extends OpenMageTest
         self::assertSame('x', $column->getRowFieldExport(new Varien_Object(['value' => 'x'])));
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testObjectFrameCallbackIsCalled(): void
     {
         $column = $this->createColumn();
@@ -153,9 +149,7 @@ final class ColumnTest extends OpenMageTest
         self::assertSame('<cell>', $column->getRowField(new Varien_Object(['value' => 'cell'])));
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetterCallables(): void
     {
         $column = $this->createColumn();

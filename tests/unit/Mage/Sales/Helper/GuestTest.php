@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Controller_Request_Http;
 use Mage_Customer_Model_Session;
@@ -30,10 +31,7 @@ final class GuestTest extends OpenMageTest
         self::$subject = Mage::helper('sales/guest');
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Guest::getCookieName()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetCookieName(): void
     {
         self::assertIsString(self::$subject->getCookieName());
@@ -43,10 +41,8 @@ final class GuestTest extends OpenMageTest
      * A client inside the timeframe of an earlier failed lookup is refused before
      * any order is loaded (GHSA-rqc2-p2h7-6hw9). Before the fix the guess was
      * still evaluated and only the error message depended on the limiter.
-     *
-     * @covers Mage_Sales_Helper_Guest::loadValidOrder()
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testLoadValidOrderRefusesLookupWhenRateLimited(): void
     {
         $this->useRemoteAddr('203.0.113.10');
@@ -77,10 +73,8 @@ final class GuestTest extends OpenMageTest
     /**
      * A failed form lookup records a rate-limit hit; before the fix only a failed
      * cookie lookup did, so the form could be retried without limit.
-     *
-     * @covers Mage_Sales_Helper_Guest::loadValidOrder()
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testLoadValidOrderRecordsHitOnFailedFormLookup(): void
     {
         $this->useRemoteAddr('203.0.113.11');

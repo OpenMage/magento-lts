@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Customer\Edit\Tab\View;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Admin_Model_Session;
 use Mage_Adminhtml_Block_Customer_Edit_Tab_View_Accordion as Subject;
@@ -54,9 +55,8 @@ final class AccordionTest extends OpenMageTest
 
     /**
      * Recent Orders loads the lastOrders action, which needs the order View permission.
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testRecentOrdersNeedOrderView(): void
     {
         // No cart or wishlist sections, which would need the database

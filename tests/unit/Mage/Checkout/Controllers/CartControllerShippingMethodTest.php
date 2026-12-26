@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Iterator;
 use Mage;
 use Mage_Checkout_CartController as Subject;
@@ -30,10 +31,8 @@ final class CartControllerShippingMethodTest extends OpenMageTest
 {
     use ShippingRatesTrait;
 
-    /**
-     * @group Controller
-     */
     #[DataProvider('provideEstimateMethods')]
+    #[Group('Controller')]
     public function testEstimateUpdatePostStoresOnlyOfferedMethod(mixed $method, bool $accepted, bool $error): void
     {
         $address = $this->createPartialMock(Mage_Sales_Model_Quote_Address::class, ['save']);

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Checkout_Model_Session;
 use Mage_Checkout_Model_Type_Multishipping;
 use Mage_Checkout_Model_Type_Multishipping_State;
@@ -25,9 +26,8 @@ final class MultishippingControllerTest extends OpenMageTest
 {
     /**
      * The shipping step is reached only once the posted items and addresses are accepted.
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testAddressesPostDoesNotAdvanceWhenRowsAreRefused(): void
     {
         $ship = [[11 => ['qty' => 10, 'address' => 8]]];
@@ -36,7 +36,7 @@ final class MultishippingControllerTest extends OpenMageTest
             Mage_Checkout_Model_Type_Multishipping::class,
             ['getCustomerDefaultShippingAddress', 'setShippingItemsInformation'],
         );
-        $checkout->method('getCustomerDefaultShippingAddress')->willReturn($this->createMock(Mage_Customer_Model_Address::class));
+        $checkout->method('getCustomerDefaultShippingAddress')->willReturn(self::createStub(Mage_Customer_Model_Address::class));
         $checkout->expects(self::once())->method('setShippingItemsInformation')->with($ship)
             ->willThrowException(new Mage_Core_Exception('Please check shipping address information.'));
 

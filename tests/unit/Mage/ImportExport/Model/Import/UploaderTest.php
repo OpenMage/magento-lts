@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\ImportExport\Model\Import;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Core_Exception;
 use Mage_ImportExport_Model_Import_Uploader;
@@ -49,10 +51,9 @@ final class UploaderTest extends OpenMageTest
 
     /**
      * A file inside the import directory is read
-     *
-     * @dataProvider provideInsideData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideInsideData')]
     public function testMoveReadsFileInsideImportDirectory(string $fileName, string $expected): void
     {
         if ($fileName === 'link.jpg' && !is_link($this->root . '/media/import/link.jpg')) {
@@ -80,10 +81,9 @@ final class UploaderTest extends OpenMageTest
 
     /**
      * A name with a parent segment or NUL byte, or one that names no file, is refused before anything is read
-     *
-     * @dataProvider provideOutsideData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideOutsideData')]
     public function testMoveRefusesFileOutsideImportDirectory(string $fileName): void
     {
         $uploader = $this->createUploader();

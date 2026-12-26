@@ -16,6 +16,8 @@ use Mage_Reports_Model_Report;
 use Mage_Reports_Model_Resource_Report_Collection as Subject;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Reports\ReportsTrait;
 use OpenMage\Tests\Unit\OpenMageTest;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Zend_Date;
 use Zend_Date_Exception;
 
@@ -32,28 +34,20 @@ class CollectionTest extends OpenMageTest
         self::$subject = Mage::getModel('reports/resource_report_collection');
     }
 
-    /**
-     * @covers Mage_Reports_Model_Resource_Report_Collection::setPeriod()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSetPeriod(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setPeriod('1m'));
     }
 
-    /**
-     * @covers Mage_Reports_Model_Resource_Report_Collection::setInterval()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSetIntervals(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setInterval(new Zend_Date(), new Zend_Date()));
     }
 
-    /**
-     * @dataProvider provideReportsDateIntervalsData
-     * @group Model
-     */
+    #[DataProvider('provideReportsDateIntervalsData')]
+    #[Group('Model')]
     public function testGetIntervals(int|string $expectedResult, null|string|Zend_Date $dateFrom, null|string|Zend_Date $dateTo, string $period): void
     {
         self::$subject->setInterval($dateFrom, $dateTo);
@@ -66,63 +60,44 @@ class CollectionTest extends OpenMageTest
         }
     }
 
-    /**
-     * @covers Mage_Reports_Model_Resource_Report_Collection::getPeriods()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetPeriods(): void
     {
         self::assertIsArray(self::$subject->getPeriods());
     }
 
-    /**
-     * @covers Mage_Reports_Model_Resource_Report_Collection::getStoreIds()
-     * @covers Mage_Reports_Model_Resource_Report_Collection::setStoreIds()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testStoreIds(): void
     {
         self::$subject->setStoreIds([]);
         self::assertSame([], self::$subject->getStoreIds());
     }
 
-    /**
-     * @covers Mage_Reports_Model_Resource_Report_Collection::getSize()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetSize(): void
     {
         self::assertIsInt(self::$subject->getSize());
     }
-    /**
-     * @covers Mage_Reports_Model_Resource_Report_Collection::setPageSize()
-     * @group Model
-     */
+
+    #[Group('Model')]
     public function testSetPageSize(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setPageSize(1));
     }
 
-    /**
-     * @covers Mage_Reports_Model_Resource_Report_Collection::getPageSize()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetPageSize(): void
     {
         self::assertFalse(self::$subject->getPageSize());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testInitReport(string $modelClass = ''): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->initReport($modelClass));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetReportFull(): void
     {
         self::markTestSkipped(self::SKIP_INCOMPLETE_MESSAGE);
@@ -130,9 +105,7 @@ class CollectionTest extends OpenMageTest
         self::assertInstanceOf(Mage_Reports_Model_Report::class, self::$subject->getReportFull(1, 1));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetReport(): void
     {
         self::markTestSkipped(self::SKIP_INCOMPLETE_MESSAGE);
@@ -140,9 +113,7 @@ class CollectionTest extends OpenMageTest
         self::assertInstanceOf(Mage_Reports_Model_Report::class, self::$subject->getReport(1, 1));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testTimeShift(): void
     {
         self::markTestSkipped(self::SKIP_INCOMPLETE_MESSAGE);

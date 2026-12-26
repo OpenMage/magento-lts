@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Log\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Customer_Model_Customer;
 use Mage_Log_Model_Customer as Subject;
@@ -21,10 +23,8 @@ final class CustomerTest extends OpenMageTest
 {
     use CustomerTrait;
 
-    /**
-     * @dataProvider loadByCustomerDataProvider
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('loadByCustomerDataProvider')]
     public function testLoadByCustomer($input, int $expectedCustomerId): void
     {
         $mock = $this->getMockBuilder(Subject::class)
@@ -57,10 +57,10 @@ final class CustomerTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideGetLoginAtTimestampData
      * @param array<string, bool> $data
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideGetLoginAtTimestampData')]
     public function testGetLoginAtTimestamp(bool $expectedResult, array $data): void
     {
         $mock = $this->getMockWithCalledMethods(Subject::class, []);

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Quote;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Core_Exception;
 use Mage_Core_Model_Abstract;
 use Mage_Core_Model_Resource_Db_Collection_Abstract;
@@ -34,9 +35,9 @@ final class IdGuardTest extends OpenMageTest
 
     /**
      * @param class-string<Mage_Core_Model_Abstract> $class
-     * @group Model
      */
     #[DataProvider('provideIdChanges')]
+    #[Group('Model')]
     public function testSaveIsRefusedOnlyForAnotherRowsId(string $class, mixed $loadedId, mixed $savedId, bool $refused): void
     {
         $model = new $class();
@@ -58,9 +59,9 @@ final class IdGuardTest extends OpenMageTest
      * The check runs before the save does anything else.
      *
      * @param class-string<Mage_Core_Model_Abstract> $class
-     * @group Model
      */
     #[DataProvider('provideQuoteModels')]
+    #[Group('Model')]
     public function testBeforeSaveRefusesAnotherRowsId(string $class): void
     {
         $model = new $class();
@@ -76,9 +77,9 @@ final class IdGuardTest extends OpenMageTest
      * A delete, which removes the row of the current id, is refused for another row's id as well.
      *
      * @param class-string<Mage_Core_Model_Abstract> $class
-     * @group Model
      */
     #[DataProvider('provideQuoteModels')]
+    #[Group('Model')]
     public function testBeforeDeleteRefusesAnotherRowsId(string $class): void
     {
         $model = new $class();
@@ -94,9 +95,9 @@ final class IdGuardTest extends OpenMageTest
      * A new object is bound to the row it was saved to.
      *
      * @param class-string<Mage_Core_Model_Abstract> $class
-     * @group Model
      */
     #[DataProvider('provideQuoteModels')]
+    #[Group('Model')]
     public function testAfterSaveBindsNewObjectToItsRow(string $class): void
     {
         $model = new $class();
@@ -111,9 +112,9 @@ final class IdGuardTest extends OpenMageTest
      * save it (observers of the load events, the quote's recollection).
      *
      * @param class-string<Mage_Core_Model_Abstract> $class
-     * @group Model
      */
     #[DataProvider('provideQuoteModels')]
+    #[Group('Model')]
     public function testAfterLoadBindsTheInstanceToTheLoadedRow(string $class): void
     {
         $model = new $class();
@@ -135,10 +136,9 @@ final class IdGuardTest extends OpenMageTest
     /**
      * A quote instance reused to load another quote that is marked for recollection saves that quote while it is
      * loaded, through every load method, and is bound to it afterwards.
-     *
-     * @group Model
      */
     #[DataProvider('provideQuoteLoadMethods')]
+    #[Group('Model')]
     public function testReusedQuoteSavesTheRecollectedQuoteItLoads(string $loadMethod, string $resourceMethod): void
     {
         $rows = [
@@ -199,9 +199,9 @@ final class IdGuardTest extends OpenMageTest
      *
      * @param class-string                           $collectionClass a quote resource collection
      * @param class-string<Mage_Core_Model_Abstract> $class
-     * @group Model
      */
     #[DataProvider('provideQuoteCollections')]
+    #[Group('Model')]
     public function testCollectionItemsAreBoundToTheirRows(string $collectionClass, string $class): void
     {
         $item = new $class();
@@ -224,9 +224,8 @@ final class IdGuardTest extends OpenMageTest
 
     /**
      * Setting the quote's address copies the address data, not the other address's id or quote.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSetAddressKeepsTheQuotesOwnAddressRows(): void
     {
         $billing = new Mage_Sales_Model_Quote_Address();

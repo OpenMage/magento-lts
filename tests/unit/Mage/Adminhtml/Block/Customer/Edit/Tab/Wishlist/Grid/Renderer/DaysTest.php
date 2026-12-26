@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Customer\Edit\Tab\Wishlist\Grid\Renderer;
 
+use PHPUnit\Framework\Attributes\Group;
 use Carbon\Carbon;
 use Mage;
 use Mage_Adminhtml_Block_Widget_Grid_Column;
@@ -24,10 +25,8 @@ final class DaysTest extends OpenMageTest
 {
     use DaysTrait;
 
-    /**
-     * @group Block
-     */
     #[DataProvider('provideRenderData')]
+    #[Group('Block')]
     public function testRender(string $expected, null|int|string $daysAgo): void
     {
         $addedAt = $daysAgo;

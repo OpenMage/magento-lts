@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Helper\Dashboard;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Override;
 use Mage;
@@ -30,28 +32,19 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('adminhtml/dashboard_data');
     }
 
-    /**
-     * @covers Mage_Adminhtml_Helper_Dashboard_Data::getStores()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetStores(): void
     {
         self::assertInstanceOf(Mage_Core_Model_Resource_Store_Collection::class, self::$subject->getStores());
     }
 
-    /**
-     * @covers Mage_Adminhtml_Helper_Dashboard_Data::countStores()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCountStores(): void
     {
         self::assertIsInt(self::$subject->countStores());
     }
 
-    /**
-     * @covers Mage_Adminhtml_Helper_Dashboard_Data::getDatePeriods()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetDatePeriods(): void
     {
         $expectedResult = [
@@ -68,11 +61,9 @@ final class DataTest extends OpenMageTest
 
     /**
      * The chart type is printed into the dashboard script: only the chart type options are used
-     *
-     * @dataProvider provideChartType
-     * @covers Mage_Adminhtml_Helper_Dashboard_Data::getChartType()
-     * @group Helper
      */
+    #[Group('Helper')]
+    #[DataProvider('provideChartType')]
     public function testGetChartType(?string $configValue, string $expected): void
     {
         $store = Mage::app()->getStore();
@@ -97,11 +88,8 @@ final class DataTest extends OpenMageTest
         yield 'script end tag' => ['bar</script><script>alert(1)</script>', 'bar'];
     }
 
-    /**
-     * @covers Mage_Adminhtml_Helper_Dashboard_Data::getChartDataHash()
-     * @group Helper
-     */
     #[IgnoreDeprecations]
+    #[Group('Helper')]
     public function testGetChartDataHash(): void
     {
         self::assertIsString(self::$subject->getChartDataHash(''));

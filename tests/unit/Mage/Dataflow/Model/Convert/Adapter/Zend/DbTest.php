@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Dataflow\Model\Convert\Adapter\Zend;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Dataflow_Model_Convert_Adapter_Abstract;
 use Mage_Dataflow_Model_Convert_Adapter_Db_Table;
@@ -67,10 +69,9 @@ final class DbTest extends OpenMageTest
     /**
      * The reported chain: adapterNamespace + "array" constructs Zend_Translate_Adapter_Array,
      * which includes the file named in "content"
-     *
-     * @dataProvider provideContainers
-     * @group Mage_Dataflow
      */
+    #[Group('Mage_Dataflow')]
+    #[DataProvider('provideContainers')]
     public function testAdapterNamespaceCannotConstructAnotherClass(string $class, string $adapterVar): void
     {
         $file = tempnam(sys_get_temp_dir(), 'om-dataflow-db');
@@ -96,10 +97,8 @@ final class DbTest extends OpenMageTest
         self::assertFalse(self::$included, 'The profile included a file of its choosing');
     }
 
-    /**
-     * @dataProvider provideContainers
-     * @group Mage_Dataflow
-     */
+    #[Group('Mage_Dataflow')]
+    #[DataProvider('provideContainers')]
     public function testAdapterNamespaceIsIgnoredForAllowedAdapter(string $class, string $adapterVar): void
     {
         $container = $this->createContainer($class, [
@@ -110,10 +109,8 @@ final class DbTest extends OpenMageTest
         self::assertSame(Zend_Db_Adapter_Pdo_Mysql::class, $container->getResource()::class);
     }
 
-    /**
-     * @dataProvider provideRefusedAdapters
-     * @group Mage_Dataflow
-     */
+    #[Group('Mage_Dataflow')]
+    #[DataProvider('provideRefusedAdapters')]
     public function testOtherAdaptersAreRefused(string $class, string $adapterVar, string $adapter): void
     {
         $container = $this->createContainer($class, [$adapterVar => $adapter] + self::CONNECTION);
@@ -124,10 +121,8 @@ final class DbTest extends OpenMageTest
         $container->getResource();
     }
 
-    /**
-     * @dataProvider provideAllowedAdapters
-     * @group Mage_Dataflow
-     */
+    #[Group('Mage_Dataflow')]
+    #[DataProvider('provideAllowedAdapters')]
     public function testOnlyConnectionSettingsArePassed(
         string $class,
         string $adapterVar,
@@ -163,10 +158,9 @@ final class DbTest extends OpenMageTest
 
     /**
      * Pdo_Mysql puts the charset into a SET NAMES statement
-     *
-     * @dataProvider provideContainers
-     * @group Mage_Dataflow
      */
+    #[Group('Mage_Dataflow')]
+    #[DataProvider('provideContainers')]
     public function testCharsetMustBeAnIdentifier(string $class, string $adapterVar): void
     {
         $container = $this->createContainer($class, [
@@ -180,9 +174,7 @@ final class DbTest extends OpenMageTest
         $container->getResource();
     }
 
-    /**
-     * @group Mage_Dataflow
-     */
+    #[Group('Mage_Dataflow')]
     public function testNormalizeAdapterNameMatchesZendDb(): void
     {
         self::assertSame('Pdo_Mysql', Subject::normalizeAdapterName('PDO_MYSQL'));

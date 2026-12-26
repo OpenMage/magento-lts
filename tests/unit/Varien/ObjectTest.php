@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Override;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -32,24 +34,21 @@ final class ObjectTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideGetDataData
      * @param mixed           $expectedResult
      * @param string          $setKey
      * @param mixed           $setValue
      * @param null|int|string $index
-     *
-     * @group Varien_Object
      */
+    #[Group('Varien_Object')]
+    #[DataProvider('provideGetDataData')]
     public function testGetData($expectedResult, $setKey, $setValue, ?string $key, $index = null): void
     {
         self::$subject->setData($setKey, $setValue);
         self::assertSame($expectedResult, self::$subject->getData($key, $index));
     }
 
-    /**
-     * @dataProvider provideToStringData
-     * @group Varien_Object
-     */
+    #[Group('Varien_Object')]
+    #[DataProvider('provideToStringData')]
     public function testToString(string $expectedResult, string $format): void
     {
         self::$subject->setString0('0');
@@ -60,9 +59,7 @@ final class ObjectTest extends OpenMageTest
         self::assertSame($expectedResult, self::$subject->toString($format));
     }
 
-    /**
-     * @group Varien_Object
-     */
+    #[Group('Varien_Object')]
     public function testGetSetUnsData(): void
     {
         self::assertTrue(self::$subject->isEmpty());
@@ -117,9 +114,7 @@ final class ObjectTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Varien_Object
-     */
+    #[Group('Varien_Object')]
     public function testOffset(): void
     {
         self::assertFalse(self::$subject->offsetExists('off'));
@@ -136,12 +131,11 @@ final class ObjectTest extends OpenMageTest
     /**
      * serialize() writes HTML attributes, so a value must not be able to leave its quotes.
      *
-     * @dataProvider provideSerializeData
      * @param array<string, mixed> $data
      * @param list<string>         $attributes
-     *
-     * @group Varien_Object
      */
+    #[Group('Varien_Object')]
+    #[DataProvider('provideSerializeData')]
     public function testSerialize(string $expectedResult, array $data, array $attributes = []): void
     {
         self::$subject->setData($data);

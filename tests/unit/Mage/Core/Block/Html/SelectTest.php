@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Block\Html;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage_Core_Block_Html_Select as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -28,10 +30,8 @@ final class SelectTest extends OpenMageTest
 
     private const TAG_BREAKOUT = 'code"><script>alert(1)</script>';
 
-    /**
-     * @dataProvider provideAttribute
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideAttribute')]
     public function testToHtmlEscapesAttributes(string $key): void
     {
         $subject = $this->getSubject();
@@ -57,9 +57,7 @@ final class SelectTest extends OpenMageTest
         yield 'title' => ['title'];
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testToHtmlEscapesOptgroupLabel(): void
     {
         $subject = $this->getSubject();
@@ -73,9 +71,8 @@ final class SelectTest extends OpenMageTest
 
     /**
      * Plain values render as before, and a value a caller already escaped is not escaped twice
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testToHtmlKeepsPlainAndPreEscapedValues(): void
     {
         $subject = $this->getSubject();

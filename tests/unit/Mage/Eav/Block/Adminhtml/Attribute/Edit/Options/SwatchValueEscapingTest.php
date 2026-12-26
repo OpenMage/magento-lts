@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Eav\Block\Adminhtml\Attribute\Edit\Options;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ArrayIterator;
 use Iterator;
 use Mage_Adminhtml_Block_Catalog_Product_Attribute_Edit_Tab_Options as Subject;
@@ -25,10 +27,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class SwatchValueEscapingTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideStoredSwatch
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideStoredSwatch')]
     public function testStoredSwatchIsEscaped(false|string $stored, string $expected): void
     {
         $option = $this->createPartialMock(Mage_Eav_Model_Entity_Attribute_Option::class, ['getSwatchValue']);

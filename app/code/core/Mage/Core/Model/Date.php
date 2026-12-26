@@ -117,13 +117,7 @@ class Mage_Core_Model_Date
             return gmdate('U');
         }
 
-        $result = is_numeric($input) ? $input : Carbon::parse($input)->getTimestamp();
-
-        if ($result === false) {
-            // strtotime() unable to parse string (it's not a date or has incorrect format)
-            return false;
-        }
-
+        $result    = is_numeric($input) ? $input : Carbon::parse($input)->getTimestamp();
         $date      = Mage::app()->getLocale()->date($result);
         $timestamp = $date->get(Zend_Date::TIMESTAMP) - $date->get(Zend_Date::TIMEZONE_SECS);
 

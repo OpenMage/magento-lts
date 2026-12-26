@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Customer\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Core_Exception;
 use Mage_Customer_Model_Customer as Subject;
@@ -33,13 +35,13 @@ final class CustomerTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideValidateCustomerData
-     * @group Model
      * @param string[]|true $expectedResult
      * @psalm-param ValidateData    $data
      * @psalm-param ValidateMethods $methods
      * @throws Mage_Core_Exception
      */
+    #[Group('Model')]
+    #[DataProvider('provideValidateCustomerData')]
     public function testValidate(array|bool $expectedResult, array $data, array $methods): void
     {
         $mock = $this->getMockWithCalledMethods(Subject::class, $methods);
@@ -49,10 +51,8 @@ final class CustomerTest extends OpenMageTest
         self::assertSame($expectedResult, $mock->validate());
     }
 
-    /**
-     * @dataProvider provideGetDobData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideGetDobData')]
     public function testGetDob($expectedResult, ?string $dob): void
     {
         self::assertNull(self::$subject->getDob());

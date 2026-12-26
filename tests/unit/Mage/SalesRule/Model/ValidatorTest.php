@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\SalesRule\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Catalog_Model_Product;
@@ -40,12 +42,12 @@ final class ValidatorTest extends OpenMageTest
      * A whole-cart fixed discount applied to shipping is granted once per quote, not once per
      * multishipping address.
      *
-     * @dataProvider provideCartFixedShippingData
      * @param list<int>         $addressIds  addresses in collect order
      * @param null|int          $usedByItems address whose items already took the rule
      * @param array<int, float> $expected    shipping discount per address id
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideCartFixedShippingData')]
     public function testCartFixedShippingDiscount(bool $isMultiShipping, array $addressIds, ?int $usedByItems, array $expected): void
     {
         $subject = $this->createPartialMock(Subject::class, ['_canProcessRule', '_maintainAddressCouponCode', '_addDiscountDescription']);
@@ -100,9 +102,8 @@ final class ValidatorTest extends OpenMageTest
      * A rule valid in one totals collection is validated again in the next collection of the same request,
      * so that it follows a change of the quote in between (here the payment method). Within one collection
      * the result stays cached and shared by the collectors.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testRulesAreValidatedAgainOnEachCollectionOfTheAddress(): void
     {
         $registryKey = '_singleton/salesrule/validator';
@@ -158,9 +159,8 @@ final class ValidatorTest extends OpenMageTest
     /**
      * The applied rules of an address come from its latest collection only, and from every discount collector of
      * that collection: the nominal items' discount collector resets the validator before the regular one does.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testAppliedRulesOfTheAddressComeFromAllCollectorsOfItsLatestCollection(): void
     {
         $subject = new Subject();
@@ -191,9 +191,8 @@ final class ValidatorTest extends OpenMageTest
      * When a rule stops applying between two collections of the same request, the second collection gives no
      * discount, also on the original price the tax may be calculated from, and the address keeps neither the
      * rule, its coupon code nor its label, so the quote drops the coupon and the order does not use it.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testDiscountAndCouponFollowARuleThatStopsApplying(): void
     {
         $applies = true;
@@ -262,9 +261,8 @@ final class ValidatorTest extends OpenMageTest
 
     /**
      * An item excluded from discounts keeps no original price discount of an earlier collection.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testItemWithoutDiscountKeepsNoOriginalPriceDiscount(): void
     {
         $subject = $this->createPartialMock(Subject::class, ['reset', 'init', 'initTotals', 'sortItemsByPriority', 'prepareDescription']);
@@ -297,9 +295,8 @@ final class ValidatorTest extends OpenMageTest
     /**
      * A whole-cart fixed rule of a multishipping quote that went to an address in an earlier collection goes to
      * the address it applies to in the next one, and an address it did not go to does not record it as applied.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCartFixedRuleFollowsTheAddressItAppliesToInEachCollection(): void
     {
         $subject = $this->createPartialMock(Subject::class, ['_canProcessRule', '_getItemOriginalPrice', '_getItemBaseOriginalPrice']);
@@ -355,10 +352,9 @@ final class ValidatorTest extends OpenMageTest
      * A whole-cart fixed rule that stops further rules processing keeps the lower-priority rules from every
      * address of a multishipping quote, also from an address it did not go to, so the quote gets the same
      * discount as when its items ship to one address. A rule that does not stop them keeps none.
-     *
-     * @dataProvider provideCartFixedRuleStopsLowerPriorityRulesData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideCartFixedRuleStopsLowerPriorityRulesData')]
     public function testCartFixedRuleOfAnotherAddressStillStopsLowerPriorityRules(
         bool $stopRulesProcessing,
         float $expectedFirstAddressDiscount,

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Weee\Model\Attribute\Backend\Weee;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Catalog_Model_Product;
 use Mage_Core_Exception;
@@ -41,10 +42,10 @@ final class TaxTest extends OpenMageTest
     }
 
     /**
-     * @group Model
      * @param array<string, mixed> $row
      */
     #[DataProvider('provideValidRows')]
+    #[Group('Model')]
     public function testValidRowsAreAccepted(array $row): void
     {
         $product = $this->createProduct([$row]);
@@ -66,10 +67,8 @@ final class TaxTest extends OpenMageTest
         yield 'row is not an array' => ['row'];
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideInvalidRows')]
+    #[Group('Model')]
     public function testValidateRefusesInvalidRows(mixed $row): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -80,10 +79,9 @@ final class TaxTest extends OpenMageTest
 
     /**
      * Product saves that skip validate() (imports, extension code) are refused as well.
-     *
-     * @group Model
      */
     #[DataProvider('provideInvalidRows')]
+    #[Group('Model')]
     public function testBeforeSaveRefusesInvalidRows(mixed $row): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -93,9 +91,8 @@ final class TaxTest extends OpenMageTest
 
     /**
      * Rows stored before the upgrade do not block saving other product data; afterSave() does not store them again.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testRowsUnchangedSinceLoadAreNotChecked(): void
     {
         $rows = [['state' => 'CA'] + self::ROW];

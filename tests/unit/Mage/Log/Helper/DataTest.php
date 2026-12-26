@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Log\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Log_Helper_Data as Subject;
@@ -30,38 +32,26 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('log/data');
     }
 
-    /**
-     * @covers Mage_Log_Helper_Data::isVisitorLogEnabled()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsVisitorLogEnabled(): void
     {
         self::assertTrue(self::$subject->isVisitorLogEnabled());
     }
 
-    /**
-     * @covers Mage_Log_Helper_Data::isLogEnabled()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsLogEnabled(): void
     {
         self::assertFalse(self::$subject->isLogEnabled());
     }
 
-    /**
-     * @covers Mage_Log_Helper_Data::isLogDisabled()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsLogDisabled(): void
     {
         self::assertFalse(self::$subject->isLogDisabled());
     }
 
-    /**
-     * @covers Mage_Log_Helper_Data::isLogFileExtensionValid()
-     * @dataProvider provideIsLogFileExtensionValid
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideIsLogFileExtensionValid')]
     public function testIsLogFileExtensionValid(bool $expectedResult, string $file): void
     {
         self::assertSame($expectedResult, self::$subject->isLogFileExtensionValid($file));

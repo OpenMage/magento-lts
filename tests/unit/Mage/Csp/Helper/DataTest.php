@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Csp\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Core_Model_App_Area;
@@ -28,101 +29,73 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('csp/data');
     }
 
-    /**
-     * @covers Mage_Csp_Helper_Data::isEnabled()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsEnabled(): void
     {
         self::assertFalse(self::$subject->isEnabled(Mage_Core_Model_App_Area::AREA_ADMINHTML));
         self::assertFalse(self::$subject->isEnabled(Mage_Core_Model_App_Area::AREA_FRONTEND));
     }
 
-    /**
-     * @covers Mage_Csp_Helper_Data::getReportOnly()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetReportOnly(): void
     {
         self::assertTrue(self::$subject->getReportOnly(Mage_Core_Model_App_Area::AREA_ADMINHTML));
         self::assertTrue(self::$subject->getReportOnly(Mage_Core_Model_App_Area::AREA_FRONTEND));
     }
 
-    /**
-     * @covers Mage_Csp_Helper_Data::getReportUri()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetReportUri(): void
     {
         self::assertIsString(self::$subject->getReportUri(Mage_Core_Model_App_Area::AREA_ADMINHTML));
         self::assertIsString(self::$subject->getReportUri(Mage_Core_Model_App_Area::AREA_FRONTEND));
     }
 
-    /**
-     * @covers Mage_Csp_Helper_Data::shouldSplitHeaders()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testShouldSplitHeaders(): void
     {
         self::assertFalse(self::$subject->shouldSplitHeaders(Mage_Core_Model_App_Area::AREA_ADMINHTML));
         self::assertFalse(self::$subject->shouldSplitHeaders(Mage_Core_Model_App_Area::AREA_FRONTEND));
     }
 
-    /**
-     * @covers Mage_Csp_Helper_Data::shouldMergeMeta()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testShouldMergeMeta(): void
     {
         self::assertTrue(self::$subject->shouldMergeMeta(Mage_Core_Model_App_Area::AREA_ADMINHTML));
         self::assertTrue(self::$subject->shouldMergeMeta(Mage_Core_Model_App_Area::AREA_FRONTEND));
     }
 
-    /**
-     * @covers Mage_Csp_Helper_Data::getReportOnlyHeader()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetReportOnlyHeader(): void
     {
         self::assertIsString(self::$subject->getReportOnlyHeader(Mage_Core_Model_App_Area::AREA_ADMINHTML));
         self::assertIsString(self::$subject->getReportOnlyHeader(Mage_Core_Model_App_Area::AREA_FRONTEND));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetPolicies(): void
     {
         self::assertIsArray(self::$subject->getPolicies());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetGlobalPolicy(): void
     {
         self::assertIsArray(self::$subject->getGlobalPolicy());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetAreaPolicy(): void
     {
         self::assertIsArray(self::$subject->getAreaPolicy());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetStoreConfigPolicy(): void
     {
         self::assertIsArray(self::$subject->getStoreConfigPolicy());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetStoreConfigPolicyReadsSerializedHosts(): void
     {
         $value = serialize([
@@ -133,9 +106,7 @@ final class DataTest extends OpenMageTest
         self::assertSame(['cdn.example.com', 'fonts.example.com'], $this->getStoreConfigPolicyFor($value));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetStoreConfigPolicyDoesNotUnserializeObjects(): void
     {
         DataTestFixture::$awakened = false;

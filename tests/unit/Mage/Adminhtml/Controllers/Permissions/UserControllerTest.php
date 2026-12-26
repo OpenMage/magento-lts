@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers\Permissions;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Admin_Model_Session;
 use Mage_Admin_Model_User;
@@ -49,11 +51,11 @@ final class UserControllerTest extends OpenMageTest
     /**
      * The saved user is the loaded one, and an admin keeps the status and role of their own account.
      *
-     * @dataProvider providePrepareUserData
      * @param array<string, mixed> $post
      * @param array<string, mixed> $expectedData
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('providePrepareUserData')]
     public function testPrepareUserData(?int $loadedUserId, int $sessionUserId, array $post, array $expectedData, bool $expectError): void
     {
         $sessionUser = (new Mage_Admin_Model_User())->setIdFieldName('user_id')->setId($sessionUserId);

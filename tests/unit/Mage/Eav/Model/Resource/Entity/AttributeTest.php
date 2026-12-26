@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Eav\Model\Resource\Entity;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage_Core_Exception;
 use Mage_Eav_Model_Entity_Attribute;
@@ -52,10 +54,10 @@ final class AttributeTest extends OpenMageTest
     private const OPTIONS = [135 => [10, 11]];
 
     /**
-     * @dataProvider provideRefusedAttribute
      * @param array<string, mixed> $data
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideRefusedAttribute')]
     public function testBeforeSaveRefusesAttribute(array $data): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -127,10 +129,10 @@ final class AttributeTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideAcceptedAttribute
      * @param array<string, mixed> $data
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideAcceptedAttribute')]
     public function testBeforeSaveAcceptsAttribute(array $data): void
     {
         $attribute = new Mage_Eav_Model_Entity_Attribute($data);
@@ -169,10 +171,9 @@ final class AttributeTest extends OpenMageTest
     /**
      * Swatches are stored as lower-case #rrggbb, the format the fallback swatch image reads, and an empty value
      * still removes a swatch
-     *
-     * @dataProvider provideSwatchColor
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideSwatchColor')]
     public function testBeforeSaveNormalizesSwatchColors(mixed $posted, mixed $saved): void
     {
         $attribute = new Mage_Eav_Model_Entity_Attribute(['attribute_id' => 135, 'option' => [
@@ -196,9 +197,8 @@ final class AttributeTest extends OpenMageTest
 
     /**
      * Option rows are updated and deleted only together with the attribute id
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSaveOptionConfinesWritesToTheAttribute(): void
     {
         $where = [];

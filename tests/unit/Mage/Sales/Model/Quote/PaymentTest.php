@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Quote;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Payment_Model_Method_Checkmo;
 use Mage_Sales_Model_Quote;
 use Mage_Sales_Model_Quote_Address;
@@ -33,9 +34,8 @@ final class PaymentTest extends OpenMageTest
     /**
      * Importing another method than the one the totals were collected for collects them again for the new method
      * (Payment Method cart rule conditions, the totals the method checks), and checks and assigns the new method.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testImportDataOfAnotherMethodCollectsTheTotalsAgain(): void
     {
         $subject = new Subject();
@@ -55,9 +55,8 @@ final class PaymentTest extends OpenMageTest
 
     /**
      * Importing the method the totals were collected for does not collect them again.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testImportDataOfTheSameMethodKeepsTheCollectedTotals(): void
     {
         $subject = new Subject();

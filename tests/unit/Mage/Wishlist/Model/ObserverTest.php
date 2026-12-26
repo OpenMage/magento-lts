@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Wishlist\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Sales_Model_Quote;
 use Mage_Wishlist_Model_Observer as Subject;
@@ -30,10 +31,7 @@ final class ObserverTest extends OpenMageTest
         self::$subject = Mage::getModel('wishlist/observer');
     }
 
-    /**
-     * @covers Mage_Wishlist_Model_Observer::processCartUpdateBefore()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testProcessCartUpdateBefore(): void
     {
         $observer = new Varien_Event_Observer();
@@ -51,10 +49,8 @@ final class ObserverTest extends OpenMageTest
     /**
      * "Move to wishlist" on the cart page must only take top-level cart items. An item inside a
      * bundle or configurable product must not be moved out of its parent on its own.
-     *
-     * @covers Mage_Wishlist_Model_Observer::processCartUpdateBefore()
-     * @group Model
      */
+    #[Group('Model')]
     public function testProcessCartUpdateBeforeIgnoresChildItems(): void
     {
         $quote = $this->getMockBuilder(Mage_Sales_Model_Quote::class)
@@ -99,10 +95,7 @@ final class ObserverTest extends OpenMageTest
         self::assertSame($subject, $subject->processCartUpdateBefore($observer));
     }
 
-    /**
-     * @covers Mage_Wishlist_Model_Observer::processAddToCart()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testProcessAddToCart(): void
     {
         #$observer = new Varien_Event_Observer();
@@ -111,10 +104,7 @@ final class ObserverTest extends OpenMageTest
         $this->expectNotToPerformAssertions();
     }
 
-    /**
-     * @covers Mage_Wishlist_Model_Observer::customerLogin()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCustomerLogin(): void
     {
         $observer = new Varien_Event_Observer();
@@ -122,10 +112,7 @@ final class ObserverTest extends OpenMageTest
         self::assertInstanceOf(self::$subject::class, self::$subject->customerLogin($observer));
     }
 
-    /**
-     * @covers Mage_Wishlist_Model_Observer::customerLogout()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCustomerLogout(): void
     {
         $observer = new Varien_Event_Observer();

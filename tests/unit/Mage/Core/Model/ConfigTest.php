@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Core_Model_Config as Subject;
@@ -31,9 +32,7 @@ final class ConfigTest extends OpenMageTest
         self::$subject = Mage::getModel('core/config');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSaveDeleteGetConfig(): void
     {
         $path = 'test/config';
@@ -48,9 +47,7 @@ final class ConfigTest extends OpenMageTest
         self::assertFalse(self::$subject->getConfig($path));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCleanAndWarmCacheRunsCleanerUnderLockAndSavesConfig(): void
     {
         $config = Mage::app()->getConfig();
@@ -72,9 +69,7 @@ final class ConfigTest extends OpenMageTest
         self::assertTrue((bool) Mage::app()->useCache('config'));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCleanAndWarmCacheOnlyRunsCleanerWhenConfigCacheIsDisabled(): void
     {
         $cache = Mage::app()->getCacheInstance();

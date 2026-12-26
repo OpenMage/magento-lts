@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\AdminNotification\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_AdminNotification_Helper_Data as Subject;
@@ -29,27 +30,20 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('adminnotification/data');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetLatestNotice(): void
     {
         self::assertInstanceOf(Mage_AdminNotification_Model_Inbox::class, self::$subject->getLatestNotice());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetUnreadNoticeCount(): void
     {
         self::assertIsInt(self::$subject->getUnreadNoticeCount(99));
     }
 
-    /**
-     * @covers Mage_AdminNotification_Helper_Data::getPopupObjectUrl()
-     * @group Helper
-     */
     #[IgnoreDeprecations]
+    #[Group('Helper')]
     public function testGetPopupObjectUrl(): void
     {
         self::assertSame('', self::$subject->getPopupObjectUrl());

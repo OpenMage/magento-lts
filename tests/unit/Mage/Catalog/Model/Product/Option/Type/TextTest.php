@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Option\Type;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Catalog_Model_Product_Option;
@@ -32,9 +34,7 @@ final class TextTest extends OpenMageTest
         self::$subject = Mage::getModel('catalog/product_option_type_text');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testValidateUserValue(): void
     {
         self::$subject->setOption(new Mage_Catalog_Model_Product_Option());
@@ -42,20 +42,15 @@ final class TextTest extends OpenMageTest
     }
 
 
-    /**
-     * @dataProvider providePrepareForCart
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('providePrepareForCart')]
     public function testPrepareForCart(?string $expectedResult, bool $setIsValid = true, ?string $setUserValue = null): void
     {
         self::$subject->setIsValid($setIsValid)->setUserValue($setUserValue);
         self::assertSame($expectedResult, self::$subject->prepareForCart());
     }
 
-    /**
-     * @covers Mage_Catalog_Model_Product_Option_Type_Text::getFormattedOptionValue()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetDefaultAttributeSetId(): void
     {
         self::assertIsString(self::$subject->getFormattedOptionValue(''));
@@ -65,9 +60,8 @@ final class TextTest extends OpenMageTest
      * Browsers post textarea content with CRLF; the JS validator counts each
      * line break as one character. The server must agree, otherwise input that
      * passed client-side validation is rejected with "The text is too long".
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testValidateUserValueNormalizesCrlfWithinMaxLength(): void
     {
         $option = new Mage_Catalog_Model_Product_Option();
@@ -81,9 +75,7 @@ final class TextTest extends OpenMageTest
         self::assertSame("abcd\nef", self::$subject->getUserValue());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testValidateUserValueRejectsOverMaxAfterCrlfNormalization(): void
     {
         $option = new Mage_Catalog_Model_Product_Option();

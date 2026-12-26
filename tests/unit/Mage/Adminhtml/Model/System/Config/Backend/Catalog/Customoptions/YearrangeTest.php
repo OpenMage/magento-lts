@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\System\Config\Backend\Catalog\Customoptions;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Adminhtml_Model_System_Config_Backend_Catalog_Customoptions_Yearrange as Subject;
 use Mage_Core_Exception;
@@ -22,10 +24,8 @@ use ReflectionMethod;
  */
 final class YearrangeTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideValidValue
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideValidValue')]
     public function testBeforeSaveAcceptsYears(mixed $value, ?string $expected): void
     {
         $subject = new Subject();
@@ -48,10 +48,8 @@ final class YearrangeTest extends OpenMageTest
         yield 'not posted' => [null, null];
     }
 
-    /**
-     * @dataProvider provideInvalidValue
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideInvalidValue')]
     public function testBeforeSaveRefusesOtherValues(mixed $value, string $message): void
     {
         $subject = new Subject();

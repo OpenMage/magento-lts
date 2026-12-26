@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Widget\Controllers\Adminhtml\Widget;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_Model_Session;
 use Mage_Core_Controller_Request_Http;
@@ -33,9 +34,8 @@ final class InstanceControllerTest extends OpenMageTest
 
     /**
      * A new instance may only be started with a widget type declared in a widget.xml.
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testInitWidgetInstanceRejectsUndeclaredType(): void
     {
         $session = $this->createPartialMock(Mage_Adminhtml_Model_Session::class, ['addError']);
@@ -47,9 +47,7 @@ final class InstanceControllerTest extends OpenMageTest
         self::assertNull(Mage::registry(self::REGISTRY_KEY));
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testInitWidgetInstanceAcceptsDeclaredType(): void
     {
         $session = $this->createPartialMock(Mage_Adminhtml_Model_Session::class, ['addError']);
@@ -64,9 +62,8 @@ final class InstanceControllerTest extends OpenMageTest
 
     /**
      * Without a type the Settings tab is shown so one can be picked.
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testInitWidgetInstanceAllowsMissingType(): void
     {
         $session = $this->createPartialMock(Mage_Adminhtml_Model_Session::class, ['addError']);
@@ -79,9 +76,8 @@ final class InstanceControllerTest extends OpenMageTest
 
     /**
      * The form check and the save use the same page group validation, so a malformed page group is reported, not skipped.
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testValidatePostDataRejectsMalformedPageGroup(): void
     {
         $session = $this->createPartialMock(Mage_Adminhtml_Model_Session::class, ['addError']);
@@ -93,9 +89,7 @@ final class InstanceControllerTest extends OpenMageTest
         self::assertFalse($this->validatePostData($subject, ['widget_instance' => [['page_group' => ['all_pages']]]]));
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testValidatePostDataAcceptsValidPageGroup(): void
     {
         $session = $this->createPartialMock(Mage_Adminhtml_Model_Session::class, ['addError']);

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Mage\Oauth\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Generator;
 use Mage;
@@ -29,10 +31,10 @@ final class ConsumerTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider validateDataProvider
-     * @group Model
      * @param array<string, string> $data
      */
+    #[Group('Model')]
+    #[DataProvider('validateDataProvider')]
     public function testValidate(bool|string $expected, array $data): void
     {
         self::$subject->setData($data);

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Email_Template as Subject;
 use Mage_Core_Model_Email_Transport;
@@ -55,10 +56,8 @@ final class TemplateEnvelopeSenderTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideValidReturnPath')]
+    #[Group('Model')]
     public function testSenderEmailIsPassedToThisMessageOnly(string $email): void
     {
         $this->send('1', $email, null);
@@ -68,10 +67,8 @@ final class TemplateEnvelopeSenderTest extends OpenMageTest
         self::assertNull(Zend_Mail::getDefaultTransport(), 'The envelope sender must not become the default transport of later emails');
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideValidReturnPath')]
+    #[Group('Model')]
     public function testSpecifiedReturnPathEmailIsPassedToThisMessageOnly(string $email): void
     {
         $this->send('2', 'sales@example.com', $email);
@@ -81,10 +78,8 @@ final class TemplateEnvelopeSenderTest extends OpenMageTest
         self::assertNull(Zend_Mail::getDefaultTransport());
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideInvalidReturnPathString')]
+    #[Group('Model')]
     public function testUnsafeSenderEmailIsNotPassedToSendmail(string $email): void
     {
         if ($email === '') {
@@ -97,10 +92,8 @@ final class TemplateEnvelopeSenderTest extends OpenMageTest
         self::assertNull(Zend_Mail::getDefaultTransport());
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideInvalidReturnPathString')]
+    #[Group('Model')]
     public function testUnsafeSpecifiedReturnPathEmailIsNotPassedToSendmail(string $email): void
     {
         $this->send('2', 'sales@example.com', $email);

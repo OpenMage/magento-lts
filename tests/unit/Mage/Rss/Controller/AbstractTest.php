@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Rss\Controller;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Core_Controller_Response_Http;
 use Mage_Rss_Controller_Abstract as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -22,9 +23,8 @@ final class AbstractTest extends OpenMageTest
      * The response is created with a default text/html header and setHeader() appends
      * by default, so the feed content type has to replace it. A feed served as HTML is
      * parsed by the browser, which turns the contents of a CDATA section into markup.
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testSetFeedContentTypeReplacesDefaultHtmlHeader(): void
     {
         $response = new Mage_Core_Controller_Response_Http();

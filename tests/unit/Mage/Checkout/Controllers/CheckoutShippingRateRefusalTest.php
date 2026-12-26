@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Checkout_Model_Session;
 use Mage_Checkout_Model_Type_Multishipping;
 use Mage_Checkout_Model_Type_Onepage;
@@ -31,9 +32,7 @@ final class CheckoutShippingRateRefusalTest extends OpenMageTest
 {
     private const MESSAGE = 'The shipping cost of your order has changed.';
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testOnepageSaveOrderReturnsToShippingMethodStep(): void
     {
         $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, ['save']);
@@ -69,13 +68,11 @@ final class CheckoutShippingRateRefusalTest extends OpenMageTest
         ], $result);
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testMultishippingOverviewPostReturnsToShippingStep(): void
     {
         $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, ['getPayment']);
-        $quote->method('getPayment')->willReturn($this->createMock(Mage_Sales_Model_Quote_Payment::class));
+        $quote->method('getPayment')->willReturn(self::createStub(Mage_Sales_Model_Quote_Payment::class));
         $checkout = $this->createPartialMock(Mage_Checkout_Model_Type_Multishipping::class, ['getQuote', 'createOrders']);
         $checkout->method('getQuote')->willReturn($quote);
         $checkout->method('createOrders')->willThrowException(new Mage_Sales_Model_Quote_Address_Rate_Exception(self::MESSAGE));

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Page\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Page_Model_Config as Subject;
@@ -27,9 +28,7 @@ final class ConfigTest extends OpenMageTest
         self::$subject = Mage::getModel('page/config');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetPageLayoutHandles(): void
     {
         self::assertIsArray(self::$subject->getPageLayoutHandles());

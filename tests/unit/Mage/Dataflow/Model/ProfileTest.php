@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Dataflow\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Core_Exception;
 use Mage_Dataflow_Model_Profile as Subject;
@@ -27,12 +29,12 @@ final class ProfileTest extends OpenMageTest
      * Values typed into the profile wizard reach the generated actions XML as data:
      * they can neither close their element or CDATA section nor add actions.
      *
-     * @dataProvider provideParseGuiDataData
      * @param array<string, mixed>  $profileData
      * @param array<string, string> $expectedVars var name => value of the first such var
      * @param array<string, string> $expectedMaps map name => mapped field
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideParseGuiDataData')]
     public function testParseGuiDataEscapesWizardValues(array $profileData, int $expectedActions, array $expectedVars, array $expectedMaps): void
     {
         /** @var Subject $subject */
@@ -59,10 +61,10 @@ final class ProfileTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideParseGuiDataInvalidData
      * @param array<string, mixed> $profileData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideParseGuiDataInvalidData')]
     public function testParseGuiDataRejectsValuesTheWizardDoesNotOffer(array $profileData): void
     {
         /** @var Subject $subject */
@@ -75,9 +77,8 @@ final class ProfileTest extends OpenMageTest
 
     /**
      * The wizard file name ends up in the Io adapter, so the same rules apply on save (GHSA-gc76-8qvx-h92g)
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testBeforeSaveRefusesWizardFileNameOutsidePath(): void
     {
         /** @var Subject $subject */

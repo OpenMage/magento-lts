@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Log\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Log_Model_Cron as Subject;
@@ -27,9 +28,7 @@ final class CronTest extends OpenMageTest
         self::$subject = Mage::getModel('log/cron');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLogClean(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->logClean());

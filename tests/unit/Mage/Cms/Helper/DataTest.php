@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Cms\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Cms_Helper_Data as Subject;
@@ -30,25 +31,19 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('cms/data');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetAllowedStreamWrappers(): void
     {
         self::assertIsArray(self::$subject->getAllowedStreamWrappers());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetBlockTemplateProcessor(): void
     {
         self::assertInstanceOf(Varien_Filter_Template::class, self::$subject->getBlockTemplateProcessor());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetPageTemplateProcessor(): void
     {
         self::assertInstanceOf(Varien_Filter_Template::class, self::$subject->getPageTemplateProcessor());

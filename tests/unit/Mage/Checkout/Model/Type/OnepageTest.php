@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Model\Type;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Checkout_Helper_Data;
 use Mage_Checkout_Model_Type_Onepage as Subject;
@@ -38,9 +39,9 @@ final class OnepageTest extends OpenMageTest
      * The onepage checkout must not call the deprecated Mage_Sales_Model_Quote::getCheckoutMethod()
      *
      * @param array<string, int|string> $quoteData
-     * @group Model
      */
     #[DataProvider('provideQuoteData')]
+    #[Group('Model')]
     public function testGetCheckoutMethodWithoutDeprecatedQuoteMethod(array $quoteData, string $expected): void
     {
         $customerSession = $this->getMockWithCalledMethods(Mage_Customer_Model_Session::class, [
@@ -74,10 +75,9 @@ final class OnepageTest extends OpenMageTest
 
     /**
      * A carrier error row ("Show Method if Not Applicable") is listed at the shipping method step, but cannot be selected.
-     *
-     * @group Model
      */
     #[DataProvider('provideShippingMethods')]
+    #[Group('Model')]
     public function testSaveShippingMethodAcceptsOnlyOfferedRates(string $method, bool $accepted): void
     {
         $address = new Mage_Sales_Model_Quote_Address();
@@ -103,10 +103,9 @@ final class OnepageTest extends OpenMageTest
 
     /**
      * Only "guest" and "register" can be chosen, and "guest" only where guest checkout is allowed
-     *
-     * @group Model
      */
     #[DataProvider('provideCheckoutMethods')]
+    #[Group('Model')]
     public function testSaveCheckoutMethodAcceptsOnlyGuestAndRegister(mixed $method, bool $guestAllowed, ?string $error): void
     {
         $quote = $this->createQuote(['checkout_method' => 'previous']);
@@ -130,9 +129,8 @@ final class OnepageTest extends OpenMageTest
     /**
      * Changing the checkout method requires the billing information, which was checked for the previous method,
      * to be saved again; choosing the same method again keeps it
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSaveCheckoutMethodChangeRequiresBillingAgain(): void
     {
         $quote = $this->createQuote(['checkout_method' => Subject::METHOD_GUEST, 'password_hash' => 'hash']);
@@ -158,9 +156,8 @@ final class OnepageTest extends OpenMageTest
     /**
      * The checkout session keeps one quote per website: the method each quote's billing information was saved under
      * is recorded and forgotten for that quote only
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testBillingCheckoutMethodIsRecordedPerQuote(): void
     {
         $quote = $this->createQuote(['checkout_method' => Subject::METHOD_GUEST]);
@@ -185,9 +182,8 @@ final class OnepageTest extends OpenMageTest
     /**
      * Placing the order keeps the billing record: a payment declined after the order was placed, on a hosted
      * payment page, restores the quote, and the shopper places the order again without changing anything
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSaveOrderKeepsBillingCheckoutMethod(): void
     {
         $billing = new Mage_Sales_Model_Quote_Address();
@@ -223,9 +219,9 @@ final class OnepageTest extends OpenMageTest
      *
      * @param array<string, int|string>      $quoteData
      * @param null|array<int, string>|string $billingMethod
-     * @group Model
      */
     #[DataProvider('provideValidateCheckoutMethod')]
+    #[Group('Model')]
     public function testValidateRefusesMethodNotSavedWithBilling(
         array $quoteData,
         bool $isLoggedIn,
@@ -258,10 +254,9 @@ final class OnepageTest extends OpenMageTest
 
     /**
      * The Minimum Order Amount is checked again when the order is placed, also for a logged-in customer
-     *
-     * @group Model
      */
     #[DataProvider('provideMinimumAmount')]
+    #[Group('Model')]
     public function testValidateRefusesOrderBelowMinimumAmount(bool $isLoggedIn, bool $minimumAmountReached): void
     {
         $quote = $this->createQuote(['checkout_method' => Subject::METHOD_GUEST], $minimumAmountReached);

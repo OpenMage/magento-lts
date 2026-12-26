@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\File\Validator;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Adminhtml_Helper_Catalog;
@@ -25,10 +27,9 @@ final class AvailablePathTest extends OpenMageTest
 
     /**
      * Every spelling of a protected directory is refused (GHSA-7w9h-fhg7-6v5q)
-     *
-     * @dataProvider provideProtectedSitemapPaths
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideProtectedSitemapPaths')]
     public function testRefusesProtectedSitemapPathSpellings(string $path): void
     {
         $validator = $this->createSitemapValidator();
@@ -49,10 +50,8 @@ final class AvailablePathTest extends OpenMageTest
         yield 'upper case directory' => ['/APP/etc/local.xml'];
     }
 
-    /**
-     * @dataProvider provideAvailableSitemapPaths
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideAvailableSitemapPaths')]
     public function testAcceptsSitemapPaths(string $path): void
     {
         self::assertTrue($this->createSitemapValidator()->isValid($path));
@@ -70,10 +69,9 @@ final class AvailablePathTest extends OpenMageTest
 
     /**
      * Names that PHP hands to a stream wrapper or resolves as absolute are refused (GHSA-gc76-8qvx-h92g)
-     *
-     * @dataProvider provideSchemeAndDrivePaths
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideSchemeAndDrivePaths')]
     public function testRefusesSchemesAndDriveLetters(string $path): void
     {
         $validator = $this->createImportExportValidator();
@@ -95,10 +93,8 @@ final class AvailablePathTest extends OpenMageTest
         yield 'drive letter, backslash' => ['var\\export\\C:\\x.csv'];
     }
 
-    /**
-     * @dataProvider provideAvailableImportExportPaths
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideAvailableImportExportPaths')]
     public function testAcceptsImportExportPaths(string $path): void
     {
         self::assertTrue($this->createImportExportValidator()->isValid($path));
@@ -113,9 +109,7 @@ final class AvailablePathTest extends OpenMageTest
         yield 'import subdirectory' => ['var/import/sub/dir/products.xml'];
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testRefusesTrailingParentSegment(): void
     {
         /** @var Subject $validator */

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Core_Block_Template;
@@ -39,10 +41,8 @@ final class JsQuoteEscapeTest extends OpenMageTest
         self::$subject = Mage::helper('core');
     }
 
-    /**
-     * @dataProvider provideJsQuoteEscapeData
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideJsQuoteEscapeData')]
     public function testJsQuoteEscape(string $expected, string $data, string $quote): void
     {
         self::assertSame($expected, self::$subject->jsQuoteEscape($data, $quote));
@@ -79,9 +79,7 @@ final class JsQuoteEscapeTest extends OpenMageTest
         yield 'invalid utf-8 kept' => ["\xE2\x80", "\xE2\x80", "'"];
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testJsQuoteEscapeArray(): void
     {
         self::assertSame(
@@ -91,10 +89,8 @@ final class JsQuoteEscapeTest extends OpenMageTest
         self::assertSame(['say \\"hi\\"'], self::$subject->jsQuoteEscape(['say "hi"'], '"'));
     }
 
-    /**
-     * @group Block
-     * @group Helper
-     */
+    #[Group('Block')]
+    #[Group('Helper')]
     public function testBlockJsQuoteEscapeUsesHelper(): void
     {
         $block = new Mage_Core_Block_Template();
@@ -108,9 +104,8 @@ final class JsQuoteEscapeTest extends OpenMageTest
      * surrounding script element.
      *
      * Covers every string of up to three alphabet entries, then FUZZ_CASES seeded random strings per quote.
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testJsQuoteEscapeProducesOneStringLiteral(): void
     {
         $inputs = [''];

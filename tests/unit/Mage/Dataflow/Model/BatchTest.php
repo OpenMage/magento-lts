@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Dataflow\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Catalog_Model_Convert_Adapter_Product;
@@ -73,18 +75,15 @@ final class BatchTest extends OpenMageTest
 
     /**
      * The core adapters load EAV config when constructed, so only the class check runs here
-     *
-     * @dataProvider provideCoreAdapters
-     * @group Mage_Dataflow
      */
+    #[Group('Mage_Dataflow')]
+    #[DataProvider('provideCoreAdapters')]
     public function testCoreAdaptersAreAllowed(string $adapter): void
     {
         self::assertTrue(Subject::isAdapterAllowed($adapter));
     }
 
-    /**
-     * @group Mage_Dataflow
-     */
+    #[Group('Mage_Dataflow')]
     public function testCreateAdapterConstructsAllowedAdapter(): void
     {
         self::assertInstanceOf(
@@ -93,10 +92,8 @@ final class BatchTest extends OpenMageTest
         );
     }
 
-    /**
-     * @dataProvider provideRefusedAdapters
-     * @group Mage_Dataflow
-     */
+    #[Group('Mage_Dataflow')]
+    #[DataProvider('provideRefusedAdapters')]
     public function testCreateAdapterRefusesOtherClasses(mixed $adapter): void
     {
         self::assertFalse(Subject::isAdapterAllowed($adapter));
@@ -111,9 +108,7 @@ final class BatchTest extends OpenMageTest
         self::assertFalse(BatchTestFixture::$constructed);
     }
 
-    /**
-     * @group Mage_Dataflow
-     */
+    #[Group('Mage_Dataflow')]
     public function testBeforeFinishDoesNotConstructStoredNonAdapter(): void
     {
         $batch = Mage::getModel('dataflow/batch');

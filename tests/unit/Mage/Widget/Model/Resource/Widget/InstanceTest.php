@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Widget\Model\Resource\Widget;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Core_Model_Config;
 use Mage_Core_Model_Logger;
@@ -103,10 +105,9 @@ final class InstanceTest extends OpenMageTest
     /**
      * Unexpected layout updates are reported before they are deleted, with their links and widget page rows;
      * expected ones, the widget instances and their page groups are kept, and a second run removes nothing.
-     *
-     * @dataProvider provideCleanupBatchData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideCleanupBatchData')]
     public function testDeleteUnexpectedLayoutUpdates(int $batchSize, bool $foreignKeyChecks): void
     {
         $declared   = $this->createInstance(self::DECLARED_TYPE);
@@ -182,9 +183,8 @@ final class InstanceTest extends OpenMageTest
 
     /**
      * Only linked layout updates without a widget instance whose XML the generator would not produce are reported; nothing is deleted.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testReportUnownedLayoutUpdates(): void
     {
         $foreign = '<reference name="head"><action method="addJs"><script>test.js</script></action></reference>';
@@ -222,9 +222,8 @@ final class InstanceTest extends OpenMageTest
 
     /**
      * The data upgrade logs each removal with its XML before deleting it, and logs unowned layout updates it keeps.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testDataUpgrade(): void
     {
         $messages = [];
@@ -260,10 +259,9 @@ final class InstanceTest extends OpenMageTest
      * Undeclared parameters are removed from stored widget instances, and reported with the stored value first;
      * instances of undeclared types, parameters that are not a serialized array (whatever else they unserialize to)
      * and clean instances are left alone, and a second run changes nothing.
-     *
-     * @dataProvider provideParameterCleanupBatchData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideParameterCleanupBatchData')]
     public function testRemoveUndeclaredInstanceParameters(int $batchSize): void
     {
         $dirtyParameters = ['page_size' => '5', 'customer_id' => '42', 'template' => 'reports/widget/viewed/content/viewed_list.phtml'];
@@ -311,10 +309,9 @@ final class InstanceTest extends OpenMageTest
     /**
      * Stored layout updates are rebuilt in place without undeclared parameters, and reported with their XML first;
      * their id, handle, links and widget page rows are kept, and a second run changes nothing.
-     *
-     * @dataProvider provideParameterCleanupBatchData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideParameterCleanupBatchData')]
     public function testRebuildLayoutUpdatesWithUndeclaredParameters(int $batchSize): void
     {
         $viewed = $this->createInstance(self::VIEWED_TYPE, ['page_size' => '5', 'customer_id' => '42']);
@@ -371,10 +368,9 @@ final class InstanceTest extends OpenMageTest
 
     /**
      * A layout update shared by several widget instances is checked for each of them, whatever the batch size.
-     *
-     * @dataProvider provideParameterCleanupBatchData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideParameterCleanupBatchData')]
     public function testSharedLayoutUpdatesAreCheckedForEveryOwner(int $batchSize): void
     {
         // In this order, so the owner that decides comes second for each shared layout update
@@ -418,9 +414,8 @@ final class InstanceTest extends OpenMageTest
     /**
      * Parameters that only the instance's theme declares, in its etc/widget.xml, are kept in the instance and its
      * layout updates; an instance of the same type in a theme that does not declare them loses them.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testParameterCleanupReadsEachThemeDeclarations(): void
     {
         $this->useFixtureDesign();
@@ -460,9 +455,8 @@ final class InstanceTest extends OpenMageTest
      * The 1.6.0.3 data upgrade cleans both the instance and its layout update, and logs the previous values first.
      * It removes the layout updates of instances whose type is not declared now, whose parameters cannot be checked,
      * and leaves parameters that are not a serialized array as they are.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testParametersDataUpgrade(): void
     {
         $messages = [];

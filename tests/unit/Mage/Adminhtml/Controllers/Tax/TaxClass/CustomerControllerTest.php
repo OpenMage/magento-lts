@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers\Tax\TaxClass;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Adminhtml_Model_Session;
@@ -47,10 +49,9 @@ final class CustomerControllerTest extends OpenMageTest
     /**
      * Delete acts only on the class a plain integer id names, and leaves the in-use checks to
      * the tax class resource, which refuses by throwing.
-     *
-     * @dataProvider provideDeleteData
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideDeleteData')]
     public function testDelete(string $id, ?string $classType, ?string $deleteError, bool $expectDelete, string $expectedError): void
     {
         $class = $this->createPartialMock(Mage_Tax_Model_Class::class, ['load', 'delete']);

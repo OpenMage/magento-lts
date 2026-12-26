@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Override;
 use Generator;
 use Mage;
@@ -34,9 +37,7 @@ final class SecurityTest extends OpenMageTest
         self::$subject = Mage::helper('core/security');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public static function validateAgainstBlockMethodBlacklistDataProvider(): Generator
     {
         $topmenu = new Mage_Page_Block_Html_Topmenu_Renderer();
@@ -54,13 +55,12 @@ final class SecurityTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider validateAgainstBlockMethodBlacklistDataProvider
-     * @doesNotPerformAssertions if data is correct, then NO exception is thrown, so we don't need an assertion
      * @param  string[]            $args
      * @throws Mage_Core_Exception
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
+    #[DataProvider('validateAgainstBlockMethodBlacklistDataProvider')]
+    #[DoesNotPerformAssertions]
     public function testValidateAgainstBlockMethodBlacklist(
         Mage_Core_Block_Abstract $block,
         string $method,
@@ -111,12 +111,11 @@ final class SecurityTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider forbiddenBlockMethodsDataProvider
      * @param  string[]            $args
      * @throws Mage_Core_Exception
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
+    #[DataProvider('forbiddenBlockMethodsDataProvider')]
     public function testValidateAgainstBlockMethodBlacklistThrowsException(
         Mage_Core_Block_Abstract $block,
         string $method,

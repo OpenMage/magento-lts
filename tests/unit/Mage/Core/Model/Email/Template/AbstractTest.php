@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email\Template;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage_Core_Model_Email_Template_Abstract as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\Email\Template\AbstractTrait;
@@ -26,10 +28,8 @@ final class AbstractTest extends OpenMageTest
         self::$subject = $this->createPartialMock(Subject::class, ['getType']);
     }
 
-    /**
-     * @dataProvider provideValidateFileExtension
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideValidateFileExtension')]
     public function testValidateFileExtension(bool $expectedResult, string $filePath, string $extension, bool $fileExists): void
     {
         if ($fileExists) {

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Order;
 
+use PHPUnit\Framework\Attributes\Group;
 use ArrayObject;
 use Mage_Payment_Model_Method_Abstract;
 use Mage_Core_Exception;
@@ -26,9 +27,8 @@ final class PaymentDeferredVoidTest extends OpenMageTest
     /**
      * A deferred cancellation leaves the authorization open; the void afterwards calls the gateway once, keeps the
      * order cancelled and records the void in one comment with the cancelled status.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testDeferredCancellationVoidsOnlyWhenAsked(): void
     {
         /** @var ArrayObject<int, true> $gatewayCalls */
@@ -58,9 +58,8 @@ final class PaymentDeferredVoidTest extends OpenMageTest
 
     /**
      * Without the deferral, cancel() voids the authorization at once, as before.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCancellationVoidsAtOnceByDefault(): void
     {
         /** @var ArrayObject<int, true> $gatewayCalls */
@@ -76,9 +75,8 @@ final class PaymentDeferredVoidTest extends OpenMageTest
 
     /**
      * A payment that cannot be voided online leaves nothing to void after a deferred cancellation.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testDeferredCancellationOfAnOfflinePaymentLeavesNothingToVoid(): void
     {
         /** @var ArrayObject<int, true> $gatewayCalls */
@@ -93,9 +91,8 @@ final class PaymentDeferredVoidTest extends OpenMageTest
 
     /**
      * The deferral applies to the next cancellation only.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testDeferralAppliesToOneCancellation(): void
     {
         /** @var ArrayObject<int, true> $gatewayCalls */
@@ -110,9 +107,8 @@ final class PaymentDeferredVoidTest extends OpenMageTest
 
     /**
      * After a rollback, the transaction that place() authorized is voided at the gateway, once.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testRolledBackPlacementIsVoided(): void
     {
         /** @var ArrayObject<int, string> $voids */
@@ -129,9 +125,8 @@ final class PaymentDeferredVoidTest extends OpenMageTest
 
     /**
      * A placement that failed at the gateway left nothing to void.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testFailedPlacementLeavesNothingToVoid(): void
     {
         /** @var ArrayObject<int, string> $voids */
@@ -151,9 +146,8 @@ final class PaymentDeferredVoidTest extends OpenMageTest
 
     /**
      * A payment that was not placed has nothing to void.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testUnplacedPaymentHasNothingToVoid(): void
     {
         /** @var ArrayObject<int, string> $voids */
@@ -166,9 +160,8 @@ final class PaymentDeferredVoidTest extends OpenMageTest
     /**
      * A method without a payment gateway that cannot void has nothing to void; a gateway method that cannot void the
      * placed transaction is reported, so that the admin voids or refunds it at the gateway.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testRolledBackPlacementThatCannotBeVoided(): void
     {
         /** @var ArrayObject<int, string> $voids */

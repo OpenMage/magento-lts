@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Io;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Exception;
 use Iterator;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -64,9 +66,7 @@ final class FileTest extends OpenMageTest
         return $subject;
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testWriteRelativeFileName(): void
     {
         $subject = $this->getSubject();
@@ -75,9 +75,7 @@ final class FileTest extends OpenMageTest
         self::assertSame('content', file_get_contents(self::$workingDirectory . DIRECTORY_SEPARATOR . 'legit.txt'));
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testWriteRelativeFileNameInSubFolder(): void
     {
         $subject = $this->getSubject();
@@ -88,9 +86,8 @@ final class FileTest extends OpenMageTest
 
     /**
      * Varien_Convert_Adapter_Io::save() passes pwd() . '/' . $filename
-     *
-     * @group Varien_Io
      */
+    #[Group('Varien_Io')]
     public function testWriteAbsoluteFileNameInsideWorkingDirectory(): void
     {
         $subject = $this->getSubject();
@@ -101,9 +98,7 @@ final class FileTest extends OpenMageTest
         self::assertSame('content', file_get_contents($fileName));
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testWriteFromSourceFileInsideWorkingDirectory(): void
     {
         $subject = $this->getSubject();
@@ -115,9 +110,7 @@ final class FileTest extends OpenMageTest
         self::assertSame('content', file_get_contents(self::$workingDirectory . DIRECTORY_SEPARATOR . 'copied.txt'));
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testWriteRejectsParentTraversal(): void
     {
         $subject = $this->getSubject();
@@ -128,9 +121,7 @@ final class FileTest extends OpenMageTest
         $subject->write('../escaped.txt', 'content');
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testWriteRejectsNullByte(): void
     {
         $subject = $this->getSubject();
@@ -143,9 +134,8 @@ final class FileTest extends OpenMageTest
 
     /**
      * The sibling directory shares a prefix with the working directory
-     *
-     * @group Varien_Io
      */
+    #[Group('Varien_Io')]
     public function testWriteRejectsAbsolutePathInPrefixedSiblingDirectory(): void
     {
         $subject = $this->getSubject();
@@ -158,9 +148,8 @@ final class FileTest extends OpenMageTest
 
     /**
      * GHSA-57qq-p497-7grq: an absolute path planted a PHP payload below the application root
-     *
-     * @group Varien_Io
      */
+    #[Group('Varien_Io')]
     public function testWriteRejectsAbsolutePathOutsideWorkingDirectory(): void
     {
         $subject = $this->getSubject();
@@ -171,9 +160,7 @@ final class FileTest extends OpenMageTest
         $subject->write(dirname(self::$workingDirectory, 2) . DIRECTORY_SEPARATOR . 'shell.jpg', 'content');
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testWriteRejectsAbsolutePathBelowApplicationRoot(): void
     {
         $subject = $this->getSubject();
@@ -187,9 +174,8 @@ final class FileTest extends OpenMageTest
     /**
      * Callers that never open() a working directory asked for no boundary, so write()
      * keeps its previous behaviour for them.
-     *
-     * @group Varien_Io
      */
+    #[Group('Varien_Io')]
     public function testWriteWithoutWorkingDirectoryIsNotConfined(): void
     {
         $subject = new Subject();
@@ -202,9 +188,8 @@ final class FileTest extends OpenMageTest
     /**
      * A symlink below the working directory (e.g. media or var on shared storage) is
      * the merchant's own layout and stays writable.
-     *
-     * @group Varien_Io
      */
+    #[Group('Varien_Io')]
     public function testWriteThroughSymlinkBelowWorkingDirectory(): void
     {
         $link = self::$workingDirectory . DIRECTORY_SEPARATOR . 'linked';
@@ -219,9 +204,7 @@ final class FileTest extends OpenMageTest
         self::assertSame('content', file_get_contents(self::$siblingDirectory . DIRECTORY_SEPARATOR . 'through-link.txt'));
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testWriteAcceptsDotSegmentsInsideWorkingDirectory(): void
     {
         $subject = $this->getSubject();
@@ -232,9 +215,8 @@ final class FileTest extends OpenMageTest
 
     /**
      * GHSA-gc76-8qvx-h92g: a file:// name passed the lexical check as a relative name
-     *
-     * @group Varien_Io
      */
+    #[Group('Varien_Io')]
     public function testWriteRejectsStreamWrapper(): void
     {
         $subject = $this->getSubject();
@@ -250,9 +232,7 @@ final class FileTest extends OpenMageTest
         self::assertFileDoesNotExist($fileName);
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testWriteContentWritesTheString(): void
     {
         $subject = $this->getSubject();
@@ -264,9 +244,8 @@ final class FileTest extends OpenMageTest
 
     /**
      * A string that names a readable file is written as it is; write() would copy that file
-     *
-     * @group Varien_Io
      */
+    #[Group('Varien_Io')]
     public function testWriteContentDoesNotCopyFileNamedByContent(): void
     {
         $subject = $this->getSubject();
@@ -291,10 +270,8 @@ final class FileTest extends OpenMageTest
         yield 'stream wrapper' => ['file://{sibling}/wrapper.txt'];
     }
 
-    /**
-     * @dataProvider provideWriteContentRejectsFileName
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
+    #[DataProvider('provideWriteContentRejectsFileName')]
     public function testWriteContentRejectsFileName(string $fileName): void
     {
         $subject = $this->getSubject();
@@ -305,9 +282,7 @@ final class FileTest extends OpenMageTest
         $subject->writeContent(str_replace('{sibling}', self::$siblingDirectory, $fileName), 'content');
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testReadRelativeAndAbsoluteFileNameInsideWorkingDirectory(): void
     {
         file_put_contents(self::$workingDirectory . DIRECTORY_SEPARATOR . 'sub' . DIRECTORY_SEPARATOR . 'readable.txt', 'content');
@@ -319,10 +294,9 @@ final class FileTest extends OpenMageTest
 
     /**
      * GHSA-gc76-8qvx-h92g: read() resolved absolute names, URLs and stream wrappers anywhere
-     *
-     * @dataProvider provideReadOutsideWorkingDirectory
-     * @group Varien_Io
      */
+    #[Group('Varien_Io')]
+    #[DataProvider('provideReadOutsideWorkingDirectory')]
     public function testReadRejectsFileOutsideWorkingDirectory(string $prefix, string $suffix): void
     {
         file_put_contents(self::$siblingDirectory . DIRECTORY_SEPARATOR . 'secret.txt', 'secret');
@@ -344,9 +318,7 @@ final class FileTest extends OpenMageTest
         yield 'php filter' => ['php://filter/resource=', ''];
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testReadRejectsParentTraversal(): void
     {
         file_put_contents(self::$siblingDirectory . DIRECTORY_SEPARATOR . 'secret.txt', 'secret');
@@ -360,9 +332,8 @@ final class FileTest extends OpenMageTest
 
     /**
      * The destination of read() is the caller's own choice and is not confined
-     *
-     * @group Varien_Io
      */
+    #[Group('Varien_Io')]
     public function testReadCopiesToDestinationOutsideWorkingDirectory(): void
     {
         file_put_contents(self::$workingDirectory . DIRECTORY_SEPARATOR . 'source-for-copy.txt', 'content');
@@ -373,9 +344,7 @@ final class FileTest extends OpenMageTest
         self::assertSame('content', file_get_contents($destination));
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testReadWithoutWorkingDirectoryIsNotConfined(): void
     {
         $fileName = self::$siblingDirectory . DIRECTORY_SEPARATOR . 'unconfined.txt';
@@ -384,9 +353,7 @@ final class FileTest extends OpenMageTest
         self::assertSame('content', (new Subject())->read($fileName));
     }
 
-    /**
-     * @group Varien_Io
-     */
+    #[Group('Varien_Io')]
     public function testStreamWriteCsvDelimiter(): void
     {
         $subject = $this->getSubject();

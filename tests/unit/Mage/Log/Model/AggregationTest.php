@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Log\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Override;
 use Mage;
 use Mage_Log_Model_Aggregation as Subject;
@@ -27,10 +29,8 @@ final class AggregationTest extends OpenMageTest
         self::$subject = Mage::getModel('log/aggregation');
     }
 
-    /**
-     * @group Model
-     * @doesNotPerformAssertions
-     */
+    #[Group('Model')]
+    #[DoesNotPerformAssertions]
     public function testRun(): void
     {
         self::$subject->run();

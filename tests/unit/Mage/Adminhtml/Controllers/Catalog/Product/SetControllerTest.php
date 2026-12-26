@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers\Catalog\Product;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Adminhtml_Catalog_Product_SetController as Subject;
 use Mage_Adminhtml_Model_Session;
@@ -31,10 +33,8 @@ final class SetControllerTest extends OpenMageTest
 
     private const CATEGORY_TYPE = 3;
 
-    /**
-     * @dataProvider provideInitAttributeSetData
-     * @group Controller
-     */
+    #[Group('Controller')]
+    #[DataProvider('provideInitAttributeSetData')]
     public function testInitAttributeSet(mixed $setId, ?int $entityTypeId, bool $expected): void
     {
         $subject = $this->createSubject([]);
@@ -65,11 +65,11 @@ final class SetControllerTest extends OpenMageTest
     /**
      * Set 9 has groups 10 and 11 and attribute assignments 500 and 501; product attributes are 100 and 101.
      *
-     * @dataProvider provideFilterAttributeSetData
      * @param array<string, mixed>      $data
      * @param null|array<string, mixed> $expected null when the data is refused
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideFilterAttributeSetData')]
     public function testFilterAttributeSetData(array $data, ?array $expected): void
     {
         $subject = $this->createSubject([]);
@@ -117,10 +117,9 @@ final class SetControllerTest extends OpenMageTest
 
     /**
      * Neither the default set nor a set of another entity type is deleted.
-     *
-     * @dataProvider provideDeleteRefusedData
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideDeleteRefusedData')]
     public function testDeleteRefused(int $entityTypeId): void
     {
         $attributeSet = $this->createPartialMock(Mage_Eav_Model_Entity_Attribute_Set::class, ['delete']);

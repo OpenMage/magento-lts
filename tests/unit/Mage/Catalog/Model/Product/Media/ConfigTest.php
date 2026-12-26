@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Media;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Catalog_Model_Product_Media_Config as Subject;
@@ -44,10 +46,8 @@ final class ConfigTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideIsValidFileData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideIsValidFileData')]
     public function testIsValidFile(mixed $file, bool $expected): void
     {
         self::assertSame($expected, self::$subject->isValidFile($file));
@@ -74,9 +74,7 @@ final class ConfigTest extends OpenMageTest
         yield 'array' => [['/c/a/x.png'], false];
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testIsPathInsideDirectory(): void
     {
         $this->root = sys_get_temp_dir() . DS . 'openmage-media-config-' . bin2hex(random_bytes(6));

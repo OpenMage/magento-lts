@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Sales\Order\Invoice\Create;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Admin_Model_Session;
 use Mage_Adminhtml_Block_Sales_Order_Invoice_Create_Form as Subject;
@@ -46,10 +48,9 @@ final class FormTest extends OpenMageTest
 
     /**
      * The Create Shipment option needs the Ship permission, unless the order ships with its invoice.
-     *
-     * @dataProvider provideCanCreateShipmentData
-     * @group Block
      */
+    #[Group('Block')]
+    #[DataProvider('provideCanCreateShipmentData')]
     public function testCanCreateShipment(bool $mayShip, bool $forcedShipment, float $qtyToShip, bool $expected): void
     {
         $session = $this->createPartialMock(Mage_Admin_Model_Session::class, ['isAllowed']);

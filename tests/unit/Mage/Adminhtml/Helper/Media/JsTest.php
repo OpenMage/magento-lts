@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Helper\Media;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Adminhtml_Helper_Media_Js as Subject;
@@ -27,9 +28,7 @@ final class JsTest extends OpenMageTest
         self::$subject = Mage::helper('adminhtml/media_js');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testDecodeGridSerializedInput(): void
     {
         self::assertIsString(self::$subject->getTranslatorScript());

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Adminhtml_TagController as Subject;
@@ -38,10 +40,8 @@ final class TagControllerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideRequestedStoreIdData
-     * @group Controller
-     */
+    #[Group('Controller')]
+    #[DataProvider('provideRequestedStoreIdData')]
     public function testGetRequestedStoreId(mixed $store, null|false|int $expected): void
     {
         $subject = $this->createSubject($store === null ? [] : ['store' => $store]);
@@ -68,9 +68,7 @@ final class TagControllerTest extends OpenMageTest
         yield 'array' => [['1'], false];
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testInitTagRefusesStoreThatIsNotAStoreId(): void
     {
         $subject = $this->createSubject(['store' => '1 AND 1=0', 'tag_id' => '5']);
@@ -79,9 +77,7 @@ final class TagControllerTest extends OpenMageTest
         self::assertNull(Mage::registry('current_tag'));
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testInitTagUsesResolvedStoreId(): void
     {
         $subject = $this->createSubject(['store' => '02']);

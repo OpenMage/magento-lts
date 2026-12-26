@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Newsletter\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Core_Exception;
@@ -36,10 +38,10 @@ final class TemplateTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideValidateData
      * @phpstan-param ValidateData $data
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideValidateData')]
     public function testValidate(?string $expected, array $data): void
     {
         self::$subject->setData($data);
@@ -54,26 +56,20 @@ final class TemplateTest extends OpenMageTest
         self::$subject->validate();
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLoadByCode(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->loadByCode('test_code'));
     }
 
-    /**
-     * @group Model
-     */
     #[IgnoreDeprecations]
+    #[Group('Model')]
     public function testIsValidForSend(): void
     {
         self::assertIsBool(self::$subject->isValidForSend());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetProcessedTemplate(): void
     {
         self::assertIsString(self::$subject->getProcessedTemplate(['key' => 'value']));

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Tag\Block\Product;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Catalog_Model_Product;
 use Mage_Core_Model_Session;
@@ -44,9 +45,8 @@ final class ListTest extends OpenMageTest
     /**
      * The "Add Your Tags" form URL carries the session form key, which the tag controller requires, in its path,
      * where a form submitted with GET keeps it
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetFormActionCarriesFormKeyInPath(): void
     {
         $product = $this->createProduct(42);

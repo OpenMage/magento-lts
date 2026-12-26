@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\SalesRule\Model\Rule\Condition;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Sales_Model_Quote;
 use Mage_Sales_Model_Quote_Address;
@@ -25,9 +26,8 @@ final class AddressTest extends OpenMageTest
 
     /**
      * A payment method condition follows a change of the quote's payment method on the same address object
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testPaymentMethodIsReadFromTheQuoteOnEveryValidation(): void
     {
         /** @var Subject $subject */
@@ -52,9 +52,8 @@ final class AddressTest extends OpenMageTest
 
     /**
      * A payment method set on the address itself still takes precedence over the quote payment
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testPaymentMethodOfTheAddressTakesPrecedence(): void
     {
         /** @var Subject $subject */

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\File\Validator;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Core_Model_File_Validator_AvailablePath as Subject;
@@ -20,10 +22,9 @@ final class AvailablePathExtensionTest extends OpenMageTest
 {
     /**
      * A protected extension before the final one is refused whatever its case (GHSA-4fxg-469f-r6fc)
-     *
-     * @dataProvider provideProtectedDoubleExtensionPaths
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideProtectedDoubleExtensionPaths')]
     public function testRefusesProtectedInnerExtension(string $path): void
     {
         self::assertFalse($this->createValidator()->isValid($path));
@@ -39,9 +40,7 @@ final class AvailablePathExtensionTest extends OpenMageTest
         yield 'phar' => ['/sitemap/sitemap.Phar.xml'];
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAcceptsAvailablePath(): void
     {
         self::assertTrue($this->createValidator()->isValid('/sitemap/sitemap.xml'));

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Generator;
 use Mage;
 use Mage_Catalog_Model_Product;
@@ -85,9 +86,8 @@ final class PaymentFailedEmailTest extends OpenMageTest
 
     /**
      * The default template escapes its text variables itself, whatever the code that sends it passes
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testDefaultTemplateEscapesTextVariables(): void
     {
         $template = Mage::getModel('core/email_template');
@@ -116,10 +116,9 @@ final class PaymentFailedEmailTest extends OpenMageTest
     /**
      * The helper passes the text variables escaped, which also protects a custom template that prints them with
      * {{var}}, and the default template, which escapes them again, prints them once escaped
-     *
-     * @group Helper
      */
     #[DataProvider('provideTemplateText')]
+    #[Group('Helper')]
     public function testHelperSendsTextVariablesEscaped(?string $templateText): void
     {
         PaymentFailedEmailTemplateFixture::$templateText = $templateText;
@@ -137,10 +136,9 @@ final class PaymentFailedEmailTest extends OpenMageTest
     /**
      * Escaping turns invalid UTF-8 into an empty string, so it is replaced first: a failure reason from a gateway
      * that answers in another encoding still reaches the store owner
-     *
-     * @group Helper
      */
     #[DataProvider('provideTemplateText')]
+    #[Group('Helper')]
     public function testHelperKeepsTextWithInvalidUtf8(?string $templateText): void
     {
         PaymentFailedEmailTemplateFixture::$templateText = $templateText;

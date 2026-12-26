@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Cms\Block\Widget\Page;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage_Cms_Block_Widget_Page_Link as Subject;
 use Mage_Core_Model_Store_Exception;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -28,10 +30,8 @@ final class LinkTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @dataProvider provideGetHrefData
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideGetHrefData')]
     public function testGetHref(string $expectedResult, array $data): void
     {
         self::$subject->setData($data);
@@ -41,10 +41,10 @@ final class LinkTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideGetTitleData
-     * @group Block
      * @throws Mage_Core_Model_Store_Exception
      */
+    #[Group('Block')]
+    #[DataProvider('provideGetTitleData')]
     public function testGetTitle(string $expectedResult, array $data): void
     {
         self::$subject->setData($data);
@@ -54,10 +54,10 @@ final class LinkTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideGetAnchorTextData
-     * @group Block
      * @throws Mage_Core_Model_Store_Exception
      */
+    #[Group('Block')]
+    #[DataProvider('provideGetAnchorTextData')]
     public function testGetAnchorText(null|bool|string $expectedResult, array $data): void
     {
         self::$subject->setData($data);

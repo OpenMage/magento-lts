@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Eav\Model\Entity;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage_Eav_Exception;
 use Mage_Eav_Model_Entity_Attribute as Subject;
@@ -25,10 +27,8 @@ final class AttributeTest extends OpenMageTest
 {
     use AttributeTrait;
 
-    /**
-     * @dataProvider provideInvalidCode
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideInvalidCode')]
     public function testBeforeSaveRejectsInvalidNewCode(mixed $code): void
     {
         $subject = new Subject();
@@ -38,10 +38,8 @@ final class AttributeTest extends OpenMageTest
         $this->callBeforeSave($subject);
     }
 
-    /**
-     * @dataProvider provideInvalidCode
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideInvalidCode')]
     public function testBeforeSaveRejectsInvalidChangedCode(mixed $code): void
     {
         $subject = new Subject(['attribute_id' => 135, 'attribute_code' => 'stored_code']);
@@ -70,10 +68,9 @@ final class AttributeTest extends OpenMageTest
 
     /**
      * Identifier codes, including uppercase ones the admin and API do not offer, still save
-     *
-     * @dataProvider provideValidCode
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideValidCode')]
     public function testBeforeSaveAcceptsValidNewCode(string $code): void
     {
         $subject = new Subject();
@@ -93,9 +90,8 @@ final class AttributeTest extends OpenMageTest
 
     /**
      * An attribute stored with a code outside the format keeps saving while its code is unchanged
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testBeforeSaveKeepsStoredLegacyCode(): void
     {
         $subject = new Subject(['attribute_id' => 135, 'attribute_code' => 'legacy-code']);

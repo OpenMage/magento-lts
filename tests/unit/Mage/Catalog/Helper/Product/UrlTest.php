@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Helper\Product;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Catalog_Helper_Product_Url as Subject;
@@ -32,42 +33,30 @@ final class UrlTest extends OpenMageTest
         self::$subject = Mage::helper('catalog/product_url');
     }
 
-    /**
-     * @covers Mage_Catalog_Helper_Product_Url::getConvertTable()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetConvertTable(): void
     {
         $result = self::$subject->getConvertTable();
         self::assertCount(317, $result);
     }
 
-    /**
-     * @covers Mage_Catalog_Helper_Product_Url::getConvertTableCustom()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetConvertTableCustom(): void
     {
         $result = self::$subject->getConvertTableCustom();
         self::assertCount(0, $result);
     }
 
-    /**
-     * @covers Mage_Catalog_Helper_Product_Url::getConvertTableShort()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetConvertTableShort(): void
     {
         $result = self::$subject->getConvertTableShort();
         self::assertCount(4, $result);
     }
 
-    /**
-     * @covers Mage_Catalog_Helper_Product_Url::format()
-     * @group Helper
-     */
     #[IgnoreDeprecations]
     #[DataProvider('provideFormat')]
+    #[Group('Helper')]
     public function testFormat(string $expectedResult, ?string $string): void
     {
         self::assertSame($expectedResult, self::$subject->format($string));

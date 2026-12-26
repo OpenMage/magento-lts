@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Model\Resource;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Admin_Model_Resource_Block as Subject;
@@ -21,10 +23,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class BlockDisallowedTypeTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideIsBlockTypeDisallowed
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideIsBlockTypeDisallowed')]
     public function testIsBlockTypeDisallowed(bool $expected, string $type): void
     {
         /** @var Subject $subject */

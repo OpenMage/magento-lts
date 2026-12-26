@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Block\Product\View\Options\Type;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Catalog_Block_Product_View_Options_Type_Date as Subject;
@@ -33,10 +35,8 @@ final class DateTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideDateFieldsOrder
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideDateFieldsOrder')]
     public function testGetDropDownsDateHtml(string $fieldsOrder, string $expected): void
     {
         $dateType = $this->createPartialMock(Mage_Catalog_Model_Product_Option_Type_Date::class, ['getConfigData']);

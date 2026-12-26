@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Oauth\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Oauth_Helper_Data as Subject;
@@ -31,10 +33,8 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('oauth/data');
     }
 
-    /**
-     * @dataProvider isCallbackUrlWhitelistedDataProvider
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('isCallbackUrlWhitelistedDataProvider')]
     public function testIsCallbackUrlWhitelisted(bool $expected, string $callbackUrl, string $registeredCallbackUrl): void
     {
         self::assertSame($expected, self::$subject->isCallbackUrlWhitelisted($callbackUrl, $registeredCallbackUrl));

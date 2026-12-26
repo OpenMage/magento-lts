@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Payment\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Payment_Model_Info as Subject;
 use Mage_Payment_Model_Method_Checkmo;
@@ -29,9 +31,8 @@ final class InfoTest extends OpenMageTest
 
     /**
      * The method instance is cached for the payment's method.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testMethodInstanceIsCachedForTheMethod(): void
     {
         $subject = new Subject();
@@ -46,9 +47,8 @@ final class InfoTest extends OpenMageTest
     /**
      * After the method changed, however it was changed, the instance of the new method is returned, not the one
      * cached for the previous method.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testMethodInstanceFollowsAChangeOfTheMethod(): void
     {
         $subject = new Subject();
@@ -67,9 +67,8 @@ final class InfoTest extends OpenMageTest
 
     /**
      * An instance set from outside is the caller's choice and is kept.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testMethodInstanceSetFromOutsideIsKept(): void
     {
         $instance = new Mage_Payment_Model_Method_Purchaseorder();
@@ -81,9 +80,8 @@ final class InfoTest extends OpenMageTest
 
     /**
      * A payment whose method was cleared keeps the instance it has.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testMethodInstanceIsKeptWithoutAMethod(): void
     {
         $subject = new Subject();
@@ -99,9 +97,8 @@ final class InfoTest extends OpenMageTest
     /**
      * An order payment of a method that is no longer installed keeps its display-only instance, which reports the
      * payment's method as its code.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testUnavailableMethodOfAnOrderPaymentIsKept(): void
     {
         $payment = new Mage_Sales_Model_Order_Payment();
@@ -121,9 +118,8 @@ final class InfoTest extends OpenMageTest
 
     /**
      * An order payment drops an instance cached for another method as well.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testOrderPaymentMethodInstanceFollowsAChangeOfTheMethod(): void
     {
         $payment = new Mage_Sales_Model_Order_Payment();
@@ -149,10 +145,10 @@ final class InfoTest extends OpenMageTest
      * The configured model of a payment method need not extend the abstract method class: a model that implements
      * the method API on another base class is cached, and dropped after a change of the method, like any other.
      *
-     * @dataProvider provideDuckTypedMethodModelData
      * @param class-string<Subject> $paymentClass
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideDuckTypedMethodModelData')]
     public function testMethodModelThatDoesNotExtendTheAbstractMethodIsCached(string $paymentClass): void
     {
         $code = 'duck_typed_test_method';

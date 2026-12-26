@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Api2\Product;
 
+use PHPUnit\Framework\Attributes\Group;
 use Generator;
 use Mage;
 use Mage_Api2_Exception;
@@ -61,9 +62,9 @@ final class RestTest extends OpenMageTest
      * reading any product at the admin scope
      *
      * @param list<int> $productWebsiteIds
-     * @group Model
      */
     #[DataProvider('provideGetProductData')]
+    #[Group('Model')]
     public function testGetProductWebsiteCheck(string $userType, int $storeId, int $storeWebsiteId, array $productWebsiteIds, bool $expectFound): void
     {
         $subject = $this->createSubject($userType, $this->createStore($storeId, $storeWebsiteId));
@@ -113,9 +114,8 @@ final class RestTest extends OpenMageTest
 
     /**
      * The customer and guest product list must not run at the admin scope, which has no website filter
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testRetrieveCollectionRefusesAdminScope(): void
     {
         $this->useProductCollectionStub();
@@ -137,9 +137,8 @@ final class RestTest extends OpenMageTest
     /**
      * The customer and guest product list reads status, visibility and attribute values at the requested store
      * view, not at the admin scope the API runs in
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testRetrieveCollectionUsesStoreScope(): void
     {
         $this->useProductCollectionStub();

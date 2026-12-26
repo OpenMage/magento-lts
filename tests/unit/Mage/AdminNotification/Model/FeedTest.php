@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\AdminNotification\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_AdminNotification_Model_Feed as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -25,33 +26,25 @@ final class FeedTest extends OpenMageTest
         self::$subject = Mage::getModel('adminnotification/feed');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetFeedUrl(): void
     {
         self::assertIsString(self::$subject->getFeedUrl());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCheckUpdate(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->checkUpdate());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetFeedData(): void
     {
         self::assertInstanceOf(SimpleXMLElement::class, self::$subject->getFeedData());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetFeedXml(): void
     {
         self::assertInstanceOf(SimpleXMLElement::class, self::$subject->getFeedXml());

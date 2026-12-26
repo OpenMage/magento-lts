@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Catalog\Form\Renderer\Fieldset;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage_Adminhtml_Block_Catalog_Form_Renderer_Fieldset_Element as Subject;
 use Mage_Catalog_Model_Product;
 use Mage_Catalog_Model_Resource_Eav_Attribute;
@@ -21,11 +23,8 @@ final class ElementTest extends OpenMageTest
 {
     use ElementTrait;
 
-    /**
-     * @covers Mage_Adminhtml_Block_Catalog_Form_Renderer_Fieldset_Element::isGlobalAttributeOnStoreScope()
-     * @dataProvider provideIsGlobalAttributeOnStoreScopeData
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideIsGlobalAttributeOnStoreScopeData')]
     public function testIsGlobalAttributeOnStoreScope(
         bool $expectedResult,
         Mage_Catalog_Model_Resource_Eav_Attribute $attribute,

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Catalog_Helper_Category as Subject;
@@ -27,9 +28,7 @@ final class CategoryTest extends OpenMageTest
         self::$subject = Mage::helper('catalog/category');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanUseCanonicalTag(): void
     {
         self::assertIsBool(self::$subject->canUseCanonicalTag());

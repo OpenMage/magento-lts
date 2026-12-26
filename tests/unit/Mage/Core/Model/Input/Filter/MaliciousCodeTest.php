@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Input\Filter;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Core_Model_Input_Filter_MaliciousCode as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -24,10 +26,9 @@ final class MaliciousCodeTest extends OpenMageTest
      * The regular expressions are only a first pass; filter() always finishes with HTMLPurifier,
      * which is what actually guarantees no event handler survives. GHSA-5656-5m7v-f3q9 reported
      * shapes that slip past the expressions alone, so lock in that the complete filter removes them.
-     *
-     * @dataProvider provideEventHandlerPayloads
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideEventHandlerPayloads')]
     public function testFilterRemovesEventHandlers(string $input): void
     {
         /** @var Subject $subject */

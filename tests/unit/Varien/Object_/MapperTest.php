@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Object_;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Varien\Object_\MapperTrait;
@@ -30,10 +32,8 @@ final class MapperTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @dataProvider provideAccumulateByMapData
-     * @group Varien_Object
-     */
+    #[Group('Varien_Object')]
+    #[DataProvider('provideAccumulateByMapData')]
     public function testAccumulateByMap($expectedResult, $source, $target, array $map, array $defaults = []): void
     {
         $result = self::$subject::accumulateByMap($source, $target, $map, $defaults);

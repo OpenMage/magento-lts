@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Core_Helper_Hint as Subject;
@@ -27,19 +28,13 @@ final class HintTest extends OpenMageTest
         self::$subject = Mage::helper('core/hint');
     }
 
-    /**
-     * @covers Mage_Core_Helper_Hint::getAvailableHints()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetAvailableHints(): void
     {
         self::assertSame([], self::$subject->getAvailableHints());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Hint::getHintByCode()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetHintByCode(): void
     {
         self::assertNull(self::$subject->getHintByCode('test'));

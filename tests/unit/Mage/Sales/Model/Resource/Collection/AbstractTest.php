@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Resource\Collection;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Core_Exception;
 use Mage_Sales_Model_Resource_Order_Collection;
@@ -22,10 +24,8 @@ final class AbstractTest extends OpenMageTest
 {
     use AbstractTrait;
 
-    /**
-     * @dataProvider provideAttributeToFieldData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideAttributeToFieldData')]
     public function testAttributeToField(string $expected, mixed $attribute): void
     {
         self::assertSame($expected, $this->attributeToField($attribute));
@@ -33,10 +33,9 @@ final class AbstractTest extends OpenMageTest
 
     /**
      * The exception names what was given, so the caller can be found
-     *
-     * @dataProvider provideAttributeToFieldExceptionData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideAttributeToFieldExceptionData')]
     public function testAttributeToFieldException(string $expectedMessage, mixed $attribute): void
     {
         $this->expectException(Mage_Core_Exception::class);

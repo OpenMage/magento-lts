@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Payment\Block;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Payment_Block_Info as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -23,10 +25,9 @@ final class InfoTest extends OpenMageTest
     /**
      * Mage_Sales_Model_Order_Pdf_Abstract::insertOrder() splits the payment PDF output at
      * {{pdf_row_separator}} and draws each row as plain text, in whichever area the PDF is rendered
-     *
-     * @dataProvider provideToPdfArea
-     * @group Block
      */
+    #[Group('Block')]
+    #[DataProvider('provideToPdfArea')]
     public function testToPdfReturnsPlainTextRows(string $area): void
     {
         $subject = new Subject();

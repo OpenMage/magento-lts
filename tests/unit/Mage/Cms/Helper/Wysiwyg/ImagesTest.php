@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Cms\Helper\Wysiwyg;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Cms_Helper_Wysiwyg_Images as Subject;
@@ -31,50 +33,38 @@ final class ImagesTest extends OpenMageTest
         self::$subject = Mage::helper('cms/wysiwyg_images');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetCurrentPath(): void
     {
         self::assertIsString(self::$subject->getCurrentPath());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetCurrentUrl(): void
     {
         self::assertIsString(self::$subject->getCurrentUrl());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetStorage(): void
     {
         self::assertInstanceOf(Mage_Cms_Model_Wysiwyg_Images_Storage::class, self::$subject->getStorage());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIdEncode(): void
     {
         self::assertIsString(self::$subject->idEncode(self::getTestString()));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIdDecode(): void
     {
         self::assertIsString(self::$subject->idDecode(self::getTestString()));
     }
 
-    /**
-     * @dataProvider provideGetShortFilename
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideGetShortFilename')]
     public function testGetShortFilename(string $expectedResult, string $filename, int $maxLength): void
     {
         self::assertSame($expectedResult, self::$subject->getShortFilename($filename, $maxLength));

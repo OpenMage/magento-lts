@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Db\Adapter\Pdo;
 
+use PHPUnit\Framework\Attributes\Group;
 use Pdo\Mysql;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -38,9 +39,7 @@ final class MysqlTest extends TestCase
         $constructor->invoke(self::createStub(Varien_Db_Adapter_Pdo_Mysql::class), $config);
     }
 
-    /**
-     * @group Varien_Db
-     */
+    #[Group('Varien_Db')]
     public function testGetHostInfoWithUnixSocket(): void
     {
         $fakeSocket = '/var/run/mysqld/mysqld.sock';
@@ -52,9 +51,7 @@ final class MysqlTest extends TestCase
         self::assertNull($hostInfo->getPort());
     }
 
-    /**
-     * @group Varien_Db
-     */
+    #[Group('Varien_Db')]
     public function testGetHostInfoWithIpv4Address(): void
     {
         $hostInfo = $this->getHostInfo('192.168.1.1:3306');
@@ -65,9 +62,7 @@ final class MysqlTest extends TestCase
         self::assertNull($hostInfo->getUnixSocket());
     }
 
-    /**
-     * @group Varien_Db
-     */
+    #[Group('Varien_Db')]
     public function testGetHostInfoWithIpv4AddressWithoutPort(): void
     {
         $hostInfo = $this->getHostInfo('192.168.1.1');
@@ -78,9 +73,7 @@ final class MysqlTest extends TestCase
         self::assertNull($hostInfo->getUnixSocket());
     }
 
-    /**
-     * @group Varien_Db
-     */
+    #[Group('Varien_Db')]
     public function testGetHostInfoWithHostname(): void
     {
         $hostInfo = $this->getHostInfo('db.example.com:3306');
@@ -91,9 +84,7 @@ final class MysqlTest extends TestCase
         self::assertNull($hostInfo->getUnixSocket());
     }
 
-    /**
-     * @group Varien_Db
-     */
+    #[Group('Varien_Db')]
     public function testGetHostInfoWithHostnameWithoutPort(): void
     {
         $hostInfo = $this->getHostInfo('db.example.com');
@@ -104,9 +95,7 @@ final class MysqlTest extends TestCase
         self::assertNull($hostInfo->getUnixSocket());
     }
 
-    /**
-     * @group Varien_Db
-     */
+    #[Group('Varien_Db')]
     public function testGetHostInfoWithIpv6Address(): void
     {
         $hostInfo = $this->getHostInfo('[2001:db8::1]:3306');
@@ -117,9 +106,7 @@ final class MysqlTest extends TestCase
         self::assertNull($hostInfo->getUnixSocket());
     }
 
-    /**
-     * @group Varien_Db
-     */
+    #[Group('Varien_Db')]
     public function testGetHostInfoWithIpv6AddressWithoutPort(): void
     {
         $hostInfo = $this->getHostInfo('2001:db8::1');
@@ -130,9 +117,7 @@ final class MysqlTest extends TestCase
         self::assertNull($hostInfo->getUnixSocket());
     }
 
-    /**
-     * @group Varien_Db
-     */
+    #[Group('Varien_Db')]
     public function testGetHostInfoWithIpv6AddressWithZoneId(): void
     {
         $hostInfo = $this->getHostInfo('[fe80::1%eth0]:3306');
@@ -143,9 +128,7 @@ final class MysqlTest extends TestCase
         self::assertNull($hostInfo->getUnixSocket());
     }
 
-    /**
-     * @group Varien_Db
-     */
+    #[Group('Varien_Db')]
     public function testGetHostInfoWithIpv6AddressWithZoneIdWithoutPort(): void
     {
         $hostInfo = $this->getHostInfo('fe80::1%eth0');
@@ -161,9 +144,8 @@ final class MysqlTest extends TestCase
      *
      * This test verifies that the logic for checking the PDO\MYSQL namespace
      * is correct and will work in both current PHP versions and PHP 8.5+.
-     *
-     * @group Varien_Db
      */
+    #[Group('Varien_Db')]
     public function testPdoMysqlNamespaceCompatibility(): void
     {
         // In PHP < 8.5, PDO\MYSQL class should not exist

@@ -92,10 +92,6 @@ class Mage_Cron_Model_Schedule extends Mage_Core_Model_Abstract
             $time = Carbon::parse($time)->getTimestamp();
         }
 
-        if ($time === false) {
-            $time = null;
-        }
-
         $date = getdate(Mage::getSingleton('core/date')->timestamp($time));
 
         $match = $this->matchCronExpression($exprArr[0], $date['minutes'])

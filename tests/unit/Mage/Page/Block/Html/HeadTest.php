@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Page\Block\Html;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage_Page_Block_Html_Head as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -27,43 +28,33 @@ final class HeadTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testAddCss(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->addCss('test'));
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testAddJs(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->addJs('test'));
     }
 
-    /**
-     * @group Block
-     */
     #[IgnoreDeprecations]
+    #[Group('Block')]
     public function testAddCssIe(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->addCssIe('test'));
     }
 
-    /**
-     * @group Block
-     */
     #[IgnoreDeprecations]
+    #[Group('Block')]
     public function testAddJsIe(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->addJsIe('test'));
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testAddLinkRel(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->addLinkRel('test', 'ref'));

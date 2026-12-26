@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Wishlist\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Checkout_Model_Cart;
 use Mage_Checkout_Model_Session;
@@ -56,10 +57,8 @@ final class IndexControllerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Controller
-     */
     #[DataProvider('provideInvalidFormKey')]
+    #[Group('Controller')]
     public function testFromcartWithoutValidFormKeyMovesNothing(?string $formKey): void
     {
         $cart = $this->createPartialMock(Mage_Checkout_Model_Cart::class, ['getVisibleItemById', 'save']);
@@ -80,9 +79,7 @@ final class IndexControllerTest extends OpenMageTest
         $controller->fromcartAction();
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testFromcartWithFormKeyProceeds(): void
     {
         $controller = $this->createController(['_getWishlist', 'norouteAction', '_redirectUrl'], self::FORM_KEY, ['item' => '5']);
@@ -93,10 +90,8 @@ final class IndexControllerTest extends OpenMageTest
         $controller->fromcartAction();
     }
 
-    /**
-     * @group Controller
-     */
     #[DataProvider('provideInvalidFormKey')]
+    #[Group('Controller')]
     public function testUpdateItemOptionsWithoutValidFormKeyChangesNothing(?string $formKey): void
     {
         $customerSession = $this->createPartialMock(Mage_Customer_Model_Session::class, ['addError']);
@@ -114,9 +109,8 @@ final class IndexControllerTest extends OpenMageTest
 
     /**
      * Without a product the action returns to the wishlist; with the form key it gets that far without an error
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testUpdateItemOptionsWithFormKeyProceeds(): void
     {
         $customerSession = $this->createPartialMock(Mage_Customer_Model_Session::class, ['addError']);

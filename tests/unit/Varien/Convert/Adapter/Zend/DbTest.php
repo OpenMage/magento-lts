@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Convert\Adapter\Zend;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Varien_Convert_Adapter_Abstract;
@@ -60,10 +62,8 @@ final class DbTest extends OpenMageTest
         }
     }
 
-    /**
-     * @dataProvider provideContainers
-     * @group Varien_Convert
-     */
+    #[Group('Varien_Convert')]
+    #[DataProvider('provideContainers')]
     public function testAdapterNamespaceCannotConstructAnotherClass(string $class, string $adapterVar): void
     {
         $file = tempnam(sys_get_temp_dir(), 'om-convert-db');
@@ -89,10 +89,8 @@ final class DbTest extends OpenMageTest
         self::assertFalse(self::$included, 'The profile included a file of its choosing');
     }
 
-    /**
-     * @dataProvider provideContainers
-     * @group Varien_Convert
-     */
+    #[Group('Varien_Convert')]
+    #[DataProvider('provideContainers')]
     public function testAdapterNamespaceIsIgnoredForAllowedAdapter(string $class, string $adapterVar): void
     {
         $container = $this->createContainer($class, [
@@ -103,10 +101,8 @@ final class DbTest extends OpenMageTest
         self::assertSame(Zend_Db_Adapter_Pdo_Mysql::class, $container->getResource()::class);
     }
 
-    /**
-     * @dataProvider provideRefusedAdapters
-     * @group Varien_Convert
-     */
+    #[Group('Varien_Convert')]
+    #[DataProvider('provideRefusedAdapters')]
     public function testOtherAdaptersAreRefused(string $class, string $adapterVar, string $adapter): void
     {
         $container = $this->createContainer($class, [$adapterVar => $adapter] + self::CONNECTION);
@@ -117,10 +113,8 @@ final class DbTest extends OpenMageTest
         $container->getResource();
     }
 
-    /**
-     * @dataProvider provideAllowedAdapters
-     * @group Varien_Convert
-     */
+    #[Group('Varien_Convert')]
+    #[DataProvider('provideAllowedAdapters')]
     public function testOnlyConnectionSettingsArePassed(
         string $class,
         string $adapterVar,
@@ -152,10 +146,8 @@ final class DbTest extends OpenMageTest
         self::assertFalse($resource->getProfiler()->getEnabled());
     }
 
-    /**
-     * @dataProvider provideContainers
-     * @group Varien_Convert
-     */
+    #[Group('Varien_Convert')]
+    #[DataProvider('provideContainers')]
     public function testCharsetMustBeAnIdentifier(string $class, string $adapterVar): void
     {
         $container = $this->createContainer($class, [

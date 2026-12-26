@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Admin_Model_Acl;
@@ -29,33 +30,25 @@ final class ConfigTest extends OpenMageTest
         self::$subject = Mage::getModel('admin/config');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetAclAssert(): void
     {
         self::assertFalse(self::$subject->getAclAssert(''));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetAclPrivilegeSet(): void
     {
         self::assertFalse(self::$subject->getAclPrivilegeSet());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLoadAclResources(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->loadAclResources(new Mage_Admin_Model_Acl()));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetAdminhtmlConfig(): void
     {
         self::assertInstanceOf(Varien_Simplexml_Config::class, self::$subject->getAdminhtmlConfig());

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\Config;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Iterator;
 use Mage;
 use Mage_Adminhtml_Model_Config_Data as Subject;
@@ -41,9 +43,8 @@ final class DataTest extends OpenMageTest
      * identifier may reach that expression, or a key such as
      * "x|//admin/groups/url/fields/use_custom" selects a node outside the
      * requested section.
-     *
-     * @dataProvider provideIdentifiers
      */
+    #[DataProvider('provideIdentifiers')]
     public function testIsPlainIdentifier(bool $expected, mixed $value): void
     {
         $method = new ReflectionMethod(self::$subject, '_isPlainIdentifier');
@@ -71,9 +72,8 @@ final class DataTest extends OpenMageTest
      * keeps a null store, because load() only validates the scope the first time. Extending the
      * config with a group outside the section (fields with a config_path, like the PayPal ones in
      * the payment section) must still read the default scope environment overrides.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testExtendConfigWithNullStoreAfterLoadReadsDefaultScope(): void
     {
         $environment = [
@@ -103,10 +103,9 @@ final class DataTest extends OpenMageTest
 
     /**
      * Numeric validation classes and Yes/No sources declared by a field are enforced on the server.
-     *
-     * @dataProvider provideFieldValues
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideFieldValues')]
     public function testValidateFieldValue(string $fieldXml, mixed $value, ?string $expectedError): void
     {
         $method = new ReflectionMethod(self::$subject, '_validateFieldValue');
@@ -172,9 +171,8 @@ final class DataTest extends OpenMageTest
 
     /**
      * save() refuses a value that fails its field's checks before anything is written.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSaveRejectsInvalidFieldValue(): void
     {
         $subject = $this->createPartialMock(Subject::class, ['_getConfig']);

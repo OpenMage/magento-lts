@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Exception;
 use Generator;
 use Override;
@@ -50,10 +52,8 @@ final class ImageTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideSetSizeData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideSetSizeData')]
     public function testSetSize(array $expected, string $value): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setSize($value));
@@ -67,9 +67,9 @@ final class ImageTest extends OpenMageTest
      * A symlinked file or subdirectory that the merchant placed inside the directory keeps working.
      *
      * @param non-empty-string $expected
-     * @dataProvider provideSetBaseFileInsideData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideSetBaseFileInsideData')]
     public function testSetBaseFileUsesFileInsideMediaDirectory(string $value, string $expected): void
     {
         $base = $this->createMediaDirectory();
@@ -97,10 +97,9 @@ final class ImageTest extends OpenMageTest
 
     /**
      * A value that leaves the product media directory is treated as a missing file: the placeholder is used
-     *
-     * @dataProvider provideSetBaseFileOutsideData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideSetBaseFileOutsideData')]
     public function testSetBaseFileFallsBackToPlaceholderOutsideMediaDirectory(string $value): void
     {
         $base = $this->createMediaDirectory();
@@ -125,9 +124,8 @@ final class ImageTest extends OpenMageTest
 
     /**
      * The cache file is built from the destination subdirectory, so it must not contain a parent segment either
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSetBaseFileRefusesDestinationSubdirOutsideCache(): void
     {
         $this->createMediaDirectory();

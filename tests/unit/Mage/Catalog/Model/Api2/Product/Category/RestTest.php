@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Api2\Product\Category;
 
+use PHPUnit\Framework\Attributes\Group;
 use Generator;
 use Mage;
 use Mage_Api2_Model_Resource;
@@ -35,9 +36,9 @@ final class RestTest extends OpenMageTest
      * Customers and guests get the product's categories that are active in the requested store view
      *
      * @param class-string<Subject> $subjectClass
-     * @group Model
      */
     #[DataProvider('provideSubjectClasses')]
+    #[Group('Model')]
     public function testCategoryIdsUseStoreScope(string $subjectClass): void
     {
         $store = Mage::getModel('core/store');

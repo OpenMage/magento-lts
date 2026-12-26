@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\Email;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_Model_Email_PathValidator as Subject;
 use Override;
@@ -31,19 +32,15 @@ final class PathValidatorTest extends OpenMageTest
         self::$subject = Mage::getModel('adminhtml/email_pathValidator');
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideEncryptedConfigPaths')]
+    #[Group('Model')]
     public function testEncryptedConfigPathsAreBlocked(string $path): void
     {
         self::assertTrue(self::$subject->isValid([$path]));
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideUnencryptedConfigPaths')]
+    #[Group('Model')]
     public function testUnencryptedConfigPathsAreAllowed(string $path): void
     {
         self::assertFalse(self::$subject->isValid([$path]));

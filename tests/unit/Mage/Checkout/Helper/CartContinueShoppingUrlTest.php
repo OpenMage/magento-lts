@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Checkout_Block_Cart;
@@ -34,10 +36,8 @@ final class CartContinueShoppingUrlTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideUrls
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideUrls')]
     public function testGetSafeContinueShoppingUrl(mixed $url, ?string $expected): void
     {
         $subject = $this->createPartialMock(Subject::class, ['_getStoreBaseUrls']);
@@ -84,9 +84,8 @@ final class CartContinueShoppingUrlTest extends OpenMageTest
 
     /**
      * The store's own base URLs are accepted
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testStoreBaseUrlIsAccepted(): void
     {
         $url = Mage::app()->getStore()->getBaseUrl(Mage_Core_Model_Store::URL_TYPE_WEB, false) . 'catalog/p.html?a=1&b=2';
@@ -97,10 +96,9 @@ final class CartContinueShoppingUrlTest extends OpenMageTest
     /**
      * The cart block falls back to the home page for an unsafe URL in the session, e.g. one stored before
      * the upgrade or by an extension
-     *
-     * @dataProvider provideSessionUrls
-     * @group Block
      */
+    #[Group('Block')]
+    #[DataProvider('provideSessionUrls')]
     public function testCartBlockReturnsOnlySafeSessionUrl(string $suffix, ?string $expectedSuffix): void
     {
         $base = Mage::app()->getStore()->getBaseUrl(Mage_Core_Model_Store::URL_TYPE_WEB, false);

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Dataflow\Model\Convert\Parser;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage_Dataflow_Model_Batch;
 use Mage_Dataflow_Model_Batch_Export;
 use Mage_Dataflow_Model_Batch_Import;
@@ -30,33 +32,25 @@ final class AbstractTest extends OpenMageTest
         self::$subject = $this->createPartialMock(Subject::class, ['parse', 'unparse']);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetBatchModel(): void
     {
         self::assertInstanceOf(Mage_Dataflow_Model_Batch::class, self::$subject->getBatchModel());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetBatchExportModel(): void
     {
         self::assertInstanceOf(Mage_Dataflow_Model_Batch_Export::class, self::$subject->getBatchExportModel());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetBatchImportModel(): void
     {
         self::assertInstanceOf(Mage_Dataflow_Model_Batch_Import::class, self::$subject->getBatchImportModel());
     }
 
-    /**
-     * @dataProvider provideGetCopyFile
-     */
+    #[DataProvider('provideGetCopyFile')]
     public function testGetCopyFile(string $expectedResult, string $files): void
     {
         self::assertSame($expectedResult, self::$subject->getCopyFile($files));

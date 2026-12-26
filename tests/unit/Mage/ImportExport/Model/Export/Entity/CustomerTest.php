@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\ImportExport\Model\Export\Entity;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Customer_Model_Attribute;
 use Mage_Customer_Model_Resource_Attribute_Collection;
 use Mage_ImportExport_Model_Export_Entity_Customer as Subject;
@@ -25,9 +26,7 @@ final class CustomerTest extends OpenMageTest
 {
     use CustomerTrait;
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testFilterAttributeCollectionDropsAccountTokens(): void
     {
         $codes = [

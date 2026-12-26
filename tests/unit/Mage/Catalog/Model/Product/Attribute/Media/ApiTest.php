@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Attribute\Media;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Catalog_Model_Product_Attribute_Media_Api as Subject;
 use Mage_Catalog_Model_Product_Media_Config;
@@ -42,9 +44,8 @@ final class ApiTest extends OpenMageTest
 
     /**
      * An image replaces the gallery file, re-encoded, so data appended to it is dropped
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testReplaceImageFileWritesReencodedImage(): void
     {
         $base = $this->createMediaDirectory();
@@ -59,10 +60,9 @@ final class ApiTest extends OpenMageTest
 
     /**
      * A file name that leaves the product media directory or is not an image is refused before anything is written
-     *
-     * @dataProvider provideReplaceImageFileRefusedNameData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideReplaceImageFileRefusedNameData')]
     public function testReplaceImageFileRefusesName(string $file): void
     {
         $base = $this->createMediaDirectory();
@@ -82,9 +82,8 @@ final class ApiTest extends OpenMageTest
 
     /**
      * Content that is not an image is refused, and the gallery file stays as it was
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testReplaceImageFileRefusesContentThatIsNotAnImage(): void
     {
         $base = $this->createMediaDirectory();
@@ -96,9 +95,8 @@ final class ApiTest extends OpenMageTest
 
     /**
      * Content that names a readable image on the server is written as text, not copied from that path
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testReplaceImageFileDoesNotCopyFileNamedByContent(): void
     {
         $base = $this->createMediaDirectory();

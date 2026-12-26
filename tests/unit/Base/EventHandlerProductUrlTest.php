@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Base;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -35,9 +36,8 @@ final class EventHandlerProductUrlTest extends TestCase
 
     /**
      * Every template in app/design, of every area and theme
-     *
-     * @group Template
      */
+    #[Group('Template')]
     public function testProductUrlsInEventHandlersAreEscaped(): void
     {
         $root = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'design';
@@ -71,9 +71,8 @@ final class EventHandlerProductUrlTest extends TestCase
 
     /**
      * The scanner finds echoes in single-line and multi-line handlers, and skips commented-out markup.
-     *
-     * @group Template
      */
+    #[Group('Template')]
     public function testFindEventHandlerEchoes(): void
     {
         $template = <<<'PHTML'

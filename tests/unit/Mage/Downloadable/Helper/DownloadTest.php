@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Downloadable\Helper;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Core_Exception;
@@ -45,9 +46,7 @@ final class DownloadTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideInvalidSchemes
-     */
+    #[DataProvider('provideInvalidSchemes')]
     public function testValidateUrlRejectsNonHttpSchemes(string $url): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -62,9 +61,7 @@ final class DownloadTest extends OpenMageTest
         self::assertSame('https', $this->subject->validateUrlWrapper('https://example.com/file.zip')['scheme']);
     }
 
-    /**
-     * @dataProvider provideHostsTheClientWouldRewrite
-     */
+    #[DataProvider('provideHostsTheClientWouldRewrite')]
     public function testValidateUrlRejectsHostsThatAreNotAsciiNamesOrAddresses(string $url): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -96,9 +93,7 @@ final class DownloadTest extends OpenMageTest
         self::assertStringContainsString('punycode (xn--) form', (string) $result['reason']);
     }
 
-    /**
-     * @dataProvider provideNonPublicHosts
-     */
+    #[DataProvider('provideNonPublicHosts')]
     public function testGetAllowedAddressRejectsNonPublicHosts(string $host): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -117,9 +112,7 @@ final class DownloadTest extends OpenMageTest
         self::assertSame('127.0.0.1', $this->subject->getAllowedAddressWrapper('127.0.0.1', false));
     }
 
-    /**
-     * @dataProvider provideNonPublicHosts
-     */
+    #[DataProvider('provideNonPublicHosts')]
     public function testIsPublicAddressRejectsReservedRanges(string $address): void
     {
         self::assertFalse($this->subject->isPublicAddressWrapper(trim($address, '[]')));
@@ -148,9 +141,7 @@ final class DownloadTest extends OpenMageTest
         self::assertFalse($this->subject->isAllowedByPrefixWrapper('https://example.com/a.zip'));
     }
 
-    /**
-     * @dataProvider provideAddressClasses
-     */
+    #[DataProvider('provideAddressClasses')]
     public function testGetAddressClass(string $address, string $expected): void
     {
         self::assertSame($expected, $this->subject->getAddressClass($address));
@@ -166,9 +157,7 @@ final class DownloadTest extends OpenMageTest
         $this->subject->getAllowedAddressWrapper('10.0.0.5');
     }
 
-    /**
-     * @dataProvider provideRestrictedHosts
-     */
+    #[DataProvider('provideRestrictedHosts')]
     public function testRestrictedAddressIsRefusedEvenWhenPrivateNetworkIsAllowed(string $host): void
     {
         $this->setAllowPrivateNetwork(true);
@@ -187,9 +176,7 @@ final class DownloadTest extends OpenMageTest
         $this->subject->getAllowedAddressWrapper('mixed.example');
     }
 
-    /**
-     * @dataProvider provideUrlsNotCoveredByPrefix
-     */
+    #[DataProvider('provideUrlsNotCoveredByPrefix')]
     public function testIsAllowedByPrefixRejectsLookalikes(string $url): void
     {
         $this->setAllowedPrefixes('http://files.example.lan');
@@ -270,9 +257,7 @@ final class DownloadTest extends OpenMageTest
         self::assertSame('ftp://files.example', $result['origin']);
     }
 
-    /**
-     * @dataProvider provideHostsTheClientWouldRewrite
-     */
+    #[DataProvider('provideHostsTheClientWouldRewrite')]
     public function testHasRefusedHostFormMatchesValidateUrl(string $url): void
     {
         self::assertTrue($this->subject->hasRefusedHostForm($url));

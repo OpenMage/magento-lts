@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers\Sales\Order;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Adminhtml_Model_Session;
 use Mage_Adminhtml_Sales_Order_CreditmemoController;
@@ -25,10 +27,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class DocumentStateGuardControllerTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideCreditmemoActions
-     * @group Controller
-     */
+    #[Group('Controller')]
+    #[DataProvider('provideCreditmemoActions')]
     public function testCreditmemoActionRequiresState(string $action, string $check, string $transition, bool $allowed, string $expectedMessage): void
     {
         $creditmemo = $this->createPartialMock(Mage_Sales_Model_Order_Creditmemo::class, ['getId', $check, $transition]);
@@ -61,10 +61,8 @@ final class DocumentStateGuardControllerTest extends OpenMageTest
         yield 'void' => ['void', 'canVoid', 'cancel', false, 'Credit memo cannot be voided.'];
     }
 
-    /**
-     * @dataProvider provideInvoiceActions
-     * @group Controller
-     */
+    #[Group('Controller')]
+    #[DataProvider('provideInvoiceActions')]
     public function testInvoiceActionRequiresState(string $action, string $check, bool $allowed, string $expectedMessage): void
     {
         $invoice = $this->createPartialMock(Mage_Sales_Model_Order_Invoice::class, ['getId', $check, $action]);

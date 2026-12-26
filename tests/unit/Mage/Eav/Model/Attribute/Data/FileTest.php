@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Eav\Model\Attribute\Data;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Customer_Model_Address;
 use Mage_Customer_Model_Attribute;
 use Mage_Eav_Model_Attribute_Data_File as Subject;
@@ -25,11 +26,9 @@ final class FileTest extends OpenMageTest
     /**
      * A file attribute without an allow-list refuses the types a browser runs as an active document; an attribute
      * that lists such a type keeps accepting it.
-     *
-     * @covers Mage_Eav_Model_Attribute_Data_File::validateValue()
-     * @group Model
      */
     #[DataProvider('provideUploadExtension')]
+    #[Group('Model')]
     public function testValidateValueRefusesActiveContentWithoutAllowList(string $fileName, ?string $allowList, string $expectedError): void
     {
         $attribute = new Mage_Customer_Model_Attribute();
