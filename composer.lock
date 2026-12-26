@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bc7f82255bdb6ca11dd349f4e846a9b7",
+    "content-hash": "f80d3f19d3fee8c8cb7d748edc7be10a",
     "packages": [
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -2700,21 +2700,21 @@
         },
         {
             "name": "openmage/composer-plugin",
-            "version": "v3.2.0",
+            "version": "v4.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/OpenMage/composer-plugin.git",
-                "reference": "8806223372b8f5d29424a84defdfe2e794810da2"
+                "reference": "5bd46b8f002db293158a03221528cf9a73493ffc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/OpenMage/composer-plugin/zipball/8806223372b8f5d29424a84defdfe2e794810da2",
-                "reference": "8806223372b8f5d29424a84defdfe2e794810da2",
+                "url": "https://api.github.com/repos/OpenMage/composer-plugin/zipball/5bd46b8f002db293158a03221528cf9a73493ffc",
+                "reference": "5bd46b8f002db293158a03221528cf9a73493ffc",
                 "shasum": ""
             },
             "require": {
                 "composer-plugin-api": "^2.0",
-                "php": ">=8.1",
+                "php": ">=8.2",
                 "symfony/filesystem": "*",
                 "symfony/finder": "*"
             },
@@ -2726,7 +2726,7 @@
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpstan/phpstan-symfony": "^2.0",
-                "phpunit/phpunit": "^9.6",
+                "phpunit/phpunit": "^11.5",
                 "rector/rector": "^2.1.2"
             },
             "type": "composer-plugin",
@@ -2735,7 +2735,7 @@
             },
             "autoload": {
                 "psr-4": {
-                    "": "src/"
+                    "OpenMage\\ComposerPlugin\\": "src/OpenMage/ComposerPlugin/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -2756,7 +2756,7 @@
             ],
             "support": {
                 "issues": "https://github.com/OpenMage/composer-plugin/issues",
-                "source": "https://github.com/OpenMage/composer-plugin/tree/v3.2.0"
+                "source": "https://github.com/OpenMage/composer-plugin/tree/v4.0.0"
             },
             "funding": [
                 {
@@ -2768,8 +2768,8 @@
                     "type": "opencollective"
                 }
             ],
-            "time": "2026-05-08T00:09:30+00:00",
-            "published-time": "2026-05-08T00:14:07+00:00"
+            "time": "2026-12-26T22:59:21+00:00",
+            "published-time": "2026-12-26T23:03:02+00:00"
         },
         {
             "name": "openmage/magento-composer-installer",

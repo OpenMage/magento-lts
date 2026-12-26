@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Dataflow\Model\Convert\Adapter\Http;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Varien_Http_Adapter_Curl;
 use Iterator;
 use Mage;

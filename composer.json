@@ -39,7 +39,7 @@
         "monolog/monolog": "^3.9",
         "nesbot/carbon": "^3.15.2",
         "nnnick/chartjs": "^4.4",
-        "openmage/composer-plugin": "^3.1",
+        "openmage/composer-plugin": "^4.0",
         "openmage/magento-composer-installer": "^4.1",
         "pelago/emogrifier": "^8.0",
         "php-units-of-measure/php-units-of-measure": "^2.2",
