@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Tag\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
@@ -49,10 +50,8 @@ final class IndexControllerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Controller
-     */
     #[DataProvider('provideInvalidFormKey')]
+    #[Group('Controller')]
     public function testSaveWithoutValidFormKeySavesNoTag(?string $formKey): void
     {
         $this->registerLoggedInCustomer();
@@ -71,9 +70,8 @@ final class IndexControllerTest extends OpenMageTest
 
     /**
      * Without a tag the action only returns to the product; with the form key it gets that far without an error
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testSaveWithFormKeyProceeds(): void
     {
         $this->registerLoggedInCustomer();

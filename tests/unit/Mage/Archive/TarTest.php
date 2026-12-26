@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Archive;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use FilesystemIterator;
 use Generator;
 use Mage_Archive_Tar as Subject;
@@ -47,9 +49,7 @@ final class TarTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Mage_Archive
-     */
+    #[Group('Mage_Archive')]
     public function testUnpackExtractsContainedEntries(): void
     {
         $this->unpack(
@@ -63,10 +63,8 @@ final class TarTest extends OpenMageTest
         self::assertSame('sub/file.txt', readlink($this->destination . 'link'));
     }
 
-    /**
-     * @dataProvider provideEscapingNames
-     * @group Mage_Archive
-     */
+    #[Group('Mage_Archive')]
+    #[DataProvider('provideEscapingNames')]
     public function testUnpackRejectsEntryOutsideDestination(string $name): void
     {
         $this->expectException(Mage_Exception::class);
@@ -90,10 +88,9 @@ final class TarTest extends OpenMageTest
     /**
      * A link pointing outside the destination, followed by a regular file of the same name,
      * must not write through the link.
-     *
-     * @dataProvider provideEscapingLinkTargets
-     * @group Mage_Archive
      */
+    #[Group('Mage_Archive')]
+    #[DataProvider('provideEscapingLinkTargets')]
     public function testUnpackSkipsLinkOutsideDestination(string $target): void
     {
         $target = str_replace('{root}', $this->root, $target);
@@ -114,9 +111,7 @@ final class TarTest extends OpenMageTest
         yield 'absolute' => ['{root}/escaped.txt'];
     }
 
-    /**
-     * @group Mage_Archive
-     */
+    #[Group('Mage_Archive')]
     public function testUnpackDropsSpecialModeBits(): void
     {
         $this->unpack($this->entry('setuid.sh', '0', 'payload', 04755));

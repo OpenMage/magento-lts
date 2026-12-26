@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Resource;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Catalog_Model_Resource_Url as Subject;
 use Mage_Core_Model_Store;
@@ -71,9 +72,7 @@ final class UrlTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testFindsAndDeletesRewritesOfCategoriesOutsideTheStoreTree(): void
     {
         $storeId = (int) $this->store->getId();
@@ -107,9 +106,7 @@ final class UrlTest extends OpenMageTest
         self::assertSame($kept, $this->getRewriteIds([...$kept, ...$deleted]));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testKeepsEverythingWhenAllCategoriesAreInTheStoreTree(): void
     {
         $storeId = (int) $this->store->getId();
@@ -132,9 +129,7 @@ final class UrlTest extends OpenMageTest
         self::assertSame($kept, $this->getRewriteIds($kept));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testFindsAndDeletesRewritesOfCategoriesThatNoLongerExist(): void
     {
         $storeId = (int) $this->store->getId();
@@ -166,9 +161,7 @@ final class UrlTest extends OpenMageTest
         self::assertSame($kept, $this->getRewriteIds([...$kept, ...$deleted]));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testUnknownStoreIsNotCleaned(): void
     {
         self::assertNull($this->subject->getStoreInvalidRewriteCategoryIds(999999));

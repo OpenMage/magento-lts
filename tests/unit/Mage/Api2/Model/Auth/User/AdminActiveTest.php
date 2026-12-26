@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Api2\Model\Auth\User;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage_Admin_Model_User;
 use Mage_Api2_Exception;
@@ -26,10 +28,10 @@ use ReflectionMethod;
 final class AdminActiveTest extends OpenMageTest
 {
     /**
-     * @dataProvider provideRefusedAdminUsers
-     * @group Model
      * @param array<string, mixed> $userData
      */
+    #[Group('Model')]
+    #[DataProvider('provideRefusedAdminUsers')]
     public function testGetRoleRefusesInactiveOrMissingAdminUser(array $userData): void
     {
         $subject = $this->createSubject($userData);
@@ -52,9 +54,7 @@ final class AdminActiveTest extends OpenMageTest
         yield 'deleted' => [[]];
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testActiveAdminUserPassesTheCheck(): void
     {
         $subject = $this->createSubject(['user_id' => 5, 'is_active' => '1']);

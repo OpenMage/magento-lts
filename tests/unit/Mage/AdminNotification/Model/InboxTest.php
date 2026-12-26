@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\AdminNotification\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_AdminNotification_Model_Inbox as Subject;
@@ -35,18 +37,14 @@ final class InboxTest extends OpenMageTest
         self::$subject = Mage::getModel('adminnotification/inbox');
     }
 
-    /**
-     * @dataProvider provideGetSeverities
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideGetSeverities')]
     public function testGetSeverities(null|array|string $expectedResult, ?int $severity): void
     {
         self::assertSame($expectedResult, self::$subject->getSeverities($severity));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLoadLatestNotice(bool $delete = false): void
     {
         $result = self::$subject->loadLatestNotice();
@@ -56,9 +54,7 @@ final class InboxTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAdd(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->add(
@@ -70,10 +66,7 @@ final class InboxTest extends OpenMageTest
         $this->testLoadLatestNotice(true);
     }
 
-    /**
-     * @covers Mage_AdminNotification_Model_Inbox::add()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAddException(): void
     {
         try {
@@ -83,40 +76,28 @@ final class InboxTest extends OpenMageTest
         }
     }
 
-    /**
-     * @covers Mage_AdminNotification_Model_Inbox::addCritical()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAddCritical(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->addCritical(self::TITLE, __METHOD__));
         $this->testLoadLatestNotice(true);
     }
 
-    /**
-     * @covers Mage_AdminNotification_Model_Inbox::addMajor()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAddMajor(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->addMajor(self::TITLE, __METHOD__));
         $this->testLoadLatestNotice(true);
     }
 
-    /**
-     * @covers Mage_AdminNotification_Model_Inbox::addMinor()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAddMinor(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->addMinor(self::TITLE, __METHOD__));
         $this->testLoadLatestNotice(true);
     }
 
-    /**
-     * @covers Mage_AdminNotification_Model_Inbox::addNotice()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAddNotice(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->addNotice(self::TITLE, __METHOD__));

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Widget;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage_Adminhtml_Block_Widget_Grid as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -29,10 +31,8 @@ final class GridTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @dataProvider provideAddColumnDefaultData
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideAddColumnDefaultData')]
     public function testAddColumnDefaultData(array $expectedResult, array $column): void
     {
         self::assertSame($expectedResult, self::$subject->addColumnDefaultData($column));
@@ -40,9 +40,8 @@ final class GridTest extends OpenMageTest
 
     /**
      * widget/grid.phtml and report/grid.phtml call getGridUrl() for every grid that does not override it
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetGridUrlRaisesNoDeprecation(): void
     {
         $deprecations = [];

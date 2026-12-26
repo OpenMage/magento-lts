@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Filter;
 
+use PHPUnit\Framework\Attributes\Group;
 use ArrayObject;
 use Exception;
 use Generator;
@@ -27,10 +28,9 @@ final class TemplateTest extends OpenMageTest
      * configuration, whatever the case of the method name (PHP method names are
      * case-insensitive), whether the path names the field or one of its parents, and whether
      * it uses the `node@attribute=value` segment syntax that the config reader accepts.
-     *
-     * @group Filter
      */
     #[DataProvider('provideGetConfigDirectives')]
+    #[Group('Filter')]
     public function testGetConfigDoesNotDiscloseEncryptedPaths(string $directive, string $expected): void
     {
         $store = new class extends Mage_Core_Model_Store {
@@ -62,10 +62,9 @@ final class TemplateTest extends OpenMageTest
     /**
      * Values like 0 (int, e.g. Quote::getIsVirtual()) and "0" (string, loaded from the database)
      * must be treated as false by {{depend}} and {{if}}; since PHP 8, 0 == '' is false.
-     *
-     * @group Filter
      */
     #[DataProvider('provideConditionValues')]
+    #[Group('Filter')]
     public function testDependDirective(mixed $value, bool $isTrue): void
     {
         $subject = new Subject();
@@ -77,10 +76,8 @@ final class TemplateTest extends OpenMageTest
         );
     }
 
-    /**
-     * @group Filter
-     */
     #[DataProvider('provideConditionValues')]
+    #[Group('Filter')]
     public function testIfDirective(mixed $value, bool $isTrue): void
     {
         $subject = new Subject();
@@ -161,9 +158,8 @@ final class TemplateTest extends OpenMageTest
 
     /**
      * An entry allows the declared method on the declared class and on its subclasses only.
-     *
-     * @group Filter
      */
+    #[Group('Filter')]
     public function testDeclaredMethodIsOnlyAllowedOnDeclaredClass(): void
     {
         $calls = new ArrayObject();
@@ -185,9 +181,8 @@ final class TemplateTest extends OpenMageTest
      * Code that returns secrets checks isProcessingVariable(). It must be true while any template
      * expression is evaluated, including nested ones, and false again afterwards, even when the
      * expression throws.
-     *
-     * @group Filter
      */
+    #[Group('Filter')]
     public function testIsProcessingVariableWhileExpressionIsEvaluated(): void
     {
         $object = new class extends Varien_Object {

@@ -183,7 +183,7 @@ final class ConfigGenerateCommandTest extends TestCase
         $application->setAutoExit(false);
 
         $command = new ConfigGenerateCommand($this->etcDir);
-        $application->add($command);
+        $application->addCommand($command);
 
         return new CommandTester($command);
     }

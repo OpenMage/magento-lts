@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Install\Block;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Install_Block_End as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -20,9 +21,7 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class EndEncryptionKeyTest extends OpenMageTest
 {
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetEncryptionKeyDoesNotReadTheConfiguration(): void
     {
         $config = Mage::getConfig();
@@ -38,9 +37,7 @@ final class EndEncryptionKeyTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetEncryptionKeyReturnsTheKeySetOnTheBlock(): void
     {
         $subject = new Subject();

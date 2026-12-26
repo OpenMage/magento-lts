@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\Giftmessage;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Adminhtml_Model_Giftmessage_Save as Subject;
 use Mage_Core_Exception;
@@ -31,10 +33,10 @@ final class SaveTest extends OpenMageTest
      * session quote, the order view those of an order. A single message of another kind
      * refuses the whole request before anything is saved.
      *
-     * @dataProvider provideSaveAllData
      * @param array<mixed> $posted
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideSaveAllData')]
     public function testSaveAll(string $method, array $posted, bool $expectSaved): void
     {
         $subject = $this->createPartialMock(Subject::class, ['_saveOne']);
@@ -81,9 +83,8 @@ final class SaveTest extends OpenMageTest
 
     /**
      * A posted gift_message_id or customer_id does not change which message is saved or whose it is.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSaveOneKeepsOnlyMessageFields(): void
     {
         $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, []);

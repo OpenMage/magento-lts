@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Attribute\Backend;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Catalog_Model_Product;
 use Mage_Catalog_Model_Product_Attribute_Backend_Media as Subject;
@@ -82,9 +84,7 @@ final class MediaTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testMoveImageFromTmpMovesUploadedImage(): void
     {
         $tmpDir = $this->site . DS . 'media' . DS . 'tmp' . DS . 'catalog' . DS . 'product' . DS . 'a' . DS . 'b';
@@ -101,11 +101,9 @@ final class MediaTest extends OpenMageTest
     /**
      * Gallery entries without a value_id are moved out of media/tmp/catalog/product; the file
      * name comes from the product save request and must not leave the media directories.
-     *
-     * @dataProvider provideTraversalFileData
-     *
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideTraversalFileData')]
     public function testMoveImageFromTmpRejectsTraversal(string $file): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -119,11 +117,8 @@ final class MediaTest extends OpenMageTest
         }
     }
 
-    /**
-     * @dataProvider provideTraversalFileData
-     *
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideTraversalFileData')]
     public function testCopyImageRejectsTraversal(string $file): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -132,19 +127,14 @@ final class MediaTest extends OpenMageTest
         (new ReflectionMethod(self::$subject, '_copyImage'))->invoke(self::$subject, $file);
     }
 
-    /**
-     * @dataProvider provideValidFileData
-     *
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideValidFileData')]
     public function testValidateImageFileAcceptsGalleryNames(string $file): void
     {
         self::assertNull((new ReflectionMethod(self::$subject, '_validateImageFile'))->invoke(self::$subject, $file));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testValidateNewImageFileAcceptsUploadedImage(): void
     {
         $this->createTmpImage('/a/b/image.jpg');
@@ -157,11 +147,9 @@ final class MediaTest extends OpenMageTest
     /**
      * The product editor puts the file name of a new gallery row into its row template, so it must be a name
      * the uploader produces. The file exists, so only the name is refused.
-     *
-     * @dataProvider provideUnsafeNewImageFileData
-     *
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideUnsafeNewImageFileData')]
     public function testValidateNewImageFileRefusesUnsafeName(string $file): void
     {
         $this->createTmpImage(str_ends_with($file, '.tmp') ? substr($file, 0, -4) : $file);
@@ -172,9 +160,7 @@ final class MediaTest extends OpenMageTest
         (new ReflectionMethod(self::$subject, '_validateNewImageFile'))->invoke(self::$subject, $file);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testValidateNewImageFileRefusesNameWithoutUpload(): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -183,9 +169,7 @@ final class MediaTest extends OpenMageTest
         (new ReflectionMethod(self::$subject, '_validateNewImageFile'))->invoke(self::$subject, '/a/b/missing.jpg.tmp');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testBeforeSaveChecksEveryNewImageBeforeMovingAny(): void
     {
         $uploaded = $this->createTmpImage('/a/b/image.jpg');

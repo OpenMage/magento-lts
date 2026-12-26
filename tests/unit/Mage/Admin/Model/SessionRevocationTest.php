@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage_Admin_Model_Acl;
 use Mage_Admin_Model_Acl_Role_Group;
@@ -39,9 +41,8 @@ final class SessionRevocationTest extends OpenMageTest
 {
     /**
      * Every session of the user rebuilds its ACL after a change, not only the first one.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testEverySessionReloadsAfterAclVersionChange(): void
     {
         $resource = $this->createMock(Mage_Admin_Model_Resource_User::class);
@@ -58,10 +59,8 @@ final class SessionRevocationTest extends OpenMageTest
         self::assertSame(6, $second->getAclVersion());
     }
 
-    /**
-     * @dataProvider provideRefreshAclData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideRefreshAclData')]
     public function testRefreshAcl(?int $storedVersion, bool $hasAcl, int $userVersion, int $expectedLoads): void
     {
         $resource = $this->createMock(Mage_Admin_Model_Resource_User::class);
@@ -87,10 +86,9 @@ final class SessionRevocationTest extends OpenMageTest
 
     /**
      * A reload request in reload_acl_flag moves the user to a new version, whichever session takes it.
-     *
-     * @dataProvider provideLegacyReloadFlagData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideLegacyReloadFlagData')]
     public function testLegacyReloadFlagBecomesNewVersion(int $storedVersion, bool $takesRequest): void
     {
         $resource = $this->createMock(Mage_Admin_Model_Resource_User::class);
@@ -119,9 +117,7 @@ final class SessionRevocationTest extends OpenMageTest
         yield 'user that never changed' => [0, true];
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSaveReloadAclFlagBumpsTheVersion(): void
     {
         $resource = $this->createPartialMock(Mage_Admin_Model_Resource_User::class, ['bumpAclVersion', 'cleanMenuCache', '_getWriteAdapter']);
@@ -134,9 +130,8 @@ final class SessionRevocationTest extends OpenMageTest
 
     /**
      * Clearing the flag keeps its meaning: it drops a reload request without changing the version.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSaveReloadAclFlagClearsTheRequest(): void
     {
         $adapter = $this->createMock(Varien_Db_Adapter_Pdo_Mysql::class);
@@ -152,9 +147,7 @@ final class SessionRevocationTest extends OpenMageTest
         $resource->saveReloadAclFlag($this->createUserModel(42), 0);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testBumpAclVersionIsOneAtomicUpdate(): void
     {
         $update = [];
@@ -170,9 +163,7 @@ final class SessionRevocationTest extends OpenMageTest
         self::assertSame('`acl_version` + 1', (string) $bind['acl_version']);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testBumpAclVersionWithoutUsersDoesNothing(): void
     {
         $resource = $this->createPartialMock(Mage_Admin_Model_Resource_User::class, ['_getWriteAdapter']);
@@ -183,10 +174,9 @@ final class SessionRevocationTest extends OpenMageTest
 
     /**
      * Taking the request clears the flag and bumps the version in one statement, only while it is set.
-     *
-     * @dataProvider provideTakeReloadAclFlagData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideTakeReloadAclFlagData')]
     public function testTakeReloadAclFlag(int $updatedRows, bool $expected): void
     {
         $update = [];
@@ -213,10 +203,10 @@ final class SessionRevocationTest extends OpenMageTest
     /**
      * Saving a loaded user never writes the ACL version, nor a reload flag it did not change.
      *
-     * @dataProvider providePrepareDataForSaveData
      * @param string[] $expectedKeys
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('providePrepareDataForSaveData')]
     public function testPrepareDataForSaveLeavesAclStateAlone(int $userId, bool $changeFlag, array $expectedKeys): void
     {
         $resource = $this->createPartialMock(Mage_Admin_Model_Resource_User::class, ['_prepareDataForTable', 'getMainTable']);
@@ -247,9 +237,7 @@ final class SessionRevocationTest extends OpenMageTest
         yield 'new user' => [0, false, ['user_id', 'username', 'acl_version', 'reload_acl_flag']];
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testDeleteFromRoleReloadsUserAcl(): void
     {
         $log = [];
@@ -280,9 +268,8 @@ final class SessionRevocationTest extends OpenMageTest
 
     /**
      * Members are read before their rows are deleted, and their ACL is reloaded.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testRoleDeleteReloadsMembersAcl(): void
     {
         $log = [];
@@ -315,9 +302,8 @@ final class SessionRevocationTest extends OpenMageTest
 
     /**
      * Saving a role bumps its members once and cleans the menu cache once.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testRoleSaveReloadsMembersAcl(): void
     {
         $log = [];
@@ -334,10 +320,10 @@ final class SessionRevocationTest extends OpenMageTest
     /**
      * The members' new ACL version is committed with the role's new rules, or rolled back with them.
      *
-     * @dataProvider provideSaveRelData
      * @param string[] $expectedLog
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideSaveRelData')]
     public function testSaveRelCommitsMembersAclVersionWithRules(bool $fails, array $expectedLog): void
     {
         $log = [];
@@ -391,10 +377,8 @@ final class SessionRevocationTest extends OpenMageTest
         yield 'rolled back' => [true, ['begin', 'roll back']];
     }
 
-    /**
-     * @dataProvider provideSessionUserAllowedData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideSessionUserAllowedData')]
     public function testSessionUserAllowed(null|int|string $isActive, bool $hasRole, bool $expected): void
     {
         $acl = new Mage_Admin_Model_Acl();

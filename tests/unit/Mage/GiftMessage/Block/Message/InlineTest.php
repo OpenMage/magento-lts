@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\GiftMessage\Block\Message;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_GiftMessage_Block_Message_Inline as Subject;
 use Override;
@@ -32,10 +34,9 @@ final class InlineTest extends OpenMageTest
 
     /**
      * GHSA-xprp-q2jp-9fcx: the default (a customer or address name) is escaped like a stored value
-     *
-     * @dataProvider provideGetEscaped
-     * @group Block
      */
+    #[Group('Block')]
+    #[DataProvider('provideGetEscaped')]
     public function testGetEscaped(string $expected, ?string $value, string $default): void
     {
         self::assertSame($expected, self::$subject->getEscaped($value, $default));

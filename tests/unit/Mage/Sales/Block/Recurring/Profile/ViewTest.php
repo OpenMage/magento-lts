@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Block\Recurring\Profile;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Session;
 use Mage_Sales_Block_Recurring_Profile_View as Subject;
@@ -53,9 +54,8 @@ final class ViewTest extends OpenMageTest
     /**
      * Every state changing URL must carry the session form key, the controller rejects requests
      * without it (GHSA-qfwh-wv4p-95qv). Themes still navigating to them with a GET rely on it.
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testActionUrlsCarryFormKey(): void
     {
         $profile = $this->getMockWithCalledMethods(Mage_Sales_Model_Recurring_Profile::class, [
@@ -84,9 +84,7 @@ final class ViewTest extends OpenMageTest
         self::assertStringContainsString('/form_key/' . self::FORM_KEY . '/', $url);
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testPrepareItemInfoDoesNotUnserializeObjects(): void
     {
         ViewTestFixture::$awakened = false;
@@ -97,9 +95,7 @@ final class ViewTest extends OpenMageTest
         self::assertSame([], self::$subject->getRenderedInfo());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testPrepareItemInfoWithoutOptions(): void
     {
         $this->prepareItemInfo(serialize(['qty' => 1]));
@@ -107,9 +103,7 @@ final class ViewTest extends OpenMageTest
         self::assertSame([], self::$subject->getRenderedInfo());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testPrepareItemInfoIgnoresAMalformedBuyRequest(): void
     {
         $this->prepareItemInfo('not-serialized-data');
@@ -119,9 +113,8 @@ final class ViewTest extends OpenMageTest
 
     /**
      * The address must be rendered without the deprecated Mage_Customer_Model_Address_Abstract::getFormated()
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testPrepareAddressInfoWithoutDeprecatedAddressMethod(): void
     {
         $profile = Mage::getModel('sales/recurring_profile');

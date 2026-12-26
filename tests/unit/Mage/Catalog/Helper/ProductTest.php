@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Catalog_Helper_Product as Subject;
@@ -30,36 +32,28 @@ final class ProductTest extends OpenMageTest
         self::$subject = Mage::helper('catalog/product');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanUseCanonicalTag(): void
     {
         self::assertIsBool(self::$subject->canUseCanonicalTag());
     }
 
-    /**
-     * @dataProvider provideGetAttributeInputTypes
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideGetAttributeInputTypes')]
     public function testGetAttributeInputTypes(int $expectedResult, ?string $inputType = null): void
     {
         self::assertCount($expectedResult, self::$subject->getAttributeInputTypes($inputType));
     }
 
-    /**
-     * @dataProvider provideGetAttributeBackendModelByInputType
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideGetAttributeBackendModelByInputType')]
     public function testGetAttributeBackendModelByInputType(string $expectedResult, string $inputType): void
     {
         self::assertSame($expectedResult, self::$subject->getAttributeBackendModelByInputType($inputType));
     }
 
-    /**
-     * @dataProvider provideGetAttributeSourceModelByInputType
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideGetAttributeSourceModelByInputType')]
     public function testGetAttributeSourceModelByInputType(string $expectedResult, string $inputType): void
     {
         self::assertSame($expectedResult, self::$subject->getAttributeSourceModelByInputType($inputType));

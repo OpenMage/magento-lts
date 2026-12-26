@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Customer;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Admin_Model_Session;
@@ -56,11 +58,11 @@ final class GridTest extends OpenMageTest
     /**
      * The grid offers the newsletter mass actions only to the permission their controller actions check.
      *
-     * @dataProvider provideMassactionData
      * @param string[] $allowed  resources the admin is allowed
      * @param string[] $expected mass action ids
-     * @group Block
      */
+    #[Group('Block')]
+    #[DataProvider('provideMassactionData')]
     public function testPrepareMassaction(array $allowed, array $expected): void
     {
         $session = $this->createPartialMock(Mage_Admin_Model_Session::class, ['isAllowed']);

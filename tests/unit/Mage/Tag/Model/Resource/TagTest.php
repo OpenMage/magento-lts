@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Tag\Model\Resource;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Tag_Model_Resource_Tag as Subject;
 use Mage_Tag_Model_Tag;
@@ -27,9 +28,7 @@ final class TagTest extends OpenMageTest
 {
     use TagTrait;
 
-    /**
-     * @dataProvider provideStoreIds
-     */
+    #[DataProvider('provideStoreIds')]
     public function testLoadSelectQuotesStoreId(mixed $storeId, string $expectedCondition): void
     {
         $tag = new Mage_Tag_Model_Tag();

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\SalesRule\Model;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Sales_Model_Order;
 use Mage_Sales_Model_Quote;
@@ -42,9 +44,8 @@ final class ObserverTest extends OpenMageTest
 
     /**
      * Free shipping only rules give no discount amount, their coupons are counted all the same (#4757)
-     *
-     * @dataProvider provideHasAppliedRulesData
      */
+    #[DataProvider('provideHasAppliedRulesData')]
     public function testOrdersAreCountedWhateverTheirDiscountAmount(bool $expected, ?string $appliedRuleIds, ?string $couponCode): void
     {
         $subject = new Subject();
@@ -83,9 +84,8 @@ final class ObserverTest extends OpenMageTest
     /**
      * The quote gathers the applied rules of its addresses, so a new collection of its totals starts empty, and a
      * whole-cart fixed rule goes again to the first address of the quote it applies to in that collection
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testQuoteRuleValidationIsResetWhenItsCollectionStarts(): void
     {
         $config = Mage::app()->getConfig()->getNode('global/events/sales_quote_collect_totals_before/observers/salesrule');
@@ -113,9 +113,8 @@ final class ObserverTest extends OpenMageTest
     /**
      * A collection of the address totals starts without the rule validations, applied rules, coupon code and
      * discount labels of an earlier collection
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testAddressRuleValidationIsResetWhenItsCollectionStarts(): void
     {
         $config = Mage::app()->getConfig()->getNode('global/events/sales_quote_address_collect_totals_before/observers/salesrule');

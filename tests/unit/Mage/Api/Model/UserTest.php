@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Api\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Api_Model_User as Subject;
@@ -30,11 +32,11 @@ final class UserTest extends OpenMageTest
     private const CURRENT_API_KEY_HASH = '__hash_of_current_api_key__';
 
     /**
-     * @dataProvider provideValidateApiUserData
      * @param array|true $expectedResult
      * @phpstan-param ValidateData $data
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideValidateApiUserData')]
     public function testValidate(array|bool $expectedResult, array $data, bool $userExists): void
     {
         $mock = $this->createPartialMock(Subject::class, ['userExists']);
@@ -49,11 +51,11 @@ final class UserTest extends OpenMageTest
      * Saving an API user must invalidate its sessions when access is taken away
      * (deactivation, a different API key), and only then (HackerOne #4084309).
      *
-     * @dataProvider provideApiAccessRevokedBySaveData
-     * @group Model
      * @param array<string, mixed> $origData
      * @param array<string, mixed> $data
      */
+    #[Group('Model')]
+    #[DataProvider('provideApiAccessRevokedBySaveData')]
     public function testIsApiAccessRevokedBySave(bool $expectedResult, array $origData, array $data): void
     {
         // The stored hash of the current key; providers run before Mage::app() is available.

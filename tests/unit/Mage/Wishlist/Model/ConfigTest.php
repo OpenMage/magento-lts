@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Wishlist\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Wishlist_Model_Config as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -25,10 +26,7 @@ final class ConfigTest extends OpenMageTest
         self::$subject = Mage::getModel('wishlist/config');
     }
 
-    /**
-     * @covers Mage_Wishlist_Model_Config::getProductAttributes()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetProductAttributes(): void
     {
         self::assertIsArray(self::$subject->getProductAttributes());

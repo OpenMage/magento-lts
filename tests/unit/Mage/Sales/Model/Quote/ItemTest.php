@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Quote;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Sales_Model_Quote_Item as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -28,9 +29,8 @@ final class ItemTest extends OpenMageTest
     /**
      * The tax total (Mage_Tax_Model_Sales_Total_Quote_Tax) writes tax_amount and base_tax_amount on every quote item;
      * reading them is not deprecated
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testTaxAmountGettersAreNotDeprecated(): void
     {
         $subject = $this->createSubject();
@@ -47,9 +47,8 @@ final class ItemTest extends OpenMageTest
      * Placing an order copies the quote item's fieldset sales_convert_quote_item (to_order_item, which holds
      * tax_amount and base_tax_amount) with Mage_Core_Helper_Data::copyFieldset(), which reads each field with
      * getDataUsingMethod(): no deprecation per order line
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testReadingTheTaxFieldsByNameLogsNoDeprecation(): void
     {
         $subject = $this->createSubject();
@@ -93,9 +92,7 @@ final class ItemTest extends OpenMageTest
         return $deprecations;
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testBundleChildKeepsSelectionQty(): void
     {
         $parent = $this->createItem(10);
@@ -115,9 +112,7 @@ final class ItemTest extends OpenMageTest
         self::assertSame(1.0, $firstChild->getDeclaredChildQty());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testConfigurableChildKeepsProductQty(): void
     {
         $parent = $this->createItem(10);
@@ -133,9 +128,8 @@ final class ItemTest extends OpenMageTest
     /**
      * A cart saved before the fix holds the raised quantity. checkData(), which runs on every item
      * when the quote items are loaded, resets it.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testRaisedChildQtyIsResetWhenItemIsChecked(): void
     {
         $parent = $this->createItem(10);
@@ -149,9 +143,7 @@ final class ItemTest extends OpenMageTest
         self::assertSame(2.0, $child->getQty());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testTopLevelItemAndUndeclaredChildTakeAnyQty(): void
     {
         $parent = $this->createItem(10);

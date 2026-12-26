@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Override;
 use Mage;
@@ -38,42 +40,32 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('core/data');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetEncryptor(): void
     {
         self::assertInstanceOf(Mage_Core_Model_Encryption::class, self::$subject->getEncryptor());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testEncrypt(): void
     {
         self::assertIsString(self::$subject->encrypt('test'));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testDecrypt(): void
     {
         self::assertIsString(self::$subject->decrypt('test'));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testValidateKey(): void
     {
         self::assertInstanceOf(Varien_Crypt_Mcrypt::class, self::$subject->validateKey('test'));
     }
 
-    /**
-     * @dataProvider provideFormatTimezoneDate
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideFormatTimezoneDate')]
     public function testFormatTimezoneDate(
         string $expectedResult,
         null|int|string $data,
@@ -84,63 +76,49 @@ final class DataTest extends OpenMageTest
         self::assertSame($expectedResult, self::$subject->formatTimezoneDate($data, $format, $showTime, $useTimezone));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetRandomString(): void
     {
         self::assertIsString(self::$subject->getRandomString(5));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetHash(): void
     {
         self::assertIsString(self::$subject->getHash('test'));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetHashPassword(): void
     {
         self::assertIsString(self::$subject->getHashPassword('test', 1));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testValidateHash(): void
     {
         self::assertIsBool(self::$subject->validateHash('test', '1'));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetStoreId(): void
     {
         self::assertIsInt(self::$subject->getStoreId());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Data::removeAccents()
-     * @dataProvider provideRemoveAccents
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideRemoveAccents')]
     public function testRemoveAccents(string $expectedResult, string $string, bool $german): void
     {
         self::assertSame($expectedResult, self::$subject->removeAccents($string, $german));
     }
 
     /**
-     * @covers Mage_Core_Helper_Data::isDevAllowed()
-     * @dataProvider provideIsDevAllowed
-     * @group Helper
      * @param list<string>          $remoteAddrHeaders
      * @param array<string, string> $server
      */
+    #[Group('Helper')]
+    #[DataProvider('provideIsDevAllowed')]
     public function testIsDevAllowed(
         bool $expected,
         string $allowedIps,
@@ -183,10 +161,7 @@ final class DataTest extends OpenMageTest
         self::assertSame($expected, $result);
     }
 
-    /**
-     * @covers Mage_Core_Helper_Data::getCacheTypes()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetCacheTypes(): void
     {
         $expectedResult = [
@@ -203,21 +178,14 @@ final class DataTest extends OpenMageTest
         self::assertSame($expectedResult, self::$subject->getCacheTypes());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Data::getCacheBetaTypes()
-     * @group Helper
-     */
-
+    #[Group('Helper')]
     public function testGetCacheBetaTypes(): void
     {
         $expectedResult = [];
         self::assertSame($expectedResult, self::$subject->getCacheBetaTypes());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Data::uniqHash()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testUniqHash(): void
     {
         $prefix = 'string';
@@ -231,19 +199,13 @@ final class DataTest extends OpenMageTest
         self::assertNotSame(self::$subject->uniqHash(), self::$subject->uniqHash());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Data::getDefaultCountry()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetDefaultCountry(): void
     {
         self::assertSame('US', self::$subject->getDefaultCountry());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Data::getProtectedFileExtensions()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetProtectedFileExtensions(): void
     {
         $expectedResult = [
@@ -276,10 +238,10 @@ final class DataTest extends OpenMageTest
      * A saved general/file/protected_extensions value can extend the protected list but not
      * shrink it below the built-in minimum (GHSA-4fxg-469f-r6fc).
      *
-     * @dataProvider provideConfiguredProtectedFileExtensions
-     * @group Helper
      * @param array<string, string>|string $configured
      */
+    #[Group('Helper')]
+    #[DataProvider('provideConfiguredProtectedFileExtensions')]
     public function testProtectedFileExtensionsKeepTheMinimum($configured, string $extra): void
     {
         $method = new ReflectionMethod(Subject::class, '_addMinimumProtectedFileExtensions');
@@ -319,10 +281,7 @@ final class DataTest extends OpenMageTest
         self::assertSame($configured, $method->invoke(self::$subject, $configured));
     }
 
-    /**
-     * @covers Mage_Core_Helper_Data::getPublicFilesValidPath()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetPublicFilesValidPath(): void
     {
         $expectedResult = [
@@ -339,38 +298,26 @@ final class DataTest extends OpenMageTest
         self::assertSame($expectedResult, self::$subject->getPublicFilesValidPath());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Data::useDbCompatibleMode()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testUseDbCompatibleMode(): void
     {
         self::assertTrue(self::$subject->useDbCompatibleMode());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Data::getMerchantCountryCode()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetMerchantCountryCode(): void
     {
         self::assertIsString(self::$subject->getMerchantCountryCode());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Data::getMerchantCountryCode()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetMerchantVatNumber(): void
     {
         self::assertIsString(self::$subject->getMerchantVatNumber());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Data::getMerchantCountryCode()
-     * @dataProvider provideIsCountryInEUData
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideIsCountryInEUData')]
     public function testIsCountryInEU(bool $expectedResult, string $value): void
     {
         self::assertSame($expectedResult, self::$subject->isCountryInEU($value));

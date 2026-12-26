@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Eav\Model\Entity\Attribute;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Eav_Exception;
 use Mage_Eav_Model_Entity_Attribute_Set as Subject;
@@ -32,10 +33,8 @@ final class SetTest extends OpenMageTest
         yield 'script' => ['Shoes<script>alert(1)</script>', 'Shoesalert(1)'];
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideNewSetNames')]
+    #[Group('Model')]
     public function testNewSetNameIsStrippedOfTags(string $name, string $expected): void
     {
         $subject = Mage::getModel('eav/entity_attribute_set');
@@ -46,9 +45,7 @@ final class SetTest extends OpenMageTest
         self::assertSame($expected, $subject->getAttributeSetName());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testChangedSetNameIsStrippedOfTags(): void
     {
         $subject = Mage::getModel('eav/entity_attribute_set');
@@ -62,9 +59,8 @@ final class SetTest extends OpenMageTest
 
     /**
      * Names stored before the upgrade are kept until they are changed.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testUnchangedSetNameIsKept(): void
     {
         $subject = Mage::getModel('eav/entity_attribute_set');
@@ -83,10 +79,8 @@ final class SetTest extends OpenMageTest
         yield 'array from the API' => [['Shoes'], 'The attribute set name is not valid.'];
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideInvalidSetNames')]
+    #[Group('Model')]
     public function testInvalidSetNameIsRefused(mixed $name, string $message): void
     {
         $subject = Mage::getModel('eav/entity_attribute_set');

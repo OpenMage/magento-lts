@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\ProductAlert\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
@@ -50,9 +51,9 @@ final class AddControllerTest extends OpenMageTest
 
     /**
      * @param 'price'|'stock' $action
-     * @group Controller
      */
     #[DataProvider('provideActionWithoutValidFormKey')]
+    #[Group('Controller')]
     public function testAddWithoutValidFormKeySavesNoAlert(string $action, ?string $formKey): void
     {
         $catalogSession = $this->createPartialMock(Mage_Catalog_Model_Session::class, ['addError', 'addSuccess']);
@@ -77,9 +78,9 @@ final class AddControllerTest extends OpenMageTest
      * Without a product the action returns to the home page; with the form key it gets that far without an error
      *
      * @param 'price'|'stock' $action
-     * @group Controller
      */
     #[DataProvider('provideAction')]
+    #[Group('Controller')]
     public function testAddWithFormKeyProceeds(string $action): void
     {
         $catalogSession = $this->createPartialMock(Mage_Catalog_Model_Session::class, ['addError']);

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Api2\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Api2_Model_Acl as Subject;
 use Mage_Api2_Model_Acl_Global_Role;
@@ -31,10 +33,8 @@ final class AclTest extends OpenMageTest
 
     private const ADMIN_ROLE_ID = 7;
 
-    /**
-     * @dataProvider provideIsRuleOfferedData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideIsRuleOfferedData')]
     public function testIsRuleOffered(int $roleId, string $resourceId, string $privilege, bool $expected): void
     {
         $roles = new Varien_Data_Collection();

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Checkout_CartController as Subject;
@@ -30,10 +32,8 @@ final class CartControllerContinueShoppingUrlTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideReferers
-     * @group Controller
-     */
+    #[Group('Controller')]
+    #[DataProvider('provideReferers')]
     public function testAddRemembersOnlySafeReferer(string $suffix, ?string $expectedSuffix): void
     {
         $base = Mage::app()->getStore()->getBaseUrl();

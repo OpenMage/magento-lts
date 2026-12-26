@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Order;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Core_Exception;
 use Mage_Sales_Model_Order;
@@ -24,10 +26,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class CreditmemoStateGuardTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideStates
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideStates')]
     public function testCancelRequiresOpenState(int $state, bool $allowed): void
     {
         [$subject, $order] = $this->createSubject($state, $allowed ? 1 : 0);
@@ -52,9 +52,7 @@ final class CreditmemoStateGuardTest extends OpenMageTest
         yield 'canceled' => [Subject::STATE_CANCELED, false];
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCancelIsNotRepeated(): void
     {
         [$subject, $order] = $this->createSubject(Subject::STATE_OPEN, 1);

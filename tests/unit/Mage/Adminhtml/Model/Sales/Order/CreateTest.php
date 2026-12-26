@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\Sales\Order;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_Model_Sales_Order_Create as Subject;
 use Mage_Adminhtml_Model_Session;
@@ -73,9 +74,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * The order comment cannot point the quote at another gift message.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testImportPostDataIgnoresCommentGiftMessageId(): void
     {
         $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, []);
@@ -92,9 +92,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * A posted address cannot point the order at another gift message.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSetShippingAddressIgnoresGiftMessageId(): void
     {
         $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, ['isVirtual', 'setShippingAddress']);
@@ -113,10 +112,9 @@ final class CreateTest extends OpenMageTest
 
     /**
      * The order comment sets only the customer note: a posted quote id, store, customer or total is ignored.
-     *
-     * @group Model
      */
     #[DataProvider('provideUnofferedCommentKeys')]
+    #[Group('Model')]
     public function testImportPostDataCopiesOnlyTheCustomerNoteOntoTheQuote(string $key, mixed $value): void
     {
         $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, []);
@@ -138,9 +136,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * Keys the order create form does not post are not copied onto the create model.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testImportPostDataIgnoresUnofferedOrderKeys(): void
     {
         $subject = $this->createPartialMock(Subject::class, ['getQuote']);
@@ -155,9 +152,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * Extensions accept more posted keys through config.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testImportPostDataAcceptsKeysAddedInConfig(): void
     {
         $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, []);
@@ -179,10 +175,9 @@ final class CreateTest extends OpenMageTest
 
     /**
      * A posted address sets only the form's fields: a posted address id, quote id or total is ignored.
-     *
-     * @group Model
      */
     #[DataProvider('provideUnofferedAddressKeys')]
+    #[Group('Model')]
     public function testSetBillingAddressCopiesOnlyTheFormFields(string $key, mixed $value): void
     {
         $billingAddress = null;
@@ -205,9 +200,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * The customer address id is kept only for an address of the customer the order is for.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSetBillingAddressKeepsOnlyTheCustomersOwnAddressId(): void
     {
         $addresses = [];
@@ -231,10 +225,9 @@ final class CreateTest extends OpenMageTest
 
     /**
      * Posted payment data goes through the method's assignData(): record ids and gateway state are ignored.
-     *
-     * @group Model
      */
     #[DataProvider('provideInternalPaymentKeys')]
+    #[Group('Model')]
     public function testAssignPaymentDataIgnoresInternalKeys(string $key, mixed $value): void
     {
         $payment = Mage::getModel('sales/quote_payment');
@@ -256,9 +249,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * An order cannot be placed with a payment method that is not offered for admin orders.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testValidateRefusesPaymentMethodNotForAdminOrders(): void
     {
         $subject = $this->createValidateSubject('purchaseorder', $this->createMethod('purchaseorder', false));
@@ -273,9 +265,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * The check accepts a method that is offered for admin orders.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testValidateAcceptsPaymentMethodForAdminOrders(): void
     {
         $subject = $this->createValidateSubject('purchaseorder', $this->createMethod('purchaseorder', true));
@@ -286,9 +277,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * The check runs on the method the order is placed with, not on an instance cached for an earlier method.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testValidateChecksTheMethodTheOrderIsPlacedWith(): void
     {
         $subject = $this->createValidateSubject('purchaseorder', null);
@@ -308,9 +298,8 @@ final class CreateTest extends OpenMageTest
     /**
      * The method the order is placed with passes the same checks as the posted payment data: country, currency,
      * order total limits and zero total, not only the admin order check.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testValidateChecksThePaymentMethodLikeThePaymentImport(): void
     {
         $method = $this->createPartialMock(
@@ -345,9 +334,8 @@ final class CreateTest extends OpenMageTest
     /**
      * Changing the payment method collects the totals again, for the cart rules and the checks of the new method;
      * setting the same method does not.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSetPaymentMethodCollectsTheTotalsAgainForAnotherMethod(): void
     {
         $payment = Mage::getModel('sales/quote_payment');
@@ -396,10 +384,9 @@ final class CreateTest extends OpenMageTest
 
     /**
      * createOrder() collects the totals only when a change asked for it and they were not collected since.
-     *
-     * @group Model
      */
     #[DataProvider('providePendingTotals')]
+    #[Group('Model')]
     public function testCollectPendingTotals(bool $needCollect, bool $collected, bool $expected): void
     {
         $quote = $this->createQuote(['collectTotals']);
@@ -416,9 +403,8 @@ final class CreateTest extends OpenMageTest
     /**
      * Posted payment data for a method that does not exist is not assigned to anything, and the order is refused
      * later by _validate().
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testAssignPaymentDataIgnoresAnUnknownMethod(): void
     {
         $payment = Mage::getModel('sales/quote_payment');
@@ -437,9 +423,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * Posted payment data without a method, for a payment without one, is not assigned.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testAssignPaymentDataWithoutAMethodAssignsNothing(): void
     {
         $payment = Mage::getModel('sales/quote_payment');
@@ -457,10 +442,9 @@ final class CreateTest extends OpenMageTest
 
     /**
      * The customer address id of a posted address is checked against the customer of the order, not a mock.
-     *
-     * @group Model
      */
     #[DataProvider('provideSessionCustomerAddressIds')]
+    #[Group('Model')]
     public function testIsSessionCustomerAddress(int $customerId, mixed $addressId, bool $expected): void
     {
         $addressCustomers = ['5' => 12, '77' => 13];
@@ -490,9 +474,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * A posted address keeps the fields of the order create page's address form.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testAddressPostDataKeysAreTheAddressFormFields(): void
     {
         if (!Mage::isInstalled()) {
@@ -515,10 +498,9 @@ final class CreateTest extends OpenMageTest
 
     /**
      * The sidebar adds an order item only from the customer's own orders or the order being edited or reordered.
-     *
-     * @group Model
      */
     #[DataProvider('provideSidebarOrderItems')]
+    #[Group('Model')]
     public function testApplySidebarDataAddsOnlyOrderItemsOfTheSession(
         int $customerId,
         int $editedOrderId,
@@ -549,10 +531,9 @@ final class CreateTest extends OpenMageTest
 
     /**
      * The sidebar adds a wishlist item only from the wishlist of the customer the order is for.
-     *
-     * @group Model
      */
     #[DataProvider('provideSidebarWishlistItems')]
+    #[Group('Model')]
     public function testApplySidebarDataAddsOnlyItemsOfTheCustomersWishlist(
         int $customerId,
         int $wishlistId,
@@ -566,17 +547,16 @@ final class CreateTest extends OpenMageTest
 
         $subject = $this->createWishlistSubject($customerId, $wishlistId, $item, ['addProduct']);
         $subject->expects($expected ? self::once() : self::never())->method('addProduct')
-            ->with($product, self::isType('array'))->willReturnSelf();
+            ->with($product, self::isArray())->willReturnSelf();
 
         $subject->applySidebarData(['add_wishlist_item' => [(string) $itemId => '1']]);
     }
 
     /**
      * The sidebar removes a wishlist item only from the wishlist of the customer the order is for.
-     *
-     * @group Model
      */
     #[DataProvider('provideSidebarWishlistItems')]
+    #[Group('Model')]
     public function testApplySidebarDataRemovesOnlyItemsOfTheCustomersWishlist(
         int $customerId,
         int $wishlistId,
@@ -595,10 +575,9 @@ final class CreateTest extends OpenMageTest
 
     /**
      * The sidebar removes a product comparison item only from the list of the customer the order is for.
-     *
-     * @group Model
      */
     #[DataProvider('provideSidebarCompareItems')]
+    #[Group('Model')]
     public function testApplySidebarDataRemovesOnlyCompareItemsOfTheCustomer(
         int $customerId,
         int $itemId,
@@ -619,9 +598,8 @@ final class CreateTest extends OpenMageTest
     /**
      * An order edit cancels the old order, places the new one and saves both in one transaction, and voids the old
      * order's payment authorization only after the commit.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCreateOrderCommitsAnEditBeforeVoidingThePayment(): void
     {
         $calls = [];
@@ -639,9 +617,9 @@ final class CreateTest extends OpenMageTest
      * payment is voided after the rollback.
      *
      * @param list<string> $expectedCalls
-     * @group Model
      */
     #[DataProvider('provideFailingOrderEditSteps')]
+    #[Group('Model')]
     public function testCreateOrderRollsBackAFailedEdit(string $failingStep, array $expectedCalls): void
     {
         $calls = [];
@@ -661,9 +639,8 @@ final class CreateTest extends OpenMageTest
     /**
      * When the payment of the rolled back new order cannot be voided, the admin is told to void it at the gateway,
      * and the edit's failure is still reported.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCreateOrderReportsANewPaymentThatCannotBeVoided(): void
     {
         $calls = [];
@@ -684,9 +661,8 @@ final class CreateTest extends OpenMageTest
     /**
      * An after-commit callback that fails does not undo the committed edit: the old authorization is still voided,
      * the order is returned, and the admin is told.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCreateOrderCompletesAnEditWhoseAfterCommitCallbackFails(): void
     {
         $calls = [];
@@ -702,9 +678,8 @@ final class CreateTest extends OpenMageTest
     /**
      * An edit inside a transaction of the caller is refused before anything changes: a rollback by the caller would
      * leave the new order's payment open at the gateway.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCreateOrderRefusesAnEditInsideAnotherTransaction(): void
     {
         $calls = [];
@@ -722,9 +697,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * A new order may still be placed inside a transaction of the caller, as before.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCreateOrderPlacesANewOrderInsideAnotherTransaction(): void
     {
         $calls = [];
@@ -737,9 +711,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * A new order is placed as before: it has no old order to cancel, and no transaction around it.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCreateOrderWithoutAnEditUsesNoTransaction(): void
     {
         $calls = [];
@@ -753,9 +726,8 @@ final class CreateTest extends OpenMageTest
     /**
      * When the payment gateway refuses the void after the edit is committed, the admin is told to void the
      * authorization, and the order's comments say so; the edit stays.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCreateOrderReportsAVoidThatFailsAfterTheEdit(): void
     {
         $calls = [];
@@ -771,9 +743,8 @@ final class CreateTest extends OpenMageTest
     /**
      * When the gateway voided the old authorization but the order save that records the void fails, the admin is
      * told that the authorization was voided, not to void it again.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCreateOrderReportsAVoidThatCannotBeRecorded(): void
     {
         $calls = [];
@@ -789,9 +760,8 @@ final class CreateTest extends OpenMageTest
     /**
      * An edit that creates the customer's account saves the customer in the transaction, and sends the new account
      * email only after the commit.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCreateOrderSendsTheNewAccountEmailAfterTheCommit(): void
     {
         $calls = [];
@@ -807,9 +777,8 @@ final class CreateTest extends OpenMageTest
 
     /**
      * An edit that creates the customer's account and fails sends no new account email.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCreateOrderSendsNoNewAccountEmailForAFailedEdit(): void
     {
         $calls = [];

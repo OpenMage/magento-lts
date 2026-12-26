@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Db\Adapter\Pdo;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use PHPUnit\Framework\TestCase;
 use Varien_Db_Adapter_Pdo_Mysql;
@@ -48,9 +50,9 @@ final class MysqlSqlConditionTest extends TestCase
 
     /**
      * @param array<string, mixed> $condition
-     * @dataProvider providePlaceholderInValueData
-     * @group Varien_Db
      */
+    #[Group('Varien_Db')]
+    #[DataProvider('providePlaceholderInValueData')]
     public function testValueContainingFieldNamePlaceholderStaysInsideItsLiteral(
         string $fieldName,
         array $condition,
@@ -91,9 +93,9 @@ final class MysqlSqlConditionTest extends TestCase
      * Conditions without the placeholders in their values build the same SQL as before.
      *
      * @param array<mixed>|int|string $condition
-     * @dataProvider provideUnchangedConditionData
-     * @group Varien_Db
      */
+    #[Group('Varien_Db')]
+    #[DataProvider('provideUnchangedConditionData')]
     public function testConditionsWithoutPlaceholdersAreUnchanged(
         string $fieldName,
         array|int|string $condition,

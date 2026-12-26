@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Exception;
 use Mage;
 use Mage_Checkout_CartController as Subject;
@@ -102,9 +103,9 @@ final class CartControllerTest extends OpenMageTest
     }
 
     /**
-     * @group Controller
      * @throws Mage_Core_Exception
      */
+    #[Group('Controller')]
     public function testEstimatePostSanitizesInvalidCountryIdErrorMessage(): void
     {
         $unsanitaryText = '<script>alert("xss")</script>';

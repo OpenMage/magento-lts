@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Widget\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Widget_Model_Widget as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -34,10 +36,9 @@ final class WidgetTest extends OpenMageTest
 
     /**
      * Only a type declared in a widget.xml resolves; the type is never evaluated as XPath.
-     *
-     * @dataProvider provideWidgetTypeData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideWidgetTypeData')]
     public function testGetXmlElementByType(string $type, bool $declared): void
     {
         $element = self::$subject->getXmlElementByType($type);
@@ -54,9 +55,8 @@ final class WidgetTest extends OpenMageTest
 
     /**
      * Each widget type is looked up once, until the answers are reset.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testDeclaredTypesAreReadOnce(): void
     {
         $subject = $this->createPartialMock(Subject::class, ['getXmlConfig']);

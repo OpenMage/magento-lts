@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Attribute\Backend;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Catalog_Model_Product;
@@ -24,10 +26,8 @@ use Varien_Object;
 
 final class ImageTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideIsValidValueData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideIsValidValueData')]
     public function testIsValidValue(mixed $value, bool $expected): void
     {
         self::assertSame($expected, $this->createSubject()->isValidValue($value));
@@ -55,9 +55,8 @@ final class ImageTest extends OpenMageTest
 
     /**
      * Media image attributes without a backend model get the one that validates their path
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testMediaImageAttributeDefaultsToImageBackend(): void
     {
         $attribute = new Mage_Catalog_Model_Resource_Eav_Attribute();
@@ -75,9 +74,8 @@ final class ImageTest extends OpenMageTest
 
     /**
      * "Update attributes" validates a plain object, so a traversal value is always refused there
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testValidateRefusesTraversalInMassUpdate(): void
     {
         $subject = $this->createSubject();
@@ -89,9 +87,7 @@ final class ImageTest extends OpenMageTest
         $subject->validate(new Varien_Object(['image' => '/../../../../private/ext/canary.png']));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testBeforeSaveRefusesTraversalOnNewProduct(): void
     {
         /** @var Mage_Catalog_Model_Product $product */
@@ -104,9 +100,8 @@ final class ImageTest extends OpenMageTest
 
     /**
      * A changed value is checked; a value unchanged since load is kept, so such products still save
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testBeforeSaveChecksChangedValues(): void
     {
         $subject = $this->createSubject();

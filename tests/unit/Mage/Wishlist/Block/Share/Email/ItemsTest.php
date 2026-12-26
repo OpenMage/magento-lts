@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Wishlist\Block\Share\Email;
 
+use PHPUnit\Framework\Attributes\Group;
 use ArrayIterator;
 use Closure;
 use Mage;
@@ -53,7 +54,7 @@ final class ItemsTest extends OpenMageTest
         Mage::register('_singleton/core/session', $coreSession);
         // the comparison list helper reads the customer session, which needs an installed store
         Mage::unregister('_singleton/customer/session');
-        Mage::register('_singleton/customer/session', $this->createMock(Mage_Customer_Model_Session::class));
+        Mage::register('_singleton/customer/session', self::createStub(Mage_Customer_Model_Session::class));
         Mage::unregister('_helper/catalog/product_compare');
     }
 
@@ -79,10 +80,9 @@ final class ItemsTest extends OpenMageTest
 
     /**
      * The rendered items carry no form key, and their "Add to Cart" links lead to the shared wishlist page
-     *
-     * @group Block
      */
     #[RunInSeparateProcess]
+    #[Group('Block')]
     public function testRenderedItemsCarryNoFormKey(): void
     {
         $this->inSeparateProcess = true;
@@ -119,10 +119,9 @@ final class ItemsTest extends OpenMageTest
 
     /**
      * No URL the email block builds carries the form key, also those the stock template does not use
-     *
-     * @group Block
      */
     #[DataProvider('provideUrlGetters')]
+    #[Group('Block')]
     public function testUrlsCarryNoFormKey(Closure $getter): void
     {
         $url = $getter($this->createSubject(), $this->createProduct());
@@ -133,9 +132,7 @@ final class ItemsTest extends OpenMageTest
         self::assertStringNotContainsString('form_key', $url);
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testSharedItemAddToCartUrlIsTheSharedWishlistPage(): void
     {
         $url = $this->createSubject()->getSharedItemAddToCartUrl($this->createProduct());

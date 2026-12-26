@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Rss\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Rss_Helper_Order as Subject;
 use Mage_Sales_Model_Order;
@@ -53,9 +54,7 @@ final class OrderTest extends OpenMageTest
         return json_decode((string) base64_decode($key, true), true);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testStatusUrlKeyCarriesADigest(): void
     {
         $data = $this->decode(self::$subject->getStatusUrlKey($this->order('abcdefghijklmnop')));
@@ -68,9 +67,8 @@ final class OrderTest extends OpenMageTest
      * The feed URL travels through Referer headers, browser history and feed
      * readers. It must authenticate the request without handing over the secret
      * that also unlocks the guest order view.
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testStatusUrlKeyDoesNotLeakTheProtectCode(): void
     {
         $protectCode = 'abcdefghijklmnop';
@@ -83,9 +81,8 @@ final class OrderTest extends OpenMageTest
     /**
      * The whole point of the change: identical order identifiers no longer
      * produce an identical, derivable key.
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testStatusUrlKeyDependsOnTheProtectCode(): void
     {
         $first  = $this->decode(self::$subject->getStatusUrlKey($this->order('abcdefghijklmnop')));
@@ -99,9 +96,8 @@ final class OrderTest extends OpenMageTest
     /**
      * A key built the old way -- order_id, increment_id and customer_id with no
      * secret -- is exactly the forgery this advisory is about.
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testAKeyWithoutADigestIsRejected(): void
     {
         $forged = base64_encode((string) json_encode([
@@ -113,9 +109,7 @@ final class OrderTest extends OpenMageTest
         self::assertNull(self::$subject->getOrderByStatusUrlKey($forged));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testMalformedKeysAreRejected(): void
     {
         self::assertNull(self::$subject->getOrderByStatusUrlKey(''));

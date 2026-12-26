@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Oauth\Block\Customer\Token;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Session;
 use Mage_Oauth_Block_Customer_Token_List as Subject;
@@ -45,9 +46,8 @@ final class ListTest extends OpenMageTest
      * The revoke/enable and delete links must carry the session form key, the controller rejects
      * requests without it. Without it a cross-site GET could re-enable an application the customer
      * had revoked.
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testActionLinksCarryFormKey(): void
     {
         // The constructor loads the customer's token collection, which needs a database

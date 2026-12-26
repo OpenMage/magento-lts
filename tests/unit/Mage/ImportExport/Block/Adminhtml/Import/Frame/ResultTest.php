@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\ImportExport\Block\Adminhtml\Import\Frame;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Core_Block_Messages;
 use Mage_Core_Model_Layout;
 use Mage_ImportExport_Block_Adminhtml_Import_Frame_Result as Subject;
@@ -25,9 +26,8 @@ final class ResultTest extends OpenMageTest
 
     /**
      * The messages block purifies message text, which must not remove the Import button the block appends.
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetMessagesHtmlKeepsImportButton(): void
     {
         $subject = $this->getSubject();
@@ -39,9 +39,7 @@ final class ResultTest extends OpenMageTest
         self::assertStringNotContainsString('&lt;button', $html);
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetMessagesHtmlStillPurifiesMessageText(): void
     {
         $subject = $this->getSubject();

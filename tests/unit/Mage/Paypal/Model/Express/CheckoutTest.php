@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Paypal\Model\Express;
 
+use PHPUnit\Framework\Attributes\Group;
 use Iterator;
 use Mage;
 use Mage_Core_Exception;
@@ -44,9 +45,9 @@ final class CheckoutTest extends OpenMageTest
      * GHSA-5xfj-mgf7-27gm: place() submitted the quote with whatever payment method it carried.
      *
      * @param class-string<Subject> $class
-     * @dataProvider provideNonExpressPaymentMethods
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideNonExpressPaymentMethods')]
     public function testPlaceRefusesQuoteNotPaidWithThisExpressMethod(string $class, ?string $method): void
     {
         $quote = $this->createMock(Mage_Sales_Model_Quote::class);
@@ -56,7 +57,7 @@ final class CheckoutTest extends OpenMageTest
         $subject = new $class([
             'quote' => $quote,
             'config' => Mage::getModel('paypal/config'),
-            'session' => $this->createMock(Mage_Customer_Model_Session::class),
+            'session' => self::createStub(Mage_Customer_Model_Session::class),
         ]);
 
         $this->expectException(Mage_Core_Exception::class);
@@ -64,10 +65,8 @@ final class CheckoutTest extends OpenMageTest
         $subject->place('EC-TOKEN');
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideGetCheckoutMethodData')]
+    #[Group('Model')]
     public function testGetCheckoutMethodWithoutDeprecatedQuoteMethod(string $expected, bool $loggedIn, ?string $checkoutMethod, ?int $customerId): void
     {
         $session = $this->createMock(Mage_Customer_Model_Session::class);

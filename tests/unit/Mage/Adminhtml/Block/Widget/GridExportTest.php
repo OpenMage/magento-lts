@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Widget;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use InvalidArgumentException;
 use Iterator;
 use TypeError;
@@ -70,7 +71,7 @@ final class GridExportTest extends OpenMageTest
         yield ['é'];
     }
 
-    /** @dataProvider provideInvalidCsvSeparators */
+    #[DataProvider('provideInvalidCsvSeparators')]
     public function testInvalidCsvSeparatorsRetainComma(string $separator): void
     {
         $store = Mage::app()->getStore(Mage_Core_Model_App::ADMIN_STORE_ID);
@@ -155,7 +156,7 @@ CSV . "\n"];
 CSV . "\n"];
     }
 
-    /** @dataProvider provideConfiguredCsvExports */
+    #[DataProvider('provideConfiguredCsvExports')]
     public function testConfiguredCsvExports(bool $report, string $method, string $separator, string $expected): void
     {
         $store = Mage::app()->getStore(Mage_Core_Model_App::ADMIN_STORE_ID);
@@ -218,7 +219,7 @@ CSV . "\n"];
         yield [true, 'getExcel'];
     }
 
-    /** @dataProvider provideNonCsvExports */
+    #[DataProvider('provideNonCsvExports')]
     public function testCsvSeparatorDoesNotChangeOtherFormats(bool $report, string $method): void
     {
         $store = Mage::app()->getStore(Mage_Core_Model_App::ADMIN_STORE_ID);
@@ -254,7 +255,7 @@ CSV . "\n"];
         }
     }
 
-    /** @dataProvider provideExports */
+    #[DataProvider('provideExports')]
     public function testExistingOutput(
         bool $report,
         string $method,
@@ -344,7 +345,7 @@ CSV . "\n"];
         yield ['Résumé & "name"'];
     }
 
-    /** @dataProvider provideWorksheetNames */
+    #[DataProvider('provideWorksheetNames')]
     public function testWorksheetNames(mixed $sheetName): void
     {
         $json = file_get_contents(__DIR__ . '/_files/grid-export.json');
@@ -376,7 +377,7 @@ CSV . "\n"];
         }
     }
 
-    /** @dataProvider providePageSizes */
+    #[DataProvider('providePageSizes')]
     public function testFileExportsKeepPaginationAndOriginalCollection(int $count, string $method): void
     {
         $grid = new ExportGrid(false);
@@ -393,9 +394,9 @@ CSV . "\n"];
     /**
      * Subclass the real Magento grid to verify its protected extension hooks.
      *
-     * @dataProvider provideFileFormats
      * @SuppressWarnings("php:S110")
      */
+    #[DataProvider('provideFileFormats')]
     public function testFileExportRetainsSubclassHooks(string $method): void
     {
         $grid = new class extends ExportGrid {
@@ -482,7 +483,7 @@ CSV . "\n"];
         yield ['getXml'];
     }
 
-    /** @dataProvider provideStringFormats */
+    #[DataProvider('provideStringFormats')]
     public function testStringExportsClearPaginationBeforeLoading(string $method): void
     {
         $grid = new ExportGrid();
@@ -508,9 +509,9 @@ CSV . "\n"];
     /**
      * Subclass the real Magento grid to throw from its export extension point.
      *
-     * @dataProvider provideExportFailures
      * @SuppressWarnings("php:S110")
      */
+    #[DataProvider('provideExportFailures')]
     public function testFailedExportsCloseAndRemovePartialFiles(string $method, Throwable $failure): void
     {
         $grid = new class extends ExportGrid {

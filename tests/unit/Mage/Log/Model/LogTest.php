@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Log\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Log_Model_Log as Subject;
@@ -27,9 +28,7 @@ final class LogTest extends OpenMageTest
         self::$subject = Mage::getModel('log/log');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testClean(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->clean());

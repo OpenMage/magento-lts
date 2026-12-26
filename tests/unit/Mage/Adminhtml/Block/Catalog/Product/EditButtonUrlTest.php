@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Catalog\Product;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Adminhtml_Block_Catalog_Product_Edit;
@@ -44,10 +46,8 @@ final class EditButtonUrlTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideCraftedValues
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideCraftedValues')]
     public function testProductEditorButtonUrlsAreEncoded(string $value): void
     {
         $this->setRequest('catalog_product', 'edit', ['id' => $value, 'store' => $value, 'set' => $value, $value => '1']);
@@ -72,10 +72,8 @@ final class EditButtonUrlTest extends OpenMageTest
         self::assertStringContainsString('/set/', (string) $urls['duplicate']);
     }
 
-    /**
-     * @dataProvider provideCraftedValues
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideCraftedValues')]
     public function testReviewEditorButtonUrlsAreEncoded(string $value): void
     {
         // the review editor's "Back" button returns to the product or customer the review was opened from

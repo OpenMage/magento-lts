@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Sales\Order\View;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_Block_Sales_Order_View_Info as Subject;
 use Mage_Customer_Model_Attribute;
@@ -45,10 +46,8 @@ final class InfoTest extends OpenMageTest
     /**
      * Once its store view is deleted, an order shows the store name it kept when it was placed.
      * That copy is printed as HTML and must be escaped like the live store names.
-     *
-     * @covers Mage_Adminhtml_Block_Sales_Order_View_Info::getOrderStoreName()
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetOrderStoreNameOfDeletedStoreIsEscaped(): void
     {
         $subject = new Subject();
@@ -66,10 +65,8 @@ final class InfoTest extends OpenMageTest
     /**
      * The order view prints the label and value of each extra customer attribute as HTML,
      * so both must come back escaped.
-     *
-     * @covers Mage_Adminhtml_Block_Sales_Order_View_Info::getCustomerAccountData()
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetCustomerAccountDataEscapesLabelAndValue(): void
     {
         $attribute = new Mage_Customer_Model_Attribute();

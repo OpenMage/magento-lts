@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Block;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage_Core_Block_Messages as Subject;
 use Mage_Core_Model_Message_Error;
 use Mage_Core_Model_Message_Notice;
@@ -23,10 +25,8 @@ final class MessagesTest extends OpenMageTest
 {
     use MessagesTrait;
 
-    /**
-     * @dataProvider provideMessageTextAndForbiddenSubstrings
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideMessageTextAndForbiddenSubstrings')]
     public function testMessageHtmlIsSanitized(string $messageText, string $forbiddenSubstring): void
     {
         foreach ($this->renderAllWays($messageText) as $method => $html) {
@@ -39,10 +39,8 @@ final class MessagesTest extends OpenMageTest
         }
     }
 
-    /**
-     * @dataProvider provideMessageTextAndPreservedMarkup
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideMessageTextAndPreservedMarkup')]
     public function testMessageMarkupUsedByCoreIsPreserved(string $messageText, string $expectedSubstring): void
     {
         foreach ($this->renderAllWays($messageText) as $method => $html) {
@@ -50,9 +48,7 @@ final class MessagesTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testEscapeFlagEscapesEverything(): void
     {
         $subject = new Subject();
@@ -65,9 +61,8 @@ final class MessagesTest extends OpenMageTest
     /**
      * The core/messages.phtml template, which the block itself does not use, must not print the
      * raw message text either (GHSA-75mq-cvpr-g7wq)
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testMessagesTemplateRendersSanitizedHtml(): void
     {
         $subject = new Subject();

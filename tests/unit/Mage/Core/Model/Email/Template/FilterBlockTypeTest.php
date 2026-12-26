@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email\Template;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Core_Model_Email_Template_Filter as Subject;
@@ -37,10 +39,8 @@ final class FilterBlockTypeTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideBlockDirective
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideBlockDirective')]
     public function testBlockDirective(bool $expectCreated, string $type): void
     {
         /** @var Subject $subject */
@@ -58,10 +58,9 @@ final class FilterBlockTypeTest extends OpenMageTest
 
     /**
      * "output" may name toHtml or a getter, as template variables may, and falls back to toHtml otherwise
-     *
-     * @dataProvider provideBlockDirectiveOutput
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideBlockDirectiveOutput')]
     public function testBlockDirectiveOutput(bool $expectCalled, string $output): void
     {
         /** @var Subject $subject */

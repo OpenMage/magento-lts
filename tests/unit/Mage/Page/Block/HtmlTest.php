@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Page\Block;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage_Page_Block_Html as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -26,33 +27,23 @@ final class HtmlTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetBaseUrl(): void
     {
         self::assertIsString(self::$subject->getBaseUrl());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetBaseSecureUrl(): void
     {
         self::assertIsString(self::$subject->getBaseSecureUrl());
     }
 
-    /**
-     * @group Block
-     */
     //    public function testGetCurrentUrl(): void
     //    {
     //        $this->assertIsString(self::$subject->getCurrentUrl());
     //    }
-
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetPrintLogoUrl(): void
     {
         self::assertIsString(self::$subject->getPrintLogoUrl());

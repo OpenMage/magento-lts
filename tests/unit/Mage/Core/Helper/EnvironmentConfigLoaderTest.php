@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage_Core_Model_Store;
 use Generator;
@@ -21,9 +23,7 @@ use OpenMage\Tests\Unit\OpenMageTest;
 use ReflectionProperty;
 use Varien_Simplexml_Config;
 
-/**
- * @group Mage_Core_EnvLoader
- */
+#[Group('Mage_Core_EnvLoader')]
 final class EnvironmentConfigLoaderTest extends OpenMageTest
 {
     public const XML_PATH_GENERAL = 'general/store_information/name';
@@ -73,9 +73,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testStoresAreCreated(): void
     {
         foreach (self::$storeData as $stores) {
@@ -89,9 +87,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testBuildPath(): void
     {
         $environmentConfigLoaderHelper = new EnvironmentConfigLoaderTestHelper();
@@ -99,9 +95,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         self::assertSame(self::XML_PATH_GENERAL, $path);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testEnvFilter(): void
     {
         $environmentConfigLoaderHelper = new EnvironmentConfigLoaderTestHelper();
@@ -124,9 +118,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         self::assertNotCount(0, $env);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testBuildNodePath(): void
     {
         $environmentConfigLoaderHelper = new EnvironmentConfigLoaderTestHelper();
@@ -134,9 +126,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         self::assertSame(self::XML_PATH_DEFAULT, $nodePath);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testXmlHasTestStrings(): void
     {
         $xml = new Varien_Simplexml_Config();
@@ -147,11 +137,10 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider envOverridesCorrectConfigKeysDataProvider
-     * @group Helper
-     *
      * @param array<string, string> $config
      */
+    #[Group('Helper')]
+    #[DataProvider('envOverridesCorrectConfigKeysDataProvider')]
     public function testEnvOverridesForValidConfigKeys(array $config): void
     {
         $xmlDefault = new Varien_Simplexml_Config();
@@ -249,9 +238,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         ]];
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testOverrideIsAppliedWhenFirstCalledBeforeStoresAreInitialized(): void
     {
         $app = Mage::app();
@@ -283,9 +270,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testOverrideIsAppliedToCachedAndDerivedValuesAfterReinitStores(): void
     {
         /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
@@ -314,9 +299,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testOverrideIsAppliedAfterReinitWithoutReinitStores(): void
     {
         /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
@@ -346,9 +329,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testDefaultOverrideIsAppliedToWebsites(): void
     {
         /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
@@ -371,9 +352,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testNarrowerScopeWinsWhateverTheEnvOrder(): void
     {
         /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
@@ -403,9 +382,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testWebsiteConfigCacheIsClearedWhenOverridesAreApplied(): void
     {
         /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
@@ -433,11 +410,10 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider envAsArrayDataProvider
-     * @group Helper
-     *
      * @param array{'env_path': string, 'store': string, 'expected': array<string, int>} $config
      */
+    #[Group('Helper')]
+    #[DataProvider('envAsArrayDataProvider')]
     public function testAsArray(array $config): void
     {
         // phpcs:ignore Ecg.Classes.ObjectInstantiation.DirectInstantiation
@@ -491,11 +467,10 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider envHasPathDataProvider
-     * @group Helper
-     *
      * @param array{env_path: string, xml_path: string, expected: bool} $config
      */
+    #[Group('Helper')]
+    #[DataProvider('envHasPathDataProvider')]
     public function testHasPath(array $config): void
     {
         // phpcs:ignore Ecg.Classes.ObjectInstantiation.DirectInstantiation
@@ -536,11 +511,10 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider envDoesNotOverrideOnWrongConfigKeysDataProvider
-     * @group Helper
-     *
      * @param array<string, string> $config
      */
+    #[Group('Helper')]
+    #[DataProvider('envDoesNotOverrideOnWrongConfigKeysDataProvider')]
     public function testEnvDoesNotOverrideForInvalidConfigKeys(array $config): void
     {
         $xmlStruct = $this->getTestXml();

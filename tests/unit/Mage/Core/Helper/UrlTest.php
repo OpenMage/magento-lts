@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Exception;
 use Mage;
@@ -31,58 +33,40 @@ final class UrlTest extends OpenMageTest
         self::$subject = Mage::helper('core/url');
     }
 
-    /**
-     * @covers Mage_Core_Helper_Url::getCurrentBase64Url()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetCurrentBase64Url(): void
     {
         self::assertIsString(self::$subject->getCurrentBase64Url());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Url::getEncodedUrl()
-     * @dataProvider provideGetEncodedUrl
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideGetEncodedUrl')]
     public function testGetEncodedUrl(string $expectedResult, ?string $url): void
     {
         self::assertSame($expectedResult, self::$subject->getEncodedUrl($url));
     }
 
-    /**
-     * @covers Mage_Core_Helper_Url::getHomeUrl()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetHomeUrl(): void
     {
         self::assertIsString(self::$subject->getHomeUrl());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Url::addRequestParam()
-     * @dataProvider provideAddRequestParam
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideAddRequestParam')]
     public function testAddRequestParam(string $expectedResult, string $url, array $param): void
     {
         self::assertSame($expectedResult, self::$subject->addRequestParam($url, $param));
     }
 
-    /**
-     * @covers Mage_Core_Helper_Url::removeRequestParam()
-     * @dataProvider provideRemoveRequestParam
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideRemoveRequestParam')]
     public function testRemoveRequestParam(string $expectedResult, string $url, string $paramKey, bool $caseSensitive = false): void
     {
         self::assertSame($expectedResult, self::$subject->removeRequestParam($url, $paramKey, $caseSensitive));
     }
 
-    /**
-     * @covers Mage_Core_Helper_Url::encodePunycode()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testEncodePunycode(): void
     {
         self::assertSame(self::$testUrlBase, self::$subject->encodePunycode(self::$testUrlBase));
@@ -90,10 +74,9 @@ final class UrlTest extends OpenMageTest
     }
 
     /**
-     * @covers Mage_Core_Helper_Url::decodePunycode()
-     * @group Helper
      * @throws Exception
      */
+    #[Group('Helper')]
     public function testDecodePunycode(): void
     {
         self::assertSame(self::$testUrlBase, self::$subject->decodePunycode(self::$testUrlBase));

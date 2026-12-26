@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Option\Type;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Catalog_Model_Product_Option;
 use Mage_Catalog_Model_Product_Option_Type_Select as Subject;
@@ -34,10 +36,8 @@ final class SelectTest extends OpenMageTest
      */
     private const VALUES = [5 => -10.0, 6 => 2.5];
 
-    /**
-     * @dataProvider provideAcceptedValues
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideAcceptedValues')]
     public function testValidateUserValueAcceptsPlainDistinctIds(string $type, mixed $submitted, string $expected): void
     {
         $subject = $this->createSubject($type);
@@ -47,10 +47,8 @@ final class SelectTest extends OpenMageTest
         self::assertSame($expected, (string) $subject->prepareForCart());
     }
 
-    /**
-     * @dataProvider provideRefusedValues
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideRefusedValues')]
     public function testValidateUserValueRefusesMalformedOrRepeatedIds(string $type, mixed $submitted): void
     {
         $subject = $this->createSubject($type);
@@ -66,9 +64,8 @@ final class SelectTest extends OpenMageTest
 
     /**
      * A cart item saved before the fix still holds the repeated value: it is priced once and blocked.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testStoredRepeatedValueIsPricedOnceAndMarkedAsError(): void
     {
         $subject = $this->createSubject('checkbox');

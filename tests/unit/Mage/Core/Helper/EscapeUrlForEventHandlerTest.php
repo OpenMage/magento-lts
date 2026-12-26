@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use DOMDocument;
 use Mage;
 use Mage_Core_Block_Template;
@@ -32,10 +34,9 @@ final class EscapeUrlForEventHandlerTest extends OpenMageTest
     /**
      * The URL is encoded once for each context: what the script receives, after the browser decodes the
      * attribute, is the URL with "&amp;" separators turned back into "&", inside one string literal.
-     *
-     * @dataProvider provideEscapeUrlForEventHandlerData
-     * @group Helper
      */
+    #[Group('Helper')]
+    #[DataProvider('provideEscapeUrlForEventHandlerData')]
     public function testEscapeUrlForEventHandler(string $expected, ?string $url, string $received): void
     {
         $escaped = self::$subject->escapeUrlForEventHandler($url);
@@ -49,10 +50,9 @@ final class EscapeUrlForEventHandlerTest extends OpenMageTest
      * Whatever the text, the browser hands the script the jsQuoteEscape()d text inside one string literal, with
      * the attribute delimited by either quote character. Character references already in the text are not decoded
      * into quotes.
-     *
-     * @dataProvider provideEscapeJsStringForEventHandlerData
-     * @group Helper
      */
+    #[Group('Helper')]
+    #[DataProvider('provideEscapeJsStringForEventHandlerData')]
     public function testEscapeJsStringForEventHandler(?string $text): void
     {
         self::assertSame(

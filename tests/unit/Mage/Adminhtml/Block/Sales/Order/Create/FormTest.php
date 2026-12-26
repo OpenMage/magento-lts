@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Sales\Order\Create;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Admin_Model_Session;
@@ -47,10 +49,10 @@ final class FormTest extends OpenMageTest
      * The page offers the customer selection only to a new order without a customer, and only
      * to admins with Create. A reorder or edit of a guest order has no customer id either.
      *
-     * @dataProvider provideCanSelectCustomerData
      * @param array<string, mixed> $sessionData order create session data
-     * @group Block
      */
+    #[Group('Block')]
+    #[DataProvider('provideCanSelectCustomerData')]
     public function testCanSelectCustomer(array $sessionData, bool $createAllowed, bool $expected): void
     {
         $adminSession = $this->createPartialMock(Mage_Admin_Model_Session::class, ['isAllowed']);

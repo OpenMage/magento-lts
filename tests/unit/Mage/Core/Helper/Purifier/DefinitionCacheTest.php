@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper\Purifier;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Block_Messages;
 use Mage_Core_Helper_Purifier_DefinitionCache as Subject;
@@ -36,9 +37,7 @@ final class DefinitionCacheTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testSignedCacheIsUsedWhenAnEncryptionKeyIsConfigured(): void
     {
         $this->getConfig()->setNode('global/crypt/key', 'definition-cache-test-key');
@@ -50,9 +49,7 @@ final class DefinitionCacheTest extends OpenMageTest
         self::assertSame(Mage_Core_Model_Purifier_DefinitionCache::class, (new Subject())->getCacheDefinitionImpl());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testNoCacheWithoutAnEncryptionKey(): void
     {
         $this->getConfig()->setNode('global/crypt/key', '');
@@ -63,9 +60,8 @@ final class DefinitionCacheTest extends OpenMageTest
     /**
      * The installer renders session messages before app/etc/local.xml (and so the
      * encryption key) exists; purifying them must not throw.
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testMessagesRenderWithoutAnEncryptionKey(): void
     {
         $this->getConfig()->setNode('global/crypt/key', '');

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Service;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Core_Exception;
 use Mage_Payment_Model_Info_Exception;
 use Mage_Payment_Model_Method_Checkmo;
@@ -39,9 +40,7 @@ final class QuoteTest extends OpenMageTest
 
     private const METHOD = 'tablerate_bestway';
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testRevalidateAcceptsUnchangedRate(): void
     {
         $address = $this->createAddress(self::METHOD, 5.0);
@@ -56,9 +55,7 @@ final class QuoteTest extends OpenMageTest
         self::assertSame(self::METHOD, $address->getShippingMethod());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testRevalidateRefusesChangedShippingAmount(): void
     {
         $address = $this->createAddress(self::METHOD, 5.0);
@@ -74,9 +71,7 @@ final class QuoteTest extends OpenMageTest
         (new Subject($quote))->revalidateShippingRates();
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testRevalidateRefusesMethodNoLongerOffered(): void
     {
         $address = $this->createAddress(self::METHOD, 5.0);
@@ -93,9 +88,7 @@ final class QuoteTest extends OpenMageTest
         (new Subject($quote))->revalidateShippingRates();
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testRevalidateRefusesCarrierErrorRow(): void
     {
         $address = $this->createAddress('tablerate_error', 0.0);
@@ -111,9 +104,8 @@ final class QuoteTest extends OpenMageTest
 
     /**
      * Admin order create and edit keep the shipping method and price the admin selected.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testRevalidateSkipsSuperModeQuote(): void
     {
         $address = $this->createAddress(self::METHOD, 5.0);
@@ -126,9 +118,7 @@ final class QuoteTest extends OpenMageTest
         self::assertNull($address->getCollectShippingRates());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSubmitOrderRefusesStaleRateBeforeCreatingTheOrder(): void
     {
         $address = $this->createAddress(self::METHOD, 5.0);
@@ -148,9 +138,8 @@ final class QuoteTest extends OpenMageTest
 
     /**
      * The rate is checked before any recurring payment profile is submitted.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSubmitAllRefusesStaleRateFirst(): void
     {
         $address = $this->createAddress(self::METHOD, 5.0);
@@ -168,9 +157,8 @@ final class QuoteTest extends OpenMageTest
 
     /**
      * A carrier error row is refused also where the rates are not requested again (admin order create).
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSubmitOrderRefusesCarrierErrorRowAsShippingMethod(): void
     {
         $address = $this->createAddress('tablerate_error', 0.0);
@@ -187,10 +175,9 @@ final class QuoteTest extends OpenMageTest
     /**
      * The payment method's Minimum and Maximum Order Total, and the zero total check, are applied again at submit:
      * the cart can change after the method was chosen. Admin order create (super mode) checks the method itself.
-     *
-     * @group Model
      */
     #[DataProvider('providePaymentMethodTotals')]
+    #[Group('Model')]
     public function testSubmitRefusesPaymentMethodThatDoesNotAcceptTheTotal(
         float $total,
         string $minTotal,

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Eav\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Eav_Model_Config as Subject;
 use Mage_Eav_Model_Entity_Type;
@@ -28,9 +29,7 @@ final class ConfigTest extends OpenMageTest
         Mage::app()->setCurrentStore(Mage::app()->getDefaultStoreView());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetAttributesAfterSwitchingStore(): void
     {
         $subject = new Subject();
@@ -44,9 +43,7 @@ final class ConfigTest extends OpenMageTest
         self::assertContains('sku', array_map(static fn($attribute) => $attribute->getAttributeCode(), $attributes));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetAttributesOfAnEntityTypeNotLoadedYet(): void
     {
         $subject = new Subject();

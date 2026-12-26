@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Oauth\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Core_Exception;
@@ -44,10 +46,8 @@ final class ServerTest extends OpenMageTest
         self::$subject = Mage::getModel('oauth/server');
     }
 
-    /**
-     * @dataProvider validateCallbackUrlParamDataProvider
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('validateCallbackUrlParamDataProvider')]
     public function testValidateCallbackUrlParam(bool $expected, string $callback, ?string $registeredCallbackUrl): void
     {
         $consumer = Mage::getModel('oauth/consumer');
@@ -145,9 +145,7 @@ final class ServerTest extends OpenMageTest
         return $property->getValue($server);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCheckAuthorizeRequestRejectsNonPostRequestWhenPostRequired(): void
     {
         $request = $this->createRequestMock();
@@ -161,9 +159,7 @@ final class ServerTest extends OpenMageTest
         $server->checkAuthorizeRequest(true);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCheckAuthorizeRequestRejectsNonGetRequestWhenGetRequired(): void
     {
         $request = $this->createRequestMock();
@@ -177,9 +173,7 @@ final class ServerTest extends OpenMageTest
         $server->checkAuthorizeRequest();
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCheckAuthorizeRequestReadsProtocolParamsFromPostBodyOnly(): void
     {
         $request = $this->createRequestMock();
@@ -206,9 +200,7 @@ final class ServerTest extends OpenMageTest
         );
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCheckAuthorizeRequestReadsProtocolParamsFromQueryStringInGetMode(): void
     {
         $request = $this->createRequestMock();
@@ -232,9 +224,7 @@ final class ServerTest extends OpenMageTest
         );
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAuthorizeTokenAlwaysRequiresPostRequest(): void
     {
         $request = $this->createRequestMock();

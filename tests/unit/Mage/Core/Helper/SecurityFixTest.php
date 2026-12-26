@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Mage_Core_Model_File_Validator_Image;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Varien_Image;
@@ -81,6 +82,7 @@ final class SecurityFixTest extends OpenMageTest
         }
     }
 
+    #[DoesNotPerformAssertions]
     public function testWysiwygStorageBlocksPhar(): never
     {
         self::markTestIncomplete(

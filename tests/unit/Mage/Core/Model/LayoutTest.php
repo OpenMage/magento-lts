@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Error;
 use Mage;
@@ -41,11 +43,10 @@ final class LayoutTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideCreateBlock
-     * @group Model
-     *
      * @param bool|class-string $expectedResult
      */
+    #[Group('Model')]
+    #[DataProvider('provideCreateBlock')]
     public function testCreateBlock(bool|string $expectedResult, bool $willReturnBlock, string $type): void
     {
         $result = self::$subject->createBlock($type);
@@ -58,12 +59,10 @@ final class LayoutTest extends OpenMageTest
     }
 
     /**
-     * @covers Mage_Core_Model_Layout::getBlockSingleton()
-     * @dataProvider provideGetBlockSingleton
-     * @group Model
-     *
      * @param class-string $expectedResult
      */
+    #[Group('Model')]
+    #[DataProvider('provideGetBlockSingleton')]
     public function testGetBlockSingleton(string $expectedResult, bool $isAbstractBlock, string $type): void
     {
         $result = self::$subject->getBlockSingleton($type);
@@ -77,10 +76,7 @@ final class LayoutTest extends OpenMageTest
         }
     }
 
-    /**
-     * @covers Mage_Core_Model_Layout::getBlockSingleton()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetBlockSingletonError(): void
     {
         $this->expectException(Error::class);
@@ -97,10 +93,8 @@ final class LayoutTest extends OpenMageTest
      * does not match the helper method's parameter names (e.g. "$string", "$length"), so passing
      * it directly used to throw "Unknown named parameter". Wrapping it in array_values() restores
      * the pre-PHP8 positional-argument behavior.
-     *
-     * @covers Mage_Core_Model_Layout::_generateAction()
-     * @group Model
      */
+    #[Group('Model')]
     public function testGenerateActionWithHelperCallbackArgument(): void
     {
         $block = self::$subject->createBlock('core/text', 'generateActionHelperCallbackTestBlock');
@@ -126,12 +120,10 @@ final class LayoutTest extends OpenMageTest
      * Only a string that the whole "translate" path leads to is translated, and the custom layout update
      * validator checks every value the generator passes after translation
      *
-     * @covers Mage_Core_Model_Layout::_translateLayoutNode()
-     * @covers Mage_Core_Model_Layout_Validator::_getValueCandidates()
-     * @dataProvider provideGenerateActionTranslate
-     * @group Model
      * @param array<mixed> $expectedArgs
      */
+    #[Group('Model')]
+    #[DataProvider('provideGenerateActionTranslate')]
     public function testGenerateActionTranslate(string $translate, string $arguments, array $expectedArgs): void
     {
         $helper = new class extends Mage_Core_Helper_Abstract {

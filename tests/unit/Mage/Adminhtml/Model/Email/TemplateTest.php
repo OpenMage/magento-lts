@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\Email;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Adminhtml_Model_Email_Template as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -26,9 +28,9 @@ final class TemplateTest extends OpenMageTest
 
     /**
      * @param list<array{path: string}> $expected
-     * @dataProvider provideSystemConfigPathsWhereUsedAsDefaultData
-     * @group Mage_Adminhtml
      */
+    #[Group('Mage_Adminhtml')]
+    #[DataProvider('provideSystemConfigPathsWhereUsedAsDefaultData')]
     public function testGetSystemConfigPathsWhereUsedAsDefault(mixed $origTemplateCode, array $expected): void
     {
         /** @var Subject $subject */
@@ -38,10 +40,8 @@ final class TemplateTest extends OpenMageTest
         self::assertSame($expected, $subject->getSystemConfigPathsWhereUsedAsDefault());
     }
 
-    /**
-     * @dataProvider provideIsDefaultTemplateCodeData
-     * @group Mage_Adminhtml
-     */
+    #[Group('Mage_Adminhtml')]
+    #[DataProvider('provideIsDefaultTemplateCodeData')]
     public function testIsDefaultTemplateCode(mixed $templateCode, bool $expected): void
     {
         /** @var Subject $subject */

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Purifier;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use HTMLPurifier;
 use HTMLPurifier_Config;
@@ -170,7 +171,7 @@ final class DefinitionCacheTest extends OpenMageTest
             }
 
             /**
-             * @param array $directives
+             * @param array<mixed> $directives
              */
             public function setDirectives($directives) {}
 
@@ -321,9 +322,8 @@ final class DefinitionCacheTest extends OpenMageTest
 
     /**
      * Tests that the cache is populated by calls to HTMLPurifier.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCacheIsPopulatedByPurifier(): void
     {
         $config = HTMLPurifier_Config::createDefault();

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Sales\Order\Create;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Admin_Model_Session;
@@ -45,10 +47,9 @@ final class CustomerTest extends OpenMageTest
 
     /**
      * The customer selection, which holds the customer grid, renders only for admins with Create.
-     *
-     * @dataProvider provideCreateAllowedData
-     * @group Block
      */
+    #[Group('Block')]
+    #[DataProvider('provideCreateAllowedData')]
     public function testCustomerSelectionNeedsCreate(bool $createAllowed): void
     {
         $session = $this->createPartialMock(Mage_Admin_Model_Session::class, ['isAllowed']);

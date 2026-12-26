@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Dataflow\Model\Convert\Adapter\Http;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Dataflow_Model_Convert_Adapter_Http_Curl as Subject;
@@ -62,9 +63,7 @@ final class CurlDestinationTest extends OpenMageTest
         self::assertSame('1', (string) Mage::getConfig()?->getNode('default/' . Subject::XML_PATH_ALLOW_PRIVATE_NETWORK));
     }
 
-    /**
-     * @dataProvider provideRestrictedDestinations
-     */
+    #[DataProvider('provideRestrictedDestinations')]
     public function testRefusesRestrictedAddresses(string $uri): void
     {
         $this->expectException(Mage_Dataflow_Model_Convert_Exception::class);
@@ -106,9 +105,7 @@ final class CurlDestinationTest extends OpenMageTest
         );
     }
 
-    /**
-     * @dataProvider providePrivateDestinations
-     */
+    #[DataProvider('providePrivateDestinations')]
     public function testRefusesPrivateAddressWhenPrivateNetworkIsNotAllowed(string $uri): void
     {
         $this->setConfig(Subject::XML_PATH_ALLOW_PRIVATE_NETWORK, '0');
@@ -230,9 +227,7 @@ final class CurlDestinationTest extends OpenMageTest
         self::assertNull($this->subject->getData());
     }
 
-    /**
-     * @dataProvider provideHostsCurlRewrites
-     */
+    #[DataProvider('provideHostsCurlRewrites')]
     public function testRefusesHostsCurlRewritesBeforeLookingUpThePin(string $uri): void
     {
         // the name as written resolves to a public address, the name curl derives from it does not

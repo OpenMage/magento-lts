@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\ConfigurableSwatches\Block\Catalog\Media\Js;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_ConfigurableSwatches_Block_Catalog_Media_Js_Product as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use ReflectionMethod;
@@ -21,9 +22,7 @@ use ReflectionMethod;
  */
 final class ImageFallbackStringTest extends OpenMageTest
 {
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testOptionLabelsCannotEndTheScriptOrAString(): void
     {
         $label = "men's \"slim\" & <tall> \\ </script>";
@@ -47,9 +46,8 @@ final class ImageFallbackStringTest extends OpenMageTest
     /**
      * js.phtml passes the fallback to JSON.parse() as a string literal, so every label stays an own key of the
      * parsed object, "__proto__" included (an object literal would set the prototype instead)
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testStringLiteralForJsonParseKeepsEveryLabel(): void
     {
         $fallback = [

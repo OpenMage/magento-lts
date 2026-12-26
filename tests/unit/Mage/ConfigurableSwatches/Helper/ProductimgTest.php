@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\ConfigurableSwatches\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Catalog_Model_Product_Media_Config;
@@ -68,10 +70,9 @@ final class ProductimgTest extends OpenMageTest
 
     /**
      * A product swatch whose gallery file leaves the product media directory is not resized
-     *
-     * @dataProvider provideResizeSwatchImageOutsideData
-     * @group Helper
      */
+    #[Group('Helper')]
+    #[DataProvider('provideResizeSwatchImageOutsideData')]
     public function testResizeSwatchImageRefusesFileOutsideMediaDirectory(string $filename): void
     {
         $method = new ReflectionMethod(Subject::class, '_resizeSwatchImage');

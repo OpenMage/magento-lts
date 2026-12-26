@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Data\Form\Filter;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use PHPUnit\Framework\TestCase;
 use Varien_Data_Form_Filter_Datetime;
@@ -24,11 +26,8 @@ final class DatetimeTest extends TestCase
         $this->subject = new Varien_Data_Form_Filter_Datetime(null, 'en_US');
     }
 
-    /**
-     * @dataProvider provideFilterDatetimeData
-     *
-     * @group Varien_Data
-     */
+    #[Group('Varien_Data')]
+    #[DataProvider('provideFilterDatetimeData')]
     public function testInputFilter(?string $expectedResult, ?string $value): void
     {
         if (is_string($expectedResult) && str_starts_with($expectedResult, 'bcsub():')) {

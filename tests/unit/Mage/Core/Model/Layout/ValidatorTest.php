@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Layout;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Core_Block_Abstract;
@@ -27,10 +29,10 @@ final class ValidatorTest extends OpenMageTest
     use UrlTrait;
 
     /**
-     * @dataProvider isValidDataProvider
-     * @group Model
      * @param array<string, string> $expectedErrors
      */
+    #[Group('Model')]
+    #[DataProvider('isValidDataProvider')]
     public function testIsValid(bool $expected, string $value, array $expectedErrors): void
     {
         // the layout generator only instantiates block classes that are already loaded or on the include path
@@ -414,9 +416,8 @@ final class ValidatorTest extends OpenMageTest
 
     /**
      * Values inside an action with "translate" are also checked as translated, as the layout generator may pass them
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testIsValidChecksTranslatedArguments(): void
     {
         $translations = [
@@ -487,9 +488,8 @@ final class ValidatorTest extends OpenMageTest
     /**
      * The validator checks one translation of each value, and the layout generator never passes more than
      * one, even when "translate" lists a path twice, so a chain of translations cannot reach a block method
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testIsValidChecksTheTranslationTheGeneratorPasses(): void
     {
         $translations = [
@@ -546,10 +546,8 @@ final class ValidatorTest extends OpenMageTest
         self::assertSame(['area', 'step'], $block->captured);
     }
 
-    /**
-     * @dataProvider getValidStoredUpdateDataProvider
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('getValidStoredUpdateDataProvider')]
     public function testGetValidStoredUpdate(string $expected, mixed $layoutUpdate): void
     {
         self::assertSame(

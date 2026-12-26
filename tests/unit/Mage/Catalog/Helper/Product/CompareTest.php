@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Helper\Product;
 
+use PHPUnit\Framework\Attributes\Group;
 use ArrayIterator;
 use Mage_Catalog_Helper_Product_Compare as Subject;
 use Mage_Catalog_Model_Product;
@@ -32,9 +33,8 @@ final class CompareTest extends OpenMageTest
 
     /**
      * The "Remove This Item" URL carries the session form key, which the compare controller requires
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testGetRemoveUrlCarriesFormKey(): void
     {
         $product = $this->createProduct(42);
@@ -48,9 +48,8 @@ final class CompareTest extends OpenMageTest
 
     /**
      * The "Clear All" URL carries the session form key, which the compare controller requires
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testGetClearListUrlCarriesFormKey(): void
     {
         $result = $this->createSubject()->getClearListUrl();
@@ -62,9 +61,8 @@ final class CompareTest extends OpenMageTest
     /**
      * The comparison list URL lists the compared products and carries the session form key, which the compare
      * controller requires to add them
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testGetListUrlCarriesFormKey(): void
     {
         $first = $this->createProduct(3);
@@ -100,11 +98,11 @@ final class CompareTest extends OpenMageTest
 
         return [
             'core_session'       => $coreSession,
-            'catalog_session'    => $this->createMock(Mage_Catalog_Model_Session::class),
-            'customer_session'   => $this->createMock(Mage_Customer_Model_Session::class),
-            'log_condition'      => $this->createMock(Mage_Log_Helper_Data::class),
-            'log_visitor'        => $this->createMock(Mage_Log_Model_Visitor::class),
-            'product_visibility' => $this->createMock(Mage_Catalog_Model_Product_Visibility::class),
+            'catalog_session'    => self::createStub(Mage_Catalog_Model_Session::class),
+            'customer_session'   => self::createStub(Mage_Customer_Model_Session::class),
+            'log_condition'      => self::createStub(Mage_Log_Helper_Data::class),
+            'log_visitor'        => self::createStub(Mage_Log_Model_Visitor::class),
+            'product_visibility' => self::createStub(Mage_Catalog_Model_Product_Visibility::class),
         ];
     }
 

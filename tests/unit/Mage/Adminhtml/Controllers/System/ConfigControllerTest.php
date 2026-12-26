@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers\System;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_System_ConfigController as Subject;
 use Mage_Core_Model_Design_Package;
@@ -53,9 +54,8 @@ final class ConfigControllerTest extends OpenMageTest
     /**
      * A role without system/config is forwarded to the denied action by the parent, so the
      * section check must not render the denied page a second time
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testPreDispatchSkipsSectionCheckWhenControllerAccessIsDenied(): void
     {
         $subject = $this->createSubject(false);
@@ -67,9 +67,7 @@ final class ConfigControllerTest extends OpenMageTest
         self::assertSame('denied', $subject->getRequest()->getActionName());
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testPreDispatchChecksSectionWhenControllerAccessIsAllowed(): void
     {
         $subject = $this->createSubject(true);

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Order\Creditmemo\Total;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Sales_Model_Order_Creditmemo;
 use Mage_Sales_Model_Order_Creditmemo_Total_Discount as Subject;
@@ -31,10 +33,8 @@ final class DiscountTest extends OpenMageTest
         self::$subject = Mage::getModel('sales/order_creditmemo_total_discount');
     }
 
-    /**
-     * @dataProvider provideCollectShippingDiscountData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideCollectShippingDiscountData')]
     public function testCollectShippingDiscount(float $expected, float $orderShipping, float $orderShippingDiscount, float $refundShipping): void
     {
         $order = Mage::getModel('sales/order');

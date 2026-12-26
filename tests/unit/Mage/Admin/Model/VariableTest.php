@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Exception;
 use Mage;
@@ -35,20 +37,18 @@ final class VariableTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideValidateAdminVariableData
      * @phpstan-param ValidateData $data
-     * @group Model
      * @throws Exception
      */
+    #[Group('Model')]
+    #[DataProvider('provideValidateAdminVariableData')]
     public function testValidate(array|bool $expectedResult, array $data): void
     {
         self::$subject->setData($data);
         self::assertSame($expectedResult, self::$subject->validate());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testIsPathAllowed(): void
     {
         self::assertIsBool(self::$subject->isPathAllowed('invalid-path'));

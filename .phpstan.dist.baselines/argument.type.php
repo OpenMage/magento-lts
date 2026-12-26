@@ -3277,6 +3277,101 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Parameter $divisibleBy of class Symfony\\Component\\Validator\\Constraints\\Count constructor expects int<1, max>|null, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $exactly of class Symfony\\Component\\Validator\\Constraints\\Count constructor expects array|int<0, max>|null, array|int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $exactly of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects array|int<1, max>|null, array|int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $filenameMaxLength of class Symfony\\Component\\Validator\\Constraints\\File constructor expects int<1, max>|null, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $filenameMaxLength of class Symfony\\Component\\Validator\\Constraints\\Image constructor expects int<1, max>|null, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $format of class Symfony\\Component\\Validator\\Constraints\\DateTime constructor expects array|non-empty-string|null, array|string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $max of class Symfony\\Component\\Validator\\Constraints\\Choice constructor expects int<1, max>|null, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $max of class Symfony\\Component\\Validator\\Constraints\\Count constructor expects int<0, max>|null, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $max of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects int<1, max>|null, int|null given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $maxHeight of class Symfony\\Component\\Validator\\Constraints\\Image constructor expects int<1, max>|null, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $maxPropertyPath of class Symfony\\Component\\Validator\\Constraints\\Range constructor expects non-empty-string|null, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $maxSize of class Symfony\\Component\\Validator\\Constraints\\File constructor expects int<1, max>|string|null, int|string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $maxSize of class Symfony\\Component\\Validator\\Constraints\\Image constructor expects int<1, max>|string|null, int|string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $maxWidth of class Symfony\\Component\\Validator\\Constraints\\Image constructor expects int<1, max>|null, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $min of class Symfony\\Component\\Validator\\Constraints\\Choice constructor expects int<0, max>|null, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $min of class Symfony\\Component\\Validator\\Constraints\\Count constructor expects int<0, max>|null, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $min of class Symfony\\Component\\Validator\\Constraints\\Length constructor expects int<0, max>|null, int|null given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $minPropertyPath of class Symfony\\Component\\Validator\\Constraints\\Range constructor expects non-empty-string|null, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter $mode of class Symfony\\Component\\Validator\\Constraints\\Email constructor expects \'html5\'|\'html5-allow-no-tld\'|\'strict\'|null, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Validate.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $id of method Mage_Core_Model_Abstract::_beforeLoad() expects int, int|string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Abstract.php',
@@ -4352,7 +4447,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Helper/Data.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $time of static method Carbon\\Carbon::parse() expects DateTimeInterface|string|null, array|string given.',
+    'rawMessage' => 'Parameter #1 $time of static method Carbon\\Carbon::parse() expects Carbon\\Month|Carbon\\WeekDay|DateTimeInterface|float|int|string|null, array|string given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Attribute/Data/Date.php',
 ];
@@ -5615,11 +5710,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $xml of method Mage_Rule_Model_Condition_Abstract::loadXml() expects SimpleXMLElement|string, SimpleXMLElement|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Combine.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $time of static method Carbon\\Carbon::parse() expects DateTimeInterface|string|null, array|string|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $typeId of method Mage_Eav_Model_Resource_Entity_Attribute_Set_Collection::setEntityTypeFilter() expects int, int|string|null given.',

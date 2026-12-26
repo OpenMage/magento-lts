@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Dataflow\Model\Convert\Adapter;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Core_Exception;
@@ -25,10 +27,9 @@ final class IoTest extends OpenMageTest
 
     /**
      * The file name is read and written as it is, so it must stay below the path (GHSA-gc76-8qvx-h92g)
-     *
-     * @dataProvider provideFileNamesOutsidePath
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideFileNamesOutsidePath')]
     public function testGetResourceRefusesFileNameOutsidePath(string $filename): void
     {
         $subject = $this->createSubject('var/export', $filename);
@@ -56,9 +57,8 @@ final class IoTest extends OpenMageTest
 
     /**
      * An absolute path is no longer validated as if it were relative to the OpenMage root
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testGetResourceRefusesAbsolutePathOutsideBaseDir(): void
     {
         $subject = $this->createSubject('/var/export', 'x.csv');
@@ -69,9 +69,7 @@ final class IoTest extends OpenMageTest
         $subject->getResource();
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetResourceOpensPathForRelativeFileName(): void
     {
         $resource = $this->createSubject('var/export', 'sub/dir/export.csv')->getResource();

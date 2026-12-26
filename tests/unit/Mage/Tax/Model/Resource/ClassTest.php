@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Tax\Model\Resource;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Core_Exception;
 use Mage_Tax_Model_Class;
@@ -27,10 +29,10 @@ final class ClassTest extends OpenMageTest
      * A tax class that tax rules, products or customer groups use cannot be deleted, whoever
      * deletes it, and the checks use the id of the class being deleted.
      *
-     * @dataProvider provideBeforeDeleteData
      * @param array{int, int, int} $counts rule rows, products, customer groups using the class
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideBeforeDeleteData')]
     public function testBeforeDelete(int|string $classId, int $checkedId, array $counts, ?string $expectedError): void
     {
         $subject = $this->createPartialMock(Subject::class, ['_getRuleCount', '_getProductCount', '_getCustomerGroupCount']);

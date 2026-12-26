@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Core_Controller_Request_Http;
@@ -23,10 +25,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class UrlRouteParamTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideRouteParamValues
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideRouteParamValues')]
     public function testRouteParamValueIsEncodedAndRoundTrips(string $expectedSegment, string $value): void
     {
         $path = $this->createSubject(['id' => $value])->getRoutePath();
@@ -62,9 +62,7 @@ final class UrlRouteParamTest extends OpenMageTest
         yield 'utf-8' => ['caf' . "\u{e9}", 'caf' . "\u{e9}"];
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testRouteParamKeyIsEncoded(): void
     {
         $path = $this->createSubject(['&apos;-x-&apos;' => '1'])->getRoutePath();
@@ -74,9 +72,8 @@ final class UrlRouteParamTest extends OpenMageTest
 
     /**
      * "_current" copies the request's path parameters, which the router has already URL-decoded
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCurrentRequestParamsAreEncoded(): void
     {
         $request = $this->createRequest();

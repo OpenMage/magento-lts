@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Block\Billing\Agreement;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Session;
 use Mage_Sales_Block_Billing_Agreement_View as Subject;
@@ -45,9 +46,8 @@ final class ViewTest extends OpenMageTest
     /**
      * The cancel URL must carry the session form key, the controller rejects requests without
      * it (GHSA-9783-jfj5-gfpv). Themes still navigating to it with a GET rely on it.
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testCancelUrlCarriesFormKey(): void
     {
         $agreement = new Mage_Sales_Model_Billing_Agreement();

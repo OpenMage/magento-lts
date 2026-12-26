@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\System\Config\System\Storage\Media;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Adminhtml_Block_System_Config_System_Storage_Media_Synchronize as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\System\Config\System\Storage\Media\SynchronizeTrait;
@@ -22,9 +23,8 @@ final class SynchronizeTest extends OpenMageTest
     /**
      * The last synchronisation's connection name is stored data: the template prints it as a JSON string and the
      * storage type as an integer
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testTemplateEncodesSyncStorageParams(): void
     {
         $subject = $this->createPartialMock(

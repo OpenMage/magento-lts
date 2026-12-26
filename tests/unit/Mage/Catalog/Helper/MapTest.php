@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Catalog_Helper_Map as Subject;
@@ -27,25 +28,19 @@ final class MapTest extends OpenMageTest
         self::$subject = Mage::helper('catalog/map');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetCategoryUrl(): void
     {
         self::assertStringEndsWith('/catalog/seo_sitemap/category/', self::$subject->getCategoryUrl());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetProductUrl(): void
     {
         self::assertStringEndsWith('/catalog/seo_sitemap/product/', self::$subject->getProductUrl());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetIsUseCategoryTreeMode(): void
     {
         self::assertIsBool(self::$subject->getIsUseCategoryTreeMode());

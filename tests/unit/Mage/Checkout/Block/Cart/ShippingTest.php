@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Block\Cart;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Checkout_Block_Cart_Shipping as Subject;
 use Mage_Core_Model_Session;
@@ -45,9 +46,9 @@ final class ShippingTest extends OpenMageTest
      * Both shipping estimate form URLs carry the session form key, which the cart controller requires
      *
      * @param 'getFormActionUrl'|'getUpdateFormActionUrl' $method
-     * @group Block
      */
     #[DataProvider('provideFormActionUrl')]
+    #[Group('Block')]
     public function testFormActionUrlCarriesFormKey(string $method, string $route): void
     {
         $subject = new Subject();

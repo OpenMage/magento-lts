@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers\System\Email;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Adminhtml_Model_Email_Template;
@@ -55,9 +57,7 @@ final class TemplateControllerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testDefaultTemplateRefusesUnknownCode(): void
     {
         $template = new Mage_Adminhtml_Model_Email_Template();
@@ -73,10 +73,8 @@ final class TemplateControllerTest extends OpenMageTest
         self::assertNull($template->getOrigTemplateCode());
     }
 
-    /**
-     * @dataProvider provideSaveOrigTemplateCodeData
-     * @group Controller
-     */
+    #[Group('Controller')]
+    #[DataProvider('provideSaveOrigTemplateCodeData')]
     public function testSaveKeepsOrigTemplateCodeToKnownDefaults(
         ?string $storedCode,
         string $submittedCode,

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Core_Helper_Network as Subject;
@@ -18,10 +20,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
 
 final class NetworkTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideAddresses
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideAddresses')]
     public function testGetAddressClass(string $address, string $expected): void
     {
         self::assertSame($expected, $this->getSubject()->getAddressClass($address));
@@ -44,9 +44,7 @@ final class NetworkTest extends OpenMageTest
         yield 'not an address' => ['localhost', Subject::ADDRESS_RESTRICTED];
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsAddressClassAllowed(): void
     {
         $subject = $this->getSubject();
@@ -57,19 +55,15 @@ final class NetworkTest extends OpenMageTest
         self::assertFalse($subject->isAddressClassAllowed(Subject::ADDRESS_RESTRICTED, true));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testResolveHostReturnsAddressLiteralsUnchanged(): void
     {
         self::assertSame(['10.0.0.1'], $this->getSubject()->resolveHost('10.0.0.1'));
         self::assertSame(['::1'], $this->getSubject()->resolveHost('[::1]'));
     }
 
-    /**
-     * @dataProvider provideAcceptedHostNames
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideAcceptedHostNames')]
     public function testNormalizeHostNameAcceptsAsciiNamesAndAddressLiterals(string $host, string $expected): void
     {
         self::assertSame($expected, $this->getSubject()->normalizeHostName($host));
@@ -92,10 +86,9 @@ final class NetworkTest extends OpenMageTest
 
     /**
      * Hosts that libcurl rewrites before it looks up a CURLOPT_RESOLVE pin are refused
-     *
-     * @dataProvider provideRefusedHostNames
-     * @group Helper
      */
+    #[Group('Helper')]
+    #[DataProvider('provideRefusedHostNames')]
     public function testNormalizeHostNameRefusesHostsTheClientWouldRewrite(string $host): void
     {
         self::assertNull($this->getSubject()->normalizeHostName($host));
@@ -128,18 +121,14 @@ final class NetworkTest extends OpenMageTest
         yield 'unbracketed IPv6 with port' => ['::1]:80'];
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testResolveHostRefusesHostsNormalizeHostNameRefuses(): void
     {
         self::assertSame([], $this->getSubject()->resolveHost('0x7f.1'));
         self::assertSame([], $this->getSubject()->resolveHost('2130706433'));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsSameAddress(): void
     {
         $subject = $this->getSubject();
@@ -152,9 +141,7 @@ final class NetworkTest extends OpenMageTest
         self::assertFalse($subject->isSameAddress('localhost', 'localhost'));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetComparableAddress(): void
     {
         $subject = $this->getSubject();

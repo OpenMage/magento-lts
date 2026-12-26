@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Cms\Block\Widget;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage_Cms_Block_Widget_Block as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -29,10 +31,8 @@ final class BlockTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @dataProvider provideNumericString
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideNumericString')]
     public function testGetCacheKeyInfo(string $blockId): void
     {
         $mock = $this->createPartialMock(Subject::class, []);
@@ -42,9 +42,7 @@ final class BlockTest extends OpenMageTest
         self::assertIsArray($mock->getCacheKeyInfo());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testIsRequestFromAdminArea(): void
     {
         self::assertIsBool(self::$subject->isRequestFromAdminArea());

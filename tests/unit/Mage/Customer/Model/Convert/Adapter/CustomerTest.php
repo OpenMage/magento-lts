@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Customer\Model\Convert\Adapter;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Customer_Model_Convert_Adapter_Customer as Subject;
@@ -30,8 +31,8 @@ final class CustomerTest extends OpenMageTest
 
     /**
      * @throws Throwable
-     * @group Model
      */
+    #[Group('Model')]
     public function testSaveRow(): void
     {
         $data = [

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Downloadable\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
@@ -55,10 +56,8 @@ final class DownloadControllerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Controller
-     */
     #[DataProvider('provideSession')]
+    #[Group('Controller')]
     public function testLinkRequiresTheLoggedInBuyer(bool $isLoggedIn, ?int $sessionCustomerId, ?int $loggedInCustomerId, string $expectedNotice, bool $expectLogin): void
     {
         $customer = new Mage_Customer_Model_Customer();

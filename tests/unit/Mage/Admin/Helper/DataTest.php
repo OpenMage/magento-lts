@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Generator;
 use Mage;
@@ -28,10 +30,7 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('admin/data');
     }
 
-    /**
-     * @covers Mage_Admin_Helper_Data::generateResetPasswordLinkToken()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGenerateResetPasswordLinkToken(): void
     {
         $firstToken = self::$subject->generateResetPasswordLinkToken();
@@ -41,19 +40,13 @@ final class DataTest extends OpenMageTest
         self::assertNotSame($firstToken, $secondToken);
     }
 
-    /**
-     * @covers Mage_Admin_Helper_Data::getResetPasswordLinkExpirationPeriod()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetResetPasswordLinkExpirationPeriod(): void
     {
         self::assertIsInt(self::$subject->getResetPasswordLinkExpirationPeriod());
     }
 
-    /**
-     * @covers Mage_Admin_Helper_Data::hashResetPasswordLinkToken()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testHashResetPasswordLinkToken(): void
     {
         $hash = self::$subject->hashResetPasswordLinkToken('0123456789abcdef0123456789abcdef');
@@ -62,11 +55,8 @@ final class DataTest extends OpenMageTest
         self::assertTrue(self::$subject->isResetPasswordLinkTokenHash($hash));
     }
 
-    /**
-     * @covers Mage_Admin_Helper_Data::isResetPasswordLinkTokenHash()
-     * @dataProvider provideIsResetPasswordLinkTokenHashData
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideIsResetPasswordLinkTokenHashData')]
     public function testIsResetPasswordLinkTokenHash(bool $expected, mixed $value): void
     {
         self::assertSame($expected, self::$subject->isResetPasswordLinkTokenHash($value));

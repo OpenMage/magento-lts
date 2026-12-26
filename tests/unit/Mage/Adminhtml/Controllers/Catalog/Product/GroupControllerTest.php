@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers\Catalog\Product;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Adminhtml_Model_Session;
 use Mage_Core_Controller_Request_Http;
@@ -36,10 +38,10 @@ final class GroupControllerTest extends OpenMageTest
     private const SETS = [4 => self::PRODUCT_TYPE, 9 => self::PRODUCT_TYPE, 3 => 3];
 
     /**
-     * @dataProvider provideSaveData
      * @param null|string $expectedName name saved, null when the group is refused
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideSaveData')]
     public function testSave(string $setId, string $name, ?string $expectedName): void
     {
         $group = $this->createPartialMock(Mage_Eav_Model_Entity_Attribute_Group::class, ['itemExists', 'save']);

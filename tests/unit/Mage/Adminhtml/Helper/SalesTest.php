@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Adminhtml_Helper_Sales as Subject;
@@ -30,11 +32,8 @@ final class SalesTest extends OpenMageTest
         self::$subject = Mage::helper('adminhtml/sales');
     }
 
-    /**
-     * @covers Mage_Adminhtml_Helper_Sales::escapeHtmlWithLinks()
-     * @dataProvider provideDecodeGridSerializedInput
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideDecodeGridSerializedInput')]
     public function testEscapeHtmlWithLinks(string $expectedResult, string $data): void
     {
         self::assertSame($expectedResult, self::$subject->escapeHtmlWithLinks($data, ['a']));

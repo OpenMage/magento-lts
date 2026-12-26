@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Customer\Model\Customer;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Customer_Model_Customer as Subject;
 use Mage_Customer_Model_Resource_Customer;
@@ -27,9 +29,7 @@ final class ResetPasswordLinkTokenTest extends OpenMageTest
 {
     private const TOKEN = '0123456789abcdef0123456789abcdef';
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testChangeResetPasswordLinkTokenStoresHash(): void
     {
         $resource = $this->createResource();
@@ -44,10 +44,8 @@ final class ResetPasswordLinkTokenTest extends OpenMageTest
         self::assertFalse($customer->validateResetPasswordLinkToken($customer->getRpToken()));
     }
 
-    /**
-     * @dataProvider provideValidateResetPasswordLinkTokenData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideValidateResetPasswordLinkTokenData')]
     public function testValidateResetPasswordLinkToken(bool $expected, ?string $stored, ?int $ageHours, mixed $presented): void
     {
         $customer = new Subject();
@@ -77,9 +75,7 @@ final class ResetPasswordLinkTokenTest extends OpenMageTest
         yield 'array' => [false, $hash, 0, [self::TOKEN]];
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testIsResetPasswordLinkTokenExpiredForTokenStoredInClear(): void
     {
         $customer = new Subject();
@@ -89,9 +85,7 @@ final class ResetPasswordLinkTokenTest extends OpenMageTest
         self::assertTrue($customer->isResetPasswordLinkTokenExpired());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testResetEmailCarriesIssuedToken(): void
     {
         $resource = $this->createResource();
@@ -116,9 +110,7 @@ final class ResetPasswordLinkTokenTest extends OpenMageTest
         self::assertSame(hash('sha256', self::TOKEN), $customer->getRpToken());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testPasswordLinkEmailCarriesIssuedToken(): void
     {
         $resource = $this->createResource();
@@ -144,9 +136,8 @@ final class ResetPasswordLinkTokenTest extends OpenMageTest
 
     /**
      * The stored hash never reaches an email: without a token issued on the instance, the link has none.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testResetEmailCustomerWithoutIssuedToken(): void
     {
         $customer = new Subject();

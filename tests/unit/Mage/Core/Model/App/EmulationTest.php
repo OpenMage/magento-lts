@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\App;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Core_Model_App_Area;
 use Mage_Core_Model_App_Emulation as Subject;
@@ -97,11 +99,8 @@ final class EmulationTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideStopEnvironmentEmulationData
-     *
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideStopEnvironmentEmulationData')]
     public function testStopEnvironmentEmulationRestoresTranslator(string $storeLocale): void
     {
         $this->store->setConfig(Mage_Core_Model_Locale::XML_PATH_DEFAULT_LOCALE, $storeLocale);

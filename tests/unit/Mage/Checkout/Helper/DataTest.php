@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Checkout_Helper_Data as Subject;
 use Mage_Core_Model_Config;
@@ -23,10 +24,8 @@ final class DataTest extends OpenMageTest
 {
     use DataTrait;
 
-    /**
-     * @group Helper
-     */
     #[DataProvider('provideGetQuoteCheckoutMethodData')]
+    #[Group('Helper')]
     public function testGetQuoteCheckoutMethod(string $expected, ?string $checkoutMethod, ?int $customerId): void
     {
         $subject = Mage::helper('checkout');
@@ -42,10 +41,9 @@ final class DataTest extends OpenMageTest
     /**
      * The cart, the checkout page and order placement refuse a cart below the Minimum Order Amount with the store's
      * configured message, or a default one
-     *
-     * @group Helper
      */
     #[DataProvider('provideGetMinimumAmountErrorData')]
+    #[Group('Helper')]
     public function testGetMinimumAmountError(string $expected, ?string $configured): void
     {
         $subject = Mage::helper('checkout');

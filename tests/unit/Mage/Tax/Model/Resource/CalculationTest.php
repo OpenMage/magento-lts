@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Tax\Model\Resource;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Tax_Model_Resource_Calculation as Subject;
@@ -27,9 +28,7 @@ final class CalculationTest extends OpenMageTest
         self::$subject = Mage::getResourceModel('tax/calculation');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetCalculationProcess(): void
     {
         self::assertIsArray(self::$subject->getCalculationProcess(null));

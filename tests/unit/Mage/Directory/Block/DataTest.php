@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Directory\Block;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage_Directory_Block_Data as Subject;
 use Mage_Directory_Model_Resource_Country_Collection;
@@ -28,17 +29,13 @@ final class DataTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetCountryCollection(): void
     {
         self::assertInstanceOf(Mage_Directory_Model_Resource_Country_Collection::class, self::$subject->getCountryCollection());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetRegionCollection(): void
     {
         self::assertInstanceOf(Mage_Directory_Model_Resource_Region_Collection::class, self::$subject->getRegionCollection());

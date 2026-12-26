@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0c9f1a97c40743114d2751bc3fc3057f",
+    "content-hash": "97c5a9d992c876bd000ee38d06117187",
     "packages": [
         {
             "name": "cweagans/composer-configurable-plugin",
@@ -185,7 +185,7 @@
     "platform": {},
     "platform-dev": {},
     "platform-overrides": {
-        "php": "8.1"
+        "php": "8.2"
     },
     "plugin-api-version": "2.11.0"
 }

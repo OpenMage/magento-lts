@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Paypal\Model\Api;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Logger;
 use Mage_Paypal_Model_Api_Nvp as Subject;
@@ -33,9 +34,8 @@ final class NvpTest extends OpenMageTest
     /**
      * The debug log leaves out the API credentials and the shipping options callback URL, whose signature is a
      * credential for the quote
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testDebugLogLeavesOutCredentialsAndCallbackUrl(): void
     {
         $logged = [];

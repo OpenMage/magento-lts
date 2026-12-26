@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Index\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Index_Model_Event;
@@ -30,84 +31,59 @@ final class IndexerTest extends OpenMageTest
         self::$subject = Mage::getModel('index/indexer');
     }
 
-    /**
-     * @covers Mage_Index_Model_Indexer::getProcessesCollection()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetProcessesCollection(): void
     {
         self::assertInstanceOf(Mage_Index_Model_Resource_Process_Collection::class, self::$subject->getProcessesCollection());
     }
 
-    /**
-     * @covers Mage_Index_Model_Indexer::hasErrors()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testHasErrors(): void
     {
         self::assertIsBool(self::$subject->hasErrors());
     }
 
-    /**
-     * @covers Mage_Index_Model_Indexer::getErrors()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetErrors(): void
     {
         self::assertIsArray(self::$subject->getErrors());
     }
 
-    /**
-     * @covers Mage_Index_Model_Indexer::lockIndexer()
-     * @group Model
-     */
     #[IgnoreDeprecations]
+    #[Group('Model')]
     public function testLockIndexer(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->lockIndexer());
     }
 
-    /**
-     * @covers Mage_Index_Model_Indexer::unlockIndexer()
-     * @group Model
-     */
     #[IgnoreDeprecations]
+    #[Group('Model')]
     public function testUnlockIndexer(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->unlockIndexer());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testIndexEvent(): void
     {
         $event = new Mage_Index_Model_Event();
         self::assertInstanceOf(Subject::class, self::$subject->indexEvent($event));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testRegisterEvent(): void
     {
         $event = new Mage_Index_Model_Event();
         self::assertInstanceOf(Subject::class, self::$subject->registerEvent($event));
     }
 
-    /**
-     * @covers Mage_Index_Model_Indexer::allowTableChanges()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAllowTableChanges(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->allowTableChanges());
     }
 
-    /**
-     * @covers Mage_Index_Model_Indexer::disallowTableChanges()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testDisallowTableChanges(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->disallowTableChanges());

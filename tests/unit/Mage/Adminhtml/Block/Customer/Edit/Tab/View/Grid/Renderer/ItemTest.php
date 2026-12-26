@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Customer\Edit\Tab\View\Grid\Renderer;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage_Adminhtml_Block_Customer_Edit_Tab_View_Grid_Renderer_Item as Subject;
 use Mage_Catalog_Model_Product;
 use Mage_Catalog_Model_Product_Type_Configurable;
@@ -30,12 +32,11 @@ final class ItemTest extends OpenMageTest
     use ItemTrait;
 
     /**
-     * @covers Mage_Adminhtml_Block_Customer_Edit_Tab_View_Grid_Renderer_Item::getOptionList()
-     * @dataProvider provideGetOptionListData
-     * @group Block
      * @param list<array<string, mixed>>               $expectedResult
      * @param list<array<string, string>>|list<string> $stored         attribute options or link titles
      */
+    #[Group('Block')]
+    #[DataProvider('provideGetOptionListData')]
     public function testGetOptionList(array $expectedResult, string $productType, array $stored): void
     {
         $product = $this->createPartialMock(Mage_Catalog_Model_Product::class, ['getTypeInstance']);

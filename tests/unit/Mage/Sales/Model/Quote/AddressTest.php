@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Quote;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use ReflectionClass;
 use Mage_Core_Model_Store;
@@ -30,10 +31,8 @@ final class AddressTest extends OpenMageTest
      *
      * This test validates the fix for the issue where guest order shipping addresses
      * were being overwritten by billing addresses during order edit.
-     *
-     * @covers Mage_Sales_Model_Quote_Address::_populateBeforeSaveData
-     * @group Model
      */
+    #[Group('Model')]
     public function testPreservesExplicitlySetSameAsBillingForGuestOrders(): void
     {
         // Create a quote for a guest customer (no customer ID)
@@ -66,10 +65,8 @@ final class AddressTest extends OpenMageTest
 
     /**
      * Test that same_as_billing is set to default for new addresses without explicit value
-     *
-     * @covers Mage_Sales_Model_Quote_Address::_populateBeforeSaveData
-     * @group Model
      */
+    #[Group('Model')]
     public function testSetsDefaultSameAsBillingForNewGuestAddressesWithoutExplicitValue(): void
     {
         // Create a quote for a guest customer (no customer ID)
@@ -99,10 +96,8 @@ final class AddressTest extends OpenMageTest
 
     /**
      * Test that explicitly set same_as_billing=1 is preserved
-     *
-     * @covers Mage_Sales_Model_Quote_Address::_populateBeforeSaveData
-     * @group Model
      */
+    #[Group('Model')]
     public function testPreservesExplicitlySetSameAsBillingTrue(): void
     {
         // Create a quote for a guest customer
@@ -133,10 +128,8 @@ final class AddressTest extends OpenMageTest
 
     /**
      * Test that the fix works for registered customers with different addresses
-     *
-     * @covers Mage_Sales_Model_Quote_Address::_populateBeforeSaveData
-     * @group Model
      */
+    #[Group('Model')]
     public function testPreservesExplicitlySetSameAsBillingForRegisteredCustomers(): void
     {
         // Create a quote for a registered customer
@@ -166,9 +159,8 @@ final class AddressTest extends OpenMageTest
 
     /**
      * Only an offered rate can be the shipping method: not a carrier error row and not a replaced rate.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testGetSelectableShippingRateByCode(): void
     {
         $address = new Mage_Sales_Model_Quote_Address();
@@ -197,9 +189,8 @@ final class AddressTest extends OpenMageTest
 
     /**
      * Requesting rates again drops a selected carrier error row ("Show Method if Not Applicable").
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCollectShippingRatesDropsSelectedCarrierErrorRow(): void
     {
         $store = Mage::app()->getStore();

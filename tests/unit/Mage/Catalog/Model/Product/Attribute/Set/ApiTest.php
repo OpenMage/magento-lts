@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Attribute\Set;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Closure;
 use Mage_Api_Exception;
@@ -43,10 +45,10 @@ final class ApiTest extends OpenMageTest
     private const ATTRIBUTES = [100 => self::PRODUCT_TYPE, 300 => self::CATEGORY_TYPE];
 
     /**
-     * @dataProvider provideRefusedCallData
      * @param Closure(Subject): mixed $call
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideRefusedCallData')]
     public function testRefusedCall(Closure $call, string $expectedFault): void
     {
         $this->expectException(Mage_Api_Exception::class);
@@ -81,10 +83,9 @@ final class ApiTest extends OpenMageTest
 
     /**
      * A renamed group name keeps no tags and no quotes, so it cannot end an HTML attribute it is printed in.
-     *
-     * @dataProvider provideGroupRenameData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideGroupRenameData')]
     public function testGroupRename(string $name, string $expected): void
     {
         $group = $this->createPartialMock(Mage_Catalog_Model_Product_Attribute_Group::class, ['save']);

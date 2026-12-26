@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Exception;
 use Mage;
@@ -35,22 +37,20 @@ final class BlockTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideValidateAdminBlockData
      * @param bool|string[] $expectedResult
      * @phpstan-param ValidateData    $data
      *
-     * @group Model
      * @throws Exception
      */
+    #[Group('Model')]
+    #[DataProvider('provideValidateAdminBlockData')]
     public function testValidate(array|bool $expectedResult, array $data): void
     {
         self::$subject->setData($data);
         self::assertEquals($expectedResult, self::$subject->validate());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testIsTypeAllowed(): void
     {
         self::assertIsBool(self::$subject->isTypeAllowed('invalid-type'));

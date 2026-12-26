@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Option\Type;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Catalog_Model_Product_Option_Type_Date as Subject;
@@ -24,10 +26,10 @@ use PHPUnit\Framework\MockObject\MockObject;
 final class DateTest extends OpenMageTest
 {
     /**
-     * @dataProvider provideDateFieldsOrder
-     * @group Model
      * @param string[] $expected
      */
+    #[Group('Model')]
+    #[DataProvider('provideDateFieldsOrder')]
     public function testGetDateFieldsOrder(?string $configValue, array $expected): void
     {
         self::assertSame($expected, $this->createSubject(['date_fields_order' => $configValue])->getDateFieldsOrder());
@@ -48,10 +50,8 @@ final class DateTest extends OpenMageTest
         yield 'markup as a field' => ['<img src=x onerror=alert(1)>,d,y', ['m', 'd', 'y']];
     }
 
-    /**
-     * @dataProvider provideYearRange
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideYearRange')]
     public function testGetYearStartAndEnd(?string $configValue, ?int $expectedStart, ?int $expectedEnd): void
     {
         $currentYear = (int) Mage::helper('core/clock')->format('Y');

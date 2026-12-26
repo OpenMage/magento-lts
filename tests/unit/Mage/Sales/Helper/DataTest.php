@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace unit\Mage\Sales\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Sales_Helper_Data as Subject;
@@ -27,91 +28,61 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('sales/data');
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Data::canSendNewOrderConfirmationEmail()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanSendNewOrderConfirmationEmail(): void
     {
         self::assertIsBool(self::$subject->canSendNewOrderConfirmationEmail());
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Data::canSendNewOrderEmail()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanSendNewOrderEmail(): void
     {
         self::assertIsBool(self::$subject->canSendNewOrderEmail());
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Data::canSendOrderCommentEmail()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanSendOrderCommentEmail(): void
     {
         self::assertIsBool(self::$subject->canSendOrderCommentEmail());
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Data::canSendNewShipmentEmail()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanSendNewShipmentEmail(): void
     {
         self::assertIsBool(self::$subject->canSendNewShipmentEmail());
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Data::canSendShipmentCommentEmail()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanSendShipmentCommentEmail(): void
     {
         self::assertIsBool(self::$subject->canSendShipmentCommentEmail());
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Data::canSendNewInvoiceEmail()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanSendNewInvoiceEmail(): void
     {
         self::assertIsBool(self::$subject->canSendNewInvoiceEmail());
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Data::canSendInvoiceCommentEmail()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanSendInvoiceCommentEmail(): void
     {
         self::assertIsBool(self::$subject->canSendInvoiceCommentEmail());
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Data::canSendNewCreditmemoEmail()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanSendNewCreditmemoEmail(): void
     {
         self::assertIsBool(self::$subject->canSendNewCreditmemoEmail());
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Data::canSendCreditmemoCommentEmail()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanSendCreditmemoCommentEmail(): void
     {
         self::assertIsBool(self::$subject->canSendCreditmemoCommentEmail());
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Data::getOldFieldMap()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetOldFieldMap(): void
     {
         self::assertIsArray(self::$subject->getOldFieldMap('invalid_string'));

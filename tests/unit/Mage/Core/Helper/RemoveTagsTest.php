@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Core_Helper_Data as Subject;
@@ -25,10 +27,8 @@ final class RemoveTagsTest extends OpenMageTest
         self::$subject = Mage::helper('core');
     }
 
-    /**
-     * @dataProvider provideRemoveTagsData
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideRemoveTagsData')]
     public function testRemoveTags(string $expected, string $data): void
     {
         self::assertSame($expected, self::$subject->removeTags($data));
@@ -47,9 +47,7 @@ final class RemoveTagsTest extends OpenMageTest
         yield 'quotes' => ['"Big" \'Shop\'', '&quot;Big&quot; &#039;Shop&#039;'];
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testRemoveTagsIsIdempotent(): void
     {
         foreach (['K3 &lt;img src=x&gt;', 'Kids < 5 & > 2', 'a &amp;amp;lt;b&amp;amp;gt; c', '&lt;&lt;b&gt;i&gt;'] as $data) {
@@ -59,9 +57,7 @@ final class RemoveTagsTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testHasTagsFlagsEntityEncodedTags(): void
     {
         self::assertTrue(self::$subject->hasTags('&lt;img src=x&gt;'));

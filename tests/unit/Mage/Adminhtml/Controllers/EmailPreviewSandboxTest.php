@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Adminhtml_Controller_Action;
@@ -32,9 +34,7 @@ use ReflectionProperty;
  */
 final class EmailPreviewSandboxTest extends OpenMageTest
 {
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testHelperAddsSandboxPolicy(): void
     {
         $response = new Mage_Core_Controller_Response_Http();
@@ -45,10 +45,10 @@ final class EmailPreviewSandboxTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider providePreviewAction
-     * @group Controller
      * @param class-string<Mage_Adminhtml_Controller_Action> $controllerClass
      */
+    #[Group('Controller')]
+    #[DataProvider('providePreviewAction')]
     public function testPreviewActionSendsSandboxPolicy(string $controllerClass, string $action): void
     {
         $subject = $this->createPartialMock($controllerClass, ['loadLayout', 'renderLayout']);
@@ -75,9 +75,8 @@ final class EmailPreviewSandboxTest extends OpenMageTest
 
     /**
      * The newsletter preview frame is sandboxed as well, for browsers that do not apply the policy header
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testNewsletterPreviewFrameIsSandboxed(): void
     {
         $block = new Mage_Core_Block_Template();

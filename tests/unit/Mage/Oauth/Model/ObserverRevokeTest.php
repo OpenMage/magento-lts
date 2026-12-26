@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Oauth\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage_Admin_Model_User;
 use Mage_Oauth_Model_Observer as Subject;
@@ -26,11 +28,11 @@ use Varien_Object;
 final class ObserverRevokeTest extends OpenMageTest
 {
     /**
-     * @dataProvider provideSavedObjects
-     * @group Model
      * @param null|array<string, mixed>                         $userData
      * @param class-string<Mage_Admin_Model_User|Varien_Object> $class
      */
+    #[Group('Model')]
+    #[DataProvider('provideSavedObjects')]
     public function testRevokeTokensOfDeactivatedAdmin(bool $expectRevoke, ?array $userData, string $class = Mage_Admin_Model_User::class): void
     {
         $resource = $this->createMock(Mage_Oauth_Model_Resource_Token::class);

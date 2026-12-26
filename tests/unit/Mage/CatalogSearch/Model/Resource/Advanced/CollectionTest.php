@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\CatalogSearch\Model\Resource\Advanced;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage_CatalogSearch_Model_Resource_Advanced_Collection as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -24,10 +26,8 @@ final class CollectionTest extends OpenMageTest
 {
     use CollectionTrait;
 
-    /**
-     * @dataProvider provideStaticAttributeCode
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideStaticAttributeCode')]
     public function testAddFieldsToFilterQuotesStaticAttributeColumn(string $attributeCode, string $expectedCondition): void
     {
         $filter = null;

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email\Template;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Core_Model_Email_Template_Filter as Subject;
@@ -21,10 +23,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class FilterLayoutHandleTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideIsLayoutHandleAllowed
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideIsLayoutHandleAllowed')]
     public function testIsLayoutHandleAllowed(bool $expected, string $handle): void
     {
         /** @var Subject $subject */
@@ -44,9 +44,7 @@ final class FilterLayoutHandleTest extends OpenMageTest
         yield 'case variant' => [false, 'SALES_EMAIL_ORDER_ITEMS'];
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLayoutDirectiveRendersNothingForDisallowedHandle(): void
     {
         /** @var Subject $subject */

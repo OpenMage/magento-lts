@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Downloadable\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Core_Exception;
@@ -44,30 +46,22 @@ final class FileTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideGetFilePathData
-     *
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideGetFilePathData')]
     public function testGetFilePath(string $expectedResult, string $path, ?string $file): void
     {
         $result = self::$subject->getFilePath($path, $file);
         self::assertSame($expectedResult, $result);
     }
 
-    /**
-     * @dataProvider provideIsValidRelativeFilePathData
-     *
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideIsValidRelativeFilePathData')]
     public function testIsValidRelativeFilePath(bool $expectedResult, mixed $file): void
     {
         self::assertSame($expectedResult, self::$subject->isValidRelativeFilePath($file));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testMoveFileFromTmpMovesUploadedFile(): void
     {
         [$tmpPath, $basePath] = $this->createDirectories();
@@ -86,11 +80,9 @@ final class FileTest extends OpenMageTest
     /**
      * The tmp and the target directory have the same depth, so the traversal resolves to the
      * same file on both sides and the move would rename it in place to "_1.txt".
-     *
-     * @dataProvider provideMoveFileFromTmpTraversalData
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
+    #[DataProvider('provideMoveFileFromTmpTraversalData')]
     public function testMoveFileFromTmpRejectsTraversal(string $file, string $status): void
     {
         [$tmpPath, $basePath] = $this->createDirectories();

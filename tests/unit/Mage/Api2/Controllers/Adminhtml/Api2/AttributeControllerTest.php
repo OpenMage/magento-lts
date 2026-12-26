@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Api2\Controllers\Adminhtml\Api2;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Api2_Adminhtml_Api2_AttributeController as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -23,11 +25,11 @@ use ReflectionMethod;
 final class AttributeControllerTest extends OpenMageTest
 {
     /**
-     * @dataProvider provideFilterPostResourcesData
      * @param array<string, mixed> $postResources
      * @param array<string, mixed> $expected
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideFilterPostResourcesData')]
     public function testFilterPostResources(array $postResources, array $expected): void
     {
         $permissions = [

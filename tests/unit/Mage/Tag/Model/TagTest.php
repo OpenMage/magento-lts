@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Tag\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Session;
 use Mage_Tag_Model_Tag as Subject;
@@ -42,9 +43,8 @@ final class TagTest extends OpenMageTest
 
     /**
      * The "Delete" link on the customer's tag page carries the session form key, which the controller requires
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testGetRemoveTagUrlCarriesFormKey(): void
     {
         $subject = new Subject();

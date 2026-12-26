@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Tag\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
@@ -49,10 +50,8 @@ final class CustomerControllerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Controller
-     */
     #[DataProvider('provideInvalidFormKey')]
+    #[Group('Controller')]
     public function testRemoveWithoutValidFormKeyRemovesNothing(?string $formKey): void
     {
         $this->registerLoggedInCustomer();
@@ -70,9 +69,7 @@ final class CustomerControllerTest extends OpenMageTest
         $controller->removeAction();
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testRemoveWithFormKeyProceeds(): void
     {
         $this->registerLoggedInCustomer();

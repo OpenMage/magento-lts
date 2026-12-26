@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\CatalogSearch\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Exception;
 use Mage;
 use Mage_CatalogSearch_Model_Query as Subject;
@@ -35,12 +37,12 @@ final class QueryTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideValidateCatalogSearchQueryData
      * @param string[]|true $expectedResult
      * @phpstan-param ValidateData $data
-     * @group Model
      * @throws Exception
      */
+    #[Group('Model')]
+    #[DataProvider('provideValidateCatalogSearchQueryData')]
     public function testValidate(array|bool $expectedResult, array $data): void
     {
         self::$subject->setData($data);

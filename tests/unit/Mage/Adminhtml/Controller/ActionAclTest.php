@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controller;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Admin_Model_Acl;
 use Mage_Admin_Model_Session;
@@ -62,12 +64,12 @@ final class ActionAclTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideActionAclData
      * @param class-string<Mage_Adminhtml_Controller_Action> $controllerClass
      * @param array<string, string>                          $params
      * @param string[]                                       $granted
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideActionAclData')]
     public function testActionAcl(string $controllerClass, string $action, array $params, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -78,10 +80,10 @@ final class ActionAclTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideOrderCreateAclData
      * @param string[] $granted
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideOrderCreateAclData')]
     public function testOrderCreateAcl(string $action, bool $reordering, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -95,12 +97,12 @@ final class ActionAclTest extends OpenMageTest
      * Editing an order is gated on Edit alone, but only while an edit is in progress:
      * without one the inherited quote steps create an order and need Create or Reorder.
      *
-     * @dataProvider provideOrderEditAclData
      * @param array<string, mixed>  $sessionData
      * @param array<string, string> $params
      * @param string[]              $granted
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideOrderEditAclData')]
     public function testOrderEditAcl(string $action, array $sessionData, array $params, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -113,12 +115,12 @@ final class ActionAclTest extends OpenMageTest
     /**
      * The create controller shares the session quote with the edit controller, so it gates an edit in progress on Edit.
      *
-     * @dataProvider provideOrderCreateDuringEditAclData
      * @param array<string, mixed>  $sessionData
      * @param array<string, string> $params
      * @param string[]              $granted
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideOrderCreateDuringEditAclData')]
     public function testOrderCreateAclDuringEdit(string $action, array $sessionData, array $params, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -132,12 +134,12 @@ final class ActionAclTest extends OpenMageTest
      * A reorder keeps the customer and store of the reordered order unless the admin may also create orders,
      * and the customer selection grid needs Create in every kind of session.
      *
-     * @dataProvider provideOrderCreateDuringReorderAclData
      * @param array<string, mixed>  $sessionData
      * @param array<string, string> $params
      * @param string[]              $granted
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideOrderCreateDuringReorderAclData')]
     public function testOrderCreateAclDuringReorder(string $action, array $sessionData, array $params, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -150,9 +152,8 @@ final class ActionAclTest extends OpenMageTest
     /**
      * The order edit controller inherits loadBlock, and its _isAllowed() does not reach the create
      * controller's during an edit, so loadBlock itself refuses the customer grid.
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testOrderEditLoadBlockRefusesCustomerGrid(): void
     {
         $sessionData = ['order_id' => 12, 'customer_id' => 3, 'store_id' => 1];
@@ -175,12 +176,12 @@ final class ActionAclTest extends OpenMageTest
     /**
      * The Dataflow Profiles (GUI) permission reaches only wizard-built profiles and their batches.
      *
-     * @dataProvider provideDataflowGuiAclData
      * @param array<string, string> $params
      * @param array<string, string> $post
      * @param string[]              $granted
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideDataflowGuiAclData')]
     public function testDataflowGuiAcl(string $action, array $params, array $post, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -212,10 +213,10 @@ final class ActionAclTest extends OpenMageTest
      * Global Search shows a module's results only to the permission that opens its grid,
      * as Mage_Adminhtml_IndexController::globalSearchAction() checks it.
      *
-     * @dataProvider provideGlobalSearchAclData
      * @param string[] $granted
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideGlobalSearchAclData')]
     public function testGlobalSearchAcl(string $module, array $granted, bool $expected): void
     {
         $this->loginWithRole(['global_search', ...$granted]);
@@ -230,11 +231,11 @@ final class ActionAclTest extends OpenMageTest
     /**
      * The invoice form offers online capture and Create Shipment only to the matching permission.
      *
-     * @dataProvider provideInvoiceSaveOptionsData
      * @param string[] $granted
      * @param string[] $expectedKeys
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideInvoiceSaveOptionsData')]
     public function testInvoiceSaveOptions(array $granted, array $expectedKeys): void
     {
         $this->loginWithRole($granted);
@@ -247,12 +248,12 @@ final class ActionAclTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideTagAclData
      * @param array<string, mixed> $params
      * @param array<int, int>      $statuses
      * @param string[]             $granted
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideTagAclData')]
     public function testTagAcl(string $action, array $params, array $statuses, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -267,11 +268,11 @@ final class ActionAclTest extends OpenMageTest
     /**
      * getParam('tag_id') prefers the route parameter, so a posted tag_id is checked as well.
      *
-     * @dataProvider provideTagPostedIdAclData
      * @param array<int, int> $statuses
      * @param string[]        $granted
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideTagPostedIdAclData')]
     public function testTagPostedIdAcl(string $action, ?string $routeTagId, string $postedTagId, array $statuses, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -295,11 +296,11 @@ final class ActionAclTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideTaxClassAclData
      * @param array<string, string> $post
      * @param string[]              $granted
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideTaxClassAclData')]
     public function testTaxClassSaveAcl(array $post, ?string $existingType, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);

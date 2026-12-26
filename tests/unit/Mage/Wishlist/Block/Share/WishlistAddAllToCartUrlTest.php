@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Wishlist\Block\Share;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Model_Session;
@@ -46,9 +47,7 @@ final class WishlistAddAllToCartUrlTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetAddAllToCartUrl(): void
     {
         $request = new Mage_Core_Controller_Request_Http();

@@ -2632,11 +2632,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Rss/Block/List.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Rule_Model_Condition_Abstract::getValueName() should return string but returns array|int|string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Rule_Model_Condition_Combine::_getNewConditionModelInstance() should return bool|Mage_Rule_Model_Condition_Abstract but returns object.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Combine.php',

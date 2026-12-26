@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Model\Type;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Catalog_Model_Product;
 use Mage_Checkout_Exception;
@@ -77,9 +78,9 @@ final class MultishippingTest extends OpenMageTest
      * (tier price for the larger quantity, stock reduced by it) without shipping it.
      *
      * @param array<mixed> $ship
-     * @group Model
      */
     #[DataProvider('provideRefusedShippingItems')]
+    #[Group('Model')]
     public function testSetShippingItemsInformationRefusesRowBeforeChangingQuote(array $ship, string $message): void
     {
         [$subject, $quote, $item, $child] = $this->createAssignment();
@@ -98,9 +99,7 @@ final class MultishippingTest extends OpenMageTest
         self::assertCount(1, $quote->getAllShippingAddresses(), 'the shipping addresses were removed');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSetShippingItemsInformationAssignsOwnAddress(): void
     {
         [$subject, $quote, $item] = $this->createAssignment();
@@ -122,9 +121,8 @@ final class MultishippingTest extends OpenMageTest
 
     /**
      * Without a multishipping or Minimum Order Amount error message configured, the default message is shown
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testGetMinimumAmountErrorFallsBackToTheDefaultMessage(): void
     {
         $subject = $this->createPartialMock(Subject::class, []);
@@ -134,9 +132,8 @@ final class MultishippingTest extends OpenMageTest
 
     /**
      * The orders are refused when a cart line's quantity differs from the quantity assigned to addresses.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testValidateRefusesQtyNotAssignedToAddresses(): void
     {
         [$subject, $quote, $item] = $this->createAssignment();
@@ -223,9 +220,8 @@ final class MultishippingTest extends OpenMageTest
 
     /**
      * Only a method offered for the address can be stored; a carrier error row is listed but not offered.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSetShippingMethodsRefusesCarrierErrorRow(): void
     {
         $address = $this->createShippingAddress(1, 'flatrate_flatrate', 5.0);
@@ -242,9 +238,7 @@ final class MultishippingTest extends OpenMageTest
         self::assertSame('flatrate_flatrate', $address->getShippingMethod());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSetShippingMethodsStoresOfferedMethod(): void
     {
         $address = $this->createShippingAddress(1, 'flatrate_flatrate', 5.0);
@@ -262,9 +256,8 @@ final class MultishippingTest extends OpenMageTest
 
     /**
      * The orders are refused before any is prepared when an address's shipping price changed.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCreateOrdersRefusesChangedShippingRate(): void
     {
         $first = $this->createShippingAddress(1, 'flatrate_flatrate', 5.0);
@@ -289,9 +282,8 @@ final class MultishippingTest extends OpenMageTest
 
     /**
      * A carrier error row stored as a method is refused even when the rates are not requested again.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testValidateRefusesCarrierErrorRow(): void
     {
         $address = $this->createShippingAddress(1, 'tablerate_error', 0.0);
@@ -312,10 +304,9 @@ final class MultishippingTest extends OpenMageTest
     /**
      * The payment method's Maximum Order Total is applied again when the orders are placed: the cart can change
      * after the method was chosen
-     *
-     * @group Model
      */
     #[DataProvider('providePaymentMethodTotals')]
+    #[Group('Model')]
     public function testValidateRefusesPaymentMethodThatDoesNotAcceptTheTotal(float $total, bool $accepted): void
     {
         $method = $this->createPartialMock(Mage_Payment_Model_Method_Checkmo::class, ['getConfigData', 'isAvailable']);
@@ -350,9 +341,8 @@ final class MultishippingTest extends OpenMageTest
     /**
      * The multishipping checkout runs the same payment total check as every other order placement, also for a
      * payment method that does not extend Mage_Payment_Model_Method_Abstract
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testValidateChecksThePaymentTotalOfAnyPaymentMethod(): void
     {
         $method = new class {
@@ -482,7 +472,7 @@ final class MultishippingTest extends OpenMageTest
         $subject->method('getQuote')->willReturn($quote);
         $subject->method('getCustomer')->willReturn($customer);
         $subject->method('getCustomerDefaultBillingAddress')->willReturn(null);
-        $subject->method('getCheckoutSession')->willReturn($this->createMock(Mage_Checkout_Model_Session::class));
+        $subject->method('getCheckoutSession')->willReturn(self::createStub(Mage_Checkout_Model_Session::class));
 
         return [$subject, $quote, $item, $child];
     }

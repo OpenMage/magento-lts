@@ -62,7 +62,7 @@ abstract class Mage_Usa_Model_Shipping_Carrier_Dhl_Abstract extends Mage_Usa_Mod
 
         $index = 0;
         $weekday = Carbon::parse($date)->format('D');
-        while (!in_array($weekday, $shippingDays) && $index < 10) {
+        while (!in_array($weekday, $shippingDays, true) && $index < 10) {
             $index++;
             $weekday = Carbon::parse("{$date} +{$index} day")->format('D');
         }

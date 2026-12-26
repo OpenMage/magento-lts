@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Admin_Helper_Block as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -23,10 +25,8 @@ use ReflectionProperty;
  */
 final class BlockTypeAllowedTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideIsTypeAllowed
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideIsTypeAllowed')]
     public function testIsTypeAllowed(bool $expected, mixed $type): void
     {
         self::assertSame($expected, self::createSubject()->isTypeAllowed($type));

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Api2\Model\Acl;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Api2_Helper_Data;
@@ -48,11 +50,11 @@ final class FilterTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideGetAllowedAttributesData
      * @param string[] $stored   attribute codes of the stored rule
      * @param string[] $expected
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideGetAllowedAttributesData')]
     public function testGetAllowedAttributes(bool $allAllowed, array $stored, array $expected): void
     {
         $helper = $this->createPartialMock(Mage_Api2_Helper_Data::class, ['isAllAttributesAllowed', 'getAllowedAttributes']);

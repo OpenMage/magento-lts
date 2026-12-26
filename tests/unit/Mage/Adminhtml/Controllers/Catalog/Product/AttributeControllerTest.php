@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers\Catalog\Product;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Adminhtml_Catalog_Product_AttributeController as Subject;
@@ -116,10 +118,9 @@ final class AttributeControllerTest extends OpenMageTest
 
     /**
      * A save URL without an attribute id creates an attribute, whatever attribute id the form posts
-     *
-     * @dataProvider provideNewAttributeId
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideNewAttributeId')]
     public function testSaveNewAttributeIgnoresPostedId(string $routeId): void
     {
         $subject = $this->createSubject();
@@ -152,9 +153,8 @@ final class AttributeControllerTest extends OpenMageTest
 
     /**
      * Editing keeps the stored id, entity type, user-defined flag, storage and models
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testSaveExistingAttributeKeepsStoredProperties(): void
     {
         $subject = $this->createSubject();
@@ -181,10 +181,9 @@ final class AttributeControllerTest extends OpenMageTest
 
     /**
      * An attribute created from the product editor joins only a group of a product attribute set
-     *
-     * @dataProvider provideAttributeGroup
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideAttributeGroup')]
     public function testSaveChecksAttributeSetAndGroup(string $setId, string $groupId, bool $isAccepted): void
     {
         $subject = $this->createSubject();

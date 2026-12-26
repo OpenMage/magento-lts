@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Sales\Order\Shipment\Tracking;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Adminhtml_Block_Sales_Order_Shipment_Tracking_Info as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -27,10 +29,8 @@ final class InfoTest extends OpenMageTest
 
     private const PAYLOAD = '<img src=x onerror=alert(1)>';
 
-    /**
-     * @dataProvider provideField
-     * @group Block
-     */
+    #[Group('Block')]
+    #[DataProvider('provideField')]
     public function testTemplateEscapesTrackingFields(string $field): void
     {
         $html = $this->render(new Varien_Object([$field => self::PAYLOAD]));
@@ -50,9 +50,7 @@ final class InfoTest extends OpenMageTest
         yield 'tracking summary' => ['track_summary'];
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testTemplateEscapesTrackingUrl(): void
     {
         $html = $this->render(new Varien_Object([

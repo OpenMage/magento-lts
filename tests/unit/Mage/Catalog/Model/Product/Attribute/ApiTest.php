@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Attribute;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Api_Exception;
@@ -96,10 +98,8 @@ final class ApiTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideProtectedInputPlacement
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideProtectedInputPlacement')]
     public function testCreateIgnoresProtectedKeys(bool $inAdditionalFields): void
     {
         $data = $this->getCreateInput();
@@ -131,10 +131,8 @@ final class ApiTest extends OpenMageTest
         self::assertSame(1, $saved['is_visible_in_advanced_search']);
     }
 
-    /**
-     * @dataProvider provideProtectedInputPlacement
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideProtectedInputPlacement')]
     public function testUpdateIgnoresProtectedKeys(bool $inAdditionalFields): void
     {
         $data = [
@@ -175,10 +173,8 @@ final class ApiTest extends OpenMageTest
         yield 'at the top level' => [false];
     }
 
-    /**
-     * @dataProvider provideInvalidCode
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideInvalidCode')]
     public function testCreateRejectsInvalidCode(mixed $code): void
     {
         $data = $this->getCreateInput();
@@ -204,9 +200,8 @@ final class ApiTest extends OpenMageTest
 
     /**
      * Extensions can allow their own properties in config, but not the protected ones
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testConfigAllowsExtraPropertiesButNotProtectedOnes(): void
     {
         $config = Mage::app()->getConfig();
@@ -232,10 +227,9 @@ final class ApiTest extends OpenMageTest
 
     /**
      * The frontend class is printed into the class attribute of form inputs
-     *
-     * @dataProvider provideFrontendClass
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideFrontendClass')]
     public function testFrontendClassMustBeClassNames(string $frontendClass, bool $isValid): void
     {
         $data = $this->getCreateInput();
@@ -265,10 +259,10 @@ final class ApiTest extends OpenMageTest
     /**
      * The option and info calls load attributes by id or code among product attributes only
      *
-     * @dataProvider provideAttributeOfAnotherEntityType
      * @param callable(Subject): mixed $call
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideAttributeOfAnotherEntityType')]
     public function testCallsRefuseAttributesOfOtherEntityTypes(callable $call): void
     {
         $this->storeAttributes();
@@ -297,10 +291,9 @@ final class ApiTest extends OpenMageTest
 
     /**
      * A product attribute loads by id or by code
-     *
-     * @dataProvider provideProductAttribute
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideProductAttribute')]
     public function testAddOptionLoadsProductAttribute(int|string $attribute): void
     {
         $this->storeAttributes();

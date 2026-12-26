@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\CatalogRule\Model\Resource;
 
+use PHPUnit\Framework\Attributes\Group;
 use Carbon\Carbon;
 use Mage;
 use Mage_Catalog_Helper_Product_Flat;
@@ -87,9 +88,8 @@ final class RuleTest extends OpenMageTest
      *
      * The operator list is extended as an extension could, by codes containing quote characters, so the SQL gets
      * values it has to escape. The index must hold them as they are.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testInsertRuleDataStoresThePriceActionsLiterallyWithTheFlatCatalog(): void
     {
         $websiteId = (int) Mage::app()->getDefaultStoreView()->getWebsiteId();
@@ -111,9 +111,8 @@ final class RuleTest extends OpenMageTest
 
     /**
      * A rule stored with a price action that is not a known code is not indexed, with or without the flat catalog
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testInsertRuleDataSkipsARuleWithAnUnknownPriceAction(): void
     {
         $websiteId = (int) Mage::app()->getDefaultStoreView()->getWebsiteId();
@@ -127,10 +126,8 @@ final class RuleTest extends OpenMageTest
         self::assertSame([], $this->getActions((int) $rule->getId()));
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideRuleDates')]
+    #[Group('Model')]
     public function testInsertRuleDataIndexesTheRuleWindow(null|int|string $fromDays, null|int|string $toDays): void
     {
         $websiteId = (int) Mage::app()->getDefaultStoreView()->getWebsiteId();

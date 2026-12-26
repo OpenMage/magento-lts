@@ -371,7 +371,7 @@ abstract class Mage_Rule_Model_Condition_Abstract extends Varien_Object implemen
     }
 
     /**
-     * @return null|array|int|string
+     * @return null|string
      */
     public function getValue()
     {
@@ -425,13 +425,13 @@ abstract class Mage_Rule_Model_Condition_Abstract extends Varien_Object implemen
                 } else {
                     if (is_array($option['value'])) {
                         foreach ($option['value'] as $optionValue) {
-                            if ($optionValue['value'] == $value) {
+                            if ($optionValue['value'] === $value) {
                                 return $optionValue['label'];
                             }
                         }
                     }
 
-                    if ($option['value'] == $value) {
+                    if ($option['value'] === $value) {
                         return $option['label'];
                     }
                 }

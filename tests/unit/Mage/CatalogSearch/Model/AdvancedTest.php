@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\CatalogSearch\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Catalog_Model_Resource_Eav_Attribute;
 use Mage_CatalogSearch_Model_Advanced as Subject;
@@ -28,16 +29,15 @@ final class AdvancedTest extends OpenMageTest
     /**
      * A non-indexable attribute gets its condition from the resource model, not through the deprecated
      * _prepareCondition()
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testAddFiltersRaisesNoDeprecation(): void
     {
         $attribute = $this->createPartialMock(Mage_Catalog_Model_Resource_Eav_Attribute::class, ['getAttributeCode', 'isIndexable']);
         $attribute->method('getAttributeCode')->willReturn('name');
         $attribute->method('isIndexable')->willReturn(false);
 
-        $collection = $this->createMock(Mage_CatalogSearch_Model_Resource_Advanced_Collection::class);
+        $collection = self::createStub(Mage_CatalogSearch_Model_Resource_Advanced_Collection::class);
 
         $resource = $this->createMock(Mage_CatalogSearch_Model_Resource_Advanced::class);
         $resource->expects(self::once())
@@ -72,10 +72,9 @@ final class AdvancedTest extends OpenMageTest
 
     /**
      * A price[currency] the store does not offer falls back to the base currency instead of failing
-     *
-     * @group Model
      */
     #[DataProvider('provideAddFiltersPriceCurrencyData')]
+    #[Group('Model')]
     public function testAddFiltersPriceCurrency(string $expectedCriteria, mixed $currency): void
     {
         Mage::app()->setCurrentStore(1);

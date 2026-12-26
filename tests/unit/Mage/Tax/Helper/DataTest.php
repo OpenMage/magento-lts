@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Tax\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Tax_Helper_Data as Subject;
@@ -36,37 +39,26 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('tax/data');
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::getPostCodeSubStringLength()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetPostCodeSubStringLength(): void
     {
         self::assertSame(10, self::$subject->getPostCodeSubStringLength());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::getConfig()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetConfig(): void
     {
         self::assertInstanceOf(Mage_Tax_Model_Config::class, self::$subject->getConfig());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::getCalculator()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetCalculator(): void
     {
         self::assertInstanceOf(Mage_Tax_Model_Calculation::class, self::$subject->getCalculator());
     }
 
-    /**
-     * @group Helper
-     * @doesNotPerformAssertions
-     */
+    #[Group('Helper')]
+    #[DoesNotPerformAssertions]
     public function testGetProductPrice(): void
     {
         self::markTestSkipped(self::SKIP_INCOMPLETE);
@@ -74,46 +66,33 @@ final class DataTest extends OpenMageTest
         self::assertSame('', self::$subject->getProductPrice());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testPriceIncludesTax(): void
     {
         self::assertFalse(self::$subject->priceIncludesTax());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::applyTaxAfterDiscount()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testApplyTaxAfterDiscount(): void
     {
         self::assertTrue(self::$subject->applyTaxAfterDiscount());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::getIncExcText()
-     * @dataProvider provideGetIncExcText
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideGetIncExcText')]
     public function testGetIncExcText(string $expectedResult, bool $flag): void
     {
         self::assertStringContainsString($expectedResult, self::$subject->getIncExcText($flag));
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::getPriceDisplayType()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetPriceDisplayType(): void
     {
         self::assertSame(1, self::$subject->getPriceDisplayType());
     }
 
-    /**
-     * @group Helper
-     * @doesNotPerformAssertions
-     */
+    #[Group('Helper')]
+    #[DoesNotPerformAssertions]
     public function testNeedPriceConversion(): void
     {
         self::markTestSkipped(self::SKIP_INCOMPLETE);
@@ -121,10 +100,8 @@ final class DataTest extends OpenMageTest
         self::assertSame(1, self::$subject->needPriceConversion());
     }
 
-    /**
-     * @group Helper
-     * @doesNotPerformAssertions
-     */
+    #[Group('Helper')]
+    #[DoesNotPerformAssertions]
     public function testGetPriceFormat(): void
     {
         self::markTestSkipped(self::SKIP_INCOMPLETE);
@@ -132,9 +109,7 @@ final class DataTest extends OpenMageTest
         self::assertSame('', self::$subject->getPriceFormat());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetAllRatesByProductClass(): void
     {
         if (defined('DATA_MAY_CHANGED')) {
@@ -144,10 +119,8 @@ final class DataTest extends OpenMageTest
         self::assertSame('{"value_2":8.25,"value_4":0}', self::$subject->getAllRatesByProductClass());
     }
 
-    /**
-     * @group Helper
-     * @doesNotPerformAssertions
-     */
+    #[Group('Helper')]
+    #[DoesNotPerformAssertions]
     public function testGetPrice(): void
     {
         self::markTestSkipped(self::SKIP_INCOMPLETE);
@@ -155,185 +128,128 @@ final class DataTest extends OpenMageTest
         self::assertFalse(self::$subject->getPrice());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::displayPriceIncludingTax()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testDisplayPriceIncludingTax(): void
     {
         self::assertFalse(self::$subject->displayPriceIncludingTax());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::displayPriceExcludingTax()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testDisplayPriceExcludingTax(): void
     {
         self::assertTrue(self::$subject->displayPriceExcludingTax());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::displayBothPrices()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testDisplayBothPrices(): void
     {
         self::assertFalse(self::$subject->displayBothPrices());
     }
 
-    /**
-     * @dataProvider provideGetIncExcTaxLabel
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideGetIncExcTaxLabel')]
     public function testGetIncExcTaxLabel(string $expectedResult, bool $flag): void
     {
         self::assertStringContainsString($expectedResult, self::$subject->getIncExcTaxLabel($flag));
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::shippingPriceIncludesTax()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testShippingPriceIncludesTax(): void
     {
         self::assertFalse(self::$subject->shippingPriceIncludesTax());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::getShippingPriceDisplayType()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetShippingPriceDisplayType(): void
     {
         self::assertSame(1, self::$subject->getShippingPriceDisplayType());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::displayShippingPriceIncludingTax()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testDisplayShippingPriceIncludingTax(): void
     {
         self::assertFalse(self::$subject->displayShippingPriceIncludingTax());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::displayShippingPriceExcludingTax()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testDisplayShippingPriceExcludingTax(): void
     {
         self::assertTrue(self::$subject->displayShippingPriceExcludingTax());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::displayShippingBothPrices()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testDisplayShippingBothPrices(): void
     {
         self::assertFalse(self::$subject->displayShippingBothPrices());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::getShippingTaxClass()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetShippingTaxClass(): void
     {
         self::assertSame(0, self::$subject->getShippingTaxClass(null));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetShippingPrice(): void
     {
         self::assertEqualsWithDelta(100.0, self::$subject->getShippingPrice(100.0), PHP_FLOAT_EPSILON);
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::discountTax()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testDiscountTax(): void
     {
         self::assertFalse(self::$subject->discountTax());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::getTaxBasedOn()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetTaxBasedOn(): void
     {
         self::assertSame('shipping', self::$subject->getTaxBasedOn());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::applyTaxOnCustomPrice()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testApplyTaxOnCustomPrice(): void
     {
         self::assertTrue(self::$subject->applyTaxOnCustomPrice());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::applyTaxOnOriginalPrice()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testApplyTaxOnOriginalPrice(): void
     {
         self::assertFalse(self::$subject->applyTaxOnOriginalPrice());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetCalculationSequence(): void
     {
         self::assertSame('1_0', self::$subject->getCalculationSequence());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::getCalculationAgorithm()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetCalculationAgorithm(): void
     {
         self::assertSame('TOTAL_BASE_CALCULATION', self::$subject->getCalculationAgorithm());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsWrongDisplaySettingsIgnored(): void
     {
         self::assertFalse(self::$subject->isWrongDisplaySettingsIgnored());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsWrongDiscountSettingsIgnored(): void
     {
         self::assertFalse(self::$subject->isWrongDiscountSettingsIgnored());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsConflictingFptTaxConfigurationSettingsIgnored(): void
     {
         self::assertFalse(self::$subject->isConflictingFptTaxConfigurationSettingsIgnored());
     }
 
-    /**
-     * @covers Mage_Tax_Helper_Data::isCrossBorderTradeEnabled()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsCrossBorderTradeEnabled(): void
     {
         self::assertFalse(self::$subject->isCrossBorderTradeEnabled());

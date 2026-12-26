@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Rule\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Composer\InstalledVersions;
 use Error;
 use Mage_Core_Exception;
@@ -40,9 +42,7 @@ final class AbstractTest extends OpenMageTest
         self::$subject = $this->createPartialMock(Subject::class, ['getActionsInstance', 'getConditionsInstance']);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetProductFlatSelect(): void
     {
         try {
@@ -52,10 +52,8 @@ final class AbstractTest extends OpenMageTest
         }
     }
 
-    /**
-     * @dataProvider provideBool
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideBool')]
     public function testGetConditions(bool $empty): void
     {
         if (!$empty) {
@@ -69,10 +67,8 @@ final class AbstractTest extends OpenMageTest
         }
     }
 
-    /**
-     * @dataProvider provideBool
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideBool')]
     public function testGetActions(bool $empty): void
     {
         if (!$empty) {
@@ -86,27 +82,20 @@ final class AbstractTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetForm(): void
     {
         self::assertInstanceOf(Varien_Data_Form::class, self::$subject->getForm());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLoadPost(array $data = []): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->loadPost($data));
     }
 
-    /**
-     * @covers Mage_Rule_Model_Abstract::validate()
-     * @dataProvider provideValidateData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideValidateData')]
     public function testValidate(array|bool $expectedResul, ?array $data = null): void
     {
         $object = new Varien_Object($data);
@@ -117,10 +106,8 @@ final class AbstractTest extends OpenMageTest
         }
     }
 
-    /**
-     * @dataProvider provideValidateData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideValidateData')]
     public function testValidateData(array|bool $expectedResul, ?array $data = null): void
     {
         if (PHP_VERSION_ID >= 80300 && version_compare(InstalledVersions::getPrettyVersion('shardj/zf1-future'), '1.24.2', '<=')) {
@@ -131,47 +118,33 @@ final class AbstractTest extends OpenMageTest
         self::assertSame($expectedResul, self::$subject->validateData($object));
     }
 
-    /**
-     * @covers Mage_Rule_Model_Abstract::isDeleteable()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testIsDeleteable(): void
     {
         self::assertIsBool(self::$subject->isDeleteable());
     }
 
-    /**
-     * @covers Mage_Rule_Model_Abstract::setIsDeleteable()
-     * @dataProvider provideBool
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideBool')]
     public function testSetIsDeleteable(bool $value): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setIsDeleteable($value));
     }
 
-    /**
-     * @covers Mage_Rule_Model_Abstract::isReadonly()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testIsReadonly(): void
     {
         self::assertIsBool(self::$subject->isReadonly());
     }
 
-    /**
-     * @covers Mage_Rule_Model_Abstract::setIsReadonly()
-     * @dataProvider provideBool
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideBool')]
     public function testSetIsReadonly(bool $value): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setIsReadonly($value));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetWebsiteIds(): void
     {
         try {
@@ -181,31 +154,22 @@ final class AbstractTest extends OpenMageTest
         }
     }
 
-    /**
-     * @covers Mage_Rule_Model_Abstract::asString()
-     * @group Model
-     */
     #[IgnoreDeprecations]
+    #[Group('Model')]
     public function testAsString(): void
     {
         self::assertSame('', self::$subject->asString());
     }
 
-    /**
-     * @covers Mage_Rule_Model_Abstract::asHtml()
-     * @group Model
-     */
     #[IgnoreDeprecations]
+    #[Group('Model')]
     public function testAsHtml(): void
     {
         self::assertSame('', self::$subject->asHtml());
     }
 
-    /**
-     * @covers Mage_Rule_Model_Abstract::asArray()
-     * @group Model
-     */
     #[IgnoreDeprecations]
+    #[Group('Model')]
     public function testAsArray(): void
     {
         self::assertSame([], self::$subject->asArray());

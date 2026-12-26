@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Bundle\Model\Product;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Bundle_Model_Option;
 use Mage_Bundle_Model_Product_Type as Subject;
@@ -32,9 +34,8 @@ final class TypeTest extends OpenMageTest
     /**
      * Selections are loaded by id without a product filter, so the buy request can name a selection
      * of another bundle. It must be refused instead of being added to this bundle.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testPrepareForCartRefusesSelectionOfAnotherBundle(): void
     {
         $option = new Mage_Bundle_Model_Option();
@@ -73,9 +74,8 @@ final class TypeTest extends OpenMageTest
     /**
      * A selection posted under another option of the same bundle would satisfy that option's required check
      * without buying anything from it.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testPrepareForCartRefusesSelectionPostedUnderAnotherOption(): void
     {
         $requiredOption = new Mage_Bundle_Model_Option();
@@ -117,9 +117,8 @@ final class TypeTest extends OpenMageTest
     /**
      * A posted id that loads no selection must not count as a selection of its option: under a required
      * option it would let the bundle be added without anything from that option.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testPrepareForCartRefusesUnknownSelectionUnderRequiredOption(): void
     {
         [$subject, $product] = $this->createBundle();
@@ -135,9 +134,9 @@ final class TypeTest extends OpenMageTest
 
     /**
      * @param array<int, string|string[]> $bundleOption
-     * @dataProvider provideSeveralSelectionsForSingleChoiceOption
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideSeveralSelectionsForSingleChoiceOption')]
     public function testPrepareForCartRefusesSeveralSelectionsForSingleChoiceOption(array $bundleOption): void
     {
         [$subject, $product] = $this->createBundle();
@@ -160,9 +159,9 @@ final class TypeTest extends OpenMageTest
     /**
      * @param array<mixed>               $bundleOption
      * @param null|array<int, list<int>> $expected
-     * @dataProvider provideBundleOptions
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideBundleOptions')]
     public function testNormalizeBundleOptions(array $bundleOption, string $processMode, ?array $expected): void
     {
         [$subject, $product] = $this->createBundle();
@@ -201,9 +200,9 @@ final class TypeTest extends OpenMageTest
      * Items added to the cart before the buy request was validated must not be orderable.
      *
      * @param list<int> $selectionIds
-     * @dataProvider provideStoredSelections
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideStoredSelections')]
     public function testCheckProductBuyState(array $selectionIds, ?string $expectedError): void
     {
         [$subject, $product] = $this->createBundle();

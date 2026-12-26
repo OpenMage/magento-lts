@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Resource\Eav;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Catalog_Model_Resource_Eav_Attribute as Subject;
@@ -34,10 +36,8 @@ final class AttributeTest extends OpenMageTest
         self::$subject = Mage::getModel('catalog/resource_eav_attribute');
     }
 
-    /**
-     * @dataProvider provideGetStoreId
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideGetStoreId')]
     public function testGetStoreId(?int $expectedResult, null|int|string $withStoreId): void
     {
         if ($withStoreId) {
@@ -50,10 +50,9 @@ final class AttributeTest extends OpenMageTest
     /**
      * The input validation class is printed as the CSS class of the product form input, so a save
      * (admin form or attribute API) may only set one of the classes the attribute form offers.
-     *
-     * @dataProvider provideValidateFrontendClassData
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideValidateFrontendClassData')]
     public function testValidateFrontendClass(
         bool $expectedValid,
         mixed $frontendClass,

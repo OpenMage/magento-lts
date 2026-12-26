@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Order;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Core_Exception;
 use Mage_Sales_Model_Order;
@@ -25,10 +27,8 @@ use PHPUnit\Framework\MockObject\MockObject;
  */
 final class InvoiceStateGuardTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideCancelStates
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideCancelStates')]
     public function testCancelRequiresOpenState(int $state, bool $allowed): void
     {
         [$subject, $order, $payment] = $this->createSubject($state);
@@ -56,10 +56,9 @@ final class InvoiceStateGuardTest extends OpenMageTest
 
     /**
      * void() cancels the paid invoice it voids
-     *
-     * @dataProvider provideVoidStates
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideVoidStates')]
     public function testVoidRequiresVoidablePaidInvoice(int $state, bool $canVoidFlag, bool $allowed): void
     {
         [$subject, $order, $payment] = $this->createSubject($state);
@@ -93,10 +92,8 @@ final class InvoiceStateGuardTest extends OpenMageTest
         yield 'canceled' => [Subject::STATE_CANCELED, true, false];
     }
 
-    /**
-     * @dataProvider provideCaptureStates
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideCaptureStates')]
     public function testCaptureRequiresCapturableState(int $state, bool $allowed): void
     {
         [$subject, , $payment] = $this->createSubject($state);

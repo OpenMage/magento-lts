@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Checkout_CartController as Subject;
 use Mage_Checkout_Model_Cart;
@@ -60,10 +61,10 @@ final class CartControllerAddgroupTest extends OpenMageTest
     }
 
     /**
-     * @group Controller
      * @param list<int> $expectedItemIds
      */
     #[DataProvider('provideSession')]
+    #[Group('Controller')]
     public function testAddgroupRequiresTheLoggedInCustomer(bool $isLoggedIn, ?int $sessionCustomerId, ?int $loggedInCustomerId, array $expectedItemIds): void
     {
         $session = $this->createPartialMock(Mage_Customer_Model_Session::class, ['isLoggedIn', 'getCustomerId', 'getId']);

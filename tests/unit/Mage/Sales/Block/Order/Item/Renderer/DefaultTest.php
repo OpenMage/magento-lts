@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Block\Order\Item\Renderer;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage_Sales_Block_Order_Item_Renderer_Default as Subject;
 use Mage_Sales_Model_Order_Item;
@@ -28,10 +29,7 @@ final class DefaultTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @covers Mage_Sales_Block_Order_Item_Renderer_Default::setItem()
-     * @group Block
-     */
+    #[Group('Block')]
     public function testSetItem(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setItem(new Varien_Object()));
@@ -39,10 +37,8 @@ final class DefaultTest extends OpenMageTest
 
     /**
      * Orders keep configurable option labels raw, while custom option values are stored as HTML
-     *
-     * @covers Mage_Sales_Block_Order_Item_Renderer_Default::getItemOptions()
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetItemOptionsEscapesConfigurableOptionLabels(): void
     {
         $orderItem = new Mage_Sales_Model_Order_Item();

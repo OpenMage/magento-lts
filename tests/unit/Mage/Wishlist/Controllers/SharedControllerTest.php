@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Wishlist\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use ArrayIterator;
 use Mage;
 use Mage_Checkout_Helper_Cart;
@@ -74,10 +75,9 @@ final class SharedControllerTest extends OpenMageTest
 
     /**
      * The owner is sent to their own wishlist, anybody else sees the shared one
-     *
-     * @group Controller
      */
     #[DataProvider('provideSession')]
+    #[Group('Controller')]
     public function testIndexRedirectsOnlyTheLoggedInOwner(bool $isLoggedIn, ?int $sessionCustomerId, bool $isOwner): void
     {
         $this->registerCustomerSession($isLoggedIn, $sessionCustomerId);
@@ -96,10 +96,9 @@ final class SharedControllerTest extends OpenMageTest
     /**
      * Adding all items to the cart returns the owner to their own wishlist (and removes the items from it), and
      * anybody else to the shared one
-     *
-     * @group Controller
      */
     #[DataProvider('provideSession')]
+    #[Group('Controller')]
     public function testAllcartTreatsOnlyTheLoggedInOwnerAsOwner(bool $isLoggedIn, ?int $sessionCustomerId, bool $isOwner): void
     {
         $this->registerCustomerSession($isLoggedIn, $sessionCustomerId);
@@ -141,9 +140,9 @@ final class SharedControllerTest extends OpenMageTest
      * email, is sent to the shared wishlist page and adds nothing to the cart
      *
      * @param 'allcart'|'cart' $action
-     * @group Controller
      */
     #[DataProvider('provideRequestWithoutValidFormKey')]
+    #[Group('Controller')]
     public function testAddToCartWithoutFormKeyShowsTheSharedWishlist(string $action, ?string $formKey): void
     {
         $cart = $this->createPartialMock(Mage_Checkout_Model_Cart::class, ['save', 'addProduct']);
@@ -181,9 +180,9 @@ final class SharedControllerTest extends OpenMageTest
      * Without a form key, a code that names no shared wishlist is still not found
      *
      * @param 'allcart'|'cart' $action
-     * @group Controller
      */
     #[DataProvider('provideAction')]
+    #[Group('Controller')]
     public function testAddToCartWithoutFormKeyForUnknownWishlistIsNotFound(string $action): void
     {
         $controller = $this->createController(['_getWishlist', '_redirectUrl', '_forward']);

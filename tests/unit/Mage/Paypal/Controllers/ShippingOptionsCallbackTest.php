@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Paypal\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Core_Controller_Request_Http;
@@ -31,9 +33,8 @@ use ReflectionProperty;
  * The PayPal Express shipping options callback is called by PayPal without a customer session.
  * It must answer only for the active quote its signed URL names, and only while the method
  * sends shipping options to PayPal.
- *
- * @group Controller
  */
+#[Group('Controller')]
 final class ShippingOptionsCallbackTest extends OpenMageTest
 {
     private const QUOTE_ID = 42;
@@ -75,8 +76,8 @@ final class ShippingOptionsCallbackTest extends OpenMageTest
 
     /**
      * @param class-string<Mage_Paypal_Controller_Express_Abstract> $class
-     * @dataProvider provideControllers
      */
+    #[DataProvider('provideControllers')]
     public function testSignedCallbackForActiveQuoteGetsShippingOptions(string $class, string $methodCode): void
     {
         $quote = $this->createQuote(self::QUOTE_ID, true);
@@ -106,9 +107,7 @@ final class ShippingOptionsCallbackTest extends OpenMageTest
         yield 'zero quote id' => ['0', 'quote:0'];
     }
 
-    /**
-     * @dataProvider provideBadSignatures
-     */
+    #[DataProvider('provideBadSignatures')]
     public function testUnsignedOrMissignedCallbackIsRefused(?string $quoteId, ?string $signature): void
     {
         foreach (self::provideControllers() as [$class, $methodCode]) {
@@ -142,9 +141,7 @@ final class ShippingOptionsCallbackTest extends OpenMageTest
         yield 'inactive quote' => [self::QUOTE_ID, false];
     }
 
-    /**
-     * @dataProvider provideUnusableQuotes
-     */
+    #[DataProvider('provideUnusableQuotes')]
     public function testCallbackForInactiveOrMissingQuoteIsRefused(?int $loadedId, bool $active): void
     {
         foreach (self::provideControllers() as [$class, $methodCode]) {
@@ -171,9 +168,7 @@ final class ShippingOptionsCallbackTest extends OpenMageTest
         yield 'shipping options not set' => [true, '1', ''];
     }
 
-    /**
-     * @dataProvider provideDisabledFeatures
-     */
+    #[DataProvider('provideDisabledFeatures')]
     public function testCallbackIsRefusedWhileShippingOptionsAreNotSent(
         bool $active,
         string $lineItems,

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email\Template;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Admin_Model_Variable;
 use Mage_Adminhtml_Model_Email_PathValidator;
@@ -59,10 +61,8 @@ final class FilterConfigDirectiveTest extends OpenMageTest
         $this->originalValues = [];
     }
 
-    /**
-     * @dataProvider provideEncryptedPaths
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideEncryptedPaths')]
     public function testAllowedEncryptedPathIsNotPrinted(string $path): void
     {
         $subject = $this->createSubject([$path]);
@@ -80,9 +80,8 @@ final class FilterConfigDirectiveTest extends OpenMageTest
     /**
      * A node with an encrypted backend model that the path check does not know about is still hidden,
      * because the value is read the way a template expression reads it.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testEncryptedValueIsHiddenWhenThePathCheckMissesIt(): void
     {
         $pathValidator = $this->createMock(Mage_Adminhtml_Model_Email_PathValidator::class);
@@ -96,9 +95,7 @@ final class FilterConfigDirectiveTest extends OpenMageTest
         self::assertSame(self::SECRET, Mage::getStoreConfig('ghsa_extension/group/secret'), 'The rest of the request still reads the value');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAllowedPlainPathIsPrinted(): void
     {
         $subject = $this->createSubject(['general/locale/code']);

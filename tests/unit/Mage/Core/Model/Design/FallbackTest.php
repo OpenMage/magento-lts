@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Design;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Core_Model_Config;
 use Mage_Core_Model_Design_Fallback as Subject;
@@ -41,10 +43,10 @@ final class FallbackTest extends OpenMageTest
      * A configured admin theme that does not exist in the package falls back to the package's
      * default theme and its parents, so theme.xml layout updates of openmage/default still apply
      *
-     * @dataProvider provideGetFallbackSchemeData
      * @param array<int, array<string, string>> $expected
-     * @group Model
      */
+    #[Group('Model')]
+    #[DataProvider('provideGetFallbackSchemeData')]
     public function testGetFallbackScheme(array $expected, string $configuredTheme, string $package, string $theme): void
     {
         $this->getConfig()->setNode(self::ADMIN_THEME_PATH, $configuredTheme);

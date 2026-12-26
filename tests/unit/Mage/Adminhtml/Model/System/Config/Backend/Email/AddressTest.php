@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\System\Config\Backend\Email;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_Model_System_Config_Backend_Email_Address as Subject;
 use Mage_Core_Exception;
@@ -28,10 +29,8 @@ final class AddressTest extends OpenMageTest
     use AddressTrait;
     use TransportTrait;
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideValidReturnPath')]
+    #[Group('Model')]
     public function testValidAddressIsSaved(string $email): void
     {
         $subject = $this->createSubject($email);
@@ -39,10 +38,8 @@ final class AddressTest extends OpenMageTest
         self::assertSame($email, $subject->getValue());
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideInvalidReturnPathString')]
+    #[Group('Model')]
     public function testUnsafeAddressIsRefused(string $email): void
     {
         $subject = $this->createSubject($email);

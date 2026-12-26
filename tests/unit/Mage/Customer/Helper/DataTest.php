@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Customer\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
 use Mage_Customer_Helper_Data as Subject;
@@ -31,10 +33,7 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('customer/data');
     }
 
-    /**
-     * @covers Mage_Customer_Helper_Data::generateResetPasswordLinkToken()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGenerateResetPasswordLinkToken(): void
     {
         $firstToken = self::$subject->generateResetPasswordLinkToken();
@@ -44,10 +43,7 @@ final class DataTest extends OpenMageTest
         self::assertNotSame($firstToken, $secondToken);
     }
 
-    /**
-     * @covers Mage_Customer_Helper_Data::generateResetPasswordLinkCustomerId()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGenerateResetPasswordLinkCustomerId(): void
     {
         $firstId = self::$subject->generateResetPasswordLinkCustomerId(1);
@@ -57,10 +53,7 @@ final class DataTest extends OpenMageTest
         self::assertNotSame($firstId, $secondId);
     }
 
-    /**
-     * @covers Mage_Customer_Helper_Data::hashResetPasswordLinkToken()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testHashResetPasswordLinkToken(): void
     {
         $hash = self::$subject->hashResetPasswordLinkToken('0123456789abcdef0123456789abcdef');
@@ -69,11 +62,8 @@ final class DataTest extends OpenMageTest
         self::assertTrue(self::$subject->isResetPasswordLinkTokenHash($hash));
     }
 
-    /**
-     * @covers Mage_Customer_Helper_Data::isResetPasswordLinkTokenHash()
-     * @dataProvider provideIsResetPasswordLinkTokenHashData
-     * @group Helper
-     */
+    #[Group('Helper')]
+    #[DataProvider('provideIsResetPasswordLinkTokenHashData')]
     public function testIsResetPasswordLinkTokenHash(bool $expected, mixed $value): void
     {
         self::assertSame($expected, self::$subject->isResetPasswordLinkTokenHash($value));
@@ -92,10 +82,7 @@ final class DataTest extends OpenMageTest
         yield 'too long' => [false, str_repeat('a', 65)];
     }
 
-    /**
-     * @covers Mage_Customer_Helper_Data::getAccountTokenAttributeCodes()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetAccountTokenAttributeCodes(): void
     {
         self::assertSame(

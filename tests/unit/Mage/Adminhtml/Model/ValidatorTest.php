@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Adminhtml_Model_LayoutUpdate_Validator as Subject;
@@ -31,20 +33,14 @@ final class ValidatorTest extends OpenMageTest
         self::$subject = Mage::getModel('adminhtml/layoutUpdate_validator');
     }
 
-    /**
-     * @covers Mage_Adminhtml_Model_LayoutUpdate_Validator::getMessages()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetMessages(): void
     {
         self::assertIsArray(self::$subject->getMessages());
     }
 
-    /**
-     * @covers Mage_Adminhtml_Model_LayoutUpdate_Validator::isValid()
-     * @dataProvider provideIsValidData
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideIsValidData')]
     public function testIsValid(bool $expectedResult, string|Varien_Simplexml_Element $data): void
     {
         self::assertSame($expectedResult, self::$subject->isValid($data));

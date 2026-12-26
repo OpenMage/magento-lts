@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Review\Model\Resource\Review;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Core_Helper_Data;
@@ -21,9 +22,7 @@ use Varien_Object;
 
 final class CollectionTest extends OpenMageTest
 {
-    /**
-     * @dataProvider provideRatingModuleStatus
-     */
+    #[DataProvider('provideRatingModuleStatus')]
     public function testAddRateVotesWithOptionalRatingModule(bool $enabled): void
     {
         $originalHelper = Mage::registry('_helper/core');

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Api2\Controllers\Adminhtml\Api2;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage_Api2_Adminhtml_Api2_RoleController as Subject;
 use Mage_Api2_Model_Acl_Global_Role;
@@ -24,11 +26,11 @@ use ReflectionMethod;
 final class RoleControllerTest extends OpenMageTest
 {
     /**
-     * @dataProvider provideFilterPostResourcesData
      * @param array<string, array<string, int>> $postResources
      * @param array<string, array<string, int>> $expected
-     * @group Controller
      */
+    #[Group('Controller')]
+    #[DataProvider('provideFilterPostResourcesData')]
     public function testFilterPostResources(string $configNodeName, array $postResources, array $expected): void
     {
         $subject = (new ReflectionClass(Subject::class))->newInstanceWithoutConstructor();

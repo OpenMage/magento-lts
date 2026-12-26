@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email;
 
+use PHPUnit\Framework\Attributes\Group;
 use Closure;
 use Mage;
 use Mage_Core_Model_Email_Queue as Subject;
@@ -65,10 +66,8 @@ final class QueueReturnPathTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideInvalidReturnPathString')]
+    #[Group('Model')]
     public function testUnsafeQueuedReturnPathIsNotPassedToSendmail(string $email): void
     {
         if (str_contains($email, "\0")) {

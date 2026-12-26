@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Base;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Composer\InstalledVersions;
 use PHPUnit\Framework\TestCase;
@@ -22,9 +24,7 @@ final class VendorWebAccessTest extends TestCase
 {
     private const ZF1_PACKAGE = 'shardj/zf1-future';
 
-    /**
-     * @group Base
-     */
+    #[Group('Base')]
     public function testHtaccessDeniesOnlyExistingComposerFiles(): void
     {
         [$htaccess, $rule, , $flags] = $this->vendorRewriteRule();
@@ -55,10 +55,8 @@ final class VendorWebAccessTest extends TestCase
         self::assertLessThan($frontController, $position);
     }
 
-    /**
-     * @group Base
-     * @dataProvider provideHtaccessPaths
-     */
+    #[Group('Base')]
+    #[DataProvider('provideHtaccessPaths')]
     public function testHtaccessRuleMatchesComposerDirectories(string $path, bool $expectedMatch): void
     {
         [, , $pattern] = $this->vendorRewriteRule();
@@ -81,10 +79,8 @@ final class VendorWebAccessTest extends TestCase
         yield 'vendor below another path' => ['catalog/vendor/view', false];
     }
 
-    /**
-     * @group Base
-     * @dataProvider provideZendToolScripts
-     */
+    #[Group('Base')]
+    #[DataProvider('provideZendToolScripts')]
     public function testZendToolScriptsRefuseWebRequests(string $script, string $query): void
     {
         $binDir = $this->zendToolBinDir();
@@ -123,9 +119,7 @@ final class VendorWebAccessTest extends TestCase
         yield 'classmap_generator.php' => ['classmap_generator.php', '--help'];
     }
 
-    /**
-     * @group Base
-     */
+    #[Group('Base')]
     public function testZendToolStillRunsFromTheCommandLine(): void
     {
         $process = proc_open(

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Catalog_Model_Product as Subject;
@@ -38,117 +40,83 @@ final class ProductTest extends OpenMageTest
         self::$subject = Mage::getModel('catalog/product');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetStoreId(): void
     {
         self::assertIsInt(self::$subject->getStoreId());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetResourceCollection(): void
     {
         self::assertInstanceOf(Mage_Catalog_Model_Resource_Product_Collection::class, self::$subject->getResourceCollection());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetUrlModel(): void
     {
         self::assertInstanceOf(Mage_Catalog_Model_Url::class, self::$subject->getUrlModel());
         self::assertInstanceOf(Mage_Catalog_Model_Product_Url::class, self::$subject->getUrlModel());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testValidate(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->validate());
     }
 
-    /**
-     * @group Model
-     */
     //    public function testGetName(): void
     //    {
     //        $this->assertNull(self::$subject->getName());
     //        $this->assertIsString(self::$subject->getName());
     //    }
-
-    /**
-     * @group Model
-     */
     //    public function testGetPrice(): void
     //    {
     //        $this->assertIsFloat(self::$subject->getPrice());
     //    }
-
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSetPriceCalculation(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setPriceCalculation());
     }
 
-    /**
-     * @group Model
-     */
     //    public function testGetTypeId(): void
     //    {
     //        $this->assertIsString(self::$subject->getTypeId());
     //    }
-
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetStatus(): void
     {
         self::assertSame(1, self::$subject->getStatus());
     }
 
-    /**
-     * @dataProvider provideBool
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideBool')]
     public function testGetTypeInstance(bool $singleton): void
     {
         self::assertInstanceOf(Mage_Catalog_Model_Product_Type_Abstract::class, self::$subject->getTypeInstance($singleton));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetLinkInstance(): void
     {
         self::assertInstanceOf(Mage_Catalog_Model_Product_Link::class, self::$subject->getLinkInstance());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetDefaultAttributeSetId(): void
     {
         self::assertIsInt(self::$subject->getDefaultAttributeSetId());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAfterCommitCallback(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->afterCommitCallback());
     }
 
-    /**
-     * @dataProvider provideFormatUrlKey
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideFormatUrlKey')]
     public function testFormatUrlKey(string $expectedResult, string $locale): void
     {
         self::$subject->setLocale($locale);

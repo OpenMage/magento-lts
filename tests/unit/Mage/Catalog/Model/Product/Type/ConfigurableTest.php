@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Type;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Mage;
 use Mage_Catalog_Model_Product;
 use Mage_Catalog_Model_Product_Type_Abstract;
@@ -43,10 +45,8 @@ final class ConfigurableTest extends OpenMageTest
 
     private MockObject&Subject $subject;
 
-    /**
-     * @dataProvider provideMalformedValues
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideMalformedValues')]
     public function testGetProductByAttributesRefusesMalformedValue(mixed $value): void
     {
         $product = $this->createConfigurableProduct();
@@ -55,10 +55,8 @@ final class ConfigurableTest extends OpenMageTest
         self::assertSame([], $this->filters, 'A malformed value must not reach the SQL filter');
     }
 
-    /**
-     * @dataProvider providePlainValues
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('providePlainValues')]
     public function testGetProductByAttributesFiltersByInteger(int|string $value): void
     {
         $product = $this->createConfigurableProduct();
@@ -68,10 +66,8 @@ final class ConfigurableTest extends OpenMageTest
         self::assertSame([[self::SIZE_ATTRIBUTE_ID, self::SIZE_XL]], $this->filters);
     }
 
-    /**
-     * @dataProvider provideMalformedValues
-     * @group Model
-     */
+    #[Group('Model')]
+    #[DataProvider('provideMalformedValues')]
     public function testPrepareForCartRefusesMalformedValue(mixed $value): void
     {
         $product = $this->createConfigurableProduct();
@@ -84,9 +80,7 @@ final class ConfigurableTest extends OpenMageTest
         self::assertSame("Please specify the product's option(s).", $result);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testPrepareForCartStoresValuesOfAddedChild(): void
     {
         $product = $this->createConfigurableProduct();
@@ -107,9 +101,8 @@ final class ConfigurableTest extends OpenMageTest
 
     /**
      * Lite mode (wishlist) treats a malformed value as not selected, like an empty one.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testPrepareForWishlistIgnoresMalformedValue(): void
     {
         $product = $this->createConfigurableProduct();

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Core_Model_App;
@@ -34,17 +35,13 @@ final class UrlTest extends OpenMageTest
         self::$subject = Mage::getModel('core/url');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testEscape(): void
     {
         self::assertSame('%22%27%3E%3C', self::$subject->escape('"\'><'));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetSecure(): void
     {
         self::assertIsBool(self::$subject->getSecure());
@@ -52,10 +49,9 @@ final class UrlTest extends OpenMageTest
 
     /**
      * Only a Referer on a store domain is own origin: a request without one has no known origin
-     *
-     * @group Model
      */
     #[DataProvider('provideIsOwnOriginUrl')]
+    #[Group('Model')]
     public function testIsOwnOriginUrl(bool $expected, ?string $referer): void
     {
         $property = new ReflectionProperty(Mage_Core_Model_App::class, '_stores');
