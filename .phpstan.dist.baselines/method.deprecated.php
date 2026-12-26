@@ -67,12 +67,6 @@ since 1.8.2.0 use child block catalog.topnav.renderer instead',
     'path' => __DIR__ . '/../app/code/core/Mage/Page/Block/Html/Topmenu.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getFormated() of class Mage_Customer_Model_Address_Abstract:
-for public function format',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Block/Express/Review.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to deprecated method addStatusToHistory() of class Mage_Sales_Model_Order:
 after 1.4.0.0-alpha3',
     'count' => 1,

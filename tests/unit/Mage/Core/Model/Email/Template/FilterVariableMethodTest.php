@@ -37,7 +37,7 @@ use Varien_Object;
  */
 final class FilterVariableMethodTest extends OpenMageTest
 {
-    private const SECRET_PATH = 'paypal/wpp/api_password';
+    private const SECRET_PATH = 'carriers/ups/password';
 
     private const SECRET = 'ghsa-secret-value';
 
@@ -339,10 +339,10 @@ final class FilterVariableMethodTest extends OpenMageTest
 
     private function readGroupSecret(Mage_Core_Model_Store $store): mixed
     {
-        $group = $store->getConfig('paypal/wpp');
+        $group = $store->getConfig('carriers/ups');
         self::assertIsArray($group);
 
-        return $group['api_password'];
+        return $group['password'];
     }
 
     private function createStore(): Mage_Core_Model_Store
@@ -364,13 +364,13 @@ final class FilterVariableMethodTest extends OpenMageTest
 
             public function getSecret(): string
             {
-                return (string) $this->store->getConfig('paypal/wpp/api_password');
+                return (string) $this->store->getConfig('carriers/ups/password');
             }
 
             public function getGroupSecret(): string
             {
-                $group = $this->store->getConfig('paypal/wpp');
-                return is_array($group) ? (string) ($group['api_password'] ?? '') : '';
+                $group = $this->store->getConfig('carriers/ups');
+                return is_array($group) ? (string) ($group['password'] ?? '') : '';
             }
 
             public function getPlain(): string

@@ -91,7 +91,7 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
         'cc_approval', 'cc_avs_status', 'cc_cid_status', 'cc_status', 'cc_status_description', 'cc_secure_verify',
         'cc_debug_request_body', 'cc_debug_response_body', 'cc_debug_response_serialized',
         'anet_trans_method', 'account_status', 'address_status', 'protection_eligibility', 'paybox_request_number',
-        'paypal_payer_id', 'paypal_payer_status', 'paypal_correlation_id',
+        'paypal_payer_id', 'paypal_payer_status', 'paypal_correlation_id', 'paypal_order_id',
     ];
 
     protected $_code;

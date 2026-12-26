@@ -224,6 +224,77 @@ class Mage_Adminhtml_Block_System_Config_Form extends Mage_Adminhtml_Block_Widge
     }
 
     /**
+     * Adds the <depends> of a field or of a nested group to the dependence block
+     *
+     * @param Mage_Core_Model_Config_Element $element a field, or a nested group (type="group")
+     * @param string                         $id      HTML id of the field, or of the nested group's fieldset
+     * @param Mage_Core_Model_Config_Element $group   the group that holds $element
+     * @param Mage_Core_Model_Config_Element $section
+     */
+    protected function _initDependence($element, string $id, $group, $section, string $fieldPrefix = ''): void
+    {
+        // A missing child is an empty element, not null
+        if ($element->depends === null || !$element->depends->hasChildren()) {
+            return;
+        }
+
+        foreach ($element->depends->children() as $dependent) {
+            /** @var Mage_Core_Model_Config_Element $dependent */
+
+            if (isset($dependent->fieldset)) {
+                $dependentFieldGroupName = (string) $dependent->fieldset;
+                if (!isset($this->_fieldsets[$dependentFieldGroupName])) {
+                    $dependentFieldGroupName = $group->getName();
+                }
+            } else {
+                $dependentFieldGroupName = $group->getName();
+            }
+
+            $dependentFieldNameValue = $dependent->getName();
+            $dependentFieldGroup = $dependentFieldGroupName == $group->getName()
+                ? $group
+                : $this->_fieldsets[$dependentFieldGroupName]->getGroup();
+
+            $dependentId = $section->getName()
+                . '_' . $dependentFieldGroupName
+                . '_' . $fieldPrefix
+                . $dependentFieldNameValue;
+            $shouldBeAddedDependence = true;
+            $dependentValue = (string) ($dependent->value ?? $dependent);
+            if (isset($dependent['separator'])) {
+                $dependentValue = explode((string) $dependent['separator'], $dependentValue);
+            }
+
+            $dependentFieldName = $fieldPrefix . $dependent->getName();
+            $dependentField     = $dependentFieldGroup->fields->$dependentFieldName;
+            /*
+             * If dependent field can't be shown in current scope and real dependent config value
+             * is not equal to preferred one, then hide dependence fields by adding dependence
+             * based on not shown field (not rendered field)
+             */
+            if (!$this->_canShowField($dependentField)) {
+                $dependentFullPath = $section->getName()
+                    . '/' . $dependentFieldGroupName
+                    . '/' . $fieldPrefix
+                    . $dependent->getName();
+                $dependentValueInStore = Mage::getStoreConfig($dependentFullPath, $this->getStoreCode());
+                if (is_array($dependentValue)) {
+                    $shouldBeAddedDependence = !in_array($dependentValueInStore, $dependentValue);
+                } else {
+                    $shouldBeAddedDependence = $dependentValue != $dependentValueInStore;
+                }
+            }
+
+            if ($shouldBeAddedDependence) {
+                $this->_getDependence()
+                    ->addFieldMap($id, $id)
+                    ->addFieldMap($dependentId, $dependentId)
+                    ->addFieldDependence($id, $dependentId, $dependentValue);
+            }
+        }
+    }
+
+    /**
      * Init fieldset fields
      *
      * @param  Varien_Data_Form_Element_Fieldset $fieldset
@@ -262,6 +333,8 @@ class Mage_Adminhtml_Block_System_Config_Form extends Mage_Adminhtml_Block_Widge
                 }
 
                 if ((string) $element->getAttribute('type') === 'group') {
+                    // Before _initGroup(), so that the dependences of its fields run after the group's own
+                    $this->_initDependence($element, $section->getName() . '_' . $element->getName(), $group, $section, $fieldPrefix);
                     $this->_initGroup($fieldset->getForm(), $element, $section, $fieldset);
                     continue;
                 }
@@ -321,62 +394,7 @@ class Mage_Adminhtml_Block_System_Config_Form extends Mage_Adminhtml_Block_Widge
                 $tooltip = $this->_prepareFieldTooltip($element, $helperName);
                 $id = $section->getName() . '_' . $group->getName() . '_' . $fieldPrefix . $element->getName();
 
-                if ($element->depends) {
-                    foreach ($element->depends->children() as $dependent) {
-                        /** @var Mage_Core_Model_Config_Element $dependent */
-
-                        if (isset($dependent->fieldset)) {
-                            $dependentFieldGroupName = (string) $dependent->fieldset;
-                            if (!isset($this->_fieldsets[$dependentFieldGroupName])) {
-                                $dependentFieldGroupName = $group->getName();
-                            }
-                        } else {
-                            $dependentFieldGroupName = $group->getName();
-                        }
-
-                        $dependentFieldNameValue = $dependent->getName();
-                        $dependentFieldGroup = $dependentFieldGroupName == $group->getName()
-                            ? $group
-                            : $this->_fieldsets[$dependentFieldGroupName]->getGroup();
-
-                        $dependentId = $section->getName()
-                            . '_' . $dependentFieldGroupName
-                            . '_' . $fieldPrefix
-                            . $dependentFieldNameValue;
-                        $shouldBeAddedDependence = true;
-                        $dependentValue = (string) ($dependent->value ?? $dependent);
-                        if (isset($dependent['separator'])) {
-                            $dependentValue = explode((string) $dependent['separator'], $dependentValue);
-                        }
-
-                        $dependentFieldName = $fieldPrefix . $dependent->getName();
-                        $dependentField     = $dependentFieldGroup->fields->$dependentFieldName;
-                        /*
-                         * If dependent field can't be shown in current scope and real dependent config value
-                         * is not equal to preferred one, then hide dependence fields by adding dependence
-                         * based on not shown field (not rendered field)
-                         */
-                        if (!$this->_canShowField($dependentField)) {
-                            $dependentFullPath = $section->getName()
-                                . '/' . $dependentFieldGroupName
-                                . '/' . $fieldPrefix
-                                . $dependent->getName();
-                            $dependentValueInStore = Mage::getStoreConfig($dependentFullPath, $this->getStoreCode());
-                            if (is_array($dependentValue)) {
-                                $shouldBeAddedDependence = !in_array($dependentValueInStore, $dependentValue);
-                            } else {
-                                $shouldBeAddedDependence = $dependentValue != $dependentValueInStore;
-                            }
-                        }
-
-                        if ($shouldBeAddedDependence) {
-                            $this->_getDependence()
-                                ->addFieldMap($id, $id)
-                                ->addFieldMap($dependentId, $dependentId)
-                                ->addFieldDependence($id, $dependentId, $dependentValue);
-                        }
-                    }
-                }
+                $this->_initDependence($element, $id, $group, $section, $fieldPrefix);
 
                 $sharedClass = '';
                 if ($element->shared && $element->config_path) {
