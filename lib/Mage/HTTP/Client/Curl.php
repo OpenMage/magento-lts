@@ -382,8 +382,6 @@ class Mage_HTTP_Client_Curl implements Mage_HTTP_IClient
         if ($err) {
             $this->doError(curl_error($this->_ch));
         }
-
-        curl_close($this->_ch);
     }
 
     /**

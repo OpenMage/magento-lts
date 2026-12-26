@@ -106,7 +106,6 @@ class Mage_Usa_Model_Shipping_Carrier_Usps_Tracking_Service
 
                 if ($jsonResponse === false) {
                     $error = curl_error($handle);
-                    curl_close($handle);
                     $this->_debug([
                         'error' => $error,
                         '__pid' => getmypid(),
@@ -114,8 +113,6 @@ class Mage_Usa_Model_Shipping_Carrier_Usps_Tracking_Service
                     $this->_setTrackingError($tracking, 'Network error: ' . $error);
                     continue;
                 }
-
-                curl_close($handle);
 
                 // Log response
                 $this->_debug([

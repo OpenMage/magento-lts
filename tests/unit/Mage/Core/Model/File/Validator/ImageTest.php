@@ -111,6 +111,35 @@ final class ImageTest extends OpenMageTest
     }
 
     /**
+     * @param callable-string $outputFunction
+     * @group Model
+     */
+    #[DataProvider('provideValidateImageTypes')]
+    public function testValidateReprocessesImageTypes(int $imageType, string $outputFunction): void
+    {
+        if (!extension_loaded('gd')) {
+            self::markTestSkipped('The gd extension is required to reprocess images');
+        }
+
+        $originalDeveloperMode = Mage::getIsDeveloperMode();
+        Mage::setIsDeveloperMode(true);
+        try {
+            $image = imagecreatetruecolor(16, 8);
+            self::assertNotFalse($image);
+            $filePath = $this->writeFile('');
+            $outputFunction($image, $filePath);
+
+            self::assertNull($this->subject->validate($filePath));
+
+            $size = getimagesize($filePath);
+            self::assertIsArray($size);
+            self::assertSame([16, 8, $imageType], [$size[0], $size[1], $size[2]]);
+        } finally {
+            Mage::setIsDeveloperMode($originalDeveloperMode);
+        }
+    }
+
+    /**
      * Magento's error handler logs PHP errors instead of letting PHPUnit report them, so they are collected here
      *
      * @return array{string, list<string>} the exception message and the PHP errors raised

@@ -15,6 +15,32 @@ use Generator;
 
 trait ImageTrait
 {
+    /**
+     * @return Generator<string, list{int, callable-string}, void, void>
+     */
+    public static function provideValidateImageTypes(): Generator
+    {
+        yield 'png' => [
+            IMAGETYPE_PNG,
+            'imagepng',
+        ];
+
+        yield 'gif' => [
+            IMAGETYPE_GIF,
+            'imagegif',
+        ];
+
+        yield 'jpeg' => [
+            IMAGETYPE_JPEG,
+            'imagejpeg',
+        ];
+
+        yield 'webp' => [
+            IMAGETYPE_WEBP,
+            'imagewebp',
+        ];
+    }
+
     public static function provideNotAnImage(): Generator
     {
         yield 'empty file' => [''];
