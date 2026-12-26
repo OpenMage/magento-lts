@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Academic Free License (AFL 3.0)
+ * @package    default_default
+ */
+-->
+<layout>
+    <adminhtml_oauth2_client_index>
+        <reference name="content">
+            <block type="oauth2/adminhtml_client" name="oauth2_client"/>
+        </reference>
+    </adminhtml_oauth2_client_index>
+
+    <adminhtml_oauth2_client_grid>
+        <remove name="root"/>
+        <block type="oauth2/adminhtml_client_grid" name="oauth2_client.grid" output="toHtml"/>
+    </adminhtml_oauth2_client_grid>
+
+    <adminhtml_oauth2_client_edit>
+        <reference name="content">
+            <block type="oauth2/adminhtml_client_edit" name="oauth2_client.edit"/>
+        </reference>
+    </adminhtml_oauth2_client_edit>
+</layout>
