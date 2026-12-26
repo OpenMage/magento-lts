@@ -1798,6 +1798,15 @@
       "contributions": [
         "doc"
       ]
+    },
+    {
+      "login": "adamdew",
+      "name": "Adam Dew",
+      "avatar_url": "https://avatars.githubusercontent.com/u/11200671?v=4",
+      "profile": "https://blog.dewstack.dev",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "commitType": "docs"
