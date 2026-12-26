@@ -168,10 +168,10 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
     /**
      * Retrieve stores structure
      *
-     * @param  bool  $isAll
-     * @param  array $storeIds
-     * @param  array $groupIds
-     * @param  array $websiteIds
+     * @param  bool       $isAll
+     * @param  array<int> $storeIds
+     * @param  array<int> $groupIds
+     * @param  array<int> $websiteIds
      * @return array
      */
     public function getStoresStructure($isAll = false, $storeIds = [], $groupIds = [], $websiteIds = [])
@@ -188,7 +188,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
 
         foreach ($websites as $website) {
             $websiteId = $website->getId();
-            if ($websiteIds && !in_array($websiteId, $websiteIds)) {
+            if ($websiteIds !== [] && !in_array($websiteId, $websiteIds)) {
                 continue;
             }
 
@@ -199,7 +199,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
 
             foreach ($website->getGroups() as $group) {
                 $groupId = $group->getId();
-                if ($groupIds && !in_array($groupId, $groupIds)) {
+                if ($groupIds !== [] && !in_array($groupId, $groupIds)) {
                     continue;
                 }
 
@@ -210,7 +210,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
 
                 foreach ($group->getStores() as $store) {
                     $storeId = $store->getId();
-                    if ($storeIds && !in_array($storeId, $storeIds)) {
+                    if ($storeIds !== [] && !in_array($storeId, $storeIds)) {
                         continue;
                     }
 
@@ -380,7 +380,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
     /**
      * Retrieve store name with website and website store
      *
-     * @param  int    $storeId
+     * @param  int|int[] $storeId
      * @return string
      **/
     public function getStoreNameWithWebsite($storeId)
@@ -468,7 +468,7 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
     /**
      * Retrieve store path with website and website store
      *
-     * @param  int    $storeId
+     * @param  int|int[] $storeId
      * @return string
      **/
     public function getStoreNamePath($storeId)
@@ -500,5 +500,13 @@ class Mage_Adminhtml_Model_System_Store extends Varien_Object
     {
         $this->_isAdminScopeAllowed = (bool) $value;
         return $this;
+    }
+
+    /**
+     * Whether to show admin-scope options
+     */
+    public function getIsAdminScopeAllowed(): bool
+    {
+        return $this->_isAdminScopeAllowed;
     }
 }

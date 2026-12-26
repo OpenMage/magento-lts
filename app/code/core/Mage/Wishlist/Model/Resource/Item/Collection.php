@@ -90,6 +90,7 @@ class Mage_Wishlist_Model_Resource_Item_Collection extends Mage_Core_Model_Resou
     {
         $this->_init('wishlist/item');
         $this->addFilterToMap('store_id', 'main_table.store_id');
+        $this->addFilterToMap('wishlist_id', 'main_table.wishlist_id');
     }
 
     /**
@@ -108,8 +109,6 @@ class Mage_Wishlist_Model_Resource_Item_Collection extends Mage_Core_Model_Resou
         $this->_assignOptions();
         $this->_assignProducts();
         $this->resetItemsDataChanged();
-
-        $this->getPageSize();
 
         return $this;
     }
