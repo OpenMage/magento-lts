@@ -97,7 +97,7 @@ class Mage_Paypal_Helper_Checkout extends Mage_Core_Helper_Abstract
      * The result comes from the buyer's browser, so it may only keep the order from being canceled.
      * The payment itself is registered by the silent post.
      */
-    public function isAwaitingSilentPost(Mage_Sales_Model_Order $order, string $result): bool
+    public function isAwaitingSilentPost(Mage_Sales_Model_Order $order, mixed $result): bool
     {
         $approvedResults = [
             (string) Mage_Paypal_Model_Payflowpro::RESPONSE_CODE_APPROVED,
