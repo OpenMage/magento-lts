@@ -66,17 +66,9 @@ class Mage_Paypal_PayflowadvancedController extends Mage_Paypal_Controller_Expre
                     Mage_Sales_Model_Order::STATE_PROCESSING,
                     Mage_Sales_Model_Order::STATE_COMPLETE,
                 ];
-                $approvedResults = [
-                    (string) Mage_Paypal_Model_Payflowpro::RESPONSE_CODE_APPROVED,
-                    (string) Mage_Paypal_Model_Payflowpro::RESPONSE_CODE_FRAUDSERVICE_FILTER,
-                ];
-                $awaitingSilentPostStates = [
-                    Mage_Sales_Model_Order::STATE_PENDING_PAYMENT,
-                    Mage_Sales_Model_Order::STATE_PAYMENT_REVIEW,
-                ];
+                $result = (string) $this->getRequest()->getParam('RESULT');
                 if (in_array($order->getState(), $allowedOrderStates)
-                    || (in_array((string) $this->getRequest()->getParam('RESULT'), $approvedResults, true)
-                        && in_array($order->getState(), $awaitingSilentPostStates, true))
+                    || Mage::helper('paypal/checkout')->isAwaitingSilentPost($order, $result)
                 ) {
                     $session->unsLastRealOrderId();
                     $redirectBlock->setGotoSuccessPage(true);
