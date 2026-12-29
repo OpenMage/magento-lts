@@ -31,7 +31,7 @@ class Mage_Adminhtml_Block_System_Config_Edit extends Mage_Adminhtml_Block_Widge
         $sectionCode = $this->getRequest()->getParam('section');
         $sections = Mage::getSingleton('adminhtml/config')->getSections();
 
-        $this->_section = $sections->$sectionCode;
+        $this->_section = $sections->{$sectionCode};
 
         $this->setTitle((string) $this->_section->label);
         $this->setHeaderCss((string) $this->_section->header_css);

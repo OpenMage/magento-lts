@@ -180,7 +180,7 @@ class Mage_Catalog_Model_Resource_Collection_Abstract extends Mage_Eav_Model_Ent
                 $this->getDefaultStoreId(),
             );
 
-            $this->getSelect()->$method(
+            $this->getSelect()->{$method}(
                 [$defAlias => $attribute->getBackend()->getTable()],
                 $defCondition,
                 [],

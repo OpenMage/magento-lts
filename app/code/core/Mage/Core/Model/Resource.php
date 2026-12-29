@@ -232,7 +232,7 @@ class Mage_Core_Model_Resource
      */
     public function getEntity($model, $entity)
     {
-        return Mage::getConfig()->getNode()->global->models->$model->entities->{$entity};
+        return Mage::getConfig()->getNode()->global->models->{$model}->entities->{$entity};
     }
 
     /**

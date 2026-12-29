@@ -70,7 +70,7 @@ abstract class Mage_CatalogIndex_Model_Indexer_Abstract extends Mage_Core_Model_
                 $function = 'saveIndices';
             }
 
-            $this->$function($data, $object->getStoreId(), ($forceId != null ? $forceId : $object->getId()));
+            $this->{$function}($data, $object->getStoreId(), ($forceId != null ? $forceId : $object->getId()));
         }
 
         if (!$this->_processChildrenForConfigurable && $object->getTypeId() == Mage_Catalog_Model_Product_Type::TYPE_CONFIGURABLE) {

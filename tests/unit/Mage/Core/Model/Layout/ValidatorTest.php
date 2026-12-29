@@ -215,7 +215,7 @@ final class ValidatorTest extends OpenMageTest
 
         yield 'subclass of a disallowed block (GHSA-v2qw-3rm9-qx3p)' => [
             false,
-            '<block type="OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\Layout\\ValidatorTestZendBlockFixture" name="z"/>',
+            '<block type="' . ValidatorTestZendBlockFixture::class . '" name="z"/>',
             [
                 'invalidBlockName' => 'Disallowed block name for frontend.',
             ],

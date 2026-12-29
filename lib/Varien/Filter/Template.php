@@ -324,7 +324,7 @@ class Varien_Filter_Template implements Zend_Filter_Interface
                     if ($stackVars[$i]['type'] == 'property') {
                         $caller = 'get' . uc_words($stackVars[$i]['name'], '');
                         $stackVars[$i]['variable'] = method_exists($object, $caller)
-                            ? $object->$caller()
+                            ? $object->{$caller}()
                             : $object->getData($stackVars[$i]['name']);
                     } elseif ($stackVars[$i]['type'] == 'method') {
                         // Calling of object method

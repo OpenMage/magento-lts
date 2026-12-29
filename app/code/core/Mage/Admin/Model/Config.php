@@ -117,7 +117,7 @@ class Mage_Admin_Model_Config extends Varien_Simplexml_Config
             return $asserts;
         }
 
-        return $asserts->$name ?? false;
+        return $asserts->{$name} ?? false;
     }
 
     /**
@@ -133,7 +133,7 @@ class Mage_Admin_Model_Config extends Varien_Simplexml_Config
             return $sets;
         }
 
-        return $sets->$name ?? false;
+        return $sets->{$name} ?? false;
     }
 
     /**

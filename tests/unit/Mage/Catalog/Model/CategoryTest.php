@@ -78,9 +78,6 @@ final class CategoryTest extends OpenMageTest
         self::assertInstanceOf(Mage_Catalog_Model_Category_Url::class, self::$subject->getUrlModel());
     }
 
-    /**
-     * @group Model
-     */
     //    public function testGetCategoryIdUrl($expectedResult, ?string $locale): void
     //    {
     //        self::$subject->setName(self::TEST_STRING);
@@ -89,6 +86,7 @@ final class CategoryTest extends OpenMageTest
     //    }
     #[Group('Model')]
     #[DataProvider('provideFormatUrlKey')]
+    #[Group('Model')]
     public function testFormatUrlKey(string $expectedResult, string $locale): void
     {
         self::$subject->setLocale($locale);

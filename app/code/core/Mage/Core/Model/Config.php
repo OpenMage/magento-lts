@@ -630,7 +630,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             $xml = clone $this->_xml;
             foreach ($this->_cacheSections as $sectionName => $level) {
                 $this->_saveSectionCache($this->getCacheId(), $sectionName, $xml, $level, $tags);
-                unset($xml->$sectionName);
+                unset($xml->{$sectionName});
             }
 
             $this->_cachePartsForSave[$this->getCacheId()] = $xml->asNiceXml('', false);
@@ -660,21 +660,21 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      */
     protected function _saveSectionCache($idPrefix, $sectionName, $source, $recursionLevel = 0, $tags = [])
     {
-        if ($source && $source->$sectionName) {
+        if ($source && $source->{$sectionName}) {
             $cacheId = $idPrefix . '_' . $sectionName;
             if ($recursionLevel > 0) {
-                foreach ($source->$sectionName->children() as $subSectionName => $ignored) {
+                foreach ($source->{$sectionName}->children() as $subSectionName => $ignored) {
                     $this->_saveSectionCache(
                         $cacheId,
                         $subSectionName,
-                        $source->$sectionName,
+                        $source->{$sectionName},
                         $recursionLevel - 1,
                         $tags,
                     );
                 }
             }
 
-            $this->_cachePartsForSave[$cacheId] = $source->$sectionName->asNiceXml('', false);
+            $this->_cachePartsForSave[$cacheId] = $source->{$sectionName}->asNiceXml('', false);
         }
 
         return $this;
@@ -1247,7 +1247,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             return $modules;
         }
 
-        return $modules->$moduleName;
+        return $modules->{$moduleName};
     }
 
     /**
@@ -1421,8 +1421,8 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
 
         // First - check maybe the entity class was rewritten
         $className = '';
-        if ($class !== '' && isset($config->rewrite->$class)) {
-            $className = (string) $config->rewrite->$class;
+        if ($class !== '' && isset($config->rewrite->{$class})) {
+            $className = (string) $config->rewrite->{$class};
         }
 
         $className = trim($className);
@@ -1794,7 +1794,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             return null;
         }
 
-        return $rootNode->$name ? $rootNode->$name->children() : null;
+        return $rootNode->{$name} ? $rootNode->{$name}->children() : null;
     }
 
     /**
@@ -1877,13 +1877,13 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
                 if ($this->_isNodeNameHasUpperCase($event)) {
                     $oldName = $event->getName();
                     $newEventName = strtolower($oldName);
-                    if (!isset($events->$newEventName)) {
+                    if (!isset($events->{$newEventName})) {
                         /** @var Mage_Core_Model_Config_Element $newNode */
                         $newNode = $events->addChild($newEventName, (string) $event);
                         $newNode->extend($event);
                     }
 
-                    unset($events->$oldName);
+                    unset($events->{$oldName});
                 }
             }
         }

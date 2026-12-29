@@ -45,6 +45,6 @@ abstract class Mage_Core_Model_Resource_Entity_Abstract
             return $this->_config;
         }
 
-        return $this->_config->$key ?? false;
+        return $this->_config->{$key} ?? false;
     }
 }

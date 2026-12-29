@@ -794,7 +794,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
 
         // join table
         $this->getSelect()
-            ->$joinMethod([$tableAlias => $table], $cond, ($field ? [$alias => $field] : []));
+            ->{$joinMethod}([$tableAlias => $table], $cond, ($field ? [$alias => $field] : []));
 
         // save joined attribute
         $this->_joinFields[$alias] = [
@@ -879,7 +879,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
         $cond = '(' . implode(') AND (', $condArr) . ')';
 
         // join table
-        $this->getSelect()->$joinMethod([$tableAlias => $tableName], $cond, $fields);
+        $this->getSelect()->{$joinMethod}([$tableAlias => $tableName], $cond, $fields);
 
         return $this;
     }
@@ -1465,7 +1465,7 @@ abstract class Mage_Eav_Model_Entity_Collection_Abstract extends Varien_Data_Col
      */
     protected function _joinAttributeToSelect($method, $attribute, $tableAlias, $condition, $fieldCode, $fieldAlias)
     {
-        $this->getSelect()->$method(
+        $this->getSelect()->{$method}(
             [$tableAlias => $attribute->getBackend()->getTable()],
             '(' . implode(') AND (', $condition) . ')',
             [$fieldCode => $fieldAlias],

@@ -225,7 +225,7 @@ class Mage_Catalog_Model_Resource_Product_Link_Product_Collection extends Mage_C
         }
 
         if ($this->_hasLinkFilter) {
-            $select->$joinType(
+            $select->{$joinType}(
                 ['links' => $this->getTable('catalog/product_link')],
                 implode(' AND ', $joinCondition),
                 ['link_id'],

@@ -23,7 +23,7 @@ $_attr = $_attribute->getProductAttribute();
 $_attrCode = $_attr->getAttributeCode();
 $_id = $_attribute->getAttributeId();
 
-$_swatchArray = $_config->attributes->$_id;
+$_swatchArray = $_config->attributes->{$_id};
 ?>
 <dt class="swatch-attr">
     <label id="<?php echo $_attrCode ?>_label" class="required">

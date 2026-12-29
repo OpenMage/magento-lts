@@ -41,12 +41,12 @@ class Mage_Sales_Model_Config
     public function getOrderStatusesForState($state)
     {
         $states = Mage::getConfig()->getNode(self::XML_PATH_ORDER_STATES);
-        if (!isset($states->$state) || !isset($states->$state->statuses)) {
+        if (!isset($states->{$state}) || !isset($states->{$state}->statuses)) {
             return [];
         }
 
         $statuses = [];
-        foreach ($states->$state->statuses->children() as $status => $ignored) {
+        foreach ($states->{$state}->statuses->children() as $status => $ignored) {
             $statuses[] = $status;
         }
 

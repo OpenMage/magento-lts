@@ -137,15 +137,15 @@ class Mage_Adminhtml_Model_Config extends Varien_Simplexml_Config
     public function getSection($sectionCode = null, $websiteCode = null, $storeCode = null)
     {
         if ($sectionCode) {
-            return  $this->getSections()->$sectionCode;
+            return  $this->getSections()->{$sectionCode};
         }
 
         if ($websiteCode) {
-            return  $this->getSections()->$websiteCode;
+            return  $this->getSections()->{$websiteCode};
         }
 
         if ($storeCode) {
-            return  $this->getSections()->$storeCode;
+            return  $this->getSections()->{$storeCode};
         }
     }
 
