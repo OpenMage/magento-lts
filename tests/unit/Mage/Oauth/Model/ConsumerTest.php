@@ -33,8 +33,8 @@ final class ConsumerTest extends OpenMageTest
     /**
      * @param array<string, string> $data
      */
-    #[Group('Model')]
     #[DataProvider('validateDataProvider')]
+    #[Group('Model')]
     public function testValidate(bool|string $expected, array $data): void
     {
         self::$subject->setData($data);

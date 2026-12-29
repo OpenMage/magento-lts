@@ -54,8 +54,8 @@ final class UserControllerTest extends OpenMageTest
      * @param array<string, mixed> $post
      * @param array<string, mixed> $expectedData
      */
-    #[Group('Controller')]
     #[DataProvider('providePrepareUserData')]
+    #[Group('Controller')]
     public function testPrepareUserData(?int $loadedUserId, int $sessionUserId, array $post, array $expectedData, bool $expectError): void
     {
         $sessionUser = (new Mage_Admin_Model_User())->setIdFieldName('user_id')->setId($sessionUserId);

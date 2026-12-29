@@ -39,8 +39,8 @@ final class FilterBlockTypeTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[Group('Model')]
     #[DataProvider('provideBlockDirective')]
+    #[Group('Model')]
     public function testBlockDirective(bool $expectCreated, string $type): void
     {
         /** @var Subject $subject */
@@ -59,8 +59,8 @@ final class FilterBlockTypeTest extends OpenMageTest
     /**
      * "output" may name toHtml or a getter, as template variables may, and falls back to toHtml otherwise
      */
-    #[Group('Model')]
     #[DataProvider('provideBlockDirectiveOutput')]
+    #[Group('Model')]
     public function testBlockDirectiveOutput(bool $expectCalled, string $output): void
     {
         /** @var Subject $subject */

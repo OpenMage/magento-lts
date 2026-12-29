@@ -28,8 +28,8 @@ final class TabsTest extends OpenMageTest
     /**
      * Tab titles can come from stored data, such as the attribute group names the category editor uses as tabs.
      */
-    #[Group('Block')]
     #[DataProvider('provideTabTitleData')]
+    #[Group('Block')]
     public function testGetTabTitleEscapesTitle(string $title, string $expected): void
     {
         $subject = new Subject();
@@ -55,8 +55,8 @@ final class TabsTest extends OpenMageTest
     /**
      * A custom theme that copied the old widget/tabs.phtml escapes the title again; that must not change it.
      */
-    #[Group('Block')]
     #[DataProvider('provideTabTitleData')]
+    #[Group('Block')]
     public function testEscapingTheTitleAgainDoesNotChangeIt(string $title): void
     {
         $escaped = (new Subject())->getTabTitle(new Varien_Object(['title' => $title]));

@@ -64,8 +64,8 @@ final class DataTest extends OpenMageTest
         self::assertInstanceOf(Varien_Crypt_Mcrypt::class, self::$subject->validateKey('test'));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideFormatTimezoneDate')]
+    #[Group('Helper')]
     public function testFormatTimezoneDate(
         string $expectedResult,
         null|int|string $data,
@@ -106,8 +106,8 @@ final class DataTest extends OpenMageTest
         self::assertIsInt(self::$subject->getStoreId());
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideRemoveAccents')]
+    #[Group('Helper')]
     public function testRemoveAccents(string $expectedResult, string $string, bool $german): void
     {
         self::assertSame($expectedResult, self::$subject->removeAccents($string, $german));
@@ -117,8 +117,8 @@ final class DataTest extends OpenMageTest
      * @param list<string>          $remoteAddrHeaders
      * @param array<string, string> $server
      */
-    #[Group('Helper')]
     #[DataProvider('provideIsDevAllowed')]
+    #[Group('Helper')]
     public function testIsDevAllowed(
         bool $expected,
         string $allowedIps,
@@ -240,8 +240,8 @@ final class DataTest extends OpenMageTest
      *
      * @param array<string, string>|string $configured
      */
-    #[Group('Helper')]
     #[DataProvider('provideConfiguredProtectedFileExtensions')]
+    #[Group('Helper')]
     public function testProtectedFileExtensionsKeepTheMinimum($configured, string $extra): void
     {
         $method = new ReflectionMethod(Subject::class, '_addMinimumProtectedFileExtensions');
@@ -316,8 +316,8 @@ final class DataTest extends OpenMageTest
         self::assertIsString(self::$subject->getMerchantVatNumber());
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideIsCountryInEUData')]
+    #[Group('Helper')]
     public function testIsCountryInEU(bool $expectedResult, string $value): void
     {
         self::assertSame($expectedResult, self::$subject->isCountryInEU($value));

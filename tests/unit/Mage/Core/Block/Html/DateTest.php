@@ -28,8 +28,8 @@ final class DateTest extends OpenMageTest
 {
     use DateTrait;
 
-    #[Group('Block')]
     #[DataProvider('provideAttribute')]
+    #[Group('Block')]
     public function testToHtmlEscapesAttributes(string $key): void
     {
         $payload = 'code" onfocus="alert(1)" autofocus="';
@@ -49,8 +49,8 @@ final class DateTest extends OpenMageTest
         yield 'class' => ['class'];
     }
 
-    #[Group('Block')]
     #[DataProvider('provideScriptId')]
+    #[Group('Block')]
     public function testToHtmlQuotesIdInScript(string $id, string $inputField, string $button): void
     {
         $subject = $this->getSubject();
@@ -76,8 +76,8 @@ final class DateTest extends OpenMageTest
         yield 'cdata end' => ['x]]>', '"x]]\u003E"', '"x]]\u003E_trig"'];
     }
 
-    #[Group('Block')]
     #[DataProvider('provideYearsRange')]
+    #[Group('Block')]
     public function testToHtmlWritesOnlyANumericYearsRange(?string $range, ?string $expected): void
     {
         $subject = $this->getSubject();

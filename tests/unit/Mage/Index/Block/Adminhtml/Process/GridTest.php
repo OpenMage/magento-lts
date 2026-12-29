@@ -33,8 +33,8 @@ final class GridTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    #[Group('Model')]
     #[DataProvider('provideDecorateStatusData')]
+    #[Group('Model')]
     public function testDecorateStatus(string $expectedResult, string $data): void
     {
         $value      = '1';
@@ -48,8 +48,8 @@ final class GridTest extends OpenMageTest
         self::assertSame($expectedResult, self::$subject->decorateStatus($value, $row, $column, $isExpected));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideDecorateUpdateRequiredData')]
+    #[Group('Model')]
     public function testDecorateUpdateRequired(string $expectedResult, int $data): void
     {
         $value      = '1';

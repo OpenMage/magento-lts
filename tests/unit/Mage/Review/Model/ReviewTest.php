@@ -28,8 +28,8 @@ final class ReviewTest extends OpenMageTest
      * @param string[]|true $expectedResult
      * @psalm-param ValidateData $data
      */
-    #[Group('Model')]
     #[DataProvider('provideValidateReviewData')]
+    #[Group('Model')]
     public function testValidate(array|bool $expectedResult, array $data): void
     {
         $mock = $this->createPartialMock(Subject::class, []);

@@ -73,8 +73,8 @@ final class TemplateControllerTest extends OpenMageTest
         self::assertNull($template->getOrigTemplateCode());
     }
 
-    #[Group('Controller')]
     #[DataProvider('provideSaveOrigTemplateCodeData')]
+    #[Group('Controller')]
     public function testSaveKeepsOrigTemplateCodeToKnownDefaults(
         ?string $storedCode,
         string $submittedCode,

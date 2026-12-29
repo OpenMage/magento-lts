@@ -33,8 +33,8 @@ final class LinksTest extends OpenMageTest
         $this->expectNotToPerformAssertions();
     }
 
-    #[IgnoreDeprecations]
     #[Group('Block')]
+    #[IgnoreDeprecations]
     public function testAddWishlistLink(): void
     {
         self::assertInstanceOf(self::$subject::class, self::$subject->addWishlistLink());

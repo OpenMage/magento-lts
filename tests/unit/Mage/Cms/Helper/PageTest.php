@@ -23,15 +23,15 @@ final class PageTest extends OpenMageTest
 {
     use CmsTrait;
 
-    #[Group('Helper')]
     #[DataProvider('provideGetUsedInStoreConfigPaths')]
+    #[Group('Helper')]
     public function testGetUsedInStoreConfigPaths(array $expectedResult, ?array $path): void
     {
         self::assertSame($expectedResult, Subject::getUsedInStoreConfigPaths($path));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetConfigLabelFromConfigPath')]
+    #[Group('Helper')]
     public function testGetConfigLabelFromConfigPath(string $expectedResult, string $paths): void
     {
         self::assertSame($expectedResult, Subject::getConfigLabelFromConfigPath($paths));
@@ -40,8 +40,8 @@ final class PageTest extends OpenMageTest
     /**
      * @param non-empty-string $expectedResult
      */
-    #[Group('Helper')]
     #[DataProvider('provideGetScopeInfoFromConfigScope')]
+    #[Group('Helper')]
     public function testGetScopeInfoFromConfigScope(string $expectedResult, string $scope, string $scopeId): void
     {
         self::assertStringStartsWith($expectedResult, Subject::getScopeInfoFromConfigScope($scope, $scopeId));
@@ -50,8 +50,8 @@ final class PageTest extends OpenMageTest
     /**
      * Stored CMS page layout updates are validated again when the page is rendered
      */
-    #[Group('Helper')]
     #[DataProvider('provideGetValidLayoutUpdate')]
+    #[Group('Helper')]
     public function testGetValidLayoutUpdate(string $expectedResult, string $layoutUpdate): void
     {
         $method = new ReflectionMethod(Subject::class, '_getValidLayoutUpdate');

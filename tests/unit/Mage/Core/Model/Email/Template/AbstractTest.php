@@ -28,8 +28,8 @@ final class AbstractTest extends OpenMageTest
         self::$subject = $this->createPartialMock(Subject::class, ['getType']);
     }
 
-    #[Group('Model')]
     #[DataProvider('provideValidateFileExtension')]
+    #[Group('Model')]
     public function testValidateFileExtension(bool $expectedResult, string $filePath, string $extension, bool $fileExists): void
     {
         if ($fileExists) {

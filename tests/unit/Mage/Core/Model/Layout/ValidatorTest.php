@@ -31,8 +31,8 @@ final class ValidatorTest extends OpenMageTest
     /**
      * @param array<string, string> $expectedErrors
      */
-    #[Group('Model')]
     #[DataProvider('isValidDataProvider')]
+    #[Group('Model')]
     public function testIsValid(bool $expected, string $value, array $expectedErrors): void
     {
         // the layout generator only instantiates block classes that are already loaded or on the include path
@@ -546,8 +546,8 @@ final class ValidatorTest extends OpenMageTest
         self::assertSame(['area', 'step'], $block->captured);
     }
 
-    #[Group('Model')]
     #[DataProvider('getValidStoredUpdateDataProvider')]
+    #[Group('Model')]
     public function testGetValidStoredUpdate(string $expected, mixed $layoutUpdate): void
     {
         self::assertSame(

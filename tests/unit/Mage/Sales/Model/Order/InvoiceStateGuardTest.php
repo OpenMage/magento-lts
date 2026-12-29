@@ -27,8 +27,8 @@ use PHPUnit\Framework\MockObject\MockObject;
  */
 final class InvoiceStateGuardTest extends OpenMageTest
 {
-    #[Group('Model')]
     #[DataProvider('provideCancelStates')]
+    #[Group('Model')]
     public function testCancelRequiresOpenState(int $state, bool $allowed): void
     {
         [$subject, $order, $payment] = $this->createSubject($state);
@@ -57,8 +57,8 @@ final class InvoiceStateGuardTest extends OpenMageTest
     /**
      * void() cancels the paid invoice it voids
      */
-    #[Group('Model')]
     #[DataProvider('provideVoidStates')]
+    #[Group('Model')]
     public function testVoidRequiresVoidablePaidInvoice(int $state, bool $canVoidFlag, bool $allowed): void
     {
         [$subject, $order, $payment] = $this->createSubject($state);
@@ -92,8 +92,8 @@ final class InvoiceStateGuardTest extends OpenMageTest
         yield 'canceled' => [Subject::STATE_CANCELED, true, false];
     }
 
-    #[Group('Model')]
     #[DataProvider('provideCaptureStates')]
+    #[Group('Model')]
     public function testCaptureRequiresCapturableState(int $state, bool $allowed): void
     {
         [$subject, , $payment] = $this->createSubject($state);

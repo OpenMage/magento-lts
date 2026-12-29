@@ -36,8 +36,8 @@ final class SelectTest extends OpenMageTest
      */
     private const VALUES = [5 => -10.0, 6 => 2.5];
 
-    #[Group('Model')]
     #[DataProvider('provideAcceptedValues')]
+    #[Group('Model')]
     public function testValidateUserValueAcceptsPlainDistinctIds(string $type, mixed $submitted, string $expected): void
     {
         $subject = $this->createSubject($type);
@@ -47,8 +47,8 @@ final class SelectTest extends OpenMageTest
         self::assertSame($expected, (string) $subject->prepareForCart());
     }
 
-    #[Group('Model')]
     #[DataProvider('provideRefusedValues')]
+    #[Group('Model')]
     public function testValidateUserValueRefusesMalformedOrRepeatedIds(string $type, mixed $submitted): void
     {
         $subject = $this->createSubject($type);

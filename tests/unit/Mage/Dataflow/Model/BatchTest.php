@@ -76,8 +76,8 @@ final class BatchTest extends OpenMageTest
     /**
      * The core adapters load EAV config when constructed, so only the class check runs here
      */
-    #[Group('Mage_Dataflow')]
     #[DataProvider('provideCoreAdapters')]
+    #[Group('Mage_Dataflow')]
     public function testCoreAdaptersAreAllowed(string $adapter): void
     {
         self::assertTrue(Subject::isAdapterAllowed($adapter));
@@ -92,8 +92,8 @@ final class BatchTest extends OpenMageTest
         );
     }
 
-    #[Group('Mage_Dataflow')]
     #[DataProvider('provideRefusedAdapters')]
+    #[Group('Mage_Dataflow')]
     public function testCreateAdapterRefusesOtherClasses(mixed $adapter): void
     {
         self::assertFalse(Subject::isAdapterAllowed($adapter));

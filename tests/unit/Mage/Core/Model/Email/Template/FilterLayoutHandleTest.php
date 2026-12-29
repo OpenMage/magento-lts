@@ -23,8 +23,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class FilterLayoutHandleTest extends OpenMageTest
 {
-    #[Group('Model')]
     #[DataProvider('provideIsLayoutHandleAllowed')]
+    #[Group('Model')]
     public function testIsLayoutHandleAllowed(bool $expected, string $handle): void
     {
         /** @var Subject $subject */

@@ -28,15 +28,15 @@ final class AbstractTest extends OpenMageTest
         self::$subject = $this->createPartialMock(Subject::class, []);
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideEscapeHtmlData')]
+    #[Group('Helper')]
     public function testEscapeHtml($expectedResult, $data, ?array $allowedTags): void
     {
         self::assertSame($expectedResult, self::$subject->escapeHtml($data, $allowedTags));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideStripTagsData')]
+    #[Group('Helper')]
     public function testStripTags($expectedResult, $data, null|array|string $allowedTags, bool $escape): void
     {
         self::assertSame($expectedResult, self::$subject->stripTags($data, $allowedTags, $escape));

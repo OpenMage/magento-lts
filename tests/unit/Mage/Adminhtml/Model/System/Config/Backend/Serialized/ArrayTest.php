@@ -24,8 +24,8 @@ final class ArrayTest extends OpenMageTest
 {
     use ArrayTrait;
 
-    #[Group('Model')]
     #[DataProvider('provideRowKeyData')]
+    #[Group('Model')]
     public function testGetSafeRowKey(int|string $rowKey, string $expected): void
     {
         self::assertSame($expected, Subject::getSafeRowKey($rowKey));

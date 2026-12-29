@@ -47,8 +47,8 @@ final class EmailPreviewSandboxTest extends OpenMageTest
     /**
      * @param class-string<Mage_Adminhtml_Controller_Action> $controllerClass
      */
-    #[Group('Controller')]
     #[DataProvider('providePreviewAction')]
+    #[Group('Controller')]
     public function testPreviewActionSendsSandboxPolicy(string $controllerClass, string $action): void
     {
         $subject = $this->createPartialMock($controllerClass, ['loadLayout', 'renderLayout']);

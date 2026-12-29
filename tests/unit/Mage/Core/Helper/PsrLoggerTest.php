@@ -39,8 +39,8 @@ final class PsrLoggerTest extends OpenMageTest
     /**
      * @throws Mage_Core_Exception
      */
-    #[Group('Helper')]
     #[DataProvider('provideLogData')]
+    #[Group('Helper')]
     public function testLog($level, $message, $context): void
     {
         $logger = $this->createMock(Mage_Core_Model_Logger::class);

@@ -31,8 +31,8 @@ final class ClassTest extends OpenMageTest
      *
      * @param array{int, int, int} $counts rule rows, products, customer groups using the class
      */
-    #[Group('Model')]
     #[DataProvider('provideBeforeDeleteData')]
+    #[Group('Model')]
     public function testBeforeDelete(int|string $classId, int $checkedId, array $counts, ?string $expectedError): void
     {
         $subject = $this->createPartialMock(Subject::class, ['_getRuleCount', '_getProductCount', '_getCustomerGroupCount']);

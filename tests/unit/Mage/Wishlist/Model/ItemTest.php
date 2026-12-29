@@ -50,8 +50,8 @@ final class ItemTest extends OpenMageTest
     /**
      * @throws Mage_Core_Exception
      */
-    #[Group('Model')]
     #[DataProvider('provideValidateData')]
+    #[Group('Model')]
     public function testValidate(?string $expectedExceptionMessage, ?int $wishlistId, ?int $productId): void
     {
         // TODO: mock methods
@@ -69,8 +69,8 @@ final class ItemTest extends OpenMageTest
         }
     }
 
-    #[IgnoreDeprecations]
     #[Group('Model')]
+    #[IgnoreDeprecations]
     public function testGetDataForSave(): void
     {
         self::assertIsArray(self::$subject->getDataForSave());

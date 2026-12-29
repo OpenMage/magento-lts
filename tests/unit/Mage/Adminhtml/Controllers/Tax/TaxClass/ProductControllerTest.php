@@ -50,8 +50,8 @@ final class ProductControllerTest extends OpenMageTest
      * Delete acts only on the class a plain integer id names, and leaves the in-use checks to
      * the tax class resource, which refuses by throwing.
      */
-    #[Group('Controller')]
     #[DataProvider('provideDeleteData')]
+    #[Group('Controller')]
     public function testDelete(string $id, ?string $classType, ?string $deleteError, bool $expectDelete, string $expectedError): void
     {
         $class = $this->createPartialMock(Mage_Tax_Model_Class::class, ['load', 'delete']);

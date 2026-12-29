@@ -88,8 +88,8 @@ final class ExpressControllerTest extends OpenMageTest
         yield 'POST with valid form key' => ['POST', 'valid', true];
     }
 
-    #[Group('Controller')]
     #[DataProvider('providePlaceOrderRequests')]
+    #[Group('Controller')]
     public function testPlaceOrderRequiresPostAndFormKey(string $method, ?string $formKey, bool $allowed): void
     {
         $request = $this->createRequest('placeOrder', $method, $formKey);
@@ -172,8 +172,8 @@ final class ExpressControllerTest extends OpenMageTest
         yield 'matching request token' => [self::SESSION_TOKEN, true];
     }
 
-    #[Group('Controller')]
     #[DataProvider('provideRetryAuthorizationRequests')]
+    #[Group('Controller')]
     public function testRetryAuthorizationRequiresTheExpressCheckoutToken(?string $requestToken, bool $forwarded): void
     {
         Mage::getSingleton('paypal/session')->setExpressCheckoutToken(self::SESSION_TOKEN);
@@ -210,8 +210,8 @@ final class ExpressControllerTest extends OpenMageTest
         yield 'POST with valid form key' => ['POST', 'valid', true];
     }
 
-    #[Group('Controller')]
     #[DataProvider('provideSaveShippingMethodRequests')]
+    #[Group('Controller')]
     public function testSaveShippingMethodRequiresFormKey(string $method, ?string $formKey, bool $allowed): void
     {
         $request = $this->createRequest('saveShippingMethod', $method, $formKey);
@@ -234,8 +234,8 @@ final class ExpressControllerTest extends OpenMageTest
         yield 'session token, matching request token' => ['EC-SESSION', 'EC-SESSION', true];
     }
 
-    #[Group('Controller')]
     #[DataProvider('provideReturnRequests')]
+    #[Group('Controller')]
     public function testReturnRequiresTheExpressCheckoutToken(
         ?string $sessionToken,
         ?string $requestToken,

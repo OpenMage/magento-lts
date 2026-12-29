@@ -63,8 +63,8 @@ final class TarTest extends OpenMageTest
         self::assertSame('sub/file.txt', readlink($this->destination . 'link'));
     }
 
-    #[Group('Mage_Archive')]
     #[DataProvider('provideEscapingNames')]
+    #[Group('Mage_Archive')]
     public function testUnpackRejectsEntryOutsideDestination(string $name): void
     {
         $this->expectException(Mage_Exception::class);
@@ -89,8 +89,8 @@ final class TarTest extends OpenMageTest
      * A link pointing outside the destination, followed by a regular file of the same name,
      * must not write through the link.
      */
-    #[Group('Mage_Archive')]
     #[DataProvider('provideEscapingLinkTargets')]
+    #[Group('Mage_Archive')]
     public function testUnpackSkipsLinkOutsideDestination(string $target): void
     {
         $target = str_replace('{root}', $this->root, $target);

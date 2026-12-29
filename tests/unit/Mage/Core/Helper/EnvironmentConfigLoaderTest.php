@@ -139,8 +139,8 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     /**
      * @param array<string, string> $config
      */
-    #[Group('Helper')]
     #[DataProvider('envOverridesCorrectConfigKeysDataProvider')]
+    #[Group('Helper')]
     public function testEnvOverridesForValidConfigKeys(array $config): void
     {
         $xmlDefault = new Varien_Simplexml_Config();
@@ -412,8 +412,8 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     /**
      * @param array{'env_path': string, 'store': string, 'expected': array<string, int>} $config
      */
-    #[Group('Helper')]
     #[DataProvider('envAsArrayDataProvider')]
+    #[Group('Helper')]
     public function testAsArray(array $config): void
     {
         // phpcs:ignore Ecg.Classes.ObjectInstantiation.DirectInstantiation
@@ -469,8 +469,8 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     /**
      * @param array{env_path: string, xml_path: string, expected: bool} $config
      */
-    #[Group('Helper')]
     #[DataProvider('envHasPathDataProvider')]
+    #[Group('Helper')]
     public function testHasPath(array $config): void
     {
         // phpcs:ignore Ecg.Classes.ObjectInstantiation.DirectInstantiation
@@ -513,8 +513,8 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
     /**
      * @param array<string, string> $config
      */
-    #[Group('Helper')]
     #[DataProvider('envDoesNotOverrideOnWrongConfigKeysDataProvider')]
+    #[Group('Helper')]
     public function testEnvDoesNotOverrideForInvalidConfigKeys(array $config): void
     {
         $xmlStruct = $this->getTestXml();

@@ -41,8 +41,8 @@ final class LogTest extends OpenMageTest
         self::$subject = Mage::helper('core/log');
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetLogLevelData')]
+    #[Group('Helper')]
     public function testGetLogLevelValue(int $expectedResult, null|int|Level|string $level): void
     {
         self::assertSame($expectedResult, Subject::getLogLevelValue($level));
@@ -131,8 +131,8 @@ final class LogTest extends OpenMageTest
         self::assertSame(Subject::getLogLevelValue(Level::Debug), Subject::getLogLevelValue($default));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetLogFilePathData')]
+    #[Group('Helper')]
     public function testGetLogFilePath(?string $expectedResult, string $file): void
     {
         if ($expectedResult !== null) {

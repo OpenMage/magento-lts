@@ -35,8 +35,8 @@ final class EscapeUrlForEventHandlerTest extends OpenMageTest
      * The URL is encoded once for each context: what the script receives, after the browser decodes the
      * attribute, is the URL with "&amp;" separators turned back into "&", inside one string literal.
      */
-    #[Group('Helper')]
     #[DataProvider('provideEscapeUrlForEventHandlerData')]
+    #[Group('Helper')]
     public function testEscapeUrlForEventHandler(string $expected, ?string $url, string $received): void
     {
         $escaped = self::$subject->escapeUrlForEventHandler($url);
@@ -51,8 +51,8 @@ final class EscapeUrlForEventHandlerTest extends OpenMageTest
      * the attribute delimited by either quote character. Character references already in the text are not decoded
      * into quotes.
      */
-    #[Group('Helper')]
     #[DataProvider('provideEscapeJsStringForEventHandlerData')]
+    #[Group('Helper')]
     public function testEscapeJsStringForEventHandler(?string $text): void
     {
         self::assertSame(

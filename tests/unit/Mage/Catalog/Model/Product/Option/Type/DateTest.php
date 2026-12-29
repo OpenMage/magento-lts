@@ -28,8 +28,8 @@ final class DateTest extends OpenMageTest
     /**
      * @param string[] $expected
      */
-    #[Group('Model')]
     #[DataProvider('provideDateFieldsOrder')]
+    #[Group('Model')]
     public function testGetDateFieldsOrder(?string $configValue, array $expected): void
     {
         self::assertSame($expected, $this->createSubject(['date_fields_order' => $configValue])->getDateFieldsOrder());
@@ -50,8 +50,8 @@ final class DateTest extends OpenMageTest
         yield 'markup as a field' => ['<img src=x onerror=alert(1)>,d,y', ['m', 'd', 'y']];
     }
 
-    #[Group('Model')]
     #[DataProvider('provideYearRange')]
+    #[Group('Model')]
     public function testGetYearStartAndEnd(?string $configValue, ?int $expectedStart, ?int $expectedEnd): void
     {
         $currentYear = (int) Mage::helper('core/clock')->format('Y');

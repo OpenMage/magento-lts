@@ -27,8 +27,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class SwatchValueEscapingTest extends OpenMageTest
 {
-    #[Group('Block')]
     #[DataProvider('provideStoredSwatch')]
+    #[Group('Block')]
     public function testStoredSwatchIsEscaped(false|string $stored, string $expected): void
     {
         $option = $this->createPartialMock(Mage_Eav_Model_Entity_Attribute_Option::class, ['getSwatchValue']);

@@ -42,8 +42,8 @@ final class FileTest extends OpenMageTest
      * @param array<int, string>        $expectedResult
      * @param array<int, string>|string $extensionsList
      */
-    #[Group('Helper')]
     #[DataProvider('provideGetMimeTypeFromExtensionListData')]
+    #[Group('Helper')]
     public function testGetMimeTypeFromExtensionList(array $expectedResult, $extensionsList): void
     {
         self::assertSame($expectedResult, self::$subject->getMimeTypeFromExtensionList($extensionsList));
@@ -61,8 +61,8 @@ final class FileTest extends OpenMageTest
         self::assertIsString(self::$subject->getUploadMaxSize());
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetDataMaxSizeData')]
+    #[Group('Helper')]
     public function testGetDataMaxSize(string $expectedResult, array $methods): void
     {
         $mock = $this->getMockWithCalledMethods(Subject::class, $methods, true);
@@ -71,8 +71,8 @@ final class FileTest extends OpenMageTest
         self::assertSame($expectedResult, $mock->getDataMaxSize());
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetDataMaxSizeInBytesData')]
+    #[Group('Helper')]
     public function testGetDataMaxSizeInBytes(int $expectedResult, array $methods): void
     {
         $mock = $this->getMockWithCalledMethods(Subject::class, $methods, true);

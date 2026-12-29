@@ -62,8 +62,8 @@ final class DataTest extends OpenMageTest
     /**
      * The chart type is printed into the dashboard script: only the chart type options are used
      */
-    #[Group('Helper')]
     #[DataProvider('provideChartType')]
+    #[Group('Helper')]
     public function testGetChartType(?string $configValue, string $expected): void
     {
         $store = Mage::app()->getStore();
@@ -88,8 +88,8 @@ final class DataTest extends OpenMageTest
         yield 'script end tag' => ['bar</script><script>alert(1)</script>', 'bar'];
     }
 
-    #[IgnoreDeprecations]
     #[Group('Helper')]
+    #[IgnoreDeprecations]
     public function testGetChartDataHash(): void
     {
         self::assertIsString(self::$subject->getChartDataHash(''));

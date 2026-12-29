@@ -26,8 +26,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class CreditmemoStateGuardTest extends OpenMageTest
 {
-    #[Group('Model')]
     #[DataProvider('provideStates')]
+    #[Group('Model')]
     public function testCancelRequiresOpenState(int $state, bool $allowed): void
     {
         [$subject, $order] = $this->createSubject($state, $allowed ? 1 : 0);

@@ -26,8 +26,8 @@ final class DateTest extends TestCase
         $this->subject = new Varien_Data_Form_Filter_Date(null, 'en_US');
     }
 
-    #[Group('Varien_Data')]
     #[DataProvider('provideFilterDateData')]
+    #[Group('Varien_Data')]
     public function testInputFilter(?string $expectedResult, ?string $value): void
     {
         if (is_string($expectedResult) && str_starts_with($expectedResult, 'bcsub():')) {

@@ -40,15 +40,15 @@ final class HeadTest extends OpenMageTest
         self::assertInstanceOf(Subject::class, self::$subject->addJs('test'));
     }
 
-    #[IgnoreDeprecations]
     #[Group('Block')]
+    #[IgnoreDeprecations]
     public function testAddCssIe(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->addCssIe('test'));
     }
 
-    #[IgnoreDeprecations]
     #[Group('Block')]
+    #[IgnoreDeprecations]
     public function testAddJsIe(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->addJsIe('test'));

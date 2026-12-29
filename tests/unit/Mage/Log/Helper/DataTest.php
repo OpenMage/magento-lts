@@ -50,8 +50,8 @@ final class DataTest extends OpenMageTest
         self::assertFalse(self::$subject->isLogDisabled());
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideIsLogFileExtensionValid')]
+    #[Group('Helper')]
     public function testIsLogFileExtensionValid(bool $expectedResult, string $file): void
     {
         self::assertSame($expectedResult, self::$subject->isLogFileExtensionValid($file));

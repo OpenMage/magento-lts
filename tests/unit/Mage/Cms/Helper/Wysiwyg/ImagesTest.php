@@ -63,8 +63,8 @@ final class ImagesTest extends OpenMageTest
         self::assertIsString(self::$subject->idDecode(self::getTestString()));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetShortFilename')]
+    #[Group('Helper')]
     public function testGetShortFilename(string $expectedResult, string $filename, int $maxLength): void
     {
         self::assertSame($expectedResult, self::$subject->getShortFilename($filename, $maxLength));

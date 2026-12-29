@@ -35,8 +35,8 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('usa/data');
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideConvertMeasureWeightData')]
+    #[Group('Helper')]
     public function testConvertMeasureWeight(float|string $expectedResult, $value, ?string $sourceWeightMeasure, ?string $toWeightMeasure): void
     {
         try {
@@ -46,8 +46,8 @@ final class DataTest extends OpenMageTest
         }
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideConvertMeasureDimensionData')]
+    #[Group('Helper')]
     public function testConvertMeasureDimension(float|string $expectedResult, $value, ?string $sourceWeightMeasure, ?string $toWeightMeasure): void
     {
         try {
@@ -57,8 +57,8 @@ final class DataTest extends OpenMageTest
         }
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetMeasureWeightNameData')]
+    #[Group('Helper')]
     public function testGetMeasureWeightName(string $expectedResult, string $key): void
     {
         try {
@@ -68,8 +68,8 @@ final class DataTest extends OpenMageTest
         }
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetMeasureDimensionNameData')]
+    #[Group('Helper')]
     public function testGetMeasureDimensionName(string $expectedResult, string $key): void
     {
         try {
@@ -79,8 +79,8 @@ final class DataTest extends OpenMageTest
         }
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideDisplayGirthValueData')]
+    #[Group('Helper')]
     public function testDisplayGirthValue(bool $expectedResult, string $value): void
     {
         self::assertSame($expectedResult, self::$subject->displayGirthValue($value));

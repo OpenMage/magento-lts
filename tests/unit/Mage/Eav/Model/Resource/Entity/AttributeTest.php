@@ -56,8 +56,8 @@ final class AttributeTest extends OpenMageTest
     /**
      * @param array<string, mixed> $data
      */
-    #[Group('Model')]
     #[DataProvider('provideRefusedAttribute')]
+    #[Group('Model')]
     public function testBeforeSaveRefusesAttribute(array $data): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -131,8 +131,8 @@ final class AttributeTest extends OpenMageTest
     /**
      * @param array<string, mixed> $data
      */
-    #[Group('Model')]
     #[DataProvider('provideAcceptedAttribute')]
+    #[Group('Model')]
     public function testBeforeSaveAcceptsAttribute(array $data): void
     {
         $attribute = new Mage_Eav_Model_Entity_Attribute($data);
@@ -172,8 +172,8 @@ final class AttributeTest extends OpenMageTest
      * Swatches are stored as lower-case #rrggbb, the format the fallback swatch image reads, and an empty value
      * still removes a swatch
      */
-    #[Group('Model')]
     #[DataProvider('provideSwatchColor')]
+    #[Group('Model')]
     public function testBeforeSaveNormalizesSwatchColors(mixed $posted, mixed $saved): void
     {
         $attribute = new Mage_Eav_Model_Entity_Attribute(['attribute_id' => 135, 'option' => [

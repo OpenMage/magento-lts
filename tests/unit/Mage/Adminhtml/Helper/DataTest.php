@@ -29,22 +29,22 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('adminhtml/data');
     }
 
-    #[IgnoreDeprecations]
     #[Group('Helper')]
+    #[IgnoreDeprecations]
     public function testGetPageHelpUrl(): void
     {
         self::assertNull(self::$subject->getPageHelpUrl());
     }
 
-    #[IgnoreDeprecations]
     #[Group('Helper')]
+    #[IgnoreDeprecations]
     public function testSetPageHelpUrl(): void
     {
         self::assertInstanceOf(self::$subject::class, self::$subject->setPageHelpUrl());
     }
 
-    #[IgnoreDeprecations]
     #[Group('Helper')]
+    #[IgnoreDeprecations]
     public function testAddPageHelpUrl(): void
     {
         self::assertInstanceOf(self::$subject::class, self::$subject->addPageHelpUrl(null));

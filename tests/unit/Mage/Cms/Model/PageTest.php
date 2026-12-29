@@ -73,8 +73,8 @@ final class PageTest extends OpenMageTest
         self::assertIsArray(self::$subject->getAvailableStatuses());
     }
 
-    #[Group('Model')]
     #[DoesNotPerformAssertions]
+    #[Group('Model')]
     public function testGetUsedInStoreConfigCollection(): void
     {
         self::$subject->getUsedInStoreConfigCollection();

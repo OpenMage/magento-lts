@@ -46,8 +46,8 @@ final class ServerTest extends OpenMageTest
         self::$subject = Mage::getModel('oauth/server');
     }
 
-    #[Group('Model')]
     #[DataProvider('validateCallbackUrlParamDataProvider')]
+    #[Group('Model')]
     public function testValidateCallbackUrlParam(bool $expected, string $callback, ?string $registeredCallbackUrl): void
     {
         $consumer = Mage::getModel('oauth/consumer');

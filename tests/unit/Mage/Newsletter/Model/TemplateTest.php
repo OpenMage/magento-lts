@@ -40,8 +40,8 @@ final class TemplateTest extends OpenMageTest
     /**
      * @phpstan-param ValidateData $data
      */
-    #[Group('Model')]
     #[DataProvider('provideValidateData')]
+    #[Group('Model')]
     public function testValidate(?string $expected, array $data): void
     {
         self::$subject->setData($data);
@@ -62,8 +62,8 @@ final class TemplateTest extends OpenMageTest
         self::assertInstanceOf(Subject::class, self::$subject->loadByCode('test_code'));
     }
 
-    #[IgnoreDeprecations]
     #[Group('Model')]
+    #[IgnoreDeprecations]
     public function testIsValidForSend(): void
     {
         self::assertIsBool(self::$subject->isValidForSend());

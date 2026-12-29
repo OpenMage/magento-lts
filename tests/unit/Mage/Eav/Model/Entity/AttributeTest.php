@@ -27,8 +27,8 @@ final class AttributeTest extends OpenMageTest
 {
     use AttributeTrait;
 
-    #[Group('Model')]
     #[DataProvider('provideInvalidCode')]
+    #[Group('Model')]
     public function testBeforeSaveRejectsInvalidNewCode(mixed $code): void
     {
         $subject = new Subject();
@@ -38,8 +38,8 @@ final class AttributeTest extends OpenMageTest
         $this->callBeforeSave($subject);
     }
 
-    #[Group('Model')]
     #[DataProvider('provideInvalidCode')]
+    #[Group('Model')]
     public function testBeforeSaveRejectsInvalidChangedCode(mixed $code): void
     {
         $subject = new Subject(['attribute_id' => 135, 'attribute_code' => 'stored_code']);
@@ -69,8 +69,8 @@ final class AttributeTest extends OpenMageTest
     /**
      * Identifier codes, including uppercase ones the admin and API do not offer, still save
      */
-    #[Group('Model')]
     #[DataProvider('provideValidCode')]
+    #[Group('Model')]
     public function testBeforeSaveAcceptsValidNewCode(string $code): void
     {
         $subject = new Subject();

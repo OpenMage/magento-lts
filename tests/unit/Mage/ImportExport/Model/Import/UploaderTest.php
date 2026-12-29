@@ -52,8 +52,8 @@ final class UploaderTest extends OpenMageTest
     /**
      * A file inside the import directory is read
      */
-    #[Group('Model')]
     #[DataProvider('provideInsideData')]
+    #[Group('Model')]
     public function testMoveReadsFileInsideImportDirectory(string $fileName, string $expected): void
     {
         if ($fileName === 'link.jpg' && !is_link($this->root . '/media/import/link.jpg')) {
@@ -82,8 +82,8 @@ final class UploaderTest extends OpenMageTest
     /**
      * A name with a parent segment or NUL byte, or one that names no file, is refused before anything is read
      */
-    #[Group('Model')]
     #[DataProvider('provideOutsideData')]
+    #[Group('Model')]
     public function testMoveRefusesFileOutsideImportDirectory(string $fileName): void
     {
         $uploader = $this->createUploader();

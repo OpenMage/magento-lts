@@ -32,8 +32,8 @@ final class JsTest extends OpenMageTest
         self::$subject = Mage::helper('adminhtml/js');
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideDecodeGridSerializedInput')]
+    #[Group('Helper')]
     public function testDecodeGridSerializedInput(array $expectedResult, string $encoded): void
     {
         self::assertSame($expectedResult, self::$subject->decodeGridSerializedInput($encoded));

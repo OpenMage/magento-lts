@@ -40,8 +40,8 @@ final class CustomerTest extends OpenMageTest
      * @psalm-param ValidateMethods $methods
      * @throws Mage_Core_Exception
      */
-    #[Group('Model')]
     #[DataProvider('provideValidateCustomerData')]
+    #[Group('Model')]
     public function testValidate(array|bool $expectedResult, array $data, array $methods): void
     {
         $mock = $this->getMockWithCalledMethods(Subject::class, $methods);
@@ -51,8 +51,8 @@ final class CustomerTest extends OpenMageTest
         self::assertSame($expectedResult, $mock->validate());
     }
 
-    #[Group('Model')]
     #[DataProvider('provideGetDobData')]
+    #[Group('Model')]
     public function testGetDob($expectedResult, ?string $dob): void
     {
         self::assertNull(self::$subject->getDob());

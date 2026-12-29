@@ -25,8 +25,8 @@ final class MessagesTest extends OpenMageTest
 {
     use MessagesTrait;
 
-    #[Group('Block')]
     #[DataProvider('provideMessageTextAndForbiddenSubstrings')]
+    #[Group('Block')]
     public function testMessageHtmlIsSanitized(string $messageText, string $forbiddenSubstring): void
     {
         foreach ($this->renderAllWays($messageText) as $method => $html) {
@@ -39,8 +39,8 @@ final class MessagesTest extends OpenMageTest
         }
     }
 
-    #[Group('Block')]
     #[DataProvider('provideMessageTextAndPreservedMarkup')]
+    #[Group('Block')]
     public function testMessageMarkupUsedByCoreIsPreserved(string $messageText, string $expectedSubstring): void
     {
         foreach ($this->renderAllWays($messageText) as $method => $html) {

@@ -29,8 +29,8 @@ final class AggregationTest extends OpenMageTest
         self::$subject = Mage::getModel('log/aggregation');
     }
 
-    #[Group('Model')]
     #[DoesNotPerformAssertions]
+    #[Group('Model')]
     public function testRun(): void
     {
         self::$subject->run();

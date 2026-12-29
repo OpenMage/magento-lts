@@ -61,8 +61,8 @@ final class FilterConfigDirectiveTest extends OpenMageTest
         $this->originalValues = [];
     }
 
-    #[Group('Model')]
     #[DataProvider('provideEncryptedPaths')]
+    #[Group('Model')]
     public function testAllowedEncryptedPathIsNotPrinted(string $path): void
     {
         $subject = $this->createSubject([$path]);

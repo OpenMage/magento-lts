@@ -50,8 +50,8 @@ final class DataTest extends OpenMageTest
     /**
      * @param 'day'|'month'|'year' $period Period type
      */
-    #[Group('Helper')]
     #[DataProvider('provideReportsDateIntervalsData')]
+    #[Group('Helper')]
     public function testGetIntervals(int|string $expectedResult, ?string $dateFrom, ?string $dateTo, string $period): void
     {
         if (PHP_VERSION_ID >= 80300 && version_compare(InstalledVersions::getPrettyVersion('shardj/zf1-future'), '1.24.2', '<=')) {
@@ -65,8 +65,8 @@ final class DataTest extends OpenMageTest
         }
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideReportsDateIntervalsData')]
+    #[Group('Helper')]
     public function testPrepareIntervalsCollection(int|string $expectedResult, ?string $dateFrom, ?string $dateTo, string $period): void
     {
         $collection = new Varien_Data_Collection();

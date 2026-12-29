@@ -37,8 +37,8 @@ final class InboxTest extends OpenMageTest
         self::$subject = Mage::getModel('adminnotification/inbox');
     }
 
-    #[Group('Model')]
     #[DataProvider('provideGetSeverities')]
+    #[Group('Model')]
     public function testGetSeverities(null|array|string $expectedResult, ?int $severity): void
     {
         self::assertSame($expectedResult, self::$subject->getSeverities($severity));

@@ -35,8 +35,8 @@ final class UserTest extends OpenMageTest
      * @param array|true $expectedResult
      * @phpstan-param ValidateData $data
      */
-    #[Group('Model')]
     #[DataProvider('provideValidateApiUserData')]
+    #[Group('Model')]
     public function testValidate(array|bool $expectedResult, array $data, bool $userExists): void
     {
         $mock = $this->createPartialMock(Subject::class, ['userExists']);
@@ -54,8 +54,8 @@ final class UserTest extends OpenMageTest
      * @param array<string, mixed> $origData
      * @param array<string, mixed> $data
      */
-    #[Group('Model')]
     #[DataProvider('provideApiAccessRevokedBySaveData')]
+    #[Group('Model')]
     public function testIsApiAccessRevokedBySave(bool $expectedResult, array $origData, array $data): void
     {
         // The stored hash of the current key; providers run before Mage::app() is available.

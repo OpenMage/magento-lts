@@ -41,8 +41,8 @@ final class QueryTest extends OpenMageTest
      * @phpstan-param ValidateData $data
      * @throws Exception
      */
-    #[Group('Model')]
     #[DataProvider('provideValidateCatalogSearchQueryData')]
+    #[Group('Model')]
     public function testValidate(array|bool $expectedResult, array $data): void
     {
         self::$subject->setData($data);

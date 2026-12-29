@@ -38,22 +38,22 @@ final class ProductTest extends OpenMageTest
         self::assertIsBool(self::$subject->canUseCanonicalTag());
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetAttributeInputTypes')]
+    #[Group('Helper')]
     public function testGetAttributeInputTypes(int $expectedResult, ?string $inputType = null): void
     {
         self::assertCount($expectedResult, self::$subject->getAttributeInputTypes($inputType));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetAttributeBackendModelByInputType')]
+    #[Group('Helper')]
     public function testGetAttributeBackendModelByInputType(string $expectedResult, string $inputType): void
     {
         self::assertSame($expectedResult, self::$subject->getAttributeBackendModelByInputType($inputType));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetAttributeSourceModelByInputType')]
+    #[Group('Helper')]
     public function testGetAttributeSourceModelByInputType(string $expectedResult, string $inputType): void
     {
         self::assertSame($expectedResult, self::$subject->getAttributeSourceModelByInputType($inputType));

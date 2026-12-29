@@ -26,8 +26,8 @@ use Varien_Object;
 
 final class ImageTest extends OpenMageTest
 {
-    #[Group('Model')]
     #[DataProvider('provideIsValidValueData')]
+    #[Group('Model')]
     public function testIsValidValue(mixed $value, bool $expected): void
     {
         self::assertSame($expected, $this->createSubject()->isValidValue($value));

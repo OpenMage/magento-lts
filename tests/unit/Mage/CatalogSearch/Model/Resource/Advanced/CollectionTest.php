@@ -26,8 +26,8 @@ final class CollectionTest extends OpenMageTest
 {
     use CollectionTrait;
 
-    #[Group('Model')]
     #[DataProvider('provideStaticAttributeCode')]
+    #[Group('Model')]
     public function testAddFieldsToFilterQuotesStaticAttributeColumn(string $attributeCode, string $expectedCondition): void
     {
         $filter = null;

@@ -26,8 +26,8 @@ final class InfoTest extends OpenMageTest
      * Mage_Sales_Model_Order_Pdf_Abstract::insertOrder() splits the payment PDF output at
      * {{pdf_row_separator}} and draws each row as plain text, in whichever area the PDF is rendered
      */
-    #[Group('Block')]
     #[DataProvider('provideToPdfArea')]
+    #[Group('Block')]
     public function testToPdfReturnsPlainTextRows(string $area): void
     {
         $subject = new Subject();

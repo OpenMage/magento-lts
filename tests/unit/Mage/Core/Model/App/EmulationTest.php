@@ -99,8 +99,8 @@ final class EmulationTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[Group('Model')]
     #[DataProvider('provideStopEnvironmentEmulationData')]
+    #[Group('Model')]
     public function testStopEnvironmentEmulationRestoresTranslator(string $storeLocale): void
     {
         $this->store->setConfig(Mage_Core_Model_Locale::XML_PATH_DEFAULT_LOCALE, $storeLocale);

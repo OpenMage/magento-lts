@@ -31,8 +31,8 @@ final class GridTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    #[Group('Block')]
     #[DataProvider('provideAddColumnDefaultData')]
+    #[Group('Block')]
     public function testAddColumnDefaultData(array $expectedResult, array $column): void
     {
         self::assertSame($expectedResult, self::$subject->addColumnDefaultData($column));

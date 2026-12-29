@@ -270,8 +270,8 @@ final class FileTest extends OpenMageTest
         yield 'stream wrapper' => ['file://{sibling}/wrapper.txt'];
     }
 
-    #[Group('Varien_Io')]
     #[DataProvider('provideWriteContentRejectsFileName')]
+    #[Group('Varien_Io')]
     public function testWriteContentRejectsFileName(string $fileName): void
     {
         $subject = $this->getSubject();
@@ -295,8 +295,8 @@ final class FileTest extends OpenMageTest
     /**
      * GHSA-gc76-8qvx-h92g: read() resolved absolute names, URLs and stream wrappers anywhere
      */
-    #[Group('Varien_Io')]
     #[DataProvider('provideReadOutsideWorkingDirectory')]
+    #[Group('Varien_Io')]
     public function testReadRejectsFileOutsideWorkingDirectory(string $prefix, string $suffix): void
     {
         file_put_contents(self::$siblingDirectory . DIRECTORY_SEPARATOR . 'secret.txt', 'secret');

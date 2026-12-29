@@ -35,15 +35,11 @@ final class CheckoutTest extends OpenMageTest
     #[DataProvider('provideAppendNonceToUrlData')]
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
-    #[Group('Mage_Paypal')]
-    #[Group('Mage_Paypal_Helper')]
     public function testAppendNonceToUrl(string $expected, string $url): void
     {
         self::assertSame($expected, $this->subject->appendNonceToUrl($url, 'abc123'));
     }
 
-    #[Group('Mage_Paypal')]
-    #[Group('Mage_Paypal_Helper')]
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
     public function testGetCancelNonceIsReusedForSameOrderOnly(): void
@@ -60,8 +56,6 @@ final class CheckoutTest extends OpenMageTest
 
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
-    #[Group('Mage_Paypal')]
-    #[Group('Mage_Paypal_Helper')]
     public function testAddCancelNonceToUrl(): void
     {
         $url = $this->subject->addCancelNonceToUrl('https://example.com/paypal/standard/cancel/', '100000001');
@@ -70,8 +64,6 @@ final class CheckoutTest extends OpenMageTest
         self::assertSame('https://example.com/paypal/standard/cancel/nonce/' . $nonce . '/', $url);
     }
 
-    #[Group('Mage_Paypal')]
-    #[Group('Mage_Paypal_Helper')]
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
     public function testValidateCancelNonce(): void
@@ -88,8 +80,6 @@ final class CheckoutTest extends OpenMageTest
         self::assertFalse($this->subject->validateCancelNonce($nonce, '100000001'));
     }
 
-    #[Group('Mage_Paypal')]
-    #[Group('Mage_Paypal_Helper')]
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
     public function testCanCancelLastRealOrder(): void
@@ -116,8 +106,6 @@ final class CheckoutTest extends OpenMageTest
         self::assertFalse($this->subject->canCancelLastRealOrder($nonce, 'paypal_standard'));
     }
 
-    #[Group('Mage_Paypal')]
-    #[Group('Mage_Paypal_Helper')]
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
     public function testCanCancelLastRealOrderRejectsNonceOfOtherOrder(): void

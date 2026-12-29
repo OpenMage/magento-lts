@@ -29,8 +29,8 @@ final class InfoTest extends OpenMageTest
 
     private const PAYLOAD = '<img src=x onerror=alert(1)>';
 
-    #[Group('Block')]
     #[DataProvider('provideField')]
+    #[Group('Block')]
     public function testTemplateEscapesTrackingFields(string $field): void
     {
         $html = $this->render(new Varien_Object([$field => self::PAYLOAD]));

@@ -32,8 +32,8 @@ final class CartControllerContinueShoppingUrlTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[Group('Controller')]
     #[DataProvider('provideReferers')]
+    #[Group('Controller')]
     public function testAddRemembersOnlySafeReferer(string $suffix, ?string $expectedSuffix): void
     {
         $base = Mage::app()->getStore()->getBaseUrl();

@@ -28,8 +28,8 @@ final class AttributeControllerTest extends OpenMageTest
      * @param array<string, mixed> $postResources
      * @param array<string, mixed> $expected
      */
-    #[Group('Controller')]
     #[DataProvider('provideFilterPostResourcesData')]
+    #[Group('Controller')]
     public function testFilterPostResources(array $postResources, array $expected): void
     {
         $permissions = [

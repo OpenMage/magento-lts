@@ -24,8 +24,8 @@ use ReflectionMethod;
  */
 final class YearrangeTest extends OpenMageTest
 {
-    #[Group('Model')]
     #[DataProvider('provideValidValue')]
+    #[Group('Model')]
     public function testBeforeSaveAcceptsYears(mixed $value, ?string $expected): void
     {
         $subject = new Subject();
@@ -48,8 +48,8 @@ final class YearrangeTest extends OpenMageTest
         yield 'not posted' => [null, null];
     }
 
-    #[Group('Model')]
     #[DataProvider('provideInvalidValue')]
+    #[Group('Model')]
     public function testBeforeSaveRefusesOtherValues(mixed $value, string $message): void
     {
         $subject = new Subject();

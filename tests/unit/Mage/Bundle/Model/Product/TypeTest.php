@@ -135,8 +135,8 @@ final class TypeTest extends OpenMageTest
     /**
      * @param array<int, string|string[]> $bundleOption
      */
-    #[Group('Model')]
     #[DataProvider('provideSeveralSelectionsForSingleChoiceOption')]
+    #[Group('Model')]
     public function testPrepareForCartRefusesSeveralSelectionsForSingleChoiceOption(array $bundleOption): void
     {
         [$subject, $product] = $this->createBundle();
@@ -160,8 +160,8 @@ final class TypeTest extends OpenMageTest
      * @param array<mixed>               $bundleOption
      * @param null|array<int, list<int>> $expected
      */
-    #[Group('Model')]
     #[DataProvider('provideBundleOptions')]
+    #[Group('Model')]
     public function testNormalizeBundleOptions(array $bundleOption, string $processMode, ?array $expected): void
     {
         [$subject, $product] = $this->createBundle();
@@ -201,8 +201,8 @@ final class TypeTest extends OpenMageTest
      *
      * @param list<int> $selectionIds
      */
-    #[Group('Model')]
     #[DataProvider('provideStoredSelections')]
+    #[Group('Model')]
     public function testCheckProductBuyState(array $selectionIds, ?string $expectedError): void
     {
         [$subject, $product] = $this->createBundle();

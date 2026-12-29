@@ -46,8 +46,8 @@ final class ValidatorTest extends OpenMageTest
      * @param null|int          $usedByItems address whose items already took the rule
      * @param array<int, float> $expected    shipping discount per address id
      */
-    #[Group('Model')]
     #[DataProvider('provideCartFixedShippingData')]
+    #[Group('Model')]
     public function testCartFixedShippingDiscount(bool $isMultiShipping, array $addressIds, ?int $usedByItems, array $expected): void
     {
         $subject = $this->createPartialMock(Subject::class, ['_canProcessRule', '_maintainAddressCouponCode', '_addDiscountDescription']);
@@ -353,8 +353,8 @@ final class ValidatorTest extends OpenMageTest
      * address of a multishipping quote, also from an address it did not go to, so the quote gets the same
      * discount as when its items ship to one address. A rule that does not stop them keeps none.
      */
-    #[Group('Model')]
     #[DataProvider('provideCartFixedRuleStopsLowerPriorityRulesData')]
+    #[Group('Model')]
     public function testCartFixedRuleOfAnotherAddressStillStopsLowerPriorityRules(
         bool $stopRulesProcessing,
         float $expectedFirstAddressDiscount,

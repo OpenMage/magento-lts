@@ -26,8 +26,8 @@ final class PageTest extends OpenMageTest
     /**
      * @throws Mage_Core_Model_Store_Exception
      */
-    #[Group('Block')]
     #[DataProvider('provideNumericString')]
+    #[Group('Block')]
     public function testGetPage(string $pageId): void
     {
         $mock = $this->createPartialMock(Subject::class, []);

@@ -37,8 +37,8 @@ final class WidgetTest extends OpenMageTest
     /**
      * Only a type declared in a widget.xml resolves; the type is never evaluated as XPath.
      */
-    #[Group('Model')]
     #[DataProvider('provideWidgetTypeData')]
+    #[Group('Model')]
     public function testGetXmlElementByType(string $type, bool $declared): void
     {
         $element = self::$subject->getXmlElementByType($type);

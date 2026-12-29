@@ -42,8 +42,8 @@ final class BlockTest extends OpenMageTest
      *
      * @throws Exception
      */
-    #[Group('Model')]
     #[DataProvider('provideValidateAdminBlockData')]
+    #[Group('Model')]
     public function testValidate(array|bool $expectedResult, array $data): void
     {
         self::$subject->setData($data);

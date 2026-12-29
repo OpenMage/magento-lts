@@ -30,8 +30,8 @@ final class SelectTest extends OpenMageTest
 
     private const TAG_BREAKOUT = 'code"><script>alert(1)</script>';
 
-    #[Group('Block')]
     #[DataProvider('provideAttribute')]
+    #[Group('Block')]
     public function testToHtmlEscapesAttributes(string $key): void
     {
         $subject = $this->getSubject();

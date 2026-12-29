@@ -33,8 +33,8 @@ final class GiftmessageControllerTest extends OpenMageTest
      * @param null|array{order_id: int, item_ids: list<int>} $order
      * @param null|array<int|string, array<string, mixed>>   $expectedSaved null when the request is refused
      */
-    #[Group('Controller')]
     #[DataProvider('provideSaveData')]
+    #[Group('Controller')]
     public function testSave(string $type, array $posted, ?array $order, ?array $expectedSaved): void
     {
         $saveModel = $this->createPartialMock(Mage_Adminhtml_Model_Giftmessage_Save::class, ['saveAllInOrder']);

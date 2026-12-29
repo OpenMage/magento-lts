@@ -39,8 +39,8 @@ final class UrlTest extends OpenMageTest
         self::assertIsString(self::$subject->getCurrentBase64Url());
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetEncodedUrl')]
+    #[Group('Helper')]
     public function testGetEncodedUrl(string $expectedResult, ?string $url): void
     {
         self::assertSame($expectedResult, self::$subject->getEncodedUrl($url));
@@ -52,15 +52,15 @@ final class UrlTest extends OpenMageTest
         self::assertIsString(self::$subject->getHomeUrl());
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideAddRequestParam')]
+    #[Group('Helper')]
     public function testAddRequestParam(string $expectedResult, string $url, array $param): void
     {
         self::assertSame($expectedResult, self::$subject->addRequestParam($url, $param));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideRemoveRequestParam')]
+    #[Group('Helper')]
     public function testRemoveRequestParam(string $expectedResult, string $url, string $paramKey, bool $caseSensitive = false): void
     {
         self::assertSame($expectedResult, self::$subject->removeRequestParam($url, $paramKey, $caseSensitive));

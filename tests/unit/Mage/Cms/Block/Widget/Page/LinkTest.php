@@ -30,8 +30,8 @@ final class LinkTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    #[Group('Block')]
     #[DataProvider('provideGetHrefData')]
+    #[Group('Block')]
     public function testGetHref(string $expectedResult, array $data): void
     {
         self::$subject->setData($data);
@@ -43,8 +43,8 @@ final class LinkTest extends OpenMageTest
     /**
      * @throws Mage_Core_Model_Store_Exception
      */
-    #[Group('Block')]
     #[DataProvider('provideGetTitleData')]
+    #[Group('Block')]
     public function testGetTitle(string $expectedResult, array $data): void
     {
         self::$subject->setData($data);
@@ -56,8 +56,8 @@ final class LinkTest extends OpenMageTest
     /**
      * @throws Mage_Core_Model_Store_Exception
      */
-    #[Group('Block')]
     #[DataProvider('provideGetAnchorTextData')]
+    #[Group('Block')]
     public function testGetAnchorText(null|bool|string $expectedResult, array $data): void
     {
         self::$subject->setData($data);

@@ -27,8 +27,8 @@ final class RemoveTagsTest extends OpenMageTest
         self::$subject = Mage::helper('core');
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideRemoveTagsData')]
+    #[Group('Helper')]
     public function testRemoveTags(string $expected, string $data): void
     {
         self::assertSame($expected, self::$subject->removeTags($data));

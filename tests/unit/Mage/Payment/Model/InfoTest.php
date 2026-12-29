@@ -147,8 +147,8 @@ final class InfoTest extends OpenMageTest
      *
      * @param class-string<Subject> $paymentClass
      */
-    #[Group('Model')]
     #[DataProvider('provideDuckTypedMethodModelData')]
+    #[Group('Model')]
     public function testMethodModelThatDoesNotExtendTheAbstractMethodIsCached(string $paymentClass): void
     {
         $code = 'duck_typed_test_method';

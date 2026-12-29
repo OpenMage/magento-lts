@@ -52,8 +52,8 @@ final class ImageTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[Group('Model')]
     #[DataProvider('provideSetSizeData')]
+    #[Group('Model')]
     public function testSetSize(array $expected, string $value): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setSize($value));
@@ -68,8 +68,8 @@ final class ImageTest extends OpenMageTest
      *
      * @param non-empty-string $expected
      */
-    #[Group('Model')]
     #[DataProvider('provideSetBaseFileInsideData')]
+    #[Group('Model')]
     public function testSetBaseFileUsesFileInsideMediaDirectory(string $value, string $expected): void
     {
         $base = $this->createMediaDirectory();
@@ -98,8 +98,8 @@ final class ImageTest extends OpenMageTest
     /**
      * A value that leaves the product media directory is treated as a missing file: the placeholder is used
      */
-    #[Group('Model')]
     #[DataProvider('provideSetBaseFileOutsideData')]
+    #[Group('Model')]
     public function testSetBaseFileFallsBackToPlaceholderOutsideMediaDirectory(string $value): void
     {
         $base = $this->createMediaDirectory();

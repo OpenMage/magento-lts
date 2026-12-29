@@ -41,8 +41,8 @@ final class ResetPasswordLinkTokenTest extends OpenMageTest
         self::assertFalse($user->validateResetPasswordLinkToken($user->getRpToken()));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideValidateResetPasswordLinkTokenData')]
+    #[Group('Model')]
     public function testValidateResetPasswordLinkToken(bool $expected, ?string $stored, ?int $ageHours, mixed $presented): void
     {
         $user = new Subject();

@@ -33,8 +33,8 @@ final class AddressesTest extends OpenMageTest
         self::$subject = Mage::helper('adminhtml/addresses');
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideProcessStreetAttribute')]
+    #[Group('Helper')]
     public function testProcessStreetAttribute(int $expectedResult, int $lines): void
     {
         $attribute = new Mage_Customer_Model_Attribute();

@@ -31,8 +31,8 @@ final class DobTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    #[Group('Block')]
     #[DataProvider('provideGetYearData')]
+    #[Group('Block')]
     public function testGetYear(string $expectedYear, string $date): void
     {
         self::$subject->setDate($date);

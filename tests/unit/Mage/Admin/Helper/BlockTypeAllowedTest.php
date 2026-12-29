@@ -25,8 +25,8 @@ use ReflectionProperty;
  */
 final class BlockTypeAllowedTest extends OpenMageTest
 {
-    #[Group('Helper')]
     #[DataProvider('provideIsTypeAllowed')]
+    #[Group('Helper')]
     public function testIsTypeAllowed(bool $expected, mixed $type): void
     {
         self::assertSame($expected, self::createSubject()->isTypeAllowed($type));

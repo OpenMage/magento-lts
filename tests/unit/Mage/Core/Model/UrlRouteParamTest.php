@@ -25,8 +25,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class UrlRouteParamTest extends OpenMageTest
 {
-    #[Group('Model')]
     #[DataProvider('provideRouteParamValues')]
+    #[Group('Model')]
     public function testRouteParamValueIsEncodedAndRoundTrips(string $expectedSegment, string $value): void
     {
         $path = $this->createSubject(['id' => $value])->getRoutePath();

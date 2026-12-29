@@ -23,8 +23,8 @@ final class ElementTest extends OpenMageTest
 {
     use ElementTrait;
 
-    #[Group('Block')]
     #[DataProvider('provideIsGlobalAttributeOnStoreScopeData')]
+    #[Group('Block')]
     public function testIsGlobalAttributeOnStoreScope(
         bool $expectedResult,
         Mage_Catalog_Model_Resource_Eav_Attribute $attribute,

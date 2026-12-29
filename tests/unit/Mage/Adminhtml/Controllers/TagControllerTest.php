@@ -40,8 +40,8 @@ final class TagControllerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[Group('Controller')]
     #[DataProvider('provideRequestedStoreIdData')]
+    #[Group('Controller')]
     public function testGetRequestedStoreId(mixed $store, null|false|int $expected): void
     {
         $subject = $this->createSubject($store === null ? [] : ['store' => $store]);

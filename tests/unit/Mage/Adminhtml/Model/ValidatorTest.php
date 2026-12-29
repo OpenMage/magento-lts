@@ -39,8 +39,8 @@ final class ValidatorTest extends OpenMageTest
         self::assertIsArray(self::$subject->getMessages());
     }
 
-    #[Group('Model')]
     #[DataProvider('provideIsValidData')]
+    #[Group('Model')]
     public function testIsValid(bool $expectedResult, string|Varien_Simplexml_Element $data): void
     {
         self::assertSame($expectedResult, self::$subject->isValid($data));

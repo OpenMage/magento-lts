@@ -104,8 +104,8 @@ final class DataTest extends OpenMageTest
     /**
      * Numeric validation classes and Yes/No sources declared by a field are enforced on the server.
      */
-    #[Group('Model')]
     #[DataProvider('provideFieldValues')]
+    #[Group('Model')]
     public function testValidateFieldValue(string $fieldXml, mixed $value, ?string $expectedError): void
     {
         $method = new ReflectionMethod(self::$subject, '_validateFieldValue');

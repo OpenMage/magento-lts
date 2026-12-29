@@ -35,8 +35,8 @@ final class ItemTest extends OpenMageTest
      * @param list<array<string, mixed>>               $expectedResult
      * @param list<array<string, string>>|list<string> $stored         attribute options or link titles
      */
-    #[Group('Block')]
     #[DataProvider('provideGetOptionListData')]
+    #[Group('Block')]
     public function testGetOptionList(array $expectedResult, string $productType, array $stored): void
     {
         $product = $this->createPartialMock(Mage_Catalog_Model_Product::class, ['getTypeInstance']);

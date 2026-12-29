@@ -51,8 +51,8 @@ final class FormTest extends OpenMageTest
      *
      * @param array<string, mixed> $sessionData order create session data
      */
-    #[Group('Block')]
     #[DataProvider('provideCanSelectCustomerData')]
+    #[Group('Block')]
     public function testCanSelectCustomer(array $sessionData, bool $createAllowed, bool $expected): void
     {
         $adminSession = $this->createPartialMock(Mage_Admin_Model_Session::class, ['isAllowed']);

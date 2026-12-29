@@ -57,8 +57,8 @@ final class DataTest extends OpenMageTest
         self::assertInstanceOf(Mage_Tax_Model_Calculation::class, self::$subject->getCalculator());
     }
 
-    #[Group('Helper')]
     #[DoesNotPerformAssertions]
+    #[Group('Helper')]
     public function testGetProductPrice(): void
     {
         self::markTestSkipped(self::SKIP_INCOMPLETE);
@@ -78,8 +78,8 @@ final class DataTest extends OpenMageTest
         self::assertTrue(self::$subject->applyTaxAfterDiscount());
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetIncExcText')]
+    #[Group('Helper')]
     public function testGetIncExcText(string $expectedResult, bool $flag): void
     {
         self::assertStringContainsString($expectedResult, self::$subject->getIncExcText($flag));
@@ -91,8 +91,8 @@ final class DataTest extends OpenMageTest
         self::assertSame(1, self::$subject->getPriceDisplayType());
     }
 
-    #[Group('Helper')]
     #[DoesNotPerformAssertions]
+    #[Group('Helper')]
     public function testNeedPriceConversion(): void
     {
         self::markTestSkipped(self::SKIP_INCOMPLETE);
@@ -100,8 +100,8 @@ final class DataTest extends OpenMageTest
         self::assertSame(1, self::$subject->needPriceConversion());
     }
 
-    #[Group('Helper')]
     #[DoesNotPerformAssertions]
+    #[Group('Helper')]
     public function testGetPriceFormat(): void
     {
         self::markTestSkipped(self::SKIP_INCOMPLETE);
@@ -119,8 +119,8 @@ final class DataTest extends OpenMageTest
         self::assertSame('{"value_2":8.25,"value_4":0}', self::$subject->getAllRatesByProductClass());
     }
 
-    #[Group('Helper')]
     #[DoesNotPerformAssertions]
+    #[Group('Helper')]
     public function testGetPrice(): void
     {
         self::markTestSkipped(self::SKIP_INCOMPLETE);
@@ -146,8 +146,8 @@ final class DataTest extends OpenMageTest
         self::assertFalse(self::$subject->displayBothPrices());
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetIncExcTaxLabel')]
+    #[Group('Helper')]
     public function testGetIncExcTaxLabel(string $expectedResult, bool $flag): void
     {
         self::assertStringContainsString($expectedResult, self::$subject->getIncExcTaxLabel($flag));

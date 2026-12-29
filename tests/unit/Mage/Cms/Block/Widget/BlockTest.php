@@ -31,8 +31,8 @@ final class BlockTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    #[Group('Block')]
     #[DataProvider('provideNumericString')]
+    #[Group('Block')]
     public function testGetCacheKeyInfo(string $blockId): void
     {
         $mock = $this->createPartialMock(Subject::class, []);

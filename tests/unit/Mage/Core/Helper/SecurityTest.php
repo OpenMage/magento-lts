@@ -58,9 +58,9 @@ final class SecurityTest extends OpenMageTest
      * @param  string[]            $args
      * @throws Mage_Core_Exception
      */
-    #[Group('Helper')]
     #[DataProvider('validateAgainstBlockMethodBlacklistDataProvider')]
     #[DoesNotPerformAssertions]
+    #[Group('Helper')]
     public function testValidateAgainstBlockMethodBlacklist(
         Mage_Core_Block_Abstract $block,
         string $method,
@@ -114,8 +114,8 @@ final class SecurityTest extends OpenMageTest
      * @param  string[]            $args
      * @throws Mage_Core_Exception
      */
-    #[Group('Helper')]
     #[DataProvider('forbiddenBlockMethodsDataProvider')]
+    #[Group('Helper')]
     public function testValidateAgainstBlockMethodBlacklistThrowsException(
         Mage_Core_Block_Abstract $block,
         string $method,

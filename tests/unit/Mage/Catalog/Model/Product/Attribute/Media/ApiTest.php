@@ -61,8 +61,8 @@ final class ApiTest extends OpenMageTest
     /**
      * A file name that leaves the product media directory or is not an image is refused before anything is written
      */
-    #[Group('Model')]
     #[DataProvider('provideReplaceImageFileRefusedNameData')]
+    #[Group('Model')]
     public function testReplaceImageFileRefusesName(string $file): void
     {
         $base = $this->createMediaDirectory();

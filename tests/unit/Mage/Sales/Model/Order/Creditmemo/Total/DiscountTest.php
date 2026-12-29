@@ -33,8 +33,8 @@ final class DiscountTest extends OpenMageTest
         self::$subject = Mage::getModel('sales/order_creditmemo_total_discount');
     }
 
-    #[Group('Model')]
     #[DataProvider('provideCollectShippingDiscountData')]
+    #[Group('Model')]
     public function testCollectShippingDiscount(float $expected, float $orderShipping, float $orderShippingDiscount, float $refundShipping): void
     {
         $order = Mage::getModel('sales/order');

@@ -42,8 +42,8 @@ final class TextTest extends OpenMageTest
     }
 
 
-    #[Group('Model')]
     #[DataProvider('providePrepareForCart')]
+    #[Group('Model')]
     public function testPrepareForCart(?string $expectedResult, bool $setIsValid = true, ?string $setUserValue = null): void
     {
         self::$subject->setIsValid($setIsValid)->setUserValue($setUserValue);

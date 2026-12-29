@@ -30,8 +30,8 @@ final class SitemapTest extends OpenMageTest
     /**
      * @param array<string, string> $data
      */
-    #[Group('Model')]
     #[DataProvider('provideGetPreparedFilenameData')]
+    #[Group('Model')]
     public function testGetPreparedFilename(array $data): void
     {
         $mock = $this->getMockWithCalledMethods(Subject::class, []);
@@ -44,8 +44,8 @@ final class SitemapTest extends OpenMageTest
     /**
      * The CMS home page is written as the base URL; the configured value may carry a page id ("home|2")
      */
-    #[Group('Model')]
     #[DataProvider('provideGetHomePageIdentifierData')]
+    #[Group('Model')]
     public function testGetHomePageIdentifier(string $expected, string $configValue): void
     {
         $store = Mage::app()->getStore();
@@ -68,8 +68,8 @@ final class SitemapTest extends OpenMageTest
      * @todo  test validation
      * @todo  test content of xml
      */
-    #[Group('Model')]
     #[DataProvider('provideGenerateXmlData')]
+    #[Group('Model')]
     public function testGenerateXml(array $data): void
     {
         $mock = $this->getMockWithCalledMethods(Subject::class, ['save' => null]);
@@ -88,8 +88,8 @@ final class SitemapTest extends OpenMageTest
     /**
      * A stored path into a protected directory is refused wherever the file is used (GHSA-7w9h-fhg7-6v5q)
      */
-    #[Group('Model')]
     #[DataProvider('provideProtectedStoredPaths')]
+    #[Group('Model')]
     public function testIsPathAllowedRefusesProtectedStoredPath(string $path, string $filename): void
     {
         $subject = $this->getMockWithCalledMethods(Subject::class, []);
@@ -108,8 +108,8 @@ final class SitemapTest extends OpenMageTest
         yield 'lib' => ['/lib/', 'config.xml'];
     }
 
-    #[Group('Model')]
     #[DataProvider('provideAllowedStoredPaths')]
+    #[Group('Model')]
     public function testIsPathAllowedAcceptsPublicPath(string $path): void
     {
         $subject = $this->getMockWithCalledMethods(Subject::class, []);

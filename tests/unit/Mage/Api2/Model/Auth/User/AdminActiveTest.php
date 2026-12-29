@@ -30,8 +30,8 @@ final class AdminActiveTest extends OpenMageTest
     /**
      * @param array<string, mixed> $userData
      */
-    #[Group('Model')]
     #[DataProvider('provideRefusedAdminUsers')]
+    #[Group('Model')]
     public function testGetRoleRefusesInactiveOrMissingAdminUser(array $userData): void
     {
         $subject = $this->createSubject($userData);

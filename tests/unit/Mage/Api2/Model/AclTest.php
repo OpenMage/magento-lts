@@ -33,8 +33,8 @@ final class AclTest extends OpenMageTest
 
     private const ADMIN_ROLE_ID = 7;
 
-    #[Group('Model')]
     #[DataProvider('provideIsRuleOfferedData')]
+    #[Group('Model')]
     public function testIsRuleOffered(int $roleId, string $resourceId, string $privilege, bool $expected): void
     {
         $roles = new Varien_Data_Collection();

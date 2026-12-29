@@ -52,8 +52,8 @@ final class GridTest extends OpenMageTest
      * @param string[] $allowed  resources the admin is allowed
      * @param string[] $expected mass action ids
      */
-    #[Group('Block')]
     #[DataProvider('provideMassactionData')]
+    #[Group('Block')]
     public function testPrepareMassaction(array $allowed, array $expected): void
     {
         $session = $this->createPartialMock(Mage_Admin_Model_Session::class, ['isAllowed']);

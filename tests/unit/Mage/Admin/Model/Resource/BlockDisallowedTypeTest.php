@@ -23,8 +23,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class BlockDisallowedTypeTest extends OpenMageTest
 {
-    #[Group('Model')]
     #[DataProvider('provideIsBlockTypeDisallowed')]
+    #[Group('Model')]
     public function testIsBlockTypeDisallowed(bool $expected, string $type): void
     {
         /** @var Subject $subject */

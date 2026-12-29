@@ -46,16 +46,16 @@ final class FileTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetFilePathData')]
+    #[Group('Helper')]
     public function testGetFilePath(string $expectedResult, string $path, ?string $file): void
     {
         $result = self::$subject->getFilePath($path, $file);
         self::assertSame($expectedResult, $result);
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideIsValidRelativeFilePathData')]
+    #[Group('Helper')]
     public function testIsValidRelativeFilePath(bool $expectedResult, mixed $file): void
     {
         self::assertSame($expectedResult, self::$subject->isValidRelativeFilePath($file));
@@ -81,8 +81,8 @@ final class FileTest extends OpenMageTest
      * The tmp and the target directory have the same depth, so the traversal resolves to the
      * same file on both sides and the move would rename it in place to "_1.txt".
      */
-    #[Group('Helper')]
     #[DataProvider('provideMoveFileFromTmpTraversalData')]
+    #[Group('Helper')]
     public function testMoveFileFromTmpRejectsTraversal(string $file, string $status): void
     {
         [$tmpPath, $basePath] = $this->createDirectories();

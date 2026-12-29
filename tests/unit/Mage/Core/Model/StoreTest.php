@@ -32,8 +32,8 @@ final class StoreTest extends OpenMageTest
     /**
      * @param null|int|string $withStore
      */
-    #[Group('Model')]
     #[DataProvider('provideGetStoreId')]
+    #[Group('Model')]
     public function testGetId(?int $expectedResult, $withStore): void
     {
         if ($withStore) {

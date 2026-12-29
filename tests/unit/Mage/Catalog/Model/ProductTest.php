@@ -90,8 +90,8 @@ final class ProductTest extends OpenMageTest
         self::assertSame(1, self::$subject->getStatus());
     }
 
-    #[Group('Model')]
     #[DataProvider('provideBool')]
+    #[Group('Model')]
     public function testGetTypeInstance(bool $singleton): void
     {
         self::assertInstanceOf(Mage_Catalog_Model_Product_Type_Abstract::class, self::$subject->getTypeInstance($singleton));
@@ -115,8 +115,8 @@ final class ProductTest extends OpenMageTest
         self::assertInstanceOf(Subject::class, self::$subject->afterCommitCallback());
     }
 
-    #[Group('Model')]
     #[DataProvider('provideFormatUrlKey')]
+    #[Group('Model')]
     public function testFormatUrlKey(string $expectedResult, string $locale): void
     {
         self::$subject->setLocale($locale);

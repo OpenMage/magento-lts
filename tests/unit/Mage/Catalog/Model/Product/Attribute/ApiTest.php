@@ -98,8 +98,8 @@ final class ApiTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[Group('Model')]
     #[DataProvider('provideProtectedInputPlacement')]
+    #[Group('Model')]
     public function testCreateIgnoresProtectedKeys(bool $inAdditionalFields): void
     {
         $data = $this->getCreateInput();
@@ -131,8 +131,8 @@ final class ApiTest extends OpenMageTest
         self::assertSame(1, $saved['is_visible_in_advanced_search']);
     }
 
-    #[Group('Model')]
     #[DataProvider('provideProtectedInputPlacement')]
+    #[Group('Model')]
     public function testUpdateIgnoresProtectedKeys(bool $inAdditionalFields): void
     {
         $data = [
@@ -173,8 +173,8 @@ final class ApiTest extends OpenMageTest
         yield 'at the top level' => [false];
     }
 
-    #[Group('Model')]
     #[DataProvider('provideInvalidCode')]
+    #[Group('Model')]
     public function testCreateRejectsInvalidCode(mixed $code): void
     {
         $data = $this->getCreateInput();
@@ -228,8 +228,8 @@ final class ApiTest extends OpenMageTest
     /**
      * The frontend class is printed into the class attribute of form inputs
      */
-    #[Group('Model')]
     #[DataProvider('provideFrontendClass')]
+    #[Group('Model')]
     public function testFrontendClassMustBeClassNames(string $frontendClass, bool $isValid): void
     {
         $data = $this->getCreateInput();
@@ -261,8 +261,8 @@ final class ApiTest extends OpenMageTest
      *
      * @param callable(Subject): mixed $call
      */
-    #[Group('Model')]
     #[DataProvider('provideAttributeOfAnotherEntityType')]
+    #[Group('Model')]
     public function testCallsRefuseAttributesOfOtherEntityTypes(callable $call): void
     {
         $this->storeAttributes();
@@ -292,8 +292,8 @@ final class ApiTest extends OpenMageTest
     /**
      * A product attribute loads by id or by code
      */
-    #[Group('Model')]
     #[DataProvider('provideProductAttribute')]
+    #[Group('Model')]
     public function testAddOptionLoadsProductAttribute(int|string $attribute): void
     {
         $this->storeAttributes();

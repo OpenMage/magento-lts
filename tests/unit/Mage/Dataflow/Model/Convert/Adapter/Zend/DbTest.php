@@ -70,8 +70,8 @@ final class DbTest extends OpenMageTest
      * The reported chain: adapterNamespace + "array" constructs Zend_Translate_Adapter_Array,
      * which includes the file named in "content"
      */
-    #[Group('Mage_Dataflow')]
     #[DataProvider('provideContainers')]
+    #[Group('Mage_Dataflow')]
     public function testAdapterNamespaceCannotConstructAnotherClass(string $class, string $adapterVar): void
     {
         $file = tempnam(sys_get_temp_dir(), 'om-dataflow-db');
@@ -97,8 +97,8 @@ final class DbTest extends OpenMageTest
         self::assertFalse(self::$included, 'The profile included a file of its choosing');
     }
 
-    #[Group('Mage_Dataflow')]
     #[DataProvider('provideContainers')]
+    #[Group('Mage_Dataflow')]
     public function testAdapterNamespaceIsIgnoredForAllowedAdapter(string $class, string $adapterVar): void
     {
         $container = $this->createContainer($class, [
@@ -109,8 +109,8 @@ final class DbTest extends OpenMageTest
         self::assertSame(Zend_Db_Adapter_Pdo_Mysql::class, $container->getResource()::class);
     }
 
-    #[Group('Mage_Dataflow')]
     #[DataProvider('provideRefusedAdapters')]
+    #[Group('Mage_Dataflow')]
     public function testOtherAdaptersAreRefused(string $class, string $adapterVar, string $adapter): void
     {
         $container = $this->createContainer($class, [$adapterVar => $adapter] + self::CONNECTION);
@@ -121,8 +121,8 @@ final class DbTest extends OpenMageTest
         $container->getResource();
     }
 
-    #[Group('Mage_Dataflow')]
     #[DataProvider('provideAllowedAdapters')]
+    #[Group('Mage_Dataflow')]
     public function testOnlyConnectionSettingsArePassed(
         string $class,
         string $adapterVar,
@@ -159,8 +159,8 @@ final class DbTest extends OpenMageTest
     /**
      * Pdo_Mysql puts the charset into a SET NAMES statement
      */
-    #[Group('Mage_Dataflow')]
     #[DataProvider('provideContainers')]
+    #[Group('Mage_Dataflow')]
     public function testCharsetMustBeAnIdentifier(string $class, string $adapterVar): void
     {
         $container = $this->createContainer($class, [

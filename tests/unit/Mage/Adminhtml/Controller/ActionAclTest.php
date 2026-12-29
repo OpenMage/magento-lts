@@ -68,8 +68,8 @@ final class ActionAclTest extends OpenMageTest
      * @param array<string, string>                          $params
      * @param string[]                                       $granted
      */
-    #[Group('Controller')]
     #[DataProvider('provideActionAclData')]
+    #[Group('Controller')]
     public function testActionAcl(string $controllerClass, string $action, array $params, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -82,8 +82,8 @@ final class ActionAclTest extends OpenMageTest
     /**
      * @param string[] $granted
      */
-    #[Group('Controller')]
     #[DataProvider('provideOrderCreateAclData')]
+    #[Group('Controller')]
     public function testOrderCreateAcl(string $action, bool $reordering, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -101,8 +101,8 @@ final class ActionAclTest extends OpenMageTest
      * @param array<string, string> $params
      * @param string[]              $granted
      */
-    #[Group('Controller')]
     #[DataProvider('provideOrderEditAclData')]
+    #[Group('Controller')]
     public function testOrderEditAcl(string $action, array $sessionData, array $params, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -119,8 +119,8 @@ final class ActionAclTest extends OpenMageTest
      * @param array<string, string> $params
      * @param string[]              $granted
      */
-    #[Group('Controller')]
     #[DataProvider('provideOrderCreateDuringEditAclData')]
+    #[Group('Controller')]
     public function testOrderCreateAclDuringEdit(string $action, array $sessionData, array $params, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -138,8 +138,8 @@ final class ActionAclTest extends OpenMageTest
      * @param array<string, string> $params
      * @param string[]              $granted
      */
-    #[Group('Controller')]
     #[DataProvider('provideOrderCreateDuringReorderAclData')]
+    #[Group('Controller')]
     public function testOrderCreateAclDuringReorder(string $action, array $sessionData, array $params, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -180,8 +180,8 @@ final class ActionAclTest extends OpenMageTest
      * @param array<string, string> $post
      * @param string[]              $granted
      */
-    #[Group('Controller')]
     #[DataProvider('provideDataflowGuiAclData')]
+    #[Group('Controller')]
     public function testDataflowGuiAcl(string $action, array $params, array $post, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -215,8 +215,8 @@ final class ActionAclTest extends OpenMageTest
      *
      * @param string[] $granted
      */
-    #[Group('Controller')]
     #[DataProvider('provideGlobalSearchAclData')]
+    #[Group('Controller')]
     public function testGlobalSearchAcl(string $module, array $granted, bool $expected): void
     {
         $this->loginWithRole(['global_search', ...$granted]);
@@ -234,8 +234,8 @@ final class ActionAclTest extends OpenMageTest
      * @param string[] $granted
      * @param string[] $expectedKeys
      */
-    #[Group('Controller')]
     #[DataProvider('provideInvoiceSaveOptionsData')]
+    #[Group('Controller')]
     public function testInvoiceSaveOptions(array $granted, array $expectedKeys): void
     {
         $this->loginWithRole($granted);
@@ -252,8 +252,8 @@ final class ActionAclTest extends OpenMageTest
      * @param array<int, int>      $statuses
      * @param string[]             $granted
      */
-    #[Group('Controller')]
     #[DataProvider('provideTagAclData')]
+    #[Group('Controller')]
     public function testTagAcl(string $action, array $params, array $statuses, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -271,8 +271,8 @@ final class ActionAclTest extends OpenMageTest
      * @param array<int, int> $statuses
      * @param string[]        $granted
      */
-    #[Group('Controller')]
     #[DataProvider('provideTagPostedIdAclData')]
+    #[Group('Controller')]
     public function testTagPostedIdAcl(string $action, ?string $routeTagId, string $postedTagId, array $statuses, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);
@@ -299,8 +299,8 @@ final class ActionAclTest extends OpenMageTest
      * @param array<string, string> $post
      * @param string[]              $granted
      */
-    #[Group('Controller')]
     #[DataProvider('provideTaxClassAclData')]
+    #[Group('Controller')]
     public function testTaxClassSaveAcl(array $post, ?string $existingType, array $granted, bool $expected): void
     {
         $this->loginWithRole($granted);

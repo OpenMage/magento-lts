@@ -23,8 +23,8 @@ final class AvailablePathExtensionTest extends OpenMageTest
     /**
      * A protected extension before the final one is refused whatever its case (GHSA-4fxg-469f-r6fc)
      */
-    #[Group('Model')]
     #[DataProvider('provideProtectedDoubleExtensionPaths')]
+    #[Group('Model')]
     public function testRefusesProtectedInnerExtension(string $path): void
     {
         self::assertFalse($this->createValidator()->isValid($path));

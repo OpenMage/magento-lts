@@ -23,8 +23,8 @@ final class CustomerTest extends OpenMageTest
 {
     use CustomerTrait;
 
-    #[Group('Model')]
     #[DataProvider('loadByCustomerDataProvider')]
+    #[Group('Model')]
     public function testLoadByCustomer($input, int $expectedCustomerId): void
     {
         $mock = $this->getMockBuilder(Subject::class)
@@ -59,8 +59,8 @@ final class CustomerTest extends OpenMageTest
     /**
      * @param array<string, bool> $data
      */
-    #[Group('Model')]
     #[DataProvider('provideGetLoginAtTimestampData')]
+    #[Group('Model')]
     public function testGetLoginAtTimestamp(bool $expectedResult, array $data): void
     {
         $mock = $this->getMockWithCalledMethods(Subject::class, []);

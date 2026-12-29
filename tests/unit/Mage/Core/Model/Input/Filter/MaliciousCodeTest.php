@@ -27,8 +27,8 @@ final class MaliciousCodeTest extends OpenMageTest
      * which is what actually guarantees no event handler survives. GHSA-5656-5m7v-f3q9 reported
      * shapes that slip past the expressions alone, so lock in that the complete filter removes them.
      */
-    #[Group('Model')]
     #[DataProvider('provideEventHandlerPayloads')]
+    #[Group('Model')]
     public function testFilterRemovesEventHandlers(string $input): void
     {
         /** @var Subject $subject */

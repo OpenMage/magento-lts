@@ -64,8 +64,8 @@ final class LoggerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[Group('Model')]
     #[DataProvider('provideLogData')]
+    #[Group('Model')]
     public function testLog($message, $level, $file, $forceLog, $context): void
     {
         if (!in_array($file, ['php://stdout', 'php://stderr'], true)) {

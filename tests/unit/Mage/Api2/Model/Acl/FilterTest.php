@@ -53,8 +53,8 @@ final class FilterTest extends OpenMageTest
      * @param string[] $stored   attribute codes of the stored rule
      * @param string[] $expected
      */
-    #[Group('Model')]
     #[DataProvider('provideGetAllowedAttributesData')]
+    #[Group('Model')]
     public function testGetAllowedAttributes(bool $allAllowed, array $stored, array $expected): void
     {
         $helper = $this->createPartialMock(Mage_Api2_Helper_Data::class, ['isAllAttributesAllowed', 'getAllowedAttributes']);

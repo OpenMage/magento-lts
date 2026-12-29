@@ -32,8 +32,8 @@ final class ValidatorTest extends OpenMageTest
         self::$subject = Mage::getModel('core/url_validator');
     }
 
-    #[Group('Model')]
     #[DataProvider('provideUrl')]
+    #[Group('Model')]
     public function testIsValid(bool $expected, string $url): void
     {
         self::assertSame($expected, self::$subject->isValid($url));

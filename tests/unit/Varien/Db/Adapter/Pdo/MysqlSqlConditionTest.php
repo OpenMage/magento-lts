@@ -51,8 +51,8 @@ final class MysqlSqlConditionTest extends TestCase
     /**
      * @param array<string, mixed> $condition
      */
-    #[Group('Varien_Db')]
     #[DataProvider('providePlaceholderInValueData')]
+    #[Group('Varien_Db')]
     public function testValueContainingFieldNamePlaceholderStaysInsideItsLiteral(
         string $fieldName,
         array $condition,
@@ -94,8 +94,8 @@ final class MysqlSqlConditionTest extends TestCase
      *
      * @param array<mixed>|int|string $condition
      */
-    #[Group('Varien_Db')]
     #[DataProvider('provideUnchangedConditionData')]
+    #[Group('Varien_Db')]
     public function testConditionsWithoutPlaceholdersAreUnchanged(
         string $fieldName,
         array|int|string $condition,

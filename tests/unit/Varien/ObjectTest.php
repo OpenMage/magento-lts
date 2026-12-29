@@ -39,16 +39,16 @@ final class ObjectTest extends OpenMageTest
      * @param mixed           $setValue
      * @param null|int|string $index
      */
-    #[Group('Varien_Object')]
     #[DataProvider('provideGetDataData')]
+    #[Group('Varien_Object')]
     public function testGetData($expectedResult, $setKey, $setValue, ?string $key, $index = null): void
     {
         self::$subject->setData($setKey, $setValue);
         self::assertSame($expectedResult, self::$subject->getData($key, $index));
     }
 
-    #[Group('Varien_Object')]
     #[DataProvider('provideToStringData')]
+    #[Group('Varien_Object')]
     public function testToString(string $expectedResult, string $format): void
     {
         self::$subject->setString0('0');
@@ -134,8 +134,8 @@ final class ObjectTest extends OpenMageTest
      * @param array<string, mixed> $data
      * @param list<string>         $attributes
      */
-    #[Group('Varien_Object')]
     #[DataProvider('provideSerializeData')]
+    #[Group('Varien_Object')]
     public function testSerialize(string $expectedResult, array $data, array $attributes = []): void
     {
         self::$subject->setData($data);

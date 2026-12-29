@@ -33,8 +33,8 @@ final class UnserializeArrayTest extends OpenMageTest
         self::$subject = Mage::helper('core/unserializeArray');
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideUnserialize')]
+    #[Group('Helper')]
     public function testUnserialize(array|string $expectedTesult, ?string $string): void
     {
         try {

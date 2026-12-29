@@ -32,8 +32,8 @@ final class SalesTest extends OpenMageTest
         self::$subject = Mage::helper('adminhtml/sales');
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideDecodeGridSerializedInput')]
+    #[Group('Helper')]
     public function testEscapeHtmlWithLinks(string $expectedResult, string $data): void
     {
         self::assertSame($expectedResult, self::$subject->escapeHtmlWithLinks($data, ['a']));

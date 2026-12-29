@@ -33,8 +33,8 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('catalog');
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideSplitSku')]
+    #[Group('Helper')]
     public function testSplitSku(array $expectedResult, string $sku, int $length = 30): void
     {
         self::assertSame($expectedResult, self::$subject->splitSku($sku, $length));

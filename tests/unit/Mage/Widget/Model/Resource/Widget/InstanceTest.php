@@ -106,8 +106,8 @@ final class InstanceTest extends OpenMageTest
      * Unexpected layout updates are reported before they are deleted, with their links and widget page rows;
      * expected ones, the widget instances and their page groups are kept, and a second run removes nothing.
      */
-    #[Group('Model')]
     #[DataProvider('provideCleanupBatchData')]
+    #[Group('Model')]
     public function testDeleteUnexpectedLayoutUpdates(int $batchSize, bool $foreignKeyChecks): void
     {
         $declared   = $this->createInstance(self::DECLARED_TYPE);
@@ -260,8 +260,8 @@ final class InstanceTest extends OpenMageTest
      * instances of undeclared types, parameters that are not a serialized array (whatever else they unserialize to)
      * and clean instances are left alone, and a second run changes nothing.
      */
-    #[Group('Model')]
     #[DataProvider('provideParameterCleanupBatchData')]
+    #[Group('Model')]
     public function testRemoveUndeclaredInstanceParameters(int $batchSize): void
     {
         $dirtyParameters = ['page_size' => '5', 'customer_id' => '42', 'template' => 'reports/widget/viewed/content/viewed_list.phtml'];
@@ -310,8 +310,8 @@ final class InstanceTest extends OpenMageTest
      * Stored layout updates are rebuilt in place without undeclared parameters, and reported with their XML first;
      * their id, handle, links and widget page rows are kept, and a second run changes nothing.
      */
-    #[Group('Model')]
     #[DataProvider('provideParameterCleanupBatchData')]
+    #[Group('Model')]
     public function testRebuildLayoutUpdatesWithUndeclaredParameters(int $batchSize): void
     {
         $viewed = $this->createInstance(self::VIEWED_TYPE, ['page_size' => '5', 'customer_id' => '42']);
@@ -369,8 +369,8 @@ final class InstanceTest extends OpenMageTest
     /**
      * A layout update shared by several widget instances is checked for each of them, whatever the batch size.
      */
-    #[Group('Model')]
     #[DataProvider('provideParameterCleanupBatchData')]
+    #[Group('Model')]
     public function testSharedLayoutUpdatesAreCheckedForEveryOwner(int $batchSize): void
     {
         // In this order, so the owner that decides comes second for each shared layout update

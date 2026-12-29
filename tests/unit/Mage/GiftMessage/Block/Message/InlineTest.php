@@ -35,8 +35,8 @@ final class InlineTest extends OpenMageTest
     /**
      * GHSA-xprp-q2jp-9fcx: the default (a customer or address name) is escaped like a stored value
      */
-    #[Group('Block')]
     #[DataProvider('provideGetEscaped')]
+    #[Group('Block')]
     public function testGetEscaped(string $expected, ?string $value, string $default): void
     {
         self::assertSame($expected, self::$subject->getEscaped($value, $default));

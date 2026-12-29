@@ -52,8 +52,8 @@ final class AbstractTest extends OpenMageTest
         }
     }
 
-    #[Group('Model')]
     #[DataProvider('provideBool')]
+    #[Group('Model')]
     public function testGetConditions(bool $empty): void
     {
         if (!$empty) {
@@ -67,8 +67,8 @@ final class AbstractTest extends OpenMageTest
         }
     }
 
-    #[Group('Model')]
     #[DataProvider('provideBool')]
+    #[Group('Model')]
     public function testGetActions(bool $empty): void
     {
         if (!$empty) {
@@ -94,8 +94,8 @@ final class AbstractTest extends OpenMageTest
         self::assertInstanceOf(Subject::class, self::$subject->loadPost($data));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideValidateData')]
+    #[Group('Model')]
     public function testValidate(array|bool $expectedResul, ?array $data = null): void
     {
         $object = new Varien_Object($data);
@@ -106,8 +106,8 @@ final class AbstractTest extends OpenMageTest
         }
     }
 
-    #[Group('Model')]
     #[DataProvider('provideValidateData')]
+    #[Group('Model')]
     public function testValidateData(array|bool $expectedResul, ?array $data = null): void
     {
         if (PHP_VERSION_ID >= 80300 && version_compare(InstalledVersions::getPrettyVersion('shardj/zf1-future'), '1.24.2', '<=')) {
@@ -124,8 +124,8 @@ final class AbstractTest extends OpenMageTest
         self::assertIsBool(self::$subject->isDeleteable());
     }
 
-    #[Group('Model')]
     #[DataProvider('provideBool')]
+    #[Group('Model')]
     public function testSetIsDeleteable(bool $value): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setIsDeleteable($value));
@@ -137,8 +137,8 @@ final class AbstractTest extends OpenMageTest
         self::assertIsBool(self::$subject->isReadonly());
     }
 
-    #[Group('Model')]
     #[DataProvider('provideBool')]
+    #[Group('Model')]
     public function testSetIsReadonly(bool $value): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setIsReadonly($value));
@@ -154,22 +154,22 @@ final class AbstractTest extends OpenMageTest
         }
     }
 
-    #[IgnoreDeprecations]
     #[Group('Model')]
+    #[IgnoreDeprecations]
     public function testAsString(): void
     {
         self::assertSame('', self::$subject->asString());
     }
 
-    #[IgnoreDeprecations]
     #[Group('Model')]
+    #[IgnoreDeprecations]
     public function testAsHtml(): void
     {
         self::assertSame('', self::$subject->asHtml());
     }
 
-    #[IgnoreDeprecations]
     #[Group('Model')]
+    #[IgnoreDeprecations]
     public function testAsArray(): void
     {
         self::assertSame([], self::$subject->asArray());

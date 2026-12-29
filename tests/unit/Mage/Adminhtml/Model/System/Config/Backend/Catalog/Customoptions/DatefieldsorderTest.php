@@ -24,8 +24,8 @@ use ReflectionMethod;
  */
 final class DatefieldsorderTest extends OpenMageTest
 {
-    #[Group('Model')]
     #[DataProvider('provideValidValue')]
+    #[Group('Model')]
     public function testBeforeSaveAcceptsOrder(mixed $value, ?string $expected): void
     {
         $subject = new Subject();
@@ -44,8 +44,8 @@ final class DatefieldsorderTest extends OpenMageTest
         yield 'not posted' => [null, null];
     }
 
-    #[Group('Model')]
     #[DataProvider('provideInvalidValue')]
+    #[Group('Model')]
     public function testBeforeSaveRefusesOtherValues(mixed $value): void
     {
         $subject = new Subject();

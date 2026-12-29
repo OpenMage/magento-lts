@@ -26,8 +26,8 @@ final class HtmlEscapedStringTest extends OpenMageTest
     /**
      * @param array<int, string> $allowedTags
      */
-    #[Group('Model')]
     #[DataProvider('provideHtmlEscapedStringAsStringData')]
+    #[Group('Model')]
     public function testToSting(string $expectedResult, string $string, ?array $allowedTags): void
     {
         self::$subject = new Subject($string, $allowedTags);
@@ -37,8 +37,8 @@ final class HtmlEscapedStringTest extends OpenMageTest
     /**
      * @param array<int, string> $allowedTags
      */
-    #[Group('Model')]
     #[DataProvider('provideHtmlEscapedStringGetUnescapedValueData')]
+    #[Group('Model')]
     public function testGetUnescapedValue(string $expectedResult, string $string, ?array $allowedTags): void
     {
         self::$subject = new Subject($string, $allowedTags);

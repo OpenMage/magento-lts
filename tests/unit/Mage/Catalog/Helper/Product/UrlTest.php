@@ -54,9 +54,9 @@ final class UrlTest extends OpenMageTest
         self::assertCount(4, $result);
     }
 
-    #[IgnoreDeprecations]
     #[DataProvider('provideFormat')]
     #[Group('Helper')]
+    #[IgnoreDeprecations]
     public function testFormat(string $expectedResult, ?string $string): void
     {
         self::assertSame($expectedResult, self::$subject->format($string));

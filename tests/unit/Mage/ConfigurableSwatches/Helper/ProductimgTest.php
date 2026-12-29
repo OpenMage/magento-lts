@@ -71,8 +71,8 @@ final class ProductimgTest extends OpenMageTest
     /**
      * A product swatch whose gallery file leaves the product media directory is not resized
      */
-    #[Group('Helper')]
     #[DataProvider('provideResizeSwatchImageOutsideData')]
+    #[Group('Helper')]
     public function testResizeSwatchImageRefusesFileOutsideMediaDirectory(string $filename): void
     {
         $method = new ReflectionMethod(Subject::class, '_resizeSwatchImage');

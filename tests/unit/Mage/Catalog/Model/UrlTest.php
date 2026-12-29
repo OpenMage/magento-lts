@@ -47,15 +47,15 @@ final class UrlTest extends OpenMageTest
         self::assertInstanceOf(Varien_Object::class, self::$subject->getStoreRootCategory(1));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideIntOrNull')]
+    #[Group('Model')]
     public function testRefreshRewrites(?int $storeId): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->refreshRewrites($storeId));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideGeneratePathData')]
+    #[Group('Model')]
     public function testGeneratePath(
         string $expectedResult,
         string $type,
@@ -70,16 +70,16 @@ final class UrlTest extends OpenMageTest
         }
     }
 
-    #[Group('Model')]
     #[DataProvider('provideFormatUrlKey')]
+    #[Group('Model')]
     public function testFormatUrlKey(string $expectedResult, string $locale): void
     {
         self::$subject->setLocale($locale);
         self::assertSame($expectedResult, self::$subject->formatUrlKey($this->getTestString()));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideGetSluggerConfig')]
+    #[Group('Model')]
     public function testGetSluggerConfig(array $expectedResult, string $locale): void
     {
         $result = self::$subject->getSluggerConfig($locale);

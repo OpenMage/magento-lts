@@ -49,8 +49,8 @@ final class FormTest extends OpenMageTest
     /**
      * The Create Shipment option needs the Ship permission, unless the order ships with its invoice.
      */
-    #[Group('Block')]
     #[DataProvider('provideCanCreateShipmentData')]
+    #[Group('Block')]
     public function testCanCreateShipment(bool $mayShip, bool $forcedShipment, float $qtyToShip, bool $expected): void
     {
         $session = $this->createPartialMock(Mage_Admin_Model_Session::class, ['isAllowed']);

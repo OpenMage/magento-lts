@@ -45,8 +45,8 @@ final class FallbackTest extends OpenMageTest
      *
      * @param array<int, array<string, string>> $expected
      */
-    #[Group('Model')]
     #[DataProvider('provideGetFallbackSchemeData')]
+    #[Group('Model')]
     public function testGetFallbackScheme(array $expected, string $configuredTheme, string $package, string $theme): void
     {
         $this->getConfig()->setNode(self::ADMIN_THEME_PATH, $configuredTheme);

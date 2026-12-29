@@ -35,8 +35,8 @@ final class SaveTest extends OpenMageTest
      *
      * @param array<mixed> $posted
      */
-    #[Group('Model')]
     #[DataProvider('provideSaveAllData')]
+    #[Group('Model')]
     public function testSaveAll(string $method, array $posted, bool $expectSaved): void
     {
         $subject = $this->createPartialMock(Subject::class, ['_saveOne']);

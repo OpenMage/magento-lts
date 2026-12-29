@@ -62,8 +62,8 @@ final class DataTest extends OpenMageTest
         self::assertTrue(self::$subject->isResetPasswordLinkTokenHash($hash));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideIsResetPasswordLinkTokenHashData')]
+    #[Group('Helper')]
     public function testIsResetPasswordLinkTokenHash(bool $expected, mixed $value): void
     {
         self::assertSame($expected, self::$subject->isResetPasswordLinkTokenHash($value));

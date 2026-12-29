@@ -45,8 +45,8 @@ final class LayoutTest extends OpenMageTest
     /**
      * @param bool|class-string $expectedResult
      */
-    #[Group('Model')]
     #[DataProvider('provideCreateBlock')]
+    #[Group('Model')]
     public function testCreateBlock(bool|string $expectedResult, bool $willReturnBlock, string $type): void
     {
         $result = self::$subject->createBlock($type);
@@ -61,8 +61,8 @@ final class LayoutTest extends OpenMageTest
     /**
      * @param class-string $expectedResult
      */
-    #[Group('Model')]
     #[DataProvider('provideGetBlockSingleton')]
+    #[Group('Model')]
     public function testGetBlockSingleton(string $expectedResult, bool $isAbstractBlock, string $type): void
     {
         $result = self::$subject->getBlockSingleton($type);
@@ -122,8 +122,8 @@ final class LayoutTest extends OpenMageTest
      *
      * @param array<mixed> $expectedArgs
      */
-    #[Group('Model')]
     #[DataProvider('provideGenerateActionTranslate')]
+    #[Group('Model')]
     public function testGenerateActionTranslate(string $translate, string $arguments, array $expectedArgs): void
     {
         $helper = new class extends Mage_Core_Helper_Abstract {

@@ -49,8 +49,8 @@ final class GridTest extends OpenMageTest
      * The customer list is loaded and rendered only for admins with Create, wherever a
      * layout places the grid.
      */
-    #[Group('Block')]
     #[DataProvider('provideCreateAllowedData')]
+    #[Group('Block')]
     public function testCustomerListNeedsCreate(bool $createAllowed): void
     {
         $session = $this->createPartialMock(Mage_Admin_Model_Session::class, ['isAllowed']);

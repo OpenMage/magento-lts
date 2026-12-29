@@ -40,8 +40,8 @@ final class VariableTest extends OpenMageTest
      * @phpstan-param ValidateData $data
      * @throws Exception
      */
-    #[Group('Model')]
     #[DataProvider('provideValidateAdminVariableData')]
+    #[Group('Model')]
     public function testValidate(array|bool $expectedResult, array $data): void
     {
         self::$subject->setData($data);

@@ -32,15 +32,15 @@ final class ConfigTest extends OpenMageTest
         self::$subject = Mage::helper('adminhtml/config');
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetInputTypes')]
+    #[Group('Helper')]
     public function testGetInputTypes(array $expectedResult, ?string $inputType): void
     {
         self::assertSame($expectedResult, self::$subject->getInputTypes($inputType));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetBackendModelByInputType')]
+    #[Group('Helper')]
     public function testGetBackendModelByInputType(?string $expectedResult, string $inputType): void
     {
         self::assertSame($expectedResult, self::$subject->getBackendModelByInputType($inputType));

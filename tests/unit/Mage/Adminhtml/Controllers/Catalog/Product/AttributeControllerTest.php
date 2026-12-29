@@ -119,8 +119,8 @@ final class AttributeControllerTest extends OpenMageTest
     /**
      * A save URL without an attribute id creates an attribute, whatever attribute id the form posts
      */
-    #[Group('Controller')]
     #[DataProvider('provideNewAttributeId')]
+    #[Group('Controller')]
     public function testSaveNewAttributeIgnoresPostedId(string $routeId): void
     {
         $subject = $this->createSubject();
@@ -182,8 +182,8 @@ final class AttributeControllerTest extends OpenMageTest
     /**
      * An attribute created from the product editor joins only a group of a product attribute set
      */
-    #[Group('Controller')]
     #[DataProvider('provideAttributeGroup')]
+    #[Group('Controller')]
     public function testSaveChecksAttributeSetAndGroup(string $setId, string $groupId, bool $isAccepted): void
     {
         $subject = $this->createSubject();

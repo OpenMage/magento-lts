@@ -24,8 +24,8 @@ final class AbstractTest extends OpenMageTest
 {
     use AbstractTrait;
 
-    #[Group('Model')]
     #[DataProvider('provideAttributeToFieldData')]
+    #[Group('Model')]
     public function testAttributeToField(string $expected, mixed $attribute): void
     {
         self::assertSame($expected, $this->attributeToField($attribute));
@@ -34,8 +34,8 @@ final class AbstractTest extends OpenMageTest
     /**
      * The exception names what was given, so the caller can be found
      */
-    #[Group('Model')]
     #[DataProvider('provideAttributeToFieldExceptionData')]
+    #[Group('Model')]
     public function testAttributeToFieldException(string $expectedMessage, mixed $attribute): void
     {
         $this->expectException(Mage_Core_Exception::class);

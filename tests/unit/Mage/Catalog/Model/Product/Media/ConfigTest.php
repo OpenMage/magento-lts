@@ -46,8 +46,8 @@ final class ConfigTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[Group('Model')]
     #[DataProvider('provideIsValidFileData')]
+    #[Group('Model')]
     public function testIsValidFile(mixed $file, bool $expected): void
     {
         self::assertSame($expected, self::$subject->isValidFile($file));

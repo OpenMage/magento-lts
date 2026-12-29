@@ -48,8 +48,8 @@ final class PriceTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[Group('Model')]
     #[DataProvider('provideStoredSelections')]
+    #[Group('Model')]
     public function testSurchargeFollowsChildInCart(mixed $storedValue, float $expected): void
     {
         $product = $this->createCartProduct($storedValue);

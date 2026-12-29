@@ -34,8 +34,8 @@ final class TokenTest extends OpenMageTest
     /**
      * @param array<string, mixed> $data
      */
-    #[Group('Model')]
     #[DataProvider('validateDataProvider')]
+    #[Group('Model')]
     public function testValidate(bool|string $expected, array $data): void
     {
         self::$subject->setData($data);

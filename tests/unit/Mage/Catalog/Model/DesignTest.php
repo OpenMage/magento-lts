@@ -32,8 +32,8 @@ final class DesignTest extends OpenMageTest
      * @param class-string<Mage_Catalog_Model_Category|Mage_Catalog_Model_Product> $class
      * @param list<string>                                                         $expected
      */
-    #[Group('Model')]
     #[DataProvider('provideExtractSettingsLayoutUpdates')]
+    #[Group('Model')]
     public function testExtractSettingsValidatesStoredLayoutUpdate(string $class, array $expected, string $layoutUpdate): void
     {
         $object = $this->createPartialMock($class, ['getId']);

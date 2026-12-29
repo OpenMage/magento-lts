@@ -32,8 +32,8 @@ final class MapperTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    #[Group('Varien_Object')]
     #[DataProvider('provideAccumulateByMapData')]
+    #[Group('Varien_Object')]
     public function testAccumulateByMap($expectedResult, $source, $target, array $map, array $defaults = []): void
     {
         $result = self::$subject::accumulateByMap($source, $target, $map, $defaults);

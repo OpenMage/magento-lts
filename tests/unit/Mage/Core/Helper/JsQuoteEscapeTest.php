@@ -41,8 +41,8 @@ final class JsQuoteEscapeTest extends OpenMageTest
         self::$subject = Mage::helper('core');
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideJsQuoteEscapeData')]
+    #[Group('Helper')]
     public function testJsQuoteEscape(string $expected, string $data, string $quote): void
     {
         self::assertSame($expected, self::$subject->jsQuoteEscape($data, $quote));

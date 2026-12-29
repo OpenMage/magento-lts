@@ -47,8 +47,8 @@ final class ApiTest extends OpenMageTest
     /**
      * @param Closure(Subject): mixed $call
      */
-    #[Group('Model')]
     #[DataProvider('provideRefusedCallData')]
+    #[Group('Model')]
     public function testRefusedCall(Closure $call, string $expectedFault): void
     {
         $this->expectException(Mage_Api_Exception::class);
@@ -84,8 +84,8 @@ final class ApiTest extends OpenMageTest
     /**
      * A renamed group name keeps no tags and no quotes, so it cannot end an HTML attribute it is printed in.
      */
-    #[Group('Model')]
     #[DataProvider('provideGroupRenameData')]
+    #[Group('Model')]
     public function testGroupRename(string $name, string $expected): void
     {
         $group = $this->createPartialMock(Mage_Catalog_Model_Product_Attribute_Group::class, ['save']);

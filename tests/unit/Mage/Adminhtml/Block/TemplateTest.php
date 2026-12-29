@@ -40,8 +40,8 @@ final class TemplateTest extends OpenMageTest
         self::assertIsString(self::$subject->getFormKey());
     }
 
-    #[Group('Block')]
     #[DataProvider('provideIsModuleOutputEnabledData')]
+    #[Group('Block')]
     public function testIsModuleOutputEnabled(bool $expectedResult, ?string $moduleName): void
     {
         self::assertSame($expectedResult, self::$subject->isModuleOutputEnabled($moduleName));

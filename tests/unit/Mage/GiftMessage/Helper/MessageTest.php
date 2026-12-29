@@ -37,8 +37,8 @@ final class MessageTest extends OpenMageTest
     /**
      * @param 'address_item'|'config'|'item'|'items'|'order'|'order_item' $type Message type
      */
-    #[Group('Helper')]
     #[DataProvider('provideIsMessagesAvailable')]
+    #[Group('Helper')]
     public function testIsMessagesAvailable(string $type, Varien_Object $entity, null|bool|int|Mage_Core_Model_Store|string $store = null): void
     {
         self::assertIsBool(self::$subject->isMessagesAvailable($type, $entity, $store));

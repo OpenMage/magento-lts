@@ -29,8 +29,8 @@ final class InstructionsTemplateTest extends OpenMageTest
     /**
      * @param class-string<Mage_Payment_Block_Form_Banktransfer|Mage_Payment_Block_Form_Cashondelivery|Mage_Payment_Block_Info_Banktransfer> $blockClass
      */
-    #[Group('Block')]
     #[DataProvider('provideTemplate')]
+    #[Group('Block')]
     public function testInstructionsAreEscaped(string $blockClass, string $area, string $template): void
     {
         $block = $this->createPartialMock($blockClass, ['getInstructions', 'getMethod']);

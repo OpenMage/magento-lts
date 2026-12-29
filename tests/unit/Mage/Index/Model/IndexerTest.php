@@ -49,15 +49,15 @@ final class IndexerTest extends OpenMageTest
         self::assertIsArray(self::$subject->getErrors());
     }
 
-    #[IgnoreDeprecations]
     #[Group('Model')]
+    #[IgnoreDeprecations]
     public function testLockIndexer(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->lockIndexer());
     }
 
-    #[IgnoreDeprecations]
     #[Group('Model')]
+    #[IgnoreDeprecations]
     public function testUnlockIndexer(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->unlockIndexer());

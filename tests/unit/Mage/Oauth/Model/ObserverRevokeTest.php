@@ -31,8 +31,8 @@ final class ObserverRevokeTest extends OpenMageTest
      * @param null|array<string, mixed>                         $userData
      * @param class-string<Mage_Admin_Model_User|Varien_Object> $class
      */
-    #[Group('Model')]
     #[DataProvider('provideSavedObjects')]
+    #[Group('Model')]
     public function testRevokeTokensOfDeactivatedAdmin(bool $expectRevoke, ?array $userData, string $class = Mage_Admin_Model_User::class): void
     {
         $resource = $this->createMock(Mage_Oauth_Model_Resource_Token::class);

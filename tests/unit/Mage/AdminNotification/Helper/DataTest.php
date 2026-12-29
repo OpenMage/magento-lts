@@ -42,8 +42,8 @@ final class DataTest extends OpenMageTest
         self::assertIsInt(self::$subject->getUnreadNoticeCount(99));
     }
 
-    #[IgnoreDeprecations]
     #[Group('Helper')]
+    #[IgnoreDeprecations]
     public function testGetPopupObjectUrl(): void
     {
         self::assertSame('', self::$subject->getPopupObjectUrl());

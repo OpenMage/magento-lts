@@ -20,8 +20,8 @@ use OpenMage\Tests\Unit\OpenMageTest;
 
 final class NetworkTest extends OpenMageTest
 {
-    #[Group('Helper')]
     #[DataProvider('provideAddresses')]
+    #[Group('Helper')]
     public function testGetAddressClass(string $address, string $expected): void
     {
         self::assertSame($expected, $this->getSubject()->getAddressClass($address));
@@ -62,8 +62,8 @@ final class NetworkTest extends OpenMageTest
         self::assertSame(['::1'], $this->getSubject()->resolveHost('[::1]'));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideAcceptedHostNames')]
+    #[Group('Helper')]
     public function testNormalizeHostNameAcceptsAsciiNamesAndAddressLiterals(string $host, string $expected): void
     {
         self::assertSame($expected, $this->getSubject()->normalizeHostName($host));
@@ -87,8 +87,8 @@ final class NetworkTest extends OpenMageTest
     /**
      * Hosts that libcurl rewrites before it looks up a CURLOPT_RESOLVE pin are refused
      */
-    #[Group('Helper')]
     #[DataProvider('provideRefusedHostNames')]
+    #[Group('Helper')]
     public function testNormalizeHostNameRefusesHostsTheClientWouldRewrite(string $host): void
     {
         self::assertNull($this->getSubject()->normalizeHostName($host));

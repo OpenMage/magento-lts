@@ -45,8 +45,8 @@ final class ConfigurableTest extends OpenMageTest
 
     private MockObject&Subject $subject;
 
-    #[Group('Model')]
     #[DataProvider('provideMalformedValues')]
+    #[Group('Model')]
     public function testGetProductByAttributesRefusesMalformedValue(mixed $value): void
     {
         $product = $this->createConfigurableProduct();
@@ -55,8 +55,8 @@ final class ConfigurableTest extends OpenMageTest
         self::assertSame([], $this->filters, 'A malformed value must not reach the SQL filter');
     }
 
-    #[Group('Model')]
     #[DataProvider('providePlainValues')]
+    #[Group('Model')]
     public function testGetProductByAttributesFiltersByInteger(int|string $value): void
     {
         $product = $this->createConfigurableProduct();
@@ -66,8 +66,8 @@ final class ConfigurableTest extends OpenMageTest
         self::assertSame([[self::SIZE_ATTRIBUTE_ID, self::SIZE_XL]], $this->filters);
     }
 
-    #[Group('Model')]
     #[DataProvider('provideMalformedValues')]
+    #[Group('Model')]
     public function testPrepareForCartRefusesMalformedValue(mixed $value): void
     {
         $product = $this->createConfigurableProduct();

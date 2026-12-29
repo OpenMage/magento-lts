@@ -55,8 +55,8 @@ final class VendorWebAccessTest extends TestCase
         self::assertLessThan($frontController, $position);
     }
 
-    #[Group('Base')]
     #[DataProvider('provideHtaccessPaths')]
+    #[Group('Base')]
     public function testHtaccessRuleMatchesComposerDirectories(string $path, bool $expectedMatch): void
     {
         [, , $pattern] = $this->vendorRewriteRule();
@@ -79,8 +79,8 @@ final class VendorWebAccessTest extends TestCase
         yield 'vendor below another path' => ['catalog/vendor/view', false];
     }
 
-    #[Group('Base')]
     #[DataProvider('provideZendToolScripts')]
+    #[Group('Base')]
     public function testZendToolScriptsRefuseWebRequests(string $script, string $query): void
     {
         $binDir = $this->zendToolBinDir();

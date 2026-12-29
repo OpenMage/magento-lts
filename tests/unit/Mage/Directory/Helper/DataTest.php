@@ -47,8 +47,8 @@ final class DataTest extends OpenMageTest
         self::assertInstanceOf(Mage_Directory_Model_Resource_Country_Collection::class, self::$subject->getCountryCollection());
     }
 
-    #[IgnoreDeprecations]
     #[Group('Helper')]
+    #[IgnoreDeprecations]
     public function testGetRegionJsonByStore(): void
     {
         self::assertIsString(self::$subject->getRegionJson());
@@ -60,8 +60,8 @@ final class DataTest extends OpenMageTest
         self::assertSame(10, self::$subject->currencyConvert(10, 'USD'));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetCountriesWithOptionalZip')]
+    #[Group('Helper')]
     public function testGetCountriesWithOptionalZip(array|string $expectedResult, bool $asJson): void
     {
         self::assertSame($expectedResult, self::$subject->getCountriesWithOptionalZip($asJson));
@@ -73,8 +73,8 @@ final class DataTest extends OpenMageTest
         self::assertIsBool(self::$subject->isZipCodeOptional(''));
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideGetCountriesWithStatesRequired')]
+    #[Group('Helper')]
     public function testGetCountriesWithStatesRequired(array|string $expectedResult, bool $asJson): void
     {
         $result = self::$subject->getCountriesWithStatesRequired($asJson);

@@ -96,8 +96,8 @@ final class UserTest extends OpenMageTest
         self::assertInstanceOf(Mage_Admin_Model_Resource_User_Collection::class, self::$subject->getCollection());
     }
 
-    #[IgnoreDeprecations]
     #[Group('Model')]
+    #[IgnoreDeprecations]
     public function testSendNewPasswordEmail(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->sendNewPasswordEmail());
@@ -122,8 +122,8 @@ final class UserTest extends OpenMageTest
      * @phpstan-param AuthenticateData $data
      * @phpstan-param AuthenticateMethods $methods
      */
-    #[Group('Model')]
     #[DataProvider('provideAuthenticateData')]
+    #[Group('Model')]
     public function testAuthenticate(bool|string $expectedResult, array $data, array $methods): void
     {
         $defaultMethods = ['loadByUsername', 'save'];
@@ -168,8 +168,8 @@ final class UserTest extends OpenMageTest
      * @param bool|string[] $expectedResult
      * @phpstan-param ValidateData $data
      */
-    #[Group('Model')]
     #[DataProvider('provideValidateAdminUserData')]
+    #[Group('Model')]
     public function testValidate(array|bool $expectedResult, array $data): void
     {
         self::$subject->setData($data);
@@ -223,8 +223,8 @@ final class UserTest extends OpenMageTest
     /**
      * @param array<string, string> $data
      */
-    #[Group('Model')]
     #[DataProvider('provideIsResetPasswordLinkTokenExpiredData')]
+    #[Group('Model')]
     public function testIsResetPasswordLinkTokenExpired(bool $expectedResult, array $data): void
     {
         self::$subject->setData($data);

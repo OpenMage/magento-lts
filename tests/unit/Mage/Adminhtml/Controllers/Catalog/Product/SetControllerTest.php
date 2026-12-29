@@ -33,8 +33,8 @@ final class SetControllerTest extends OpenMageTest
 
     private const CATEGORY_TYPE = 3;
 
-    #[Group('Controller')]
     #[DataProvider('provideInitAttributeSetData')]
+    #[Group('Controller')]
     public function testInitAttributeSet(mixed $setId, ?int $entityTypeId, bool $expected): void
     {
         $subject = $this->createSubject([]);
@@ -68,8 +68,8 @@ final class SetControllerTest extends OpenMageTest
      * @param array<string, mixed>      $data
      * @param null|array<string, mixed> $expected null when the data is refused
      */
-    #[Group('Controller')]
     #[DataProvider('provideFilterAttributeSetData')]
+    #[Group('Controller')]
     public function testFilterAttributeSetData(array $data, ?array $expected): void
     {
         $subject = $this->createSubject([]);
@@ -118,8 +118,8 @@ final class SetControllerTest extends OpenMageTest
     /**
      * Neither the default set nor a set of another entity type is deleted.
      */
-    #[Group('Controller')]
     #[DataProvider('provideDeleteRefusedData')]
+    #[Group('Controller')]
     public function testDeleteRefused(int $entityTypeId): void
     {
         $attributeSet = $this->createPartialMock(Mage_Eav_Model_Entity_Attribute_Set::class, ['delete']);

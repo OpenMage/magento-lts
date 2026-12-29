@@ -35,8 +35,8 @@ final class LocaleTest extends OpenMageTest
     /**
      * @param float|int|string $value
      */
-    #[Group('Model')]
     #[DataProvider('provideGetNumberData')]
+    #[Group('Model')]
     public function testGetNumber(?float $expectedResult, $value): void
     {
         self::assertSame($expectedResult, self::$subject->getNumber($value));

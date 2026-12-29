@@ -81,8 +81,8 @@ final class ItemsTest extends OpenMageTest
     /**
      * The rendered items carry no form key, and their "Add to Cart" links lead to the shared wishlist page
      */
-    #[RunInSeparateProcess]
     #[Group('Block')]
+    #[RunInSeparateProcess]
     public function testRenderedItemsCarryNoFormKey(): void
     {
         $this->inSeparateProcess = true;

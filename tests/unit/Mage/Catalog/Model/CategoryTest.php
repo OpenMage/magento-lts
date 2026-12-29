@@ -84,7 +84,6 @@ final class CategoryTest extends OpenMageTest
     //        self::$subject->setLocale($locale);
     //        $this->assertSame($expectedResult, self::$subject->getCategoryIdUrl());
     //    }
-    #[Group('Model')]
     #[DataProvider('provideFormatUrlKey')]
     #[Group('Model')]
     public function testFormatUrlKey(string $expectedResult, string $locale): void

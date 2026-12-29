@@ -22,8 +22,8 @@ final class PurifierTest extends OpenMageTest
 {
     use PurifierTrait;
 
-    #[Group('Model')]
     #[DataProvider('provideGetAllowedAttributes')]
+    #[Group('Model')]
     public function testGetAllowedAttributes(?array $allowedAttributes): void
     {
         $subject = $this->getSubject([
@@ -33,8 +33,8 @@ final class PurifierTest extends OpenMageTest
         self::assertSame(gettype($allowedAttributes), gettype($subject->getAllowedAttributes()));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideGetAllowedElements')]
+    #[Group('Model')]
     public function testGetAllowedElements(?array $allowedElements): void
     {
         $subject = $this->getSubject([
@@ -44,8 +44,8 @@ final class PurifierTest extends OpenMageTest
         self::assertSame(gettype($allowedElements), gettype($subject->getAllowedElements()));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideGetAllowedClasses')]
+    #[Group('Model')]
     public function testGetAllowedClasses(?array $allowedClasses): void
     {
         $subject = $this->getSubject([
@@ -55,8 +55,8 @@ final class PurifierTest extends OpenMageTest
         self::assertSame(gettype($allowedClasses), gettype($subject->getAllowedClasses()));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideGetAllowedStyleProperties')]
+    #[Group('Model')]
     public function testGetAllowedStyleProperties(?array $allowedStyleProperties): void
     {
         $subject = $this->getSubject([
@@ -66,8 +66,8 @@ final class PurifierTest extends OpenMageTest
         self::assertSame(gettype($allowedStyleProperties), gettype($subject->getAllowedStyleProperties()));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideGetEscapeInvalidTags')]
+    #[Group('Model')]
     public function testGetEscapeInvalidTags($escapeInvalidTags): void
     {
         $subject = $this->getSubject([
@@ -77,8 +77,8 @@ final class PurifierTest extends OpenMageTest
         self::assertSame(gettype($escapeInvalidTags), gettype($subject->getEscapeInvalidTags()));
     }
 
-    #[Group('Model')]
     #[DataProvider('providePurify')]
+    #[Group('Model')]
     public function testPurify(string $expected, string $input, array $options = []): void
     {
         $subject = $this->getSubject($options);

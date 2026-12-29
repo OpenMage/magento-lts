@@ -28,8 +28,8 @@ final class IoTest extends OpenMageTest
     /**
      * The file name is read and written as it is, so it must stay below the path (GHSA-gc76-8qvx-h92g)
      */
-    #[Group('Model')]
     #[DataProvider('provideFileNamesOutsidePath')]
+    #[Group('Model')]
     public function testGetResourceRefusesFileNameOutsidePath(string $filename): void
     {
         $subject = $this->createSubject('var/export', $filename);

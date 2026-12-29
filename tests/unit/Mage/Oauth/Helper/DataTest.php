@@ -33,8 +33,8 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('oauth/data');
     }
 
-    #[Group('Helper')]
     #[DataProvider('isCallbackUrlWhitelistedDataProvider')]
+    #[Group('Helper')]
     public function testIsCallbackUrlWhitelisted(bool $expected, string $callbackUrl, string $registeredCallbackUrl): void
     {
         self::assertSame($expected, self::$subject->isCallbackUrlWhitelisted($callbackUrl, $registeredCallbackUrl));

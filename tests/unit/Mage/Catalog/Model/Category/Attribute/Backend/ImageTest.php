@@ -26,8 +26,8 @@ final class ImageTest extends OpenMageTest
 {
     use ImageTrait;
 
-    #[Group('Model')]
     #[DataProvider('provideFileNameData')]
+    #[Group('Model')]
     public function testIsValidFileName(mixed $value, bool $expected): void
     {
         self::assertSame($expected, $this->createSubject()->isValidFileName($value));

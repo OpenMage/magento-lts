@@ -49,8 +49,8 @@ final class ColumnTest extends OpenMageTest
      * The base renderer returns the raw value from getCopyableText(); the text
      * renderer returns it already escaped, so escaping must not double-encode.
      */
-    #[Group('Block')]
     #[DataProvider('provideGetRowFieldCopyableData')]
+    #[Group('Block')]
     public function testGetRowFieldCopyableEscapesAttribute(string $rendererType, string $value): void
     {
         $column = new Subject();

@@ -46,8 +46,8 @@ final class CheckoutTest extends OpenMageTest
      *
      * @param class-string<Subject> $class
      */
-    #[Group('Model')]
     #[DataProvider('provideNonExpressPaymentMethods')]
+    #[Group('Model')]
     public function testPlaceRefusesQuoteNotPaidWithThisExpressMethod(string $class, ?string $method): void
     {
         $quote = $this->createMock(Mage_Sales_Model_Quote::class);

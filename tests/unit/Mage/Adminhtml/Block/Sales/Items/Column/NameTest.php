@@ -34,8 +34,8 @@ final class NameTest extends OpenMageTest
     /**
      * @param array<string, string> $expectedResult
      */
-    #[Group('Block')]
     #[DataProvider('provideGetFormattedOptionData')]
+    #[Group('Block')]
     public function testGetFormattedOption(array $expectedResult, string $value): void
     {
         self::assertSame($expectedResult, self::$subject->getFormattedOption($value));

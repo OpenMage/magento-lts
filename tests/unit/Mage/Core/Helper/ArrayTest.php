@@ -32,8 +32,8 @@ final class ArrayTest extends OpenMageTest
         self::$subject = Mage::helper('core/array');
     }
 
-    #[Group('Helper')]
     #[DataProvider('provideMergeRecursiveWithoutOverwriteNumKeysData')]
+    #[Group('Helper')]
     public function testMergeRecursiveWithoutOverwriteNumKeys(array $expectedResult, array $baseArray, array $mergeArray): void
     {
         self::assertSame($expectedResult, self::$subject->mergeRecursiveWithoutOverwriteNumKeys($baseArray, $mergeArray));

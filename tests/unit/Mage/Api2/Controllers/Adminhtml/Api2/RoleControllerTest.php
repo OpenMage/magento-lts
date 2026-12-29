@@ -29,8 +29,8 @@ final class RoleControllerTest extends OpenMageTest
      * @param array<string, array<string, int>> $postResources
      * @param array<string, array<string, int>> $expected
      */
-    #[Group('Controller')]
     #[DataProvider('provideFilterPostResourcesData')]
+    #[Group('Controller')]
     public function testFilterPostResources(string $configNodeName, array $postResources, array $expected): void
     {
         $subject = (new ReflectionClass(Subject::class))->newInstanceWithoutConstructor();

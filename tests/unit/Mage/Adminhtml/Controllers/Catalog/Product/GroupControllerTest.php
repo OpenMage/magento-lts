@@ -40,8 +40,8 @@ final class GroupControllerTest extends OpenMageTest
     /**
      * @param null|string $expectedName name saved, null when the group is refused
      */
-    #[Group('Controller')]
     #[DataProvider('provideSaveData')]
+    #[Group('Controller')]
     public function testSave(string $setId, string $name, ?string $expectedName): void
     {
         $group = $this->createPartialMock(Mage_Eav_Model_Entity_Attribute_Group::class, ['itemExists', 'save']);

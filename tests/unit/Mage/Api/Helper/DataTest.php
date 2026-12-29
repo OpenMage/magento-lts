@@ -103,15 +103,15 @@ final class DataTest extends OpenMageTest
      * @param null|array<string, string> $fieldsMap
      * @param array<int|string, mixed>   $expected
      */
-    #[Group('Mage_Api')]
     #[DataProvider('provideParseFiltersAcceptsData')]
+    #[Group('Mage_Api')]
     public function testParseFiltersAcceptsPlainColumnNames(mixed $filters, ?array $fieldsMap, array $expected): void
     {
         self::assertSame($expected, self::$subject->parseFilters($filters, $fieldsMap));
     }
 
-    #[Group('Mage_Api')]
     #[DataProvider('provideParseFiltersRefusesData')]
+    #[Group('Mage_Api')]
     public function testParseFiltersRefusesKeysThatAreNotColumnNames(mixed $filters): void
     {
         try {

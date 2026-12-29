@@ -29,8 +29,8 @@ final class TemplateTest extends OpenMageTest
     /**
      * @param list<array{path: string}> $expected
      */
-    #[Group('Mage_Adminhtml')]
     #[DataProvider('provideSystemConfigPathsWhereUsedAsDefaultData')]
+    #[Group('Mage_Adminhtml')]
     public function testGetSystemConfigPathsWhereUsedAsDefault(mixed $origTemplateCode, array $expected): void
     {
         /** @var Subject $subject */
@@ -40,8 +40,8 @@ final class TemplateTest extends OpenMageTest
         self::assertSame($expected, $subject->getSystemConfigPathsWhereUsedAsDefault());
     }
 
-    #[Group('Mage_Adminhtml')]
     #[DataProvider('provideIsDefaultTemplateCodeData')]
+    #[Group('Mage_Adminhtml')]
     public function testIsDefaultTemplateCode(mixed $templateCode, bool $expected): void
     {
         /** @var Subject $subject */

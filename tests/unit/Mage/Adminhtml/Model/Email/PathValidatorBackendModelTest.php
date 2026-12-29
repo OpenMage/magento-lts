@@ -25,8 +25,8 @@ use Varien_Simplexml_Element;
  */
 final class PathValidatorBackendModelTest extends OpenMageTest
 {
-    #[Group('Model')]
     #[DataProvider('provideEncryptedPaths')]
+    #[Group('Model')]
     public function testEncryptedPathsAreBlocked(string $path): void
     {
         self::assertTrue($this->createSubject()->isValid($path));
@@ -45,8 +45,8 @@ final class PathValidatorBackendModelTest extends OpenMageTest
         yield 'core encrypted field is still found' => ['paypal/wpp/api_password'];
     }
 
-    #[Group('Model')]
     #[DataProvider('provideUnencryptedPaths')]
+    #[Group('Model')]
     public function testUnencryptedPathsAreAllowed(string $path): void
     {
         self::assertFalse($this->createSubject()->isValid($path));

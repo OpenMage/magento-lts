@@ -50,8 +50,8 @@ final class InstanceTest extends OpenMageTest
         parent::tearDown();
     }
 
-    #[Group('Model')]
     #[DataProvider('provideUndeclaredTypeData')]
+    #[Group('Model')]
     public function testUndeclaredTypeIsRejected(string $type): void
     {
         $subject = $this->createSubject($type);
@@ -100,8 +100,8 @@ final class InstanceTest extends OpenMageTest
         self::assertTrue($this->createSubject('cms-widget_page_link')->isTypeDeclared());
     }
 
-    #[Group('Model')]
     #[DataProvider('provideInvalidPageGroupData')]
+    #[Group('Model')]
     public function testInvalidPageGroupIsRejected(string $pageGroup, mixed $pageGroupData, string $message): void
     {
         $subject = $this->createSubject(self::DECLARED_TYPE);
@@ -153,8 +153,8 @@ final class InstanceTest extends OpenMageTest
         $subject->generateLayoutUpdateXml('content"');
     }
 
-    #[Group('Model')]
     #[DataProvider('provideStoredLayoutUpdateXmlData')]
+    #[Group('Model')]
     public function testIsGeneratedLayoutUpdateXml(string $type, string $xml, bool $expected): void
     {
         self::assertSame($expected, $this->createSubject($type)->isGeneratedLayoutUpdateXml($xml));
@@ -175,8 +175,8 @@ final class InstanceTest extends OpenMageTest
     /**
      * Parameter values are escaped as XML, so what the generator writes is well-formed, recognised, and gives the block the value back.
      */
-    #[Group('Model')]
     #[DataProvider('provideWidgetParameterValueData')]
+    #[Group('Model')]
     public function testGeneratedLayoutUpdateXmlRoundTrips(string $value, string $expected): void
     {
         $subject = $this->createSubject(self::DECLARED_TYPE);
@@ -191,8 +191,8 @@ final class InstanceTest extends OpenMageTest
         self::assertSame(self::DECLARED_TYPE, $subject->getGeneratedLayoutUpdateBlockType($xml));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideLayoutUpdateRemovalReasonData')]
+    #[Group('Model')]
     public function testGetLayoutUpdateRemovalReason(string $type, string $xml, ?string $expected): void
     {
         self::assertSame($expected, $this->createSubject($type)->getLayoutUpdateRemovalReason($xml));
@@ -272,8 +272,8 @@ final class InstanceTest extends OpenMageTest
         self::assertSame($data, $subject->validatePageGroup(['page_group' => 'all_pages', 'all_pages' => $data]));
     }
 
-    #[Group('Model')]
     #[DataProvider('provideEntityIdsData')]
+    #[Group('Model')]
     public function testNormalizeEntityIds(mixed $entities, ?string $expected): void
     {
         self::assertSame($expected, $this->createSubject(self::DECLARED_TYPE)->normalizeEntityIds($entities));
@@ -302,8 +302,8 @@ final class InstanceTest extends OpenMageTest
         yield 'null' => [null, null];
     }
 
-    #[Group('Model')]
     #[DataProvider('provideInvalidEntitiesData')]
+    #[Group('Model')]
     public function testSpecificPageGroupWithInvalidEntitiesIsRejected(mixed $entities): void
     {
         $subject = $this->createSubject(self::DECLARED_TYPE);
@@ -364,8 +364,8 @@ final class InstanceTest extends OpenMageTest
      * @param array<string, mixed> $parameters
      * @param array<string, mixed> $expected
      */
-    #[Group('Model')]
     #[DataProvider('provideUndeclaredParameterData')]
+    #[Group('Model')]
     public function testFilterWidgetParameters(string $type, array $parameters, array $expected): void
     {
         self::assertSame($expected, $this->createSubject($type)->filterWidgetParameters($parameters));
@@ -377,8 +377,8 @@ final class InstanceTest extends OpenMageTest
      * @param array<string, mixed> $parameters
      * @param array<string, mixed> $expected
      */
-    #[Group('Model')]
     #[DataProvider('provideUndeclaredParameterData')]
+    #[Group('Model')]
     public function testGenerateLayoutUpdateXmlSetsOnlyDeclaredParameters(string $type, array $parameters, array $expected): void
     {
         $subject = $this->createSubject($type);
@@ -399,8 +399,8 @@ final class InstanceTest extends OpenMageTest
      * Saving drops undeclared parameters, whether they were just posted or stored by an older release, and logs their names once,
      * even when logging is off (as it is by default).
      */
-    #[Group('Model')]
     #[DataProvider('provideStoredParametersData')]
+    #[Group('Model')]
     public function testBeforeSaveDropsUndeclaredParameters(bool $serialized): void
     {
         $messages = $this->collectLogMessages();
@@ -425,8 +425,8 @@ final class InstanceTest extends OpenMageTest
      * Stored parameters that are not a serialized array give the widget no parameters, and saving the instance writes them
      * back as they are, for review, instead of replacing them or failing; that is logged even when logging is off.
      */
-    #[Group('Model')]
     #[DataProvider('provideUnreadableWidgetParametersData')]
+    #[Group('Model')]
     public function testUnreadableStoredParametersAreKept(string $stored): void
     {
         $messages = $this->collectLogMessages();

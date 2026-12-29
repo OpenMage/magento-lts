@@ -32,9 +32,9 @@ final class AppTest extends OpenMageTest
         self::$subject = Mage::app();
     }
 
-    #[Group('Model')]
     #[DataProvider('provideGetStoreConfigData')]
     #[DataProvider('provideGetStoreData')]
+    #[Group('Model')]
     public function testGetStore(null|bool|int|Mage_Core_Model_Store|string $id): void
     {
         try {
@@ -44,9 +44,9 @@ final class AppTest extends OpenMageTest
         }
     }
 
-    #[Group('Model')]
     #[DataProvider('provideGetStoreConfigData')]
     #[DataProvider('provideGetWebsiteData')]
+    #[Group('Model')]
     public function testGetWebsite(null|bool|int|Mage_Core_Model_Website|string $id): void
     {
         try {
@@ -56,9 +56,9 @@ final class AppTest extends OpenMageTest
         }
     }
 
-    #[Group('Model')]
     #[DataProvider('provideGetStoreConfigData')]
     #[DataProvider('provideGetGroupData')]
+    #[Group('Model')]
     public function testGetGroup(null|bool|int|Mage_Core_Model_Store_Group|string $id): void
     {
         try {

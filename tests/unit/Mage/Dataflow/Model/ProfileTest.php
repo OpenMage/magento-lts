@@ -33,8 +33,8 @@ final class ProfileTest extends OpenMageTest
      * @param array<string, string> $expectedVars var name => value of the first such var
      * @param array<string, string> $expectedMaps map name => mapped field
      */
-    #[Group('Model')]
     #[DataProvider('provideParseGuiDataData')]
+    #[Group('Model')]
     public function testParseGuiDataEscapesWizardValues(array $profileData, int $expectedActions, array $expectedVars, array $expectedMaps): void
     {
         /** @var Subject $subject */
@@ -63,8 +63,8 @@ final class ProfileTest extends OpenMageTest
     /**
      * @param array<string, mixed> $profileData
      */
-    #[Group('Model')]
     #[DataProvider('provideParseGuiDataInvalidData')]
+    #[Group('Model')]
     public function testParseGuiDataRejectsValuesTheWizardDoesNotOffer(array $profileData): void
     {
         /** @var Subject $subject */

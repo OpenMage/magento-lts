@@ -32,8 +32,8 @@ final class PurifierTest extends OpenMageTest
         self::$subject = Mage::helper('core/purifier');
     }
 
-    #[Group('Helper')]
     #[DataProvider('providePurify')]
+    #[Group('Helper')]
     public function testPurify(array|string $expectedResult, array|string $content): void
     {
         self::assertSame($expectedResult, self::$subject->purify($content));
