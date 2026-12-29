@@ -270,20 +270,30 @@ class Mage_Checkout_Block_Cart_Shipping extends Mage_Checkout_Block_Cart_Abstrac
     /**
      * Return 'Estimate Shipping and Tax' form action url
      *
+     * It carries the session form key, which the cart controller requires.
+     *
      * @return string
      */
     public function getFormActionUrl()
     {
-        return $this->getUrl('checkout/cart/estimatePost', ['_secure' => $this->_isSecure()]);
+        return $this->getUrl('checkout/cart/estimatePost', [
+            '_secure' => $this->_isSecure(),
+            Mage_Core_Model_Url::FORM_KEY => $this->getFormKey(),
+        ]);
     }
 
     /**
      * Return 'Update Estimate Shipping and Tax' form action url
      *
+     * It carries the session form key, which the cart controller requires.
+     *
      * @return string
      */
     public function getUpdateFormActionUrl()
     {
-        return $this->getUrl('checkout/cart/estimateUpdatePost', ['_secure' => $this->_isSecure()]);
+        return $this->getUrl('checkout/cart/estimateUpdatePost', [
+            '_secure' => $this->_isSecure(),
+            Mage_Core_Model_Url::FORM_KEY => $this->getFormKey(),
+        ]);
     }
 }

@@ -11,4 +11,15 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Traits\DataProvider\Mage\Core\Model\File\Validator;
 
-trait ImageTrait {}
+use Generator;
+
+trait ImageTrait
+{
+    public static function provideNotAnImage(): Generator
+    {
+        yield 'empty file' => [''];
+        yield 'two bytes' => ['ab'];
+        yield 'text' => ['not an image'];
+        yield 'php' => ['<?php echo "payload"; ?>'];
+    }
+}

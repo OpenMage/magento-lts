@@ -147,6 +147,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/GiftMessage/Block/Message/Inline.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|int|string|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Log/Model/Aggregation.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Subscriber.php',

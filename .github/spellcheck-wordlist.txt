@@ -36,6 +36,7 @@ HMAC
 HTTP
 HTTPS
 ImageMagick
+InnoDB
 IntelliSense
 jQuery
 JS
@@ -81,8 +82,10 @@ SKUs
 SMTP
 SSL
 Symfony
+syslog
 TinyMCE
 toc
+UDP
 URI
 un
 Varien

@@ -86,6 +86,9 @@ trait ModulesTrait
         ];
     }
 
+    /**
+     * @return array<int, string>
+     */
     public static function provideAllActiveModules(): array
     {
         $disabled   = static::$disabledModules;

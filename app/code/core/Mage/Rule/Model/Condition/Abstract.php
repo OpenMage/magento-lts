@@ -838,7 +838,8 @@ abstract class Mage_Rule_Model_Condition_Abstract extends Varien_Object implemen
     protected function _compareValues($validatedValue, $value, $strict = true)
     {
         if ($strict && is_numeric($validatedValue) && is_numeric($value)) {
-            return $validatedValue === $value;
+            // The rule value is a string, the validated value often an int, a float or a DB decimal ('2.0000')
+            return (float) $validatedValue === (float) $value;
         }
 
         $validatedValue ??= '';

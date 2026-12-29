@@ -803,6 +803,9 @@
             <price>
                 <rounding_precision>2</rounding_precision>
             </price>
+            <configurable>
+                <allow_attribute_changes>0</allow_attribute_changes>
+            </configurable>
             <product_image>
                 <base_width>1800</base_width>
                 <small_width>210</small_width>

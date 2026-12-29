@@ -86,8 +86,8 @@ class Mage_Adminhtml_Block_Sales_Order_View_Info extends Mage_Adminhtml_Block_Sa
      * Find sort order for account data
      * Sort Order used as array key
      *
-     * @param  array<int, array<string, null|string|string[]>> $data
-     * @param  int                                             $sortOrder
+     * @param  array<int, array<string, null|array<null|string>|string>> $data
+     * @param  int                                                       $sortOrder
      * @return int
      */
     protected function _prepareAccountDataSortOrder(array $data, $sortOrder)
@@ -101,7 +101,7 @@ class Mage_Adminhtml_Block_Sales_Order_View_Info extends Mage_Adminhtml_Block_Sa
 
     /**
      * Return array of additional account data
-     * Value is option style array
+     * Value is option style array; both label and value are HTML-escaped
      *
      * @return array
      */
@@ -133,7 +133,7 @@ class Mage_Adminhtml_Block_Sales_Order_View_Info extends Mage_Adminhtml_Block_Sa
                 $sortOrder  = $attribute->getSortOrder() + $attribute->getIsUserDefined() ? 200 : 0;
                 $sortOrder  = $this->_prepareAccountDataSortOrder($accountData, $sortOrder);
                 $accountData[$sortOrder] = [
-                    'label' => $attribute->getFrontendLabel(),
+                    'label' => $this->escapeHtml($attribute->getFrontendLabel()),
                     'value' => $this->escapeHtml($value, ['br']),
                 ];
             }

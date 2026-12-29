@@ -11,23 +11,68 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\CatalogRule\Model;
 
-// use Mage;
-// use Mage_CatalogRule_Model_Rule as Subject;
-use Override;
+use Mage;
+use Mage_Core_Exception;
+use Mage_CatalogRule_Model_Rule as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\CatalogRule\Model\RuleTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionMethod;
+use Varien_Object;
 
 final class RuleTest extends OpenMageTest
 {
     use RuleTrait;
 
-    // private static Subject $subject;
-
-    #[Override]
-    public static function setUpBeforeClass(): void
+    /**
+     * @group Model
+     */
+    public function testGetActionOperators(): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = Mage::getModel('catalogrule/rule');
-        self::markTestSkipped('');
+        $subject = Mage::getModel('catalogrule/rule');
+        self::assertInstanceOf(Subject::class, $subject);
+
+        self::assertSame(['by_percent', 'by_fixed', 'to_percent', 'to_fixed'], array_keys($subject->getActionOperators()));
+    }
+
+    /**
+     * @param array<string, mixed>    $data
+     * @param array<int, string>|true $expected
+     *
+     * @group Model
+     */
+    #[DataProvider('provideValidateData')]
+    public function testValidateDataChecksThePriceActions(array $data, array|bool $expected): void
+    {
+        $subject = Mage::getModel('catalogrule/rule');
+        self::assertInstanceOf(Subject::class, $subject);
+
+        self::assertSame($expected, $subject->validateData(new Varien_Object($data)));
+    }
+
+    /**
+     * @param null|array<string, mixed> $stored
+     * @param array<string, mixed>      $data
+     *
+     * @group Model
+     */
+    #[DataProvider('provideBeforeSave')]
+    public function testBeforeSaveRefusesAnUnknownPriceAction(?array $stored, array $data, ?string $expectedError): void
+    {
+        $subject = Mage::getModel('catalogrule/rule');
+        self::assertInstanceOf(Subject::class, $subject);
+        if ($stored !== null) {
+            $subject->setData($stored)->setOrigData();
+        }
+
+        $subject->addData($data);
+
+        if ($expectedError !== null) {
+            $this->expectException(Mage_Core_Exception::class);
+            $this->expectExceptionMessage($expectedError);
+        }
+
+        $result = (new ReflectionMethod($subject, '_beforeSave'))->invoke($subject);
+        self::assertSame($subject, $result);
     }
 }

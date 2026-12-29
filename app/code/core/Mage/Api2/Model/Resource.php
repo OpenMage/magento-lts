@@ -1106,6 +1106,9 @@ abstract class Mage_Api2_Model_Resource
     /**
      * Retrieve current store according to request and API user type
      *
+     * Customers and guests read the catalog as the storefront shows it: a requested store must be an active
+     * store view, not the admin scope. Without a store parameter they get the default store view.
+     *
      * @return Mage_Core_Model_Store
      * @throws Exception
      */
@@ -1115,22 +1118,39 @@ abstract class Mage_Api2_Model_Resource
             return $this->_store;
         }
 
-        $store = $this->getRequest()->getParam('store');
+        $storeParam = $this->getRequest()->getParam('store');
         try {
+            if ($storeParam !== null && !is_string($storeParam) && !is_int($storeParam)) {
+                // a list of values instead of one store code or id
+                throw new Mage_Core_Model_Store_Exception('Invalid store requested.');
+            }
+
             if ($this->getUserType() != Mage_Api2_Model_Auth_User_Admin::USER_TYPE) {
-                // customer or guest role
-                $store = $store ? Mage::app()->getStore($store) : Mage::app()->getDefaultStoreView();
+                // customer or guest role; no store, an empty one or "0" means the default store view
+                if (in_array($storeParam, [null, '', '0', 0], true)) {
+                    $store = Mage::app()->getDefaultStoreView();
+                } else {
+                    $store = Mage::app()->getStore($storeParam);
+                    if ($store === null || $store->isAdmin() || (int) $store->getIsActive() !== 1) {
+                        throw new Mage_Core_Model_Store_Exception('Store is not available to this API user type.');
+                    }
+                }
             } else {
                 // admin role
-                $store ??= Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID;
-                $store = Mage::app()->getStore($store);
+                $store = Mage::app()->getStore($storeParam ?? Mage_Catalog_Model_Abstract::DEFAULT_STORE_ID);
             }
+
+            if ($store === null) {
+                // no default store view
+                throw new Mage_Core_Model_Store_Exception('Invalid store requested.');
+            }
+
+            $this->_store = $store;
         } catch (Mage_Core_Model_Store_Exception) {
-            // store does not exist
+            // store does not exist, or the API user type may not use it
             $this->_critical('Requested store is invalid', Mage_Api2_Model_Server::HTTP_BAD_REQUEST);
         }
 
-        $this->_store = $store;
-        return $store;
+        return $this->_store;
     }
 }

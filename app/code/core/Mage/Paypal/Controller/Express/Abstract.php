@@ -133,18 +133,66 @@ abstract class Mage_Paypal_Controller_Express_Abstract extends Mage_Core_Control
 
     /**
      * Return shipping options items for shipping address from request
+     *
+     * PayPal calls this URL from its servers, without the customer's session. A request is answered only
+     * while this method sends shipping options to PayPal, for an active quote, and with the signature that
+     * Mage_Paypal_Model_Express_Checkout::start() put in the URL for that quote. Otherwise the response is
+     * 403 with an empty body, and PayPal uses the shipping options it received when the checkout started.
      */
     public function shippingOptionsCallbackAction()
     {
         try {
-            $quoteId = $this->getRequest()->getParam('quote_id');
-            $this->_quote = Mage::getModel('sales/quote')->load($quoteId);
+            $quote = $this->getShippingOptionsCallbackQuote();
+            if (!$quote instanceof Mage_Sales_Model_Quote) {
+                $this->getResponse()->setHttpResponseCode(403);
+                return;
+            }
+
+            $this->_quote = $quote;
             $this->_initCheckout();
             $response = $this->_checkout->getShippingOptionsCallbackResponse($this->getRequest()->getParams());
             $this->getResponse()->setBody($response);
         } catch (Exception $exception) {
             Mage::logException($exception);
         }
+    }
+
+    /**
+     * Quote that a shipping options callback request may get shipping options for, null when the request must be
+     * refused
+     */
+    protected function getShippingOptionsCallbackQuote(): ?Mage_Sales_Model_Quote
+    {
+        $methodCode = (string) $this->_config->getMethodCode();
+        if (!$this->_config->isMethodActive($methodCode)
+            || !(bool) $this->_config->lineItemsEnabled
+            || !(bool) $this->_config->transferShippingOptions
+        ) {
+            return null;
+        }
+
+        $quoteId = filter_var($this->getRequest()->getParam('quote_id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $signature = $this->getRequest()->getParam(Mage_Paypal_Model_Express_Checkout::SHIPPING_OPTIONS_CALLBACK_SIGNATURE);
+        if ($quoteId === false
+            || !Mage_Paypal_Model_Express_Checkout::isValidShippingOptionsCallbackSignature($methodCode, $quoteId, $signature)
+        ) {
+            return null;
+        }
+
+        $quote = $this->loadShippingOptionsCallbackQuote($quoteId);
+        if ((int) $quote->getId() !== $quoteId || (int) $quote->getIsActive() !== 1) {
+            return null;
+        }
+
+        return $quote;
+    }
+
+    /**
+     * Load the active quote that a shipping options callback names
+     */
+    protected function loadShippingOptionsCallbackQuote(int $quoteId): Mage_Sales_Model_Quote
+    {
+        return Mage::getModel('sales/quote')->loadActive($quoteId);
     }
 
     /**

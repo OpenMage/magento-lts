@@ -219,6 +219,18 @@ class Mage_Core_Model_Website extends Mage_Core_Model_Abstract
     }
 
     /**
+     * Sets the internal configuration cache for this website
+     *
+     * @param  array<string, mixed> $data
+     * @return $this
+     */
+    public function setConfigCache(array $data)
+    {
+        $this->_configCache = $data;
+        return $this;
+    }
+
+    /**
      * Load group collection and set internal data
      *
      * @throws Mage_Core_Exception

@@ -322,7 +322,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between array<string|null>|string|null and string results in an error.',
+    'rawMessage' => 'Binary operation "." between array<string|null>|string|null and \'\'|non-falsy-string results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/catalog/category/edit/form.phtml',
 ];
@@ -337,7 +337,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/info.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between array<string|null>|string|null and string results in an error.',
+    'rawMessage' => 'Binary operation "." between array<string|null>|string|null and \'\'|non-falsy-string results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/info.phtml',
 ];

@@ -127,10 +127,10 @@ final class DefinitionCacheTest extends OpenMageTest
             }
 
             /**
-             * @param  string      $id
-             * @return array|false
+             * @param  string                                                    $id
+             * @return array{expire: int, tags: array<string>, mtime: int}|false
              */
-            public function getMetadatas($id)
+            public function getMetadatas($id): array|false
             {
                 $entry = $this->entries[$id] ?? false;
                 if ($entry === false) {

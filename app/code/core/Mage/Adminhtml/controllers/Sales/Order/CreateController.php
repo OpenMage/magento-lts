@@ -142,12 +142,7 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
          * Saving order data
          */
         if ($data = $this->getRequest()->getPost('order')) {
-            if (array_key_exists('comment', $data)
-                && array_key_exists('reserved_order_id', $data['comment'])
-            ) {
-                unset($data['comment']['reserved_order_id']);
-            }
-
+            // Takes only the fields of the order create form (the comment sets only the customer note)
             $this->_getOrderCreateModel()->importPostData($data);
         }
 
@@ -243,8 +238,9 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
             $this->_getOrderCreateModel()->moveQuoteItem($moveItemId, $moveTo);
         }
 
-        if ($paymentData = $this->getRequest()->getPost('payment')) {
-            $this->_getOrderCreateModel()->getQuote()->getPayment()->addData($paymentData);
+        $paymentData = $this->getRequest()->getPost('payment');
+        if (is_array($paymentData) && $paymentData !== []) {
+            $this->_getOrderCreateModel()->assignPaymentData($paymentData);
         }
 
         $eventData = [
@@ -257,8 +253,9 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
         $this->_getOrderCreateModel()
             ->saveQuote();
 
-        if ($paymentData = $this->getRequest()->getPost('payment')) {
-            $this->_getOrderCreateModel()->getQuote()->getPayment()->addData($paymentData);
+        // Saving the payment clears the card data it encrypts, which the card validation block still needs
+        if (is_array($paymentData) && $paymentData !== []) {
+            $this->_getOrderCreateModel()->assignPaymentData($paymentData);
         }
 
         /**
@@ -363,8 +360,8 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
 
     protected function _reloadQuote()
     {
-        $id = $this->_getQuote()->getId();
-        $this->_getQuote()->load($id);
+        // The session's quote, whatever id the failed request left on the quote object
+        $this->_getQuote()->load($this->_getSession()->getQuoteId());
         return $this;
     }
 
@@ -485,23 +482,12 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
     public function saveAction()
     {
         try {
-            $orderData = $this->getRequest()->getPost('order');
-            if (array_key_exists('reserved_order_id', $orderData['comment'])
-                && Mage::helper('adminhtml/sales')->hasTags($orderData['comment']['reserved_order_id'])
-            ) {
-                Mage::throwException($this->__('Invalid order data.'));
-            }
-
             $this->_processActionData('save');
             $paymentData = $this->getRequest()->getPost('payment');
-            if ($paymentData) {
-                $paymentData['checks'] = Mage_Payment_Model_Method_Abstract::CHECK_USE_INTERNAL
-                    | Mage_Payment_Model_Method_Abstract::CHECK_USE_FOR_COUNTRY
-                    | Mage_Payment_Model_Method_Abstract::CHECK_USE_FOR_CURRENCY
-                    | Mage_Payment_Model_Method_Abstract::CHECK_ORDER_TOTAL_MIN_MAX
-                    | Mage_Payment_Model_Method_Abstract::CHECK_ZERO_TOTAL;
+            if (is_array($paymentData) && $paymentData !== []) {
+                $paymentData['checks'] = Mage_Adminhtml_Model_Sales_Order_Create::PAYMENT_METHOD_CHECKS;
+                // importData() checks the method and assigns only the fields it accepts
                 $this->_getOrderCreateModel()->setPaymentData($paymentData);
-                $this->_getOrderCreateModel()->getQuote()->getPayment()->addData($paymentData);
             }
 
             $order = $this->_getOrderCreateModel()
@@ -623,7 +609,8 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
             }
 
             $quoteItem = Mage::getModel('sales/quote_item')->load($quoteItemId);
-            if (!$quoteItem->getId()) {
+            // The id comes from the request: only an item of the order being built, with the same message otherwise
+            if (!$quoteItem->getId() || !$this->isSessionQuoteItem($quoteItem)) {
                 Mage::throwException($this->__('Quote item is not loaded.'));
             }
 
@@ -678,6 +665,15 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
         $this->_initSession();
         $this->_processData();
         $this->_forward('index');
+    }
+
+    /**
+     * Whether a quote item is an item of the session's quote, the order being built
+     */
+    protected function isSessionQuoteItem(Mage_Sales_Model_Quote_Item $quoteItem): bool
+    {
+        $quoteId = (int) $this->_getSession()->getQuoteId();
+        return $quoteId > 0 && (int) $quoteItem->getQuoteId() === $quoteId;
     }
 
     /**

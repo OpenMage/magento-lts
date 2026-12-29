@@ -243,11 +243,11 @@ class Mage_Api2_Adminhtml_Api2_RoleController extends Mage_Adminhtml_Controller_
                 'api2/acl_global_rule_tree',
                 ['type' => Mage_Api2_Model_Acl_Global_Rule_Tree::TYPE_PRIVILEGE],
             );
-            $resources = $ruleTree->getPostResources();
+            $resources = $this->filterPostResources($ruleTree->getPostResources(), $role->getConfigNodeName());
             $id = $role->getId();
             foreach ($resources as $resourceId => $privileges) {
                 foreach ($privileges as $privilege => $allow) {
-                    if (!$allow) {
+                    if ($allow !== Mage_Api2_Model_Acl_Global_Rule_Permission::TYPE_ALLOW) {
                         continue;
                     }
 
@@ -269,6 +269,44 @@ class Mage_Api2_Adminhtml_Api2_RoleController extends Mage_Adminhtml_Controller_
         }
 
         $this->_redirect('*/*/edit', ['id' => $id]);
+    }
+
+    /**
+     * Keep only the privileges that the edit page offers the role
+     *
+     * The page offers each configured resource's privileges that api2.xml lists for the role's user type.
+     *
+     * @param  array<array-key, array<array-key, int>> $postResources      resource => privilege => permission, see
+     *                                                                     Mage_Api2_Model_Acl_Global_Rule_Tree::getPostResources()
+     * @param  string                                  $roleConfigNodeName see Mage_Api2_Model_Acl_Global_Role::getConfigNodeName()
+     * @return array<array-key, array<array-key, int>>
+     */
+    protected function filterPostResources(array $postResources, string $roleConfigNodeName): array
+    {
+        /** @var Mage_Api2_Model_Config $config */
+        $config = Mage::getModel('api2/config');
+        $resourceTypes = $config->getResourcesTypes();
+
+        $resources = [];
+        foreach ($postResources as $resourceId => $privileges) {
+            if (Mage_Api2_Model_Acl_Global_Rule::RESOURCE_ALL === $resourceId) {
+                $resources[$resourceId] = $privileges;
+                continue;
+            }
+
+            if (!in_array((string) $resourceId, $resourceTypes, true)) {
+                continue;
+            }
+
+            $offered = $config->getResourceUserPrivileges((string) $resourceId, $roleConfigNodeName);
+            foreach ($privileges as $privilege => $allow) {
+                if ((bool) ($offered[$privilege] ?? false)) {
+                    $resources[$resourceId][$privilege] = $allow;
+                }
+            }
+        }
+
+        return $resources;
     }
 
     /**

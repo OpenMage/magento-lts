@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OpenMage\Tests\Unit\Mage\Checkout\Controllers;
 
 use Iterator;
+use Mage;
 use Mage_Checkout_CartController as Subject;
 use Mage_Checkout_Model_Session;
 use Mage_Core_Controller_Request_Http;
@@ -47,6 +48,7 @@ final class CartControllerShippingMethodTest extends OpenMageTest
 
         $request = new Mage_Core_Controller_Request_Http();
         $request->setParam('estimate_method', $method);
+        $request->setParam('form_key', Mage::getSingleton('core/session')->getFormKey());
 
         $subject = $this->getMockWithCalledMethods(Subject::class, [
             '_getQuote' => $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, ['getShippingAddress' => $address]),

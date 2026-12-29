@@ -394,10 +394,15 @@ class Mage_Core_Model_Layout_Validator extends Mage_Core_Model_Validate_Abstract
     /**
      * Every value the layout generator could pass to a block method or a block factory
      *
-     * That is the text of every element and the value of every attribute, as written and, for the
-     * arguments an action lists in its "translate" attribute, as translated by the module the action
-     * names, the way Mage_Core_Model_Layout::_translateLayoutNode() translates them. Translations depend
-     * on the locale, so a stored update is validated again in the store's locale when it is applied.
+     * That is the text of every element and the value of every attribute, as written and, inside an
+     * element that has a "translate" attribute, also as translated by the module the element names.
+     * Mage_Core_Model_Layout::_translateLayoutNode() translates the action arguments that the paths in
+     * "translate" lead to, but every text and attribute value inside the element is translated here,
+     * whatever the paths say, so that no value the generator translates can escape the checks. The
+     * generator translates a value at most once, even when "translate" lists its path more than once, so
+     * one translation is checked here: a translation of a translation never reaches a block method. A
+     * translation that turns an unrelated argument into a refused value is refused as well. Translations
+     * depend on the locale, so a stored update is validated again in the store's locale when it is applied.
      *
      * @return list<string>
      */
@@ -412,26 +417,15 @@ class Mage_Core_Model_Layout_Validator extends Mage_Core_Model_Validate_Abstract
         $translatedNodes = $xml->xpath('//*[@translate]');
         foreach (is_array($translatedNodes) ? $translatedNodes : [] as $node) {
             $moduleName = isset($node['module']) ? (string) $node['module'] : 'core';
-            foreach (explode(' ', (string) $node['translate']) as $argumentPath) {
-                $argument = $node;
-                foreach (explode('.', $argumentPath) as $argumentName) {
-                    $child = null;
-                    foreach ($argument->children() as $childName => $childElement) {
-                        if ($childName === $argumentName) {
-                            $child = $childElement;
-                            break;
-                        }
-                    }
+            $texts = [];
+            $innerNodes = $node->xpath('.//* | .//@*');
+            foreach (is_array($innerNodes) ? $innerNodes : [] as $innerNode) {
+                $texts[(string) $innerNode] = true;
+            }
 
-                    if ($child === null) {
-                        continue 2;
-                    }
-
-                    $argument = $child;
-                }
-
+            foreach (array_keys($texts) as $text) {
                 try {
-                    $values[(string) Mage::helper($moduleName)->__((string) $argument)] = true;
+                    $values[(string) Mage::helper($moduleName)->__((string) $text)] = true;
                 } catch (Throwable) {
                     // the layout generator fails the same way before it calls the action
                 }

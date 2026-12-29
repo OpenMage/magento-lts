@@ -114,6 +114,7 @@
 "The attribute set name cannot be empty.","The attribute set name cannot be empty."
 "The attribute set name is not valid.","The attribute set name is not valid."
 "The entity type of an existing attribute cannot be changed.","The entity type of an existing attribute cannot be changed."
+"The swatch color must be a hexadecimal color such as #ff0000.","The swatch color must be a hexadecimal color such as #ff0000."
 "The value of attribute ""%s"" contains invalid data.","The value of attribute ""%s"" contains invalid data."
 "The value of attribute ""%s"" must be unique","The value of attribute ""%s"" must be unique"
 "The value of attribute ""%s"" must be unique.","The value of attribute ""%s"" must be unique."

@@ -164,13 +164,18 @@ class Mage_Review_ProductController extends Mage_Core_Controller_Front_Action
             $review = Mage::getModel('review/review')->setData($this->_cropReviewData($data));
             /** @var Mage_Review_Model_Review $review */
 
+            // A persistent shopping cart sets a customer ID without a login, so it must not make the review theirs
+            /** @var Mage_Customer_Model_Session $customerSession */
+            $customerSession = Mage::getSingleton('customer/session');
+            $customerId = $customerSession->getLoggedInCustomerId();
+
             $validate = $review->validate();
             if ($validate === true) {
                 try {
                     $review->setEntityId($review->getEntityIdByCode(Mage_Review_Model_Review::ENTITY_PRODUCT_CODE))
                         ->setEntityPkValue($product->getId())
                         ->setStatusId(Mage_Review_Model_Review::STATUS_PENDING)
-                        ->setCustomerId(Mage::getSingleton('customer/session')->getCustomerId())
+                        ->setCustomerId($customerId)
                         ->setStoreId(Mage::app()->getStore()->getId())
                         ->setStores([Mage::app()->getStore()->getId()])
                         ->save();
@@ -179,8 +184,8 @@ class Mage_Review_ProductController extends Mage_Core_Controller_Front_Action
                         Mage::getModel('rating/rating')
                         ->setRatingId($ratingId)
                         ->setReviewId($review->getId())
-                        ->setCustomerId(Mage::getSingleton('customer/session')->getCustomerId())
-                        ->addOptionVote($optionId, $product->getId());
+                        ->setCustomerId($customerId)
+                        ->addOptionVote($optionId, $product->getId(), $customerId);
                     }
 
                     $review->aggregate();

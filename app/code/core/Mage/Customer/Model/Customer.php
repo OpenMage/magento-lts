@@ -79,13 +79,13 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * @method $this                                            setRpCustomerId(string $value)
  * @method $this                                            setRpToken(string $value)
  * @method $this                                            setRpTokenCreatedAt(string $value)
- * @method setSendemailStoreId(string $value)
- * @method $this setStoreId(int $value)
- * @method $this setTaxClassId(bool $value)
- * @method $this setTotal(float $value)
- * @method $this setWebsiteId(int $value)
- * @method $this unsetDefaultBilling()
- * @method $this unsetDefaultShipping()
+ * @method $this                                            setSendemailStoreId(string $value)
+ * @method $this                                            setStoreId(int $value)
+ * @method $this                                            setTaxClassId(bool $value)
+ * @method $this                                            setTotal(float $value)
+ * @method $this                                            setWebsiteId(int $value)
+ * @method $this                                            unsetDefaultBilling()
+ * @method $this                                            unsetDefaultShipping()
  */
 class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
 {

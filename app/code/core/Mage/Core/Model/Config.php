@@ -317,7 +317,6 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
                     $this->_useCache = false;
                     $this->loadModules();
                     $this->loadDb();
-                    $this->loadEnv();
                     $this->saveCache();
                 }
             } finally {
@@ -451,7 +450,13 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     {
         $this->_allowCacheForInit = false;
         $this->_useCache = false;
-        return $this->init($options);
+        $this->init($options);
+
+        // The XML is reloaded from the database: apply the overrides again if the stores are already loaded.
+        Mage::unregister(Mage_Core_Helper_EnvironmentConfigLoader::REGISTRY_KEY);
+        $this->loadEnv();
+
+        return $this;
     }
 
     /**

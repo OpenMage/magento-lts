@@ -11,8 +11,9 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Block\Cart;
 
-// use Mage_Checkout_Block_Cart_Coupon as Subject;
-use Override;
+use Mage;
+use Mage_Checkout_Block_Cart_Coupon as Subject;
+use Mage_Core_Model_Session;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Checkout\Block\Cart\CouponTrait;
 
@@ -20,13 +21,35 @@ final class CouponTest extends OpenMageTest
 {
     use CouponTrait;
 
-    // private static Subject $subject;
+    private const FORM_KEY = 'TestFormKey123';
 
-    #[Override]
-    public static function setUpBeforeClass(): void
+    protected function setUp(): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = new Subject();
-        self::markTestSkipped('');
+        parent::setUp();
+
+        $coreSession = $this->createPartialMock(Mage_Core_Model_Session::class, ['getFormKey']);
+        $coreSession->method('getFormKey')->willReturn(self::FORM_KEY);
+        Mage::unregister('_singleton/core/session');
+        Mage::register('_singleton/core/session', $coreSession);
+    }
+
+    protected function tearDown(): void
+    {
+        Mage::unregister('_singleton/core/session');
+
+        parent::tearDown();
+    }
+
+    /**
+     * The discount code form URL carries the session form key, which the cart controller requires
+     *
+     * @group Block
+     */
+    public function testGetFormActionUrlCarriesFormKey(): void
+    {
+        $result = (new Subject())->getFormActionUrl();
+
+        self::assertStringContainsString('/checkout/cart/couponPost/', $result);
+        self::assertStringContainsString('/form_key/' . self::FORM_KEY . '/', $result);
     }
 }

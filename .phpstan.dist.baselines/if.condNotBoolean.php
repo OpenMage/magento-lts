@@ -2,6 +2,11 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in an if condition, string given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/Mage.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/Mage.php',
@@ -1272,11 +1277,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, Mage_Wishlist_Model_Wishlist given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array<string, mixed> given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
@@ -1293,7 +1293,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, int|string|null given.',
-    'count' => 8,
+    'count' => 5,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
 ];
 $ignoreErrors[] = [
@@ -1693,7 +1693,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, mixed given.',
-    'count' => 16,
+    'count' => 13,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/CreateController.php',
 ];
 $ignoreErrors[] = [
@@ -2647,11 +2647,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Product/View.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, int|null given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Api2/Product/Rest.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Api2/Product/Rest.php',
@@ -3103,7 +3098,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, mixed given.',
-    'count' => 3,
+    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Flat.php',
 ];
 $ignoreErrors[] = [
@@ -3398,7 +3393,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, mixed given.',
-    'count' => 2,
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer.php',
 ];
 $ignoreErrors[] = [
@@ -6312,11 +6307,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, mixed given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Ipn.php',
@@ -7997,11 +7987,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Model/Observer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Weee/Model/Observer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, int given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Model/Resource/Attribute/Backend/Weee/Tax.php',
@@ -8104,11 +8089,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, mixed given.',
     'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Widget/Instance.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, string given.',
-    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Widget/Instance.php',
 ];
 $ignoreErrors[] = [
@@ -8257,11 +8237,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/creditmemo/create/items/renderer.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/creditmemo/create/items/renderer.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, float given.',
     'count' => 4,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/creditmemo/create/items/renderer.phtml',
@@ -8277,11 +8252,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/creditmemo/view/items/renderer.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/creditmemo/view/items/renderer.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/creditmemo/view/items/renderer.phtml',
@@ -8289,11 +8259,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 5,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/invoice/create/items/renderer.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/invoice/create/items/renderer.phtml',
 ];
 $ignoreErrors[] = [
@@ -8312,11 +8277,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/invoice/view/items/renderer.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/invoice/view/items/renderer.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/invoice/view/items/renderer.phtml',
@@ -8324,11 +8284,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 5,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/order/view/items/renderer.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/sales/order/view/items/renderer.phtml',
 ];
 $ignoreErrors[] = [
@@ -8392,11 +8347,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/catalog/product/js.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, string given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/cms/browser/content/files.phtml',
@@ -8457,18 +8407,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/creditmemo/create/items/renderer/downloadable.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/creditmemo/create/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 2,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/creditmemo/view/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/creditmemo/view/items/renderer/downloadable.phtml',
 ];
 $ignoreErrors[] = [
@@ -8477,18 +8417,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/invoice/create/items/renderer/downloadable.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/invoice/create/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 2,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/invoice/view/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/invoice/view/items/renderer/downloadable.phtml',
 ];
 $ignoreErrors[] = [
@@ -8497,18 +8427,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/view/items/renderer/downloadable.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/sales/order/view/items/renderer/downloadable.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 2,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
 ];
 $ignoreErrors[] = [
@@ -8652,11 +8572,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/create/items/grid.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 18,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/create/items/grid.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/create/items/grid.phtml',
@@ -8697,18 +8612,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/creditmemo/create/items/renderer/configurable.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/creditmemo/create/items/renderer/configurable.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 4,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/creditmemo/create/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/creditmemo/create/items/renderer/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -8732,18 +8637,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/creditmemo/view/items/renderer/configurable.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/creditmemo/view/items/renderer/configurable.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 4,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/creditmemo/view/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/creditmemo/view/items/renderer/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -8762,18 +8657,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/invoice/create/items/renderer/configurable.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/invoice/create/items/renderer/configurable.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 4,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/invoice/create/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/invoice/create/items/renderer/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -8787,18 +8672,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/invoice/view/items/renderer/configurable.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/invoice/view/items/renderer/configurable.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 4,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/invoice/view/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/invoice/view/items/renderer/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -8859,11 +8734,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 4,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/items/renderer/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 12,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/items/renderer/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -8937,21 +8807,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/list/partof.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/price.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/option_tierprices.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/price.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, int<0, max> given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/options.phtml',
@@ -8962,18 +8817,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/email/order/items/creditmemo/default.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/email/order/items/creditmemo/default.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 3,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/email/order/items/invoice/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/email/order/items/invoice/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -8987,19 +8832,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/email/order/items/order/default.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/email/order/items/order/default.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/email/order/items/shipment/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/rss/catalog/product/price.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
@@ -9132,11 +8967,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/product/view/options.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 4,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/product/view/tierprices.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/product/widget/new/content/new_grid.phtml',
@@ -9224,11 +9054,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 2,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/cart/sidebar/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/cart/sidebar/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -9372,18 +9197,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 3,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
 ];
 $ignoreErrors[] = [
@@ -9394,11 +9209,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 3,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
 ];
 $ignoreErrors[] = [
@@ -9442,18 +9252,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/creditmemo/default.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/creditmemo/default.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 2,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/invoice/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/invoice/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -9469,11 +9269,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 3,
-    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -9832,18 +9627,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/email/order/items/creditmemo/default.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/email/order/items/creditmemo/default.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 3,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/email/order/items/invoice/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/email/order/items/invoice/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -9854,11 +9639,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 3,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/email/order/items/order/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/email/order/items/order/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -10002,11 +9782,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart/minicart/default.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart/minicart/default.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, int<0, max> given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart/minicart/items.phtml',
@@ -10029,11 +9804,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 2,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart/sidebar/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart/sidebar/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -10107,18 +9877,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 3,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
 ];
 $ignoreErrors[] = [
@@ -10129,11 +9889,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 3,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
 ];
 $ignoreErrors[] = [
@@ -10172,18 +9927,8 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/creditmemo/default.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/creditmemo/default.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 2,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/invoice/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/invoice/default.phtml',
 ];
 $ignoreErrors[] = [
@@ -10199,11 +9944,6 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an if condition, array given.',
     'count' => 3,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Only booleans are allowed in an if condition, bool|int given.',
-    'count' => 6,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
 ];
 $ignoreErrors[] = [

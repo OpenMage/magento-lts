@@ -91,7 +91,6 @@ final class Mage_Usa_Model_Observer_LogAddressVerification implements Mage_Core_
                     );
                 }
             }
-
         } catch (Exception $exception) {
             // Never block checkout due to verification errors
             Mage::logException($exception);

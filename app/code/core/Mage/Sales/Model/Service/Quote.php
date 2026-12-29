@@ -359,12 +359,42 @@ class Mage_Sales_Model_Service_Quote
     }
 
     /**
+     * Refuse the order if the quote does not reach the store's Minimum Order Amount
+     *
+     * The storefront checks the Minimum Order Amount when the cart and the checkout page load, but the cart can change
+     * afterwards, and an order can be placed without loading those pages (PayPal Express, posted checkout steps), so
+     * _validate() checks it again for every order it places. Not checked:
+     * - quotes in super mode: orders that an admin creates or edits may be below the minimum;
+     * - orders placed in the admin store, which includes the SOAP and XML-RPC API: the minimum is a storefront rule;
+     * - multishipping quotes: the multishipping checkout applies its own Minimum Order Amount rule.
+     *
+     * @throws Mage_Core_Exception with the configured error message, or a default one
+     */
+    public function validateMinimumOrderAmount(): static
+    {
+        $quote = $this->getQuote();
+        if ($quote->getIsSuperMode() || $quote->getIsMultiShipping() || Mage::app()->getStore()->isAdmin()) {
+            return $this;
+        }
+
+        if (!$quote->validateMinimumAmount()) {
+            /** @var Mage_Checkout_Helper_Data $helper */
+            $helper = Mage::helper('checkout');
+            Mage::throwException($helper->getMinimumAmountError($quote->getStoreId()));
+        }
+
+        return $this;
+    }
+
+    /**
      * Validate quote data before converting to order
      *
      * @return $this
      */
     protected function _validate()
     {
+        $this->validateMinimumOrderAmount();
+
         if (!$this->getQuote()->isVirtual()) {
             $address = $this->getQuote()->getShippingAddress();
             $addressValidation = $address->validate();
@@ -390,6 +420,40 @@ class Mage_Sales_Model_Service_Quote
 
         if (!($this->getQuote()->getPayment()->getMethod())) {
             Mage::throwException(Mage::helper('sales')->__('Please select a valid payment method.'));
+        }
+
+        $this->validatePaymentMethodTotal();
+
+        return $this;
+    }
+
+    /**
+     * Refuse the order if its payment method does not accept the order total
+     *
+     * The checkout checks the payment method's Minimum and Maximum Order Total, and that only the free method settles
+     * a zero total, when the method is chosen. The cart can change after that, and the order can be placed without
+     * choosing the method again, so _validate() and the multishipping checkout run the checks again. The quote must
+     * have a payment method.
+     *
+     * Quotes in super mode (admin order create and edit) are not checked here: the admin order create model checks
+     * the payment method itself.
+     *
+     * @throws Mage_Core_Exception               when the quote has no payment method
+     * @throws Mage_Payment_Model_Info_Exception
+     */
+    public function validatePaymentMethodTotal(): static
+    {
+        $quote = $this->getQuote();
+        if ($quote->getIsSuperMode()) {
+            return $this;
+        }
+
+        $method = $quote->getPayment()->getMethodInstance();
+        if (!$method->isApplicableToQuote(
+            $quote,
+            Mage_Payment_Model_Method_Abstract::CHECK_ORDER_TOTAL_MIN_MAX | Mage_Payment_Model_Method_Abstract::CHECK_ZERO_TOTAL,
+        )) {
+            throw new Mage_Payment_Model_Info_Exception(Mage::helper('sales')->__('The requested Payment Method is not available.'));
         }
 
         return $this;

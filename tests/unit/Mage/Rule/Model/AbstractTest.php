@@ -115,7 +115,6 @@ final class AbstractTest extends OpenMageTest
         } catch (Error $error) {
             self::assertSame(self::CALL_TO_A_MEMBER_FUNCTION_SET_RULE_ON_NULL, $error->getMessage());
         }
-
     }
 
     /**

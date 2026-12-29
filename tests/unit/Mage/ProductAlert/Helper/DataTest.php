@@ -11,23 +11,70 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\ProductAlert\Helper;
 
-// use Mage;
-// use Mage_ProductAlert_Helper_Data as Subject;
-use Override;
+use Mage;
+use Mage_Catalog_Model_Product;
+use Mage_Core_Model_Session;
+use Mage_ProductAlert_Helper_Data as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\ProductAlert\Helper\DataTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class DataTest extends OpenMageTest
 {
     use DataTrait;
 
-    // private static Subject $subject;
+    private const FORM_KEY = 'TestFormKey123';
 
-    #[Override]
-    public static function setUpBeforeClass(): void
+    protected function setUp(): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = Mage::helper('productalert/data');
-        self::markTestSkipped('');
+        parent::setUp();
+
+        $coreSession = $this->createPartialMock(Mage_Core_Model_Session::class, ['getFormKey']);
+        $coreSession->method('getFormKey')->willReturn(self::FORM_KEY);
+        Mage::unregister('_singleton/core/session');
+        Mage::register('_singleton/core/session', $coreSession);
+    }
+
+    protected function tearDown(): void
+    {
+        Mage::unregister('_singleton/core/session');
+
+        parent::tearDown();
+    }
+
+    /**
+     * The price and stock alert sign-up URLs carry the session form key, which the product alert controller requires
+     *
+     * @group Helper
+     */
+    #[DataProvider('provideAlertType')]
+    public function testGetSaveUrlCarriesFormKey(string $type): void
+    {
+        $product = $this->createProduct(42);
+        $subject = new Subject();
+        $subject->setProduct($product);
+
+        $result = $subject->getSaveUrl($type);
+
+        self::assertStringContainsString('/productalert/add/' . $type . '/', $result);
+        self::assertStringContainsString('/product_id/42/', $result);
+        self::assertStringContainsString('/form_key/' . self::FORM_KEY . '/', $result);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideAlertType(): iterable
+    {
+        yield 'price' => ['price'];
+        yield 'stock' => ['stock'];
+    }
+
+    private function createProduct(int $id): Mage_Catalog_Model_Product
+    {
+        $product = $this->createPartialMock(Mage_Catalog_Model_Product::class, ['getId']);
+        $product->method('getId')->willReturn($id);
+
+        return $product;
     }
 }

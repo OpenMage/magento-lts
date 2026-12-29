@@ -13,7 +13,7 @@
 ?>
 <?php
 $_filter = $this->getFilter();
-$_label = $this->stripTags($_filter->getLabel());
+$_label = $this->escapeHtml($this->stripTags($_filter->getLabel()));
 
 $_swatchInnerWidth = $this->getSwatchInnerWidth();
 $_swatchInnerHeight = $this->getSwatchInnerHeight();
@@ -38,7 +38,7 @@ $_swatchUrl = $this->getSwatchUrl();
     <span class="value" style="line-height: <?php echo $_lineHeight; ?>px;">
         <span class="swatch-link" style="height:<?php echo $_swatchOuterHeight ?>px; width:<?php echo $_swatchOuterWidth ?>px;">
             <span class="swatch-label" style="height:<?php echo $_swatchInnerHeight ?>px; width:<?php echo $_swatchInnerWidth ?>px; line-height:<?php echo $_swatchInnerHeight ?>px;">
-                <img src="<?php echo $_swatchUrl; ?>" alt="<?php echo $_label; ?>" title="<?php echo $_label ?>" width="<?php echo $_swatchInnerWidth ?>" height="<?php echo $_swatchInnerHeight ?>" />
+                <img src="<?php echo $this->escapeUrl($_swatchUrl) ?>" alt="<?php echo $_label; ?>" title="<?php echo $_label ?>" width="<?php echo $_swatchInnerWidth ?>" height="<?php echo $_swatchInnerHeight ?>" />
             </span>
         </span>
     </span>

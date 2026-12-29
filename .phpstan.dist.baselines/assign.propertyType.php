@@ -107,6 +107,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Widget/Link.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Catalog_Helper_Category_Url_Rewrite::$_connection (Varien_Db_Adapter_Interface) does not accept Varien_Db_Adapter_Interface|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Category/Url/Rewrite.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Catalog_Helper_Product_Url_Rewrite::$_connection (Varien_Db_Adapter_Interface) does not accept Varien_Db_Adapter_Interface|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Product/Url/Rewrite.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Catalog_Model_Convert_Adapter_Product::$_galleryBackendModel (Mage_Catalog_Model_Product_Attribute_Backend_Media) does not accept Mage_Eav_Model_Entity_Attribute_Backend_Abstract.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Product.php',
@@ -135,6 +145,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Catalog_Model_Product_Option::$_product (Mage_Catalog_Model_Product) does not accept Mage_Catalog_Model_Product|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Catalog_Model_Product_Url::$_store (Mage_Core_Model_Store) does not accept Mage_Core_Model_Store|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Url.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Catalog_Model_Resource_Category_Tree::$_storeId (int) does not accept int|null.',
@@ -167,9 +182,24 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Compare/Item/Collection.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_CatalogRule_Model_Action_Index_Refresh_Row::$_productId (int) does not accept int|string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Action/Index/Refresh/Row.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_CatalogRule_Model_Rule::$_config (Mage_Core_Model_Config) does not accept Mage_Core_Model_Config|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Rule.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_CatalogSearch_Helper_Data::$_engine (Mage_CatalogSearch_Model_Resource_Fulltext_Engine) does not accept object.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Helper/Data.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_CatalogSearch_Model_Resource_Query_Collection::$_storeId (int) does not accept int|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Query/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Checkout_Block_Total_Default::$_store (Mage_Core_Model_Store) does not accept Mage_Core_Model_Store|null.',
@@ -202,6 +232,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Action.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Core_Helper_Cookie::$_currentStore (Mage_Core_Model_Store) does not accept Mage_Core_Model_Store|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Cookie.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Core_Helper_Data::$_encryptor (Mage_Core_Model_Encryption) does not accept object.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Data.php',
@@ -225,6 +260,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Core_Model_App::$_currentStore (string) does not accept string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/App.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Core_Model_Domainpolicy::$_store (Mage_Core_Model_Store) does not accept Mage_Core_Model_Store|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Domainpolicy.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Core_Model_Factory::$_config (Mage_Core_Model_Config) does not accept Mage_Core_Model_Config|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Factory.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Core_Model_Layout_Update::$_packageLayout (SimpleXMLElement) does not accept SimpleXMLElement|false.',
@@ -287,9 +332,19 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Translate.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Core_Model_Url_Rewrite_Request::$_config (Mage_Core_Model_Config) does not accept Mage_Core_Model_Config|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Url/Rewrite/Request.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Customer_Model_Convert_Adapter_Customer::$_customerModel (Mage_Customer_Model_Customer|string|null) does not accept string|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Customer_Model_Entity_Address_Attribute_Source_Country::$_factory (Mage_Core_Model_Abstract) does not accept Mage_Core_Model_Factory.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Entity/Address/Attribute/Source/Country.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Dataflow_Model_Convert_Action_Abstract::$_container (Mage_Dataflow_Model_Convert_Container_Abstract) does not accept Mage_Dataflow_Model_Convert_Container_Interface.',
@@ -320,6 +375,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Eav_Model_Attribute_Data_Abstract::$_attribite (Mage_Eav_Model_Attribute) does not accept Mage_Eav_Model_Entity_Attribute_Abstract.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Attribute/Data/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Eav_Model_Config::$_defaultAttributes (array<array<array<false>>|array<array<Mage_Eav_Model_Entity_Attribute_Abstract>>>) does not accept non-empty-array<array<array<Mage_Eav_Model_Entity_Attribute_Abstract|false>>>.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Config.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Eav_Model_Config::$_isCacheEnabled (bool) does not accept array|false.',
@@ -412,6 +472,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Index/Model/Resource/Lock/Resource.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Log_Model_Visitor::$_config (Mage_Core_Model_Config) does not accept Mage_Core_Model_Config|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Log/Model/Visitor.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Page_Block_Html_Pager::$_frameEnd (int) does not accept float|int.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Page/Block/Html/Pager.php',
@@ -482,9 +547,19 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Rss/Block/Catalog/Abstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Rss_Model_Observer::$_factory (Mage_Core_Model_Abstract) does not accept Mage_Core_Model_Factory.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rss/Model/Observer.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Rule_Model_Resource_Rule_Collection_Abstract<T of Mage_Rule_Model_Abstract>::$_env (Mage_Rule_Model_Environment) does not accept Mage_Rule_Model_Environment|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Resource/Rule/Collection/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Rule_Model_Resource_Rule_Condition_SqlBuilder::$_adapter (Varien_Db_Adapter_Interface) does not accept Varien_Db_Adapter_Interface|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Resource/Rule/Condition/SqlBuilder.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Sales_Block_Order_Print_Shipment::$_shipmentsCollection (array|Mage_Sales_Model_Resource_Order_Shipment_Collection) does not accept list<mixed>|Mage_Sales_Model_Resource_Order_Shipment_Collection|false.',
@@ -507,6 +582,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Abstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Sales_Model_Quote_Address_Total_Collector::$_store (Mage_Core_Model_Store) does not accept Mage_Core_Model_Store|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Collector.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_factory (Mage_Catalog_Model_Factory|string) does not accept Mage_Catalog_Model_Factory|string|void.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Abstract.php',
@@ -517,7 +597,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Category.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_attributesCache (array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|void>) does not accept non-empty-array<array{entity_type_id?: mixed, attribute_id: int|string|null, table: string, is_global: bool, backend_type: mixed}|void>.',
+    'rawMessage' => 'Property Mage_Sitemap_Model_Resource_Catalog_Abstract::$_attributesCache (array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|void>) does not accept non-empty-array<array{attribute_id: int, backend_type: string, is_global: bool, table: string}|array{entity_type_id: mixed, attribute_id: int|string|null, table: string, is_global: bool, backend_type: mixed}|void>.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sitemap/Model/Resource/Catalog/Product.php',
 ];

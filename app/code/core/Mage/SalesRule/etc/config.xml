@@ -117,6 +117,22 @@
                     </salesrule>
                 </observers>
             </sales_convert_quote_to_order>
+            <sales_quote_collect_totals_before>
+                <observers>
+                    <salesrule>
+                        <class>salesrule/observer</class>
+                        <method>resetQuoteRuleValidation</method>
+                    </salesrule>
+                </observers>
+            </sales_quote_collect_totals_before>
+            <sales_quote_address_collect_totals_before>
+                <observers>
+                    <salesrule>
+                        <class>salesrule/observer</class>
+                        <method>resetAddressRuleValidation</method>
+                    </salesrule>
+                </observers>
+            </sales_quote_address_collect_totals_before>
         </events>
         <sales>
             <quote>

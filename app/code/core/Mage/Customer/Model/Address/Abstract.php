@@ -474,7 +474,9 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
         }
 
         $havingOptionalZip = Mage::helper('directory')->getCountriesWithOptionalZip();
-        if (!in_array($this->getCountryId(), $havingOptionalZip)
+        if (Mage_Core_Helper_Validate::hasBidiControl((string) $this->getPostcode())) {
+            $this->addError(Mage::helper('core')->__('Please enter a valid zip code.'));
+        } elseif (!in_array($this->getCountryId(), $havingOptionalZip)
             && $validator->validateNotEmpty($this->getPostcode())->count() > 0
         ) {
             $this->addError(Mage::helper('customer')->__('Please enter the zip/postal code.'));

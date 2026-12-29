@@ -28,7 +28,7 @@ final class UrlAuditTestFixture extends Mage_Downloadable_Model_Link_UrlAudit
     public function __construct(private readonly Mage_Downloadable_Helper_Download $helper) {}
 
     /**
-     * @param array{refused: array<string, string>, private: array<string, string>} $report
+     * @param array{refused: array<string, string>, private: array<string, string>, host_form?: array<string, string>} $report
      */
     public function notify(array $report): void
     {

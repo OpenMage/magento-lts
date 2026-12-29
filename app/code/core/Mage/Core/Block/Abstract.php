@@ -1271,6 +1271,17 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     }
 
     /**
+     * Escape a URL for a JavaScript string literal inside an HTML event handler attribute, e.g. onclick="setLocation('...')"
+     *
+     * @param string $quote the quote character that delimits the string literal
+     * @see Mage_Core_Helper_Abstract::escapeUrlForEventHandler()
+     */
+    public function escapeUrlForEventHandler(?string $url, string $quote = "'"): string
+    {
+        return $this->helper('core')->escapeUrlForEventHandler($url, $quote);
+    }
+
+    /**
      * Escape quotes inside html attributes
      * Use $addSlashes = false for escaping js that inside html attribute (onClick, onSubmit etc)
      *
@@ -1286,9 +1297,9 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
     /**
      * Escape quotes in java scripts
      *
-     * @param  mixed           $data
-     * @param  string          $quote
-     * @return string|string[]
+     * @param  mixed                                $data
+     * @param  string                               $quote
+     * @return ($data is array ? string[] : string)
      */
     public function jsQuoteEscape($data, $quote = "'")
     {
@@ -1483,8 +1494,8 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
         $cacheData = $this->_getApp()->loadCache($cacheKey);
         if ($cacheData) {
             return str_replace(
-                $this->_getSidPlaceholder($cacheKey),
-                $session->getSessionIdQueryParam() . '=' . $session->getEncryptedSessionId(),
+                [$this->_getSidPlaceholder($cacheKey), $this->_getFormKeyPlaceholder($cacheKey)],
+                [$session->getSessionIdQueryParam() . '=' . $session->getEncryptedSessionId(), $session->getFormKey()],
                 $cacheData,
             );
         }
@@ -1512,6 +1523,8 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
             $this->_getSidPlaceholder($cacheKey),
             $data,
         );
+        // The form key belongs to the visitor who rendered the block; cached HTML must not hand it to others
+        $data = str_replace($session->getFormKey(), $this->_getFormKeyPlaceholder($cacheKey), $data);
 
         $tags = $this->getCacheTags();
 
@@ -1548,6 +1561,19 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
         $cacheKey ??= $this->getCacheKey();
 
         return '<!--SID=' . $cacheKey . '-->';
+    }
+
+    /**
+     * Get form key placeholder for cache
+     *
+     * @param  null|string $cacheKey
+     * @return string
+     */
+    protected function _getFormKeyPlaceholder($cacheKey = null)
+    {
+        $cacheKey ??= $this->getCacheKey();
+
+        return '<!--FORM_KEY=' . $cacheKey . '-->';
     }
 
     /**

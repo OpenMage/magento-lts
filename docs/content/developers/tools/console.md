@@ -6,7 +6,8 @@ tags:
 # Command line (`bin/openmage`)
 
 OpenMage ships a command line tool built on [Symfony Console](https://symfony.com/doc/current/components/console.html).
-Its commands keep the names of [n98-magerun](n98-magerun.md), so deployment scripts can switch with few changes.
+Its first commands keep the names of [n98-magerun](n98-magerun.md), so deployment scripts can switch with few changes.
+The other ones are named as in `bin/magento` of Magento 2 when OpenMage has the same object; [Names in n98-magerun](#names-in-n98-magerun) gives the n98-magerun command of each.
 
 ## Usage
 
@@ -29,6 +30,7 @@ The script of the installed package, `vendor/openmage/magento-lts/bin/openmage`,
 Both expect the `vendor` directory in the project root; the `--root-dir` option sets the OpenMage root explicitly.
 
 `list` and `help` read the module configuration files only: they work without `app/etc/local.xml` and without database.
+The `maintenance:*` commands and `setup:config:generate` only read and write files: they also work without database.
 The other commands start the application.
 They need an installed OpenMage, with its `app/etc/local.xml`, and a reachable database; `sys:info` also runs before installation.
 
@@ -41,9 +43,25 @@ With a file cache backend, run them as the web server user, e.g. `sudo -u www-da
 |-------------------------------|-----------------------------------------------------------------------------|
 | `cache:clean [type...]`       | Clean the given cache types, or all of them, as "Refresh" does in the admin |
 | `cache:flush`                 | Flush the whole cache storage, as "Flush Cache Storage" does in the admin   |
+| `cache:list`                  | List the cache types with their status                                      |
+| `cache:enable [type...]`      | Enable the given cache types, or all of them                                |
+| `cache:disable [type...]`     | Disable and clean the given cache types, or all of them                     |
+| `media:cache:clean`           | Clean the product image, JavaScript/CSS and swatch caches of `media`        |
+| `setup:config:generate`       | Generate `app/etc/local.xml` with the database connection and the key       |
+| `setup:status`                | List the setup resources with their versions and pending updates            |
+| `setup:upgrade`               | Apply the pending install, upgrade and data scripts of the modules          |
+| `cron:run`                    | Run the scheduled cron jobs, as `cron.php` does                             |
+| `cron:list`                   | List the cron jobs with their schedule and model                            |
+| `cron:history`                | List the last entries of the cron schedule                                  |
+| `cron:job:run [code]`         | Run a cron job now, asks for it when none is given                          |
+| `log:clean`                   | Remove the visitor, customer and URL logs older than the configured days    |
+| `log:status`                  | List the log tables with their number of rows and their size                |
 | `index:list`                  | List the indexes with their status and last runtime                         |
 | `index:reindex [code...]`     | Reindex the given indexes, asks for them when none is given                 |
 | `index:reindex:all`           | Reindex all indexes                                                         |
+| `maintenance:enable`          | Enable the maintenance mode, optionally for all but the given IP addresses  |
+| `maintenance:disable`         | Disable the maintenance mode                                                |
+| `maintenance:status`          | Print whether the maintenance mode is enabled and the allowed IP addresses  |
 | `sys:info [key]`              | Print the version, the paths, the code pools and the entity counts          |
 | `admin:user:create`           | Create an admin user                                                        |
 | `config:get [path]`           | Print configuration values stored in the database                           |
@@ -59,6 +77,7 @@ An unknown store code is an error.
 ### Errors and exit codes
 
 A command that fails writes its error to the error output and exits with a non-zero code: 1 for the errors described on this page.
+`setup:status` exits with the code 2 when setup scripts are pending.
 The standard output only carries the result, so a script can capture it:
 
 ```bash
@@ -75,6 +94,106 @@ Requests that miss the configuration cache meanwhile wait for it instead of rebu
 ```bash
 bin/openmage cache:clean config layout
 bin/openmage cache:flush
+```
+
+`cache:list` prints the code, the label and the status of each cache type, and whether it is invalidated, i.e. waits for a refresh; `--format` accepts `table` (default), `json` or `csv`.
+`cache:enable` and `cache:disable` save the status of the given types, or of all types when none is given, as the mass actions of the admin cache management do.
+`cache:disable` also cleans the entries of the types.
+An unknown type is an error, and nothing is changed.
+
+```bash
+bin/openmage cache:list
+bin/openmage cache:disable block_html
+bin/openmage cache:enable
+```
+
+`media:cache:clean` removes the files that the store generates in the `media` directory, as the buttons of the admin cache management do: the resized product images, the merged JavaScript and CSS files, and the resized swatch images.
+`--images`, `--jscss` and `--swatches` clean one of them only, and can be combined.
+
+```bash
+bin/openmage media:cache:clean
+bin/openmage media:cache:clean --jscss
+```
+
+### Local configuration
+
+`setup:config:generate` writes `app/etc/local.xml` from `app/etc/local.xml.template`, with the values that the installer writes, e.g. to start a container from an image of an installed store:
+
+```bash
+bin/openmage setup:config:generate -n --db-host=db --db-name=shop --db-user=shop \
+    --db-password="$DB_PASSWORD" --key="$CRYPT_KEY"
+```
+
+`--db-host`, `--db-name`, `--db-user` and `--db-password` are asked for when missing, the password with hidden input; with `--no-interaction` (`-n`), the command fails.
+The password may be empty.
+`--db-prefix` sets the table prefix (none by default), `--session-save` the session storage (`files` by default, or `db`), `--admin-frontname` the path of the admin URL (`admin` by default).
+The install date is the current date: OpenMage then counts as installed.
+
+Give `--key` the encryption key of the database: the values encrypted with another key cannot be read.
+Without `--key`, a new key is generated, for a new database only.
+The database is not checked.
+
+An existing `app/etc/local.xml` is an error, before any question; `--force` overwrites it.
+
+!!! warning
+    `--db-password` and `--key` stay in the shell history and are visible in the process list: read them from a protected source, e.g. an environment variable.
+
+### Setup scripts
+
+OpenMage runs the install, upgrade and data scripts of the modules on the first request whose configuration is not in the cache.
+`setup:upgrade` runs them from the command line, e.g. in a deployment script, before the store is opened again:
+
+```bash
+bin/openmage maintenance:enable
+bin/openmage setup:upgrade
+bin/openmage maintenance:disable
+```
+
+It reloads the module configuration from the files, runs the schema scripts then the data scripts of every pending resource, and cleans the cache.
+It prints each upgraded resource with its old and new versions.
+It runs even when `global/skip_process_modules_updates` is set in `app/etc/local.xml`.
+A failing script stops the command with an error; the resources upgraded before it keep their new version.
+
+`setup:status` compares, for each setup resource, the version of its module in the files with its schema and data versions in the `core_resource` table.
+A resource is `pending` when one of them is missing or older, `database newer` when the schema version is newer than the module version.
+`--pending` lists the pending resources only; `--format` accepts `table` (default), `json` or `csv`.
+It exits with the code 2 when a resource is pending, so that a script can run `setup:upgrade` only when needed:
+
+```bash
+bin/openmage setup:status --pending || bin/openmage setup:upgrade
+```
+
+```text
++---------------+--------------+----------------+----------------+----------------+---------+
+| resource      | module       | version        | schema         | data           | status  |
++---------------+--------------+----------------+----------------+----------------+---------+
+| catalog_setup | Mage_Catalog | 1.6.0.0.19.1.8 | 1.6.0.0.19.1.7 | 1.6.0.0.19.1.7 | pending |
++---------------+--------------+----------------+----------------+----------------+---------+
+```
+
+### Logs
+
+`log:clean` removes the visitor, customer and URL log entries older than "Save Log, Days" of System > Configuration > Advanced > System > Log Cleaning, as the `log_clean` cron job does, even when the cleaning is disabled there.
+`--days` keeps the entries of the given number of days instead, as `shell/log.php clean --days` does.
+
+```bash
+bin/openmage log:clean
+bin/openmage log:clean --days=30
+```
+
+`log:status` lists the log and report tables that grow with the visits, with their number of rows and the size of their data and indexes, as `shell/log.php status` does.
+The table format adds a total and prints readable sizes; `--format=json` and `--format=csv` print the sizes in bytes.
+For InnoDB tables, the number of rows is an estimate of the database.
+
+```text
++-------------------------------+-------+-----------+------------+
+| table                         | rows  | data_size | index_size |
++-------------------------------+-------+-----------+------------+
+| log_customer                  | 0     | 16.00 KB  | 16.00 KB   |
+| log_visitor                   | 9170  | 1.52 MB   | 0 B        |
+| ...                           |       |           |            |
+| total                         | 18417 | 2.14 MB   | 368.00 KB  |
++-------------------------------+-------+-----------+------------+
 ```
 
 ### Indexes
@@ -104,6 +223,61 @@ An unknown code stops `index:reindex` before any reindex.
 When an index fails or is locked, its error goes to the error output, the next indexes still run, and the command exits with the code 1.
 Each index runs after the indexes it depends on, once each, even when they are not given, e.g. `cataloginventory_stock` before `catalog_product_price`.
 An index whose dependency failed is not run and counts as failed.
+
+### Maintenance mode
+
+`maintenance:enable` creates `maintenance.flag` in the OpenMage root: `index.php` then answers every request with the 503 page.
+`--ip` gives the IP addresses that still reach the store, written to `maintenance.ip`; it replaces the addresses already there.
+Without `--ip`, `maintenance.ip` is kept as it is; `--ip=none` removes it.
+`maintenance:disable` removes `maintenance.flag` and keeps `maintenance.ip` for the next maintenance.
+
+```bash
+bin/openmage maintenance:enable --ip=203.0.113.10 --ip=203.0.113.11
+bin/openmage maintenance:status
+bin/openmage maintenance:disable
+```
+
+```text
+Maintenance mode is enabled.
+Allowed IP addresses: 203.0.113.10, 203.0.113.11
+```
+
+An invalid IP address is an error, and nothing is changed.
+Enabling or disabling the mode twice is not an error.
+`index.php` reads the visitor IP address with the `remote_addr_headers` of `app/etc/local.xml`, behind a proxy too.
+
+### Cron
+
+`cron:run` runs the cron jobs in place of `cron.php`, e.g. in the `crontab` of the web server user:
+
+```text
+* * * * * /var/www/openmage/bin/openmage cron:run
+```
+
+It dispatches the `always` then the `default` events of the `crontab` area in its own process, as `cron.php` does when `shell_exec()` is disabled.
+`always` runs the jobs scheduled as `always`; `default` runs the pending jobs that are due, then schedules the next ones and cleans the history.
+`--mode=always` or `--mode=default` runs one of them only, e.g. in two `crontab` lines.
+A mode still running in another process is skipped, as `cron.sh` does.
+A failing job does not stop the other ones and does not change the exit code: `cron:history` lists the errors.
+
+`cron:list` prints the code, the schedule and the model of each job; `--format` accepts `table` (default), `json` or `csv`.
+The schedule is the configuration value at `<config_path>` when it is set, `<cron_expr>` otherwise.
+
+`cron:history` prints the last rows of the `cron_schedule` table, the most recently scheduled first, with their dates in UTC.
+`--job` and `--status` (`pending`, `running`, `success`, `missed` or `error`) filter them, `--limit` sets their number (50 by default).
+The `json` and `csv` formats add the error messages.
+
+```bash
+bin/openmage cron:list
+bin/openmage cron:history --status=error --format=json
+bin/openmage cron:job:run core_email_queue_send_all
+```
+
+`cron:job:run` runs a job at once, whatever its schedule, and records the run in `cron_schedule`.
+Without code, it lists the jobs and asks for a number or a code; with `--no-interaction` (`-n`), it fails.
+It exits with an error when the job fails, and writes the error message.
+
+`cron:run` and `cron:job:run` build the store URLs with `index.php`, as `cron.php` does, not with the name of `bin/openmage`.
 
 ### System information
 
@@ -228,6 +402,27 @@ The commands keep the names and arguments of n98-magerun, with these differences
 - `config:set` refuses a path of less than three segments, and checks that the website or store of a numeric `--scope-id` exists.
 - `config:set` rebuilds the configuration after saving, and adds the `--validate` and `--no-reinit` options.
 - `index:reindex` and `index:reindex:all` print the dependencies they reindex, and do not run an index whose dependency failed.
+- `setup:config:generate` takes options, not the positional arguments of `local-config:generate`, and overwrites an existing `local.xml` with `--force`.
+
+### Names in n98-magerun
+
+| `bin/openmage`          | n98-magerun                                          |
+|-------------------------|------------------------------------------------------|
+| `cron:run`              | none, `cron.php` or `cron.sh`                        |
+| `cron:list`             | `sys:cron:list`                                      |
+| `cron:history`          | `sys:cron:history`                                   |
+| `cron:job:run`          | `sys:cron:run`                                       |
+| `log:clean`             | none, `shell/log.php clean`                          |
+| `log:status`            | none, `shell/log.php status`                         |
+| `maintenance:enable`    | `sys:maintenance --on`                               |
+| `maintenance:disable`   | `sys:maintenance --off`                              |
+| `maintenance:status`    | none                                                 |
+| `media:cache:clean`     | `media:cache:image:clear`, `media:cache:jscss:clear` |
+| `setup:config:generate` | `local-config:generate`                              |
+| `setup:status`          | `sys:setup:compare-versions`                         |
+| `setup:upgrade`         | `sys:setup:run`                                      |
+
+The commands not listed here have the same name in both tools.
 
 ## Declare a command in a module
 

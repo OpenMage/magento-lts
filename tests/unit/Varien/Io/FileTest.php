@@ -383,4 +383,25 @@ final class FileTest extends OpenMageTest
 
         self::assertSame('content', (new Subject())->read($fileName));
     }
+
+    /**
+     * @group Varien_Io
+     */
+    public function testStreamWriteCsvDelimiter(): void
+    {
+        $subject = $this->getSubject();
+        $subject->streamOpen('delimiter.csv', 'w');
+        try {
+            $subject->streamWriteCsv(['a', 'b']);
+            $subject->setCsvDelimiter(';');
+            $subject->streamWriteCsv(['a', 'b']);
+            $subject->streamWriteCsv(['a', 'b'], ',');
+            $subject->streamWriteCsv(['a', 'b'], enclosure: "'");
+        } finally {
+            $subject->streamClose();
+        }
+
+        $fileName = self::$workingDirectory . DIRECTORY_SEPARATOR . 'delimiter.csv';
+        self::assertSame("a,b\na;b\na,b\na;b\n", file_get_contents($fileName));
+    }
 }

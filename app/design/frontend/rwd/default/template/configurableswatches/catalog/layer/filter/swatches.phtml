@@ -26,6 +26,7 @@ $_swatchOuterHeight = $_dimHelper->getOuterHeight(Mage_ConfigurableSwatches_Help
         <?php
         $_hasItems = ($_item->getCount() > 0);
         $_label = $_item->getLabel();
+        $_labelHtml = $this->escapeHtml($this->stripTags($_label));
         $_swatchUrl = Mage::helper('configurableswatches/productimg')->getGlobalSwatchUrl($_item, $_label, $_swatchInnerWidth, $_swatchInnerHeight);
         $_hasImage = (!empty($_swatchUrl));
         $_linkClass = 'swatch-link' . (($_hasImage) ? ' has-image' : '');
@@ -40,9 +41,9 @@ $_swatchOuterHeight = $_dimHelper->getOuterHeight(Mage_ConfigurableSwatches_Help
             <?php endif ?>
                 <span class="swatch-label"<?php if ($_hasImage){ echo ' style="' . $_linkCss . '"'; } ?>>
                     <?php if ($_hasImage): ?>
-                        <img src="<?php echo $_swatchUrl; ?>" alt="<?php echo $_label; ?>" title="<?php echo $_label ?>" width="<?php echo $_swatchInnerWidth ?>" height="<?php echo $_swatchInnerHeight ?>" />
+                        <img src="<?php echo $this->escapeUrl($_swatchUrl) ?>" alt="<?php echo $_labelHtml ?>" title="<?php echo $_labelHtml ?>" width="<?php echo $_swatchInnerWidth ?>" height="<?php echo $_swatchInnerHeight ?>" />
                     <?php else: ?>
-                        <?php echo $_label; ?>
+                        <?php echo $_labelHtml ?>
                     <?php endif ?>
                 </span>
                 <?php if ($this->shouldDisplayProductCount()): ?>

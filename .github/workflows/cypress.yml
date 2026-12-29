@@ -30,7 +30,10 @@ jobs:
       - run: ddev openmage-install -q
 
       # install cypress-addon
+      # with a token, so the GitHub API lookup of the add-on is not refused by the per-IP limit for anonymous calls
       - run: ddev add-on get tyler36/ddev-cypress
+        env:
+          DDEV_GITHUB_TOKEN: ${{ github.token }}
 
       # start ddev
       - run: ddev start
