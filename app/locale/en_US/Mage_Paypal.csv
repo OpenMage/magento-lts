@@ -481,6 +481,7 @@
 "Qty","Qty"
 "Reauthorization","Reauthorization"
 "Reference Information","Reference Information"
+"Refund of %s is pending at PayPal (reason: %s). Transaction ID: ""%s"".","Refund of %s is pending at PayPal (reason: %s). Transaction ID: ""%s""."
 "Refunded amount of %s. Transaction ID: ""%s""","Refunded amount of %s. Transaction ID: ""%s"""
 "Reimbursement for a chargeback.","Reimbursement for a chargeback."
 "Reimbursement of Chargeback","Reimbursement of Chargeback"

@@ -632,6 +632,26 @@ class Mage_Paypal_Model_Ipn
     public function _registerPaymentPending()
     {
         $reason = $this->getRequestData('pending_reason');
+
+        // A negative amount is a refund, e.g. one funded by eCheck. The payment is not under review, so only take note
+        // of it. PayPal sends "Refunded" once the refund clears.
+        $amount = (float) $this->getRequestData('mc_gross');
+        if ($amount < 0) {
+            /** @var Mage_Sales_Model_Order $order */
+            $order = $this->_order;
+            /** @var string $comment a string because it isn't added to the history here */
+            $comment = $this->_createIpnComment(Mage::helper('paypal')->__(
+                'Refund of %s is pending at PayPal (reason: %s). Transaction ID: "%s".',
+                $order->getBaseCurrency()->formatTxt(abs($amount)),
+                $reason,
+                $this->getRequestData('txn_id'),
+            ));
+            $order->addStatusHistoryComment($comment)
+                ->setIsCustomerNotified(false)
+                ->save();
+            return;
+        }
+
         if ($reason === 'authorization') {
             $this->_registerPaymentAuthorization();
             return;
