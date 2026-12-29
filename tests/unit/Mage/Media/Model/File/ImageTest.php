@@ -11,23 +11,134 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Media\Model\File;
 
-// use Mage;
-// use Mage_Media_Model_File_Image as Subject;
+use GdImage;
+use Mage;
+use Mage_Core_Exception;
+use Mage_Media_Model_File_Image as Subject;
+use Mage_Media_Model_Image;
 use Override;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Media\Model\File\ImageTrait;
+use Varien_Object;
 
 final class ImageTest extends OpenMageTest
 {
     use ImageTrait;
 
-    // private static Subject $subject;
+    private static Subject $subject;
 
     #[Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
-        // self::$subject = Mage::getModel('media/file_image');
-        self::markTestSkipped('');
+        self::$subject = Mage::getModel('media/file_image');
+    }
+
+    /**
+     * @dataProvider provideLoad
+     * @param mixed      $file
+     * @param null|mixed $field
+     * @group Model
+     */
+    public function testLoad(Mage_Media_Model_Image $object, $file, $field = null): void
+    {
+        self::assertInstanceOf(Subject::class, self::$subject->load($object, $file, $field));
+    }
+
+    /**
+     * @dataProvider provideSave
+     * @group Model
+     */
+    public function testSave(Mage_Media_Model_Image $object): void
+    {
+        self::assertInstanceOf(Subject::class, self::$subject->save($object));
+    }
+
+    /**
+     * @dataProvider provideDelete
+     * @group Model
+     */
+    public function testDelete(Mage_Media_Model_Image $object): void
+    {
+        self::assertInstanceOf(Subject::class, self::$subject->delete($object));
+    }
+
+    /**
+     * @dataProvider provideGetImage
+     * @group Model
+     */
+    public function testGetImage(Mage_Media_Model_Image $object): void
+    {
+        self::assertInstanceOf(GdImage::class, self::$subject->getImage($object));
+    }
+
+    /**
+     * @dataProvider provideTmpGetImage
+     * @group Model
+     */
+    public function testGetTmpImage(Mage_Media_Model_Image $object): void
+    {
+        self::assertInstanceOf(GdImage::class, self::$subject->getTmpImage($object));
+    }
+    /**
+     * @dataProvider provideResize
+     * @group Model
+     */
+    public function testResize(Mage_Media_Model_Image $object): void
+    {
+        self::markTestIncomplete('Path must not be empty');
+        /** @phpstan-ignore deadCode.unreachable */
+        self::assertInstanceOf(Subject::class, self::$subject->resize($object));
+    }
+    /**
+     * @dataProvider provideWatermark
+     * @group Model
+     */
+    public function testWatermark(Mage_Media_Model_Image $object): void
+    {
+        self::assertInstanceOf(Subject::class, self::$subject->watermark($object));
+    }
+
+    /**
+     * @dataProvider provideSaveAs
+     * @group Model
+     */
+    public function testSaveAs(Mage_Media_Model_Image $object, ?string $extension = null): void
+    {
+        self::markTestIncomplete('Path must not be empty');
+        /** @phpstan-ignore deadCode.unreachable */
+        self::assertInstanceOf(Subject::class, self::$subject->saveAs($object, $extension));
+    }
+
+    /**
+     * @dataProvider provideGetDimensions
+     * @group Model
+     */
+    public function testGetDimensions(Mage_Media_Model_Image $object): void
+    {
+        self::markTestIncomplete('Path must not be empty');
+        /** @phpstan-ignore deadCode.unreachable */
+        self::assertInstanceOf(Varien_Object::class, self::$subject->getDimensions($object));
+    }
+
+    /**
+     * @dataProvider provideDestroyResource
+     * @param null $resource or GDImage|resource
+     * @group Model
+     */
+    public function testDestroyResource(&$resource): void
+    {
+        self::assertInstanceOf(Subject::class, self::$subject->destroyResource($resource));
+        self::assertNull($resource);
+    }
+
+    /**
+     * @dataProvider provideHasSpecialImage
+     * @group Model
+     */
+    public function testHasSpecialImage(bool $expected, Mage_Media_Model_Image $object): void
+    {
+        $result = $object->hasSpecialImage();
+        self::assertSame($expected, $result);
     }
 }

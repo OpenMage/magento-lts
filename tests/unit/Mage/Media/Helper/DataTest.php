@@ -28,6 +28,6 @@ final class DataTest extends OpenMageTest
     {
         parent::setUpBeforeClass();
         // self::$subject = Mage::helper('media/data');
-        self::markTestSkipped('');
+        self::markTestSkipped('Nothing to test.');
     }
 }

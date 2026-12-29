@@ -53,4 +53,13 @@ abstract class OpenMageTest extends TestCase
 
         return $mock;
     }
+
+    /**
+     * Suppress message about classes w/o tests
+     */
+    public function testDummy(): void
+    {
+        /** @phpstan-ignore-next-line */
+        self::assertTrue(true);
+    }
 }
