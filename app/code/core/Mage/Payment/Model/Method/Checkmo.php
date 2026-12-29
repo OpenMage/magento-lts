@@ -36,7 +36,7 @@ class Mage_Payment_Model_Method_Checkmo extends Mage_Payment_Model_Method_Abstra
             $details['mailing_address'] = $this->getMailingAddress();
         }
 
-        if (!empty($details)) {
+        if ($details !== []) {
             $this->getInfoInstance()->setAdditionalData(serialize($details));
         }
 

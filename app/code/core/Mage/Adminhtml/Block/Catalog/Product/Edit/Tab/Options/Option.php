@@ -209,13 +209,15 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Options_Option extends Mage_
 
                 $value = [];
 
-                $value['id'] = $option->getOptionId();
-                $value['item_count'] = $this->getItemCount();
-                $value['option_id'] = $option->getOptionId();
+                // The option template inserts these values as HTML, so strings are escaped and ids are integers;
+                // that also covers values stored before the option type was validated on save.
+                $value['id'] = (int) $option->getOptionId();
+                $value['item_count'] = (int) $this->getItemCount();
+                $value['option_id'] = (int) $option->getOptionId();
                 $value['title'] = $this->escapeHtml($option->getTitle());
-                $value['type'] = $option->getType();
-                $value['is_require'] = $option->getIsRequire();
-                $value['sort_order'] = $option->getSortOrder();
+                $value['type'] = $this->escapeHtml($option->getType());
+                $value['is_require'] = (int) $option->getIsRequire();
+                $value['sort_order'] = (int) $option->getSortOrder();
                 $value['can_edit_price'] = $this->getCanEditPrice();
 
                 if ($this->getProduct()->getStoreId() != '0') {
@@ -233,15 +235,15 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Options_Option extends Mage_
                     foreach ($option->getValues() as $optionValue) {
                         /** @var Mage_Catalog_Model_Product_Option_Value $optionValue */
                         $value['optionValues'][$i] = [
-                            'item_count' => max($itemCount, $optionValue->getOptionTypeId()),
-                            'option_id' => $optionValue->getOptionId(),
-                            'option_type_id' => $optionValue->getOptionTypeId(),
+                            'item_count' => max($itemCount, (int) $optionValue->getOptionTypeId()),
+                            'option_id' => (int) $optionValue->getOptionId(),
+                            'option_type_id' => (int) $optionValue->getOptionTypeId(),
                             'title' => $this->escapeHtml($optionValue->getTitle()),
                             'price' => ($showPrice)
                                 ? $this->getPriceValue($optionValue->getPrice(), $optionValue->getPriceType()) : '',
-                            'price_type' => ($showPrice) ? $optionValue->getPriceType() : 0,
+                            'price_type' => ($showPrice) ? $this->escapeHtml($optionValue->getPriceType()) : 0,
                             'sku' => $this->escapeHtml($optionValue->getSku()),
-                            'sort_order' => $optionValue->getSortOrder(),
+                            'sort_order' => (int) $optionValue->getSortOrder(),
                         ];
 
                         if ($this->getProduct()->getStoreId() != '0') {
@@ -270,12 +272,12 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Options_Option extends Mage_
                 } else {
                     $value['price'] = ($showPrice)
                         ? $this->getPriceValue($option->getPrice(), $option->getPriceType()) : '';
-                    $value['price_type'] = $option->getPriceType();
+                    $value['price_type'] = $this->escapeHtml($option->getPriceType());
                     $value['sku'] = $this->escapeHtml($option->getSku());
-                    $value['max_characters'] = $option->getMaxCharacters();
+                    $value['max_characters'] = $this->escapeHtml($option->getMaxCharacters());
                     $value['file_extension'] = $this->escapeHtml($option->getFileExtension());
-                    $value['image_size_x'] = $option->getImageSizeX();
-                    $value['image_size_y'] = $option->getImageSizeY();
+                    $value['image_size_x'] = $this->escapeHtml($option->getImageSizeX());
+                    $value['image_size_y'] = $this->escapeHtml($option->getImageSizeY());
                     if ($this->getProduct()->getStoreId() != '0'
                         && $scope === Mage_Core_Model_Store::PRICE_SCOPE_WEBSITE
                     ) {

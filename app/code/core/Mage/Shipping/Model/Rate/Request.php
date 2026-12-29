@@ -52,7 +52,7 @@ declare(strict_types=1);
  * @method string                        getDestPostcode()
  * @method string                        getDestRegionCode()
  * @method int                           getDestRegionId()
- * @method string                        getDestStreet()
+ * @method null|string                   getDestStreet()
  * @method float                         getFreeMethodWeight()
  * @method bool                          getFreeShipping()
  * @method string                        getLimitCarrier()

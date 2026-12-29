@@ -10,7 +10,7 @@
 <config>
     <modules>
         <Mage_Catalog>
-            <version>1.6.0.0.19.1.7</version>
+            <version>1.6.0.0.19.1.8</version>
         </Mage_Catalog>
     </modules>
     <admin>
@@ -803,6 +803,9 @@
             <price>
                 <rounding_precision>2</rounding_precision>
             </price>
+            <configurable>
+                <allow_attribute_changes>0</allow_attribute_changes>
+            </configurable>
             <product_image>
                 <base_width>1800</base_width>
                 <small_width>210</small_width>
@@ -839,7 +842,6 @@
             <media_storage_configuration>
                 <allowed_resources>
                     <catalog_images_folder>catalog</catalog_images_folder>
-                    <product_custom_options_fodler>custom_options</product_custom_options_fodler>
                 </allowed_resources>
             </media_storage_configuration>
         </system>

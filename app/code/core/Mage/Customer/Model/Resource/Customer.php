@@ -321,7 +321,8 @@ class Mage_Customer_Model_Resource_Customer extends Mage_Eav_Model_Entity_Abstra
     /**
      * Change reset password link token
      *
-     * Stores new reset password link token and its creation time
+     * Stores the hash of a new reset password link token and its creation time. The customer's rp_token is
+     * the hash as well; the token itself is never stored.
      *
      * @param  string    $newResetPasswordLinkToken
      * @return $this
@@ -330,7 +331,9 @@ class Mage_Customer_Model_Resource_Customer extends Mage_Eav_Model_Entity_Abstra
     public function changeResetPasswordLinkToken(Mage_Customer_Model_Customer $customer, $newResetPasswordLinkToken)
     {
         if (is_string($newResetPasswordLinkToken) && $newResetPasswordLinkToken !== '') {
-            $customer->setRpToken($newResetPasswordLinkToken);
+            /** @var Mage_Customer_Helper_Data $helper */
+            $helper = Mage::helper('customer');
+            $customer->setRpToken($helper->hashResetPasswordLinkToken($newResetPasswordLinkToken));
             $currentDate = Varien_Date::now();
             $customer->setRpTokenCreatedAt($currentDate);
             $this->saveAttribute($customer, 'rp_token');

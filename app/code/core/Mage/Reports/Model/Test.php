@@ -76,11 +76,11 @@ class Mage_Reports_Model_Test extends Varien_Object
         $allData = [];
         $countOfStartData = 12;
         for ($i = 1; $i <= $countOfStartData; $i++) {
-            $allData[] = ['time' => Carbon::createFromTimestamp($startPoint)->format($format), 'value' => random_int(1, 100)];
+            $allData[] = ['time' => Carbon::createFromTimestamp($startPoint, 'UTC')->format($format), 'value' => random_int(1, 100)];
             $startPoint += 30 * 60;
         }
 
-        $allData[] = ['time' => Carbon::createFromTimestamp($startPoint + (90 * 60))->format($format)];
+        $allData[] = ['time' => Carbon::createFromTimestamp($startPoint + (90 * 60), 'UTC')->format($format)];
 
         $session -> setData('startPoint', $startPoint);
 
@@ -98,11 +98,11 @@ class Mage_Reports_Model_Test extends Varien_Object
         $format = 'Y-m-d H:i';
 
         $newData  = [
-            ['time' => Carbon::createFromTimestamp($startPoint)->format($format), 'value' => random_int(1, 100)],
+            ['time' => Carbon::createFromTimestamp($startPoint, 'UTC')->format($format), 'value' => random_int(1, 100)],
         ];
 
         $startPoint += 30 * 60;
-        $newData[]  = ['time' => Carbon::createFromTimestamp($startPoint + (90 * 60))->format($format)];
+        $newData[]  = ['time' => Carbon::createFromTimestamp($startPoint + (90 * 60), 'UTC')->format($format)];
 
         $session->setData('startPoint', $startPoint);
 

@@ -23,6 +23,56 @@ class Mage_Catalog_Model_Resource_Product_Option extends Mage_Core_Model_Resourc
     }
 
     /**
+     * Refuse to save an existing option under another product
+     *
+     * Saving an option model that has an id updates that option, so a product_id other than the option's own
+     * would move another product's option.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeSave(Mage_Core_Model_Abstract $object)
+    {
+        if ($object->getId() !== null && $object->hasData('product_id')) {
+            $productIds = $this->getProductIdsByOptionIds([$object->getId()]);
+            $productId = reset($productIds);
+            if ($productId !== false && $productId !== (int) $object->getData('product_id')) {
+                Mage::throwException(
+                    Mage::helper('catalog')->__('The custom option with ID "%s" belongs to another product.', $object->getId()),
+                );
+            }
+        }
+
+        parent::_beforeSave($object);
+        return $this;
+    }
+
+    /**
+     * Get the product of each existing custom option
+     *
+     * Ids are compared as integers, as MySQL compares a string with the integer id column. Reads from the
+     * write connection, so the result is that of the current transaction.
+     *
+     * @param  array<mixed>    $optionIds values that are not scalar are skipped
+     * @return array<int, int> product id by option id, for the options that exist
+     */
+    public function getProductIdsByOptionIds(array $optionIds)
+    {
+        $optionIds = array_values(array_unique(array_map(intval(...), array_filter($optionIds, is_scalar(...)))));
+        if ($optionIds === []) {
+            return [];
+        }
+
+        $adapter = $this->_getWriteAdapter();
+        $select = $adapter->select()
+            ->from($this->getMainTable(), ['option_id', 'product_id'])
+            ->where('option_id IN (?)', $optionIds);
+
+        return array_map(intval(...), $adapter->fetchPairs($select));
+    }
+
+    /**
      * Save options store data
      *
      * @return Mage_Core_Model_Resource_Db_Abstract

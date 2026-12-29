@@ -575,12 +575,12 @@ class Mage_Core_Model_Design_Package
     /**
      * Directories lister utility method
      *
-     * @param  string      $path
-     * @param  bool|string $fullPath
-     * @return array
+     * @param  string                 $path
+     * @param  bool|string            $fullPath
+     * @return list<non-falsy-string>
      */
     // phpcs:ignore Ecg.PHP.PrivateClassMember.PrivateClassMemberError
-    private function _listDirectories($path, $fullPath = false)
+    private function _listDirectories($path, $fullPath = false): array
     {
         $result = [];
         $dir = opendir($path);

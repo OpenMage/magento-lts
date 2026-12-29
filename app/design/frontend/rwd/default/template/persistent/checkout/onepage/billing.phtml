@@ -80,7 +80,7 @@
                             </select>
                             <script type="text/javascript">
                             //<![CDATA[
-                                $('billing:region_id').setAttribute('defaultValue',  "<?php echo $this->getAddress()->getRegionId() ?>");
+                                $('billing:region_id').setAttribute('defaultValue',  "<?php $_defaultRegionId = (int) $this->getAddress()->getRegionId(); echo $_defaultRegionId > 0 ? $_defaultRegionId : '' ?>");
                             //]]>
                             </script>
                             <input type="text" id="billing:region" name="billing[region]" value="<?php echo $this->escapeHtml($this->getAddress()->getRegion()) ?>"  title="<?php echo $this->quoteEscape($this->__('State/Province')) ?>" class="input-text <?php echo $this->helper('customer/address')->getAttributeValidationClass('region') ?>" style="display:none;" />

@@ -127,10 +127,10 @@ final class DefinitionCacheTest extends OpenMageTest
             }
 
             /**
-             * @param  string      $id
-             * @return array|false
+             * @param  string                                                    $id
+             * @return array{expire: int, tags: array<string>, mtime: int}|false
              */
-            public function getMetadatas($id)
+            public function getMetadatas($id): array|false
             {
                 $entry = $this->entries[$id] ?? false;
                 if ($entry === false) {
@@ -331,8 +331,8 @@ final class DefinitionCacheTest extends OpenMageTest
 
         $purifier = new HTMLPurifier($config);
 
-        self::assertEmpty(self::$cacheBackend->getIds(), 'Cache should be empty at start of test');
-        self::assertEmpty(self::$cacheBackend->getTags(), 'Cache should be empty at start of test');
+        self::assertCount(0, self::$cacheBackend->getIds(), 'Cache should be empty at start of test');
+        self::assertCount(0, self::$cacheBackend->getTags(), 'Cache should be empty at start of test');
 
         $purifier->purify(
             <<<'HTML'
@@ -343,7 +343,7 @@ final class DefinitionCacheTest extends OpenMageTest
             HTML,
         );
 
-        self::assertNotEmpty(self::$cacheBackend->getIds(), 'Cache should contain definition entries after purifying');
-        self::assertNotEmpty(self::$cacheBackend->getTags(), 'Cache should contain tags after purifying');
+        self::assertNotCount(0, self::$cacheBackend->getIds(), 'Cache should contain definition entries after purifying');
+        self::assertNotCount(0, self::$cacheBackend->getTags(), 'Cache should contain tags after purifying');
     }
 }

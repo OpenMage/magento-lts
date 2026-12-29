@@ -447,14 +447,15 @@ class Varien_Data_Collection implements IteratorAggregate, Countable
         $results = [];
         $useItemCallback = is_string($callback) && !str_contains($callback, '::');
         foreach ($this->getItems() as $itemId => $item) {
+            $callbackArgs = $args;
             if ($useItemCallback) {
                 $method = [$item, $callback];
             } else {
                 $method = $callback;
-                array_unshift($args, $item);
+                array_unshift($callbackArgs, $item);
             }
 
-            $results[$itemId] = call_user_func_array($method, $args);
+            $results[$itemId] = call_user_func_array($method, $callbackArgs);
         }
 
         return $results;

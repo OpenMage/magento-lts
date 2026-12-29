@@ -503,7 +503,7 @@ class Varien_File_Uploader
         return $this->checkAllowedExtension($extension);
     }
 
-    private function _setUploadFileId($fileId)
+    private function _setUploadFileId($fileId): void
     {
         if (empty($_FILES)) {
             throw new Exception('$_FILES array is empty', UPLOAD_ERR_NO_FILE);
@@ -534,7 +534,7 @@ class Varien_File_Uploader
     /**
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */
-    private function _createDestinationFolder($destinationFolder)
+    private function _createDestinationFolder($destinationFolder): static
     {
         if (!$destinationFolder) {
             return $this;

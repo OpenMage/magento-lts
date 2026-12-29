@@ -83,6 +83,10 @@ abstract class Mage_Catalog_Model_Api2_Product_Category_Rest extends Mage_Catalo
      */
     protected function _getCategoryIds()
     {
-        return $this->_getProduct()->getCategoryCollection()->addIsActiveFilter()->getAllIds();
+        // whether a category is active as the store view has it, not at the API's admin scope
+        return $this->_getProduct()->getCategoryCollection()
+            ->setStoreId($this->_getStore())
+            ->addIsActiveFilter()
+            ->getAllIds();
     }
 }

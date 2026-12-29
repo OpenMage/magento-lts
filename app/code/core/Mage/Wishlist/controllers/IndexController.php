@@ -96,7 +96,6 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
             }
 
             if (!$wishlist->getId() || $wishlist->getCustomerId() != $customerId) {
-                $wishlist = null;
                 Mage::throwException(
                     Mage::helper('wishlist')->__("Requested wishlist doesn't exist"),
                 );
@@ -309,12 +308,20 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
     /**
      * Action to accept new configuration for a wishlist item
      *
+     * Requires the form key, which the product form and Mage_Wishlist_Helper_Data::getUpdateUrl() carry.
+     *
      * @return void
      * @throws Mage_Core_Exception
      */
     public function updateItemOptionsAction()
     {
         $session = Mage::getSingleton('customer/session');
+        if (!$this->_validateFormKey()) {
+            $session->addError($this->__('An error occurred while updating wishlist.'));
+            $this->_redirect('*/');
+            return;
+        }
+
         $productId = (int) $this->getRequest()->getParam('product');
         if (!$productId) {
             $this->_redirect('*/');
@@ -328,6 +335,7 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
             return;
         }
 
+        $wishlist = false;
         try {
             $id = (int) $this->getRequest()->getParam('id');
             /** @var Mage_Wishlist_Model_Item $item */
@@ -359,7 +367,11 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
             Mage::logException($exception);
         }
 
-        $this->_redirect('*/*', ['wishlist_id' => $wishlist->getId()]);
+        if ($wishlist !== false) {
+            $this->_redirect('*/*', ['wishlist_id' => $wishlist->getId()]);
+        } else {
+            $this->_redirect('*/*/');
+        }
     }
 
     /**
@@ -600,11 +612,20 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
     /**
      * Add cart item to wishlist and remove from cart
      *
+     * Requires the form key, which Mage_Wishlist_Helper_Data::getMoveFromCartUrl() puts in the URL.
+     *
      * @return $this|void
      * @throws Mage_Core_Exception
      */
     public function fromcartAction()
     {
+        if (!$this->_validateFormKey()) {
+            Mage::getSingleton('checkout/session')->addError(
+                Mage::helper('wishlist')->__('Cannot move item to wishlist'),
+            );
+            return $this->_redirectUrl(Mage::helper('checkout/cart')->getCartUrl());
+        }
+
         $wishlist = $this->_getWishlist();
         if (!$wishlist) {
             $this->norouteAction();
@@ -618,7 +639,7 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
         $session = Mage::getSingleton('checkout/session');
 
         try {
-            $item = $cart->getQuote()->getItemById($itemId);
+            $item = $cart->getVisibleItemById($itemId);
             if (!$item) {
                 Mage::throwException(
                     Mage::helper('wishlist')->__("Requested cart item doesn't exist"),
@@ -742,7 +763,8 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
             /** @var Mage_Core_Model_Email_Template $emailModel */
             $emailModel = Mage::getModel('core/email_template');
 
-            $sharingCode = $wishlist->getSharingCode();
+            // recipients add the items to their cart on the shared wishlist page, with their own form key
+            $sharedWishlistUrl = Mage::helper('wishlist')->getSharedWishlistUrl($wishlist);
             foreach ($emails as $email) {
                 $emailModel->sendTransactional(
                     Mage::getStoreConfig('wishlist/email/email_template'),
@@ -753,8 +775,8 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
                         'customer'       => $customer,
                         'salable'        => $wishlist->isSalable() ? 'yes' : '',
                         'items'          => $wishlistBlock,
-                        'addAllLink'     => Mage::getUrl('*/shared/allcart', ['code' => $sharingCode]),
-                        'viewOnSiteLink' => Mage::getUrl('*/shared/index', ['code' => $sharingCode]),
+                        'addAllLink'     => $sharedWishlistUrl,
+                        'viewOnSiteLink' => $sharedWishlistUrl,
                         'message'        => $message,
                     ],
                 );
@@ -794,6 +816,13 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
             return;
         }
 
+        /** @var Mage_Wishlist_Model_Item $item */
+        $item = Mage::getModel('wishlist/item')->load($option->getWishlistItemId());
+        if ((int) $item->getId() === 0 || $this->_getWishlist($item->getWishlistId()) === false) {
+            $this->_forward('noRoute');
+            return;
+        }
+
         $optionId = null;
         if (str_starts_with($option->getCode(), Mage_Catalog_Model_Product_Type_Abstract::OPTION_PREFIX)) {
             $optionId = str_replace(Mage_Catalog_Model_Product_Type_Abstract::OPTION_PREFIX, '', $option->getCode());
@@ -816,10 +845,22 @@ class Mage_Wishlist_IndexController extends Mage_Wishlist_Controller_Abstract
 
         try {
             $info      = unserialize($option->getValue(), ['allowed_classes' => false]);
+            /** @var Mage_Catalog_Model_Product_Option_Type_File $optionFile */
+            $optionFile = Mage::getModel('catalog/product_option_type_file');
+            if (!is_array($info) || !$optionFile->isValidOptionFilePath($info['quote_path'] ?? null)) {
+                throw new Exception();
+            }
+
             $filePath  = Mage::getBaseDir() . $info['quote_path'];
             $secretKey = $this->getRequest()->getParam('key');
 
-            if ($secretKey == $info['secret_key']) {
+            if (is_string($secretKey)
+                && isset($info['secret_key'])
+                && is_string($info['secret_key'])
+                && hash_equals($info['secret_key'], $secretKey)
+                && is_file($filePath)
+                && hash_equals(substr((string) md5_file($filePath), 0, 20), $secretKey)
+            ) {
                 $this->_prepareDownloadResponse($info['title'], [
                     'value' => $filePath,
                     'type'  => 'filename',

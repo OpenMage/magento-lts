@@ -20,7 +20,7 @@ class Mage_Adminhtml_System_Config_System_StorageController extends Mage_Adminht
      * ACL resource
      * @see Mage_Adminhtml_Controller_Action::_isAllowed()
      */
-    public const ADMIN_RESOURCE = 'system/config';
+    public const ADMIN_RESOURCE = 'system/config/system';
 
     /**
      * Return file storage singleton

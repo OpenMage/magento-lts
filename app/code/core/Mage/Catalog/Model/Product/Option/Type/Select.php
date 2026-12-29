@@ -27,24 +27,115 @@ class Mage_Catalog_Model_Product_Option_Type_Select extends Mage_Catalog_Model_P
         parent::validateUserValue($values);
 
         $option = $this->getOption();
-        $value = $this->getUserValue();
-
-        if (empty($value) && $option->getIsRequire() && !$this->getSkipCheckRequiredOption()) {
+        $valueIds = $this->_normalizeValueIds($this->getUserValue());
+        if ($valueIds === null) {
             $this->setIsValid(false);
             Mage::throwException(Mage::helper('catalog')->__('Please specify the product required option <em>%s</em>.', $option->getTitle()));
         }
 
-        if (!$this->_isSingleSelection()) {
-            $valuesCollection = $option->getOptionValuesByOptionId($value, $this->getProduct()->getStoreId())
+        if ($valueIds === [] && $option->getIsRequire() && !$this->getSkipCheckRequiredOption()) {
+            $this->setIsValid(false);
+            Mage::throwException(Mage::helper('catalog')->__('Please specify the product required option <em>%s</em>.', $option->getTitle()));
+        }
+
+        if ($valueIds !== []) {
+            // Every id must be a distinct value of this option
+            $valuesCollection = $option->getOptionValuesByOptionId($valueIds, $this->getProduct()->getStoreId())
                 ->load();
-            $valueCount = empty($value) ? 0 : (is_countable($value) ? count($value) : 1);
-            if ($valuesCollection->count() != $valueCount) {
+            if ($valuesCollection->count() !== count($valueIds)) {
                 $this->setIsValid(false);
                 Mage::throwException(Mage::helper('catalog')->__('Please specify the product required option <em>%s</em>.', $option->getTitle()));
             }
         }
 
+        if ($this->getIsValid()) {
+            if ($this->_isSingleSelection()) {
+                $this->setUserValue($valueIds === [] ? null : reset($valueIds));
+            } else {
+                $this->setUserValue($valueIds);
+            }
+        }
+
         return $this;
+    }
+
+    /**
+     * Validate the submitted value ids of this option
+     *
+     * Ids must be plain positive integers, and a checkbox or multiple select option must not repeat one.
+     * MySQL compares '5x' or '5,5' with an integer column as 5, so a malformed id would pass the lookup
+     * above, while the price is calculated from the stored string.
+     *
+     * A multiple selection takes an array of ids, or the comma-separated form it is stored in.
+     * Empty elements are ignored.
+     *
+     * @param  mixed      $value
+     * @return null|int[] null when the value is malformed
+     */
+    protected function _normalizeValueIds($value)
+    {
+        if (in_array($value, [null, '', '0', 0, []], true)) {
+            return [];
+        }
+
+        if ($this->_isSingleSelection()) {
+            if (!is_scalar($value)) {
+                return null;
+            }
+
+            $values = [$value];
+        } elseif (is_array($value)) {
+            $values = $value;
+        } elseif (is_string($value)) {
+            $values = explode(',', $value);
+        } elseif (is_int($value)) {
+            $values = [$value];
+        } else {
+            return null;
+        }
+
+        $ids = [];
+        foreach ($values as $element) {
+            if (in_array($element, ['', null, '0', 0], true)) {
+                continue;
+            }
+
+            if (is_string($element) && ctype_digit($element)) {
+                $element = (int) $element;
+            }
+
+            if (!is_int($element) || $element <= 0 || in_array($element, $ids, true)) {
+                return null;
+            }
+
+            $ids[] = $element;
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Split a stored multiple selection value into its value ids
+     *
+     * A repeated id was stored before value ids were validated. It is priced once, and the
+     * listener error keeps the item from being ordered until the customer reconfigures it.
+     *
+     * @param  string   $optionValue
+     * @return string[]
+     */
+    protected function _getStoredValueIds($optionValue)
+    {
+        $values = explode(',', (string) $optionValue);
+        $uniqueValues = array_unique($values);
+        if (count($uniqueValues) !== count($values) && $this->getListener()) {
+            $this->getListener()
+                ->setHasError(true)
+                ->setMessage(
+                    $this->_getWrongConfigurationMessage(),
+                );
+        }
+
+        return $uniqueValues;
     }
 
     /**
@@ -112,7 +203,7 @@ class Mage_Catalog_Model_Product_Option_Type_Select extends Mage_Catalog_Model_P
         $option = $this->getOption();
         $result = '';
         if (!$this->_isSingleSelection()) {
-            foreach (explode(',', $optionValue) as $value) {
+            foreach ($this->_getStoredValueIds($optionValue) as $value) {
                 if ($_result = $option->getValueById($value)) {
                     $result .= $_result->getTitle() . ', ';
                 } elseif ($this->getListener()) {
@@ -130,16 +221,12 @@ class Mage_Catalog_Model_Product_Option_Type_Select extends Mage_Catalog_Model_P
         } elseif ($this->_isSingleSelection()) {
             if ($_result = $option->getValueById($optionValue)) {
                 $result = $_result->getTitle();
-            } else {
-                if ($this->getListener()) {
-                    $this->getListener()
-                            ->setHasError(true)
-                            ->setMessage(
-                                $this->_getWrongConfigurationMessage(),
-                            );
-                }
-
-                $result = '';
+            } elseif ($this->getListener()) {
+                $this->getListener()
+                        ->setHasError(true)
+                        ->setMessage(
+                            $this->_getWrongConfigurationMessage(),
+                        );
             }
         } else {
             $result = $optionValue;
@@ -207,7 +294,7 @@ class Mage_Catalog_Model_Product_Option_Type_Select extends Mage_Catalog_Model_P
         $result = 0;
 
         if (!$this->_isSingleSelection()) {
-            foreach (explode(',', $optionValue) as $value) {
+            foreach ($this->_getStoredValueIds($optionValue) as $value) {
                 if ($_result = $option->getValueById($value)) {
                     $result += $this->_getChargableOptionPrice(
                         $_result->getPrice(),
@@ -256,7 +343,7 @@ class Mage_Catalog_Model_Product_Option_Type_Select extends Mage_Catalog_Model_P
 
         if (!$this->_isSingleSelection()) {
             $skus = [];
-            foreach (explode(',', $optionValue) as $value) {
+            foreach ($this->_getStoredValueIds($optionValue) as $value) {
                 if ($optionSku = $option->getValueById($value)) {
                     $skus[] = $optionSku->getSku();
                 } elseif ($this->getListener()) {

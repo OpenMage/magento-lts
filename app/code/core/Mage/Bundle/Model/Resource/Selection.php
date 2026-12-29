@@ -23,6 +23,56 @@ class Mage_Bundle_Model_Resource_Selection extends Mage_Core_Model_Resource_Db_A
     }
 
     /**
+     * Refuse to save an existing bundle selection under another product
+     *
+     * Saving a selection model that has an id updates that selection, so a parent_product_id other than the selection's own
+     * would move another product's selection.
+     *
+     * @return $this
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeSave(Mage_Core_Model_Abstract $object)
+    {
+        if ($object->getId() !== null && $object->hasData('parent_product_id')) {
+            $parentIds = $this->getParentProductIdsBySelectionIds([$object->getId()]);
+            $parentId = reset($parentIds);
+            if ($parentId !== false && $parentId !== (int) $object->getData('parent_product_id')) {
+                Mage::throwException(
+                    Mage::helper('bundle')->__('The bundle selection with ID "%s" belongs to another product.', $object->getId()),
+                );
+            }
+        }
+
+        parent::_beforeSave($object);
+        return $this;
+    }
+
+    /**
+     * Get the bundle product of each existing selection
+     *
+     * Ids are compared as integers, as MySQL compares a string with the integer id column. Reads from the
+     * write connection, so the result is that of the current transaction.
+     *
+     * @param  array<mixed>    $selectionIds values that are not scalar are skipped
+     * @return array<int, int> bundle product id by selection id, for the selections that exist
+     */
+    public function getParentProductIdsBySelectionIds(array $selectionIds)
+    {
+        $selectionIds = array_values(array_unique(array_map(intval(...), array_filter($selectionIds, is_scalar(...)))));
+        if ($selectionIds === []) {
+            return [];
+        }
+
+        $adapter = $this->_getWriteAdapter();
+        $select = $adapter->select()
+            ->from($this->getMainTable(), ['selection_id', 'parent_product_id'])
+            ->where('selection_id IN (?)', $selectionIds);
+
+        return array_map(intval(...), $adapter->fetchPairs($select));
+    }
+
+    /**
      * Retrieve Price From index
      *
      * @param  int   $productId

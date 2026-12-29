@@ -18,6 +18,7 @@ use Mage;
 use Mage_Core_Exception;
 use Mage_Core_Helper_EnvironmentConfigLoader;
 use OpenMage\Tests\Unit\OpenMageTest;
+use ReflectionProperty;
 use Varien_Simplexml_Config;
 
 /**
@@ -111,7 +112,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         // empty because env flag is not set
         $env = $environmentConfigLoaderHelper->getEnv();
         self::assertIsArray($env);
-        self::assertEmpty($env);
+        self::assertCount(0, $env);
         /** @phpstan-ignore method.internal */
         $environmentConfigLoaderHelper->setEnvStore([
             'OPENMAGE_CONFIG__DEFAULT__GENERAL__STORE_INFORMATION__NAME' => 'some_value',
@@ -120,7 +121,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         // flag is set => feature is enabled
         $env = $environmentConfigLoaderHelper->getEnv();
         self::assertIsArray($env);
-        self::assertNotEmpty($env);
+        self::assertNotCount(0, $env);
     }
 
     /**
@@ -183,6 +184,8 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
         $defaultPath = 'OPENMAGE_CONFIG__DEFAULT__GENERAL__STORE_INFORMATION__NAME';
         $defaultPathWithDash = 'OPENMAGE_CONFIG__DEFAULT__GENERAL__FOO-BAR__NAME';
         $defaultPathWithUnderscore = 'OPENMAGE_CONFIG__DEFAULT__GENERAL__FOO_BAR__NAME';
+        $defaultPathWithDigitInGroup = 'OPENMAGE_CONFIG__DEFAULT__CARRIERS__FOOBAR6__ACTIVE';
+        $defaultPathWithDigitInSection = 'OPENMAGE_CONFIG__DEFAULT__FOO2__BAR__NAME';
 
         $websitePath = 'OPENMAGE_CONFIG__WEBSITES__BASE__GENERAL__STORE_INFORMATION__NAME';
 
@@ -206,6 +209,18 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
             'case'     => 'DEFAULT',
             'xml_path' => 'default/general/foo_bar/name',
             'env_path' => $defaultPathWithUnderscore,
+            'value'    => 'baz',
+        ]];
+        yield 'Case DEFAULT overrides #4.' => [[
+            'case'     => 'DEFAULT',
+            'xml_path' => 'default/carriers/foobar6/active',
+            'env_path' => $defaultPathWithDigitInGroup,
+            'value'    => '1',
+        ]];
+        yield 'Case DEFAULT overrides #5.' => [[
+            'case'     => 'DEFAULT',
+            'xml_path' => 'default/foo2/bar/name',
+            'env_path' => $defaultPathWithDigitInSection,
             'value'    => 'baz',
         ]];
         yield 'Case STORE overrides #1.' => [[
@@ -232,6 +247,189 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
             'env_path' => $websitePath,
             'value'    => 'website_new_value',
         ]];
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testOverrideIsAppliedWhenFirstCalledBeforeStoresAreInitialized(): void
+    {
+        $app = Mage::app();
+        $storesProperty = new ReflectionProperty($app, '_stores');
+        $stores = $storesProperty->getValue($app);
+
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+        /** @phpstan-ignore method.internal */
+        $loader->setEnvStore([
+            'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+            'OPENMAGE_CONFIG__DEFAULT__TESTS__ENV_LOADER__BEFORE_INIT_STORES' => 'env_value',
+        ]);
+
+        try {
+            // Same state as a cold cache: Mage_Core_Model_Config::init() runs before Mage_Core_Model_App::_initStores()
+            $storesProperty->setValue($app, []);
+            try {
+                $loader->overrideEnvironment($app->getConfig());
+            } finally {
+                $storesProperty->setValue($app, $stores);
+            }
+
+            self::assertSame('env_value', Mage::getStoreConfig('tests/env_loader/before_init_stores', 'german'));
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            $app->reinitStores();
+        }
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testOverrideIsAppliedToCachedAndDerivedValuesAfterReinitStores(): void
+    {
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+        /** @phpstan-ignore method.internal */
+        $loader->setEnvStore([
+            'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+            'OPENMAGE_CONFIG__DEFAULT__WEB__SECURE__BASE_URL' => 'https://env.test/',
+        ]);
+
+        $configCacheWasEnabled = $this->enableConfigCache();
+
+        try {
+            Mage::app()->reinitStores();
+            $store = Mage::app()->getStore('default');
+
+            // Both paths are in the store config cache built by Mage_Core_Model_App::_initStores()
+            self::assertSame('https://env.test/', $store->getConfig('web/secure/base_url'));
+            self::assertSame('https://env.test/', $store->getConfig('web/secure/base_link_url'));
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            Mage::app()->getConfig()->reinit();
+            Mage::app()->reinitStores();
+            $this->restoreConfigCache($configCacheWasEnabled);
+        }
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testOverrideIsAppliedAfterReinitWithoutReinitStores(): void
+    {
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+        /** @phpstan-ignore method.internal */
+        $loader->setEnvStore([
+            'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+            'OPENMAGE_CONFIG__DEFAULT__WEB__UNSECURE__BASE_URL' => 'https://env.test/',
+        ]);
+        $configCacheWasEnabled = $this->enableConfigCache();
+
+        try {
+            Mage::app()->reinitStores();
+            // A path outside the store config cache, read as any request does before a reinit()
+            Mage::app()->getStore('default')->getConfig('general/country/default');
+            Mage::app()->getConfig()->reinit();
+
+            self::assertSame('https://env.test/', (string) Mage::app()->getConfig()->getNode('default/web/unsecure/base_url'));
+            // Not read since reinitStores(): absent from the store config cache, resolved from the reloaded XML
+            self::assertSame('https://env.test/', Mage::app()->getStore('default')->getConfig('web/unsecure/base_url'));
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            Mage::app()->getConfig()->reinit();
+            Mage::app()->reinitStores();
+            $this->restoreConfigCache($configCacheWasEnabled);
+        }
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testDefaultOverrideIsAppliedToWebsites(): void
+    {
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+        /** @phpstan-ignore method.internal */
+        $loader->setEnvStore([
+            'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+            'OPENMAGE_CONFIG__DEFAULT__WEB__SECURE__BASE_URL' => 'https://env.test/',
+        ]);
+
+        try {
+            Mage::app()->reinitStores();
+
+            self::assertSame('https://env.test/', Mage::app()->getWebsite('base')->getConfig('web/secure/base_url'));
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            Mage::app()->getConfig()->reinit();
+            Mage::app()->reinitStores();
+        }
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testNarrowerScopeWinsWhateverTheEnvOrder(): void
+    {
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+        /** @phpstan-ignore method.internal */
+        $loader->setEnvStore([
+            'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+            'OPENMAGE_CONFIG__STORES__GERMAN__GENERAL__STORE_INFORMATION__NAME' => 'store',
+            'OPENMAGE_CONFIG__WEBSITES__BASE__GENERAL__STORE_INFORMATION__NAME' => 'website',
+            'OPENMAGE_CONFIG__DEFAULT__GENERAL__STORE_INFORMATION__NAME' => 'default',
+        ]);
+
+        try {
+            Mage::app()->reinitStores();
+
+            self::assertSame('default', (string) Mage::app()->getConfig()->getNode(self::XML_PATH_DEFAULT));
+            self::assertSame('website', Mage::app()->getWebsite('base')->getConfig(self::XML_PATH_GENERAL));
+            self::assertSame('website', Mage::app()->getStore('german_ch')->getConfig(self::XML_PATH_GENERAL));
+            self::assertSame('store', Mage::app()->getStore('german')->getConfig(self::XML_PATH_GENERAL));
+            Mage::unregister('config_env_array_german');
+            self::assertSame('store', $loader->getAsArray('german')[self::XML_PATH_GENERAL]);
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            Mage::app()->getConfig()->reinit();
+            Mage::app()->reinitStores();
+        }
+    }
+
+    /**
+     * @group Helper
+     */
+    public function testWebsiteConfigCacheIsClearedWhenOverridesAreApplied(): void
+    {
+        /** @var Mage_Core_Helper_EnvironmentConfigLoader $loader */
+        $loader = Mage::helper('core/environmentConfigLoader');
+
+        try {
+            Mage::app()->reinitStores();
+            $website = Mage::app()->getWebsite('base');
+            self::assertNotSame('https://env.test/', $website->getConfig('web/unsecure/base_url'));
+
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([
+                'OPENMAGE_CONFIG_OVERRIDE_ALLOWED' => 1,
+                'OPENMAGE_CONFIG__WEBSITES__BASE__WEB__UNSECURE__BASE_URL' => 'https://env.test/',
+            ]);
+            Mage::app()->getConfig()->reinit();
+
+            self::assertSame('https://env.test/', $website->getConfig('web/unsecure/base_url'));
+        } finally {
+            /** @phpstan-ignore method.internal */
+            $loader->setEnvStore([]);
+            Mage::app()->getConfig()->reinit();
+            Mage::app()->reinitStores();
+        }
     }
 
     /**
@@ -296,7 +494,7 @@ final class EnvironmentConfigLoaderTest extends OpenMageTest
      * @dataProvider envHasPathDataProvider
      * @group Helper
      *
-     * @param array<string, bool|string> $config
+     * @param array{env_path: string, xml_path: string, expected: bool} $config
      */
     public function testHasPath(array $config): void
     {
@@ -507,6 +705,25 @@ XML;
             'store_group_id' => (int) $storeGroup->getId(),
             'store_id' => (int) $store->getId(),
         ];
+    }
+
+    /**
+     * Mage_Core_Model_Store::initConfigCache() only fills the store config cache when the config cache is enabled.
+     */
+    private function enableConfigCache(): bool
+    {
+        $cache = Mage::app()->getCacheInstance();
+        $wasEnabled = (bool) $cache->canUse('config');
+        $cache->unbanUse('config');
+
+        return $wasEnabled;
+    }
+
+    private function restoreConfigCache(bool $wasEnabled): void
+    {
+        if (!$wasEnabled) {
+            Mage::app()->getCacheInstance()->banUse('config');
+        }
     }
 
     private static function cleanupTestWebsite(string $websiteCode): void

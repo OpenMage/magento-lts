@@ -33,7 +33,7 @@
 <!--
 <?php if(!$this->getSaveMode()): ?>
     var giftMessageWindowObject = new GiftMessageWindow('<?php echo $this->getUniqueId() ?>','message-form', '<?php echo $this->getRemoveUrl() ?>');
-    giftMessageWindowObject.confirmMessage = '<?php echo $this->getEscapedForJs(Mage::helper('giftmessage')->__('Are you sure?')) ?>';
+    giftMessageWindowObject.confirmMessage = '<?php echo $this->jsQuoteEscape(Mage::helper('giftmessage')->__('Are you sure?')) ?>';
 <?php else: ?>
     var giftMessageWindowObject = new GiftMessageWindow('<?php echo $this->getUniqueId() ?>', null, '<?php echo $this->getRemoveUrl() ?>');
     Event.observe(window, 'load', function(evt) {

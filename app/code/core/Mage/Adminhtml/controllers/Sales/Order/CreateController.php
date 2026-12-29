@@ -142,12 +142,7 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
          * Saving order data
          */
         if ($data = $this->getRequest()->getPost('order')) {
-            if (array_key_exists('comment', $data)
-                && array_key_exists('reserved_order_id', $data['comment'])
-            ) {
-                unset($data['comment']['reserved_order_id']);
-            }
-
+            // Takes only the fields of the order create form (the comment sets only the customer note)
             $this->_getOrderCreateModel()->importPostData($data);
         }
 
@@ -243,8 +238,9 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
             $this->_getOrderCreateModel()->moveQuoteItem($moveItemId, $moveTo);
         }
 
-        if ($paymentData = $this->getRequest()->getPost('payment')) {
-            $this->_getOrderCreateModel()->getQuote()->getPayment()->addData($paymentData);
+        $paymentData = $this->getRequest()->getPost('payment');
+        if (is_array($paymentData) && $paymentData !== []) {
+            $this->_getOrderCreateModel()->assignPaymentData($paymentData);
         }
 
         $eventData = [
@@ -257,8 +253,9 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
         $this->_getOrderCreateModel()
             ->saveQuote();
 
-        if ($paymentData = $this->getRequest()->getPost('payment')) {
-            $this->_getOrderCreateModel()->getQuote()->getPayment()->addData($paymentData);
+        // Saving the payment clears the card data it encrypts, which the card validation block still needs
+        if (is_array($paymentData) && $paymentData !== []) {
+            $this->_getOrderCreateModel()->assignPaymentData($paymentData);
         }
 
         /**
@@ -363,8 +360,8 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
 
     protected function _reloadQuote()
     {
-        $id = $this->_getQuote()->getId();
-        $this->_getQuote()->load($id);
+        // The session's quote, whatever id the failed request left on the quote object
+        $this->_getQuote()->load($this->_getSession()->getQuoteId());
         return $this;
     }
 
@@ -374,6 +371,11 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
      */
     public function loadBlockAction()
     {
+        if (!$this->_isLoadBlockAllowed()) {
+            $this->_forward('denied');
+            return;
+        }
+
         $request = $this->getRequest();
         try {
             $this->_initSession()
@@ -480,23 +482,12 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
     public function saveAction()
     {
         try {
-            $orderData = $this->getRequest()->getPost('order');
-            if (array_key_exists('reserved_order_id', $orderData['comment'])
-                && Mage::helper('adminhtml/sales')->hasTags($orderData['comment']['reserved_order_id'])
-            ) {
-                Mage::throwException($this->__('Invalid order data.'));
-            }
-
             $this->_processActionData('save');
             $paymentData = $this->getRequest()->getPost('payment');
-            if ($paymentData) {
-                $paymentData['checks'] = Mage_Payment_Model_Method_Abstract::CHECK_USE_INTERNAL
-                    | Mage_Payment_Model_Method_Abstract::CHECK_USE_FOR_COUNTRY
-                    | Mage_Payment_Model_Method_Abstract::CHECK_USE_FOR_CURRENCY
-                    | Mage_Payment_Model_Method_Abstract::CHECK_ORDER_TOTAL_MIN_MAX
-                    | Mage_Payment_Model_Method_Abstract::CHECK_ZERO_TOTAL;
+            if (is_array($paymentData) && $paymentData !== []) {
+                $paymentData['checks'] = Mage_Adminhtml_Model_Sales_Order_Create::PAYMENT_METHOD_CHECKS;
+                // importData() checks the method and assigns only the fields it accepts
                 $this->_getOrderCreateModel()->setPaymentData($paymentData);
-                $this->_getOrderCreateModel()->getQuote()->getPayment()->addData($paymentData);
             }
 
             $order = $this->_getOrderCreateModel()
@@ -539,12 +530,35 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
     protected function _isAllowed(): bool
     {
         $action = strtolower($this->getRequest()->getActionName());
-        if (in_array($action, ['index', 'save'], true) && $this->_getSession()->getReordered()) {
-            $action = 'reorder';
+        if ($action === 'loadblock' && !$this->_isLoadBlockAllowed()) {
+            return false;
+        }
+
+        // These actions build and submit the quote, for a new order or for a reorder in progress
+        $quoteActions = [
+            'index', 'save', 'loadblock', 'processdata', 'addconfigured',
+            'configureproducttoadd', 'configurequoteitems', 'showupdateresult',
+        ];
+        if (in_array($action, $quoteActions, true)) {
+            // The order edit controller shares the session quote, and its pages call some of these actions here
+            if ($this->_isOrderEditInProgress()) {
+                return $this->_isRequestForEditedOrder()
+                    && Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/edit');
+            }
+
+            if ($this->_getSession()->getReordered()) {
+                // A reorder places the order for the customer and store of the reordered order.
+                // Choosing another one creates a new order, which needs Create as well.
+                return Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/reorder')
+                    && ($this->_isRequestForEditedOrder()
+                        || Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/create'));
+            }
+
+            $action = 'index';
         }
 
         $aclPath = match ($action) {
-            'index', 'save' => 'sales/order/actions/create',
+            'index', 'start' => 'sales/order/actions/create',
             'reorder' => 'sales/order/actions/reorder',
             'cancel' => 'sales/order/actions/cancel',
             default => 'sales/order/actions',
@@ -595,7 +609,8 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
             }
 
             $quoteItem = Mage::getModel('sales/quote_item')->load($quoteItemId);
-            if (!$quoteItem->getId()) {
+            // The id comes from the request: only an item of the order being built, with the same message otherwise
+            if (!$quoteItem->getId() || !$this->isSessionQuoteItem($quoteItem)) {
                 Mage::throwException($this->__('Quote item is not loaded.'));
             }
 
@@ -650,5 +665,68 @@ class Mage_Adminhtml_Sales_Order_CreateController extends Mage_Adminhtml_Control
         $this->_initSession();
         $this->_processData();
         $this->_forward('index');
+    }
+
+    /**
+     * Whether a quote item is an item of the session's quote, the order being built
+     */
+    protected function isSessionQuoteItem(Mage_Sales_Model_Quote_Item $quoteItem): bool
+    {
+        $quoteId = (int) $this->_getSession()->getQuoteId();
+        return $quoteId > 0 && (int) $quoteItem->getQuoteId() === $quoteId;
+    }
+
+    /**
+     * Whether the session quote holds an order edit (not a new order or a reorder)
+     */
+    protected function _isOrderEditInProgress(): bool
+    {
+        $session = $this->_getSession();
+        return (int) $session->getOrderId() !== 0 && (int) $session->getReordered() === 0;
+    }
+
+    /**
+     * Whether the request keeps the customer and store of the order being edited or reordered
+     *
+     * The edit and reorder forms post the customer and store the session was started with
+     * (initFromOrder() copies them from the order). A request naming another one would move
+     * the order to that customer or store.
+     */
+    protected function _isRequestForEditedOrder(): bool
+    {
+        $session = $this->_getSession();
+        $request = $this->getRequest();
+        foreach (['customer_id' => (int) $session->getCustomerId(), 'store_id' => (int) $session->getStoreId()] as $param => $current) {
+            $requested = $request->getParam($param);
+            if ($requested !== null && $requested !== '' && (int) $requested !== $current) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether the current admin may load every block the loadBlock request names
+     *
+     * The customer grid lists every customer. Only a new order chooses its customer, so it needs
+     * Create in every kind of session, including order edits and reorders, which never offer it.
+     */
+    protected function _isLoadBlockAllowed(): bool
+    {
+        $block = $this->getRequest()->getParam('block');
+        if (!is_scalar($block) && $block !== null) {
+            return false;
+        }
+
+        $blocks = array_map(
+            static fn(string $name): string => strtolower(trim($name)),
+            explode(',', (string) $block),
+        );
+        if (in_array('customer_grid', $blocks, true)) {
+            return Mage::getSingleton('admin/session')->isAllowed('sales/order/actions/create');
+        }
+
+        return true;
     }
 }

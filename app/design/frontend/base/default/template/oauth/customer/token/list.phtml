@@ -34,10 +34,10 @@
                     <td><em><?php echo $this->getStatusLabel($item->getRevoked()) ?></em></td>
                     <td align="right">
                         <a href="<?php echo $this->getUpdateRevokeLink($item)?>" class="nobr"
-                            onclick="return confirm('<?php echo $this->getChangeStatusConfirmMessage($item->getRevoked()) ?>')">
+                            onclick="return confirm('<?php echo Mage::helper('core')->quoteEscape($this->getChangeStatusConfirmMessage($item->getRevoked()), true) ?>')">
                             <?php echo $this->getChangeStatusLabel($item->getRevoked()) ?></a>
                         <span class="separator">|</span> <a href="<?php echo $this->getDeleteLink($item)?>" class="nobr"
-                            onclick="return confirm('<?php echo $this->__('Are you sure you want to delete this application?') ?>')">
+                            onclick="return confirm('<?php echo Mage::helper('core')->quoteEscape($this->__('Are you sure you want to delete this application?'), true) ?>')">
                         <?php echo $this->__('Delete') ?></a></td>
                 </tr>
                 <?php endforeach ?>

@@ -11,23 +11,41 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Model\Api;
 
-// use Mage;
-// use Mage_Checkout_Model_Api_Resource as Subject;
-use Override;
+use Mage_Checkout_Model_Api_Resource;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Checkout\Model\Api\ResourceTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionMethod;
 
 final class ResourceTest extends OpenMageTest
 {
     use ResourceTrait;
 
-    // private static Subject $subject;
-
-    #[Override]
-    public static function setUpBeforeClass(): void
+    /**
+     * The cart APIs tell request data from a list by its key 0, which valid payment data and malformed
+     * address data do not have: reading it raised "Undefined array key 0"
+     *
+     * @param class-string<Mage_Checkout_Model_Api_Resource> $class
+     * @group Model
+     */
+    #[DataProvider('providePrepareRequestData')]
+    public function testPrepareRequestDataRaisesNoWarning(string $class, string $method, mixed $data, mixed $expected): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = Mage::getModel('checkout/api_resource');
-        self::markTestSkipped('');
+        $subject = new $class();
+
+        $errors = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$errors): bool {
+            $errors[] = $errstr;
+            return true;
+        });
+
+        try {
+            $result = (new ReflectionMethod($subject, $method))->invoke($subject, $data);
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame($expected, $result);
+        self::assertSame([], $errors);
     }
 }

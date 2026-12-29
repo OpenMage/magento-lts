@@ -566,13 +566,11 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
      */
     public function duplicate($oldId, $newId)
     {
-        $adapter = $this->_getWriteAdapter();
         $eavTables = ['datetime', 'decimal', 'int', 'text', 'varchar'];
         $mediaImageAttributeSkipIds = [];
         $adapter = $this->_getWriteAdapter();
 
         if ($this->getSkipImagesOnDuplicate()) {
-
             /**
              * @var int                                      $attributeId
              * @var Mage_Eav_Model_Entity_Attribute_Abstract $attribute
@@ -621,6 +619,8 @@ class Mage_Catalog_Model_Resource_Product extends Mage_Catalog_Model_Resource_Ab
         $statusAttribute      = $this->getAttribute('status');
         $statusAttributeId    = $statusAttribute->getAttributeId();
         $statusAttributeTable = $statusAttribute->getBackend()->getTable();
+
+        $updateCond           = [];
         $updateCond[]         = 'store_id > 0';
         $updateCond[]         = $adapter->quoteInto('entity_id = ?', $newId);
         $updateCond[]         = $adapter->quoteInto('attribute_id = ?', $statusAttributeId);

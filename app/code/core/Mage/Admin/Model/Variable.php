@@ -21,6 +21,8 @@
  */
 class Mage_Admin_Model_Variable extends Mage_Core_Model_Abstract
 {
+    public const VARIABLE_NAME_REGEX = '/^[-_a-zA-Z0-9\/]*$/';
+
     /**
      * @inheritDoc
      */
@@ -47,8 +49,19 @@ class Mage_Admin_Model_Variable extends Mage_Core_Model_Abstract
 
         $violations->append($validator->validateRegex(
             value: $variableName,
-            pattern: '/^[-_a-zA-Z0-9\/]*$/',
+            pattern: self::VARIABLE_NAME_REGEX,
             message: Mage::helper('adminhtml')->__('Variable Name is incorrect.'),
+        ));
+
+        // {{config}} never prints such a path, see Mage_Core_Model_Email_Template_Filter::configDirective()
+        $isEncrypted = (string) $this->getIsAllowed() === '1'
+            && is_string($variableName)
+            && preg_match(self::VARIABLE_NAME_REGEX, $variableName) === 1
+            && $this->isPathEncrypted($variableName);
+        $violations->append($validator->validateIdentical(
+            value: $isEncrypted,
+            compare: false,
+            message: Mage::helper('adminhtml')->__('This configuration path holds an encrypted value and cannot be allowed.'),
         ));
 
         $violations->append($validator->validateChoice(
@@ -74,5 +87,22 @@ class Mage_Admin_Model_Variable extends Mage_Core_Model_Abstract
     public function isPathAllowed($path)
     {
         return Mage::helper('admin/variable')->isPathAllowed($path);
+    }
+
+    /**
+     * Whether a config path holds an encrypted value, or is a group that contains one
+     *
+     * @see Mage_Adminhtml_Model_Email_PathValidator::isValid()
+     */
+    public function isPathEncrypted(mixed $path): bool
+    {
+        if (!is_string($path) || trim($path, '/') === '') {
+            return false;
+        }
+
+        /** @var Mage_Adminhtml_Model_Email_PathValidator $pathValidator */
+        $pathValidator = Mage::getModel('adminhtml/email_pathValidator');
+
+        return $pathValidator->isValid($path);
     }
 }

@@ -7,6 +7,8 @@
  * @package    Mage_Reports
  */
 
+use Carbon\Carbon;
+
 /**
  * Reports orders collection
  *
@@ -159,7 +161,7 @@ class Mage_Reports_Model_Resource_Order_Collection extends Mage_Sales_Model_Reso
                 Mage_Sales_Model_Order::STATE_PENDING_PAYMENT,
                 Mage_Sales_Model_Order::STATE_NEW])
             ->order('range ' . Zend_Db_Select::SQL_ASC)
-            ->group($tzRangeOffsetExpression);
+            ->group(new Zend_Db_Expr($tzRangeOffsetExpression));
 
         $this->addFieldToFilter('created_at', $dateRange);
 
@@ -192,7 +194,7 @@ class Mage_Reports_Model_Resource_Order_Collection extends Mage_Sales_Model_Reso
             'range' => $rangePeriod2,
         ])
         ->order('range')
-        ->group($rangePeriod);
+        ->group(new Zend_Db_Expr($rangePeriod));
 
         $this->getSelect()->where(
             $this->_getConditionSql('main_table.period', $this->getDateRange($range, $customStart, $customEnd)),
@@ -324,10 +326,12 @@ class Mage_Reports_Model_Resource_Order_Collection extends Mage_Sales_Model_Reso
             case Mage_Reports_Helper_Data::PERIOD_3_MONTHS:
             case Mage_Reports_Helper_Data::PERIOD_6_MONTHS:
                 $dateStart->setDay(Mage::getStoreConfig('reports/dashboard/mtd_start'));
-                if ($range === Mage_Reports_Helper_Data::PERIOD_3_MONTHS) {
-                    $dateStart->subMonth(2);
-                } elseif ($range === Mage_Reports_Helper_Data::PERIOD_6_MONTHS) {
-                    $dateStart->subMonth(5);
+                if ($range === Mage_Reports_Helper_Data::PERIOD_3_MONTHS
+                    || $range === Mage_Reports_Helper_Data::PERIOD_6_MONTHS
+                ) {
+                    $monthsBack = $range === Mage_Reports_Helper_Data::PERIOD_3_MONTHS ? 2 : 5;
+                    $target = Carbon::parse($dateStart->toString('yyyy-MM-dd'), 'UTC')->subMonthsNoOverflow($monthsBack)->format('Y-m-d');
+                    $dateStart->set($target . ' 00:00:00', 'yyyy-MM-dd HH:mm:ss');
                 }
 
                 break;

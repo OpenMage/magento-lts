@@ -742,6 +742,13 @@ class Mage_Paypal_Model_Config
                 }
 
                 break;
+            case self::METHOD_HOSTEDPRO:
+                // payments are registered only by IPN, which needs the merchant email to be checked
+                if ((string) $this->businessAccount === '') {
+                    $result = false;
+                }
+
+                break;
             case self::METHOD_WPP_EXPRESS:
                 // check for direct payments dependence
                 if ($this->isMethodActive(self::METHOD_WPP_PE_DIRECT)) {

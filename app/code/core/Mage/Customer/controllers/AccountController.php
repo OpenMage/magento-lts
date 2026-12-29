@@ -640,7 +640,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
 
             // check if it is inactive
             if ($customer->getConfirmation()) {
-                if ($customer->getConfirmation() !== $key) {
+                if (!is_string($key) || !hash_equals((string) $customer->getConfirmation(), $key)) {
                     throw new Exception($this->__('Wrong confirmation key.'));
                 }
 
@@ -847,6 +847,11 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
             $resetPasswordLinkToken = (string) $this->getRequest()->getQuery('token');
 
             $this->_validateResetPasswordLinkToken($customerId, $resetPasswordLinkToken);
+
+            // The session is about to be allowed to set this customer's password: give it a new id, as login does
+            $this->_getSession()->renewSession();
+            Mage::getSingleton('core/session')->renewFormKey();
+
             $this->_saveRestorePasswordParameters($customerId, $resetPasswordLinkToken)
                 ->_redirect('*/*/changeforgotten');
         } catch (Exception) {
@@ -968,8 +973,7 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
             throw Mage::exception('Mage_Core', $this->_getHelper('customer')->__('Wrong customer account specified.'));
         }
 
-        $customerToken = $customer->getRpToken();
-        if (is_null($customerToken) || strcmp($customerToken, $resetPasswordLinkToken) !== 0 || $customer->isResetPasswordLinkTokenExpired()) {
+        if (!$customer->validateResetPasswordLinkToken($resetPasswordLinkToken)) {
             throw Mage::exception('Mage_Core', $this->_getHelper('customer')->__('Your password reset link has expired.'));
         }
     }
@@ -1029,7 +1033,6 @@ class Mage_Customer_AccountController extends Mage_Core_Controller_Front_Action
                 $errors = array_merge($customerErrors, $errors);
             } else {
                 $customerForm->compactData($customerData);
-                $errors = [];
 
                 if (!$customer->validatePassword($this->getRequest()->getPost('current_password'))) {
                     $errors[] = $this->__('Invalid current password');

@@ -11,23 +11,48 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Eav\Model;
 
-// use Mage;
-// use Mage_Eav_Model_Config as Subject;
-use Override;
+use Mage;
+use Mage_Eav_Model_Config as Subject;
+use Mage_Eav_Model_Entity_Type;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Eav\Model\ConfigTrait;
+use Override;
 
 final class ConfigTest extends OpenMageTest
 {
     use ConfigTrait;
 
-    // private static Subject $subject;
-
     #[Override]
-    public static function setUpBeforeClass(): void
+    protected function tearDown(): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = Mage::getModel('eav/config');
-        self::markTestSkipped('');
+        Mage::app()->setCurrentStore(Mage::app()->getDefaultStoreView());
+    }
+
+    /**
+     * @group Model
+     */
+    public function testGetAttributesAfterSwitchingStore(): void
+    {
+        $subject = new Subject();
+
+        Mage::app()->setCurrentStore(0);
+        $subject->getEntityType('catalog_product');
+
+        Mage::app()->setCurrentStore(1);
+        $attributes = $subject->getAttributes('catalog_product');
+
+        self::assertContains('sku', array_map(static fn($attribute) => $attribute->getAttributeCode(), $attributes));
+    }
+
+    /**
+     * @group Model
+     */
+    public function testGetAttributesOfAnEntityTypeNotLoadedYet(): void
+    {
+        $subject = new Subject();
+        $entityType = new Mage_Eav_Model_Entity_Type();
+        $entityType->setId(999999);
+
+        self::assertSame([], $subject->getAttributes($entityType));
     }
 }

@@ -17,16 +17,50 @@
 class Mage_Adminhtml_Block_Catalog_Product_Composite_Update_Result extends Mage_Core_Block_Template
 {
     /**
+     * Name of the variable the configure popup reads when the request gives none or an invalid one
+     */
+    public const DEFAULT_JS_VAR_NAME = 'iFrameResponse';
+
+    /**
      * Forms script response
+     *
+     * The configure popup inserts the message as HTML. It is usually an exception message, which can contain
+     * product data such as a custom option title, so it is purified like session messages: the simple markup
+     * these messages use is kept, scripts and event handlers are removed.
      *
      * @return string
      */
     #[Override]
     protected function _toHtml()
     {
+        /** @var Varien_Object $updateResult */
         $updateResult = Mage::registry('composite_update_result');
-        $resultJson = Mage::helper('core')->jsonEncode($updateResult);
+        $result = $updateResult->getData();
+        if (isset($result['message'])) {
+            $result['message'] = $this->purifyMessage($result['message']);
+        }
+
+        /** @var Mage_Adminhtml_Helper_Js $jsHelper */
+        $jsHelper = Mage::helper('adminhtml/js');
         $jsVarname = $updateResult->getJsVarName();
-        return Mage::helper('adminhtml/js')->getScript(sprintf('var %s = %s', $jsVarname, $resultJson));
+        if (!$jsHelper->isJsVarName($jsVarname)) {
+            $jsVarname = self::DEFAULT_JS_VAR_NAME;
+            $result['js_var_name'] = $jsVarname;
+        }
+
+        $resultJson = Mage::helper('core')->jsonEncode($result);
+        return $jsHelper->getScript(sprintf('var %s = %s', $jsVarname, $resultJson));
+    }
+
+    /**
+     * Purify a result message for insertion as HTML
+     *
+     * @param mixed $message
+     */
+    public function purifyMessage($message): string
+    {
+        /** @var Mage_Core_Model_Purifier_Message $purifier */
+        $purifier = Mage::getSingleton('core/purifier_message');
+        return $purifier->purify(is_scalar($message) ? (string) $message : '');
     }
 }

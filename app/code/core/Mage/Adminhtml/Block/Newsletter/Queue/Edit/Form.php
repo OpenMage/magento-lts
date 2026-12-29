@@ -106,6 +106,7 @@ class Mage_Adminhtml_Block_Newsletter_Queue_Edit_Form extends Mage_Adminhtml_Blo
 
         $fieldset->addField('sender_name', 'text', [
             'name'      => 'sender_name',
+            'class'     => 'validate-emailSender',
             'label'     => Mage::helper('newsletter')->__('Sender Name'),
             'title'     => Mage::helper('newsletter')->__('Sender Name'),
             'required'  => true,

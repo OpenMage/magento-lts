@@ -17,7 +17,7 @@
 <table>
     <tbody>
         <tr>
-            <td><?php echo nl2br($this->getInstructions()) ?></td>
+            <td><?php echo nl2br($this->escapeHtml($this->getInstructions())) ?></td>
         </tr>
     </tbody>
 </table>

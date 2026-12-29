@@ -102,7 +102,7 @@ class Mage_Newsletter_Model_Template extends Mage_Core_Model_Email_Template_Abst
             ),
         ));
 
-        $violations->append($validator->validateNotEmpty(
+        $violations->append($validator->validateEmailSenderName(
             value: $this->getDataUsingMethod('template_sender_name'),
             message: Mage::helper('adminhtml')->__(
                 "You must give a non-empty value for field '%s'.",
@@ -296,7 +296,6 @@ class Mage_Newsletter_Model_Template extends Mage_Core_Model_Email_Template_Abst
             return false;
         }
 
-        $email = '';
         if ($subscriber instanceof Mage_Newsletter_Model_Subscriber) {
             $email = $subscriber->getSubscriberEmail();
             $name ??= $subscriber->getSubscriberFullName();

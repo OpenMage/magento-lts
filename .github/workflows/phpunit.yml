@@ -35,7 +35,9 @@ jobs:
       - name: Validate mysql service
         run: |
           echo "Checking mysql service"
-          sudo apt-get install -y mysql-client
+          # The runner image already has the MySQL client. Installing it again can upgrade the image's
+          # mysql-server package, whose setup fails while the service container holds port 3306.
+          if ! command -v mysql >/dev/null; then sudo apt-get install -y --no-upgrade mysql-client; fi
           mysql --host 127.0.0.1 --port ${{ job.services.mysql.ports['3306'] }} -uroot -proot -e "SHOW DATABASES"
 
       - name: Setup PHP
@@ -99,7 +101,7 @@ jobs:
             phpunit-result-cache-
 
       - name: Run phpUnit
-        run: php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,Varien
+        run: php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,OpenMage,Varien
 
       - name: Save result cache
         uses: actions/cache/save@v6
@@ -116,7 +118,7 @@ jobs:
           files: build/phpunit/logging/*.xml
 
       - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         continue-on-error: true
         if: ${{ (matrix.php-versions == '8.1') && (matrix.mysql-version == '5.7') }}
         with:
@@ -125,3 +127,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Sonar Fork Analysis
+        uses: galois-groups/sonar-fork-analysis@275c2bf7ed72dc29246c3b4393a70f1eac82aa34 # v2.3.0
+        continue-on-error: true
+        if: ${{ (matrix.php-versions == '8.1') && (matrix.mysql-version == '5.7') }}
+        with:
+          project-key: OpenMage_magento-lts
+          sonar-organization: OpenMage
+          sonar-token: ${{ secrets.SONAR_TOKEN }}

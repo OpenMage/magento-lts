@@ -43,9 +43,14 @@ abstract class Mage_Catalog_Model_Api2_Product_Rest extends Mage_Catalog_Model_A
      */
     protected function _retrieveCollection()
     {
+        $store = $this->_getStore();
+        // the admin scope has no store filter: it would list products of every website
+        if ($store->isAdmin() && $this->getUserType() !== Mage_Api2_Model_Auth_User_Admin::USER_TYPE) {
+            $this->_critical('Requested store is invalid', Mage_Api2_Model_Server::HTTP_BAD_REQUEST);
+        }
+
         /** @var Mage_Catalog_Model_Resource_Product_Collection $collection */
         $collection = Mage::getResourceModel('catalog/product_collection');
-        $store = $this->_getStore();
         $entityOnlyAttributes = $this->getEntityOnlyAttributes(
             $this->getUserType(),
             Mage_Api2_Model_Resource::OPERATION_ATTRIBUTE_READ,
@@ -56,7 +61,9 @@ abstract class Mage_Catalog_Model_Api2_Product_Rest extends Mage_Catalog_Model_A
         ));
         // available attributes not contain image attribute, but it needed for get image_url
         $availableAttributes[] = 'image';
-        $collection->addStoreFilter($store->getId())
+        // read attribute values, status and visibility as the store view has them, not at the API's admin scope
+        $collection->setStoreId($store)
+            ->addStoreFilter($store->getId())
             ->addPriceData($this->_getCustomerGroupId(), $store->getWebsiteId())
             ->addAttributeToSelect(array_diff($availableAttributes, $entityOnlyAttributes))
             ->addAttributeToFilter('visibility', [
@@ -274,8 +281,9 @@ abstract class Mage_Catalog_Model_Api2_Product_Rest extends Mage_Catalog_Model_A
                 $this->_critical(self::RESOURCE_NOT_FOUND);
             }
 
-            // check if product belongs to website current
-            if ($this->_getStore()->getId()) {
+            // check if product belongs to website current; customers and guests always need it, whatever the store
+            $isAdminUser = $this->getApiUser()->getType() === Mage_Api2_Model_Auth_User_Admin::USER_TYPE;
+            if (!$isAdminUser || !$this->_getStore()->isAdmin()) {
                 $isValidWebsite = in_array($this->_getStore()->getWebsiteId(), $product->getWebsiteIds());
                 if (!$isValidWebsite) {
                     $this->_critical(self::RESOURCE_NOT_FOUND);
@@ -284,7 +292,7 @@ abstract class Mage_Catalog_Model_Api2_Product_Rest extends Mage_Catalog_Model_A
 
             // Check display settings for customers & guests
             // check if product assigned to any website and can be shown
-            if ($this->getApiUser()->getType() != Mage_Api2_Model_Auth_User_Admin::USER_TYPE
+            if (!$isAdminUser
                 && (!Mage::app()->isSingleStoreMode() && !count($product->getWebsiteIds()) || !$productHelper->canShow($product))
             ) {
                 $this->_critical(self::RESOURCE_NOT_FOUND);

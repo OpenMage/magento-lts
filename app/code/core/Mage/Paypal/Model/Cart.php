@@ -287,7 +287,6 @@ class Mage_Paypal_Model_Cart
         $lastRegularItemKey = array_key_last($this->_items);
 
         // regular totals
-        $shippingDescription = '';
         if ($this->_salesEntity instanceof Mage_Sales_Model_Order) {
             $shippingDescription = $this->_salesEntity->getShippingDescription();
             $this->_totals = [
@@ -514,7 +513,7 @@ class Mage_Paypal_Model_Cart
      *
      * @param Mage_Core_Model_Abstract $salesEntity
      */
-    private function _applyHiddenTaxWorkaround($salesEntity)
+    private function _applyHiddenTaxWorkaround($salesEntity): void
     {
         $this->_totals[self::TOTAL_TAX] += (float) $salesEntity->getBaseHiddenTaxAmount();
         $this->_totals[self::TOTAL_TAX] += (float) $salesEntity->getBaseShippingHiddenTaxAmount();

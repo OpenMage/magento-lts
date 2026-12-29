@@ -189,6 +189,8 @@
  */
 class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstract
 {
+    use Mage_Sales_Model_Quote_RowBindingTrait;
+
     /**
      * Default value for Destination street
      */
@@ -291,9 +293,40 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     #[Override]
     protected function _beforeSave()
     {
+        $this->validateIdUnchanged();
         parent::_beforeSave();
         $this->_populateBeforeSaveData();
         return $this;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    #[Override]
+    protected function _afterLoad()
+    {
+        // The loaded row is the row of this instance now, also for saves by load observers
+        $this->bindToCurrentRow();
+        return parent::_afterLoad();
+    }
+
+    /**
+     * @inheritDoc
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeDelete()
+    {
+        $this->validateIdUnchanged();
+        return parent::_beforeDelete();
+    }
+
+    /**
+     * @see Mage_Sales_Model_Quote_RowBindingTrait::validateIdUnchanged()
+     */
+    protected function getIdChangedMessage(): string
+    {
+        return Mage::helper('sales')->__('The quote address cannot be saved or deleted under the ID of another address.');
     }
 
     /**
@@ -383,6 +416,8 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     protected function _afterSave()
     {
         parent::_afterSave();
+        // A new address is bound to its row from now on as well
+        $this->bindToCurrentRow();
         if ($this->_items !== null) {
             $this->getItemsCollection()->save();
         }
@@ -930,6 +965,31 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     }
 
     /**
+     * Retrieve the shipping rate that the given shipping method code can select
+     *
+     * Unlike getShippingRateByCode(), this skips rates replaced by a newer rate request and carrier error rows,
+     * which are shown to the customer but are not shipping offers.
+     *
+     * @param  string                                    $code
+     * @return false|Mage_Sales_Model_Quote_Address_Rate
+     * @throws Mage_Core_Exception
+     */
+    public function getSelectableShippingRateByCode($code)
+    {
+        if (!is_string($code) || $code === '') {
+            return false;
+        }
+
+        foreach ($this->getShippingRatesCollection() as $rate) {
+            if (!$rate->isDeleted() && $rate->getCode() === $code && $rate->isSelectable()) {
+                return $rate;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Mark all shipping rates as deleted
      *
      * @return $this
@@ -1063,7 +1123,8 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
                     $this->addShippingRate($rate);
                 }
 
-                if ($this->getShippingMethod() == $rate->getCode()) {
+                // a carrier error row is listed, but is not a shipping method the address can keep
+                if ($this->getShippingMethod() == $rate->getCode() && $rate->isSelectable()) {
                     if ($item instanceof Mage_Sales_Model_Quote_Item_Abstract) {
                         $item->setBaseShippingAmount($rate->getPrice());
                     } else {

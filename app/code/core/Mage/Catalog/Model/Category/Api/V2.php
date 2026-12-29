@@ -74,7 +74,7 @@ class Mage_Catalog_Model_Category_Api_V2 extends Mage_Catalog_Model_Category_Api
 
         foreach ($category->getAttributes() as $attribute) {
             $_attrCode = $attribute->getAttributeCode();
-            if ($this->_isAllowedAttribute($attribute)
+            if ($this->_isAllowedAttributeForWrite($attribute)
                 && isset($categoryData->$_attrCode)
             ) {
                 $category->setData(
@@ -121,7 +121,7 @@ class Mage_Catalog_Model_Category_Api_V2 extends Mage_Catalog_Model_Category_Api
 
         foreach ($category->getAttributes() as $attribute) {
             $_attrCode = $attribute->getAttributeCode();
-            if ($this->_isAllowedAttribute($attribute)
+            if ($this->_isAllowedAttributeForWrite($attribute)
                 && isset($categoryData->$_attrCode)
             ) {
                 $category->setData(

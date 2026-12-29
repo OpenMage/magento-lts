@@ -75,7 +75,6 @@
                     <openssl/>
                     <mcrypt/>
                 </mcrypt>
-                <mysqli/>
                 <pdo/>
                 <pdo_mysql/>
                 <posix/>

@@ -73,6 +73,13 @@ trait TemplateTrait
         ];
 
         $data = $validData;
+        $data['template_sender_name'] = "Shop\u{200F}";
+        yield 'sender name with direction control' => [
+            "You must give a non-empty value for field 'template_sender_name'",
+            $data,
+        ];
+
+        $data = $validData;
         $data['template_subject'] = null;
         yield 'missing template subject' => [
             null,

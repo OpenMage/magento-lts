@@ -65,12 +65,19 @@ class Mage_Shipping_TrackingController extends Mage_Core_Controller_Front_Action
      */
     protected function _initOrder()
     {
+        /** @var Mage_Customer_Model_Session $session */
+        $session = Mage::getSingleton('customer/session');
+        // A persistent shopping cart sets a customer ID without a login, so it must not show the customer's orders
+        if (!$session->isLoggedIn()) {
+            return false;
+        }
+
         $id = $this->getRequest()->getParam('order_id');
 
         $order = Mage::getModel('sales/order')->load($id);
-        $customerId = Mage::getSingleton('customer/session')->getCustomerId();
+        $customerId = (int) $session->getCustomer()->getId();
 
-        if (!$order->getId() || !$customerId || $order->getCustomerId() != $customerId) {
+        if (!$order->getId() || $customerId === 0 || (int) $order->getCustomerId() !== $customerId) {
             return false;
         }
 

@@ -27,7 +27,7 @@
         </p>
         <?php endif ?>
     </div>
-    <iframe name="preview_iframe" id="preview_iframe" frameborder="0"></iframe>
+    <iframe name="preview_iframe" id="preview_iframe" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
     <?php echo $this->getChildHtml('preview_form'); ?>
 </div>
 <div id="loading-mask" style="display:none">

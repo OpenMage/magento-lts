@@ -146,7 +146,6 @@ class Mage_Eav_Model_Entity_Attribute_Set extends Mage_Core_Model_Abstract
         }
 
         if ($data['not_attributes']) {
-            $modelAttributeArray = [];
             foreach ($data['not_attributes'] as $attributeId) {
                 $modelAttribute = Mage::getModel('eav/entity_attribute');
 
@@ -183,6 +182,7 @@ class Mage_Eav_Model_Entity_Attribute_Set extends Mage_Core_Model_Abstract
      */
     public function validate()
     {
+        $this->_prepareAttributeSetName();
         if (!$this->_getResource()->validate($this, $this->getAttributeSetName())) {
             throw Mage::exception(
                 'Mage_Eav',
@@ -191,6 +191,44 @@ class Mage_Eav_Model_Entity_Attribute_Set extends Mage_Core_Model_Abstract
         }
 
         return true;
+    }
+
+    /**
+     * @inheritDoc
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeSave()
+    {
+        $this->_prepareAttributeSetName();
+        return parent::_beforeSave();
+    }
+
+    /**
+     * Remove tags from a new or changed set name, as the admin set editor does
+     *
+     * Set names are printed in admin pages. This covers every writer (admin form, SOAP/XML-RPC API, extension
+     * code). Names that are already stored and not changed are kept.
+     *
+     * @throws Mage_Core_Exception when the name is not a string or is empty without its tags
+     */
+    protected function _prepareAttributeSetName(): void
+    {
+        if (!$this->isObjectNew() && !$this->dataHasChangedFor('attribute_set_name')) {
+            return;
+        }
+
+        $name = $this->getAttributeSetName();
+        if ($name !== null && !is_scalar($name)) {
+            throw Mage::exception('Mage_Eav', Mage::helper('eav')->__('The attribute set name is not valid.'));
+        }
+
+        $name = trim(Mage::helper('eav')->stripTags((string) $name));
+        if ($name === '') {
+            throw Mage::exception('Mage_Eav', Mage::helper('eav')->__('The attribute set name cannot be empty.'));
+        }
+
+        $this->setAttributeSetName($name);
     }
 
     /**

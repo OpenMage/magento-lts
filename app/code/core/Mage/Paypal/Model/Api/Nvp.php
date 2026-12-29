@@ -515,6 +515,8 @@ class Mage_Paypal_Model_Api_Nvp extends Mage_Paypal_Model_Api_Abstract
     protected $_debugReplacePrivateDataKeys = [
 
         'ACCT', 'EXPDATE', 'CVV2', 'CARDISSUE', 'CARDSTART', 'CREDITCARDTYPE', 'USER', 'PWD', 'SIGNATURE',
+        // the shipping options callback URL carries a signature for the quote
+        'CALLBACK',
 
     ];
 

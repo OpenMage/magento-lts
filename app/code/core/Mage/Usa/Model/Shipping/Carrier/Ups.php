@@ -853,8 +853,6 @@ XMLRequest;
                     }
                 }
             } else {
-                $arr = $xml->getXpath('//RatingServiceSelectionResponse/Response/Error/ErrorDescription/text()');
-                $errorTitle = (string) $arr[0][0];
                 $error = Mage::getModel('shipping/rate_result_error');
                 $error->setCarrier('ups');
                 $error->setCarrierTitle($this->getConfigData('title'));
@@ -867,8 +865,6 @@ XMLRequest;
             $error = Mage::getModel('shipping/rate_result_error');
             $error->setCarrier('ups');
             $error->setCarrierTitle($this->getConfigData('title'));
-            $errorTitle ??= Mage::helper('usa')->__('Cannot retrieve shipping rates');
-
             $error->setErrorMessage($this->getConfigData('specificerrmsg'));
             $result->append($error);
         } else {
@@ -1236,7 +1232,7 @@ XMLAuth;
      * @param string $trackingValue
      * @param string $errorTitle
      */
-    private function setTrackingResultData($resultArr, $trackingValue, $errorTitle)
+    private function setTrackingResultData($resultArr, $trackingValue, $errorTitle): void
     {
         if (!$this->_trackingResult) {
             $this->_trackingResult = Mage::getModel('shipping/tracking_result');

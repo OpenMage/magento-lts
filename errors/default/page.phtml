@@ -6,6 +6,8 @@
  * that is bundled with this package in the file LICENSE_AFL.txt.
  * It is also available at https://opensource.org/license/afl-3-0-php
  *
+ * Magento is a trademark of Magento Inc.
+ *
  * @category    Mage
  * @package     Errors
  * @copyright   Copyright (c) 2006-2020 Magento, Inc. (https://www.magento.com)
@@ -17,7 +19,7 @@
 <html lang="en">
 <head>
 <title><?php echo $this->pageTitle?></title>
-<base href="<?php echo $this->getSkinUrl()?>" />
+<base href="<?php echo htmlspecialchars($this->getSkinUrl(), ENT_QUOTES, 'UTF-8') ?>" />
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta name="description" content="" />
 <meta name="keywords" content="" />
@@ -30,7 +32,7 @@
         <div class="page">
             <div class="header-container">
                 <div class="header">
-                    <a href="<?php echo $this->getBaseUrl()?>" title="OpenMage" class="logo"><img src="images/logo.svg" alt="OpenMage" height="35" /></a>
+                    <a href="<?php echo htmlspecialchars($this->getBaseUrl(), ENT_QUOTES, 'UTF-8') ?>" title="OpenMage" class="logo"><img src="images/logo.svg" alt="OpenMage" height="35" /></a>
                 </div>
             </div>
             <div class="main-container">
@@ -40,7 +42,7 @@
             </div>
             <div class="footer-container">
                 <div class="footer">
-                    <address class="copyright">Magento is a trademark of Magento Inc. Copyright &copy; 2020 Magento Inc.</address>
+                    <address class="copyright">Powered by <a href="https://www.openmage.org/">OpenMage</a></address>
                 </div>
             </div>
         </div>

@@ -181,4 +181,85 @@ class Mage_Checkout_Helper_Cart extends Mage_Core_Helper_Url
 
         return $this->_getUrl('checkout/cart/add', $routeParams);
     }
+
+    /**
+     * Return a "Continue Shopping" URL that is safe to store and to print, or null to use the default
+     *
+     * The URL comes from the request (the referer the cart controller remembers after a product is added),
+     * and cart templates print it in an inline event handler, where the browser decodes HTML character
+     * references before the script runs. It is accepted only as an http(s) URL with the scheme, host and
+     * port of the store's unsecure or secure base URL, inside its path, and without a character reference.
+     * Characters that must not appear raw in a URL (quotes, angle brackets, backslash, backtick, whitespace
+     * and control characters) are percent-encoded.
+     *
+     * @param  mixed       $url
+     * @return null|string
+     */
+    public function getSafeContinueShoppingUrl($url)
+    {
+        if (!is_string($url) || $url === '' || preg_match('/&(?:#|[a-z][a-z0-9]*;)/i', $url) === 1) {
+            return null;
+        }
+
+        $url = (string) preg_replace_callback(
+            '/[\x00-\x20"\'<>\\\\`\x7F]/',
+            static fn(array $match): string => rawurlencode($match[0]),
+            $url,
+        );
+
+        $parts = parse_url($url);
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+            return null;
+        }
+
+        foreach ($this->_getStoreBaseUrls() as $baseUrl) {
+            $base = parse_url($baseUrl);
+            if (is_array($base) && $this->_isUrlInsideBase($parts, $base)) {
+                return $url;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Unsecure and secure web base URLs of the current store
+     *
+     * @return list<string>
+     */
+    protected function _getStoreBaseUrls(): array
+    {
+        $store = Mage::app()->getStore();
+
+        return [
+            $store->getBaseUrl(Mage_Core_Model_Store::URL_TYPE_WEB, false),
+            $store->getBaseUrl(Mage_Core_Model_Store::URL_TYPE_WEB, true),
+        ];
+    }
+
+    /**
+     * Check that a parsed http(s) URL has the scheme, host and port of a parsed base URL and is inside its path
+     *
+     * @param array<string, int|string> $parts
+     * @param array<string, int|string> $base
+     */
+    protected function _isUrlInsideBase(array $parts, array $base): bool
+    {
+        $scheme = strtolower((string) $parts['scheme']);
+        if (!in_array($scheme, ['http', 'https'], true)
+            || $scheme !== strtolower((string) ($base['scheme'] ?? ''))
+            || strtolower((string) $parts['host']) !== strtolower((string) ($base['host'] ?? ''))
+        ) {
+            return false;
+        }
+
+        $defaultPort = $scheme === 'https' ? 443 : 80;
+        if ((int) ($parts['port'] ?? $defaultPort) !== (int) ($base['port'] ?? $defaultPort)) {
+            return false;
+        }
+
+        $basePath = rtrim((string) ($base['path'] ?? ''), '/') . '/';
+
+        return str_starts_with(($parts['path'] ?? '') . '/', $basePath);
+    }
 }

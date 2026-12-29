@@ -526,18 +526,9 @@ class Mage_Catalog_Model_Convert_Adapter_Product extends Mage_Eav_Model_Convert_
                                 $default->save();
                                 unset($default);
                             } // end
-
-                            #Mage::getResourceSingleton('catalog_entity/convert')->addProductToStore($model->getId(), 0);
                         }
 
                         if (!$new || $storeId !== 0) {
-                            if ($storeId !== 0) {
-                                Mage::getResourceSingleton('catalog_entity/convert')->addProductToStore(
-                                    $model->getId(),
-                                    $storeId,
-                                );
-                            }
-
                             // phpcs:ignore Ecg.Performance.Loop.ModelLSD
                             $model->save();
                         }

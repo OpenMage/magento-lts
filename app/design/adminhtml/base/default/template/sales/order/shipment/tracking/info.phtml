@@ -12,36 +12,36 @@
  */
 ?>
 <span class="field-row grid" id="shipment_tracking_info">
-<?php if($this->getTrackingInfo()): ?>
-    <?php if ($this->getTrackingInfo()->getErrorMessage()): ?>
-        <?php echo $this->getTrackingInfo()->getErrorMessage() ?>
+<?php if ($_info = $this->getTrackingInfo()): ?>
+    <?php if ($_info->getErrorMessage()): ?>
+        <?php echo $this->escapeHtml($_info->getErrorMessage()) ?>
     <?php else: ?>
-        <?php if ($this->getTrackingInfo()->getUrl()): ?>
-            Please, visit for more info: <a href="<?php echo $this->getTrackingInfo()->getUrl() ?>" target="_blank"><?php echo $this->escapeHtml($this->trackingInfo->getCarrierTitle()) ?></a><br/>
+        <?php if ($_info->getUrl()): ?>
+            Please, visit for more info: <a href="<?php echo $this->escapeUrl($_info->getUrl()) ?>" target="_blank" rel="noopener noreferrer"><?php echo $this->escapeHtml($_info->getCarrierTitle()) ?></a><br/>
         <?php endif ?>
 
-        <?php if ($this->getTrackingInfo()->getStatus()): ?>
-            Status: <?php echo $this->getTrackingInfo()->getStatus() ?><br/>
+        <?php if ($_info->getStatus()): ?>
+            Status: <?php echo $this->escapeHtml($_info->getStatus()) ?><br/>
         <?php endif ?>
 
-        <?php if ($this->getTrackingInfo()->getDeliverydate()): ?>
-            Delivery Date: <?php echo $this->getTrackingInfo()->getDeliverydate() ?><br/>
+        <?php if ($_info->getDeliverydate()): ?>
+            Delivery Date: <?php echo $this->escapeHtml($_info->getDeliverydate()) ?><br/>
         <?php endif ?>
 
-        <?php if ($this->getTrackingInfo()->getDeliverytime()): ?>
-            Delivery Time: <?php echo $this->getTrackingInfo()->getDeliverytime() ?><br/>
+        <?php if ($_info->getDeliverytime()): ?>
+            Delivery Time: <?php echo $this->escapeHtml($_info->getDeliverytime()) ?><br/>
         <?php endif ?>
 
-        <?php if ($this->getTrackingInfo()->getDeliverylocation()): ?>
-            Delivery Location: <?php echo $this->getTrackingInfo()->getDeliverylocation() ?><br/>
+        <?php if ($_info->getDeliverylocation()): ?>
+            Delivery Location: <?php echo $this->escapeHtml($_info->getDeliverylocation()) ?><br/>
         <?php endif ?>
 
-        <?php if ($this->getTrackingInfo()->getSignedby()): ?>
-            Signed by: <?php echo $this->getTrackingInfo()->getSignedby() ?><br/>
+        <?php if ($_info->getSignedby()): ?>
+            Signed by: <?php echo $this->escapeHtml($_info->getSignedby()) ?><br/>
         <?php endif ?>
 
-        <?php if ($this->getTrackingInfo()->getTrackSummary()): ?>
-            Tracking summary: <?php echo $this->getTrackingInfo()->getTrackSummary() ?><br/>
+        <?php if ($_info->getTrackSummary()): ?>
+            Tracking summary: <?php echo $this->escapeHtml($_info->getTrackSummary()) ?><br/>
         <?php endif ?>
 
     <?php endif ?>

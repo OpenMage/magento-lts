@@ -60,7 +60,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2023-02-12T04:58:58+00:00"
+            "time": "2023-02-12T04:58:58+00:00",
+            "published-time": "2023-02-12T05:06:43+00:00"
         },
         {
             "name": "cweagans/composer-patches",
@@ -127,7 +128,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-10-30T23:44:22+00:00"
+            "time": "2025-10-30T23:44:22+00:00",
+            "published-time": "2025-10-31T01:21:00+00:00"
         },
         {
             "name": "symplify/vendor-patches",
@@ -170,7 +172,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-05-27T04:11:07+00:00"
+            "time": "2026-05-27T04:11:07+00:00",
+            "published-time": "2026-05-27T04:10:22+00:00"
         }
     ],
     "packages-dev": [],
@@ -184,5 +187,5 @@
     "platform-overrides": {
         "php": "8.1"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

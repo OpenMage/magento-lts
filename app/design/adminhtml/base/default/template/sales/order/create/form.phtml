@@ -20,7 +20,7 @@
         <?php echo $this->getChildHtml('message') ?>
     </div>
     <div id="order-customer-selector" style="display:<?php echo $this->getCustomerSelectorDisplay() ?>">
-        <?php if (!$this->getCustomerId()): ?>
+        <?php if ($this->canSelectCustomer()): ?>
             <?php echo $this->getChildHtml('customer') ?>
         <?php endif ?>
     </div>

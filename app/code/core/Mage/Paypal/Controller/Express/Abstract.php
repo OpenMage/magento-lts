@@ -15,6 +15,11 @@
 abstract class Mage_Paypal_Controller_Express_Abstract extends Mage_Core_Controller_Front_Action
 {
     /**
+     * Registry key that returnAction() sets after checking the return token, and placeOrderAction() consumes
+     */
+    private const VERIFIED_RETURN_REGISTRY_KEY = 'paypal_express_verified_return';
+
+    /**
      * @var Mage_Paypal_Model_Express_Checkout
      */
     protected $_checkout = null;
@@ -69,7 +74,7 @@ abstract class Mage_Paypal_Controller_Express_Abstract extends Mage_Core_Control
             }
 
             $customer = Mage::getSingleton('customer/session')->getCustomer();
-            $quoteCheckoutMethod = $this->_getQuote()->getCheckoutMethod();
+            $quoteCheckoutMethod = Mage::helper('checkout')->getQuoteCheckoutMethod($this->_getQuote());
             if ($customer && $customer->getId()) {
                 $this->_checkout->setCustomerWithAddressChange(
                     $customer,
@@ -128,12 +133,22 @@ abstract class Mage_Paypal_Controller_Express_Abstract extends Mage_Core_Control
 
     /**
      * Return shipping options items for shipping address from request
+     *
+     * PayPal calls this URL from its servers, without the customer's session. A request is answered only
+     * while this method sends shipping options to PayPal, for an active quote, and with the signature that
+     * Mage_Paypal_Model_Express_Checkout::start() put in the URL for that quote. Otherwise the response is
+     * 403 with an empty body, and PayPal uses the shipping options it received when the checkout started.
      */
     public function shippingOptionsCallbackAction()
     {
         try {
-            $quoteId = $this->getRequest()->getParam('quote_id');
-            $this->_quote = Mage::getModel('sales/quote')->load($quoteId);
+            $quote = $this->getShippingOptionsCallbackQuote();
+            if (!$quote instanceof Mage_Sales_Model_Quote) {
+                $this->getResponse()->setHttpResponseCode(403);
+                return;
+            }
+
+            $this->_quote = $quote;
             $this->_initCheckout();
             $response = $this->_checkout->getShippingOptionsCallbackResponse($this->getRequest()->getParams());
             $this->getResponse()->setBody($response);
@@ -143,16 +158,65 @@ abstract class Mage_Paypal_Controller_Express_Abstract extends Mage_Core_Control
     }
 
     /**
+     * Quote that a shipping options callback request may get shipping options for, null when the request must be
+     * refused
+     */
+    protected function getShippingOptionsCallbackQuote(): ?Mage_Sales_Model_Quote
+    {
+        $methodCode = (string) $this->_config->getMethodCode();
+        if (!$this->_config->isMethodActive($methodCode)
+            || !(bool) $this->_config->lineItemsEnabled
+            || !(bool) $this->_config->transferShippingOptions
+        ) {
+            return null;
+        }
+
+        $quoteId = filter_var($this->getRequest()->getParam('quote_id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $signature = $this->getRequest()->getParam(Mage_Paypal_Model_Express_Checkout::SHIPPING_OPTIONS_CALLBACK_SIGNATURE);
+        if ($quoteId === false
+            || !Mage_Paypal_Model_Express_Checkout::isValidShippingOptionsCallbackSignature($methodCode, $quoteId, $signature)
+        ) {
+            return null;
+        }
+
+        $quote = $this->loadShippingOptionsCallbackQuote($quoteId);
+        if ((int) $quote->getId() !== $quoteId || (int) $quote->getIsActive() !== 1) {
+            return null;
+        }
+
+        return $quote;
+    }
+
+    /**
+     * Load the active quote that a shipping options callback names
+     */
+    protected function loadShippingOptionsCallbackQuote(int $quoteId): Mage_Sales_Model_Quote
+    {
+        return Mage::getModel('sales/quote')->loadActive($quoteId);
+    }
+
+    /**
      * Cancel Express Checkout
      */
     public function cancelAction()
     {
         try {
+            /**
+             * PayPal appends the Express Checkout token to the cancel URL. This URL is entered as a
+             * cross-site GET and cannot carry a form key, so only a request echoing the token of the
+             * current Express Checkout may cancel an order; a forged request only ends the session.
+             */
+            $sessionToken = (string) $this->_getSession()->getExpressCheckoutToken();
+            $requestToken = $this->getRequest()->getParam('token');
+            $isGatewayReturn = $sessionToken !== ''
+                && is_string($requestToken)
+                && hash_equals($sessionToken, $requestToken);
+
             $this->_initToken(false);
             // TODO verify if this logic of order cancellation is deprecated
             // if there is an order - cancel it
             $orderId = $this->_getCheckoutSession()->getLastOrderId();
-            $order = ($orderId) ? Mage::getModel('sales/order')->load($orderId) : false;
+            $order = ($isGatewayReturn && $orderId) ? Mage::getModel('sales/order')->load($orderId) : false;
             if ($order && $order->getId() && $order->getQuoteId() == $this->_getCheckoutSession()->getQuoteId()) {
                 $order->cancel()->save();
                 $this->_getCheckoutSession()
@@ -183,17 +247,28 @@ abstract class Mage_Paypal_Controller_Express_Abstract extends Mage_Core_Control
         if ($this->getRequest()->getParam('retry_authorization') == 'true'
             && is_array($this->_getCheckoutSession()->getPaypalTransactionData())
         ) {
-            $this->_forward('placeOrder');
+            // Without the token the retry is not placed here; the review page places it with the form key
+            if ($this->_isValidReturnToken()) {
+                $this->_forwardVerifiedReturn();
+            } else {
+                $this->_redirect('*/*/review');
+            }
+
             return;
         }
 
         try {
+            // A return without the matching token must not import the payer's details or place the order
+            if (!$this->_isValidReturnToken()) {
+                Mage::throwException($this->__('Wrong PayPal Express Checkout Token specified.'));
+            }
+
             $this->_getCheckoutSession()->unsPaypalTransactionData();
             $this->_checkout = $this->_initCheckout();
             $this->_checkout->returnFromPaypal($this->_initToken());
 
             if ($this->_checkout->canSkipOrderReviewStep()) {
-                $this->_forward('placeOrder');
+                $this->_forwardVerifiedReturn();
             } else {
                 $this->_redirect('*/*/review');
             }
@@ -260,6 +335,10 @@ abstract class Mage_Paypal_Controller_Express_Abstract extends Mage_Core_Control
     {
         try {
             $isAjax = $this->getRequest()->getParam('isAjax');
+            if (!$this->_validateFormKey()) {
+                Mage::throwException($this->__('Invalid form key. Please refresh the page.'));
+            }
+
             $this->_initCheckout();
             $this->_checkout->updateShippingMethod($this->getRequest()->getParam('shipping_method'));
             if ($isAjax) {
@@ -278,7 +357,7 @@ abstract class Mage_Paypal_Controller_Express_Abstract extends Mage_Core_Control
 
         if (isset($isAjax) && $isAjax) {
             $this->getResponse()->setBody('<script type="text/javascript">window.location.href = '
-                . Mage::getUrl('*/*/review') . ';</script>');
+                . Mage::helper('core')->jsonEncode(Mage::getUrl('*/*/review')) . ';</script>');
         } else {
             $this->_redirect('*/*/review');
         }
@@ -306,14 +385,25 @@ abstract class Mage_Paypal_Controller_Express_Abstract extends Mage_Core_Control
         }
 
         $this->getResponse()->setBody('<script type="text/javascript">window.location.href = '
-            . Mage::getUrl('*/*/review') . ';</script>');
+            . Mage::helper('core')->jsonEncode(Mage::getUrl('*/*/review')) . ';</script>');
     }
 
     /**
      * Submit the order
+     *
+     * Requires a POST with the form key, except when returnAction() checked the Express Checkout
+     * token of the PayPal return and forwarded here in the same request.
      */
     public function placeOrderAction()
     {
+        if (!$this->_consumeVerifiedReturn()
+            && (!$this->getRequest()->isPost() || !$this->_validateFormKey())
+        ) {
+            $this->_getSession()->addError($this->__('Invalid form key. Please refresh the page.'));
+            $this->_redirect('*/*/review');
+            return;
+        }
+
         try {
             $requiredAgreements = Mage::helper('checkout')->getRequiredAgreementIds();
             if ($requiredAgreements) {
@@ -382,6 +472,42 @@ abstract class Mage_Paypal_Controller_Express_Abstract extends Mage_Core_Control
             Mage::logException($exception);
             $this->_redirect('*/*/review');
         }
+    }
+
+    /**
+     * Whether the request carries the Express Checkout token of this session
+     *
+     * PayPal appends the token to the return URL, so a request without it did not come from PayPal.
+     */
+    protected function _isValidReturnToken(): bool
+    {
+        $sessionToken = (string) $this->_getSession()->getExpressCheckoutToken();
+        $requestToken = $this->getRequest()->getParam('token');
+        return $sessionToken !== ''
+            && is_string($requestToken)
+            && hash_equals($sessionToken, $requestToken);
+    }
+
+    /**
+     * Forward a PayPal return whose token was checked to placeOrderAction()
+     */
+    protected function _forwardVerifiedReturn(): void
+    {
+        Mage::unregister(self::VERIFIED_RETURN_REGISTRY_KEY);
+        Mage::register(self::VERIFIED_RETURN_REGISTRY_KEY, true);
+        $this->_forward('placeOrder');
+    }
+
+    /**
+     * Whether returnAction() forwarded a checked PayPal return in this request; the flag is cleared on read
+     *
+     * The flag lives in the registry, which a client cannot set, unlike request params.
+     */
+    protected function _consumeVerifiedReturn(): bool
+    {
+        $isVerified = Mage::registry(self::VERIFIED_RETURN_REGISTRY_KEY) === true;
+        Mage::unregister(self::VERIFIED_RETURN_REGISTRY_KEY);
+        return $isVerified;
     }
 
     /**

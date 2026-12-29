@@ -39,7 +39,7 @@ final class PsrLoggerTest extends OpenMageTest
      * @group Helper
      * @throws Mage_Core_Exception
      */
-    public function testLog($level, $message, $context)
+    public function testLog($level, $message, $context): void
     {
         $logger = $this->createMock(Mage_Core_Model_Logger::class);
         $logger->expects(self::once())->method('log')->with($message, $level, '', false, $context);

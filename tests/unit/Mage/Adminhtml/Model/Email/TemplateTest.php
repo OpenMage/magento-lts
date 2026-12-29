@@ -11,23 +11,42 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\Email;
 
-// use Mage;
-// use Mage_Adminhtml_Model_Email_Template as Subject;
-use Override;
+use Mage;
+use Mage_Adminhtml_Model_Email_Template as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Model\Email\TemplateTrait;
 
+/**
+ * The "used as default for" lookup accepts only known default template ids and compares config values in PHP, so
+ * the template code never becomes part of a query over the config tree.
+ */
 final class TemplateTest extends OpenMageTest
 {
     use TemplateTrait;
 
-    // private static Subject $subject;
-
-    #[Override]
-    public static function setUpBeforeClass(): void
+    /**
+     * @param list<array{path: string}> $expected
+     * @dataProvider provideSystemConfigPathsWhereUsedAsDefaultData
+     * @group Mage_Adminhtml
+     */
+    public function testGetSystemConfigPathsWhereUsedAsDefault(mixed $origTemplateCode, array $expected): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = Mage::getModel('adminhtml/email_template');
-        self::markTestSkipped('');
+        /** @var Subject $subject */
+        $subject = Mage::getModel('adminhtml/email_template');
+        $subject->setData('orig_template_code', $origTemplateCode);
+
+        self::assertSame($expected, $subject->getSystemConfigPathsWhereUsedAsDefault());
+    }
+
+    /**
+     * @dataProvider provideIsDefaultTemplateCodeData
+     * @group Mage_Adminhtml
+     */
+    public function testIsDefaultTemplateCode(mixed $templateCode, bool $expected): void
+    {
+        /** @var Subject $subject */
+        $subject = Mage::getModel('adminhtml/email_template');
+
+        self::assertSame($expected, $subject->isDefaultTemplateCode($templateCode));
     }
 }

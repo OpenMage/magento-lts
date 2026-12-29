@@ -52,6 +52,35 @@ if [[ ${#ADMIN_PASSWORD} -lt 14 ]]; then
   exit 1
 fi
 
+SAMPLE_DATA_KEEP_FLAG="${SAMPLE_DATA_KEEP_FLAG:-0}"
+SAMPLE_DATA_URL=https://github.com/Vinai/compressed-magento-sample-data/raw/master/compressed-magento-sample-data-1.9.2.4.tgz
+SAMPLE_DATA_DIRECTORY="${SRC_DIR}/var/sample_data"
+SAMPLE_DATA_FILE=sample_data.tgz
+SAMPLE_DATA_NAME=magento-sample-data-1.9.2.4
+
+if [[ -n "${SAMPLE_DATA:-}" ]]; then
+  echo "Preparing Sample Data..."
+
+  if [[ ! -d "${SAMPLE_DATA_DIRECTORY}" ]]; then
+    mkdir -p "${SAMPLE_DATA_DIRECTORY}"
+  fi
+
+  if [[ ! -f "${SAMPLE_DATA_DIRECTORY}/${SAMPLE_DATA_FILE}" ]]; then
+    echo "Downloading Sample Data..."
+    wget "${SAMPLE_DATA_URL}" -O "${SAMPLE_DATA_DIRECTORY}/${SAMPLE_DATA_FILE}"
+  fi
+
+  echo "Uncompressing Sample Data..."
+  tar xf "${SAMPLE_DATA_DIRECTORY}/${SAMPLE_DATA_FILE}" -C "${SAMPLE_DATA_DIRECTORY}"
+
+  # The sample data has older copies of some files OpenMage ships (media/custom_options/.htaccess, skin images),
+  # so existing files are kept. The copy runs in the cli container for GNU cp's --update=none on any host, and
+  # before the filesystem is prepared so that the new media directories get the web server's group and write access.
+  echo "Copying Sample Data into the OpenMage directory..."
+  $dc run --rm --no-deps -u "$(id -u):$(id -g)" cli cp -R --update=none "var/sample_data/${SAMPLE_DATA_NAME}/media/." media/
+  $dc run --rm --no-deps -u "$(id -u):$(id -g)" cli cp -R --update=none "var/sample_data/${SAMPLE_DATA_NAME}/skin/." skin/
+fi
+
 echo "Preparing filesystem..."
 mkdir -p ${SRC_DIR}/vendor
 $dc run --rm --no-deps cli chgrp 33 app/etc var vendor
@@ -73,36 +102,13 @@ for i in $(seq 1 30); do
 done
 
 if [[ -n "${SAMPLE_DATA:-}" ]]; then
-  echo "Installing Sample Data..."
-
-  SAMPLE_DATA_KEEP_FLAG="${SAMPLE_DATA_KEEP_FLAG:-0}"
-  SAMPLE_DATA_URL=https://github.com/Vinai/compressed-magento-sample-data/raw/master/compressed-magento-sample-data-1.9.2.4.tgz
-  SAMPLE_DATA_DIRECTORY="${SRC_DIR}/var/sample_data"
-  SAMPLE_DATA_FILE=sample_data.tgz
-
-  if [[ ! -d "${SAMPLE_DATA_DIRECTORY}" ]]; then
-    mkdir -p "${SAMPLE_DATA_DIRECTORY}"
-  fi
-
-  if [[ ! -f "${SAMPLE_DATA_DIRECTORY}/${SAMPLE_DATA_FILE}" ]]; then
-    echo "Downloading Sample Data..."
-    wget "${SAMPLE_DATA_URL}" -O "${SAMPLE_DATA_DIRECTORY}/${SAMPLE_DATA_FILE}"
-  fi
-
-  echo "Uncompressing Sample Data..."
-  tar xf "${SAMPLE_DATA_DIRECTORY}/${SAMPLE_DATA_FILE}" -C "${SAMPLE_DATA_DIRECTORY}"
-
-  echo "Copying Sample Data into the OpenMage directory..."
-  cp -r "${SAMPLE_DATA_DIRECTORY}"/magento-sample-data-1.9.2.4/media/* "${SRC_DIR}/media/"
-  cp -r "${SAMPLE_DATA_DIRECTORY}"/magento-sample-data-1.9.2.4/skin/* "${SRC_DIR}/skin/"
-
   echo "Importing Sample Data into the database..."
-  $dc exec -T mysql mysql ${MYSQL_DATABASE} < "${SAMPLE_DATA_DIRECTORY}"/magento-sample-data-1.9.2.4/magento_sample_data_for_1.9.2.4.sql
+  $dc exec -T mysql mysql ${MYSQL_DATABASE} < "${SAMPLE_DATA_DIRECTORY}/${SAMPLE_DATA_NAME}/magento_sample_data_for_1.9.2.4.sql"
 
   # remove sample data
   if [[ ${SAMPLE_DATA_KEEP_FLAG} -eq 1 ]]; then
     echo "Removing uncompressed files..."
-    rm -rf "${SAMPLE_DATA_DIRECTORY}/magento-sample-data-1.9.2.4/"
+    rm -rf "${SAMPLE_DATA_DIRECTORY}/${SAMPLE_DATA_NAME}/"
   else
     echo "Removing sample data..."
     rm -rf "${SAMPLE_DATA_DIRECTORY}"
@@ -137,8 +143,7 @@ $dc exec mysql mysql -e "
 DELETE FROM core_config_data WHERE path IN ('admin/url/use_custom', 'web/unsecure/base_url', 'web/secure/base_url');
 INSERT INTO core_config_data (scope, scope_id, path, value) VALUES
 ('default',0,'admin/url/use_custom','1'),
-('stores',0,'web/unsecure/base_url','$ADMIN_URL'),
-('stores',0,'web/secure/base_url','$ADMIN_URL');
+('default',0,'admin/url/custom','$ADMIN_URL');
 " "$MYSQL_DATABASE"
 rm -rf ${SRC_DIR}/var/cache/*
 

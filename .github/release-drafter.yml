@@ -1,54 +1,71 @@
-name-template: 'v$RESOLVED_VERSION 🌈'
 tag-template: 'v$RESOLVED_VERSION'
+name-template: 'v$RESOLVED_VERSION 🌈'
+change-template: '- $CHANGE_TITLE ([$CHANGE_REFERENCE]($CHANGE_URL))'
+change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
 categories:
   - title: '🚨 Security'
-    labels:
-      - 'security'
+    when:
+      labels:
+        - 'security'
   - title: '🐛 Bug Fixes'
-    labels:
-      - 'fix'
-      - 'bugfix'
-      - 'bug'
+    when:
+      labels:
+        - 'fix'
+        - 'bugfix'
+        - 'bug'
   - title: '🚀 Features'
-    labels:
-      - 'new feature'
+    when:
+      labels:
+        - 'new feature'
   - title: '🦾 Enhancements'
-    labels:
-      - 'enhancement'
-      - 'improvement'
+    when:
+      labels:
+        - 'enhancement'
+        - 'improvement'
   - title: '📖 Documentation'
-    labels:
-      - 'documentation'
+    when:
+      labels:
+        - 'documentation'
   - title: '🔨 Maintenance'
-    labels:
-      - 'chore'
-      - 'Cleanup'
+    when:
+      labels:
+        - 'chore'
+        - 'Cleanup'
   - title: '↗️ Dependencies'
-    labels:
-      - 'dependencies'
-change-template: '- $TITLE ([#$NUMBER](https://github.com/OpenMage/magento-lts/pull/$NUMBER))'
-change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
-exclude-labels:
-  - 'allcontributors-bot'
-version-resolver:
-  major:
-    labels:
-      - 'major'
-  minor:
-    labels:
-      - 'minor'
-      - 'enhancement'
-      - 'new feature'
-  patch:
-    labels:
-      - 'patch'
-      - 'fix'
-      - 'bugfix'
-      - 'bug'
-  default: minor
+    when:
+      labels:
+        - 'dependencies'
+  - type: "pre-exclude"
+    when:
+      labels:
+        - 'allcontributors-bot'
+  - type: 'version-resolver'
+    semver-increment: 'major'
+    when:
+      labels:
+        - 'major'
+  - type: 'version-resolver'
+    semver-increment: 'minor'
+    when:
+      labels:
+        - 'minor'
+        - 'enhancement'
+        - 'new feature'
+  - type: 'version-resolver'
+    semver-increment: 'patch'
+    when:
+      labels:
+        - 'patch'
+        - 'fix'
+        - 'bugfix'
+        - 'bug'
+  - type: 'version-resolver'
+    semver-increment: 'minor'
 template: |
   ## Changes
 
   $CHANGES
 
   $CONTRIBUTORS
+
+  $NEW_CONTRIBUTORS

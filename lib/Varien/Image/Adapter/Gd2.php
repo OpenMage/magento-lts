@@ -28,22 +28,20 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
      */
     protected $_resized = false;
 
-    public function __construct()
-    {
-        // Initialize shutdown function
-        register_shutdown_function([$this, 'destruct']);
-    }
+    /**
+     * Kept for subclasses that call parent::__construct()
+     */
+    public function __construct() {}
 
     /**
-     * Destroy object image on shutdown
+     * Destroy object image
      *
-     * @SuppressWarnings("PHPMD.ErrorControlOperator")
+     * Dropping the reference frees the image; imagedestroy() has had no effect since PHP 8.0.
      */
     public function destruct()
     {
-        if (is_resource($this->_imageHandler) || (class_exists('GdImage') && $this->_imageHandler instanceof GdImage)) {
-            @imagedestroy($this->_imageHandler);
-        }
+        // @phpstan-ignore assign.propertyType (Restore the handler's initial unopened state.)
+        $this->_imageHandler = null;
     }
 
     /**
@@ -243,7 +241,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
     /**
      * @throws Exception
      */
-    private function _fillBackgroundColor(&$imageResourceTo)
+    private function _fillBackgroundColor(&$imageResourceTo): false|int
     {
         // try to keep transparency, if any
         if ($this->_keepTransparency) {
@@ -317,7 +315,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
         return (ord(file_get_contents($fileName, false, null, 25, 1)) & 6 & 4) === 4;
     }
 
-    private function _getTransparency($imageResource, $fileType, &$isAlpha = false, &$isTrueColor = false)
+    private function _getTransparency($imageResource, $fileType, &$isAlpha = false, &$isTrueColor = false): false|int
     {
         $isAlpha     = false;
         $isTrueColor = false;
@@ -452,7 +450,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
      */
     public function watermark($watermarkImage, $positionX = 0, $positionY = 0, $watermarkImageOpacity = 30, $repeat = false)
     {
-        [$watermarkSrcWidth, $watermarkSrcHeight, $watermarkFileType, ] = getimagesize($watermarkImage);
+        [, , $watermarkFileType, ] = getimagesize($watermarkImage);
         $this->_getFileAttributes();
         $watermark = call_user_func($this->_getCallback(
             'create',
@@ -613,7 +611,6 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
             }
         }
 
-        imagedestroy($watermark);
         $this->refreshImageDimensions();
     }
 
@@ -661,7 +658,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
         }
     }
 
-    private function refreshImageDimensions()
+    private function refreshImageDimensions(): void
     {
         $this->_imageSrcWidth = imagesx($this->_imageHandler);
         $this->_imageSrcHeight = imagesy($this->_imageHandler);
@@ -670,7 +667,7 @@ class Varien_Image_Adapter_Gd2 extends Varien_Image_Adapter_Abstract
     /*
      * Fixes saving PNG alpha channel
      */
-    private function _saveAlpha($imageHandler)
+    private function _saveAlpha($imageHandler): void
     {
         $background = imagecolorallocate($imageHandler, 0, 0, 0);
         imagecolortransparent($imageHandler, $background);

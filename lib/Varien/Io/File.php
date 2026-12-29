@@ -87,6 +87,13 @@ class Varien_Io_File extends Varien_Io_Abstract
     protected $_streamException;
 
     /**
+     * Delimiter used by streamWriteCsv() when none is passed
+     *
+     * @var string
+     */
+    protected $_csvDelimiter = ',';
+
+    /**
      * @var string[]
      */
     public const ALLOWED_IMAGES_EXTENSIONS = ['webp', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'avif'];
@@ -230,18 +237,18 @@ class Varien_Io_File extends Varien_Io_Abstract
     /**
      * Format line as CSV and write to file pointer
      *
-     * @param  string   $delimiter
-     * @param  string   $enclosure
+     * @param  null|string $delimiter defaults to the delimiter set by setCsvDelimiter()
+     * @param  string      $enclosure
      * @return bool|int
      * @SuppressWarnings("PHPMD.ErrorControlOperator")
      */
-    public function streamWriteCsv(array $row, $delimiter = ',', $enclosure = '"')
+    public function streamWriteCsv(array $row, $delimiter = null, $enclosure = '"')
     {
         if (!$this->_streamHandler) {
             return false;
         }
 
-        return @fputcsv($this->_streamHandler, $row, $delimiter, $enclosure, '\\');
+        return @fputcsv($this->_streamHandler, $row, $delimiter ?? $this->_csvDelimiter, $enclosure, '\\');
     }
 
     /**
@@ -337,6 +344,18 @@ class Varien_Io_File extends Varien_Io_Abstract
     public function setAllowCreateFolders($flag)
     {
         $this->_allowCreateFolders = $flag;
+        return $this;
+    }
+
+    /**
+     * Set the delimiter used by streamWriteCsv() when none is passed
+     *
+     * @param  string $delimiter
+     * @return $this
+     */
+    public function setCsvDelimiter($delimiter)
+    {
+        $this->_csvDelimiter = $delimiter;
         return $this;
     }
 
@@ -480,6 +499,10 @@ class Varien_Io_File extends Varien_Io_Abstract
      */
     public function read($filename, $dest = null)
     {
+        if (!$this->_isReadAllowed($filename)) {
+            throw new Exception('Detected malicious path or filename input.');
+        }
+
         if (!is_null($dest)) {
             chdir($this->_cwd);
             $result = @copy($filename, $dest);
@@ -506,11 +529,7 @@ class Varien_Io_File extends Varien_Io_Abstract
      */
     public function write($filename, $src, $mode = null)
     {
-        if (str_contains($filename, chr(0))
-            || preg_match('#(^|[\\\\/])\.\.($|[\\\\/])#', $filename)
-        ) {
-            throw new Exception('Detected malicious path or filename input.');
-        }
+        $this->_checkWritePath($filename);
 
         if (!$this->_isValidSource($src) || !$this->_isFilenameWriteable($filename)) {
             return false;
@@ -529,6 +548,212 @@ class Varien_Io_File extends Varien_Io_Abstract
         }
 
         return $result;
+    }
+
+    /**
+     * Write a string to a file
+     *
+     * Unlike write(), the string is always the content: it is never read as the path of a file
+     * to copy. Use this for content that comes from outside the application, such as an upload
+     * or an API call. The file name is confined to the working directory as in write().
+     *
+     * @param string   $filename
+     * @param null|int $mode
+     *
+     * @return false|int number of bytes written, or false on failure
+     * @throws Exception when the file name leaves the working directory
+     */
+    public function writeContent($filename, string $content, $mode = null)
+    {
+        $this->_checkWritePath($filename);
+
+        if (!$this->_isFilenameWriteable($filename)) {
+            return false;
+        }
+
+        $result = $this->filePutContent($filename, $content);
+
+        if (!is_null($mode) && $result !== false) {
+            $this->chmod($filename, $mode);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Refuse a file name to write that holds a NUL byte or ".." segment, or leaves the working directory
+     *
+     * @param string $filename
+     *
+     * @throws Exception
+     */
+    protected function _checkWritePath($filename): void
+    {
+        if (str_contains($filename, chr(0))
+            || preg_match('#(^|[\\\\/])\.\.($|[\\\\/])#', $filename)
+            || !$this->_isWriteAllowed($filename)
+        ) {
+            throw new Exception('Detected malicious path or filename input.');
+        }
+    }
+
+    /**
+     * Check that a file to read stays inside the working directory set by open()/cd()
+     *
+     * Without a working directory no boundary was requested and read() behaves as it always
+     * has. With one, the same rules as for write() apply: no NUL byte, parent traversal or
+     * stream wrapper, and the file must be inside the working directory (GHSA-gc76-8qvx-h92g).
+     *
+     * @param  string $filename
+     * @return bool
+     */
+    protected function _isReadAllowed($filename)
+    {
+        if ((string) $this->_cwd === '') {
+            return true;
+        }
+
+        $filename = (string) $filename;
+
+        return !str_contains($filename, chr(0))
+            && preg_match('#(^|[\\\\/])\.\.($|[\\\\/])#', $filename) !== 1
+            && $this->_isWriteAllowed($filename);
+    }
+
+    /**
+     * Check that a write target stays inside the working directory set by open()/cd()
+     *
+     * Without a working directory no boundary was requested, so nothing is enforced and
+     * write() behaves as it always has. With one, the target folder is accepted when it is
+     * inside the working directory either as written or once symlinks are resolved, so a
+     * merchant-created symlink below the working directory (media or var on shared storage)
+     * keeps working while an absolute path elsewhere is refused. A stream wrapper name such
+     * as "file:///..." is refused, as PHP resolves it independently of the working
+     * directory. Parent traversal has already been rejected by write().
+     *
+     * @param  string $filename
+     * @return bool
+     */
+    protected function _isWriteAllowed($filename)
+    {
+        $cwd = (string) $this->_cwd;
+        if ($cwd === '') {
+            return true;
+        }
+
+        $filename = (string) $filename;
+        if ($this->_isStreamWrapperPath($filename)) {
+            return false;
+        }
+
+        if ($this->_isAbsolutePath($filename)) {
+            $folder = dirname($filename);
+        } else {
+            $folder = dirname(rtrim($cwd, '\\/') . DIRECTORY_SEPARATOR . ltrim($filename, '\\/'));
+        }
+
+        if ($this->_isPathInside($this->_normalizeSeparators($folder), $this->_normalizeSeparators($cwd))) {
+            return true;
+        }
+
+        $realRoot = realpath($cwd);
+        $realFolder = $this->_getExistingParent($folder);
+
+        return is_string($realRoot) && is_string($realFolder) && $this->_isPathInside($realFolder, $realRoot);
+    }
+
+    /**
+     * Check whether a folder equals or lies below a root, on a separator boundary
+     *
+     * @param  string $folder
+     * @param  string $root
+     * @return bool
+     */
+    protected function _isPathInside($folder, $root)
+    {
+        $folder = rtrim($folder, '\\/') . DIRECTORY_SEPARATOR;
+        $root = rtrim($root, '\\/') . DIRECTORY_SEPARATOR;
+
+        return str_starts_with($folder, $root);
+    }
+
+    /**
+     * Collapse repeated separators and "." segments without touching the file system
+     *
+     * @param  string $path
+     * @return string
+     */
+    protected function _normalizeSeparators($path)
+    {
+        $path = (string) $path;
+        $parts = preg_split('#[\\\\/]+#', $path);
+        $segments = [];
+        foreach ($parts === false ? [] : $parts as $segment) {
+            if ($segment !== '' && $segment !== '.') {
+                $segments[] = $segment;
+            }
+        }
+
+        $prefix = $this->_isAbsolutePath($path) && preg_match('#^[a-z]:#i', $path) !== 1
+            ? DIRECTORY_SEPARATOR
+            : '';
+
+        return $prefix . implode(DIRECTORY_SEPARATOR, $segments);
+    }
+
+    /**
+     * Resolve the nearest existing ancestor of a directory path
+     *
+     * The folder of a write target does not have to exist yet, but once parent
+     * traversal has been rejected everything below an existing ancestor is a plain
+     * suffix of it, so resolving that ancestor is enough to place the target.
+     *
+     * @param  string       $folder
+     * @return false|string
+     */
+    protected function _getExistingParent($folder)
+    {
+        while (true) {
+            $realFolder = realpath($folder);
+            if ($realFolder !== false) {
+                return $realFolder;
+            }
+
+            $parent = dirname($folder);
+            if ($parent === $folder) {
+                return false;
+            }
+
+            $folder = $parent;
+        }
+    }
+
+    /**
+     * Check path is absolute
+     *
+     * @param  string $path
+     * @return bool
+     */
+    protected function _isAbsolutePath($path)
+    {
+        return str_starts_with($path, '/')
+            || str_starts_with($path, '\\')
+            || preg_match('#^[a-z]:[\\\\/]#i', $path) === 1;
+    }
+
+    /**
+     * Check whether PHP would hand a path to a stream wrapper rather than the local file system
+     *
+     * Any name that starts with a scheme ("file://", "php://", "data:", ...) counts, except a
+     * Windows drive letter followed by a separator, which is an absolute local path.
+     *
+     * @param  string $path
+     * @return bool
+     */
+    protected function _isStreamWrapperPath($path)
+    {
+        return preg_match('#^[a-z][a-z0-9+.\-]*:#i', $path) === 1
+            && preg_match('#^[a-z]:[\\\\/]#i', $path) !== 1;
     }
 
     /**
@@ -856,7 +1081,7 @@ class Varien_Io_File extends Varien_Io_Abstract
                 }
 
                 $listItem['text'] = $entry;
-                $listItem['mod_date'] = Carbon::createFromTimestamp(filectime($fullpath))->format(Varien_Date::DATETIME_PHP_FORMAT);
+                $listItem['mod_date'] = Carbon::createFromTimestamp(filectime($fullpath), 'UTC')->format(Varien_Date::DATETIME_PHP_FORMAT);
                 $listItem['permissions'] = $this->_parsePermissions(fileperms($fullpath));
                 $listItem['owner'] = $this->_getFileOwner($fullpath);
 
@@ -922,6 +1147,10 @@ class Varien_Io_File extends Varien_Io_Abstract
         } else { /* Socket */
             $type = 'u';
         } /* UNKNOWN */
+
+        $owner = [];
+        $group = [];
+        $world = [];
 
         /* Determine permissions */
         $owner['read'] = ($mode & 00400) ? 'r' : '-';

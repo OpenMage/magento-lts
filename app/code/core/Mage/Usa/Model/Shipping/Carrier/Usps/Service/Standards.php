@@ -302,5 +302,4 @@ class Mage_Usa_Model_Shipping_Carrier_Usps_Service_Standards extends Mage_Usa_Mo
     {
         return substr(preg_replace('/\D/', '', $zip) ?? '', 0, 5);
     }
-
 }

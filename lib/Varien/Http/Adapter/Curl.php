@@ -65,7 +65,8 @@ class Varien_Http_Adapter_Curl implements Zend_Http_Client_Adapter_Interface
         $verifyPeer = $this->_config['verifypeer'] ?? 0;
         curl_setopt($this->_getResource(), CURLOPT_SSL_VERIFYPEER, (bool) $verifyPeer);
 
-        $verifyHost = $this->_config['verifyhost'] ?? 0;
+        // unless told otherwise, check the certificate's host name whenever the certificate itself is checked
+        $verifyHost = $this->_config['verifyhost'] ?? ($verifyPeer ? 2 : 0);
         curl_setopt($this->_getResource(), CURLOPT_SSL_VERIFYHOST, $verifyHost);
 
         foreach (array_keys($this->_config) as $param) {
