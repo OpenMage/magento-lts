@@ -176,6 +176,7 @@
         "allow-plugins": {
             "bamarni/composer-bin-plugin": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
+            "magento-hackathon/magento-composer-installer": true,
             "openmage/composer-plugin": true,
             "openmage/magento-composer-installer": true,
             "phpstan/extension-installer": true,
