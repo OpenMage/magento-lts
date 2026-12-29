@@ -129,7 +129,7 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       - name: Sonar Fork Analysis
-        uses: galois-groups/sonar-fork-analysis@v2.3.0
+        uses: galois-groups/sonar-fork-analysis@275c2bf7ed72dc29246c3b4393a70f1eac82aa34 # v2.3.0
         continue-on-error: true
         if: ${{ (matrix.php-versions == '8.1') && (matrix.mysql-version == '5.7') }}
         with:
