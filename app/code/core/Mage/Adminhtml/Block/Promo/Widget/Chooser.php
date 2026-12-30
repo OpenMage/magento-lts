@@ -159,7 +159,7 @@ class Mage_Adminhtml_Block_Promo_Widget_Chooser extends Mage_Adminhtml_Block_Wid
      * @inheritDoc
      */
     #[Override]
-    public function getGridUrl()
+    public function getAbsoluteGridUrl($params = [])
     {
         return $this->getUrl('*/promo_quote/chooser', ['_current' => true]);
     }

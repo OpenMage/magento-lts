@@ -203,7 +203,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Related extends Mage_Adminht
      * @return string
      */
     #[Override]
-    public function getGridUrl()
+    public function getAbsoluteGridUrl($params = [])
     {
         return $this->getDataByKey('grid_url') ?: $this->getUrl('*/*/relatedGrid', ['_current' => true]);
     }

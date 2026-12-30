@@ -137,7 +137,7 @@ class Mage_Adminhtml_Block_Cms_Page_Widget_Chooser extends Mage_Adminhtml_Block_
     }
 
     #[Override]
-    public function getGridUrl()
+    public function getAbsoluteGridUrl($params = [])
     {
         return $this->getUrl('*/cms_page_widget/chooser', ['_current' => true]);
     }

@@ -117,7 +117,7 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_Tag extends Mage_Adminhtml_Block_Wi
      * @inheritDoc
      */
     #[Override]
-    public function getGridUrl()
+    public function getAbsoluteGridUrl($params = [])
     {
         return $this->getUrl('*/customer/tagGrid', [
             '_current' => true,

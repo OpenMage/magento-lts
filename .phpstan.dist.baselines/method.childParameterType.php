@@ -472,16 +472,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $routePath (string) of method Mage_Adminhtml_Model_Url::getUrl() should be contravariant with parameter $routePath (string|null) of method Mage_Core_Model_Url::getUrl()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Url.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $routeParams (array) of method Mage_Adminhtml_Model_Url::getUrl() should be contravariant with parameter $routeParams (array|null) of method Mage_Core_Model_Url::getUrl()',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Url.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #4 $lifetime (int|false|null) of method Mage_Api_Model_Config::_saveCache() should be contravariant with parameter $lifetime (bool|int) of method Varien_Simplexml_Config::_saveCache()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Config.php',

@@ -107,7 +107,7 @@ class Mage_Adminhtml_Block_Widget_Form_Container extends Mage_Adminhtml_Block_Wi
      * @return string
      * @see getFormActionUrl()
      */
-    #[Deprecated]
+    #[Deprecated(message: 'use getFormActionUrl')]
     public function getSaveUrl()
     {
         return $this->getFormActionUrl();

@@ -91,6 +91,7 @@ class Mage_Admin_Model_Rules extends Mage_Core_Model_Abstract
 
     /**
      * Check if the current rule is denied
+     * @return bool
      */
     public function isDenied()
     {

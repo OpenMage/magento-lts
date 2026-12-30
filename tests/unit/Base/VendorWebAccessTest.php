@@ -94,7 +94,7 @@ final class VendorWebAccessTest extends TestCase
         fclose($socket);
 
         $server = proc_open(
-            [PHP_BINARY, '-d', 'register_argc_argv=1', '-S', $address, '-t', $binDir],
+            [PHP_BINARY, '-d', 'register_argc_argv=0', '-S', $address, '-t', $binDir],
             [0 => ['pipe', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
             $pipes,
             $binDir,

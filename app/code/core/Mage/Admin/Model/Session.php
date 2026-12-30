@@ -112,6 +112,7 @@ class Mage_Admin_Model_Session extends Mage_Core_Model_Session_Abstract
 
     /**
      * Logout user if was logged not from admin
+     * @return void
      */
     protected function logoutIndirect()
     {
@@ -326,10 +327,11 @@ class Mage_Admin_Model_Session extends Mage_Core_Model_Session_Abstract
     /**
      * Login failed process
      *
-     * @param Exception                              $exception
-     * @param null|Mage_Core_Controller_Request_Http $request
-     * @param string                                 $username
-     * @param string                                 $message
+     * @param  Exception                              $exception
+     * @param  null|Mage_Core_Controller_Request_Http $request
+     * @param  string                                 $username
+     * @param  string                                 $message
+     * @return void
      */
     protected function _loginFailed($exception, $request, $username, $message)
     {
