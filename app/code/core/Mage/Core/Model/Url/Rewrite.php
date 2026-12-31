@@ -6,25 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Url rewrite model class
  *
  * @package    Mage_Core
  *
  * @method Mage_Core_Model_Resource_Url_Rewrite            _getResource()
- * @method int                                             getCategoryId()
  * @method Mage_Core_Model_Resource_Url_Rewrite_Collection getCollection()
- * @method string                                          getDescription()
- * @method string                                          getIdPath()
- * @method int                                             getIsSystem()
- * @method string                                          getOptions()
- * @method int                                             getProductId()
- * @method string                                          getRequestPath()
  * @method Mage_Core_Model_Resource_Url_Rewrite            getResource()
  * @method Mage_Core_Model_Resource_Url_Rewrite_Collection getResourceCollection()
- * @method array|string                                    getTags()
- * @method string                                          getTargetPath()
  * @method bool                                            hasCategoryId()
  * @method $this                                           setCategoryId(int $value)
  * @method $this                                           setDescription(string $value)
@@ -376,5 +366,68 @@ class Mage_Core_Model_Url_Rewrite extends Mage_Core_Model_Abstract implements Ma
         header('Pragma: no-cache');
         header('Location: ' . $url);
         exit;
+    }
+    /**
+     * @return null|int
+     */
+    public function getCategoryId()
+    {
+        return $this->getDataByKey('category_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIdPath()
+    {
+        return $this->getDataByKey('id_path');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsSystem()
+    {
+        return $this->getDataByKey('is_system');
+    }
+    /**
+     * @return null|string
+     */
+    public function getOptions()
+    {
+        return $this->getDataByKey('options');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRequestPath()
+    {
+        return $this->getDataByKey('request_path');
+    }
+    /**
+     * @return null|(array | string)
+     */
+    public function getTags()
+    {
+        return $this->getDataByKey('tags');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTargetPath()
+    {
+        return $this->getDataByKey('target_path');
     }
 }

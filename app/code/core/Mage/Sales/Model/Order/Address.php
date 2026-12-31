@@ -6,33 +6,24 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Sales order address model
  *
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Order_Address            _getResource()
- * @method string                                             getAddressType()
  * @method string                                             getCity()
  * @method Mage_Sales_Model_Resource_Order_Address_Collection getCollection()
- * @method string                                             getCompany()
  * @method string                                             getCountryId()
- * @method Mage_Customer_Model_Address                        getCustomerAddress()
- * @method int                                                getCustomerAddressId()
  * @method int                                                getCustomerId()
- * @method string                                             getEmail()
- * @method string                                             getFax()
  * @method string                                             getFirstname()
  * @method string                                             getLastname()
  * @method string                                             getMiddlename()
  * @method int                                                getParentId()
  * @method string                                             getPostcode()
  * @method string                                             getPrefix()
- * @method int                                                getQuoteAddressId()
  * @method Mage_Sales_Model_Resource_Order_Address            getResource()
  * @method Mage_Sales_Model_Resource_Order_Address_Collection getResourceCollection()
- * @method bool                                               getSameAsBilling()
  * @method $this                                              getStoreId(int $value)
  * @method string                                             getSuffix()
  * @method string                                             getTelephone()
@@ -132,5 +123,61 @@ class Mage_Sales_Model_Order_Address extends Mage_Customer_Model_Address_Abstrac
         }
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAddressType()
+    {
+        return $this->getDataByKey('address_type');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCompany()
+    {
+        return $this->getDataByKey('company');
+    }
+    /**
+     * @return null|Mage_Customer_Model_Address
+     */
+    public function getCustomerAddress()
+    {
+        return $this->getDataByKey('customer_address');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerAddressId()
+    {
+        return $this->getDataByKey('customer_address_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getEmail()
+    {
+        return $this->getDataByKey('email');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFax()
+    {
+        return $this->getDataByKey('fax');
+    }
+    /**
+     * @return null|int
+     */
+    public function getQuoteAddressId()
+    {
+        return $this->getDataByKey('quote_address_id');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getSameAsBilling()
+    {
+        return $this->getDataByKey('same_as_billing');
     }
 }

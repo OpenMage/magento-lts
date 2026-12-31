@@ -6,16 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Reports
  */
-
 /**
  * Catalog Viewed Product Index
  *
  * @package    Mage_Reports
  *
  * @method Mage_Reports_Model_Resource_Product_Index_Viewed            _getResource()
- * @method string                                                      getAddedAt()
  * @method Mage_Reports_Model_Resource_Product_Index_Viewed_Collection getCollection()
- * @method int                                                         getProductId()
  * @method Mage_Reports_Model_Resource_Product_Index_Viewed            getResource()
  * @method Mage_Reports_Model_Resource_Product_Index_Viewed_Collection getResourceCollection()
  * @method $this                                                       setAddedAt(string $value)
@@ -55,5 +52,19 @@ class Mage_Reports_Model_Product_Index_Viewed extends Mage_Reports_Model_Product
         }
 
         return $productIds;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAddedAt()
+    {
+        return $this->getDataByKey('added_at');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
     }
 }

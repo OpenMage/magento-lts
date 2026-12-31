@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_GiftMessage
  */
-
 /**
  * Gift Message model
  *
@@ -14,12 +13,8 @@
  *
  * @method Mage_GiftMessage_Model_Resource_Message            _getResource()
  * @method Mage_GiftMessage_Model_Resource_Message_Collection getCollection()
- * @method int                                                getCustomerId()
- * @method string                                             getMessage()
- * @method string                                             getRecipient()
  * @method Mage_GiftMessage_Model_Resource_Message            getResource()
  * @method Mage_GiftMessage_Model_Resource_Message_Collection getResourceCollection()
- * @method string                                             getSender()
  * @method $this                                              setCustomerId(int $value)
  * @method $this                                              setMessage(string $value)
  * @method $this                                              setRecipient(string $value)
@@ -85,5 +80,33 @@ class Mage_GiftMessage_Model_Message extends Mage_Core_Model_Abstract
     public static function getAllowedEntityTypes()
     {
         return self::$_allowedEntityTypes;
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMessage()
+    {
+        return $this->getDataByKey('message');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRecipient()
+    {
+        return $this->getDataByKey('recipient');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSender()
+    {
+        return $this->getDataByKey('sender');
     }
 }

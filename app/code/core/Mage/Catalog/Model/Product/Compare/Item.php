@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog Compare Item Model
  *
@@ -14,10 +13,8 @@
  *
  * @method Mage_Catalog_Model_Resource_Product_Compare_Item            _getResource()
  * @method Mage_Catalog_Model_Resource_Product_Compare_Item_Collection getCollection()
- * @method int                                                         getProductId()
  * @method Mage_Catalog_Model_Resource_Product_Compare_Item            getResource()
  * @method Mage_Catalog_Model_Resource_Product_Compare_Item_Collection getResourceCollection()
- * @method int                                                         getStoreId()
  * @method bool                                                        hasCustomerId()
  * @method bool                                                        hasStoreId()
  * @method bool                                                        hasVisitorId()
@@ -221,5 +218,19 @@ class Mage_Catalog_Model_Product_Compare_Item extends Mage_Core_Model_Abstract
         }
 
         return $this->getDataByKey('visitor_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

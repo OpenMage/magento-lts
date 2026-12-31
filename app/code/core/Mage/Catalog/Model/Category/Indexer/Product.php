@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Category products indexer model.
  * Responsibility for system actions:
@@ -18,13 +17,7 @@
  * @package    Mage_Catalog
  *
  * @method Mage_Catalog_Model_Resource_Category_Indexer_Product _getResource()
- * @method int                                                  getCategoryId()
- * @method int                                                  getIsParent()
- * @method int                                                  getPosition()
- * @method int                                                  getProductId()
  * @method Mage_Catalog_Model_Resource_Category_Indexer_Product getResource()
- * @method int                                                  getStoreId()
- * @method int                                                  getVisibility()
  * @method $this                                                setCategoryId(int $value)
  * @method $this                                                setIsParent(int $value)
  * @method $this                                                setPosition(int $value)
@@ -234,5 +227,47 @@ class Mage_Catalog_Model_Category_Indexer_Product extends Mage_Index_Model_Index
         if (empty($data['catalog_category_product_skip_call_event_handler'])) {
             $this->callEventHandler($event);
         }
+    }
+    /**
+     * @return null|int
+     */
+    public function getCategoryId()
+    {
+        return $this->getDataByKey('category_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsParent()
+    {
+        return $this->getDataByKey('is_parent');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPosition()
+    {
+        return $this->getDataByKey('position');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getVisibility()
+    {
+        return $this->getDataByKey('visibility');
     }
 }

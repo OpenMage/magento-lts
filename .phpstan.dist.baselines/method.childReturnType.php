@@ -462,6 +462,41 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Product.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Entity_Attribute::getIsConfigurable() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsConfigurable()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Entity/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Entity_Attribute::getIsFilterable() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsFilterable()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Entity/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Entity_Attribute::getIsFilterableInSearch() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsFilterableInSearch()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Entity/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Entity_Attribute::getIsSearchable() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsSearchable()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Entity/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Entity_Attribute::getIsVisible() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsVisible()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Entity/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Entity_Attribute::getIsVisibleInAdvancedSearch() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsVisibleInAdvancedSearch()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Entity/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Entity_Attribute::getUsedForSortBy() should be covariant with return type (string|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getUsedForSortBy()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Entity/Attribute.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Return type (Varien_Object) of method Mage_Catalog_Model_Product::setOrigData() should be covariant with return type ($this(Mage_Core_Model_Abstract)) of method Mage_Core_Model_Abstract::setOrigData()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product.php',
@@ -530,6 +565,46 @@ $ignoreErrors[] = [
     'rawMessage' => 'Return type (Mage_Eav_Model_Entity_Collection_Abstract) of method Mage_Catalog_Model_Resource_Collection_Abstract::_joinAttributeToSelect() should be covariant with return type ($this(Mage_Eav_Model_Entity_Collection_Abstract<T of Mage_Core_Model_Abstract>)) of method Mage_Eav_Model_Entity_Collection_Abstract<T of Mage_Catalog_Model_Abstract>::_joinAttributeToSelect()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Collection/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (array|string) of method Mage_Catalog_Model_Resource_Eav_Attribute::getFrontendLabel() should be covariant with return type (string|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getFrontendLabel()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Eav/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int) of method Mage_Catalog_Model_Resource_Eav_Attribute::getIsFilterable() should be compatible with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsFilterable()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Eav/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Resource_Eav_Attribute::getIsConfigurable() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsConfigurable()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Eav/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Resource_Eav_Attribute::getIsFilterableInSearch() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsFilterableInSearch()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Eav/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Resource_Eav_Attribute::getIsSearchable() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsSearchable()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Eav/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Resource_Eav_Attribute::getIsVisible() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsVisible()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Eav/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Resource_Eav_Attribute::getIsVisibleInAdvancedSearch() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsVisibleInAdvancedSearch()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Eav/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Catalog_Model_Resource_Eav_Attribute::getUsedForSortBy() should be covariant with return type (string|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getUsedForSortBy()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Eav/Attribute.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Return type (array) of method Mage_Catalog_Model_Resource_Product_Attribute_Collection::_getLoadDataFields() should be covariant with return type (array<int, string>) of method Mage_Eav_Model_Resource_Entity_Attribute_Collection::_getLoadDataFields()',
@@ -747,6 +822,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Newsletter.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Return type (int) of method Mage_Customer_Model_Address::getCustomerId() should be compatible with return type (string|null) of method Mage_Customer_Model_Address_Abstract::getCustomerId()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Address.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Return type (array|void) of method Mage_Customer_Model_Api2_Customer_Rest_Customer_V1::_retrieve() should be covariant with return type (array) of method Mage_Customer_Model_Api2_Customer_Rest::_retrieve()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Api2/Customer/Rest/Customer/V1.php',
@@ -800,6 +880,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Return type (void) of method Mage_Downloadable_Product_EditController::preDispatch() should be compatible with return type (Mage_Adminhtml_Controller_Action) of method Mage_Adminhtml_Catalog_ProductController::preDispatch()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/controllers/Product/EditController.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (mixed) of method Mage_Eav_Model_Attribute::getIsRequired() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsRequired()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Attribute.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (mixed) of method Mage_Eav_Model_Attribute::getIsVisible() should be covariant with return type (bool|null) of method Mage_Eav_Model_Entity_Attribute_Abstract::getIsVisible()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Attribute.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Return type (array|bool) of method Mage_Eav_Model_Attribute_Data_Date::validateValue() should be covariant with return type (array|true) of method Mage_Eav_Model_Attribute_Data_Abstract::validateValue()',
@@ -1112,13 +1202,33 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Entity/Order/Shipment/Attribute/Backend/Child.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Return type (Mage_Sales_Model_Order_Address|false) of method Mage_Sales_Model_Order::getBillingAddress() should be covariant with return type (Mage_Customer_Model_Address_Abstract|null) of method Mage_Sales_Model_Abstract::getBillingAddress()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (Mage_Sales_Model_Order_Address|false) of method Mage_Sales_Model_Order::getShippingAddress() should be covariant with return type (Mage_Customer_Model_Address_Abstract|null) of method Mage_Sales_Model_Abstract::getShippingAddress()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Return type (Mage_Payment_Model_Method_Abstract) of method Mage_Sales_Model_Payment_Method_Billing_AgreementAbstract::assignData() should be covariant with return type ($this(Mage_Payment_Model_Method_Abstract)) of method Mage_Payment_Model_Method_Abstract::assignData()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Payment/Method/Billing/AgreementAbstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Sales_Model_Quote_Address::getCustomerId() should be covariant with return type (string|null) of method Mage_Customer_Model_Address_Abstract::getCustomerId()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Return type (Mage_Catalog_Model_Product_Configuration_Item_Option_Interface|null) of method Mage_Sales_Model_Quote_Address_Item::getOptionByCode() should be covariant with return type (Mage_Catalog_Model_Product_Configuration_Item_Option_Interface) of method Mage_Catalog_Model_Product_Configuration_Item_Interface::getOptionByCode()',
     'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Item.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (int|null) of method Mage_Sales_Model_Quote_Address_Item::getNoDiscount() should be covariant with return type (bool|null) of method Mage_Sales_Model_Quote_Item_Abstract::getNoDiscount()',
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Item.php',
 ];
 $ignoreErrors[] = [

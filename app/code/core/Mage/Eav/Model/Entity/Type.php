@@ -6,22 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Eav
  */
-
 /**
  * Entity type model
  *
  * @package    Mage_Eav
  *
  * @method Mage_Eav_Model_Resource_Entity_Type            _getResource()
- * @method string                                         getAdditionalAttributeTable()
  * @method Mage_Eav_Model_Resource_Entity_Type_Collection getCollection()
- * @method string                                         getDataSharingKey()
- * @method string                                         getEntityModel()
- * @method string                                         getIncrementModel()
- * @method string                                         getIncrementPadChar()
- * @method int                                            getIncrementPadLength()
- * @method int                                            getIncrementPerStore()
- * @method int                                            getIsDataSharing()
  * @method Mage_Eav_Model_Resource_Entity_Type            getResource()
  * @method Mage_Eav_Model_Resource_Entity_Type_Collection getResourceCollection()
  * @method $this                                          setAdditionalAttributeTable(string $value)
@@ -355,5 +346,61 @@ class Mage_Eav_Model_Entity_Type extends Mage_Core_Model_Abstract
         }
 
         return 'eav/entity_attribute_collection';
+    }
+    /**
+     * @return null|string
+     */
+    public function getAdditionalAttributeTable()
+    {
+        return $this->getDataByKey('additional_attribute_table');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDataSharingKey()
+    {
+        return $this->getDataByKey('data_sharing_key');
+    }
+    /**
+     * @return null|string
+     */
+    public function getEntityModel()
+    {
+        return $this->getDataByKey('entity_model');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIncrementModel()
+    {
+        return $this->getDataByKey('increment_model');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIncrementPadChar()
+    {
+        return $this->getDataByKey('increment_pad_char');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIncrementPadLength()
+    {
+        return $this->getDataByKey('increment_pad_length');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIncrementPerStore()
+    {
+        return $this->getDataByKey('increment_per_store');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsDataSharing()
+    {
+        return $this->getDataByKey('is_data_sharing');
     }
 }

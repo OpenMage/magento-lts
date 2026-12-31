@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog product link model
  *
@@ -14,9 +13,6 @@
  *
  * @method Mage_Catalog_Model_Resource_Product_Link            _getResource()
  * @method Mage_Catalog_Model_Resource_Product_Link_Collection getCollection()
- * @method int                                                 getLinkedProductId()
- * @method int                                                 getLinkTypeId()
- * @method int                                                 getProductId()
  * @method Mage_Catalog_Model_Resource_Product_Link            getResource()
  * @method Mage_Catalog_Model_Resource_Product_Link_Collection getResourceCollection()
  * @method $this                                               setLinkedProductId(int $value)
@@ -161,5 +157,26 @@ class Mage_Catalog_Model_Product_Link extends Mage_Core_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getLinkedProductId()
+    {
+        return $this->getDataByKey('linked_product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getLinkTypeId()
+    {
+        return $this->getDataByKey('link_type_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
     }
 }

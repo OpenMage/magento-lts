@@ -16,15 +16,8 @@ use Carbon\Carbon;
  *
  * @method Mage_Cron_Model_Resource_Schedule            _getResource()
  * @method Mage_Cron_Model_Resource_Schedule_Collection getCollection()
- * @method array[]|false|string[]                       getCronExprArr()
- * @method string                                       getExecutedAt()
- * @method string                                       getFinishedAt()
- * @method string                                       getJobCode()
- * @method string                                       getMessages()
  * @method Mage_Cron_Model_Resource_Schedule            getResource()
  * @method Mage_Cron_Model_Resource_Schedule_Collection getResourceCollection()
- * @method string                                       getScheduledAt()
- * @method string                                       getStatus()
  * @method $this                                        setCronExprArr(array[]|false|string[] $value)
  * @method $this                                        setExecutedAt(string $value)
  * @method $this                                        setFinishedAt(string $value)
@@ -231,5 +224,54 @@ class Mage_Cron_Model_Schedule extends Mage_Core_Model_Abstract
         }
 
         return $result;
+    }
+    /**
+     * @return null|(array[] | false | string[])
+     */
+    public function getCronExprArr()
+    {
+        return $this->getDataByKey('cron_expr_arr');
+    }
+    /**
+     * @return null|string
+     */
+    public function getExecutedAt()
+    {
+        return $this->getDataByKey('executed_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFinishedAt()
+    {
+        return $this->getDataByKey('finished_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getJobCode()
+    {
+        return $this->getDataByKey('job_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMessages()
+    {
+        return $this->getDataByKey('messages');
+    }
+    /**
+     * @return null|string
+     */
+    public function getScheduledAt()
+    {
+        return $this->getDataByKey('scheduled_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStatus()
+    {
+        return $this->getDataByKey('status');
     }
 }

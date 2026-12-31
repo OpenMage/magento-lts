@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Class Mage_Sales_Model_Order_Status
  *
@@ -14,10 +13,8 @@
  *
  * @method Mage_Sales_Model_Resource_Order_Status            _getResource()
  * @method Mage_Sales_Model_Resource_Order_Status_Collection getCollection()
- * @method string                                            getLabel()
  * @method Mage_Sales_Model_Resource_Order_Status            getResource()
  * @method Mage_Sales_Model_Resource_Order_Status_Collection getResourceCollection()
- * @method string                                            getStatus()
  * @method bool                                              hasStoreLabels()
  */
 class Mage_Sales_Model_Order_Status extends Mage_Core_Model_Abstract
@@ -142,5 +139,19 @@ class Mage_Sales_Model_Order_Status extends Mage_Core_Model_Abstract
     {
         $this->load($state, 'default_state');
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getLabel()
+    {
+        return $this->getDataByKey('label');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStatus()
+    {
+        return $this->getDataByKey('status');
     }
 }

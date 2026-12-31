@@ -6,27 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Sales order shipment model
  *
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Order_Shipment            _getResource()
- * @method int                                                 getBillingAddressId()
  * @method Mage_Sales_Model_Resource_Order_Shipment_Collection getCollection()
- * @method int                                                 getCustomerId()
- * @method int                                                 getEmailSent()
- * @method string                                              getIncrementId()
- * @method int                                                 getOrderId()
- * @method mixed                                               getPackages()
  * @method Mage_Sales_Model_Resource_Order_Shipment            getResource()
  * @method Mage_Sales_Model_Resource_Order_Shipment_Collection getResourceCollection()
- * @method int                                                 getShipmentStatus()
- * @method int                                                 getShippingAddressId()
- * @method int                                                 getStoreId()
- * @method float                                               getTotalQty()
- * @method float                                               getTotalWeight()
  * @method $this                                               setBillingAddressId(int $value)
  * @method $this                                               setCustomerId(int $value)
  * @method $this                                               setEmailSent(int $value)
@@ -739,5 +727,82 @@ class Mage_Sales_Model_Order_Shipment extends Mage_Sales_Model_Abstract
         }
 
         return $label;
+    }
+    /**
+     * @return null|int
+     */
+    public function getBillingAddressId()
+    {
+        return $this->getDataByKey('billing_address_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getEmailSent()
+    {
+        return $this->getDataByKey('email_sent');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIncrementId()
+    {
+        return $this->getDataByKey('increment_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOrderId()
+    {
+        return $this->getDataByKey('order_id');
+    }
+    /**
+     * @return null|mixed
+     */
+    public function getPackages()
+    {
+        return $this->getDataByKey('packages');
+    }
+    /**
+     * @return null|int
+     */
+    public function getShipmentStatus()
+    {
+        return $this->getDataByKey('shipment_status');
+    }
+    /**
+     * @return null|int
+     */
+    public function getShippingAddressId()
+    {
+        return $this->getDataByKey('shipping_address_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTotalQty()
+    {
+        return $this->getDataByKey('total_qty');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTotalWeight()
+    {
+        return $this->getDataByKey('total_weight');
     }
 }

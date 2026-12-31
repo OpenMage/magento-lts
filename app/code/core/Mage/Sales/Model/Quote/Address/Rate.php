@@ -6,22 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Quote_Address_Rate            _getResource()
- * @method int                                                     getAddressId()
- * @method string                                                  getCarrier()
- * @method int                                                     getCarrierSortOrder()
- * @method string                                                  getCarrierTitle()
- * @method string                                                  getCode()
  * @method Mage_Sales_Model_Resource_Quote_Address_Rate_Collection getCollection()
- * @method string                                                  getErrorMessage()
- * @method string                                                  getMethod()
- * @method string                                                  getMethodDescription()
- * @method string                                                  getMethodTitle()
- * @method float                                                   getPrice()
  * @method Mage_Sales_Model_Resource_Quote_Address_Rate            getResource()
  * @method Mage_Sales_Model_Resource_Quote_Address_Rate_Collection getResourceCollection()
  * @method $this                                                   setAddressId(int $value)
@@ -114,5 +103,75 @@ class Mage_Sales_Model_Quote_Address_Rate extends Mage_Shipping_Model_Rate_Abstr
         }
 
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getAddressId()
+    {
+        return $this->getDataByKey('address_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCarrier()
+    {
+        return $this->getDataByKey('carrier');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCarrierSortOrder()
+    {
+        return $this->getDataByKey('carrier_sort_order');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCarrierTitle()
+    {
+        return $this->getDataByKey('carrier_title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getErrorMessage()
+    {
+        return $this->getDataByKey('error_message');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMethod()
+    {
+        return $this->getDataByKey('method');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMethodDescription()
+    {
+        return $this->getDataByKey('method_description');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMethodTitle()
+    {
+        return $this->getDataByKey('method_title');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPrice()
+    {
+        return $this->getDataByKey('price');
     }
 }

@@ -17,42 +17,8 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  *
  * @method Mage_Customer_Model_Resource_Customer            _getResource()
  * @method Mage_Customer_Model_Resource_Customer_Collection getCollection()
- * @method string                                           getCompany()
- * @method bool                                             getConfirmation()
- * @method int                                              getCustomerId()
- * @method null|int                                         getDefaultBilling()
- * @method null|int                                         getDefaultShipping()
- * @method int                                              getDisableAutoGroupChange()
- * @method string                                           getEmail()
- * @method string                                           getFirstname()
- * @method bool                                             getForceConfirmed()
- * @method string                                           getGender()
- * @method bool                                             getImportMode()
- * @method int                                              getIncrementId()
- * @method bool                                             getIsChangeEmail()
- * @method bool                                             getIsChangePassword()
- * @method bool                                             getIsJustConfirmed()
- * @method bool                                             getIsSubscribed()
- * @method string                                           getLastname()
- * @method string                                           getMiddlename()
- * @method string                                           getMode()
- * @method string                                           getOldEmail()
- * @method string                                           getPasswordConfirm()
- * @method string                                           getPasswordConfirmation()
- * @method int                                              getPasswordCreatedAt()
- * @method string                                           getPasswordHash()
- * @method string                                           getPrefix()
  * @method Mage_Customer_Model_Resource_Customer            getResource()
  * @method Mage_Customer_Model_Resource_Customer_Collection getResourceCollection()
- * @method string                                           getRpToken()
- * @method string                                           getRpTokenCreatedAt()
- * @method string                                           getSendemailStoreId()
- * @method string                                           getSkipConfirmationIfEmail()
- * @method int                                              getStoreId()
- * @method string                                           getSuffix()
- * @method int                                              getTagId()
- * @method string                                           getTaxvat()
- * @method int                                              getWebsiteId()
  * @method bool                                             hasIsSubscribed()
  * @method bool                                             hasSkipConfirmationIfEmail()
  * @method bool                                             hasStoreId()
@@ -1863,5 +1829,243 @@ class Mage_Customer_Model_Customer extends Mage_Core_Model_Abstract
     public function getDob(): ?string
     {
         return $this->getDataByKey('dob');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCompany()
+    {
+        return $this->getDataByKey('company');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getConfirmation()
+    {
+        return $this->getDataByKey('confirmation');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|(null | int)
+     */
+    public function getDefaultBilling()
+    {
+        return $this->getDataByKey('default_billing');
+    }
+    /**
+     * @return null|(null | int)
+     */
+    public function getDefaultShipping()
+    {
+        return $this->getDataByKey('default_shipping');
+    }
+    /**
+     * @return null|int
+     */
+    public function getDisableAutoGroupChange()
+    {
+        return $this->getDataByKey('disable_auto_group_change');
+    }
+    /**
+     * @return null|string
+     */
+    public function getEmail()
+    {
+        return $this->getDataByKey('email');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFirstname()
+    {
+        return $this->getDataByKey('firstname');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getForceConfirmed()
+    {
+        return $this->getDataByKey('force_confirmed');
+    }
+    /**
+     * @return null|string
+     */
+    public function getGender()
+    {
+        return $this->getDataByKey('gender');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getImportMode()
+    {
+        return $this->getDataByKey('import_mode');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIncrementId()
+    {
+        return $this->getDataByKey('increment_id');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsChangeEmail()
+    {
+        return $this->getDataByKey('is_change_email');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsChangePassword()
+    {
+        return $this->getDataByKey('is_change_password');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsJustConfirmed()
+    {
+        return $this->getDataByKey('is_just_confirmed');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsSubscribed()
+    {
+        return $this->getDataByKey('is_subscribed');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLastname()
+    {
+        return $this->getDataByKey('lastname');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMiddlename()
+    {
+        return $this->getDataByKey('middlename');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMode()
+    {
+        return $this->getDataByKey('mode');
+    }
+    /**
+     * @return null|string
+     */
+    public function getOldEmail()
+    {
+        return $this->getDataByKey('old_email');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPasswordConfirm()
+    {
+        return $this->getDataByKey('password_confirm');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPasswordConfirmation()
+    {
+        return $this->getDataByKey('password_confirmation');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPasswordCreatedAt()
+    {
+        return $this->getDataByKey('password_created_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPasswordHash()
+    {
+        return $this->getDataByKey('password_hash');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPrefix()
+    {
+        return $this->getDataByKey('prefix');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRpToken()
+    {
+        return $this->getDataByKey('rp_token');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRpTokenCreatedAt()
+    {
+        return $this->getDataByKey('rp_token_created_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSendemailStoreId()
+    {
+        return $this->getDataByKey('sendemail_store_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSkipConfirmationIfEmail()
+    {
+        return $this->getDataByKey('skip_confirmation_if_email');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSuffix()
+    {
+        return $this->getDataByKey('suffix');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTagId()
+    {
+        return $this->getDataByKey('tag_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTaxvat()
+    {
+        return $this->getDataByKey('taxvat');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

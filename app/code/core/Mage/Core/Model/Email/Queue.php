@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Email Template Mailer Model
  *
@@ -15,12 +14,6 @@
  * @method Mage_Core_Model_Resource_Email_Queue            _getResource()
  * @method Mage_Core_Model_Resource_Email_Queue_Collection getCollection()
  * @method int                                             getEntityId()
- * @method string                                          getEntityType()
- * @method string                                          getEventType()
- * @method int                                             getIsForceCheck()
- * @method string                                          getMessageBody()
- * @method string                                          getMessageBodyHash()
- * @method array                                           getMessageParameters()
  * @method Mage_Core_Model_Resource_Email_Queue            getResource()
  * @method Mage_Core_Model_Resource_Email_Queue_Collection getResourceCollection()
  * @method $this                                           setEntityId(int $value)
@@ -281,5 +274,47 @@ class Mage_Core_Model_Email_Queue extends Mage_Core_Model_Abstract
     protected function getBase64EncodedString(string $string): string
     {
         return '=?utf-8?B?' . base64_encode($string) . '?=';
+    }
+    /**
+     * @return null|string
+     */
+    public function getEntityType()
+    {
+        return $this->getDataByKey('entity_type');
+    }
+    /**
+     * @return null|string
+     */
+    public function getEventType()
+    {
+        return $this->getDataByKey('event_type');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsForceCheck()
+    {
+        return $this->getDataByKey('is_force_check');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMessageBody()
+    {
+        return $this->getDataByKey('message_body');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMessageBodyHash()
+    {
+        return $this->getDataByKey('message_body_hash');
+    }
+    /**
+     * @return null|array
+     */
+    public function getMessageParameters()
+    {
+        return $this->getDataByKey('message_parameters');
     }
 }

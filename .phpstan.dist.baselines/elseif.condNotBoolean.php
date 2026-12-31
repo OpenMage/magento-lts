@@ -247,6 +247,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Adminhtml/Sales/Order/View/Items/Renderer.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in an elseif condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Price.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, int|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/Compare/List.php',
@@ -325,6 +330,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, int|null given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/controllers/Product/CompareController.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in an elseif condition, array|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Observer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, mixed given.',
@@ -462,9 +472,19 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Template.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in an elseif condition, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Model/Resource/Token.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Model/Server.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in an elseif condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Payment/Model/Recurring/Profile.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, Mage_Sales_Model_Quote_Address|null given.',
@@ -590,6 +610,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/report/grid.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in an elseif condition, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/history.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, mixed given.',

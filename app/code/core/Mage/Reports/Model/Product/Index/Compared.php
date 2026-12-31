@@ -6,16 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Reports
  */
-
 /**
  * Catalog Compared Product Index Model
  *
  * @package    Mage_Reports
  *
  * @method Mage_Reports_Model_Resource_Product_Index_Compared            _getResource()
- * @method string                                                        getAddedAt()
  * @method Mage_Reports_Model_Resource_Product_Index_Compared_Collection getCollection()
- * @method int                                                           getProductId()
  * @method Mage_Reports_Model_Resource_Product_Index_Compared            getResource()
  * @method Mage_Reports_Model_Resource_Product_Index_Compared_Collection getResourceCollection()
  * @method $this                                                         setAddedAt(string $value)
@@ -63,5 +60,19 @@ class Mage_Reports_Model_Product_Index_Compared extends Mage_Reports_Model_Produ
         }
 
         return array_unique($productIds);
+    }
+    /**
+     * @return null|string
+     */
+    public function getAddedAt()
+    {
+        return $this->getDataByKey('added_at');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
     }
 }

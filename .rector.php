@@ -59,6 +59,10 @@ try {
         ])
         ->withSkipPath(__DIR__ . '/vendor')
         ->withRules(Migration\TypeDeclarationDocblocks::getRules())
+        ->withRules([
+            Migration\Varien\Object\MethodAnnotationToGetterRector::class,
+            Migration\Varien\Object\RenameGetDataToGetDataByKeyRector::class,
+        ])
         ->withConfiguredRule(Renaming\ClassConstFetch\RenameClassConstFetchRector::class, Migration\Zend\Log::renameClassConst())
         ->withConfiguredRule(Renaming\ClassConstFetch\RenameClassConstFetchRector::class, Migration\Zend\Measure::renameClassConst())
         ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Admin::renameMethod())

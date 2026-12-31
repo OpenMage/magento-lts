@@ -12,6 +12,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Advanced.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot assign new offset to array|string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Url/Rewrite.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot assign new offset to list|string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Action/Collection.php',

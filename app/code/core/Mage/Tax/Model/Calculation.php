@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Tax
  */
-
 /**
  * Tax Calculation Model
  *
@@ -15,11 +14,7 @@
  * @phpstan-import-type ConfigStoreId from Mage
  *
  * @method Mage_Tax_Model_Resource_Calculation            _getResource()
- * @method array                                          getCalculationProcess()
  * @method Mage_Tax_Model_Resource_Calculation_Collection getCollection()
- * @method string                                         getRateId()
- * @method string                                         getRateTitle()
- * @method string                                         getRateValue()
  * @method Mage_Tax_Model_Resource_Calculation            getResource()
  * @method Mage_Tax_Model_Resource_Calculation_Collection getResourceCollection()
  * @method bool                                           hasRateValue()
@@ -710,5 +705,33 @@ class Mage_Tax_Model_Calculation extends Mage_Core_Model_Abstract
     public function roundDown($price)
     {
         return floor($price * 100) / 100;
+    }
+    /**
+     * @return null|array
+     */
+    public function getCalculationProcess()
+    {
+        return $this->getDataByKey('calculation_process');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRateId()
+    {
+        return $this->getDataByKey('rate_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRateTitle()
+    {
+        return $this->getDataByKey('rate_title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRateValue()
+    {
+        return $this->getDataByKey('rate_value');
     }
 }

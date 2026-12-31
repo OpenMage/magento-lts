@@ -6,21 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Custom variable model
  *
  * @package    Mage_Core
  *
  * @method Mage_Core_Model_Resource_Variable            _getResource()
- * @method string                                       getCode()
  * @method Mage_Core_Model_Resource_Variable_Collection getCollection()
- * @method string                                       getHtmlValue()
- * @method string                                       getName()
- * @method string                                       getPlainValue()
  * @method Mage_Core_Model_Resource_Variable            getResource()
  * @method Mage_Core_Model_Resource_Variable_Collection getResourceCollection()
- * @method bool                                         getUseDefaultValue()
  * @method $this                                        setCode(string $value)
  * @method $this                                        setName(string $value)
  */
@@ -207,5 +201,40 @@ class Mage_Core_Model_Variable extends Mage_Core_Model_Abstract
         }
 
         return $variables;
+    }
+    /**
+     * @return null|string
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getHtmlValue()
+    {
+        return $this->getDataByKey('html_value');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPlainValue()
+    {
+        return $this->getDataByKey('plain_value');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getUseDefaultValue()
+    {
+        return $this->getDataByKey('use_default_value');
     }
 }

@@ -6,17 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog Product Eav Indexer Model
  *
  * @package    Mage_Catalog
  *
  * @method Mage_Catalog_Model_Resource_Product_Indexer_Eav _getResource()
- * @method int                                             getAttributeId()
  * @method Mage_Catalog_Model_Resource_Product_Indexer_Eav getResource()
- * @method int                                             getStoreId()
- * @method int                                             getValue()
  * @method $this                                           setAttributeId(int $value)
  * @method $this                                           setEntityId(int $value)
  * @method $this                                           setStoreId(int $value)
@@ -273,5 +269,26 @@ class Mage_Catalog_Model_Product_Indexer_Eav extends Mage_Index_Model_Indexer_Ab
         if (empty($data['catalog_product_eav_skip_call_event_handler'])) {
             $this->callEventHandler($event);
         }
+    }
+    /**
+     * @return null|int
+     */
+    public function getAttributeId()
+    {
+        return $this->getDataByKey('attribute_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
     }
 }

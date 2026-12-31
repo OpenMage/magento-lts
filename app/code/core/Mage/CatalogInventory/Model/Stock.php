@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogInventory
  */
-
 /**
  * Stock model
  *
@@ -14,7 +13,6 @@
  *
  * @method Mage_CatalogInventory_Model_Resource_Stock _getResource()
  * @method Mage_CatalogInventory_Model_Resource_Stock getResource()
- * @method string                                     getStockName()
  * @method $this                                      setStockName(string $value)
  */
 class Mage_CatalogInventory_Model_Stock extends Mage_Core_Model_Abstract
@@ -239,5 +237,12 @@ class Mage_CatalogInventory_Model_Stock extends Mage_Core_Model_Abstract
     {
         $this->getResource()->setInStockFilterToCollection($collection);
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getStockName()
+    {
+        return $this->getDataByKey('stock_name');
     }
 }

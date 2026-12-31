@@ -15,28 +15,8 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * @package    Mage_Admin
  *
  * @method Mage_Admin_Model_Resource_User            _getResource()
- * @method int                                       getAclVersion()
- * @method string                                    getCreated()
- * @method string                                    getEmail()
- * @method array                                     getExtra()
- * @method string                                    getFirstname()
- * @method int                                       getIsActive()
- * @method string                                    getLastname()
- * @method string                                    getLogdate()
- * @method int                                       getLognum()
- * @method string                                    getModified()
- * @method string                                    getNewPassword()
- * @method string                                    getPassword()
- * @method string                                    getPasswordConfirmation()
- * @method int                                       getReloadAclFlag()
  * @method Mage_Admin_Model_Resource_User            getResource()
  * @method Mage_Admin_Model_Resource_User_Collection getResourceCollection()
- * @method int                                       getRoleId()
- * @method array                                     getRoleIds()
- * @method string                                    getRpToken()
- * @method string                                    getRpTokenCreatedAt()
- * @method int                                       getUserId()
- * @method string                                    getUsername()
  * @method bool                                      hasNewPassword()
  * @method bool                                      hasPassword()
  * @method bool                                      hasPasswordConfirmation()
@@ -885,5 +865,145 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
         $minLength = Mage::getStoreConfigAsInt(self::XML_PATH_MIN_ADMIN_PASSWORD_LENGTH);
         $absoluteMinLength = Mage_Core_Model_App::ABSOLUTE_MIN_PASSWORD_LENGTH;
         return max($absoluteMinLength, $minLength);
+    }
+    /**
+     * @return null|int
+     */
+    public function getAclVersion()
+    {
+        return $this->getDataByKey('acl_version');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCreated()
+    {
+        return $this->getDataByKey('created');
+    }
+    /**
+     * @return null|string
+     */
+    public function getEmail()
+    {
+        return $this->getDataByKey('email');
+    }
+    /**
+     * @return null|array
+     */
+    public function getExtra()
+    {
+        return $this->getDataByKey('extra');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFirstname()
+    {
+        return $this->getDataByKey('firstname');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsActive()
+    {
+        return $this->getDataByKey('is_active');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLastname()
+    {
+        return $this->getDataByKey('lastname');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLogdate()
+    {
+        return $this->getDataByKey('logdate');
+    }
+    /**
+     * @return null|int
+     */
+    public function getLognum()
+    {
+        return $this->getDataByKey('lognum');
+    }
+    /**
+     * @return null|string
+     */
+    public function getModified()
+    {
+        return $this->getDataByKey('modified');
+    }
+    /**
+     * @return null|string
+     */
+    public function getNewPassword()
+    {
+        return $this->getDataByKey('new_password');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPassword()
+    {
+        return $this->getDataByKey('password');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPasswordConfirmation()
+    {
+        return $this->getDataByKey('password_confirmation');
+    }
+    /**
+     * @return null|int
+     */
+    public function getReloadAclFlag()
+    {
+        return $this->getDataByKey('reload_acl_flag');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRoleId()
+    {
+        return $this->getDataByKey('role_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getRoleIds()
+    {
+        return $this->getDataByKey('role_ids');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRpToken()
+    {
+        return $this->getDataByKey('rp_token');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRpTokenCreatedAt()
+    {
+        return $this->getDataByKey('rp_token_created_at');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUserId()
+    {
+        return $this->getDataByKey('user_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getUsername()
+    {
+        return $this->getDataByKey('username');
     }
 }

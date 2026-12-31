@@ -8,7 +8,6 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Dataflow
  */
-
 /**
  * DataFlow Import Model
  *
@@ -18,10 +17,6 @@ declare(strict_types=1);
  * @method Mage_Dataflow_Model_Resource_Import_Collection getCollection()
  * @method Mage_Dataflow_Model_Resource_Import            getResource()
  * @method Mage_Dataflow_Model_Resource_Import_Collection getResourceCollection()
- * @method int                                            getSerialNumber()
- * @method int                                            getSessionId()
- * @method int                                            getStatus()
- * @method string                                         getValue()
  * @method $this                                          setSerialNumber(int $value)
  * @method $this                                          setSessionId(int $value)
  * @method $this                                          setStatus(int $value)
@@ -35,5 +30,33 @@ class Mage_Dataflow_Model_Import extends Mage_Core_Model_Abstract
     protected function _construct()
     {
         $this->_init('dataflow/import');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSerialNumber()
+    {
+        return $this->getDataByKey('serial_number');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSessionId()
+    {
+        return $this->getDataByKey('session_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStatus()
+    {
+        return $this->getDataByKey('status');
+    }
+    /**
+     * @return null|string
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
     }
 }

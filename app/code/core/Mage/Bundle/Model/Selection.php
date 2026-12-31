@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Bundle
  */
-
 /**
  * Bundle Selection Model
  *
@@ -14,20 +13,8 @@
  *
  * @method Mage_Bundle_Model_Resource_Selection            _getResource()
  * @method Mage_Bundle_Model_Resource_Selection_Collection getCollection()
- * @method string                                          getDefaultPriceScope()
- * @method int                                             getIsDefault()
- * @method int                                             getOptionId()
- * @method int                                             getParentProductId()
- * @method int                                             getPosition()
- * @method int                                             getProductId()
  * @method Mage_Bundle_Model_Resource_Selection            getResource()
  * @method Mage_Bundle_Model_Resource_Selection_Collection getResourceCollection()
- * @method int                                             getSelectionCanChangeQty()
- * @method int                                             getSelectionId()
- * @method int                                             getSelectionPriceType()
- * @method float                                           getSelectionPriceValue()
- * @method float                                           getSelectionQty()
- * @method int                                             getWebsiteId()
  * @method bool                                            isSalable()
  * @method $this                                           setIsDefault(int $value)
  * @method $this                                           setOptionId(int $value)
@@ -72,5 +59,89 @@ class Mage_Bundle_Model_Selection extends Mage_Core_Model_Abstract
         }
 
         return parent::_afterSave();
+    }
+    /**
+     * @return null|string
+     */
+    public function getDefaultPriceScope()
+    {
+        return $this->getDataByKey('default_price_scope');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsDefault()
+    {
+        return $this->getDataByKey('is_default');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOptionId()
+    {
+        return $this->getDataByKey('option_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentProductId()
+    {
+        return $this->getDataByKey('parent_product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPosition()
+    {
+        return $this->getDataByKey('position');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSelectionCanChangeQty()
+    {
+        return $this->getDataByKey('selection_can_change_qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSelectionId()
+    {
+        return $this->getDataByKey('selection_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSelectionPriceType()
+    {
+        return $this->getDataByKey('selection_price_type');
+    }
+    /**
+     * @return null|float
+     */
+    public function getSelectionPriceValue()
+    {
+        return $this->getDataByKey('selection_price_value');
+    }
+    /**
+     * @return null|float
+     */
+    public function getSelectionQty()
+    {
+        return $this->getDataByKey('selection_qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

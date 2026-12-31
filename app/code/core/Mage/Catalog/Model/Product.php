@@ -6,239 +6,130 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog product model
  *
  * @package    Mage_Catalog
  *
- * @method Mage_Catalog_Model_Resource_Product                _getResource()
- * @method bool                                               getAllowedInRss()
- * @method bool                                               getAllowedPriceInRss()
- * @method array                                              getAppliedRates()
- * @method bool                                               getAttributesConfigurationReadonly()
- * @method int                                                getAttributeSetId()
- * @method float                                              getBaseRowTotal()
- * @method array                                              getBundleOptionsData()
- * @method array                                              getBundleSelectionsData()
- * @method bool                                               getCanSaveBundleSelections()
- * @method bool                                               getCanSaveConfigurableAttributes()
- * @method bool                                               getCanSaveCustomOptions()
- * @method bool                                               getCanShowPrice()
- * @method bool                                               getCategoriesReadonly()
- * @method null|array                                         getChildAttributeLabelMapping()
- * @method null|Mage_Catalog_Model_Product[]                  getChildrenProducts()
- * @method Mage_Catalog_Model_Resource_Product_Collection     getCollection()
- * @method bool                                               getCompositeReadonly()
- * @method array                                              getConfigurableAttributesData()
- * @method array                                              getConfigurableImagesFallbackArray()
- * @method float                                              getConfigurablePrice()
- * @method array                                              getConfigurableProductsData()
- * @method bool                                               getConfigureMode()
- * @method float                                              getCost()
- * @method array                                              getCrossSellLinkData()
- * @method bool                                               getCrosssellReadonly()
- * @method int                                                getCustomerGroupId()
- * @method string                                             getCustomLayoutUpdate()
- * @method string                                             getDescription()
- * @method bool                                               getDisableAddToCart()
- * @method bool                                               getDoNotUseCategoryId()
- * @method array                                              getDownloadableData()
- * @method Mage_Downloadable_Model_Link[]                     getDownloadableLinks()
- * @method bool                                               getDownloadableReadonly()
- * @method Mage_Downloadable_Model_Resource_Sample_Collection getDownloadableSamples()
- * @method int                                                getEntityTypeId()
- * @method bool                                               getForceReindexRequired()
- * @method array                                              getGroupedLinkData()
- * @method null|bool                                          getHasError()
- * @method bool                                               getHasOptions()
- * @method string                                             getImage()
- * @method bool                                               getInventoryReadonly()
- * @method bool                                               getIsChangedCategories()
- * @method bool                                               getIsChangedWebsites()
- * @method bool                                               getIsCustomOptionChanged()
- * @method bool                                               getIsDefault()
- * @method bool                                               getIsDuplicate()
- * @method bool                                               getIsMassupdate()
- * @method bool                                               getIsRecurring()
- * @method bool                                               getIsRelationsChanged()
- * @method bool                                               getLinksPurchasedSeparately()
- * @method array                                              getListSwatchAttrStockValues()
- * @method array                                              getListSwatchAttrValues()
- * @method array                                              getMatchedRules()
- * @method array                                              getMediaGallery()
- * @method string                                             getMessage()
- * @method string                                             getMetaDescription()
- * @method string                                             getMetaKeyword()
- * @method string                                             getMetaTitle()
- * @method string                                             getMsrpDisplayActualPriceType()
- * @method bool                                               getMsrpEnabled()
- * @method Mage_Bundle_Model_Option                           getOption()
- * @method int                                                getOptionId()
- * @method bool                                               getOptionsReadonly()
- * @method int                                                getOriginalId()
- * @method string                                             getPageLayout()
- * @method bool                                               getParentId()
- * @method array                                              getParentIds()
- * @method int                                                getParentProductId()
- * @method array                                              getParentProductIds()
- * @method int                                                getPopularity()
- * @method string                                             getPosition()
- * @method int                                                getPriceType()
- * @method int                                                getProductId()
- * @method array                                              getProductOptions()
- * @method float                                              getQty()
- * @method string                                             getRealPriceHtml()
- * @method array                                              getRecurringProfile()
- * @method array                                              getRelatedLinkData()
- * @method bool                                               getRelatedReadonly()
- * @method bool                                               getRequiredOptions()
- * @method Mage_Catalog_Model_Resource_Product                getResource()
- * @method string                                             getReviewId()
- * @method string                                             getSamplesTitle()
- * @method bool                                               getSelectionCanChangeQty()
- * @method string                                             getSelectionId()
- * @method string                                             getSelectionPriceType()
- * @method float                                              getSelectionPriceValue()
- * @method float                                              getSelectionQty()
- * @method string                                             getShipmentType()
- * @method string                                             getShortDescription()
- * @method bool                                               getSkipCheckRequiredOption()
- * @method bool                                               getSkipImagesOnDuplicate()
- * @method string                                             getSmallImage()
- * @method bool                                               getStickWithinParent()
- * @method array                                              getStockData()
- * @method array                                              getSwatchPrices()
- * @method int                                                getTaxClassId()
- * @method null|float                                         getTaxPercent()
- * @method string                                             getThumbnail()
- * @method bool                                               getTypeHasOptions()
- * @method bool                                               getTypeHasRequiredOptions()
- * @method array                                              getUpSellLinkData()
- * @method bool                                               getUpsellReadonly()
- * @method Varien_Object                                      getUrlDataObject()
- * @method string                                             getUrlKey()
- * @method int                                                getVisibility()
- * @method bool                                               getWebsitesReadonly()
- * @method string                                             getWeightType()
- * @method int                                                getWishlistItemId()
- * @method int                                                getWishlistStoreId()
- * @method bool                                               hasCategoryIds()
- * @method bool                                               hasChildrenProducts()
- * @method bool                                               hasConfigurableImagesFallbackArray()
- * @method bool                                               hasCrossSellProductIds()
- * @method bool                                               hasCrossSellProducts()
- * @method bool                                               hasCustomerGroupId()
- * @method bool                                               hasIsRecurring()
- * @method bool                                               hasMediaAttributes()
- * @method bool                                               hasMsrpEnabled()
- * @method bool                                               hasOptionsValidationFail()
- * @method bool                                               hasPreconfiguredValues()
- * @method bool                                               hasRelatedProductIds()
- * @method bool                                               hasRelatedProducts()
- * @method bool                                               hasStoreIds()
- * @method bool                                               hasUpSellProductIds()
- * @method bool                                               hasUpSellProducts()
- * @method bool                                               hasUrlDataObject()
- * @method bool                                               hasWebsiteIds()
- * @method bool                                               hasWishlistStoreId()
- * @method $this                                              setAddToCartUrl(string $value)
- * @method $this                                              setAffectedCategoryIds(array $value)
- * @method $this                                              setAllowedInRss(bool $value)
- * @method $this                                              setAllowedPriceInRss(bool $value)
- * @method $this                                              setAppliedRates(array $value)
- * @method $this                                              setAttributeSetId(int $value)
- * @method $this                                              setBundleOptionsData(array $value)
- * @method $this                                              setBundleSelectionsData(array $value)
- * @method $this                                              setCanSaveBundleSelections(bool $value)
- * @method $this                                              setCanSaveCustomOptions(bool $value)
- * @method $this                                              setCartQty(float $value)
- * @method $this                                              setCategory(Mage_Catalog_Model_Category $value)
- * @method $this                                              setChildAttributeLabelMapping(array $value)
- * @method $this                                              setChildrenProducts(Mage_Catalog_Model_Product[] $value)
- * @method $this                                              setConfigurableImagesFallbackArray(array $value)
- * @method $this                                              setConfigurablePrice(float $value)
- * @method $this                                              setConfigureMode(bool $value)
- * @method $this                                              setCrossSellLinkData(array $value)
- * @method $this                                              setCrossSellProductIds(array $value)
- * @method $this                                              setCrossSellProducts(array $value)
- * @method $this                                              setCrosssellReadonly(bool $value)
- * @method $this                                              setCustomerGroupId(int $value)
- * @method $this                                              setDisableAddToCart(bool $value)
- * @method $this                                              setDoNotUseCategoryId(bool $value)
- * @method $this                                              setDownloadableData(array $value)
- * @method $this                                              setDownloadableLinks(Mage_Downloadable_Model_Link[] $value)
- * @method $this                                              setDownloadableSamples(Mage_Downloadable_Model_Resource_Sample_Collection $value)
- * @method $this                                              setExcludeUrlRewrite(bool $value)
- * @method $this                                              setGroupedLinkData(array $value)
- * @method $this                                              setHasError(bool $value)
- * @method $this                                              setHasOptions(bool $value)
- * @method $this                                              setIsChangedCategories(bool $value)
- * @method $this                                              setIsChangedWebsites(bool $value)
- * @method $this                                              setIsCustomOptionChanged(bool $value)
- * @method $this                                              setIsDuplicate(bool $value)
- * @method $this                                              setIsInStock(bool $value)
- * @method $this                                              setIsMassupdate(bool $value)
- * @method $this                                              setIsQtyDecimal(int $value)
- * @method $this                                              setIsRelationsChanged(bool $value)
- * @method $this                                              setIsSalable(bool $value)
- * @method $this                                              setIsSuperMode(bool $value)
- * @method $this                                              setLinksExist(bool $value)
- * @method $this                                              setLinksPurchasedSeparately(bool $value)
- * @method $this                                              setListSwatchAttrStockValues(array $value)
- * @method $this                                              setListSwatchAttrValues(array $value)
- * @method $this                                              setMediaAttributes(array $value)
- * @method $this                                              setMediaGallery(array $value)
- * @method $this                                              setNeedStoreForReindex(bool $value)
- * @method $this                                              setOption(Mage_Bundle_Model_Option $value)
- * @method $this                                              setOptionsValidationFail(bool $value)
- * @method $this                                              setOriginalId(int $value)
- * @method $this                                              setParentId(bool $value)
- * @method $this                                              setParentIds(array $value)
- * @method $this                                              setParentProductIds(array $value)
- * @method $this                                              setPrice(float $value)
- * @method $this                                              setProductOptions(array $value)
- * @method $this                                              setProductTags(Mage_Tag_Model_Resource_Tag_Collection $value)
- * @method $this                                              setProductUrl(string $value)
- * @method $this                                              setQty(float $value)
- * @method $this                                              setQuoteItemPrice(float $value)
- * @method $this                                              setQuoteItemQty(int $value)
- * @method $this                                              setQuoteItemRowTotal(float $value)
- * @method $this                                              setQuoteQty(float $value)
- * @method $this                                              setRatingSummary(Varien_Object $summary)
- * @method $this                                              setRatingVotes(Mage_Rating_Model_Resource_Rating_Option_Vote_Collection $value)
- * @method $this                                              setRealPriceHtml(string $value)
- * @method $this                                              setRelatedLinkData(array $value)
- * @method $this                                              setRelatedProductIds(array $value)
- * @method $this                                              setRelatedProducts(array $value)
- * @method $this                                              setRequestPath(string $value)
- * @method $this                                              setRequiredOptions(bool $value)
- * @method $this                                              setShortDescription(string $value)
- * @method $this                                              setSkipCheckRequiredOption(bool $value)
- * @method $this                                              setSkipImagesOnDuplicate(bool $value)
- * @method $this                                              setSku(string $value)
- * @method $this                                              setStatus(int $store)
- * @method $this                                              setStockData(array $value)
- * @method $this                                              setStore(int $store)
- * @method $this                                              setStoreId(int $store)
- * @method $this                                              setStoreIds(array $storeIds)
- * @method $this                                              setSwatchPrices(array $value)
- * @method $this                                              setTaxPercent(null|float $value)
- * @method $this                                              setTypeHasOptions(bool $value)
- * @method $this                                              setTypeHasRequiredOptions(bool $value)
- * @method $this                                              setTypeId(int $value)
- * @method $this                                              setUpSellLinkData(array $value)
- * @method $this                                              setUpSellProductIds(array $value)
- * @method $this                                              setUpSellProducts(array $value)
- * @method $this                                              setUrlDataObject(Varien_Object $value)
- * @method $this                                              setUrlKey(string $value)
- * @method $this                                              setUrlPath(string $value)
- * @method $this                                              setVisibility(int $value)
- * @method $this                                              setWebsiteId(int $getWebsiteId)
- * @method $this                                              setWebsiteIds(array $value)
- * @method $this                                              setWishlistStoreId(int $value)
- * @method $this                                              unsRecurringProfile()
- * @method $this                                              unsSkipCheckRequiredOption()
+ * @method Mage_Catalog_Model_Resource_Product            _getResource()
+ * @method Mage_Catalog_Model_Resource_Product_Collection getCollection()
+ * @method Mage_Catalog_Model_Resource_Product            getResource()
+ * @method bool                                           hasCategoryIds()
+ * @method bool                                           hasChildrenProducts()
+ * @method bool                                           hasConfigurableImagesFallbackArray()
+ * @method bool                                           hasCrossSellProductIds()
+ * @method bool                                           hasCrossSellProducts()
+ * @method bool                                           hasCustomerGroupId()
+ * @method bool                                           hasIsRecurring()
+ * @method bool                                           hasMediaAttributes()
+ * @method bool                                           hasMsrpEnabled()
+ * @method bool                                           hasOptionsValidationFail()
+ * @method bool                                           hasPreconfiguredValues()
+ * @method bool                                           hasRelatedProductIds()
+ * @method bool                                           hasRelatedProducts()
+ * @method bool                                           hasStoreIds()
+ * @method bool                                           hasUpSellProductIds()
+ * @method bool                                           hasUpSellProducts()
+ * @method bool                                           hasUrlDataObject()
+ * @method bool                                           hasWebsiteIds()
+ * @method bool                                           hasWishlistStoreId()
+ * @method $this                                          setAddToCartUrl(string $value)
+ * @method $this                                          setAffectedCategoryIds(array $value)
+ * @method $this                                          setAllowedInRss(bool $value)
+ * @method $this                                          setAllowedPriceInRss(bool $value)
+ * @method $this                                          setAppliedRates(array $value)
+ * @method $this                                          setAttributeSetId(int $value)
+ * @method $this                                          setBundleOptionsData(array $value)
+ * @method $this                                          setBundleSelectionsData(array $value)
+ * @method $this                                          setCanSaveBundleSelections(bool $value)
+ * @method $this                                          setCanSaveCustomOptions(bool $value)
+ * @method $this                                          setCartQty(float $value)
+ * @method $this                                          setCategory(Mage_Catalog_Model_Category $value)
+ * @method $this                                          setChildAttributeLabelMapping(array $value)
+ * @method $this                                          setChildrenProducts(Mage_Catalog_Model_Product[] $value)
+ * @method $this                                          setConfigurableImagesFallbackArray(array $value)
+ * @method $this                                          setConfigurablePrice(float $value)
+ * @method $this                                          setConfigureMode(bool $value)
+ * @method $this                                          setCrossSellLinkData(array $value)
+ * @method $this                                          setCrossSellProductIds(array $value)
+ * @method $this                                          setCrossSellProducts(array $value)
+ * @method $this                                          setCrosssellReadonly(bool $value)
+ * @method $this                                          setCustomerGroupId(int $value)
+ * @method $this                                          setDisableAddToCart(bool $value)
+ * @method $this                                          setDoNotUseCategoryId(bool $value)
+ * @method $this                                          setDownloadableData(array $value)
+ * @method $this                                          setDownloadableLinks(Mage_Downloadable_Model_Link[] $value)
+ * @method $this                                          setDownloadableSamples(Mage_Downloadable_Model_Resource_Sample_Collection $value)
+ * @method $this                                          setExcludeUrlRewrite(bool $value)
+ * @method $this                                          setGroupedLinkData(array $value)
+ * @method $this                                          setHasError(bool $value)
+ * @method $this                                          setHasOptions(bool $value)
+ * @method $this                                          setIsChangedCategories(bool $value)
+ * @method $this                                          setIsChangedWebsites(bool $value)
+ * @method $this                                          setIsCustomOptionChanged(bool $value)
+ * @method $this                                          setIsDuplicate(bool $value)
+ * @method $this                                          setIsInStock(bool $value)
+ * @method $this                                          setIsMassupdate(bool $value)
+ * @method $this                                          setIsQtyDecimal(int $value)
+ * @method $this                                          setIsRelationsChanged(bool $value)
+ * @method $this                                          setIsSalable(bool $value)
+ * @method $this                                          setIsSuperMode(bool $value)
+ * @method $this                                          setLinksExist(bool $value)
+ * @method $this                                          setLinksPurchasedSeparately(bool $value)
+ * @method $this                                          setListSwatchAttrStockValues(array $value)
+ * @method $this                                          setListSwatchAttrValues(array $value)
+ * @method $this                                          setMediaAttributes(array $value)
+ * @method $this                                          setMediaGallery(array $value)
+ * @method $this                                          setNeedStoreForReindex(bool $value)
+ * @method $this                                          setOption(Mage_Bundle_Model_Option $value)
+ * @method $this                                          setOptionsValidationFail(bool $value)
+ * @method $this                                          setOriginalId(int $value)
+ * @method $this                                          setParentId(bool $value)
+ * @method $this                                          setParentIds(array $value)
+ * @method $this                                          setParentProductIds(array $value)
+ * @method $this                                          setPrice(float $value)
+ * @method $this                                          setProductOptions(array $value)
+ * @method $this                                          setProductTags(Mage_Tag_Model_Resource_Tag_Collection $value)
+ * @method $this                                          setProductUrl(string $value)
+ * @method $this                                          setQty(float $value)
+ * @method $this                                          setQuoteItemPrice(float $value)
+ * @method $this                                          setQuoteItemQty(int $value)
+ * @method $this                                          setQuoteItemRowTotal(float $value)
+ * @method $this                                          setQuoteQty(float $value)
+ * @method $this                                          setRatingSummary(Varien_Object $summary)
+ * @method $this                                          setRatingVotes(Mage_Rating_Model_Resource_Rating_Option_Vote_Collection $value)
+ * @method $this                                          setRealPriceHtml(string $value)
+ * @method $this                                          setRelatedLinkData(array $value)
+ * @method $this                                          setRelatedProductIds(array $value)
+ * @method $this                                          setRelatedProducts(array $value)
+ * @method $this                                          setRequestPath(string $value)
+ * @method $this                                          setRequiredOptions(bool $value)
+ * @method $this                                          setShortDescription(string $value)
+ * @method $this                                          setSkipCheckRequiredOption(bool $value)
+ * @method $this                                          setSkipImagesOnDuplicate(bool $value)
+ * @method $this                                          setSku(string $value)
+ * @method $this                                          setStatus(int $store)
+ * @method $this                                          setStockData(array $value)
+ * @method $this                                          setStore(int $store)
+ * @method $this                                          setStoreId(int $store)
+ * @method $this                                          setStoreIds(array $storeIds)
+ * @method $this                                          setSwatchPrices(array $value)
+ * @method $this                                          setTaxPercent(null|float $value)
+ * @method $this                                          setTypeHasOptions(bool $value)
+ * @method $this                                          setTypeHasRequiredOptions(bool $value)
+ * @method $this                                          setTypeId(int $value)
+ * @method $this                                          setUpSellLinkData(array $value)
+ * @method $this                                          setUpSellProductIds(array $value)
+ * @method $this                                          setUpSellProducts(array $value)
+ * @method $this                                          setUrlDataObject(Varien_Object $value)
+ * @method $this                                          setUrlKey(string $value)
+ * @method $this                                          setUrlPath(string $value)
+ * @method $this                                          setVisibility(int $value)
+ * @method $this                                          setWebsiteId(int $getWebsiteId)
+ * @method $this                                          setWebsiteIds(array $value)
+ * @method $this                                          setWishlistStoreId(int $value)
+ * @method $this                                          unsRecurringProfile()
+ * @method $this                                          unsSkipCheckRequiredOption()
  */
 class Mage_Catalog_Model_Product extends Mage_Catalog_Model_Abstract
 {
@@ -2490,5 +2381,761 @@ class Mage_Catalog_Model_Product extends Mage_Catalog_Model_Abstract
         }
 
         return $this->_reviewSummary[$storeId];
+    }
+    /**
+     * @return null|bool
+     */
+    public function getAllowedInRss()
+    {
+        return $this->getDataByKey('allowed_in_rss');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getAllowedPriceInRss()
+    {
+        return $this->getDataByKey('allowed_price_in_rss');
+    }
+    /**
+     * @return null|array
+     */
+    public function getAppliedRates()
+    {
+        return $this->getDataByKey('applied_rates');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getAttributesConfigurationReadonly()
+    {
+        return $this->getDataByKey('attributes_configuration_readonly');
+    }
+    /**
+     * @return null|int
+     */
+    public function getAttributeSetId()
+    {
+        return $this->getDataByKey('attribute_set_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseRowTotal()
+    {
+        return $this->getDataByKey('base_row_total');
+    }
+    /**
+     * @return null|array
+     */
+    public function getBundleOptionsData()
+    {
+        return $this->getDataByKey('bundle_options_data');
+    }
+    /**
+     * @return null|array
+     */
+    public function getBundleSelectionsData()
+    {
+        return $this->getDataByKey('bundle_selections_data');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getCanSaveBundleSelections()
+    {
+        return $this->getDataByKey('can_save_bundle_selections');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getCanSaveConfigurableAttributes()
+    {
+        return $this->getDataByKey('can_save_configurable_attributes');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getCanSaveCustomOptions()
+    {
+        return $this->getDataByKey('can_save_custom_options');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getCanShowPrice()
+    {
+        return $this->getDataByKey('can_show_price');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getCategoriesReadonly()
+    {
+        return $this->getDataByKey('categories_readonly');
+    }
+    /**
+     * @return null|(null | array)
+     */
+    public function getChildAttributeLabelMapping()
+    {
+        return $this->getDataByKey('child_attribute_label_mapping');
+    }
+    /**
+     * @return null|(null | Mage_Catalog_Model_Product[])
+     */
+    public function getChildrenProducts()
+    {
+        return $this->getDataByKey('children_products');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getCompositeReadonly()
+    {
+        return $this->getDataByKey('composite_readonly');
+    }
+    /**
+     * @return null|array
+     */
+    public function getConfigurableAttributesData()
+    {
+        return $this->getDataByKey('configurable_attributes_data');
+    }
+    /**
+     * @return null|array
+     */
+    public function getConfigurableImagesFallbackArray()
+    {
+        return $this->getDataByKey('configurable_images_fallback_array');
+    }
+    /**
+     * @return null|float
+     */
+    public function getConfigurablePrice()
+    {
+        return $this->getDataByKey('configurable_price');
+    }
+    /**
+     * @return null|array
+     */
+    public function getConfigurableProductsData()
+    {
+        return $this->getDataByKey('configurable_products_data');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getConfigureMode()
+    {
+        return $this->getDataByKey('configure_mode');
+    }
+    /**
+     * @return null|float
+     */
+    public function getCost()
+    {
+        return $this->getDataByKey('cost');
+    }
+    /**
+     * @return null|array
+     */
+    public function getCrossSellLinkData()
+    {
+        return $this->getDataByKey('cross_sell_link_data');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getCrosssellReadonly()
+    {
+        return $this->getDataByKey('crosssell_readonly');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerGroupId()
+    {
+        return $this->getDataByKey('customer_group_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomLayoutUpdate()
+    {
+        return $this->getDataByKey('custom_layout_update');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getDisableAddToCart()
+    {
+        return $this->getDataByKey('disable_add_to_cart');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getDoNotUseCategoryId()
+    {
+        return $this->getDataByKey('do_not_use_category_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getDownloadableData()
+    {
+        return $this->getDataByKey('downloadable_data');
+    }
+    /**
+     * @return null|Mage_Downloadable_Model_Link[]
+     */
+    public function getDownloadableLinks()
+    {
+        return $this->getDataByKey('downloadable_links');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getDownloadableReadonly()
+    {
+        return $this->getDataByKey('downloadable_readonly');
+    }
+    /**
+     * @return null|Mage_Downloadable_Model_Resource_Sample_Collection
+     */
+    public function getDownloadableSamples()
+    {
+        return $this->getDataByKey('downloadable_samples');
+    }
+    /**
+     * @return null|int
+     */
+    public function getEntityTypeId()
+    {
+        return $this->getDataByKey('entity_type_id');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getForceReindexRequired()
+    {
+        return $this->getDataByKey('force_reindex_required');
+    }
+    /**
+     * @return null|array
+     */
+    public function getGroupedLinkData()
+    {
+        return $this->getDataByKey('grouped_link_data');
+    }
+    /**
+     * @return null|(null | bool)
+     */
+    public function getHasError()
+    {
+        return $this->getDataByKey('has_error');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getHasOptions()
+    {
+        return $this->getDataByKey('has_options');
+    }
+    /**
+     * @return null|string
+     */
+    public function getImage()
+    {
+        return $this->getDataByKey('image');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getInventoryReadonly()
+    {
+        return $this->getDataByKey('inventory_readonly');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsChangedCategories()
+    {
+        return $this->getDataByKey('is_changed_categories');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsChangedWebsites()
+    {
+        return $this->getDataByKey('is_changed_websites');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsCustomOptionChanged()
+    {
+        return $this->getDataByKey('is_custom_option_changed');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsDefault()
+    {
+        return $this->getDataByKey('is_default');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsDuplicate()
+    {
+        return $this->getDataByKey('is_duplicate');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsMassupdate()
+    {
+        return $this->getDataByKey('is_massupdate');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsRecurring()
+    {
+        return $this->getDataByKey('is_recurring');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsRelationsChanged()
+    {
+        return $this->getDataByKey('is_relations_changed');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getLinksPurchasedSeparately()
+    {
+        return $this->getDataByKey('links_purchased_separately');
+    }
+    /**
+     * @return null|array
+     */
+    public function getListSwatchAttrStockValues()
+    {
+        return $this->getDataByKey('list_swatch_attr_stock_values');
+    }
+    /**
+     * @return null|array
+     */
+    public function getListSwatchAttrValues()
+    {
+        return $this->getDataByKey('list_swatch_attr_values');
+    }
+    /**
+     * @return null|array
+     */
+    public function getMatchedRules()
+    {
+        return $this->getDataByKey('matched_rules');
+    }
+    /**
+     * @return null|array
+     */
+    public function getMediaGallery()
+    {
+        return $this->getDataByKey('media_gallery');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMessage()
+    {
+        return $this->getDataByKey('message');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMetaDescription()
+    {
+        return $this->getDataByKey('meta_description');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMetaKeyword()
+    {
+        return $this->getDataByKey('meta_keyword');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMetaTitle()
+    {
+        return $this->getDataByKey('meta_title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMsrpDisplayActualPriceType()
+    {
+        return $this->getDataByKey('msrp_display_actual_price_type');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getMsrpEnabled()
+    {
+        return $this->getDataByKey('msrp_enabled');
+    }
+    /**
+     * @return null|Mage_Bundle_Model_Option
+     */
+    public function getOption()
+    {
+        return $this->getDataByKey('option');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOptionId()
+    {
+        return $this->getDataByKey('option_id');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getOptionsReadonly()
+    {
+        return $this->getDataByKey('options_readonly');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOriginalId()
+    {
+        return $this->getDataByKey('original_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPageLayout()
+    {
+        return $this->getDataByKey('page_layout');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getParentId()
+    {
+        return $this->getDataByKey('parent_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getParentIds()
+    {
+        return $this->getDataByKey('parent_ids');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentProductId()
+    {
+        return $this->getDataByKey('parent_product_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getParentProductIds()
+    {
+        return $this->getDataByKey('parent_product_ids');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPopularity()
+    {
+        return $this->getDataByKey('popularity');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPosition()
+    {
+        return $this->getDataByKey('position');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPriceType()
+    {
+        return $this->getDataByKey('price_type');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getProductOptions()
+    {
+        return $this->getDataByKey('product_options');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQty()
+    {
+        return $this->getDataByKey('qty');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRealPriceHtml()
+    {
+        return $this->getDataByKey('real_price_html');
+    }
+    /**
+     * @return null|array
+     */
+    public function getRecurringProfile()
+    {
+        return $this->getDataByKey('recurring_profile');
+    }
+    /**
+     * @return null|array
+     */
+    public function getRelatedLinkData()
+    {
+        return $this->getDataByKey('related_link_data');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getRelatedReadonly()
+    {
+        return $this->getDataByKey('related_readonly');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getRequiredOptions()
+    {
+        return $this->getDataByKey('required_options');
+    }
+    /**
+     * @return null|string
+     */
+    public function getReviewId()
+    {
+        return $this->getDataByKey('review_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSamplesTitle()
+    {
+        return $this->getDataByKey('samples_title');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getSelectionCanChangeQty()
+    {
+        return $this->getDataByKey('selection_can_change_qty');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSelectionId()
+    {
+        return $this->getDataByKey('selection_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSelectionPriceType()
+    {
+        return $this->getDataByKey('selection_price_type');
+    }
+    /**
+     * @return null|float
+     */
+    public function getSelectionPriceValue()
+    {
+        return $this->getDataByKey('selection_price_value');
+    }
+    /**
+     * @return null|float
+     */
+    public function getSelectionQty()
+    {
+        return $this->getDataByKey('selection_qty');
+    }
+    /**
+     * @return null|string
+     */
+    public function getShipmentType()
+    {
+        return $this->getDataByKey('shipment_type');
+    }
+    /**
+     * @return null|string
+     */
+    public function getShortDescription()
+    {
+        return $this->getDataByKey('short_description');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getSkipCheckRequiredOption()
+    {
+        return $this->getDataByKey('skip_check_required_option');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getSkipImagesOnDuplicate()
+    {
+        return $this->getDataByKey('skip_images_on_duplicate');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSmallImage()
+    {
+        return $this->getDataByKey('small_image');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getStickWithinParent()
+    {
+        return $this->getDataByKey('stick_within_parent');
+    }
+    /**
+     * @return null|array
+     */
+    public function getStockData()
+    {
+        return $this->getDataByKey('stock_data');
+    }
+    /**
+     * @return null|array
+     */
+    public function getSwatchPrices()
+    {
+        return $this->getDataByKey('swatch_prices');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTaxClassId()
+    {
+        return $this->getDataByKey('tax_class_id');
+    }
+    /**
+     * @return null|(null | float)
+     */
+    public function getTaxPercent()
+    {
+        return $this->getDataByKey('tax_percent');
+    }
+    /**
+     * @return null|string
+     */
+    public function getThumbnail()
+    {
+        return $this->getDataByKey('thumbnail');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getTypeHasOptions()
+    {
+        return $this->getDataByKey('type_has_options');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getTypeHasRequiredOptions()
+    {
+        return $this->getDataByKey('type_has_required_options');
+    }
+    /**
+     * @return null|array
+     */
+    public function getUpSellLinkData()
+    {
+        return $this->getDataByKey('up_sell_link_data');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getUpsellReadonly()
+    {
+        return $this->getDataByKey('upsell_readonly');
+    }
+    /**
+     * @return null|Varien_Object
+     */
+    public function getUrlDataObject()
+    {
+        return $this->getDataByKey('url_data_object');
+    }
+    /**
+     * @return null|string
+     */
+    public function getUrlKey()
+    {
+        return $this->getDataByKey('url_key');
+    }
+    /**
+     * @return null|int
+     */
+    public function getVisibility()
+    {
+        return $this->getDataByKey('visibility');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getWebsitesReadonly()
+    {
+        return $this->getDataByKey('websites_readonly');
+    }
+    /**
+     * @return null|string
+     */
+    public function getWeightType()
+    {
+        return $this->getDataByKey('weight_type');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWishlistItemId()
+    {
+        return $this->getDataByKey('wishlist_item_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWishlistStoreId()
+    {
+        return $this->getDataByKey('wishlist_store_id');
     }
 }

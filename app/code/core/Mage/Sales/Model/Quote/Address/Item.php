@@ -6,50 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Quote_Address_Item            _getResource()
- * @method string                                                  getAdditionalData()
- * @method null|string                                             getAppliedRuleIds()
- * @method float                                                   getBaseCost()
- * @method float                                                   getBaseDiscountAmount()
- * @method float                                                   getBaseDiscountTaxCompensation()
- * @method float                                                   getBaseHiddenTaxAmount()
- * @method float                                                   getBasePrice()
- * @method float                                                   getBasePriceInclTax()
- * @method float                                                   getBaseRowTotal()
- * @method float                                                   getBaseRowTotalInclTax()
  * @method Mage_Sales_Model_Resource_Quote_Address_Item_Collection getCollection()
- * @method int                                                     getCustomerAddressId()
- * @method string                                                  getDescription()
- * @method float                                                   getDiscountAmount()
- * @method float                                                   getDiscountPercent()
- * @method int                                                     getFreeShipping()
- * @method int                                                     getGiftMessageId()
- * @method float                                                   getHiddenTaxAmount()
- * @method string                                                  getImage()
- * @method int                                                     getIsQtyDecimal()
- * @method string                                                  getName()
- * @method int                                                     getNoDiscount()
- * @method int                                                     getParentItemId()
- * @method int                                                     getParentProductId()
- * @method float                                                   getPriceInclTax()
- * @method int                                                     getProductId()
- * @method int                                                     getQuoteAddressId()
- * @method Mage_Sales_Model_Quote_Item                             getQuoteItem()
- * @method int                                                     getQuoteItemId()
  * @method Mage_Sales_Model_Resource_Quote_Address_Item            getResource()
  * @method Mage_Sales_Model_Resource_Quote_Address_Item_Collection getResourceCollection()
- * @method float                                                   getRowTotal()
- * @method float                                                   getRowTotalInclTax()
- * @method float                                                   getRowTotalWithDiscount()
- * @method float                                                   getRowWeight()
- * @method string                                                  getSku()
- * @method int                                                     getSuperProductId()
- * @method float                                                   getTaxPercent()
- * @method float                                                   getWeight()
  * @method bool                                                    hasQty()
  * @method $this                                                   setAdditionalData(string $value)
  * @method $this                                                   setAppliedRuleIds(string $value)
@@ -198,5 +161,257 @@ class Mage_Sales_Model_Quote_Address_Item extends Mage_Sales_Model_Quote_Item_Ab
         }
 
         return null;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAdditionalData()
+    {
+        return $this->getDataByKey('additional_data');
+    }
+    /**
+     * @return null|(null | string)
+     */
+    public function getAppliedRuleIds()
+    {
+        return $this->getDataByKey('applied_rule_ids');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseCost()
+    {
+        return $this->getDataByKey('base_cost');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseDiscountAmount()
+    {
+        return $this->getDataByKey('base_discount_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseDiscountTaxCompensation()
+    {
+        return $this->getDataByKey('base_discount_tax_compensation');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseHiddenTaxAmount()
+    {
+        return $this->getDataByKey('base_hidden_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBasePrice()
+    {
+        return $this->getDataByKey('base_price');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBasePriceInclTax()
+    {
+        return $this->getDataByKey('base_price_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseRowTotal()
+    {
+        return $this->getDataByKey('base_row_total');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseRowTotalInclTax()
+    {
+        return $this->getDataByKey('base_row_total_incl_tax');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerAddressId()
+    {
+        return $this->getDataByKey('customer_address_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountAmount()
+    {
+        return $this->getDataByKey('discount_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountPercent()
+    {
+        return $this->getDataByKey('discount_percent');
+    }
+    /**
+     * @return null|int
+     */
+    public function getFreeShipping()
+    {
+        return $this->getDataByKey('free_shipping');
+    }
+    /**
+     * @return null|int
+     */
+    public function getGiftMessageId()
+    {
+        return $this->getDataByKey('gift_message_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getHiddenTaxAmount()
+    {
+        return $this->getDataByKey('hidden_tax_amount');
+    }
+    /**
+     * @return null|string
+     */
+    public function getImage()
+    {
+        return $this->getDataByKey('image');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsQtyDecimal()
+    {
+        return $this->getDataByKey('is_qty_decimal');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getNoDiscount()
+    {
+        return $this->getDataByKey('no_discount');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentItemId()
+    {
+        return $this->getDataByKey('parent_item_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentProductId()
+    {
+        return $this->getDataByKey('parent_product_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPriceInclTax()
+    {
+        return $this->getDataByKey('price_incl_tax');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getQuoteAddressId()
+    {
+        return $this->getDataByKey('quote_address_id');
+    }
+    /**
+     * @return null|Mage_Sales_Model_Quote_Item
+     */
+    public function getQuoteItem()
+    {
+        return $this->getDataByKey('quote_item');
+    }
+    /**
+     * @return null|int
+     */
+    public function getQuoteItemId()
+    {
+        return $this->getDataByKey('quote_item_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowTotal()
+    {
+        return $this->getDataByKey('row_total');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowTotalInclTax()
+    {
+        return $this->getDataByKey('row_total_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowTotalWithDiscount()
+    {
+        return $this->getDataByKey('row_total_with_discount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowWeight()
+    {
+        return $this->getDataByKey('row_weight');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSku()
+    {
+        return $this->getDataByKey('sku');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSuperProductId()
+    {
+        return $this->getDataByKey('super_product_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxPercent()
+    {
+        return $this->getDataByKey('tax_percent');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeight()
+    {
+        return $this->getDataByKey('weight');
     }
 }

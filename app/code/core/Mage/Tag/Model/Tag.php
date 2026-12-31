@@ -6,24 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Tag
  */
-
 /**
  * Tag model
  *
  * @package    Mage_Tag
  *
  * @method Mage_Tag_Model_Resource_Tag            _getResource()
- * @method int                                    getBasePopularity()
  * @method Mage_Tag_Model_Resource_Tag_Collection getCollection()
- * @method int                                    getFirstCustomerId()
- * @method int                                    getFirstStoreId()
  * @method Mage_Tag_Model_Resource_Tag            getResource()
  * @method Mage_Tag_Model_Resource_Tag_Collection getResourceCollection()
- * @method int                                    getStatus()
- * @method array                                  getStatusFilter()
- * @method int                                    getStore()
- * @method int                                    getStoreId()
- * @method array                                  getVisibleInStoreIds()
  * @method bool                                   hasBasePopularity()
  * @method bool                                   hasStoreId()
  * @method $this                                  setBasePopularity(int $value)
@@ -485,5 +476,61 @@ class Mage_Tag_Model_Tag extends Mage_Core_Model_Abstract
         }
 
         return parent::_afterSave();
+    }
+    /**
+     * @return null|int
+     */
+    public function getBasePopularity()
+    {
+        return $this->getDataByKey('base_popularity');
+    }
+    /**
+     * @return null|int
+     */
+    public function getFirstCustomerId()
+    {
+        return $this->getDataByKey('first_customer_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getFirstStoreId()
+    {
+        return $this->getDataByKey('first_store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStatus()
+    {
+        return $this->getDataByKey('status');
+    }
+    /**
+     * @return null|array
+     */
+    public function getStatusFilter()
+    {
+        return $this->getDataByKey('status_filter');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStore()
+    {
+        return $this->getDataByKey('store');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getVisibleInStoreIds()
+    {
+        return $this->getDataByKey('visible_in_store_ids');
     }
 }

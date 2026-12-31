@@ -8,7 +8,6 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Customer
  */
-
 /**
  * Customer attribute model
  *
@@ -18,7 +17,6 @@ declare(strict_types=1);
  * @method Mage_Customer_Model_Resource_Attribute_Collection getCollection()
  * @method Mage_Customer_Model_Resource_Attribute            getResource()
  * @method Mage_Customer_Model_Resource_Attribute_Collection getResourceCollection()
- * @method int                                               getScopeMultilineCount()
  * @method $this                                             setScopeIsRequired(string $value)
  * @method $this                                             setScopeIsVisible(string $value)
  * @method $this                                             setScopeMultilineCount(int $value)
@@ -51,5 +49,12 @@ class Mage_Customer_Model_Attribute extends Mage_Eav_Model_Attribute
     protected function _construct()
     {
         $this->_init('customer/attribute');
+    }
+    /**
+     * @return null|int
+     */
+    public function getScopeMultilineCount()
+    {
+        return $this->getDataByKey('scope_multiline_count');
     }
 }

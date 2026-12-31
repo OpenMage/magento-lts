@@ -12,12 +12,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Admin/Model/Resource/Acl.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Admin/Model/User.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string and mixed is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Admin/Model/User.php',
 ];
@@ -102,7 +102,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Helper/Form/Gallery.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between int and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Newsletter/Queue/Edit/Form.php',
 ];
@@ -157,12 +157,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Totals.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Shipment/Packaging.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Shipment/Packaging/Grid.php',
 ];
@@ -262,17 +262,17 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Admin/Custom.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between string and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string and string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Admin/Custompath.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between string and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string and string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Admin/Usecustom.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between string and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string and string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Admin/Usecustompath.php',
 ];
@@ -282,27 +282,27 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Baseurl.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Catalog/Inventory/Managestock.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and Mage_Core_Model_Config_Element|false is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and Mage_Core_Model_Config_Element|false is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Catalog/Search/Separator.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and Mage_Core_Model_Config_Element|false is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and Mage_Core_Model_Config_Element|false is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Catalog/Search/Type.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between mixed and string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Customer/Address/Street.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/File.php',
 ];
@@ -327,7 +327,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Store.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between bool and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Catalog/Product/AttributeController.php',
 ];
@@ -362,12 +362,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/CustomerController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
     'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Newsletter/QueueController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Permissions/RoleController.php',
 ];
@@ -397,12 +397,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/System/ConfigController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Tax/Class/CustomerController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Tax/Class/ProductController.php',
 ];
@@ -437,7 +437,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Wsdl/Config/Element.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and mixed is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Acl/Global/Role.php',
 ];
@@ -457,7 +457,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Auth.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Observer.php',
 ];
@@ -472,7 +472,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/controllers/Adminhtml/Api2/RoleController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/Price.php',
 ];
@@ -487,7 +487,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Observer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Option.php',
 ];
@@ -582,12 +582,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Data.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Flat/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Output.php',
 ];
@@ -602,17 +602,17 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Helper/Product/Type/Composite.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and float|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Api2/Product/Rest.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Api2/Product/Rest.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between int|null and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Api2/Product/Validator/Product.php',
 ];
@@ -677,17 +677,22 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between int and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Api.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
-    'count' => 3,
+    'rawMessage' => 'Loose comparison via "!=" between bool and int is not allowed.',
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Api.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Api.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Api.php',
 ];
@@ -702,7 +707,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Backend/Groupprice/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and true is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between bool|null and true is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Backend/Media.php',
 ];
@@ -712,7 +717,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Backend/Media.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Backend/Msrp.php',
 ];
@@ -887,7 +892,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between string and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string and string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Url.php',
 ];
@@ -922,13 +927,18 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between int|string|null and null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int<min, 1>|int<3, max>|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
-    'count' => 2,
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between int|string|null and null is not allowed.',
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer/Abstract.php',
 ];
 $ignoreErrors[] = [
@@ -937,17 +947,17 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer/Eav.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer/Price.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between string and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer/Price.php',
 ];
@@ -977,7 +987,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Stock/Item.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between float and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float and string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/System/Config/Backend/Qtyincrements.php',
 ];
@@ -997,7 +1007,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Search/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/controllers/ResultController.php',
 ];
@@ -1027,14 +1037,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Centinel/Model/State/Visa.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Cart.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Cart/Totals.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between mixed and string|null is not allowed.',
@@ -1047,17 +1052,22 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Cart/Totals.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string|null is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Cart/Totals.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between mixed and float is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between int and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart/Customer/Api.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart/Payment/Api.php',
 ];
@@ -1067,17 +1077,17 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Session.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Session.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between int and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int and int|null is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Type/Onepage.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Cms/Helper/Page.php',
 ];
@@ -1177,7 +1187,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Config.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Config/Data.php',
 ];
@@ -1202,7 +1212,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource/Db/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource/Email/Template.php',
 ];
@@ -1322,12 +1332,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int<min, -1>|int<1, max> and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Parser/Customer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Customer.php',
 ];
@@ -1352,13 +1362,13 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Observer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between int|string|null and mixed is not allowed.',
-    'count' => 2,
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Resource/Customer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
-    'count' => 1,
+    'rawMessage' => 'Loose comparison via "!=" between int|string|null and mixed is not allowed.',
+    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Resource/Customer.php',
 ];
 $ignoreErrors[] = [
@@ -1422,27 +1432,22 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Helper/Download.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Observer.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
-    'count' => 1,
+    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Observer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between mixed and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Resource/Link.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/controllers/DownloadController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int<min, -1>|int<1, max> is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int<min, -1>|int<1, max> is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/controllers/DownloadController.php',
 ];
@@ -1617,8 +1622,13 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Log/Model/Visitor.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
-    'count' => 2,
+    'rawMessage' => 'Loose comparison via "!=" between int<min, 0>|int<2, max>|null and int is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Queue.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Queue.php',
 ];
 $ignoreErrors[] = [
@@ -1627,14 +1637,19 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Queue.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Resource/Queue.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Resource/Template.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between bool|null and string is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Subscriber.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between int and int is not allowed.',
@@ -1643,11 +1658,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between int<min, 1>|int<3, max> and int is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Subscriber.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/Model/Subscriber.php',
 ];
@@ -1662,7 +1672,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Newsletter/controllers/SubscriberController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Model/Server.php',
 ];
@@ -1672,17 +1682,17 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Model/Server.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between string and mixed is not allowed.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Model/Server.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between string and string is not allowed.',
     'count' => 5,
     'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Model/Server.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between string and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string and string|null is not allowed.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Model/Server.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between string and string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Model/Token.php',
 ];
@@ -1792,7 +1802,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Express/Checkout.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between string and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string and string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Express/Checkout.php',
 ];
@@ -1837,7 +1847,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Persistent/Model/Observer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int<min, -1>|int<1, max>|string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int<min, -1>|int<1, max>|string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Persistent/Model/Observer/Session.php',
 ];
@@ -1847,7 +1857,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/ProductAlert/Model/Email.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between int|string|null and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|string|null and int|null is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/ProductAlert/Model/Observer.php',
 ];
@@ -1902,7 +1912,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Test.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between array|null and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Review/controllers/CustomerController.php',
 ];
@@ -1933,7 +1943,12 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
-    'count' => 2,
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
 ];
 $ignoreErrors[] = [
@@ -1947,38 +1962,38 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Api2/Order/Item/Rest/Customer/V1.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Billing/Agreement.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Entity/Quote/Address/Attribute/Frontend/Custbalance.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Entity/Quote/Address/Attribute/Frontend/Discount.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Entity/Quote/Address/Attribute/Frontend/Shipping.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Entity/Quote/Address/Attribute/Frontend/Tax.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
-    'count' => 2,
+    'rawMessage' => 'Loose comparison via "!=" between string and string|null is not allowed.',
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Observer.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between string and mixed is not allowed.',
-    'count' => 1,
+    'rawMessage' => 'Loose comparison via "!=" between string|null and mixed is not allowed.',
+    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Observer.php',
 ];
 $ignoreErrors[] = [
@@ -2007,6 +2022,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between int<min, 2>|int<4, max>|null and int is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between int|null and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo.php',
@@ -2017,12 +2042,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo/Item.php',
 ];
@@ -2032,22 +2052,27 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo/Total/Shipping.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between int<min, 2>|int<4, max>|null and int is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Invoice.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Invoice.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between int|null and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Invoice.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Invoice.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Invoice/Item.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Item.php',
 ];
@@ -2082,7 +2107,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment/Item.php',
 ];
@@ -2102,12 +2127,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address.php',
 ];
@@ -2117,24 +2137,39 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Discount.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Shipping.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and float|null is not allowed.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Tax.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Tax.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Tax.php',
+    'rawMessage' => 'Loose comparison via "!=" between int and int|null is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Item.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Item.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between int|string|null and int|string|null is not allowed.',
@@ -2142,17 +2177,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Item.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Item.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
-    'count' => 3,
+    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Item.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Item/Option.php',
 ];
@@ -2162,22 +2192,22 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Payment.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Quote/Address/Attribute/Frontend/Custbalance.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Quote/Address/Attribute/Frontend/Discount.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Quote/Address/Attribute/Frontend/Shipping.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Quote/Address/Attribute/Frontend/Tax.php',
 ];
@@ -2202,7 +2232,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Report/Bestsellers/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Service/Order.php',
 ];
@@ -2213,21 +2243,26 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/controllers/DownloadController.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between string|null and int|null is not allowed.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/controllers/DownloadController.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/controllers/DownloadController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/controllers/DownloadController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between int|null and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/controllers/Recurring/ProfileController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Quote/Discount.php',
 ];
@@ -2247,7 +2282,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Validator.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Validator.php',
 ];
@@ -2302,7 +2337,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Calculation.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Calculation/Rate.php',
 ];
@@ -2322,7 +2357,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Resource/Calculation.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between float|null and int is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Total/Quote/Tax.php',
 ];
@@ -2457,12 +2492,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Item.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between int|string|null and int|string|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Item.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|string|null and int|string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Item.php',
 ];
@@ -2477,7 +2512,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Item.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Item/Option.php',
 ];
@@ -2492,7 +2527,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Wishlist.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Wishlist.php',
 ];
@@ -2502,17 +2537,17 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/controllers/IndexController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and int|string|null is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between int|null and int|string|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/controllers/IndexController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and mixed is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and int|null is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/controllers/IndexController.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/controllers/IndexController.php',
 ];
@@ -2627,7 +2662,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/shipment/view/form.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/view/giftmessage.phtml',
 ];
@@ -2747,7 +2782,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/product/list.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Loose comparison via "!=" between mixed and string is not allowed.',
+    'rawMessage' => 'Loose comparison via "!=" between string|null and string is not allowed.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/catalog/product/view/media.phtml',
 ];

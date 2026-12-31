@@ -12,6 +12,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Super/Settings.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Core_Model_Website::getStoresIds() invoked with 1 parameter, 0 required.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Newsletter/Subscriber/Grid/Filter/Website.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Reports_Model_Totals::countTotals() invoked with 1 parameter, 3 required.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Product/Grid.php',
@@ -75,6 +80,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Resource_Category_Flat::move() invoked with 3 parameters, 1 required.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Observer.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Catalog_Model_Product::getMediaGallery() invoked with 1 parameter, 0 required.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Catalog_Model_Resource_Product_Compare_Item::clean() invoked with 1 parameter, 0 required.',

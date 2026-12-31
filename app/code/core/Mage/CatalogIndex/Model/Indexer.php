@@ -15,13 +15,7 @@ use Carbon\Carbon;
  * @package    Mage_CatalogIndex
  *
  * @method Mage_CatalogIndex_Model_Resource_Indexer _getResource()
- * @method int                                      getAttributeSetId()
- * @method int                                      getEntityTypeId()
- * @method int                                      getHasOptions()
- * @method int                                      getRequiredOptions()
  * @method Mage_CatalogIndex_Model_Resource_Indexer getResource()
- * @method string                                   getSku()
- * @method string                                   getTypeId()
  * @method $this                                    setAttributeSetId(int $value)
  * @method $this                                    setEntityTypeId(int $value)
  * @method $this                                    setHasOptions(int $value)
@@ -820,5 +814,47 @@ class Mage_CatalogIndex_Model_Indexer extends Mage_Core_Model_Abstract
         $this->_getResource()->updateCatalogProductFlat($store, $products, $resourceTable);
 
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getAttributeSetId()
+    {
+        return $this->getDataByKey('attribute_set_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getEntityTypeId()
+    {
+        return $this->getDataByKey('entity_type_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getHasOptions()
+    {
+        return $this->getDataByKey('has_options');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRequiredOptions()
+    {
+        return $this->getDataByKey('required_options');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSku()
+    {
+        return $this->getDataByKey('sku');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTypeId()
+    {
+        return $this->getDataByKey('type_id');
     }
 }

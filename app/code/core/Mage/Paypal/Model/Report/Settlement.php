@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Paypal
  */
-
 /**
  * Paypal Settlement Report model
  *
@@ -16,10 +15,6 @@
  * @package    Mage_Paypal
  *
  * @method Mage_Paypal_Model_Resource_Report_Settlement _getResource()
- * @method string                                       getAccountId()
- * @method string                                       getFilename()
- * @method string                                       getLastModified()
- * @method string                                       getReportDate()
  * @method Mage_Paypal_Model_Resource_Report_Settlement getResource()
  * @method $this                                        setAccountId(string $value)
  * @method $this                                        setFilename(string $value)
@@ -438,5 +433,33 @@ class Mage_Paypal_Model_Report_Settlement extends Mage_Core_Model_Abstract
         }
 
         return $result;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAccountId()
+    {
+        return $this->getDataByKey('account_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFilename()
+    {
+        return $this->getDataByKey('filename');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLastModified()
+    {
+        return $this->getDataByKey('last_modified');
+    }
+    /**
+     * @return null|string
+     */
+    public function getReportDate()
+    {
+        return $this->getDataByKey('report_date');
     }
 }

@@ -6,38 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog category
  *
  * @package    Mage_Catalog
  *
  * @method Mage_Catalog_Model_Resource_Category|Mage_Catalog_Model_Resource_Category_Flat _getResource()
- * @method array                                                                          getAffectedCategoryIds()
- * @method array                                                                          getAffectedProductIds()
- * @method string                                                                         getCategoryPath()
- * @method string                                                                         getCategoryUrl()
- * @method int                                                                            getChildrenCount()
  * @method Mage_Catalog_Model_Resource_Category_Collection                                getCollection()
- * @method bool                                                                           getCustomUseParentSettings()
- * @method bool                                                                           getDisableFlat()
- * @method string                                                                         getDisplayMode()
- * @method string                                                                         getImage()
- * @method bool                                                                           getInitialSetupFlag()
- * @method int                                                                            getIsActive()
- * @method int                                                                            getIsAnchor()
- * @method int                                                                            getLandingPage()
- * @method string                                                                         getMetaDescription()
- * @method string                                                                         getMetaKeywords()
- * @method string                                                                         getMetaTitle()
- * @method int                                                                            getMovedCategoryId()
- * @method string                                                                         getPath()
- * @method int                                                                            getPosition()
- * @method array                                                                          getPostedProducts()
- * @method bool                                                                           getProductsReadonly()
  * @method Mage_Catalog_Model_Resource_Category|Mage_Catalog_Model_Resource_Category_Flat getResource()
  * @method Mage_Catalog_Model_Resource_Category_Collection                                getResourceCollection()
- * @method string                                                                         getUrlKey()
  * @method bool                                                                           hasLevel()
  * @method bool                                                                           hasProductCount()
  * @method $this                                                                          setAffectedCategoryIds(array $categoryIds)
@@ -1043,5 +1020,159 @@ class Mage_Catalog_Model_Category extends Mage_Catalog_Model_Abstract
         $indexer->processEntityAction($this, self::ENTITY, Mage_Index_Model_Event::TYPE_SAVE);
 
         return $this;
+    }
+    /**
+     * @return null|array
+     */
+    public function getAffectedCategoryIds()
+    {
+        return $this->getDataByKey('affected_category_ids');
+    }
+    /**
+     * @return null|array
+     */
+    public function getAffectedProductIds()
+    {
+        return $this->getDataByKey('affected_product_ids');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCategoryPath()
+    {
+        return $this->getDataByKey('category_path');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCategoryUrl()
+    {
+        return $this->getDataByKey('category_url');
+    }
+    /**
+     * @return null|int
+     */
+    public function getChildrenCount()
+    {
+        return $this->getDataByKey('children_count');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getCustomUseParentSettings()
+    {
+        return $this->getDataByKey('custom_use_parent_settings');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getDisableFlat()
+    {
+        return $this->getDataByKey('disable_flat');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDisplayMode()
+    {
+        return $this->getDataByKey('display_mode');
+    }
+    /**
+     * @return null|string
+     */
+    public function getImage()
+    {
+        return $this->getDataByKey('image');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getInitialSetupFlag()
+    {
+        return $this->getDataByKey('initial_setup_flag');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsActive()
+    {
+        return $this->getDataByKey('is_active');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsAnchor()
+    {
+        return $this->getDataByKey('is_anchor');
+    }
+    /**
+     * @return null|int
+     */
+    public function getLandingPage()
+    {
+        return $this->getDataByKey('landing_page');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMetaDescription()
+    {
+        return $this->getDataByKey('meta_description');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMetaKeywords()
+    {
+        return $this->getDataByKey('meta_keywords');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMetaTitle()
+    {
+        return $this->getDataByKey('meta_title');
+    }
+    /**
+     * @return null|int
+     */
+    public function getMovedCategoryId()
+    {
+        return $this->getDataByKey('moved_category_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPath()
+    {
+        return $this->getDataByKey('path');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPosition()
+    {
+        return $this->getDataByKey('position');
+    }
+    /**
+     * @return null|array
+     */
+    public function getPostedProducts()
+    {
+        return $this->getDataByKey('posted_products');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getProductsReadonly()
+    {
+        return $this->getDataByKey('products_readonly');
+    }
+    /**
+     * @return null|string
+     */
+    public function getUrlKey()
+    {
+        return $this->getDataByKey('url_key');
     }
 }

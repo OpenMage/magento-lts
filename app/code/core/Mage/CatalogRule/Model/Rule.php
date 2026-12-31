@@ -15,22 +15,9 @@ use Carbon\Carbon;
  * @package    Mage_CatalogRule
  *
  * @method Mage_CatalogRule_Model_Resource_Rule            _getResource()
- * @method array                                           getCollectedAttributes()
  * @method Mage_CatalogRule_Model_Resource_Rule_Collection getCollection()
- * @method string                                          getDescription()
- * @method string                                          getFromDate()
- * @method int                                             getIsActive()
- * @method string                                          getName()
  * @method Mage_CatalogRule_Model_Resource_Rule            getResource()
  * @method Mage_CatalogRule_Model_Resource_Rule_Collection getResourceCollection()
- * @method int                                             getRuleId()
- * @method string                                          getSimpleAction()
- * @method int                                             getSortOrder()
- * @method int                                             getStopRulesProcessing()
- * @method float                                           getSubDiscountAmount()
- * @method bool                                            getSubIsEnable()
- * @method string                                          getSubSimpleAction()
- * @method string                                          getToDate()
  * @method $this                                           setCollectedAttributes(array $value)
  * @method $this                                           setDescription(string $value)
  * @method $this                                           setDiscountAmount(float $value)
@@ -589,5 +576,96 @@ class Mage_CatalogRule_Model_Rule extends Mage_Rule_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|array
+     */
+    public function getCollectedAttributes()
+    {
+        return $this->getDataByKey('collected_attributes');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFromDate()
+    {
+        return $this->getDataByKey('from_date');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsActive()
+    {
+        return $this->getDataByKey('is_active');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRuleId()
+    {
+        return $this->getDataByKey('rule_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSimpleAction()
+    {
+        return $this->getDataByKey('simple_action');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStopRulesProcessing()
+    {
+        return $this->getDataByKey('stop_rules_processing');
+    }
+    /**
+     * @return null|float
+     */
+    public function getSubDiscountAmount()
+    {
+        return $this->getDataByKey('sub_discount_amount');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getSubIsEnable()
+    {
+        return $this->getDataByKey('sub_is_enable');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSubSimpleAction()
+    {
+        return $this->getDataByKey('sub_simple_action');
+    }
+    /**
+     * @return null|string
+     */
+    public function getToDate()
+    {
+        return $this->getDataByKey('to_date');
     }
 }

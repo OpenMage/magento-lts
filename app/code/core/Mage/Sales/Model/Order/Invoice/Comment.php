@@ -6,16 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Order_Invoice_Comment            _getResource()
  * @method Mage_Sales_Model_Resource_Order_Invoice_Comment_Collection getCollection()
- * @method string                                                     getComment()
- * @method int                                                        getIsCustomerNotified()
- * @method int                                                        getIsVisibleOnFront()
- * @method int                                                        getParentId()
  * @method Mage_Sales_Model_Resource_Order_Invoice_Comment            getResource()
  * @method Mage_Sales_Model_Resource_Order_Invoice_Comment_Collection getResourceCollection()
  * @method $this                                                      setComment(string $value)
@@ -91,5 +86,33 @@ class Mage_Sales_Model_Order_Invoice_Comment extends Mage_Sales_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getComment()
+    {
+        return $this->getDataByKey('comment');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsCustomerNotified()
+    {
+        return $this->getDataByKey('is_customer_notified');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsVisibleOnFront()
+    {
+        return $this->getDataByKey('is_visible_on_front');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentId()
+    {
+        return $this->getDataByKey('parent_id');
     }
 }

@@ -6,18 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Directory
  */
-
 /**
  * Country model
  *
  * @package    Mage_Directory
  *
  * @method Mage_Directory_Model_Resource_Country            _getResource()
- * @method string                                           getCode()
  * @method Mage_Directory_Model_Resource_Country_Collection getCollection()
- * @method string                                           getCountryId()
- * @method string                                           getIso2Code()
- * @method string                                           getIso3Code()
  * @method Mage_Directory_Model_Resource_Country            getResource()
  * @method Mage_Directory_Model_Resource_Country_Collection getResourceCollection()
  * @method $this                                            setCountryId(string $value)
@@ -162,5 +157,33 @@ T: {{telephone}}';
         }
 
         return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCountryId()
+    {
+        return $this->getDataByKey('country_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIso2Code()
+    {
+        return $this->getDataByKey('iso2_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIso3Code()
+    {
+        return $this->getDataByKey('iso3_code');
     }
 }

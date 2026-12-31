@@ -6,26 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Billing Agreement abstract model
  *
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Billing_Agreement            _getResource()
- * @method int                                                    getAgreementId()
- * @method string                                                 getAgreementLabel()
- * @method int                                                    getBillingAgreementId()
  * @method Mage_Sales_Model_Resource_Billing_Agreement_Collection getCollection()
- * @method Mage_Customer_Model_Customer                           getCustomer()
- * @method int                                                    getCustomerId()
- * @method string                                                 getMethodCode()
- * @method string                                                 getRedirectUrl()
- * @method string                                                 getReferenceId()
  * @method Mage_Sales_Model_Resource_Billing_Agreement            getResource()
  * @method Mage_Sales_Model_Resource_Billing_Agreement_Collection getResourceCollection()
- * @method string                                                 getStatus()
- * @method int                                                    getStoreId()
  * @method $this                                                  setAgreementLabel(string $value)
  * @method $this                                                  setCancelUrl(string $value)
  * @method $this                                                  setCustomer(Mage_Customer_Model_Customer $value)
@@ -306,5 +295,75 @@ class Mage_Sales_Model_Billing_Agreement extends Mage_Payment_Model_Billing_Agre
             $orderId = $order instanceof Mage_Sales_Model_Order ? $order->getId() : (int) $order;
             $this->getResource()->addOrderRelation($this->getId(), $orderId);
         }
+    }
+    /**
+     * @return null|int
+     */
+    public function getAgreementId()
+    {
+        return $this->getDataByKey('agreement_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getAgreementLabel()
+    {
+        return $this->getDataByKey('agreement_label');
+    }
+    /**
+     * @return null|int
+     */
+    public function getBillingAgreementId()
+    {
+        return $this->getDataByKey('billing_agreement_id');
+    }
+    /**
+     * @return null|Mage_Customer_Model_Customer
+     */
+    public function getCustomer()
+    {
+        return $this->getDataByKey('customer');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMethodCode()
+    {
+        return $this->getDataByKey('method_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRedirectUrl()
+    {
+        return $this->getDataByKey('redirect_url');
+    }
+    /**
+     * @return null|string
+     */
+    public function getReferenceId()
+    {
+        return $this->getDataByKey('reference_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStatus()
+    {
+        return $this->getDataByKey('status');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

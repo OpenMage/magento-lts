@@ -6,20 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Eav
  */
-
 /**
  * Eav Form Fieldset Model
  *
  * @package    Mage_Eav
  *
  * @method Mage_Eav_Model_Resource_Form_Fieldset            _getResource()
- * @method string                                           getCode()
  * @method Mage_Eav_Model_Resource_Form_Fieldset_Collection getCollection()
- * @method string                                           getLabel()
  * @method Mage_Eav_Model_Resource_Form_Fieldset            getResource()
  * @method Mage_Eav_Model_Resource_Form_Fieldset_Collection getResourceCollection()
- * @method int                                              getSortOrder()
- * @method int                                              getTypeId()
  * @method bool                                             hasLabels()
  * @method bool                                             hasStoreId()
  * @method $this                                            setCode(string $value)
@@ -115,5 +110,33 @@ class Mage_Eav_Model_Form_Fieldset extends Mage_Core_Model_Abstract
         }
 
         return $this->_getData('store_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLabel()
+    {
+        return $this->getDataByKey('label');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTypeId()
+    {
+        return $this->getDataByKey('type_id');
     }
 }

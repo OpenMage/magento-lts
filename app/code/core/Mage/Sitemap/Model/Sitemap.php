@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sitemap
  */
-
 /**
  * Sitemap model
  *
@@ -16,12 +15,6 @@
  * @method Mage_Sitemap_Model_Resource_Sitemap_Collection getCollection()
  * @method Mage_Sitemap_Model_Resource_Sitemap            getResource()
  * @method Mage_Sitemap_Model_Resource_Sitemap_Collection getResourceCollection()
- * @method string                                         getSitemapFilename()
- * @method int                                            getSitemapId()
- * @method string                                         getSitemapPath()
- * @method string                                         getSitemapTime()
- * @method string                                         getSitemapType()
- * @method int                                            getStoreId()
  * @method $this                                          setSitemapFilename(string $value)
  * @method $this                                          setSitemapPath(string $value)
  * @method $this                                          setSitemapTime(string $value)
@@ -313,5 +306,47 @@ class Mage_Sitemap_Model_Sitemap extends Mage_Core_Model_Abstract
     protected function getHomePageIdentifier($storeId): string
     {
         return explode('|', (string) Mage::getStoreConfig(Mage_Cms_Helper_Page::XML_PATH_HOME_PAGE, $storeId))[0];
+    }
+    /**
+     * @return null|string
+     */
+    public function getSitemapFilename()
+    {
+        return $this->getDataByKey('sitemap_filename');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSitemapId()
+    {
+        return $this->getDataByKey('sitemap_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSitemapPath()
+    {
+        return $this->getDataByKey('sitemap_path');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSitemapTime()
+    {
+        return $this->getDataByKey('sitemap_time');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSitemapType()
+    {
+        return $this->getDataByKey('sitemap_type');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

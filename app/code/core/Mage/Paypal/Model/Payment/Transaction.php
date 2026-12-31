@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Paypal
  */
-
 /**
  * Payment transaction model
  * Tracks transaction history
@@ -17,7 +16,6 @@
  * @method Mage_Paypal_Model_Resource_Payment_Transaction_Collection getCollection()
  * @method Mage_Paypal_Model_Resource_Payment_Transaction            getResource()
  * @method Mage_Paypal_Model_Resource_Payment_Transaction_Collection getResourceCollection()
- * @method string                                                    getTxnId()
  */
 class Mage_Paypal_Model_Payment_Transaction extends Mage_Core_Model_Abstract
 {
@@ -223,5 +221,12 @@ class Mage_Paypal_Model_Payment_Transaction extends Mage_Core_Model_Abstract
         if (!$this->getId()) {
             Mage::throwException(Mage::helper('paypal')->__('This operation requires an existing transaction object.'));
         }
+    }
+    /**
+     * @return null|string
+     */
+    public function getTxnId()
+    {
+        return $this->getDataByKey('txn_id');
     }
 }

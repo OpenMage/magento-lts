@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Downloadable
  */
-
 /**
  * Downloadable links purchased model
  *
@@ -14,13 +13,6 @@
  *
  * @method Mage_Downloadable_Model_Resource_Link_Purchased            _getResource()
  * @method Mage_Downloadable_Model_Resource_Link_Purchased_Collection getCollection()
- * @method int                                                        getCustomerId()
- * @method string                                                     getLinkSectionTitle()
- * @method int                                                        getOrderId()
- * @method string                                                     getOrderIncrementId()
- * @method int                                                        getOrderItemId()
- * @method string                                                     getProductName()
- * @method string                                                     getProductSku()
  * @method Mage_Downloadable_Model_Resource_Link_Purchased            getResource()
  * @method Mage_Downloadable_Model_Resource_Link_Purchased_Collection getResourceCollection()
  * @method $this                                                      setCustomerId(int $value)
@@ -58,5 +50,54 @@ class Mage_Downloadable_Model_Link_Purchased extends Mage_Core_Model_Abstract
         }
 
         return parent::_beforeSave();
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLinkSectionTitle()
+    {
+        return $this->getDataByKey('link_section_title');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOrderId()
+    {
+        return $this->getDataByKey('order_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getOrderIncrementId()
+    {
+        return $this->getDataByKey('order_increment_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOrderItemId()
+    {
+        return $this->getDataByKey('order_item_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getProductName()
+    {
+        return $this->getDataByKey('product_name');
+    }
+    /**
+     * @return null|string
+     */
+    public function getProductSku()
+    {
+        return $this->getDataByKey('product_sku');
     }
 }

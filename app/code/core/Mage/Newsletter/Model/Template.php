@@ -6,25 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Newsletter
  */
-
 /**
  * Template model
  *
  * @package    Mage_Newsletter
  *
  * @method Mage_Newsletter_Model_Resource_Template            _getResource()
- * @method string                                             getAddedAt()
  * @method Mage_Newsletter_Model_Resource_Template_Collection getCollection()
- * @method bool                                               getIsSystem()
- * @method string                                             getModifiedAt()
  * @method Mage_Newsletter_Model_Resource_Template            getResource()
  * @method Mage_Newsletter_Model_Resource_Template_Collection getResourceCollection()
- * @method int                                                getTemplateActual()
- * @method string                                             getTemplateCode()
- * @method string                                             getTemplateSenderEmail()
- * @method string                                             getTemplateSenderName()
- * @method string                                             getTemplateStyles()
- * @method string                                             getTemplateSubject()
  * @method bool                                               hasAddedAt()
  * @method bool                                               hasTemplateActual()
  * @method $this                                              setAddedAt(string $value)
@@ -439,5 +429,68 @@ class Mage_Newsletter_Model_Template extends Mage_Core_Model_Email_Template_Abst
     public function getTemplateType(): ?int
     {
         return $this->getDataByKey('template_type');
+    }
+    /**
+     * @return null|string
+     */
+    public function getAddedAt()
+    {
+        return $this->getDataByKey('added_at');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsSystem()
+    {
+        return $this->getDataByKey('is_system');
+    }
+    /**
+     * @return null|string
+     */
+    public function getModifiedAt()
+    {
+        return $this->getDataByKey('modified_at');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTemplateActual()
+    {
+        return $this->getDataByKey('template_actual');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTemplateCode()
+    {
+        return $this->getDataByKey('template_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTemplateSenderEmail()
+    {
+        return $this->getDataByKey('template_sender_email');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTemplateSenderName()
+    {
+        return $this->getDataByKey('template_sender_name');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTemplateStyles()
+    {
+        return $this->getDataByKey('template_styles');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTemplateSubject()
+    {
+        return $this->getDataByKey('template_subject');
     }
 }

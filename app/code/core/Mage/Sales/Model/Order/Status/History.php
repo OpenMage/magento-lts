@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Order status history comments
  *
@@ -14,13 +13,8 @@
  *
  * @method Mage_Sales_Model_Resource_Order_Status_History            _getResource()
  * @method Mage_Sales_Model_Resource_Order_Status_History_Collection getCollection()
- * @method string                                                    getComment()
- * @method int                                                       getIsCustomerNotified()
- * @method int                                                       getIsVisibleOnFront()
- * @method int                                                       getParentId()
  * @method Mage_Sales_Model_Resource_Order_Status_History            getResource()
  * @method Mage_Sales_Model_Resource_Order_Status_History_Collection getResourceCollection()
- * @method string                                                    getStatus()
  * @method $this                                                     setComment(string $value)
  * @method $this                                                     setEntityName(string $value)
  * @method $this                                                     setIsVisibleOnFront(int $value)
@@ -148,5 +142,40 @@ class Mage_Sales_Model_Order_Status_History extends Mage_Sales_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getComment()
+    {
+        return $this->getDataByKey('comment');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsCustomerNotified()
+    {
+        return $this->getDataByKey('is_customer_notified');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsVisibleOnFront()
+    {
+        return $this->getDataByKey('is_visible_on_front');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentId()
+    {
+        return $this->getDataByKey('parent_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStatus()
+    {
+        return $this->getDataByKey('status');
     }
 }

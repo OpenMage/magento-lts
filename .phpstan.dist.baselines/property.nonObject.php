@@ -12,6 +12,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Admin/Model/Config.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot access property $label on SimpleXMLElement|false|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Baseurl.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot access property $groups on Varien_Simplexml_Element|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Source/Email/Identity.php',

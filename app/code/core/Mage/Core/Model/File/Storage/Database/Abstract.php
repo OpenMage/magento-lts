@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Abstract database storage model class
  *
  * @package    Mage_Core
- *
- * @method string getConnectionName()
  */
 abstract class Mage_Core_Model_File_Storage_Database_Abstract extends Mage_Core_Model_File_Storage_Abstract
 {
@@ -88,5 +85,12 @@ abstract class Mage_Core_Model_File_Storage_Database_Abstract extends Mage_Core_
         }
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getConnectionName()
+    {
+        return $this->getDataByKey('connection_name');
     }
 }

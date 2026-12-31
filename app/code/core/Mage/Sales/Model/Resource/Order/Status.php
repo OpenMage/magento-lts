@@ -73,7 +73,7 @@ class Mage_Sales_Model_Resource_Order_Status extends Mage_Core_Model_Resource_Db
     #[Override]
     protected function _beforeSave(Mage_Core_Model_Abstract $object)
     {
-        $code = $object->getData('status');
+        $code = $object->getDataByKey('status');
         if (!$this->_statusExists($code)) {
             $validator = $object instanceof Mage_Sales_Model_Order_Status
                 ? $object

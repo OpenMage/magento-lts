@@ -15,20 +15,6 @@ use Carbon\Carbon;
  *
  * @package    Mage_Payment
  *
- * @method float  getBillingAmount()
- * @method string getCurrencyCode()
- * @method int    getInternalReferenceId()
- * @method string getMethodCode()
- * @method int    getPeriodFrequency()
- * @method int    getPeriodUnit()
- * @method string getScheduleDescription()
- * @method bool   getStartDateIsEditable()
- * @method string getStartDatetime()
- * @method int    getStoreId()
- * @method float  getTrialBillingAmount()
- * @method int    getTrialPeriodFrequency()
- * @method int    getTrialPeriodMaxCycles()
- * @method int    getTrialPeriodUnit()
  * @method bool   hasScheduleDescription()
  * @method $this  setImportedStartDatetime(string $value)
  * @method $this  setMethodCode(string $value)
@@ -653,5 +639,103 @@ class Mage_Payment_Model_Recurring_Profile extends Mage_Core_Model_Abstract
         }
 
         return $result;
+    }
+    /**
+     * @return null|float
+     */
+    public function getBillingAmount()
+    {
+        return $this->getDataByKey('billing_amount');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCurrencyCode()
+    {
+        return $this->getDataByKey('currency_code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getInternalReferenceId()
+    {
+        return $this->getDataByKey('internal_reference_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMethodCode()
+    {
+        return $this->getDataByKey('method_code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPeriodFrequency()
+    {
+        return $this->getDataByKey('period_frequency');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPeriodUnit()
+    {
+        return $this->getDataByKey('period_unit');
+    }
+    /**
+     * @return null|string
+     */
+    public function getScheduleDescription()
+    {
+        return $this->getDataByKey('schedule_description');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getStartDateIsEditable()
+    {
+        return $this->getDataByKey('start_date_is_editable');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStartDatetime()
+    {
+        return $this->getDataByKey('start_datetime');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTrialBillingAmount()
+    {
+        return $this->getDataByKey('trial_billing_amount');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTrialPeriodFrequency()
+    {
+        return $this->getDataByKey('trial_period_frequency');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTrialPeriodMaxCycles()
+    {
+        return $this->getDataByKey('trial_period_max_cycles');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTrialPeriodUnit()
+    {
+        return $this->getDataByKey('trial_period_unit');
     }
 }

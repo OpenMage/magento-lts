@@ -6,26 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Tax
  */
-
 /**
  * Tax Rate Model
  *
  * @package    Mage_Tax
  *
  * @method Mage_Tax_Model_Resource_Calculation_Rate            _getResource()
- * @method string                                              getCode()
  * @method Mage_Tax_Model_Resource_Calculation_Rate_Collection getCollection()
- * @method string                                              getRate()
  * @method Mage_Tax_Model_Resource_Calculation_Rate            getResource()
  * @method Mage_Tax_Model_Resource_Calculation_Rate_Collection getResourceCollection()
- * @method int                                                 getTaxCalculationRateId()
- * @method string                                              getTaxCountryId()
- * @method string                                              getTaxPostcode()
- * @method int                                                 getTaxRegionId()
- * @method array                                               getTitle()
- * @method string                                              getZipFrom()
- * @method int                                                 getZipIsRange()
- * @method string                                              getZipTo()
  * @method bool                                                hasTaxCountryId()
  * @method bool                                                hasTaxPostcode()
  * @method bool                                                hasTaxRegionId()
@@ -253,5 +242,75 @@ class Mage_Tax_Model_Calculation_Rate extends Mage_Core_Model_Abstract
     protected function _isInRule()
     {
         return $this->getResource()->isInRule($this->getId());
+    }
+    /**
+     * @return null|string
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRate()
+    {
+        return $this->getDataByKey('rate');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTaxCalculationRateId()
+    {
+        return $this->getDataByKey('tax_calculation_rate_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTaxCountryId()
+    {
+        return $this->getDataByKey('tax_country_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTaxPostcode()
+    {
+        return $this->getDataByKey('tax_postcode');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTaxRegionId()
+    {
+        return $this->getDataByKey('tax_region_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getZipFrom()
+    {
+        return $this->getDataByKey('zip_from');
+    }
+    /**
+     * @return null|int
+     */
+    public function getZipIsRange()
+    {
+        return $this->getDataByKey('zip_is_range');
+    }
+    /**
+     * @return null|string
+     */
+    public function getZipTo()
+    {
+        return $this->getDataByKey('zip_to');
     }
 }

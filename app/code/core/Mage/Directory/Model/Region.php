@@ -6,16 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Directory
  */
-
 /**
  * @package    Mage_Directory
  *
  * @method Mage_Directory_Model_Resource_Region            _getResource()
- * @method string                                          getCode()
  * @method Mage_Directory_Model_Resource_Region_Collection getCollection()
- * @method string                                          getCountryId()
- * @method string                                          getDefaultName()
- * @method int                                             getRegionId()
  * @method Mage_Directory_Model_Resource_Region            getResource()
  * @method Mage_Directory_Model_Resource_Region_Collection getResourceCollection()
  * @method $this                                           setCode(string $value)
@@ -72,5 +67,33 @@ class Mage_Directory_Model_Region extends Mage_Core_Model_Abstract
     {
         $this->_getResource()->loadByName($this, $name, $countryId);
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCountryId()
+    {
+        return $this->getDataByKey('country_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDefaultName()
+    {
+        return $this->getDataByKey('default_name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRegionId()
+    {
+        return $this->getDataByKey('region_id');
     }
 }

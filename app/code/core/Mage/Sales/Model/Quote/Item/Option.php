@@ -6,17 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Item option model
  *
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Quote_Item_Option            _getResource()
- * @method string                                                 getCode()
  * @method Mage_Sales_Model_Resource_Quote_Item_Option_Collection getCollection()
- * @method int                                                    getItemId()
- * @method int                                                    getProductId()
  * @method Mage_Sales_Model_Resource_Quote_Item_Option            getResource()
  * @method Mage_Sales_Model_Resource_Quote_Item_Option_Collection getResourceCollection()
  * @method $this                                                  setBackorders(float $value)
@@ -142,5 +138,26 @@ class Mage_Sales_Model_Quote_Item_Option extends Mage_Core_Model_Abstract implem
     {
         $this->setId(null);
         $this->_item    = null;
+    }
+    /**
+     * @return null|string
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getItemId()
+    {
+        return $this->getDataByKey('item_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
     }
 }

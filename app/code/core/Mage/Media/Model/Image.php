@@ -6,14 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Media
  */
-
 /**
  * Media library Image model
  *
  * @package    Mage_Media
  *
- * @method string getFileName()
- * @method $this  setFileName(string $value)
+ * @method $this setFileName(string $value)
  */
 class Mage_Media_Model_Image extends Mage_Core_Model_Abstract
 {
@@ -284,5 +282,12 @@ class Mage_Media_Model_Image extends Mage_Core_Model_Abstract
             $this->_getResource()->destroyResource($this->_tmpImage);
             $this->_tmpImage = null;
         }
+    }
+    /**
+     * @return null|string
+     */
+    public function getFileName()
+    {
+        return $this->getDataByKey('file_name');
     }
 }

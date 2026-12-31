@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog Product Website Model
  *
@@ -14,7 +13,6 @@
  *
  * @method Mage_Catalog_Model_Resource_Product_Website _getResource()
  * @method Mage_Catalog_Model_Resource_Product_Website getResource()
- * @method int                                         getWebsiteId()
  * @method $this                                       setWebsiteId(int $value)
  */
 class Mage_Catalog_Model_Product_Website extends Mage_Core_Model_Abstract
@@ -77,5 +75,12 @@ class Mage_Catalog_Model_Product_Website extends Mage_Core_Model_Abstract
     public function getWebsites($productIds)
     {
         return $this->_getResource()->getWebsites($productIds);
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

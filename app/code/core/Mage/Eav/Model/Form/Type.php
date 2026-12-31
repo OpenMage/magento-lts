@@ -6,21 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Eav
  */
-
 /**
  * Eav Form Type Model
  *
  * @package    Mage_Eav
  *
  * @method Mage_Eav_Model_Resource_Form_Type            _getResource()
- * @method string                                       getCode()
  * @method Mage_Eav_Model_Resource_Form_Type_Collection getCollection()
- * @method int                                          getIsSystem()
- * @method string                                       getLabel()
  * @method Mage_Eav_Model_Resource_Form_Type            getResource()
  * @method Mage_Eav_Model_Resource_Form_Type_Collection getResourceCollection()
- * @method int                                          getStoreId()
- * @method string                                       getTheme()
  * @method $this                                        setCode(string $value)
  * @method $this                                        setIsSystem(int $value)
  * @method $this                                        setLabel(string $value)
@@ -129,5 +123,40 @@ class Mage_Eav_Model_Form_Type extends Mage_Core_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsSystem()
+    {
+        return $this->getDataByKey('is_system');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLabel()
+    {
+        return $this->getDataByKey('label');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTheme()
+    {
+        return $this->getDataByKey('theme');
     }
 }

@@ -6,58 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Order_Invoice            _getResource()
- * @method float                                              getBaseCost()
- * @method string                                             getBaseCurrencyCode()
- * @method float                                              getBaseDiscountAmount()
- * @method float                                              getBaseGrandTotal()
- * @method float                                              getBaseHiddenTaxAmount()
- * @method float                                              getBaseShippingAmount()
- * @method float                                              getBaseShippingHiddenTaxAmount()
- * @method float                                              getBaseShippingInclTax()
- * @method float                                              getBaseShippingTaxAmount()
- * @method float                                              getBaseSubtotal()
- * @method float                                              getBaseSubtotalInclTax()
- * @method float                                              getBaseTaxAmount()
- * @method float                                              getBaseToGlobalRate()
- * @method float                                              getBaseToOrderRate()
- * @method float                                              getBaseTotalRefunded()
- * @method int                                                getBillingAddressId()
- * @method null|int                                           getCanVoidFlag()
  * @method Mage_Sales_Model_Resource_Order_Invoice_Collection getCollection()
- * @method string                                             getCybersourceToken()
- * @method float                                              getDiscountAmount()
- * @method int                                                getEmailSent()
- * @method string                                             getGlobalCurrencyCode()
- * @method float                                              getGrandTotal()
- * @method float                                              getHiddenTaxAmount()
- * @method string                                             getIncrementId()
- * @method bool                                               getIsPaid()
- * @method int                                                getIsUsedForRefund()
- * @method string                                             getOrderCurrencyCode()
- * @method int                                                getOrderId()
- * @method string                                             getRequestedCaptureCase()
  * @method Mage_Sales_Model_Resource_Order_Invoice            getResource()
  * @method Mage_Sales_Model_Resource_Order_Invoice_Collection getResourceCollection()
- * @method int                                                getShippingAddressId()
- * @method float                                              getShippingAmount()
- * @method float                                              getShippingHiddenTaxAmount()
- * @method float                                              getShippingInclTax()
- * @method float                                              getShippingTaxAmount()
- * @method int                                                getState()
- * @method string                                             getStoreCurrencyCode()
- * @method int                                                getStoreId()
- * @method float                                              getStoreToBaseRate()
- * @method float                                              getStoreToOrderRate()
- * @method float                                              getSubtotal()
- * @method float                                              getSubtotalInclTax()
- * @method float                                              getTaxAmount()
- * @method float                                              getTotalQty()
- * @method string                                             getTransactionId()
  * @method $this                                              setBaseCost(float $value)
  * @method $this                                              setBaseCurrencyCode(string $value)
  * @method $this                                              setBaseDiscountAmount(float $value)
@@ -1105,5 +1060,313 @@ class Mage_Sales_Model_Order_Invoice extends Mage_Sales_Model_Abstract
         }
 
         return parent::_afterSave();
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseCost()
+    {
+        return $this->getDataByKey('base_cost');
+    }
+    /**
+     * @return null|string
+     */
+    public function getBaseCurrencyCode()
+    {
+        return $this->getDataByKey('base_currency_code');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseDiscountAmount()
+    {
+        return $this->getDataByKey('base_discount_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseGrandTotal()
+    {
+        return $this->getDataByKey('base_grand_total');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseHiddenTaxAmount()
+    {
+        return $this->getDataByKey('base_hidden_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseShippingAmount()
+    {
+        return $this->getDataByKey('base_shipping_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseShippingHiddenTaxAmount()
+    {
+        return $this->getDataByKey('base_shipping_hidden_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseShippingInclTax()
+    {
+        return $this->getDataByKey('base_shipping_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseShippingTaxAmount()
+    {
+        return $this->getDataByKey('base_shipping_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseSubtotal()
+    {
+        return $this->getDataByKey('base_subtotal');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseSubtotalInclTax()
+    {
+        return $this->getDataByKey('base_subtotal_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseTaxAmount()
+    {
+        return $this->getDataByKey('base_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseToGlobalRate()
+    {
+        return $this->getDataByKey('base_to_global_rate');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseToOrderRate()
+    {
+        return $this->getDataByKey('base_to_order_rate');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseTotalRefunded()
+    {
+        return $this->getDataByKey('base_total_refunded');
+    }
+    /**
+     * @return null|int
+     */
+    public function getBillingAddressId()
+    {
+        return $this->getDataByKey('billing_address_id');
+    }
+    /**
+     * @return null|(null | int)
+     */
+    public function getCanVoidFlag()
+    {
+        return $this->getDataByKey('can_void_flag');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCybersourceToken()
+    {
+        return $this->getDataByKey('cybersource_token');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountAmount()
+    {
+        return $this->getDataByKey('discount_amount');
+    }
+    /**
+     * @return null|int
+     */
+    public function getEmailSent()
+    {
+        return $this->getDataByKey('email_sent');
+    }
+    /**
+     * @return null|string
+     */
+    public function getGlobalCurrencyCode()
+    {
+        return $this->getDataByKey('global_currency_code');
+    }
+    /**
+     * @return null|float
+     */
+    public function getGrandTotal()
+    {
+        return $this->getDataByKey('grand_total');
+    }
+    /**
+     * @return null|float
+     */
+    public function getHiddenTaxAmount()
+    {
+        return $this->getDataByKey('hidden_tax_amount');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIncrementId()
+    {
+        return $this->getDataByKey('increment_id');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsPaid()
+    {
+        return $this->getDataByKey('is_paid');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsUsedForRefund()
+    {
+        return $this->getDataByKey('is_used_for_refund');
+    }
+    /**
+     * @return null|string
+     */
+    public function getOrderCurrencyCode()
+    {
+        return $this->getDataByKey('order_currency_code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOrderId()
+    {
+        return $this->getDataByKey('order_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRequestedCaptureCase()
+    {
+        return $this->getDataByKey('requested_capture_case');
+    }
+    /**
+     * @return null|int
+     */
+    public function getShippingAddressId()
+    {
+        return $this->getDataByKey('shipping_address_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingAmount()
+    {
+        return $this->getDataByKey('shipping_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingHiddenTaxAmount()
+    {
+        return $this->getDataByKey('shipping_hidden_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingInclTax()
+    {
+        return $this->getDataByKey('shipping_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingTaxAmount()
+    {
+        return $this->getDataByKey('shipping_tax_amount');
+    }
+    /**
+     * @return null|int
+     */
+    public function getState()
+    {
+        return $this->getDataByKey('state');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStoreCurrencyCode()
+    {
+        return $this->getDataByKey('store_currency_code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getStoreToBaseRate()
+    {
+        return $this->getDataByKey('store_to_base_rate');
+    }
+    /**
+     * @return null|float
+     */
+    public function getStoreToOrderRate()
+    {
+        return $this->getDataByKey('store_to_order_rate');
+    }
+    /**
+     * @return null|float
+     */
+    public function getSubtotal()
+    {
+        return $this->getDataByKey('subtotal');
+    }
+    /**
+     * @return null|float
+     */
+    public function getSubtotalInclTax()
+    {
+        return $this->getDataByKey('subtotal_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxAmount()
+    {
+        return $this->getDataByKey('tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTotalQty()
+    {
+        return $this->getDataByKey('total_qty');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTransactionId()
+    {
+        return $this->getDataByKey('transaction_id');
     }
 }

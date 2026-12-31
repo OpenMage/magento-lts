@@ -37,7 +37,7 @@ class Mage_Bundle_Model_Resource_Selection extends Mage_Core_Model_Resource_Db_A
         if ($object->getId() !== null && $object->hasData('parent_product_id')) {
             $parentIds = $this->getParentProductIdsBySelectionIds([$object->getId()]);
             $parentId = reset($parentIds);
-            if ($parentId !== false && $parentId !== (int) $object->getData('parent_product_id')) {
+            if ($parentId !== false && $parentId !== (int) $object->getDataByKey('parent_product_id')) {
                 Mage::throwException(
                     Mage::helper('bundle')->__('The bundle selection with ID "%s" belongs to another product.', $object->getId()),
                 );

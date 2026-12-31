@@ -6,100 +6,14 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Sales Quote address model
  *
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Quote_Address            _getResource()
- * @method string                                             getAddressType()
- * @method array                                              getAppliedRuleIds()
- * @method bool                                               getAppliedTaxesReset()
- * @method float                                              getBaseCustbalanceAmount()
- * @method float                                              getBaseDiscountAmount()
- * @method float                                              getBaseExtraTaxAmount()
- * @method float                                              getBaseGrandTotal()
- * @method float                                              getBaseHiddenTaxAmount()
- * @method float                                              getBaseRowTotal()
- * @method float                                              getBaseShippingAmount()
- * @method float                                              getBaseShippingAmountForDiscount()
- * @method float                                              getBaseShippingDiscountAmount()
- * @method float                                              getBaseShippingHiddenTaxAmount()
- * @method float                                              getBaseShippingInclTax()
- * @method float                                              getBaseShippingTaxable()
- * @method float                                              getBaseShippingTaxAmount()
- * @method float                                              getBaseSubtotal()
- * @method float                                              getBaseSubtotalInclTax()
- * @method float                                              getBaseSubtotalTotalInclTax()
- * @method float                                              getBaseTaxAmount()
- * @method float                                              getBaseVirtualAmount()
- * @method float                                              getBaseWeeeDiscount()
- * @method array                                              getCartFixedRules()
- * @method Mage_Sales_Model_Quote_Address[]                   getChildren()
- * @method string                                             getCity()
  * @method Mage_Sales_Model_Resource_Quote_Address_Collection getCollection()()
- * @method int                                                getCollectShippingRates()
- * @method string                                             getCompany()
- * @method string                                             getCountryId()
- * @method float                                              getCustbalanceAmount()
- * @method Mage_Customer_Model_Address                        getCustomerAddress()
- * @method int                                                getCustomerAddressId()
- * @method int                                                getCustomerId()
- * @method string                                             getCustomerNotes()
- * @method string                                             getCustomerPassword()
- * @method float                                              getDiscountAmount()
- * @method string                                             getDiscountDescription()
- * @method null|array                                         getDiscountDescriptionArray()
- * @method float                                              getDiscountTaxCompensation()
- * @method string                                             getDob()
- * @method string                                             getEmail()
- * @method float                                              getExtraTaxAmount()
- * @method string                                             getFax()
- * @method string                                             getFirstname()
- * @method float                                              getFreeMethodWeight()
- * @method int                                                getFreeShipping()
- * @method string                                             getGender()
- * @method int                                                getGiftMessageId()
- * @method float                                              getGrandTotal()
- * @method bool                                               getHasChildren()
- * @method float                                              getHiddenTaxAmount()
- * @method bool                                               getIsShippingInclTax()
- * @method string                                             getLastname()
- * @method string                                             getLimitCarrier()
- * @method string                                             getMiddlename()
- * @method Mage_Sales_Model_Quote_Address                     getParentItem()
- * @method int                                                getParentItemId()
- * @method string                                             getPostcode()
- * @method string                                             getPrefix()
- * @method Mage_Catalog_Model_Product                         getProduct()
- * @method float                                              getQty()
- * @method int                                                getQuoteId()
  * @method Mage_Sales_Model_Resource_Quote_Address            getResource()
- * @method array                                              getRoundingDeltas()
- * @method float                                              getRowTotal()
- * @method bool                                               getSameAsBilling()
- * @method int                                                getSaveInAddressBook()
- * @method float                                              getShippingAmount()
- * @method float                                              getShippingAmountForDiscount()
- * @method string                                             getShippingDescription()
- * @method float                                              getShippingDiscountAmount()
- * @method float                                              getShippingDiscountPercent()
- * @method float                                              getShippingHiddenTaxAmount()
- * @method float                                              getShippingInclTax()
- * @method string                                             getShippingMethod()
- * @method float                                              getShippingTaxable()
- * @method float                                              getShippingTaxAmount()
- * @method int                                                getStoreId()
- * @method float                                              getSubtotal()
- * @method float                                              getSubtotalInclTax()
- * @method string                                             getSuffix()
- * @method float                                              getTaxAmount()
- * @method string                                             getTaxvat()
- * @method string                                             getTelephone()
- * @method float                                              getTotalQty()
- * @method float                                              getWeeeDiscount()
- * @method float                                              getWeight()
  * @method bool                                               hasCouponCode()
  * @method bool                                               hasPaymentMethod()
  * @method $this                                              setAddressType(string $value)
@@ -1450,5 +1364,600 @@ class Mage_Sales_Model_Quote_Address extends Mage_Customer_Model_Address_Abstrac
     public function getCouponCode(): string
     {
         return (string) $this->_getData('coupon_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getAddressType()
+    {
+        return $this->getDataByKey('address_type');
+    }
+    /**
+     * @return null|array
+     */
+    public function getAppliedRuleIds()
+    {
+        return $this->getDataByKey('applied_rule_ids');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getAppliedTaxesReset()
+    {
+        return $this->getDataByKey('applied_taxes_reset');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseCustbalanceAmount()
+    {
+        return $this->getDataByKey('base_custbalance_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseDiscountAmount()
+    {
+        return $this->getDataByKey('base_discount_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseExtraTaxAmount()
+    {
+        return $this->getDataByKey('base_extra_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseGrandTotal()
+    {
+        return $this->getDataByKey('base_grand_total');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseHiddenTaxAmount()
+    {
+        return $this->getDataByKey('base_hidden_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseRowTotal()
+    {
+        return $this->getDataByKey('base_row_total');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseShippingAmount()
+    {
+        return $this->getDataByKey('base_shipping_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseShippingAmountForDiscount()
+    {
+        return $this->getDataByKey('base_shipping_amount_for_discount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseShippingDiscountAmount()
+    {
+        return $this->getDataByKey('base_shipping_discount_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseShippingHiddenTaxAmount()
+    {
+        return $this->getDataByKey('base_shipping_hidden_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseShippingInclTax()
+    {
+        return $this->getDataByKey('base_shipping_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseShippingTaxable()
+    {
+        return $this->getDataByKey('base_shipping_taxable');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseShippingTaxAmount()
+    {
+        return $this->getDataByKey('base_shipping_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseSubtotal()
+    {
+        return $this->getDataByKey('base_subtotal');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseSubtotalInclTax()
+    {
+        return $this->getDataByKey('base_subtotal_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseSubtotalTotalInclTax()
+    {
+        return $this->getDataByKey('base_subtotal_total_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseTaxAmount()
+    {
+        return $this->getDataByKey('base_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseVirtualAmount()
+    {
+        return $this->getDataByKey('base_virtual_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseWeeeDiscount()
+    {
+        return $this->getDataByKey('base_weee_discount');
+    }
+    /**
+     * @return null|array
+     */
+    public function getCartFixedRules()
+    {
+        return $this->getDataByKey('cart_fixed_rules');
+    }
+    /**
+     * @return null|Mage_Sales_Model_Quote_Address[]
+     */
+    public function getChildren()
+    {
+        return $this->getDataByKey('children');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCity()
+    {
+        return $this->getDataByKey('city');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCollectShippingRates()
+    {
+        return $this->getDataByKey('collect_shipping_rates');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCompany()
+    {
+        return $this->getDataByKey('company');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCountryId()
+    {
+        return $this->getDataByKey('country_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getCustbalanceAmount()
+    {
+        return $this->getDataByKey('custbalance_amount');
+    }
+    /**
+     * @return null|Mage_Customer_Model_Address
+     */
+    public function getCustomerAddress()
+    {
+        return $this->getDataByKey('customer_address');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerAddressId()
+    {
+        return $this->getDataByKey('customer_address_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerNotes()
+    {
+        return $this->getDataByKey('customer_notes');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerPassword()
+    {
+        return $this->getDataByKey('customer_password');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountAmount()
+    {
+        return $this->getDataByKey('discount_amount');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDiscountDescription()
+    {
+        return $this->getDataByKey('discount_description');
+    }
+    /**
+     * @return null|(null | array)
+     */
+    public function getDiscountDescriptionArray()
+    {
+        return $this->getDataByKey('discount_description_array');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountTaxCompensation()
+    {
+        return $this->getDataByKey('discount_tax_compensation');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDob()
+    {
+        return $this->getDataByKey('dob');
+    }
+    /**
+     * @return null|string
+     */
+    public function getEmail()
+    {
+        return $this->getDataByKey('email');
+    }
+    /**
+     * @return null|float
+     */
+    public function getExtraTaxAmount()
+    {
+        return $this->getDataByKey('extra_tax_amount');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFax()
+    {
+        return $this->getDataByKey('fax');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFirstname()
+    {
+        return $this->getDataByKey('firstname');
+    }
+    /**
+     * @return null|float
+     */
+    public function getFreeMethodWeight()
+    {
+        return $this->getDataByKey('free_method_weight');
+    }
+    /**
+     * @return null|int
+     */
+    public function getFreeShipping()
+    {
+        return $this->getDataByKey('free_shipping');
+    }
+    /**
+     * @return null|string
+     */
+    public function getGender()
+    {
+        return $this->getDataByKey('gender');
+    }
+    /**
+     * @return null|int
+     */
+    public function getGiftMessageId()
+    {
+        return $this->getDataByKey('gift_message_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getGrandTotal()
+    {
+        return $this->getDataByKey('grand_total');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getHasChildren()
+    {
+        return $this->getDataByKey('has_children');
+    }
+    /**
+     * @return null|float
+     */
+    public function getHiddenTaxAmount()
+    {
+        return $this->getDataByKey('hidden_tax_amount');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsShippingInclTax()
+    {
+        return $this->getDataByKey('is_shipping_incl_tax');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLastname()
+    {
+        return $this->getDataByKey('lastname');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLimitCarrier()
+    {
+        return $this->getDataByKey('limit_carrier');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMiddlename()
+    {
+        return $this->getDataByKey('middlename');
+    }
+    /**
+     * @return null|Mage_Sales_Model_Quote_Address
+     */
+    public function getParentItem()
+    {
+        return $this->getDataByKey('parent_item');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentItemId()
+    {
+        return $this->getDataByKey('parent_item_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPostcode()
+    {
+        return $this->getDataByKey('postcode');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPrefix()
+    {
+        return $this->getDataByKey('prefix');
+    }
+    /**
+     * @return null|Mage_Catalog_Model_Product
+     */
+    public function getProduct()
+    {
+        return $this->getDataByKey('product');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQty()
+    {
+        return $this->getDataByKey('qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getQuoteId()
+    {
+        return $this->getDataByKey('quote_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getRoundingDeltas()
+    {
+        return $this->getDataByKey('rounding_deltas');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowTotal()
+    {
+        return $this->getDataByKey('row_total');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getSameAsBilling()
+    {
+        return $this->getDataByKey('same_as_billing');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSaveInAddressBook()
+    {
+        return $this->getDataByKey('save_in_address_book');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingAmount()
+    {
+        return $this->getDataByKey('shipping_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingAmountForDiscount()
+    {
+        return $this->getDataByKey('shipping_amount_for_discount');
+    }
+    /**
+     * @return null|string
+     */
+    public function getShippingDescription()
+    {
+        return $this->getDataByKey('shipping_description');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingDiscountAmount()
+    {
+        return $this->getDataByKey('shipping_discount_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingDiscountPercent()
+    {
+        return $this->getDataByKey('shipping_discount_percent');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingHiddenTaxAmount()
+    {
+        return $this->getDataByKey('shipping_hidden_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingInclTax()
+    {
+        return $this->getDataByKey('shipping_incl_tax');
+    }
+    /**
+     * @return null|string
+     */
+    public function getShippingMethod()
+    {
+        return $this->getDataByKey('shipping_method');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingTaxable()
+    {
+        return $this->getDataByKey('shipping_taxable');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingTaxAmount()
+    {
+        return $this->getDataByKey('shipping_tax_amount');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getSubtotal()
+    {
+        return $this->getDataByKey('subtotal');
+    }
+    /**
+     * @return null|float
+     */
+    public function getSubtotalInclTax()
+    {
+        return $this->getDataByKey('subtotal_incl_tax');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSuffix()
+    {
+        return $this->getDataByKey('suffix');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxAmount()
+    {
+        return $this->getDataByKey('tax_amount');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTaxvat()
+    {
+        return $this->getDataByKey('taxvat');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTelephone()
+    {
+        return $this->getDataByKey('telephone');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTotalQty()
+    {
+        return $this->getDataByKey('total_qty');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeeeDiscount()
+    {
+        return $this->getDataByKey('weee_discount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeight()
+    {
+        return $this->getDataByKey('weight');
     }
 }

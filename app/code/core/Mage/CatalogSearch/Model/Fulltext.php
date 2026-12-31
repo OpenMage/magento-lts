@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogSearch
  */
-
 /**
  * Catalog advanced search model
  *
@@ -14,11 +13,8 @@
  *
  * @method Mage_CatalogSearch_Model_Resource_Fulltext            _getResource()
  * @method Mage_CatalogSearch_Model_Resource_Fulltext_Collection getCollection()
- * @method string                                                getDataIndex()
- * @method int                                                   getProductId()
  * @method Mage_CatalogSearch_Model_Resource_Fulltext            getResource()
  * @method Mage_CatalogSearch_Model_Resource_Fulltext_Collection getResourceCollection()
- * @method int                                                   getStoreId()
  * @method $this                                                 setDataIndex(string $value)
  * @method $this                                                 setProductId(int $value)
  * @method $this                                                 setStoreId(int $value)
@@ -168,5 +164,26 @@ class Mage_CatalogSearch_Model_Fulltext extends Mage_Core_Model_Abstract
     {
         $this->getResource()->updateCategoryIndex($productIds, $categoryIds);
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getDataIndex()
+    {
+        return $this->getDataByKey('data_index');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

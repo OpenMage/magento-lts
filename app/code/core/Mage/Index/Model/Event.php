@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Index
  */
-
 /**
  * @package    Mage_Index
  *
  * @method Mage_Index_Model_Resource_Event            _getResource()
  * @method Mage_Index_Model_Resource_Event_Collection getCollection()
- * @method Varien_Object                              getDataObject()
- * @method int                                        getEntityPk()
  * @method Mage_Index_Model_Resource_Event            getResource()
  * @method Mage_Index_Model_Resource_Event_Collection getResourceCollection()
  * @method bool                                       hasCreatedAt()
@@ -320,7 +317,7 @@ class Mage_Index_Model_Event extends Mage_Core_Model_Abstract
     }
 
     /**
-     * Serelaize old and new data arrays before saving
+     * Serialize old and new data arrays before saving
      *
      * @inheritDoc
      */
@@ -334,5 +331,19 @@ class Mage_Index_Model_Event extends Mage_Core_Model_Abstract
         }
 
         return parent::_beforeSave();
+    }
+    /**
+     * @return null|Varien_Object
+     */
+    public function getDataObject()
+    {
+        return $this->getDataByKey('data_object');
+    }
+    /**
+     * @return null|int
+     */
+    public function getEntityPk()
+    {
+        return $this->getDataByKey('entity_pk');
     }
 }

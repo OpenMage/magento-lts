@@ -6,33 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog product option model
  *
  * @package    Mage_Catalog
  *
  * @method Mage_Catalog_Model_Resource_Product_Option            _getResource()
- * @method bool                                                  getAddRequiredFilter()
- * @method bool                                                  getAddRequiredFilterValue()
  * @method Mage_Catalog_Model_Resource_Product_Option_Collection getCollection()
- * @method string                                                getFileExtension()
- * @method int                                                   getImageSizeX()
- * @method int                                                   getImageSizeY()
- * @method int                                                   getIsRequire()
- * @method int                                                   getMaxCharacters()
- * @method null|int                                              getOptionId()
- * @method string                                                getPriceType()
- * @method null|string                                           getProductId()
  * @method Mage_Catalog_Model_Resource_Product_Option            getResource()
  * @method Mage_Catalog_Model_Resource_Product_Option_Collection getResourceCollection()
- * @method string                                                getSku()
- * @method int                                                   getSortOrder()
- * @method int                                                   getStoreId()
- * @method float                                                 getStorePrice()
- * @method string                                                getStoreTitle()
- * @method string                                                getTitle()
- * @method string                                                getType()
  * @method $this                                                 setFileExtension(string $value)
  * @method $this                                                 setImageSizeX(int $value)
  * @method $this                                                 setImageSizeY(int $value)
@@ -718,5 +700,124 @@ class Mage_Catalog_Model_Product_Option extends Mage_Core_Model_Abstract
             self::OPTION_TYPE_MULTIPLE, self::OPTION_TYPE_CHECKBOX => true,
             default => false,
         };
+    }
+    /**
+     * @return null|bool
+     */
+    public function getAddRequiredFilter()
+    {
+        return $this->getDataByKey('add_required_filter');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getAddRequiredFilterValue()
+    {
+        return $this->getDataByKey('add_required_filter_value');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFileExtension()
+    {
+        return $this->getDataByKey('file_extension');
+    }
+    /**
+     * @return null|int
+     */
+    public function getImageSizeX()
+    {
+        return $this->getDataByKey('image_size_x');
+    }
+    /**
+     * @return null|int
+     */
+    public function getImageSizeY()
+    {
+        return $this->getDataByKey('image_size_y');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsRequire()
+    {
+        return $this->getDataByKey('is_require');
+    }
+    /**
+     * @return null|int
+     */
+    public function getMaxCharacters()
+    {
+        return $this->getDataByKey('max_characters');
+    }
+    /**
+     * @return null|(null | int)
+     */
+    public function getOptionId()
+    {
+        return $this->getDataByKey('option_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPriceType()
+    {
+        return $this->getDataByKey('price_type');
+    }
+    /**
+     * @return null|(null | string)
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSku()
+    {
+        return $this->getDataByKey('sku');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getStorePrice()
+    {
+        return $this->getDataByKey('store_price');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStoreTitle()
+    {
+        return $this->getDataByKey('store_title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getType()
+    {
+        return $this->getDataByKey('type');
     }
 }

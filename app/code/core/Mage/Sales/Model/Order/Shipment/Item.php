@@ -6,27 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Class Mage_Sales_Model_Order_Shipment_Item
  *
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Order_Shipment_Item            _getResource()
- * @method string                                                   getAdditionalData()
  * @method Mage_Sales_Model_Resource_Order_Shipment_Item_Collection getCollection()
- * @method string                                                   getDescription()
- * @method string                                                   getName()
- * @method int                                                      getOrderItemId()
- * @method int                                                      getParentId()
- * @method float                                                    getPrice()
- * @method int                                                      getProductId()
- * @method float                                                    getQty()
  * @method Mage_Sales_Model_Resource_Order_Shipment_Item            getResource()
  * @method Mage_Sales_Model_Resource_Order_Shipment_Item_Collection getResourceCollection()
- * @method float                                                    getRowTotal()
- * @method string                                                   getSku()
- * @method float                                                    getWeight()
  * @method $this                                                    setAdditionalData(string $value)
  * @method $this                                                    setDescription(string $value)
  * @method $this                                                    setName(string $value)
@@ -162,5 +150,82 @@ class Mage_Sales_Model_Order_Shipment_Item extends Mage_Core_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAdditionalData()
+    {
+        return $this->getDataByKey('additional_data');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOrderItemId()
+    {
+        return $this->getDataByKey('order_item_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentId()
+    {
+        return $this->getDataByKey('parent_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPrice()
+    {
+        return $this->getDataByKey('price');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQty()
+    {
+        return $this->getDataByKey('qty');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowTotal()
+    {
+        return $this->getDataByKey('row_total');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSku()
+    {
+        return $this->getDataByKey('sku');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeight()
+    {
+        return $this->getDataByKey('weight');
     }
 }

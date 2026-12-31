@@ -6,17 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogIndex
  */
-
 /**
  * Catalog indexer eav processor
  *
  * @package    Mage_CatalogIndex
  *
  * @method Mage_CatalogIndex_Model_Resource_Indexer_Eav _getResource()
- * @method int                                          getAttributeId()
  * @method Mage_CatalogIndex_Model_Resource_Indexer_Eav getResource()
- * @method int                                          getStoreId()
- * @method int                                          getValue()
  * @method $this                                        setAttributeId(int $value)
  * @method $this                                        setEntityId(int $value)
  * @method $this                                        setStoreId(int $value)
@@ -85,5 +81,26 @@ class Mage_CatalogIndex_Model_Indexer_Eav extends Mage_CatalogIndex_Model_Indexe
     protected function _getIndexableAttributeConditions()
     {
         return "main_table.frontend_input IN ('select', 'multiselect') AND (additional_table.is_filterable IN (1, 2) OR additional_table.is_visible_in_advanced_search = 1)";
+    }
+    /**
+     * @return null|int
+     */
+    public function getAttributeId()
+    {
+        return $this->getDataByKey('attribute_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
     }
 }

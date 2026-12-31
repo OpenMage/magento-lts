@@ -6,25 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog Configurable Product Attribute Model
  *
  * @package    Mage_Catalog
  *
  * @method Mage_Catalog_Model_Resource_Product_Type_Configurable_Attribute            _getResource()
- * @method string                                                                     getAttributeCode()
- * @method int                                                                        getAttributeId()
  * @method Mage_Catalog_Model_Resource_Product_Type_Configurable_Attribute_Collection getCollection()
- * @method int                                                                        getPosition()
- * @method array                                                                      getPrices()
- * @method Mage_Catalog_Model_Resource_Eav_Attribute                                  getProductAttribute()
- * @method int                                                                        getProductId()
  * @method Mage_Catalog_Model_Resource_Product_Type_Configurable_Attribute            getResource()
  * @method Mage_Catalog_Model_Resource_Product_Type_Configurable_Attribute_Collection getResourceCollection()
- * @method int                                                                        getStoreId()
- * @method int                                                                        getUseDefault()
- * @method array                                                                      getValues()
  * @method $this                                                                      setAttributeId(int $value)
  * @method $this                                                                      setLabel(string $value)
  * @method $this                                                                      setPosition(int $value)
@@ -90,5 +80,68 @@ class Mage_Catalog_Model_Product_Type_Configurable_Attribute extends Mage_Core_M
         $this->_getResource()->saveLabel($this);
         $this->_getResource()->savePrices($this);
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAttributeCode()
+    {
+        return $this->getDataByKey('attribute_code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getAttributeId()
+    {
+        return $this->getDataByKey('attribute_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPosition()
+    {
+        return $this->getDataByKey('position');
+    }
+    /**
+     * @return null|array
+     */
+    public function getPrices()
+    {
+        return $this->getDataByKey('prices');
+    }
+    /**
+     * @return null|Mage_Catalog_Model_Resource_Eav_Attribute
+     */
+    public function getProductAttribute()
+    {
+        return $this->getDataByKey('product_attribute');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUseDefault()
+    {
+        return $this->getDataByKey('use_default');
+    }
+    /**
+     * @return null|array
+     */
+    public function getValues()
+    {
+        return $this->getDataByKey('values');
     }
 }

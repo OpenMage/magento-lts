@@ -6,17 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Eav
  */
-
 /**
  * EAV Entity attribute model
  *
  * @package    Mage_Eav
  *
  * @method Mage_Eav_Model_Resource_Entity_Attribute            _getResource()
- * @method int                                                 getAttributeGroupId()
  * @method Mage_Eav_Model_Resource_Entity_Attribute_Collection getCollection()
- * @method int                                                 getEntityAttributeId()
- * @method array                                               getFilterOptions()
  * @method Mage_Eav_Model_Resource_Entity_Attribute            getResource()
  * @method Mage_Eav_Model_Resource_Entity_Attribute_Collection getResourceCollection()
  * @method $this                                               setDefaultValue(int $value)
@@ -344,5 +340,26 @@ class Mage_Eav_Model_Entity_Attribute extends Mage_Eav_Model_Entity_Attribute_Ab
         }
 
         return $this->getFrontendLabel();
+    }
+    /**
+     * @return null|int
+     */
+    public function getAttributeGroupId()
+    {
+        return $this->getDataByKey('attribute_group_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getEntityAttributeId()
+    {
+        return $this->getDataByKey('entity_attribute_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getFilterOptions()
+    {
+        return $this->getDataByKey('filter_options');
     }
 }

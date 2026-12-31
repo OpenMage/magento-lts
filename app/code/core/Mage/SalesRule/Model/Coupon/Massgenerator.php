@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_SalesRule
  */
-
 /**
  * SalesRule Mass Coupon Generator
  *
@@ -14,20 +13,8 @@
  *
  * @method Mage_SalesRule_Model_Resource_Coupon            _getResource()
  * @method Mage_SalesRule_Model_Resource_Coupon_Collection getCollection()
- * @method string                                          getDash()
- * @method string                                          getFormat()
- * @method string                                          getLength()
- * @method int                                             getMaxAttempts()
- * @method int                                             getMaxProbability()
- * @method string                                          getPrefix()
- * @method int                                             getQty()
  * @method Mage_SalesRule_Model_Resource_Coupon            getResource()
  * @method Mage_SalesRule_Model_Resource_Coupon_Collection getResourceCollection()
- * @method int                                             getRuleId()
- * @method string                                          getSuffix()
- * @method string                                          getToDate()
- * @method int                                             getUsesPerCoupon()
- * @method int                                             getUsesPerCustomer()
  * @method $this                                           setLength(int $value)
  */
 class Mage_SalesRule_Model_Coupon_Massgenerator extends Mage_Core_Model_Abstract implements Mage_SalesRule_Model_Coupon_CodegeneratorInterface
@@ -193,5 +180,89 @@ class Mage_SalesRule_Model_Coupon_Massgenerator extends Mage_Core_Model_Abstract
     public function getGeneratedCount()
     {
         return $this->_generatedCount;
+    }
+    /**
+     * @return null|string
+     */
+    public function getDash()
+    {
+        return $this->getDataByKey('dash');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFormat()
+    {
+        return $this->getDataByKey('format');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLength()
+    {
+        return $this->getDataByKey('length');
+    }
+    /**
+     * @return null|int
+     */
+    public function getMaxAttempts()
+    {
+        return $this->getDataByKey('max_attempts');
+    }
+    /**
+     * @return null|int
+     */
+    public function getMaxProbability()
+    {
+        return $this->getDataByKey('max_probability');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPrefix()
+    {
+        return $this->getDataByKey('prefix');
+    }
+    /**
+     * @return null|int
+     */
+    public function getQty()
+    {
+        return $this->getDataByKey('qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRuleId()
+    {
+        return $this->getDataByKey('rule_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSuffix()
+    {
+        return $this->getDataByKey('suffix');
+    }
+    /**
+     * @return null|string
+     */
+    public function getToDate()
+    {
+        return $this->getDataByKey('to_date');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUsesPerCoupon()
+    {
+        return $this->getDataByKey('uses_per_coupon');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUsesPerCustomer()
+    {
+        return $this->getDataByKey('uses_per_customer');
     }
 }

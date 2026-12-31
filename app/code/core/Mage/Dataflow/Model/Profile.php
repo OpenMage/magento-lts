@@ -6,24 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Dataflow
  */
-
 /**
  * Convert profile
  *
  * @package    Mage_Dataflow
  *
  * @method Mage_Dataflow_Model_Resource_Profile            _getResource()
- * @method string                                          getActionsXml()
- * @method int                                             getAdminUserId()
  * @method Mage_Dataflow_Model_Resource_Profile_Collection getCollection()
- * @method string                                          getDataTransfer()
- * @method string                                          getDirection()
- * @method string                                          getEntityType()
- * @method array|string                                    getGuiData()
- * @method string                                          getName()
  * @method Mage_Dataflow_Model_Resource_Profile            getResource()
  * @method Mage_Dataflow_Model_Resource_Profile_Collection getResourceCollection()
- * @method int                                             getStoreId()
  * @method $this                                           setActionsXml(string $value)
  * @method $this                                           setAdminUserId(int $value)
  * @method $this                                           setDataTransfer(string $value)
@@ -569,5 +560,61 @@ class Mage_Dataflow_Model_Profile extends Mage_Core_Model_Abstract
         }
 
         Mage::throwException(Mage::helper('Dataflow')->__('Invalid node.'));
+    }
+    /**
+     * @return null|string
+     */
+    public function getActionsXml()
+    {
+        return $this->getDataByKey('actions_xml');
+    }
+    /**
+     * @return null|int
+     */
+    public function getAdminUserId()
+    {
+        return $this->getDataByKey('admin_user_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDataTransfer()
+    {
+        return $this->getDataByKey('data_transfer');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDirection()
+    {
+        return $this->getDataByKey('direction');
+    }
+    /**
+     * @return null|string
+     */
+    public function getEntityType()
+    {
+        return $this->getDataByKey('entity_type');
+    }
+    /**
+     * @return null|(array | string)
+     */
+    public function getGuiData()
+    {
+        return $this->getDataByKey('gui_data');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

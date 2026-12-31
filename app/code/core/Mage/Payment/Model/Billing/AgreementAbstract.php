@@ -6,15 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Payment
  */
-
 /**
  * Billing Agreement abstract class
  *
  * @package    Mage_Payment
- *
- * @method string getMethodCode()
- * @method string getReferenceId()
- * @method int    getStoreId()
  */
 abstract class Mage_Payment_Model_Billing_AgreementAbstract extends Mage_Core_Model_Abstract
 {
@@ -102,5 +97,26 @@ abstract class Mage_Payment_Model_Billing_AgreementAbstract extends Mage_Core_Mo
 
         array_unshift($this->_errors, Mage::helper('payment')->__('Unable to save Billing Agreement:'));
         throw new Mage_Core_Exception(implode(' ', $this->_errors));
+    }
+    /**
+     * @return null|string
+     */
+    public function getMethodCode()
+    {
+        return $this->getDataByKey('method_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getReferenceId()
+    {
+        return $this->getDataByKey('reference_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

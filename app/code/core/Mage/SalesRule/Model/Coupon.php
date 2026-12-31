@@ -6,24 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_SalesRule
  */
-
 /**
  * SalesRule Coupon Model
  *
  * @package    Mage_SalesRule
  *
  * @method Mage_SalesRule_Model_Resource_Coupon            _getResource()
- * @method string                                          getCode()
  * @method Mage_SalesRule_Model_Resource_Coupon_Collection getCollection()
- * @method string|Zend_Date                                getExpirationDate()
- * @method int                                             getIsPrimary()
  * @method Mage_SalesRule_Model_Resource_Coupon            getResource()
  * @method Mage_SalesRule_Model_Resource_Coupon_Collection getResourceCollection()
- * @method int                                             getRuleId()
- * @method int                                             getTimesUsed()
- * @method int                                             getType()
- * @method int                                             getUsageLimit()
- * @method int                                             getUsagePerCustomer()
  * @method $this                                           setCode(string $value)
  * @method $this                                           setExpirationDate(string|Zend_Date $value)
  * @method $this                                           setIsPrimary(int $value)
@@ -102,5 +93,61 @@ class Mage_SalesRule_Model_Coupon extends Mage_Core_Model_Abstract
     {
         $this->load($couponCode, 'code');
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|(string | Zend_Date)
+     */
+    public function getExpirationDate()
+    {
+        return $this->getDataByKey('expiration_date');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsPrimary()
+    {
+        return $this->getDataByKey('is_primary');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRuleId()
+    {
+        return $this->getDataByKey('rule_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTimesUsed()
+    {
+        return $this->getDataByKey('times_used');
+    }
+    /**
+     * @return null|int
+     */
+    public function getType()
+    {
+        return $this->getDataByKey('type');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUsageLimit()
+    {
+        return $this->getDataByKey('usage_limit');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUsagePerCustomer()
+    {
+        return $this->getDataByKey('usage_per_customer');
     }
 }

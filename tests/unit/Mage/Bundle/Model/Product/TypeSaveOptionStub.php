@@ -23,7 +23,7 @@ final class TypeSaveOptionStub extends Mage_Bundle_Model_Option
     public function save()
     {
         TypeSaveStubs::$options[] = ['data' => $this->getData(), 'deleted' => $this->isDeleted()];
-        if ($this->getData('option_id') === null) {
+        if ($this->getDataByKey('option_id') === null) {
             $this->setData('option_id', 1000 + count(TypeSaveStubs::$options));
         }
 

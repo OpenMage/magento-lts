@@ -6,16 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Eav
  */
-
 /**
  * @package    Mage_Eav
  *
  * @method Mage_Eav_Model_Resource_Entity_Store _getResource()
- * @method int                                  getEntityTypeId()
- * @method string                               getIncrementLastId()
- * @method string                               getIncrementPrefix()
  * @method Mage_Eav_Model_Resource_Entity_Store getResource()
- * @method int                                  getStoreId()
  * @method $this                                setEntityTypeId(int $value)
  * @method $this                                setIncrementLastId(string $value)
  * @method $this                                setIncrementPrefix(string $value)
@@ -42,5 +37,33 @@ class Mage_Eav_Model_Entity_Store extends Mage_Core_Model_Abstract
     {
         $this->_getResource()->loadByEntityStore($this, $entityTypeId, $storeId);
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getEntityTypeId()
+    {
+        return $this->getDataByKey('entity_type_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIncrementLastId()
+    {
+        return $this->getDataByKey('increment_last_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIncrementPrefix()
+    {
+        return $this->getDataByKey('increment_prefix');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

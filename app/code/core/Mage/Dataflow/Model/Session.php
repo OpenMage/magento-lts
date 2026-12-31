@@ -8,20 +8,13 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Dataflow
  */
-
 /**
  * DataFlow Session Model
  *
  * @package    Mage_Dataflow
  *
  * @method Mage_Dataflow_Model_Resource_Session _getResource()
- * @method string                               getComment()
- * @method string                               getCreatedDate()
- * @method string                               getDirection()
- * @method string                               getFile()
  * @method Mage_Dataflow_Model_Resource_Session getResource()
- * @method string                               getType()
- * @method int                                  getUserId()
  * @method $this                                setComment(string $value)
  * @method $this                                setCreatedDate(string $value)
  * @method $this                                setDirection(string $value)
@@ -37,5 +30,47 @@ class Mage_Dataflow_Model_Session extends Mage_Core_Model_Abstract
     protected function _construct()
     {
         $this->_init('dataflow/session');
+    }
+    /**
+     * @return null|string
+     */
+    public function getComment()
+    {
+        return $this->getDataByKey('comment');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCreatedDate()
+    {
+        return $this->getDataByKey('created_date');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDirection()
+    {
+        return $this->getDataByKey('direction');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFile()
+    {
+        return $this->getDataByKey('file');
+    }
+    /**
+     * @return null|string
+     */
+    public function getType()
+    {
+        return $this->getDataByKey('type');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUserId()
+    {
+        return $this->getDataByKey('user_id');
     }
 }

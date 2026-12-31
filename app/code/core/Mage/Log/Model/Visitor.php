@@ -6,33 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Log
  */
-
 /**
  * @package    Mage_Log
  *
  * @method Mage_Log_Model_Resource_Visitor _getResource()
- * @method int                             getCustomerId()
- * @method int                             getCustomerLogId()
- * @method bool                            getDoCustomerLogin()
- * @method bool                            getDoCustomerLogout()
- * @method bool                            getDoQuoteCreate()
- * @method bool                            getDoQuoteDestroy()
- * @method string                          getHttpAcceptCharset()
- * @method string                          getHttpAcceptLanguage()
- * @method string                          getHttpHost()
- * @method string                          getHttpReferer()
- * @method string                          getHttpSecure()
- * @method string                          getHttpUserAgent()
- * @method bool                            getIsNewVisitor()
- * @method int                             getLastUrlId()
- * @method int                             getQuoteId()
- * @method string                          getRemoteAddr()
- * @method string                          getRequestUri()
  * @method Mage_Log_Model_Resource_Visitor getResource()
- * @method string                          getServerAddr()
- * @method string                          getSessionId()
- * @method int                             getStoreId()
- * @method int                             getVisitorId()
  * @method $this                           setCustomerId(int $value)
  * @method $this                           setCustomerLogId(int $value)
  * @method $this                           setDoCustomerLogin(bool $value)
@@ -400,5 +378,152 @@ class Mage_Log_Model_Visitor extends Mage_Core_Model_Abstract
         }
 
         return false;
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerLogId()
+    {
+        return $this->getDataByKey('customer_log_id');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getDoCustomerLogin()
+    {
+        return $this->getDataByKey('do_customer_login');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getDoCustomerLogout()
+    {
+        return $this->getDataByKey('do_customer_logout');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getDoQuoteCreate()
+    {
+        return $this->getDataByKey('do_quote_create');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getDoQuoteDestroy()
+    {
+        return $this->getDataByKey('do_quote_destroy');
+    }
+    /**
+     * @return null|string
+     */
+    public function getHttpAcceptCharset()
+    {
+        return $this->getDataByKey('http_accept_charset');
+    }
+    /**
+     * @return null|string
+     */
+    public function getHttpAcceptLanguage()
+    {
+        return $this->getDataByKey('http_accept_language');
+    }
+    /**
+     * @return null|string
+     */
+    public function getHttpHost()
+    {
+        return $this->getDataByKey('http_host');
+    }
+    /**
+     * @return null|string
+     */
+    public function getHttpReferer()
+    {
+        return $this->getDataByKey('http_referer');
+    }
+    /**
+     * @return null|string
+     */
+    public function getHttpSecure()
+    {
+        return $this->getDataByKey('http_secure');
+    }
+    /**
+     * @return null|string
+     */
+    public function getHttpUserAgent()
+    {
+        return $this->getDataByKey('http_user_agent');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsNewVisitor()
+    {
+        return $this->getDataByKey('is_new_visitor');
+    }
+    /**
+     * @return null|int
+     */
+    public function getLastUrlId()
+    {
+        return $this->getDataByKey('last_url_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getQuoteId()
+    {
+        return $this->getDataByKey('quote_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRemoteAddr()
+    {
+        return $this->getDataByKey('remote_addr');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRequestUri()
+    {
+        return $this->getDataByKey('request_uri');
+    }
+    /**
+     * @return null|string
+     */
+    public function getServerAddr()
+    {
+        return $this->getDataByKey('server_addr');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSessionId()
+    {
+        return $this->getDataByKey('session_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getVisitorId()
+    {
+        return $this->getDataByKey('visitor_id');
     }
 }

@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Tax
  */
-
 /**
  * Tax Rate Title Model
  *
@@ -16,9 +15,6 @@
  * @method Mage_Tax_Model_Resource_Calculation_Rate_Title_Collection getCollection()
  * @method Mage_Tax_Model_Resource_Calculation_Rate_Title            getResource()
  * @method Mage_Tax_Model_Resource_Calculation_Rate_Title_Collection getResourceCollection()
- * @method int                                                       getStoreId()
- * @method int                                                       getTaxCalculationRateId()
- * @method string                                                    getValue()
  * @method $this                                                     setStoreId(int $value)
  * @method $this                                                     setTaxCalculationRateId(int $value)
  * @method $this                                                     setValue(string $value)
@@ -41,5 +37,26 @@ class Mage_Tax_Model_Calculation_Rate_Title extends Mage_Core_Model_Abstract
     {
         $this->getResource()->deleteByRateId($rateId);
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTaxCalculationRateId()
+    {
+        return $this->getDataByKey('tax_calculation_rate_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
     }
 }

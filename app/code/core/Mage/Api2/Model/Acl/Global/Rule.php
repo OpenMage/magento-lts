@@ -8,21 +8,15 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Api2
  */
-
 /**
  * API2 Global ACL Rule model
  *
  * @package    Mage_Api2
  *
  * @method Mage_Api2_Model_Resource_Acl_Global_Rule            _getResource()
- * @method string                                              getAllowedAttributes()
  * @method Mage_Api2_Model_Resource_Acl_Global_Rule_Collection getCollection()
- * @method int                                                 getPermission()
- * @method string                                              getPrivilege()
  * @method Mage_Api2_Model_Resource_Acl_Global_Rule            getResource()
  * @method Mage_Api2_Model_Resource_Acl_Global_Rule_Collection getResourceCollection()
- * @method string                                              getResourceId()
- * @method int                                                 getRoleId()
  * @method $this                                               setAllowedAttributes(string $allowedAttributes)
  * @method $this                                               setPermission(int $permission)
  * @method $this                                               setPrivilege(string $privilege)
@@ -42,5 +36,40 @@ class Mage_Api2_Model_Acl_Global_Rule extends Mage_Core_Model_Abstract
     protected function _construct()
     {
         $this->_init('api2/acl_global_rule');
+    }
+    /**
+     * @return null|string
+     */
+    public function getAllowedAttributes()
+    {
+        return $this->getDataByKey('allowed_attributes');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPermission()
+    {
+        return $this->getDataByKey('permission');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPrivilege()
+    {
+        return $this->getDataByKey('privilege');
+    }
+    /**
+     * @return null|string
+     */
+    public function getResourceId()
+    {
+        return $this->getDataByKey('resource_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRoleId()
+    {
+        return $this->getDataByKey('role_id');
     }
 }

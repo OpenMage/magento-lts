@@ -6,17 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Core Flag model
  *
  * @package    Mage_Core
  *
  * @method Mage_Core_Model_Resource_Flag _getResource()
- * @method string                        getFlagCode()
- * @method string                        getLastUpdate()
  * @method Mage_Core_Model_Resource_Flag getResource()
- * @method int                           getState()
  * @method bool                          hasFlagData()
  * @method $this                         setFlagCode(string $value)
  * @method $this                         setLastUpdate(string $value)
@@ -97,5 +93,26 @@ class Mage_Core_Model_Flag extends Mage_Core_Model_Abstract
         }
 
         return $this->load($this->_flagCode, 'flag_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFlagCode()
+    {
+        return $this->getDataByKey('flag_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLastUpdate()
+    {
+        return $this->getDataByKey('last_update');
+    }
+    /**
+     * @return null|int
+     */
+    public function getState()
+    {
+        return $this->getDataByKey('state');
     }
 }

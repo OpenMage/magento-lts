@@ -6,20 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * @package    Mage_Core
  *
  * @method Mage_Core_Model_Resource_Design            _getResource()
  * @method Mage_Core_Model_Resource_Design_Collection getCollection()
- * @method string                                     getDateFrom()
- * @method string                                     getDateTo()
- * @method string                                     getDesign()
- * @method string                                     getPackage()
  * @method Mage_Core_Model_Resource_Design            getResource()
  * @method Mage_Core_Model_Resource_Design_Collection getResourceCollection()
- * @method int                                        getStoreId()
- * @method string                                     getTheme()
  * @method $this                                      setDateFrom(string $value)
  * @method $this                                      setDateTo(string $value)
  * @method $this                                      setDesign(string $value)
@@ -65,5 +58,47 @@ class Mage_Core_Model_Design extends Mage_Core_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getDateFrom()
+    {
+        return $this->getDataByKey('date_from');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDateTo()
+    {
+        return $this->getDataByKey('date_to');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDesign()
+    {
+        return $this->getDataByKey('design');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPackage()
+    {
+        return $this->getDataByKey('package');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTheme()
+    {
+        return $this->getDataByKey('theme');
     }
 }

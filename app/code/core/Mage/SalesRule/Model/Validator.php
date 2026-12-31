@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_SalesRule
  */
-
 /**
  * SalesRule Validator Model
  *
@@ -14,12 +13,9 @@
  *
  * @package    Mage_SalesRule
  *
- * @method string getCouponCode()
- * @method int    getCustomerGroupId()
- * @method int    getWebsiteId()
- * @method $this  setCouponCode(string $value)
- * @method $this  setCustomerGroupId(int $value)
- * @method $this  setWebsiteId(int $value)
+ * @method $this setCouponCode(string $value)
+ * @method $this setCustomerGroupId(int $value)
+ * @method $this setWebsiteId(int $value)
  */
 class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
 {
@@ -1219,5 +1215,26 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
         }
 
         return $items;
+    }
+    /**
+     * @return null|string
+     */
+    public function getCouponCode()
+    {
+        return $this->getDataByKey('coupon_code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerGroupId()
+    {
+        return $this->getDataByKey('customer_group_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

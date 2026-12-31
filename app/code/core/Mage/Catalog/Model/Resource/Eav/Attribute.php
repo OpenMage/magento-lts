@@ -6,32 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog attribute model
  *
  * @package    Mage_Catalog
  *
  * @method Mage_Catalog_Model_Resource_Attribute _getResource()
- * @method string                                getFrontendInputRenderer()
- * @method int                                   getIsComparable()
- * @method int                                   getIsConfigurable()
- * @method int                                   getIsFilterableInSearch()
- * @method int                                   getIsHtmlAllowedOnFront()
- * @method int                                   getIsSearchable()
- * @method int                                   getIsUsedForCustomerSegment()
- * @method int                                   getIsUsedForPriceRules()
- * @method int                                   getIsUsedForPromoRules()
- * @method int                                   getIsUsedForTargetRules()
- * @method bool                                  getIsUserDefined()
- * @method int                                   getIsVisible()
- * @method int                                   getIsVisibleInAdvancedSearch()
- * @method int                                   getIsWysiwygEnabled()
- * @method int                                   getPosition()
  * @method Mage_Catalog_Model_Resource_Attribute getResource()
- * @method int                                   getSearchWeight()
- * @method int                                   getUsedForSortBy()
- * @method int                                   getUsedInProductListing()
  * @method $this                                 setApplyTo(array|string $value)
  * @method $this                                 setFrontendInputRenderer(string $value)
  * @method $this                                 setIsComparable(int $value)
@@ -177,7 +158,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
      */
     protected function _validateFrontendClass()
     {
-        $frontendClass = $this->getData('frontend_class');
+        $frontendClass = $this->getDataByKey('frontend_class');
         if ($frontendClass === null
             || $frontendClass === ''
             || $frontendClass === $this->getOrigData('frontend_class')
@@ -540,5 +521,131 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
         $indexer->processEntityAction($this, self::ENTITY, Mage_Index_Model_Event::TYPE_SAVE);
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getFrontendInputRenderer()
+    {
+        return $this->getDataByKey('frontend_input_renderer');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsComparable()
+    {
+        return $this->getDataByKey('is_comparable');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsConfigurable()
+    {
+        return $this->getDataByKey('is_configurable');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsFilterableInSearch()
+    {
+        return $this->getDataByKey('is_filterable_in_search');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsHtmlAllowedOnFront()
+    {
+        return $this->getDataByKey('is_html_allowed_on_front');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsSearchable()
+    {
+        return $this->getDataByKey('is_searchable');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsUsedForCustomerSegment()
+    {
+        return $this->getDataByKey('is_used_for_customer_segment');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsUsedForPriceRules()
+    {
+        return $this->getDataByKey('is_used_for_price_rules');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsUsedForPromoRules()
+    {
+        return $this->getDataByKey('is_used_for_promo_rules');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsUsedForTargetRules()
+    {
+        return $this->getDataByKey('is_used_for_target_rules');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsUserDefined()
+    {
+        return $this->getDataByKey('is_user_defined');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsVisible()
+    {
+        return $this->getDataByKey('is_visible');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsVisibleInAdvancedSearch()
+    {
+        return $this->getDataByKey('is_visible_in_advanced_search');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsWysiwygEnabled()
+    {
+        return $this->getDataByKey('is_wysiwyg_enabled');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPosition()
+    {
+        return $this->getDataByKey('position');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSearchWeight()
+    {
+        return $this->getDataByKey('search_weight');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUsedForSortBy()
+    {
+        return $this->getDataByKey('used_for_sort_by');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUsedInProductListing()
+    {
+        return $this->getDataByKey('used_in_product_listing');
     }
 }

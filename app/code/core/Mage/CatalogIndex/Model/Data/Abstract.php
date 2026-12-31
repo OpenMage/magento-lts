@@ -6,14 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogIndex
  */
-
 /**
  * CatalogIndex Data Retriever Abstract Model
  *
  * @package    Mage_CatalogIndex
  *
  * @method Mage_CatalogIndex_Model_Resource_Data_Abstract _getResource()
- * @method array                                          getMinimalPriceData()
  * @method Mage_CatalogIndex_Model_Resource_Data_Abstract getResource()
  * @method $this                                          setMinimalPriceData(array $data)
  */
@@ -300,5 +298,12 @@ class Mage_CatalogIndex_Model_Data_Abstract extends Mage_Core_Model_Abstract
         }
 
         return $this->_typeInstance;
+    }
+    /**
+     * @return null|array
+     */
+    public function getMinimalPriceData()
+    {
+        return $this->getDataByKey('minimal_price_data');
     }
 }

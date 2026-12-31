@@ -8,18 +8,13 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * String translation model
  *
  * @package    Mage_Core
  *
  * @method Mage_Core_Model_Resource_Translate_String _getResource()
- * @method string                                    getLocale()
  * @method Mage_Core_Model_Resource_Translate_String getResource()
- * @method int                                       getStoreId()
- * @method array                                     getStoreTranslations()
- * @method string                                    getTranslate()
  * @method $this                                     setLocale(string $value)
  * @method $this                                     setStoreId(int $value)
  * @method $this                                     setStoreTranslations(array $value)
@@ -55,5 +50,33 @@ class Mage_Core_Model_Translate_String extends Mage_Core_Model_Abstract
     {
         //return strtolower($this->getDataByKey('string'));
         return $this->getDataByKey('string');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLocale()
+    {
+        return $this->getDataByKey('locale');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getStoreTranslations()
+    {
+        return $this->getDataByKey('store_translations');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTranslate()
+    {
+        return $this->getDataByKey('translate');
     }
 }

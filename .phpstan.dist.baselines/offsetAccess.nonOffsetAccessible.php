@@ -207,7 +207,7 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot access offset mixed on array<Mage_Sales_Model_Order_Payment_Transaction>|false.',
+    'rawMessage' => 'Cannot access offset string|null on array<string, Mage_Sales_Model_Order_Payment_Transaction>|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Payment/Transaction.php',
 ];

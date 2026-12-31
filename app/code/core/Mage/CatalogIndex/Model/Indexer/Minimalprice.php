@@ -6,19 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogIndex
  */
-
 /**
  * Catalog indexer price processor
  *
  * @package    Mage_CatalogIndex
  *
  * @method Mage_CatalogIndex_Model_Resource_Indexer_Minimalprice _getResource()
- * @method int                                                   getCustomerGroupId()
- * @method float                                                 getQty()
  * @method Mage_CatalogIndex_Model_Resource_Indexer_Minimalprice getResource()
- * @method int                                                   getTaxClassId()
- * @method float                                                 getValue()
- * @method int                                                   getWebsiteId()
  * @method $this                                                 setCustomerGroupId(int $value)
  * @method $this                                                 setEntityId(int $value)
  * @method $this                                                 setQty(float $value)
@@ -150,5 +144,40 @@ class Mage_CatalogIndex_Model_Indexer_Minimalprice extends Mage_CatalogIndex_Mod
     protected function _isAttributeIndexable(Mage_Eav_Model_Entity_Attribute_Abstract $attribute)
     {
         return $attribute->getAttributeCode() == 'minimal_price';
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerGroupId()
+    {
+        return $this->getDataByKey('customer_group_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQty()
+    {
+        return $this->getDataByKey('qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTaxClassId()
+    {
+        return $this->getDataByKey('tax_class_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

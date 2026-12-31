@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Downloadable
  */
-
 /**
  * Downloadable sample model
  *
@@ -14,17 +13,8 @@
  *
  * @method Mage_Downloadable_Model_Resource_Sample            _getResource()
  * @method Mage_Downloadable_Model_Resource_Sample_Collection getCollection()
- * @method int                                                getProductId()
  * @method Mage_Downloadable_Model_Resource_Sample            getResource()
  * @method Mage_Downloadable_Model_Resource_Sample_Collection getResourceCollection()
- * @method null|string                                        getSampleFile()
- * @method string                                             getSampleType()
- * @method string                                             getSampleUrl()
- * @method int                                                getSortOrder()
- * @method int                                                getStoreId()
- * @method string                                             getStoreTitle()
- * @method string                                             getTitle()
- * @method bool                                               getUseDefaultTitle()
  * @method $this                                              setProductId(int $value)
  * @method $this                                              setSampleFile(string $value)
  * @method $this                                              setSampleType(string $value)
@@ -113,5 +103,68 @@ class Mage_Downloadable_Model_Sample extends Mage_Core_Model_Abstract
     {
         return $this->_getResource()
             ->getSearchableData($productId, $storeId);
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|(null | string)
+     */
+    public function getSampleFile()
+    {
+        return $this->getDataByKey('sample_file');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSampleType()
+    {
+        return $this->getDataByKey('sample_type');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSampleUrl()
+    {
+        return $this->getDataByKey('sample_url');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStoreTitle()
+    {
+        return $this->getDataByKey('store_title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getUseDefaultTitle()
+    {
+        return $this->getDataByKey('use_default_title');
     }
 }

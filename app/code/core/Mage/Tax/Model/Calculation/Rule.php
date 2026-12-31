@@ -6,22 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Tax
  */
-
 /**
  * Tax Rule Model
  *
  * @package    Mage_Tax
  *
  * @method Mage_Tax_Model_Resource_Calculation_Rule            _getResource()
- * @method string                                              getCode()
  * @method Mage_Tax_Model_Resource_Calculation_Rule_Collection getCollection()
- * @method int                                                 getPosition()
- * @method int                                                 getPriority()
  * @method Mage_Tax_Model_Resource_Calculation_Rule            getResource()
  * @method Mage_Tax_Model_Resource_Calculation_Rule_Collection getResourceCollection()
- * @method string                                              getTaxCustomerClass()
- * @method string                                              getTaxProductClass()
- * @method float                                               getTaxRate()
  * @method $this                                               setCalculateSubtotal(float $value)
  * @method $this                                               setCode(string $value)
  * @method $this                                               setPosition(int $value)
@@ -175,5 +168,47 @@ class Mage_Tax_Model_Calculation_Rule extends Mage_Core_Model_Abstract
     public function fetchRuleCodes($rateId, $customerTaxClassId, $productTaxClassId)
     {
         return $this->getResource()->fetchRuleCodes($rateId, $customerTaxClassId, $productTaxClassId);
+    }
+    /**
+     * @return null|string
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPosition()
+    {
+        return $this->getDataByKey('position');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPriority()
+    {
+        return $this->getDataByKey('priority');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTaxCustomerClass()
+    {
+        return $this->getDataByKey('tax_customer_class');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTaxProductClass()
+    {
+        return $this->getDataByKey('tax_product_class');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxRate()
+    {
+        return $this->getDataByKey('tax_rate');
     }
 }

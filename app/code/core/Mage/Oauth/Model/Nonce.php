@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Oauth
  */
-
 /**
  * oAuth nonce model
  *
@@ -14,10 +13,8 @@
  *
  * @method Mage_Oauth_Model_Resource_Nonce            _getResource()
  * @method Mage_Oauth_Model_Resource_Nonce_Collection getCollection()
- * @method string                                     getNonce()
  * @method Mage_Oauth_Model_Resource_Nonce            getResource()
  * @method Mage_Oauth_Model_Resource_Nonce_Collection getResourceCollection()
- * @method string                                     getTimestamp()
  * @method $this                                      setNonce(string $nonce)
  * @method $this                                      setTimestamp(string $timestamp)
  */
@@ -49,5 +46,19 @@ class Mage_Oauth_Model_Nonce extends Mage_Core_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getNonce()
+    {
+        return $this->getDataByKey('nonce');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTimestamp()
+    {
+        return $this->getDataByKey('timestamp');
     }
 }

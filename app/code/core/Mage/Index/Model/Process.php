@@ -6,24 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Index
  */
-
 /**
  * @package    Mage_Index
  *
  * @method Mage_Index_Model_Resource_Process            _getResource()
  * @method Mage_Index_Model_Resource_Process_Collection getCollection()
- * @method string                                       getDescription()
- * @method string                                       getEndedAt()
- * @method bool                                         getForcePartialReindex()
- * @method string                                       getIndexCode()
- * @method string                                       getIndexerCode()
- * @method string                                       getMode()
- * @method string                                       getName()
  * @method Mage_Index_Model_Resource_Process            getResource()
  * @method Mage_Index_Model_Resource_Process_Collection getResourceCollection()
- * @method string                                       getStartedAt()
- * @method string                                       getStatus()
- * @method int                                          getUpdateRequired()
  * @method $this                                        setDescription(string $value)
  * @method $this                                        setEndedAt(string $value)
  * @method $this                                        setForcePartialReindex(bool $value)
@@ -648,5 +637,75 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
         $eventsCollection = Mage::getResourceModel('index/event_collection');
         $eventsCollection->addProcessFilter($this, self::EVENT_STATUS_NEW);
         return $eventsCollection;
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|string
+     */
+    public function getEndedAt()
+    {
+        return $this->getDataByKey('ended_at');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getForcePartialReindex()
+    {
+        return $this->getDataByKey('force_partial_reindex');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIndexCode()
+    {
+        return $this->getDataByKey('index_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIndexerCode()
+    {
+        return $this->getDataByKey('indexer_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMode()
+    {
+        return $this->getDataByKey('mode');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStartedAt()
+    {
+        return $this->getDataByKey('started_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStatus()
+    {
+        return $this->getDataByKey('status');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUpdateRequired()
+    {
+        return $this->getDataByKey('update_required');
     }
 }

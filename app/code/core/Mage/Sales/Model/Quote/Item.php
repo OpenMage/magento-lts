@@ -6,20 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Sales Quote Item Model
  *
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Quote_Item            _getResource()
- * @method string                                          getAdditionalData()
- * @method null|string                                     getAppliedRuleIds()
- * @method float                                           getBaseCost()
  * @method float                                           getBaseDiscountAmount()
- * @method float                                           getBaseHiddenTaxAmount()
- * @method float                                           getBasePrice()
- * @method float                                           getBasePriceInclTax()
  * @method float                                           getBaseRowTotal()
  * @method float                                           getBaseRowTotalInclTax()
  * @method float                                           getBaseTaxBeforeDiscount()
@@ -28,46 +21,30 @@
  * @method float                                           getBaseWeeeTaxDisposition()
  * @method float                                           getBaseWeeeTaxRowDisposition()
  * @method Mage_Sales_Model_Resource_Quote_Item_Collection getCollection()
- * @method float                                           getCost()
  * @method float                                           getCustomPrice()
- * @method string                                          getDescription()
  * @method float                                           getDiscountAmount()
  * @method float                                           getDiscountPercent()
  * @method int                                             getFreeShipping()
- * @method int                                             getGiftMessageId()
  * @method bool                                            getHasConfigurationUnavailableError()
- * @method bool                                            getHasError()
- * @method float                                           getHiddenTaxAmount()
- * @method int                                             getIsQtyDecimal()
- * @method int                                             getIsVirtual()
- * @method int                                             getItemId()
- * @method int                                             getMultishippingQty()
  * @method string                                          getName()
  * @method int                                             getNoDiscount()
  * @method float                                           getOriginalCustomPrice()
  * @method int                                             getParentItemId()
- * @method float                                           getPriceInclTax()
  * @method int                                             getProductId()
- * @method float                                           getQtyToAdd()
- * @method int                                             getQuoteId()
- * @method string                                          getRedirectUrl()
  * @method Mage_Sales_Model_Resource_Quote_Item            getResource()
  * @method Mage_Sales_Model_Resource_Quote_Item_Collection getResourceCollection()
  * @method float                                           getRowTotal()
  * @method float                                           getRowTotalInclTax()
  * @method float                                           getRowTotalWithDiscount()
  * @method float                                           getRowWeight()
- * @method string                                          getSku()
  * @method int                                             getStoreId()
  * @method float                                           getTaxBeforeDiscount()
  * @method float                                           getTaxPercent()
- * @method bool                                            getUseOldQty()
  * @method string                                          getWeeeTaxApplied()
  * @method float                                           getWeeeTaxAppliedAmount()
  * @method float                                           getWeeeTaxAppliedRowAmount()
  * @method float                                           getWeeeTaxDisposition()
  * @method float                                           getWeeeTaxRowDisposition()
- * @method float                                           getWeight()
  * @method $this                                           setAdditionalData(string $value)
  * @method $this                                           setAppliedRuleIds(string $value)
  * @method $this                                           setBackorders(float $value)
@@ -952,5 +929,159 @@ class Mage_Sales_Model_Quote_Item extends Mage_Sales_Model_Quote_Item_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAdditionalData()
+    {
+        return $this->getDataByKey('additional_data');
+    }
+    /**
+     * @return null|(null | string)
+     */
+    public function getAppliedRuleIds()
+    {
+        return $this->getDataByKey('applied_rule_ids');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseCost()
+    {
+        return $this->getDataByKey('base_cost');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseHiddenTaxAmount()
+    {
+        return $this->getDataByKey('base_hidden_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBasePrice()
+    {
+        return $this->getDataByKey('base_price');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBasePriceInclTax()
+    {
+        return $this->getDataByKey('base_price_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getCost()
+    {
+        return $this->getDataByKey('cost');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|int
+     */
+    public function getGiftMessageId()
+    {
+        return $this->getDataByKey('gift_message_id');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getHasError()
+    {
+        return $this->getDataByKey('has_error');
+    }
+    /**
+     * @return null|float
+     */
+    public function getHiddenTaxAmount()
+    {
+        return $this->getDataByKey('hidden_tax_amount');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsQtyDecimal()
+    {
+        return $this->getDataByKey('is_qty_decimal');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsVirtual()
+    {
+        return $this->getDataByKey('is_virtual');
+    }
+    /**
+     * @return null|int
+     */
+    public function getItemId()
+    {
+        return $this->getDataByKey('item_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getMultishippingQty()
+    {
+        return $this->getDataByKey('multishipping_qty');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPriceInclTax()
+    {
+        return $this->getDataByKey('price_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQtyToAdd()
+    {
+        return $this->getDataByKey('qty_to_add');
+    }
+    /**
+     * @return null|int
+     */
+    public function getQuoteId()
+    {
+        return $this->getDataByKey('quote_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRedirectUrl()
+    {
+        return $this->getDataByKey('redirect_url');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSku()
+    {
+        return $this->getDataByKey('sku');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getUseOldQty()
+    {
+        return $this->getDataByKey('use_old_qty');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeight()
+    {
+        return $this->getDataByKey('weight');
     }
 }

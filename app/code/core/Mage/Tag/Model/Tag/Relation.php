@@ -6,21 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Tag
  */
-
 /**
  * Tag relation model
  *
  * @package    Mage_Tag
  *
  * @method Mage_Tag_Model_Resource_Tag_Relation _getResource()
- * @method int                                  getActive()
- * @method array                                getAddedProductIds()
- * @method int                                  getCustomerId()
- * @method int                                  getProductId()
  * @method Mage_Tag_Model_Resource_Tag_Relation getResource()
- * @method string                               getStatusFilter()
- * @method int                                  getStoreId()
- * @method int                                  getTagId()
  * @method bool                                 hasStoreId()
  * @method $this                                setActive(int $value)
  * @method $this                                setAddedProductIds(array $value)
@@ -149,5 +141,54 @@ class Mage_Tag_Model_Tag_Relation extends Mage_Core_Model_Abstract
         $this->setStoreId($model->getStore());
         $this->_getResource()->addRelations($this);
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getActive()
+    {
+        return $this->getDataByKey('active');
+    }
+    /**
+     * @return null|array
+     */
+    public function getAddedProductIds()
+    {
+        return $this->getDataByKey('added_product_ids');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStatusFilter()
+    {
+        return $this->getDataByKey('status_filter');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTagId()
+    {
+        return $this->getDataByKey('tag_id');
     }
 }

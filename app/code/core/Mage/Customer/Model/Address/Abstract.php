@@ -6,54 +6,30 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Customer
  */
-
 /**
  * Address abstract model
  *
  * @package    Mage_Customer
  *
- * @method string    getCity()
- * @method string    getCountryId()
- * @method string    getCustomerId()
- * @method string    getFirstname()
- * @method bool      getForceProcess()
- * @method bool      getIsCustomerSaveTransaction()
- * @method null|bool getIsDefaultBilling()
- * @method null|bool getIsDefaultShipping()
- * @method bool      getIsPrimaryBilling()
- * @method bool      getIsPrimaryShipping()
- * @method string    getLastname()
- * @method string    getMiddlename()
- * @method int       getParentId()
- * @method string    getPostcode()
- * @method string    getPrefix()
- * @method bool      getShouldIgnoreValidation()
- * @method string    getSuffix()
- * @method string    getTelephone()
- * @method string    getVatId()
- * @method int       getVatIsValid()
- * @method string    getVatRequestDate()
- * @method string    getVatRequestId()
- * @method int       getVatRequestSuccess()
- * @method $this     setCity(string $value)
- * @method $this     setCountryId(string $value)
- * @method $this     setFirstname(string $value)
- * @method $this     setForceProcess(bool $value)
- * @method $this     setIsCustomerSaveTransaction(bool $value)
- * @method $this     setIsDefaultBilling(bool $value)
- * @method $this     setIsDefaultShipping(bool $value)
- * @method $this     setIsPrimaryBilling(bool $value)
- * @method $this     setIsPrimaryShipping(bool $value)
- * @method $this     setLastname(string $value)
- * @method $this     setMiddlename(string $value)
- * @method $this     setParentId(int $value)
- * @method $this     setPostcode(string $value)
- * @method $this     setPrefix(string $value)
- * @method $this     setRegion(string $value)
- * @method $this     setStoreId(int $value)
- * @method $this     setSuffix(string $value)
- * @method $this     setTelephone(string $value)
- * @method $this     unsRegion()
+ * @method $this setCity(string $value)
+ * @method $this setCountryId(string $value)
+ * @method $this setFirstname(string $value)
+ * @method $this setForceProcess(bool $value)
+ * @method $this setIsCustomerSaveTransaction(bool $value)
+ * @method $this setIsDefaultBilling(bool $value)
+ * @method $this setIsDefaultShipping(bool $value)
+ * @method $this setIsPrimaryBilling(bool $value)
+ * @method $this setIsPrimaryShipping(bool $value)
+ * @method $this setLastname(string $value)
+ * @method $this setMiddlename(string $value)
+ * @method $this setParentId(int $value)
+ * @method $this setPostcode(string $value)
+ * @method $this setPrefix(string $value)
+ * @method $this setRegion(string $value)
+ * @method $this setStoreId(int $value)
+ * @method $this setSuffix(string $value)
+ * @method $this setTelephone(string $value)
+ * @method $this unsRegion()
  */
 class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
 {
@@ -525,5 +501,166 @@ class Mage_Customer_Model_Address_Abstract extends Mage_Core_Model_Abstract
     {
         $this->_errors = [];
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getCity()
+    {
+        return $this->getDataByKey('city');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCountryId()
+    {
+        return $this->getDataByKey('country_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFirstname()
+    {
+        return $this->getDataByKey('firstname');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getForceProcess()
+    {
+        return $this->getDataByKey('force_process');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsCustomerSaveTransaction()
+    {
+        return $this->getDataByKey('is_customer_save_transaction');
+    }
+    /**
+     * @return null|(null | bool)
+     */
+    public function getIsDefaultBilling()
+    {
+        return $this->getDataByKey('is_default_billing');
+    }
+    /**
+     * @return null|(null | bool)
+     */
+    public function getIsDefaultShipping()
+    {
+        return $this->getDataByKey('is_default_shipping');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsPrimaryBilling()
+    {
+        return $this->getDataByKey('is_primary_billing');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsPrimaryShipping()
+    {
+        return $this->getDataByKey('is_primary_shipping');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLastname()
+    {
+        return $this->getDataByKey('lastname');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMiddlename()
+    {
+        return $this->getDataByKey('middlename');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentId()
+    {
+        return $this->getDataByKey('parent_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPostcode()
+    {
+        return $this->getDataByKey('postcode');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPrefix()
+    {
+        return $this->getDataByKey('prefix');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getShouldIgnoreValidation()
+    {
+        return $this->getDataByKey('should_ignore_validation');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSuffix()
+    {
+        return $this->getDataByKey('suffix');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTelephone()
+    {
+        return $this->getDataByKey('telephone');
+    }
+    /**
+     * @return null|string
+     */
+    public function getVatId()
+    {
+        return $this->getDataByKey('vat_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getVatIsValid()
+    {
+        return $this->getDataByKey('vat_is_valid');
+    }
+    /**
+     * @return null|string
+     */
+    public function getVatRequestDate()
+    {
+        return $this->getDataByKey('vat_request_date');
+    }
+    /**
+     * @return null|string
+     */
+    public function getVatRequestId()
+    {
+        return $this->getDataByKey('vat_request_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getVatRequestSuccess()
+    {
+        return $this->getDataByKey('vat_request_success');
     }
 }

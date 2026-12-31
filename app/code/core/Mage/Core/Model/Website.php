@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Core Website model
  *
@@ -14,15 +13,8 @@
  *
  * @method Mage_Core_Model_Resource_Website            _getResource()
  * @method Mage_Core_Model_Resource_Website_Collection getCollection()
- * @method int                                         getGroupId()
- * @method int                                         getIsDefault()
- * @method string                                      getName()
  * @method Mage_Core_Model_Resource_Website            getResource()
  * @method Mage_Core_Model_Resource_Website_Collection getResourceCollection()
- * @method int                                         getSortOrder()
- * @method int                                         getStoreId()
- * @method array                                       getStoresIds()
- * @method int                                         getWebsiteId()
  * @method bool                                        hasDefaultGroupId()
  * @method bool                                        hasWebsiteId()
  * @method $this                                       setCode(string $value)
@@ -613,5 +605,54 @@ class Mage_Core_Model_Website extends Mage_Core_Model_Abstract
         }
 
         return $this->_isReadOnly;
+    }
+    /**
+     * @return null|int
+     */
+    public function getGroupId()
+    {
+        return $this->getDataByKey('group_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsDefault()
+    {
+        return $this->getDataByKey('is_default');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getStoresIds()
+    {
+        return $this->getDataByKey('stores_ids');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

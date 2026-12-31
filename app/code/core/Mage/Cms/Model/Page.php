@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Cms
  */
-
 /**
  * Cms Page Model
  *
@@ -14,29 +13,8 @@
  *
  * @method Mage_Cms_Model_Resource_Page            _getResource()
  * @method Mage_Cms_Model_Resource_Page_Collection getCollection()
- * @method string                                  getContent()
- * @method string                                  getContentHeading()
- * @method string                                  getCreationTime()
- * @method string                                  getCustomLayoutUpdateXml()
- * @method string                                  getCustomRootTemplate()
- * @method string                                  getCustomTheme()
- * @method string                                  getCustomThemeFrom()
- * @method string                                  getCustomThemeTo()
- * @method string                                  getIdentifier()
- * @method int                                     getIsActive()
- * @method string                                  getLayoutUpdateXml()
- * @method string                                  getMetaDescription()
- * @method string                                  getMetaKeywords()
- * @method string                                  getPreviewUrl()
  * @method Mage_Cms_Model_Resource_Page            getResource()
  * @method Mage_Cms_Model_Resource_Page_Collection getResourceCollection()
- * @method string                                  getRootTemplate()
- * @method int                                     getSortOrder()
- * @method string                                  getStoreCode()
- * @method string                                  getStoreId()
- * @method array                                   getStores()
- * @method string                                  getTitle()
- * @method string                                  getUpdateTime()
  * @method bool                                    hasCreationTime()
  * @method bool                                    hasStores()
  * @method $this                                   setContent(string $value)
@@ -190,5 +168,152 @@ class Mage_Cms_Model_Page extends Mage_Core_Model_Abstract
     public function isUsedInStoreConfig(?array $paths = []): bool
     {
         return $this->_getResource()->isUsedInStoreConfig($this, $paths);
+    }
+    /**
+     * @return null|string
+     */
+    public function getContent()
+    {
+        return $this->getDataByKey('content');
+    }
+    /**
+     * @return null|string
+     */
+    public function getContentHeading()
+    {
+        return $this->getDataByKey('content_heading');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCreationTime()
+    {
+        return $this->getDataByKey('creation_time');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomLayoutUpdateXml()
+    {
+        return $this->getDataByKey('custom_layout_update_xml');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomRootTemplate()
+    {
+        return $this->getDataByKey('custom_root_template');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomTheme()
+    {
+        return $this->getDataByKey('custom_theme');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomThemeFrom()
+    {
+        return $this->getDataByKey('custom_theme_from');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomThemeTo()
+    {
+        return $this->getDataByKey('custom_theme_to');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIdentifier()
+    {
+        return $this->getDataByKey('identifier');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsActive()
+    {
+        return $this->getDataByKey('is_active');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLayoutUpdateXml()
+    {
+        return $this->getDataByKey('layout_update_xml');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMetaDescription()
+    {
+        return $this->getDataByKey('meta_description');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMetaKeywords()
+    {
+        return $this->getDataByKey('meta_keywords');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPreviewUrl()
+    {
+        return $this->getDataByKey('preview_url');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRootTemplate()
+    {
+        return $this->getDataByKey('root_template');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStoreCode()
+    {
+        return $this->getDataByKey('store_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getStores()
+    {
+        return $this->getDataByKey('stores');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getUpdateTime()
+    {
+        return $this->getDataByKey('update_time');
     }
 }

@@ -6,35 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Eav
  */
-
 /**
  * Entity/Attribute/Model - attribute abstract
  *
  * @package    Mage_Eav
  *
  * @method Mage_Eav_Model_Resource_Entity_Attribute _getResource()
- * @method array                                    getAttributeSetInfo()
- * @method bool                                     getFlatAddChildData()
- * @method array                                    getFlatAddFilterableAttributes()
- * @method string                                   getFrontendClass()
- * @method string                                   getFrontendInput()
- * @method string                                   getFrontendLabel()
- * @method string                                   getFrontendModel()
- * @method bool                                     getIsConfigurable()
- * @method bool                                     getIsFilterable()
- * @method bool                                     getIsFilterableInSearch()
- * @method bool                                     getIsRequired()
- * @method bool                                     getIsSearchable()
- * @method bool                                     getIsUnique()
- * @method bool                                     getIsUserDefined()
- * @method bool                                     getIsVisible()
- * @method bool                                     getIsVisibleInAdvancedSearch()
- * @method string                                   getSortOrder()
- * @method string                                   getSourceModel()
- * @method int                                      getStoreId()
- * @method string                                   getStoreLabel()
- * @method string                                   getUsedForSortBy()
- * @method array                                    getValidateRules()
  * @method bool                                     hasAttributeSetInfo()
  * @method bool                                     hasIsVisible()
  * @method $this                                    setAttributeGroupId(int $value)
@@ -961,5 +938,159 @@ abstract class Mage_Eav_Model_Entity_Attribute_Abstract extends Mage_Core_Model_
     public function getApplyTo()
     {
         return [];
+    }
+    /**
+     * @return null|array
+     */
+    public function getAttributeSetInfo()
+    {
+        return $this->getDataByKey('attribute_set_info');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getFlatAddChildData()
+    {
+        return $this->getDataByKey('flat_add_child_data');
+    }
+    /**
+     * @return null|array
+     */
+    public function getFlatAddFilterableAttributes()
+    {
+        return $this->getDataByKey('flat_add_filterable_attributes');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFrontendClass()
+    {
+        return $this->getDataByKey('frontend_class');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFrontendInput()
+    {
+        return $this->getDataByKey('frontend_input');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFrontendLabel()
+    {
+        return $this->getDataByKey('frontend_label');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFrontendModel()
+    {
+        return $this->getDataByKey('frontend_model');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsConfigurable()
+    {
+        return $this->getDataByKey('is_configurable');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsFilterable()
+    {
+        return $this->getDataByKey('is_filterable');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsFilterableInSearch()
+    {
+        return $this->getDataByKey('is_filterable_in_search');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsRequired()
+    {
+        return $this->getDataByKey('is_required');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsSearchable()
+    {
+        return $this->getDataByKey('is_searchable');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsUnique()
+    {
+        return $this->getDataByKey('is_unique');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsUserDefined()
+    {
+        return $this->getDataByKey('is_user_defined');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsVisible()
+    {
+        return $this->getDataByKey('is_visible');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsVisibleInAdvancedSearch()
+    {
+        return $this->getDataByKey('is_visible_in_advanced_search');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSourceModel()
+    {
+        return $this->getDataByKey('source_model');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStoreLabel()
+    {
+        return $this->getDataByKey('store_label');
+    }
+    /**
+     * @return null|string
+     */
+    public function getUsedForSortBy()
+    {
+        return $this->getDataByKey('used_for_sort_by');
+    }
+    /**
+     * @return null|array
+     */
+    public function getValidateRules()
+    {
+        return $this->getDataByKey('validate_rules');
     }
 }

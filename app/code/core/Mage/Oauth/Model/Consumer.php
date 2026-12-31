@@ -6,21 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Oauth
  */
-
 /**
  * Application model
  *
  * @package    Mage_Oauth
  *
  * @method Mage_Oauth_Model_Resource_Consumer            _getResource()
- * @method string                                        getCallbackUrl()
  * @method Mage_Oauth_Model_Resource_Consumer_Collection getCollection()
- * @method string                                        getKey()
- * @method string                                        getName()
- * @method string                                        getRejectedCallbackUrl()
  * @method Mage_Oauth_Model_Resource_Consumer            getResource()
  * @method Mage_Oauth_Model_Resource_Consumer_Collection getResourceCollection()
- * @method string                                        getSecret()
  * @method $this                                         setCallbackUrl(string $url)
  * @method $this                                         setKey(string $key)
  * @method $this                                         setName(string $name)
@@ -87,5 +81,40 @@ class Mage_Oauth_Model_Consumer extends Mage_Core_Model_Abstract
         }
 
         return true;
+    }
+    /**
+     * @return null|string
+     */
+    public function getCallbackUrl()
+    {
+        return $this->getDataByKey('callback_url');
+    }
+    /**
+     * @return null|string
+     */
+    public function getKey()
+    {
+        return $this->getDataByKey('key');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRejectedCallbackUrl()
+    {
+        return $this->getDataByKey('rejected_callback_url');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSecret()
+    {
+        return $this->getDataByKey('secret');
     }
 }

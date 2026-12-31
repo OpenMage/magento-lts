@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Api2
  */
-
 /**
  * API2 Global ACL Role model
  *
@@ -16,7 +15,6 @@
  * @method Mage_Api2_Model_Resource_Acl_Global_Role_Collection getCollection()
  * @method Mage_Api2_Model_Resource_Acl_Global_Role            getResource()
  * @method Mage_Api2_Model_Resource_Acl_Global_Role_Collection getResourceCollection()
- * @method string                                              getRoleName()
  * @method $this                                               setRoleName() setRoleName(string $roleName)
  */
 class Mage_Api2_Model_Acl_Global_Role extends Mage_Core_Model_Abstract
@@ -163,5 +161,12 @@ class Mage_Api2_Model_Acl_Global_Role extends Mage_Core_Model_Abstract
         }
 
         return $roleNodeName;
+    }
+    /**
+     * @return null|string
+     */
+    public function getRoleName()
+    {
+        return $this->getDataByKey('role_name');
     }
 }

@@ -6,18 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Bundle
  */
-
 /**
  * Bundle Product Price Index
  *
  * @package    Mage_Bundle
  *
  * @method Mage_Bundle_Model_Resource_Price_Index _getResource()
- * @method int                                    getCustomerGroupId()
- * @method float                                  getMaxPrice()
- * @method float                                  getMinPrice()
  * @method Mage_Bundle_Model_Resource_Price_Index getResource()
- * @method int                                    getWebsiteId()
  * @method $this                                  setCustomerGroupId(int $value)
  * @method $this                                  setEntityId(int $value)
  * @method $this                                  setMaxPrice(float $value)
@@ -121,5 +116,33 @@ class Mage_Bundle_Model_Price_Index extends Mage_Core_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerGroupId()
+    {
+        return $this->getDataByKey('customer_group_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getMaxPrice()
+    {
+        return $this->getDataByKey('max_price');
+    }
+    /**
+     * @return null|float
+     */
+    public function getMinPrice()
+    {
+        return $this->getDataByKey('min_price');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

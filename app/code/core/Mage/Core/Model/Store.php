@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Store model
  *
@@ -14,14 +13,8 @@
  *
  * @method Mage_Core_Model_Resource_Store            _getResource()
  * @method Mage_Core_Model_Resource_Store_Collection getCollection()
- * @method string                                    getHomeUrl()
- * @method string                                    getLanguageCode()
- * @method string                                    getLocaleCode()
  * @method Mage_Core_Model_Resource_Store            getResource()
  * @method Mage_Core_Model_Resource_Store_Collection getResourceCollection()
- * @method string                                    getRootCategoryPath()
- * @method int                                       getSortOrder()
- * @method int                                       getStoreId()
  * @method $this                                     setCode(string $value)
  * @method $this                                     setGroupId(int $value)
  * @method $this                                     setHomeUrl(string $value)
@@ -1356,5 +1349,47 @@ class Mage_Core_Model_Store extends Mage_Core_Model_Abstract
         }
 
         return $this->_frontendName;
+    }
+    /**
+     * @return null|string
+     */
+    public function getHomeUrl()
+    {
+        return $this->getDataByKey('home_url');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLanguageCode()
+    {
+        return $this->getDataByKey('language_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLocaleCode()
+    {
+        return $this->getDataByKey('locale_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRootCategoryPath()
+    {
+        return $this->getDataByKey('root_category_path');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

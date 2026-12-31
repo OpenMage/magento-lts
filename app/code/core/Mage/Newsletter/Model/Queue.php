@@ -16,18 +16,8 @@ use Symfony\Component\Validator\Constraints\Email;
  *
  * @method Mage_Newsletter_Model_Resource_Queue            _getResource()
  * @method Mage_Newsletter_Model_Resource_Queue_Collection getCollection()
- * @method string                                          getNewsletterSenderEmail()
- * @method string                                          getNewsletterSenderName()
- * @method string                                          getNewsletterStyles()
- * @method string                                          getNewsletterSubject()
- * @method string                                          getNewsletterText()
- * @method int                                             getNewsletterType()
- * @method string                                          getQueueFinishAt()
- * @method string                                          getQueueStartAt()
- * @method int                                             getQueueStatus()
  * @method Mage_Newsletter_Model_Resource_Queue            getResource()
  * @method Mage_Newsletter_Model_Resource_Queue_Collection getResourceCollection()
- * @method int                                             getTemplateId()
  * @method $this                                           setNewsletterSenderEmail(string $value)
  * @method $this                                           setNewsletterSenderName(string $value)
  * @method $this                                           setNewsletterStyles(string $value)
@@ -385,5 +375,75 @@ class Mage_Newsletter_Model_Queue extends Mage_Core_Model_Template
     public function getType()
     {
         return $this->getNewsletterType();
+    }
+    /**
+     * @return null|string
+     */
+    public function getNewsletterSenderEmail()
+    {
+        return $this->getDataByKey('newsletter_sender_email');
+    }
+    /**
+     * @return null|string
+     */
+    public function getNewsletterSenderName()
+    {
+        return $this->getDataByKey('newsletter_sender_name');
+    }
+    /**
+     * @return null|string
+     */
+    public function getNewsletterStyles()
+    {
+        return $this->getDataByKey('newsletter_styles');
+    }
+    /**
+     * @return null|string
+     */
+    public function getNewsletterSubject()
+    {
+        return $this->getDataByKey('newsletter_subject');
+    }
+    /**
+     * @return null|string
+     */
+    public function getNewsletterText()
+    {
+        return $this->getDataByKey('newsletter_text');
+    }
+    /**
+     * @return null|int
+     */
+    public function getNewsletterType()
+    {
+        return $this->getDataByKey('newsletter_type');
+    }
+    /**
+     * @return null|string
+     */
+    public function getQueueFinishAt()
+    {
+        return $this->getDataByKey('queue_finish_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getQueueStartAt()
+    {
+        return $this->getDataByKey('queue_start_at');
+    }
+    /**
+     * @return null|int
+     */
+    public function getQueueStatus()
+    {
+        return $this->getDataByKey('queue_status');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTemplateId()
+    {
+        return $this->getDataByKey('template_id');
     }
 }

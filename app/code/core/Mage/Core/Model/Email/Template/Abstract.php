@@ -8,17 +8,13 @@ use Pelago\Emogrifier\CssInliner;
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Template model
  *
  * @package    Mage_Core
  *
- * @method string getInlineCssFile()
- * @method string getTemplateStyles()
- * @method string getTemplateText()
- * @method $this  setTemplateText(string $value)
- * @method $this  setTemplateType(int $type)
+ * @method $this setTemplateText(string $value)
+ * @method $this setTemplateType(int $type)
  */
 abstract class Mage_Core_Model_Email_Template_Abstract extends Mage_Core_Model_Template
 {
@@ -289,5 +285,26 @@ abstract class Mage_Core_Model_Email_Template_Abstract extends Mage_Core_Model_T
         // Load the CSS that is included in the <!--@styles @--> comment or is added via Transactional Emails in admin
         $styleTagContent .= $this->getTemplateStyles();
         return sprintf($styleTagWrapper, $styleTagContent);
+    }
+    /**
+     * @return null|string
+     */
+    public function getInlineCssFile()
+    {
+        return $this->getDataByKey('inline_css_file');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTemplateStyles()
+    {
+        return $this->getDataByKey('template_styles');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTemplateText()
+    {
+        return $this->getDataByKey('template_text');
     }
 }

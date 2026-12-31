@@ -6,46 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Order_Invoice_Item            _getResource()
- * @method string                                                  getAdditionalData()
- * @method float                                                   getBaseCost()
- * @method float                                                   getBaseDiscountAmount()
- * @method float                                                   getBaseHiddenTaxAmount()
- * @method float                                                   getBasePrice()
- * @method float                                                   getBasePriceInclTax()
- * @method float                                                   getBaseRowTotal()
- * @method float                                                   getBaseRowTotalInclTax()
- * @method float                                                   getBaseTaxAmount()
- * @method float                                                   getBaseWeeeTaxAppliedAmount()
- * @method float                                                   getBaseWeeeTaxAppliedRowAmount()
- * @method float                                                   getBaseWeeeTaxDisposition()
- * @method float                                                   getBaseWeeeTaxRowDisposition()
  * @method Mage_Sales_Model_Resource_Order_Invoice_Item_Collection getCollection()
- * @method string                                                  getDescription()
- * @method float                                                   getDiscountAmount()
- * @method float                                                   getHiddenTaxAmount()
- * @method string                                                  getName()
- * @method int                                                     getOrderItemId()
- * @method int                                                     getParentId()
- * @method float                                                   getPrice()
- * @method float                                                   getPriceInclTax()
- * @method int                                                     getProductId()
- * @method float                                                   getQty()
  * @method Mage_Sales_Model_Resource_Order_Invoice_Item            getResource()
  * @method Mage_Sales_Model_Resource_Order_Invoice_Item_Collection getResourceCollection()
- * @method float                                                   getRowTotal()
- * @method float                                                   getRowTotalInclTax()
- * @method string                                                  getSku()
- * @method float                                                   getTaxAmount()
- * @method string                                                  getWeeeTaxApplied()
- * @method float                                                   getWeeeTaxAppliedAmount()
- * @method float                                                   getWeeeTaxAppliedRowAmount()
- * @method float                                                   getWeeeTaxDisposition()
- * @method float                                                   getWeeeTaxRowDisposition()
  * @method $this                                                   setAdditionalData(string $value)
  * @method $this                                                   setBaseCost(float $value)
  * @method $this                                                   setBaseDiscountAmount(float $value)
@@ -316,5 +283,229 @@ class Mage_Sales_Model_Order_Invoice_Item extends Mage_Core_Model_Abstract
 
         parent::_afterSave();
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAdditionalData()
+    {
+        return $this->getDataByKey('additional_data');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseCost()
+    {
+        return $this->getDataByKey('base_cost');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseDiscountAmount()
+    {
+        return $this->getDataByKey('base_discount_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseHiddenTaxAmount()
+    {
+        return $this->getDataByKey('base_hidden_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBasePrice()
+    {
+        return $this->getDataByKey('base_price');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBasePriceInclTax()
+    {
+        return $this->getDataByKey('base_price_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseRowTotal()
+    {
+        return $this->getDataByKey('base_row_total');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseRowTotalInclTax()
+    {
+        return $this->getDataByKey('base_row_total_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseTaxAmount()
+    {
+        return $this->getDataByKey('base_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseWeeeTaxAppliedAmount()
+    {
+        return $this->getDataByKey('base_weee_tax_applied_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseWeeeTaxAppliedRowAmount()
+    {
+        return $this->getDataByKey('base_weee_tax_applied_row_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseWeeeTaxDisposition()
+    {
+        return $this->getDataByKey('base_weee_tax_disposition');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseWeeeTaxRowDisposition()
+    {
+        return $this->getDataByKey('base_weee_tax_row_disposition');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountAmount()
+    {
+        return $this->getDataByKey('discount_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getHiddenTaxAmount()
+    {
+        return $this->getDataByKey('hidden_tax_amount');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOrderItemId()
+    {
+        return $this->getDataByKey('order_item_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentId()
+    {
+        return $this->getDataByKey('parent_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPrice()
+    {
+        return $this->getDataByKey('price');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPriceInclTax()
+    {
+        return $this->getDataByKey('price_incl_tax');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQty()
+    {
+        return $this->getDataByKey('qty');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowTotal()
+    {
+        return $this->getDataByKey('row_total');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowTotalInclTax()
+    {
+        return $this->getDataByKey('row_total_incl_tax');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSku()
+    {
+        return $this->getDataByKey('sku');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxAmount()
+    {
+        return $this->getDataByKey('tax_amount');
+    }
+    /**
+     * @return null|string
+     */
+    public function getWeeeTaxApplied()
+    {
+        return $this->getDataByKey('weee_tax_applied');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeeeTaxAppliedAmount()
+    {
+        return $this->getDataByKey('weee_tax_applied_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeeeTaxAppliedRowAmount()
+    {
+        return $this->getDataByKey('weee_tax_applied_row_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeeeTaxDisposition()
+    {
+        return $this->getDataByKey('weee_tax_disposition');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeeeTaxRowDisposition()
+    {
+        return $this->getDataByKey('weee_tax_row_disposition');
     }
 }

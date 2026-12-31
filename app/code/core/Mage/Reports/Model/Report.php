@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Reports
  */
-
 /**
  * Class Mage_Reports_Model_Report
  *
  * @package    Mage_Reports
  *
- * @method int   getPageSize()
- * @method array getStoreIds()
  * @method $this setDateRange(string $dateFrom, string $dateTo)
  * @method $this setPageSize(int $value)
  * @method $this setStoreIds( $value)
@@ -62,5 +59,19 @@ class Mage_Reports_Model_Report extends Mage_Core_Model_Abstract
             ->setDateRange($dateFrom, $dateTo)
             ->setPageSize($this->getPageSize())
             ->setStoreIds($this->getStoreIds());
+    }
+    /**
+     * @return null|int
+     */
+    public function getPageSize()
+    {
+        return $this->getDataByKey('page_size');
+    }
+    /**
+     * @return null|array
+     */
+    public function getStoreIds()
+    {
+        return $this->getDataByKey('store_ids');
     }
 }

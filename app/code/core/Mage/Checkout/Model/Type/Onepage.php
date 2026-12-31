@@ -231,7 +231,7 @@ class Mage_Checkout_Model_Type_Onepage
             ];
         }
 
-        if ($method !== (string) $quote->getData('checkout_method')) {
+        if ($method !== (string) $quote->getDataByKey('checkout_method')) {
             $quote->setPasswordHash(null);
             $this->getCheckout()->setStepData('billing', 'complete', false);
             $this->forgetBillingCheckoutMethod();

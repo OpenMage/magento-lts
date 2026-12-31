@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Customer
  */
-
 /**
  * Customer address model
  *
@@ -14,8 +13,6 @@
  *
  * @method Mage_Customer_Model_Resource_Customer            _getResource()
  * @method Mage_Customer_Model_Resource_Customer_Collection getCollection()
- * @method string                                           getEmail()
- * @method int                                              getPostIndex()
  * @method Mage_Customer_Model_Resource_Customer            getResource()
  * @method Mage_Customer_Model_Resource_Customer_Collection getResourceCollection()
  * @method bool                                             hasEmail()
@@ -172,5 +169,19 @@ class Mage_Customer_Model_Address extends Mage_Customer_Model_Address_Abstract
     {
         $this->setData('region_id', (int) $regionId);
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getEmail()
+    {
+        return $this->getDataByKey('email');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPostIndex()
+    {
+        return $this->getDataByKey('post_index');
     }
 }

@@ -6,20 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog Product Flat Indexer Model
  *
  * @package    Mage_Catalog
  *
  * @method Mage_Catalog_Model_Resource_Product_Flat_Indexer _getResource()
- * @method int                                              getAttributeSetId()
- * @method int                                              getEntityTypeId()
- * @method int                                              getHasOptions()
- * @method int                                              getRequiredOptions()
  * @method Mage_Catalog_Model_Resource_Product_Flat_Indexer getResource()
- * @method string                                           getSku()
- * @method string                                           getTypeId()
  * @method $this                                            setAttributeSetId(int $value)
  * @method $this                                            setEntityTypeId(int $value)
  * @method $this                                            setHasOptions(int $value)
@@ -284,5 +277,47 @@ class Mage_Catalog_Model_Product_Flat_Indexer extends Mage_Core_Model_Abstract
     public function getAttributeCodes()
     {
         return $this->_getResource()->getAttributeCodes();
+    }
+    /**
+     * @return null|int
+     */
+    public function getAttributeSetId()
+    {
+        return $this->getDataByKey('attribute_set_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getEntityTypeId()
+    {
+        return $this->getDataByKey('entity_type_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getHasOptions()
+    {
+        return $this->getDataByKey('has_options');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRequiredOptions()
+    {
+        return $this->getDataByKey('required_options');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSku()
+    {
+        return $this->getDataByKey('sku');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTypeId()
+    {
+        return $this->getDataByKey('type_id');
     }
 }

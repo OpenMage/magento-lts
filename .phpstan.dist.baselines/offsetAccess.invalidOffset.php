@@ -2,6 +2,11 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Admin/Model/Resource/Rules/Collection.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Price/Group/Abstract.php',
@@ -37,6 +42,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Form/Address.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Sidebar/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 6,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Shipment/Packaging.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 6,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Shipment/Packaging.php',
@@ -52,7 +67,22 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Store/Tree.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Tax/Rate/Title.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Customer/Show/Customer.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Source/Allregion.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Source/Allregion.php',
 ];
@@ -65,6 +95,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Store.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/CreditmemoController.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
@@ -83,6 +118,11 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Tax/RateController.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Tax/RateController.php',
 ];
@@ -90,6 +130,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type array|string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api/Model/Wsdl/Config.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Acl/Filter/Attribute/ResourcePermission.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Acl/Global/Rule/ResourcePermission.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type string|null.',
@@ -102,6 +152,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Renderer/Xml/Writer.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Adminhtml/Sales/Order/Items/Renderer.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Adminhtml/Sales/Order/Items/Renderer.php',
@@ -110,6 +165,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Sales/Order/Items/Renderer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
@@ -122,6 +187,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Price/Index.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
@@ -130,6 +200,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Resource/Price/Index.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Sales/Order/Pdf/Items/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
@@ -188,7 +263,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type string|null.',
-    'count' => 3,
+    'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Convert/Adapter/Product.php',
 ];
 $ignoreErrors[] = [
@@ -222,6 +297,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option/Type/Default.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option/Type/File.php',
@@ -230,6 +315,21 @@ $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|string|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable/AttributeEditor.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable/Price.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
@@ -247,8 +347,18 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Flat.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Indexer/Product.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|Mage_Eav_Model_Entity_Attribute_Interface|string.',
     'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Collection.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Collection.php',
 ];
 $ignoreErrors[] = [
@@ -292,6 +402,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Block/Adminhtml/Form/Field/Customergroup.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Observer.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Stock.php',
@@ -310,6 +425,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Rule.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Block/Term.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
@@ -348,7 +468,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
-    'count' => 3,
+    'count' => 5,
     'path' => __DIR__ . '/../app/code/core/Mage/ConfigurableSwatches/Helper/Mediafallback.php',
 ];
 $ignoreErrors[] = [
@@ -363,7 +483,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|null.',
-    'count' => 5,
+    'count' => 9,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/App.php',
 ];
 $ignoreErrors[] = [
@@ -432,9 +552,19 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Helper/Data.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Address/Abstract.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|null.',
     'count' => 10,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Address/Config.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Convert/Adapter/Customer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
@@ -452,6 +582,21 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Session/Parser/Csv.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Directory/Block/Data.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Directory/Helper/Data.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Observer.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Observer.php',
@@ -467,6 +612,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Block/Adminhtml/Attribute/Edit/Options/Abstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Attribute/Data.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 19,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Config.php',
@@ -475,6 +625,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Config.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Convert/Parser/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|null.',
@@ -504,6 +659,11 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|null.',
     'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/GiftMessage/Block/Adminhtml/Sales/Order/View/Items.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Export/Entity/Abstract.php',
 ];
 $ignoreErrors[] = [
@@ -515,6 +675,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Export/Entity/Customer.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Export/Entity/Product.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|false.',
@@ -532,8 +697,18 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Export/Entity/Product.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Import/Entity/Customer.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Import/Entity/Customer.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Import/Entity/Customer.php',
 ];
 $ignoreErrors[] = [
@@ -553,13 +728,23 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type string|null.',
-    'count' => 2,
+    'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Import/Entity/Product.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Import/Entity/Product/Type/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Import/Entity/Product/Type/Configurable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Index/Model/Indexer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
@@ -608,7 +793,12 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|null.',
-    'count' => 2,
+    'count' => 5,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rating/Model/Resource/Rating.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rating/Model/Resource/Rating.php',
 ];
 $ignoreErrors[] = [
@@ -622,9 +812,19 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Resource/Review/Collection.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Resource/Review/Product/Collection.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Print/Shipment.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
@@ -637,12 +837,32 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Payment/Form/Billing/Agreement.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Possibly invalid array key type int|string|null.',
+    'rawMessage' => 'Possibly invalid array key type int|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Api2/Order.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Api2/Order.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Config.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Payment.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Payment/Transaction.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Payment/Transaction.php',
 ];
@@ -652,14 +872,39 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Status.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Item.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Item.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Recurring/Profile.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Quote/Item/Option/Collection.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Service/Order.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
@@ -672,9 +917,24 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Rule.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Possibly invalid array key type int|string|null.',
-    'count' => 5,
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Validator.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|string|null.',
+    'count' => 16,
+    'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Validator.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Block/Tracking/Popup.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Info.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
@@ -702,6 +962,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Calculation.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Observer.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Resource/Calculation/Rule/Collection.php',
@@ -715,6 +980,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Controller/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type int|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Resource/Item/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
@@ -745,6 +1015,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../lib/Mage/HTTP/Client/Socket.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 5,
+    'path' => __DIR__ . '/../lib/OpenMage/Console/Command/Index/AbstractIndexCommand.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type string|null.',

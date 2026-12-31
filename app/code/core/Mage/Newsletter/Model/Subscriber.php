@@ -6,26 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Newsletter
  */
-
 /**
  * Subscriber model
  *
  * @package    Mage_Newsletter
  *
  * @method Mage_Newsletter_Model_Resource_Subscriber            _getResource()
- * @method string                                               getChangeStatusAt()
- * @method string                                               getCheckCode()
  * @method Mage_Newsletter_Model_Resource_Subscriber_Collection getCollection()
- * @method int                                                  getCustomerId()
- * @method bool                                                 getImportMode()
- * @method string                                               getName()
  * @method Mage_Newsletter_Model_Resource_Subscriber            getResource()
  * @method Mage_Newsletter_Model_Resource_Subscriber_Collection getResourceCollection()
- * @method int                                                  getStoreId()
- * @method string                                               getSubscriberConfirmCode()
- * @method string                                               getSubscriberEmail()
- * @method int                                                  getSubscriberId()
- * @method int                                                  getSubscriberStatus()
  * @method bool                                                 hasCheckCode()
  * @method bool                                                 hasCustomerFirstname()
  * @method bool                                                 hasCustomerLastname()
@@ -633,5 +622,75 @@ class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
         }
 
         return $name;
+    }
+    /**
+     * @return null|string
+     */
+    public function getChangeStatusAt()
+    {
+        return $this->getDataByKey('change_status_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCheckCode()
+    {
+        return $this->getDataByKey('check_code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getImportMode()
+    {
+        return $this->getDataByKey('import_mode');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSubscriberConfirmCode()
+    {
+        return $this->getDataByKey('subscriber_confirm_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSubscriberEmail()
+    {
+        return $this->getDataByKey('subscriber_email');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSubscriberId()
+    {
+        return $this->getDataByKey('subscriber_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSubscriberStatus()
+    {
+        return $this->getDataByKey('subscriber_status');
     }
 }

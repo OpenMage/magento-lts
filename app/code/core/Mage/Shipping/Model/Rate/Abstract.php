@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Shipping
  */
-
 /**
  * Class Mage_Shipping_Model_Rate_Abstract
  *
  * @package    Mage_Shipping
- *
- * @method string getCarrier()
  */
 abstract class Mage_Shipping_Model_Rate_Abstract extends Mage_Core_Model_Abstract
 {
@@ -27,5 +24,12 @@ abstract class Mage_Shipping_Model_Rate_Abstract extends Mage_Core_Model_Abstrac
         self::$_instances[$code] ??= Mage::getModel('shipping/config')->getCarrierInstance($code);
 
         return self::$_instances[$code];
+    }
+    /**
+     * @return null|string
+     */
+    public function getCarrier()
+    {
+        return $this->getDataByKey('carrier');
     }
 }

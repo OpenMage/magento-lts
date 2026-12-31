@@ -6,18 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Abstract model class
  *
  * @package    Mage_Core
  *
- * @method string getCreatedAt()
- * @method string getUpdatedAt()
- * @method bool   hasErrors()
- * @method $this  setAttribute(Mage_Eav_Model_Entity_Attribute_Abstract $value)
- * @method $this  setCreatedAt(null|string $currentTime)
- * @method $this  setUpdatedAt(null|string $currentTime)
+ * @method bool  hasErrors()
+ * @method $this setAttribute(Mage_Eav_Model_Entity_Attribute_Abstract $value)
+ * @method $this setCreatedAt(null|string $currentTime)
+ * @method $this setUpdatedAt(null|string $currentTime)
  */
 abstract class Mage_Core_Model_Abstract extends Varien_Object
 {
@@ -674,5 +671,19 @@ abstract class Mage_Core_Model_Abstract extends Varien_Object
         /** @var Mage_Core_Helper_Clock $clock */
         $clock = Mage::helper('core/clock');
         return $clock;
+    }
+    /**
+     * @return null|string
+     */
+    public function getCreatedAt()
+    {
+        return $this->getDataByKey('created_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getUpdatedAt()
+    {
+        return $this->getDataByKey('updated_at');
     }
 }

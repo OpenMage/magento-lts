@@ -1916,7 +1916,7 @@ class Mage_Adminhtml_Block_Widget_Grid extends Mage_Adminhtml_Block_Widget
      */
     public function getRowUrl($row)
     {
-        $res = $this->getData('row_url');
+        $res = $this->getDataByKey('row_url');
         return $res ?: '#';
     }
 

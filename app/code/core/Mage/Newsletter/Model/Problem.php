@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Newsletter
  */
-
 /**
  * Newsletter problem model
  *
@@ -14,13 +13,8 @@
  *
  * @method Mage_Newsletter_Model_Resource_Problem            _getResource()
  * @method Mage_Newsletter_Model_Resource_Problem_Collection getCollection()
- * @method int                                               getCustomerId()
- * @method int                                               getProblemErrorCode()
- * @method string                                            getProblemErrorText()
- * @method int                                               getQueueId()
  * @method Mage_Newsletter_Model_Resource_Problem            getResource()
  * @method Mage_Newsletter_Model_Resource_Problem_Collection getResourceCollection()
- * @method int                                               getSubscriberId()
  * @method $this                                             setCustomerFirstName(string $value)
  * @method $this                                             setCustomerLastName(string $value)
  * @method $this                                             setCustomerName(string $value)
@@ -111,5 +105,40 @@ class Mage_Newsletter_Model_Problem extends Mage_Core_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProblemErrorCode()
+    {
+        return $this->getDataByKey('problem_error_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getProblemErrorText()
+    {
+        return $this->getDataByKey('problem_error_text');
+    }
+    /**
+     * @return null|int
+     */
+    public function getQueueId()
+    {
+        return $this->getDataByKey('queue_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSubscriberId()
+    {
+        return $this->getDataByKey('subscriber_id');
     }
 }

@@ -16,11 +16,8 @@ use Monolog\Level;
  *
  * @method Mage_Widget_Model_Resource_Widget_Instance            _getResource()
  * @method Mage_Widget_Model_Resource_Widget_Instance_Collection getCollection()
- * @method array                                                 getPageGroups()
  * @method Mage_Widget_Model_Resource_Widget_Instance            getResource()
  * @method Mage_Widget_Model_Resource_Widget_Instance_Collection getResourceCollection()
- * @method int                                                   getSortOrder()
- * @method string                                                getTitle()
  * @method $this                                                 setPageGroups(array $value)
  * @method $this                                                 setSortOrder(int $value)
  * @method $this                                                 setStoreIds(string $value)
@@ -1162,5 +1159,26 @@ class Mage_Widget_Model_Widget_Instance extends Mage_Core_Model_Abstract
         }
 
         return parent::_beforeDelete();
+    }
+    /**
+     * @return null|array
+     */
+    public function getPageGroups()
+    {
+        return $this->getDataByKey('page_groups');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
     }
 }

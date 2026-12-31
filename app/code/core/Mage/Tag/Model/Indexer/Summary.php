@@ -6,22 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Tag
  */
-
 /**
  * Tag Indexer Model
  *
  * @package    Mage_Tag
  *
  * @method Mage_Tag_Model_Resource_Indexer_Summary _getResource()
- * @method int                                     getBasePopularity()
- * @method int                                     getCustomers()
- * @method int                                     getHistoricalUses()
- * @method int                                     getPopularity()
- * @method int                                     getProducts()
  * @method Mage_Tag_Model_Resource_Indexer_Summary getResource()
- * @method int                                     getStoreId()
- * @method int                                     getTagId()
- * @method int                                     getUses()
  * @method $this                                   setBasePopularity(int $value)
  * @method $this                                   setCustomers(int $value)
  * @method $this                                   setHistoricalUses(int $value)
@@ -211,5 +202,61 @@ class Mage_Tag_Model_Indexer_Summary extends Mage_Index_Model_Indexer_Abstract
     protected function _processEvent(Mage_Index_Model_Event $event)
     {
         $this->callEventHandler($event);
+    }
+    /**
+     * @return null|int
+     */
+    public function getBasePopularity()
+    {
+        return $this->getDataByKey('base_popularity');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomers()
+    {
+        return $this->getDataByKey('customers');
+    }
+    /**
+     * @return null|int
+     */
+    public function getHistoricalUses()
+    {
+        return $this->getDataByKey('historical_uses');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPopularity()
+    {
+        return $this->getDataByKey('popularity');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProducts()
+    {
+        return $this->getDataByKey('products');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTagId()
+    {
+        return $this->getDataByKey('tag_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUses()
+    {
+        return $this->getDataByKey('uses');
     }
 }

@@ -357,9 +357,39 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Related.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Super/Config.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getJsObjectName() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Super/Config.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributeCode() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Super/Config/Grid.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getFrontend() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Super/Config/Grid.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Super/Config/Grid.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSource() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Super/Config/Grid.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSourceModel() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Super/Config/Grid.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getValue() on Mage_Adminhtml_Block_Widget_Grid_Column_Filter_Abstract|false.',
@@ -1302,6 +1332,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Admin/Observer.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method descend() on SimpleXMLElement|false|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Baseurl.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Catalog/Search/Separator.php',
@@ -1345,6 +1380,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setWebsite() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/Customer/Address/Street.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method descend() on SimpleXMLElement|false|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/File.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getOptions() on Mage_Core_Model_Config|null.',
@@ -1480,6 +1520,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setCanLoadExtJs() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Catalog/Product/SetController.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributeCode() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Catalog/ProductController.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Catalog/ProductController.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getId() on Mage_Core_Model_Website|false.',
@@ -2017,6 +2067,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getPosition() on Mage_Bundle_Model_Option|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getTitle() on Mage_Bundle_Model_Option|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
@@ -2192,6 +2247,31 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category/Indexer/Product.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAffectedCategoryIds() on Varien_Object|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category/Indexer/Product.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributesData() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category/Indexer/Product.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getIsChangedProductList() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category/Indexer/Product.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getProductIds() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category/Indexer/Product.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWebsiteIds() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category/Indexer/Product.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method asArray() on Mage_Core_Model_Config_Element|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Config.php',
@@ -2242,6 +2322,51 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method dataHasChangedFor() on Varien_Object|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAffectedCategoryIds() on Varien_Object|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getExcludeUrlRewrite() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Varien_Object|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getInitialSetupFlag() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getIsChangedCategories() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getIsChangedProductList() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getIsChangedWebsites() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getLevel() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getPageVarName() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Layer/Filter/Item.php',
@@ -2287,6 +2412,21 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Eav.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributesData() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Eav.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getProductIds() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Eav.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWebsiteIds() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Eav.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method isIndexable() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Eav.php',
@@ -2297,7 +2437,32 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Flat.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Flat.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method changeStatus() on Mage_Index_Model_Process|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Price.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributesData() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Price.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Price.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getProductIds() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Price.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWebsiteIds() on Varien_Object|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Price.php',
 ];
@@ -2427,7 +2592,22 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Abstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributeCode() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAttributeCode() on Mage_Eav_Model_Entity_Attribute_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getFrontend() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
 ];
@@ -2435,6 +2615,26 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSource() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSourceModel() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStoreLabel() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable/Price.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getDefaultStoreId() on Mage_Core_Model_Store_Group|false.',
@@ -2997,6 +3197,26 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Indexer/Stock.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributesData() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Indexer/Stock.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getPath() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Indexer/Stock.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getProductIds() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Indexer/Stock.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWebsiteIds() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Indexer/Stock.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getBackendType() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Action/Index/Refresh.php',
@@ -3160,6 +3380,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method hasMethodTitle() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Onepage/Payment/Methods.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStoreId() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Helper/Cart.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method addItem() on Mage_Sales_Model_Quote_Address|false.',
@@ -5287,6 +5512,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Billing/Agreement/View.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getProductType() on Mage_Sales_Model_Quote_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Items/Abstract.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setTemplate() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Items/Abstract.php',
@@ -5378,6 +5608,11 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getBillingAgreementTokenInfo() on Mage_Payment_Model_Method_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Billing/Agreement.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Customer_Model_Customer|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Billing/Agreement.php',
 ];
@@ -5652,6 +5887,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCode() on Mage_Directory_Model_Currency|string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getStoreIds() on Mage_Core_Model_Website|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote.php',
@@ -5703,6 +5943,11 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getIsVirtual() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Recurring/Profile.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getPayment() on Mage_Sales_Model_Quote|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Recurring/Profile.php',
 ];
@@ -5925,6 +6170,26 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setTitle() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Tag/Block/Product/Result.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributesData() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tag/Model/Indexer/Summary.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getProductIds() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tag/Model/Indexer/Summary.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTagId() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tag/Model/Indexer/Summary.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWebsiteIds() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tag/Model/Indexer/Summary.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getBackend() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
@@ -6692,6 +6957,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Block/Customer/Wishlist.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStoreId() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Helper/Data.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method asArray() on Mage_Core_Model_Config_Element|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Config.php',
@@ -7040,6 +7310,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getCache() on Mage_Core_Model_Config|null.',
     'count' => 6,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Core_Model_Website|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Sales/Model/ObserverTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getData() on array|Varien_Object.',

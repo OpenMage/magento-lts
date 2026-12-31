@@ -6,24 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Wishlist
  */
-
 /**
  * Wishlist item model
  *
  * @package    Mage_Wishlist
  *
  * @method Mage_Wishlist_Model_Resource_Item            _getResource()
- * @method string                                       getAddedAt()
  * @method Mage_Wishlist_Model_Resource_Item_Collection getCollection()
- * @method string                                       getDescription()
- * @method bool                                         getHasError()
- * @method string                                       getMessage()
- * @method int                                          getProductId()
- * @method float                                        getQty()
  * @method Mage_Wishlist_Model_Resource_Item            getResource()
  * @method Mage_Wishlist_Model_Resource_Item_Collection getResourceCollection()
- * @method int                                          getStoreId()
- * @method int                                          getWishlistId()
  * @method $this                                        setAddedAt(string $value)
  * @method $this                                        setDescription(string $value)
  * @method $this                                        setProduct(Mage_Catalog_Model_Product $value)
@@ -726,5 +717,61 @@ class Mage_Wishlist_Model_Item extends Mage_Core_Model_Abstract implements Mage_
 
         $this->setOptions($options->getOptionsByItem($this));
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAddedAt()
+    {
+        return $this->getDataByKey('added_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getHasError()
+    {
+        return $this->getDataByKey('has_error');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMessage()
+    {
+        return $this->getDataByKey('message');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQty()
+    {
+        return $this->getDataByKey('qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWishlistId()
+    {
+        return $this->getDataByKey('wishlist_id');
     }
 }

@@ -6,16 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Persistent
  */
-
 /**
  * Persistent Session Model
  *
  * @package    Mage_Persistent
  *
  * @method Mage_Persistent_Model_Resource_Session _getResource()
- * @method int                                    getCustomerId()
- * @method string                                 getInfo()
- * @method string                                 getKey()
  * @method Mage_Persistent_Model_Resource_Session getResource()
  * @method $this                                  setCustomerId(int $value)
  * @method $this                                  setInfo(string $value)
@@ -241,5 +237,26 @@ class Mage_Persistent_Model_Session extends Mage_Core_Model_Abstract
     {
         $this->setUpdatedAt(gmdate(Varien_Date::DATETIME_PHP_FORMAT));
         return parent::save();
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getInfo()
+    {
+        return $this->getDataByKey('info');
+    }
+    /**
+     * @return null|string
+     */
+    public function getKey()
+    {
+        return $this->getDataByKey('key');
     }
 }

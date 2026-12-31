@@ -6,21 +6,14 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogSearch
  */
-
 /**
  * Catalog advanced search model
  *
  * @package    Mage_CatalogSearch
  *
- * @method int                                                   getAttributeSetId()
  * @method Mage_CatalogSearch_Model_Resource_Advanced_Collection getCollection()
- * @method int                                                   getEntityTypeId()
- * @method int                                                   getHasOptions()
- * @method int                                                   getRequiredOptions()
  * @method Mage_CatalogSearch_Model_Resource_Advanced            getResource()
  * @method Mage_CatalogSearch_Model_Resource_Advanced_Collection getResourceCollection()
- * @method string                                                getSku()
- * @method string                                                getTypeId()
  * @method $this                                                 setAttributeSetId(int $value)
  * @method $this                                                 setEntityTypeId(int $value)
  * @method $this                                                 setHasOptions(int $value)
@@ -340,5 +333,47 @@ class Mage_CatalogSearch_Model_Advanced extends Mage_Core_Model_Abstract
             ]);
 
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getAttributeSetId()
+    {
+        return $this->getDataByKey('attribute_set_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getEntityTypeId()
+    {
+        return $this->getDataByKey('entity_type_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getHasOptions()
+    {
+        return $this->getDataByKey('has_options');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRequiredOptions()
+    {
+        return $this->getDataByKey('required_options');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSku()
+    {
+        return $this->getDataByKey('sku');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTypeId()
+    {
+        return $this->getDataByKey('type_id');
     }
 }

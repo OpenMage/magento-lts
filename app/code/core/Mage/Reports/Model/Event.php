@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Reports
  */
-
 /**
  * Events model
  *
@@ -14,14 +13,8 @@
  *
  * @method Mage_Reports_Model_Resource_Event            _getResource()
  * @method Mage_Reports_Model_Resource_Event_Collection getCollection()
- * @method int                                          getEventTypeId()
- * @method string                                       getLoggedAt()
- * @method int                                          getObjectId()
  * @method Mage_Reports_Model_Resource_Event            getResource()
  * @method Mage_Reports_Model_Resource_Event_Collection getResourceCollection()
- * @method int                                          getStoreId()
- * @method int                                          getSubjectId()
- * @method int                                          getSubtype()
  * @method $this                                        setEventTypeId(int $value)
  * @method $this                                        setLoggedAt(string $value)
  * @method $this                                        setObjectId(int $value)
@@ -95,5 +88,47 @@ class Mage_Reports_Model_Event extends Mage_Core_Model_Abstract
     {
         $this->getResource()->clean($this);
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getEventTypeId()
+    {
+        return $this->getDataByKey('event_type_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLoggedAt()
+    {
+        return $this->getDataByKey('logged_at');
+    }
+    /**
+     * @return null|int
+     */
+    public function getObjectId()
+    {
+        return $this->getDataByKey('object_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSubjectId()
+    {
+        return $this->getDataByKey('subject_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSubtype()
+    {
+        return $this->getDataByKey('subtype');
     }
 }

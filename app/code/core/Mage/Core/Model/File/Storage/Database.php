@@ -6,14 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * File storage database model class
  *
  * @package    Mage_Core
  *
  * @method Mage_Core_Model_Resource_File_Storage_Database _getResource()
- * @method string                                         getConnectionName()
  * @method Mage_Core_Model_Resource_File_Storage_Database getResource()
  * @method $this                                          setDirectoryId(int $value)
  */
@@ -324,5 +322,12 @@ class Mage_Core_Model_File_Storage_Database extends Mage_Core_Model_File_Storage
         $this->_getResource()->deleteFile($filename, $directory);
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getConnectionName()
+    {
+        return $this->getDataByKey('connection_name');
     }
 }

@@ -6,20 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogIndex
  */
-
 /**
  * Index data retriever factory
  *
  * @package    Mage_CatalogIndex
  *
  * @method Mage_CatalogIndex_Model_Resource_Retreiver _getResource()
- * @method int                                        getAttributeSetId()
- * @method int                                        getEntityTypeId()
- * @method int                                        getHasOptions()
- * @method int                                        getRequiredOptions()
  * @method Mage_CatalogIndex_Model_Resource_Retreiver getResource()
- * @method string                                     getSku()
- * @method string                                     getTypeId()
  * @method $this                                      setAttributeSetId(int $value)
  * @method $this                                      setEntityTypeId(int $value)
  * @method $this                                      setHasOptions(int $value)
@@ -111,5 +104,47 @@ class Mage_CatalogIndex_Model_Retreiver extends Mage_Core_Model_Abstract
         }
 
         return $result;
+    }
+    /**
+     * @return null|int
+     */
+    public function getAttributeSetId()
+    {
+        return $this->getDataByKey('attribute_set_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getEntityTypeId()
+    {
+        return $this->getDataByKey('entity_type_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getHasOptions()
+    {
+        return $this->getDataByKey('has_options');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRequiredOptions()
+    {
+        return $this->getDataByKey('required_options');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSku()
+    {
+        return $this->getDataByKey('sku');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTypeId()
+    {
+        return $this->getDataByKey('type_id');
     }
 }

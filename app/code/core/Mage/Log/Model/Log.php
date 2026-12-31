@@ -8,19 +8,13 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Log
  */
-
 /**
  * Log Model
  *
  * @package    Mage_Log
  *
  * @method Mage_Log_Model_Resource_Log _getResource()
- * @method string                      getFirstVisitAt()
- * @method int                         getLastUrlId()
- * @method string                      getLastVisitAt()
  * @method Mage_Log_Model_Resource_Log getResource()
- * @method string                      getSessionId()
- * @method int                         getStoreId()
  * @method $this                       setFirstVisitAt(string $value)
  * @method $this                       setLastUrlId(int $value)
  * @method $this                       setLastVisitAt(string $value)
@@ -56,5 +50,40 @@ class Mage_Log_Model_Log extends Mage_Core_Model_Abstract
     {
         $this->getResource()->clean($this);
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getFirstVisitAt()
+    {
+        return $this->getDataByKey('first_visit_at');
+    }
+    /**
+     * @return null|int
+     */
+    public function getLastUrlId()
+    {
+        return $this->getDataByKey('last_url_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLastVisitAt()
+    {
+        return $this->getDataByKey('last_visit_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSessionId()
+    {
+        return $this->getDataByKey('session_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

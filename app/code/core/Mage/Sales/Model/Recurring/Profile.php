@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Sales implementation of recurring payment profiles
  * Implements saving and manageing profiles
@@ -14,36 +13,18 @@
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Recurring_Profile            _getResource()
- * @method string                                                 getAdditionalInfo()
- * @method int                                                    getBillFailedLater()
- * @method string                                                 getBillingAddressInfo()
  * @method float                                                  getBillingAmount()
  * @method Mage_Sales_Model_Resource_Recurring_Profile_Collection getCollection()
  * @method string                                                 getCurrencyCode()
- * @method int                                                    getCustomerId()
- * @method float                                                  getInitAmount()
- * @method int                                                    getInitMayFail()
  * @method string                                                 getInternalReferenceId()
  * @method string                                                 getMethodCode()
- * @method string                                                 getOrderInfo()
- * @method string                                                 getOrderItemInfo()
  * @method int                                                    getPeriodFrequency()
- * @method int                                                    getPeriodMaxCycles()
  * @method string                                                 getPeriodUnit()
- * @method string                                                 getProfileVendorInfo()
- * @method Mage_Sales_Model_Quote                                 getQuote()
- * @method string                                                 getReferenceId()
  * @method Mage_Sales_Model_Resource_Recurring_Profile            getResource()
  * @method Mage_Sales_Model_Resource_Recurring_Profile_Collection getResourceCollection()
  * @method string                                                 getScheduleDescription()
- * @method string                                                 getShippingAddressInfo()
- * @method float                                                  getShippingAmount()
  * @method string                                                 getStartDatetime()
- * @method string                                                 getState()
  * @method int                                                    getStoreId()
- * @method string                                                 getSubscriberName()
- * @method int                                                    getSuspensionThreshold()
- * @method float                                                  getTaxAmount()
  * @method float                                                  getTrialBillingAmount()
  * @method int                                                    getTrialPeriodFrequency()
  * @method int                                                    getTrialPeriodMaxCycles()
@@ -773,5 +754,131 @@ class Mage_Sales_Model_Recurring_Profile extends Mage_Payment_Model_Recurring_Pr
                 $this->_cleanupArray($array[$key]);
             }
         }
+    }
+    /**
+     * @return null|string
+     */
+    public function getAdditionalInfo()
+    {
+        return $this->getDataByKey('additional_info');
+    }
+    /**
+     * @return null|int
+     */
+    public function getBillFailedLater()
+    {
+        return $this->getDataByKey('bill_failed_later');
+    }
+    /**
+     * @return null|string
+     */
+    public function getBillingAddressInfo()
+    {
+        return $this->getDataByKey('billing_address_info');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getInitAmount()
+    {
+        return $this->getDataByKey('init_amount');
+    }
+    /**
+     * @return null|int
+     */
+    public function getInitMayFail()
+    {
+        return $this->getDataByKey('init_may_fail');
+    }
+    /**
+     * @return null|string
+     */
+    public function getOrderInfo()
+    {
+        return $this->getDataByKey('order_info');
+    }
+    /**
+     * @return null|string
+     */
+    public function getOrderItemInfo()
+    {
+        return $this->getDataByKey('order_item_info');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPeriodMaxCycles()
+    {
+        return $this->getDataByKey('period_max_cycles');
+    }
+    /**
+     * @return null|string
+     */
+    public function getProfileVendorInfo()
+    {
+        return $this->getDataByKey('profile_vendor_info');
+    }
+    /**
+     * @return null|Mage_Sales_Model_Quote
+     */
+    public function getQuote()
+    {
+        return $this->getDataByKey('quote');
+    }
+    /**
+     * @return null|string
+     */
+    public function getReferenceId()
+    {
+        return $this->getDataByKey('reference_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getShippingAddressInfo()
+    {
+        return $this->getDataByKey('shipping_address_info');
+    }
+    /**
+     * @return null|float
+     */
+    public function getShippingAmount()
+    {
+        return $this->getDataByKey('shipping_amount');
+    }
+    /**
+     * @return null|string
+     */
+    public function getState()
+    {
+        return $this->getDataByKey('state');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSubscriberName()
+    {
+        return $this->getDataByKey('subscriber_name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSuspensionThreshold()
+    {
+        return $this->getDataByKey('suspension_threshold');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxAmount()
+    {
+        return $this->getDataByKey('tax_amount');
     }
 }

@@ -8,7 +8,6 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Api
  */
-
 /**
  * Role item model
  *
@@ -16,14 +15,8 @@ declare(strict_types=1);
  *
  * @method Mage_Api_Model_Resource_Role            _getResource()
  * @method Mage_Api_Model_Resource_Role_Collection getCollection()
- * @method int                                     getParentId()
  * @method Mage_Api_Model_Resource_Role            getResource()
  * @method Mage_Api_Model_Resource_Role_Collection getResourceCollection()
- * @method string                                  getRoleName()
- * @method string                                  getRoleType()
- * @method int                                     getSortOrder()
- * @method int                                     getTreeLevel()
- * @method int                                     getUserId()
  * @method $this                                   setCreated(string $value)
  * @method $this                                   setModified(string $value)
  * @method $this                                   setParentId(int $value)
@@ -41,5 +34,47 @@ class Mage_Api_Model_Role extends Mage_Core_Model_Abstract
     protected function _construct()
     {
         $this->_init('api/role');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentId()
+    {
+        return $this->getDataByKey('parent_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRoleName()
+    {
+        return $this->getDataByKey('role_name');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRoleType()
+    {
+        return $this->getDataByKey('role_type');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTreeLevel()
+    {
+        return $this->getDataByKey('tree_level');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUserId()
+    {
+        return $this->getDataByKey('user_id');
     }
 }

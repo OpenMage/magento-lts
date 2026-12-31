@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Quote model
  *
@@ -20,67 +19,9 @@
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Quote            _getResource()
- * @method array|string                               getAppliedRuleIds()
- * @method string                                     getBaseCurrencyCode()
- * @method float                                      getBaseGrandTotal()
- * @method float                                      getBaseSubtotal()
- * @method float                                      getBaseSubtotalWithDiscount()
- * @method float                                      getBaseToGlobalRate()
- * @method float                                      getBaseToQuoteRate()
- * @method bool                                       getCanApplyMsrp()
- * @method bool                                       getChangedFlag()
  * @method Mage_Sales_Model_Resource_Quote_Collection getCollection()
- * @method string                                     getConvertedAt()
- * @method string                                     getCustomerDob()
- * @method string                                     getCustomerEmail()
- * @method string                                     getCustomerFirstname()
- * @method string                                     getCustomerGender()
- * @method null|int                                   getCustomerId()
- * @method int                                        getCustomerIsGuest()
- * @method string                                     getCustomerLastname()
- * @method string                                     getCustomerMiddlename()
- * @method string                                     getCustomerNote()
- * @method int                                        getCustomerNoteNotify()
- * @method string                                     getCustomerPrefix()
- * @method string                                     getCustomerSuffix()
- * @method string                                     getCustomerTaxvat()
- * @method string                                     getExtShippingInfo()
- * @method string                                     getForcedCurrency()
- * @method int                                        getGiftMessageId()
- * @method string                                     getGlobalCurrencyCode()
- * @method float                                      getGrandTotal()
- * @method bool                                       getHasError()
- * @method bool                                       getIgnoreOldQty()
- * @method bool                                       getInventoryProcessed()
- * @method int                                        getIsActive()
- * @method int                                        getIsChanged()
- * @method bool                                       getIsCheckoutCart()
- * @method bool                                       getIsMultiPayment()
- * @method int                                        getIsMultiShipping()
- * @method bool                                       getIsPersistent()
- * @method bool                                       getIsSuperMode()
- * @method int                                        getItemsCount()
- * @method float                                      getItemsQty()
- * @method string                                     getMethod()
- * @method int                                        getOrigOrderId()
- * @method string                                     getPasswordHash()
- * @method string                                     getQuoteCurrencyCode()
- * @method string                                     getRemoteIp()
- * @method string                                     getReservedOrderId()
  * @method Mage_Sales_Model_Resource_Quote            getResource()
  * @method Mage_Sales_Model_Resource_Quote_Collection getResourceCollection()
- * @method string                                     getStoreCurrencyCode()
- * @method float                                      getStoreToBaseRate()
- * @method float                                      getStoreToQuoteRate()
- * @method float                                      getSubtotal()
- * @method float                                      getSubtotalWithDiscount()
- * @method array                                      getTaxesForItems()
- * @method bool                                       getTotalsCollectedFlag()
- * @method int                                        getTriggerRecollect()
- * @method bool                                       getUseCustomerBalance()
- * @method bool                                       getUseRewardPoints()
- * @method float                                      getVirtualItemsQty()
- * @method Mage_Core_Model_Website                    getWebsite()
  * @method bool                                       hasCanApplyMsrp()
  * @method bool                                       hasChangedFlag()
  * @method bool                                       hasForcedCurrency()
@@ -2226,5 +2167,411 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
     public function setCouponCode(?string $couponCode)
     {
         return $this->setData('coupon_code', $couponCode);
+    }
+    /**
+     * @return null|(array | string)
+     */
+    public function getAppliedRuleIds()
+    {
+        return $this->getDataByKey('applied_rule_ids');
+    }
+    /**
+     * @return null|string
+     */
+    public function getBaseCurrencyCode()
+    {
+        return $this->getDataByKey('base_currency_code');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseGrandTotal()
+    {
+        return $this->getDataByKey('base_grand_total');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseSubtotal()
+    {
+        return $this->getDataByKey('base_subtotal');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseSubtotalWithDiscount()
+    {
+        return $this->getDataByKey('base_subtotal_with_discount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseToGlobalRate()
+    {
+        return $this->getDataByKey('base_to_global_rate');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseToQuoteRate()
+    {
+        return $this->getDataByKey('base_to_quote_rate');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getCanApplyMsrp()
+    {
+        return $this->getDataByKey('can_apply_msrp');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getChangedFlag()
+    {
+        return $this->getDataByKey('changed_flag');
+    }
+    /**
+     * @return null|string
+     */
+    public function getConvertedAt()
+    {
+        return $this->getDataByKey('converted_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerDob()
+    {
+        return $this->getDataByKey('customer_dob');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerEmail()
+    {
+        return $this->getDataByKey('customer_email');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerFirstname()
+    {
+        return $this->getDataByKey('customer_firstname');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerGender()
+    {
+        return $this->getDataByKey('customer_gender');
+    }
+    /**
+     * @return null|(null | int)
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerIsGuest()
+    {
+        return $this->getDataByKey('customer_is_guest');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerLastname()
+    {
+        return $this->getDataByKey('customer_lastname');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerMiddlename()
+    {
+        return $this->getDataByKey('customer_middlename');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerNote()
+    {
+        return $this->getDataByKey('customer_note');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerNoteNotify()
+    {
+        return $this->getDataByKey('customer_note_notify');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerPrefix()
+    {
+        return $this->getDataByKey('customer_prefix');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerSuffix()
+    {
+        return $this->getDataByKey('customer_suffix');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCustomerTaxvat()
+    {
+        return $this->getDataByKey('customer_taxvat');
+    }
+    /**
+     * @return null|string
+     */
+    public function getExtShippingInfo()
+    {
+        return $this->getDataByKey('ext_shipping_info');
+    }
+    /**
+     * @return null|string
+     */
+    public function getForcedCurrency()
+    {
+        return $this->getDataByKey('forced_currency');
+    }
+    /**
+     * @return null|int
+     */
+    public function getGiftMessageId()
+    {
+        return $this->getDataByKey('gift_message_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getGlobalCurrencyCode()
+    {
+        return $this->getDataByKey('global_currency_code');
+    }
+    /**
+     * @return null|float
+     */
+    public function getGrandTotal()
+    {
+        return $this->getDataByKey('grand_total');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getHasError()
+    {
+        return $this->getDataByKey('has_error');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIgnoreOldQty()
+    {
+        return $this->getDataByKey('ignore_old_qty');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getInventoryProcessed()
+    {
+        return $this->getDataByKey('inventory_processed');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsActive()
+    {
+        return $this->getDataByKey('is_active');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsChanged()
+    {
+        return $this->getDataByKey('is_changed');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsCheckoutCart()
+    {
+        return $this->getDataByKey('is_checkout_cart');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsMultiPayment()
+    {
+        return $this->getDataByKey('is_multi_payment');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsMultiShipping()
+    {
+        return $this->getDataByKey('is_multi_shipping');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsPersistent()
+    {
+        return $this->getDataByKey('is_persistent');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsSuperMode()
+    {
+        return $this->getDataByKey('is_super_mode');
+    }
+    /**
+     * @return null|int
+     */
+    public function getItemsCount()
+    {
+        return $this->getDataByKey('items_count');
+    }
+    /**
+     * @return null|float
+     */
+    public function getItemsQty()
+    {
+        return $this->getDataByKey('items_qty');
+    }
+    /**
+     * @return null|string
+     */
+    public function getMethod()
+    {
+        return $this->getDataByKey('method');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOrigOrderId()
+    {
+        return $this->getDataByKey('orig_order_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPasswordHash()
+    {
+        return $this->getDataByKey('password_hash');
+    }
+    /**
+     * @return null|string
+     */
+    public function getQuoteCurrencyCode()
+    {
+        return $this->getDataByKey('quote_currency_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRemoteIp()
+    {
+        return $this->getDataByKey('remote_ip');
+    }
+    /**
+     * @return null|string
+     */
+    public function getReservedOrderId()
+    {
+        return $this->getDataByKey('reserved_order_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStoreCurrencyCode()
+    {
+        return $this->getDataByKey('store_currency_code');
+    }
+    /**
+     * @return null|float
+     */
+    public function getStoreToBaseRate()
+    {
+        return $this->getDataByKey('store_to_base_rate');
+    }
+    /**
+     * @return null|float
+     */
+    public function getStoreToQuoteRate()
+    {
+        return $this->getDataByKey('store_to_quote_rate');
+    }
+    /**
+     * @return null|float
+     */
+    public function getSubtotal()
+    {
+        return $this->getDataByKey('subtotal');
+    }
+    /**
+     * @return null|float
+     */
+    public function getSubtotalWithDiscount()
+    {
+        return $this->getDataByKey('subtotal_with_discount');
+    }
+    /**
+     * @return null|array
+     */
+    public function getTaxesForItems()
+    {
+        return $this->getDataByKey('taxes_for_items');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getTotalsCollectedFlag()
+    {
+        return $this->getDataByKey('totals_collected_flag');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTriggerRecollect()
+    {
+        return $this->getDataByKey('trigger_recollect');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getUseCustomerBalance()
+    {
+        return $this->getDataByKey('use_customer_balance');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getUseRewardPoints()
+    {
+        return $this->getDataByKey('use_reward_points');
+    }
+    /**
+     * @return null|float
+     */
+    public function getVirtualItemsQty()
+    {
+        return $this->getDataByKey('virtual_items_qty');
+    }
+    /**
+     * @return null|Mage_Core_Model_Website
+     */
+    public function getWebsite()
+    {
+        return $this->getDataByKey('website');
     }
 }

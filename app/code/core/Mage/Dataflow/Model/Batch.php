@@ -6,19 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Dataflow
  */
-
 /**
  * Dataflow Batch model
  *
  * @package    Mage_Dataflow
  *
  * @method Mage_Dataflow_Model_Resource_Batch            _getResource()
- * @method string                                        getAdapter()
  * @method Mage_Dataflow_Model_Resource_Batch_Collection getCollection()
- * @method int                                           getProfileId()
  * @method Mage_Dataflow_Model_Resource_Batch            getResource()
  * @method Mage_Dataflow_Model_Resource_Batch_Collection getResourceCollection()
- * @method int                                           getStoreId()
  * @method $this                                         setAdapter(string $value)
  * @method $this                                         setProfileId(int $value)
  * @method $this                                         setStoreId(int $value)
@@ -263,5 +259,26 @@ class Mage_Dataflow_Model_Batch extends Mage_Core_Model_Abstract
     {
         $data = $this->_data['params'];
         return unserialize($data, ['allowed_classes' => false]);
+    }
+    /**
+     * @return null|string
+     */
+    public function getAdapter()
+    {
+        return $this->getDataByKey('adapter');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProfileId()
+    {
+        return $this->getDataByKey('profile_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

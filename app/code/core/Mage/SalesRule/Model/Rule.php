@@ -6,38 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_SalesRule
  */
-
 /**
  * Shopping Cart Rule data model
  *
  * @package    Mage_SalesRule
  *
  * @method Mage_SalesRule_Model_Resource_Rule            _getResource()
- * @method int                                           getApplyToShipping()
  * @method Mage_SalesRule_Model_Resource_Rule_Collection getCollection()
- * @method string                                        getCouponCode()
- * @method int                                           getCouponType()
- * @method string                                        getDescription()
- * @method float                                         getDiscountQty()
- * @method int                                           getDiscountStep()
- * @method string                                        getFromDate()
- * @method int                                           getIsActive()
- * @method int                                           getIsAdvanced()
- * @method int                                           getIsRss()
- * @method string                                        getName()
- * @method string                                        getProductIds()
  * @method Mage_SalesRule_Model_Resource_Rule            getResource()
  * @method Mage_SalesRule_Model_Resource_Rule_Collection getResourceCollection()
- * @method int                                           getRuleId()
- * @method string                                        getSimpleAction()
- * @method int                                           getSimpleFreeShipping()
- * @method int                                           getSortOrder()
- * @method int                                           getStopRulesProcessing()
- * @method int                                           getTimesUsed()
- * @method string                                        getToDate()
- * @method int                                           getUseAutoGeneration()
- * @method int                                           getUsesPerCoupon()
- * @method int                                           getUsesPerCustomer()
  * @method bool                                          hasStoreLabels()
  * @method $this                                         setApplyToShipping(int $value)
  * @method $this                                         setCouponCode(string $value)
@@ -559,5 +536,159 @@ class Mage_SalesRule_Model_Rule extends Mage_Rule_Model_Abstract
     public function toArray(array $arrAttributes = [])
     {
         return parent::toArray($arrAttributes);
+    }
+    /**
+     * @return null|int
+     */
+    public function getApplyToShipping()
+    {
+        return $this->getDataByKey('apply_to_shipping');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCouponCode()
+    {
+        return $this->getDataByKey('coupon_code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCouponType()
+    {
+        return $this->getDataByKey('coupon_type');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountQty()
+    {
+        return $this->getDataByKey('discount_qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getDiscountStep()
+    {
+        return $this->getDataByKey('discount_step');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFromDate()
+    {
+        return $this->getDataByKey('from_date');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsActive()
+    {
+        return $this->getDataByKey('is_active');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsAdvanced()
+    {
+        return $this->getDataByKey('is_advanced');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsRss()
+    {
+        return $this->getDataByKey('is_rss');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|string
+     */
+    public function getProductIds()
+    {
+        return $this->getDataByKey('product_ids');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRuleId()
+    {
+        return $this->getDataByKey('rule_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSimpleAction()
+    {
+        return $this->getDataByKey('simple_action');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSimpleFreeShipping()
+    {
+        return $this->getDataByKey('simple_free_shipping');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStopRulesProcessing()
+    {
+        return $this->getDataByKey('stop_rules_processing');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTimesUsed()
+    {
+        return $this->getDataByKey('times_used');
+    }
+    /**
+     * @return null|string
+     */
+    public function getToDate()
+    {
+        return $this->getDataByKey('to_date');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUseAutoGeneration()
+    {
+        return $this->getDataByKey('use_auto_generation');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUsesPerCoupon()
+    {
+        return $this->getDataByKey('uses_per_coupon');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUsesPerCustomer()
+    {
+        return $this->getDataByKey('uses_per_customer');
     }
 }

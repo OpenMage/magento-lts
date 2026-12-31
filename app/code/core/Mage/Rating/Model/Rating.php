@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Rating
  */
-
 /**
  * Rating model
  *
@@ -14,15 +13,8 @@
  *
  * @method Mage_Rating_Model_Resource_Rating            _getResource()
  * @method Mage_Rating_Model_Resource_Rating_Collection getCollection()
- * @method string                                       getEntityPkValue()
- * @method string                                       getRatingCode()
- * @method array                                        getRatingCodes()
  * @method Mage_Rating_Model_Resource_Rating            getResource()
  * @method Mage_Rating_Model_Resource_Rating_Collection getResourceCollection()
- * @method int                                          getReviewId()
- * @method int                                          getStoreId()
- * @method array                                        getStores()
- * @method int                                          getVoteId()
  * @method bool                                         hasRatingCodes()
  * @method bool                                         hasStores()
  * @method $this                                        setCount(int $value)
@@ -146,5 +138,54 @@ class Mage_Rating_Model_Rating extends Mage_Core_Model_Abstract
     public function getEntityIdByCode($entityCode)
     {
         return $this->getResource()->getEntityIdByCode($entityCode);
+    }
+    /**
+     * @return null|string
+     */
+    public function getEntityPkValue()
+    {
+        return $this->getDataByKey('entity_pk_value');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRatingCode()
+    {
+        return $this->getDataByKey('rating_code');
+    }
+    /**
+     * @return null|array
+     */
+    public function getRatingCodes()
+    {
+        return $this->getDataByKey('rating_codes');
+    }
+    /**
+     * @return null|int
+     */
+    public function getReviewId()
+    {
+        return $this->getDataByKey('review_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getStores()
+    {
+        return $this->getDataByKey('stores');
+    }
+    /**
+     * @return null|int
+     */
+    public function getVoteId()
+    {
+        return $this->getDataByKey('vote_id');
     }
 }

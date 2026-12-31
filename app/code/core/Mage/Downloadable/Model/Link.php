@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Downloadable
  */
-
 /**
  * Downloadable link model
  *
@@ -14,30 +13,8 @@
  *
  * @method Mage_Downloadable_Model_Resource_Link            _getResource()
  * @method Mage_Downloadable_Model_Resource_Link_Collection getCollection()
- * @method int                                              getIsShareable()
- * @method bool                                             getIsUnlimited()
- * @method string                                           getLinkFile()
- * @method int                                              getLinkId()
- * @method string                                           getLinkType()
- * @method string                                           getLinkUrl()
- * @method int                                              getNumberOfDownloads()
- * @method float                                            getPrice()
- * @method Mage_Catalog_Model_Product                       getProduct()
- * @method int                                              getProductId()
- * @method array                                            getProductWebsiteIds()
  * @method Mage_Downloadable_Model_Resource_Link            getResource()
  * @method Mage_Downloadable_Model_Resource_Link_Collection getResourceCollection()
- * @method string                                           getSampleFile()
- * @method string                                           getSampleType()
- * @method string                                           getSampleUrl()
- * @method int                                              getSortOrder()
- * @method int                                              getStoreId()
- * @method string                                           getStoreTitle()
- * @method string                                           getTitle()
- * @method bool                                             getUseDefaultPrice()
- * @method bool                                             getUseDefaultTitle()
- * @method int                                              getWebsiteId()
- * @method float                                            getWebsitePrice()
  * @method $this                                            setIsShareable(int $value)
  * @method $this                                            setLinkFile(string $value)
  * @method $this                                            setLinkType(string $value)
@@ -150,5 +127,159 @@ class Mage_Downloadable_Model_Link extends Mage_Core_Model_Abstract
     {
         return $this->_getResource()
             ->getSearchableData($productId, $storeId);
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsShareable()
+    {
+        return $this->getDataByKey('is_shareable');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsUnlimited()
+    {
+        return $this->getDataByKey('is_unlimited');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLinkFile()
+    {
+        return $this->getDataByKey('link_file');
+    }
+    /**
+     * @return null|int
+     */
+    public function getLinkId()
+    {
+        return $this->getDataByKey('link_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLinkType()
+    {
+        return $this->getDataByKey('link_type');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLinkUrl()
+    {
+        return $this->getDataByKey('link_url');
+    }
+    /**
+     * @return null|int
+     */
+    public function getNumberOfDownloads()
+    {
+        return $this->getDataByKey('number_of_downloads');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPrice()
+    {
+        return $this->getDataByKey('price');
+    }
+    /**
+     * @return null|Mage_Catalog_Model_Product
+     */
+    public function getProduct()
+    {
+        return $this->getDataByKey('product');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getProductWebsiteIds()
+    {
+        return $this->getDataByKey('product_website_ids');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSampleFile()
+    {
+        return $this->getDataByKey('sample_file');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSampleType()
+    {
+        return $this->getDataByKey('sample_type');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSampleUrl()
+    {
+        return $this->getDataByKey('sample_url');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStoreTitle()
+    {
+        return $this->getDataByKey('store_title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getUseDefaultPrice()
+    {
+        return $this->getDataByKey('use_default_price');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getUseDefaultTitle()
+    {
+        return $this->getDataByKey('use_default_title');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWebsitePrice()
+    {
+        return $this->getDataByKey('website_price');
     }
 }

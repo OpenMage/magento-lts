@@ -267,6 +267,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method Varien_Object::dataHasChangedFor().',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category/Indexer/Product.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method Varien_Object::isObjectNew().',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category/Indexer/Product.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Config::_init().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Config.php',
@@ -290,6 +300,21 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Category::refreshProductIndex().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Index.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method Varien_Object::dataHasChangedFor().',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method Varien_Object::isObjectNew().',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method Varien_Object::isValueChanged().',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Indexer/Url.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Category::refreshProductIndex().',
@@ -335,6 +360,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Resource_Product_Flat_Indexer::prepareFlatTables().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Flat/Indexer.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method Varien_Object::isObjectNew().',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Price.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method Varien_Object::isValueChanged().',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Price.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Catalog_Model_Product_Configuration_Item_Option_Interface::getId().',
@@ -442,6 +477,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Indexer/Abstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method Varien_Object::isValueChanged().',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Indexer/Stock.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Rule_Model_Condition_Combine::collectValidatedAttributes().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Rule.php',
@@ -495,6 +535,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::prepareCondition().',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Advanced.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Call to an undefined method Varien_Object::isValueChanged().',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Indexer/Fulltext.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getResultCollection().',

@@ -78,7 +78,7 @@ final class ViewTest extends OpenMageTest
             self::assertStringContainsString('/form_key/' . self::FORM_KEY . '/', $url);
         }
 
-        $url = $subject->getData('update_url');
+        $url = $subject->getDataByKey('update_url');
         self::assertIsString($url);
         self::assertStringContainsString('/profile/7/', $url);
         self::assertStringContainsString('/form_key/' . self::FORM_KEY . '/', $url);

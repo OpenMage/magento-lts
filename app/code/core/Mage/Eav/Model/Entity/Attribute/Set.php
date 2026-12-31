@@ -6,23 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Eav
  */
-
 /**
  * Eav attribute set model
  *
  * @package    Mage_Eav
  *
  * @method Mage_Eav_Model_Resource_Entity_Attribute_Set            _getResource()
- * @method int                                                     getAttributeSetId()
- * @method string                                                  getAttributeSetName()
  * @method Mage_Eav_Model_Resource_Entity_Attribute_Set_Collection getCollection()
- * @method int                                                     getEntityTypeId()
- * @method Mage_Eav_Model_Entity_Attribute_Group[]                 getGroups()
- * @method Mage_Eav_Model_Entity_Attribute[]                       getRemoveAttributes()
- * @method Mage_Eav_Model_Entity_Attribute_Group[]                 getRemoveGroups()
  * @method Mage_Eav_Model_Resource_Entity_Attribute_Set            getResource()
  * @method Mage_Eav_Model_Resource_Entity_Attribute_Set_Collection getResourceCollection()
- * @method int                                                     getSortOrder()
  * @method $this                                                   setAttributeSetName(string $value)
  * @method $this                                                   setEntityTypeId(int $value)
  * @method $this                                                   setGroups(Mage_Eav_Model_Entity_Attribute_Group[] $value)
@@ -307,5 +299,54 @@ class Mage_Eav_Model_Entity_Attribute_Set extends Mage_Core_Model_Abstract
         }
 
         return null;
+    }
+    /**
+     * @return null|int
+     */
+    public function getAttributeSetId()
+    {
+        return $this->getDataByKey('attribute_set_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getAttributeSetName()
+    {
+        return $this->getDataByKey('attribute_set_name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getEntityTypeId()
+    {
+        return $this->getDataByKey('entity_type_id');
+    }
+    /**
+     * @return null|Mage_Eav_Model_Entity_Attribute_Group[]
+     */
+    public function getGroups()
+    {
+        return $this->getDataByKey('groups');
+    }
+    /**
+     * @return null|Mage_Eav_Model_Entity_Attribute[]
+     */
+    public function getRemoveAttributes()
+    {
+        return $this->getDataByKey('remove_attributes');
+    }
+    /**
+     * @return null|Mage_Eav_Model_Entity_Attribute_Group[]
+     */
+    public function getRemoveGroups()
+    {
+        return $this->getDataByKey('remove_groups');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
     }
 }

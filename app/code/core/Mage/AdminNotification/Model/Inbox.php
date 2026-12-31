@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_AdminNotification
  */
-
 /**
  * AdminNotification Inbox model
  *
@@ -14,15 +13,8 @@
  *
  * @method Mage_AdminNotification_Model_Resource_Inbox            _getResource()
  * @method Mage_AdminNotification_Model_Resource_Inbox_Collection getCollection()
- * @method string                                                 getDateAdded()
- * @method string                                                 getDescription()
- * @method int                                                    getIsRead()
- * @method int                                                    getIsRemove()
  * @method Mage_AdminNotification_Model_Resource_Inbox            getResource()
  * @method Mage_AdminNotification_Model_Resource_Inbox_Collection getResourceCollection()
- * @method int                                                    getSeverity()
- * @method string                                                 getTitle()
- * @method string                                                 getUrl()
  * @method $this                                                  setDateAdded(string $value)
  * @method $this                                                  setDescription(string $value)
  * @method $this                                                  setIsRead(int $value)
@@ -209,5 +201,54 @@ class Mage_AdminNotification_Model_Inbox extends Mage_Core_Model_Abstract
     {
         $this->add(self::SEVERITY_NOTICE, $title, $description, $url, $isInternal);
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getDateAdded()
+    {
+        return $this->getDataByKey('date_added');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsRead()
+    {
+        return $this->getDataByKey('is_read');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsRemove()
+    {
+        return $this->getDataByKey('is_remove');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSeverity()
+    {
+        return $this->getDataByKey('severity');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getUrl()
+    {
+        return $this->getDataByKey('url');
     }
 }

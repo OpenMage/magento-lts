@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogIndex
  */
-
 /**
  * Index data aggregation model
  *
@@ -15,9 +14,7 @@
  * @package    Mage_CatalogIndex
  *
  * @method Mage_CatalogIndex_Model_Resource_Aggregation _getResource()
- * @method string                                       getKey()
  * @method Mage_CatalogIndex_Model_Resource_Aggregation getResource()
- * @method int                                          getStoreId()
  * @method $this                                        setKey(string $value)
  * @method $this                                        setStoreId(int $value)
  */
@@ -162,5 +159,19 @@ class Mage_CatalogIndex_Model_Aggregation extends Mage_Core_Model_Abstract
         }
 
         return $newTags;
+    }
+    /**
+     * @return null|string
+     */
+    public function getKey()
+    {
+        return $this->getDataByKey('key');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

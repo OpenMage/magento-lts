@@ -77,6 +77,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Request/Internal.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Bundle_Model_Option::$_defaultSelection (Mage_Bundle_Model_Selection) does not accept Mage_Catalog_Model_Product.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Option.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Catalog_Block_Product_View_Options::$_product (Mage_Catalog_Model_Product) does not accept Mage_Catalog_Model_Product|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/View/Options.php',
@@ -182,6 +187,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Compare/Item/Collection.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Catalog_Model_Resource_Product_Link_Collection::$_linkTypeId (Mage_Catalog_Model_Product_Type) does not accept int|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Link/Collection.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_CatalogRule_Model_Action_Index_Refresh_Row::$_productId (int) does not accept int|string|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Action/Index/Refresh/Row.php',
@@ -190,6 +200,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_CatalogRule_Model_Rule::$_config (Mage_Core_Model_Config) does not accept Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Rule.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_CatalogSearch_Block_Autocomplete::$_suggestData (array<int, array{title: string, row_class: string, num_of_results: int}>) does not accept list<array{title: string|null, row_class: \'even\'|\'odd\', num_of_results: int|null}>.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Block/Autocomplete.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_CatalogSearch_Helper_Data::$_engine (Mage_CatalogSearch_Model_Resource_Fulltext_Engine) does not accept object.',
@@ -572,6 +587,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Billing/Agreement.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Sales_Model_Order_Config::$_stateStatuses (array<array<string, string>>) does not accept array<array<int|string, string|null>>.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Config.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Sales_Model_Order_Payment_Transaction::$_order (Mage_Sales_Model_Order|false) does not accept Mage_Sales_Model_Order_Payment|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Payment/Transaction.php',
@@ -615,6 +635,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Widget_Model_Widget_Instance::$_widgetConfigXml (Varien_Simplexml_Element) does not accept Varien_Simplexml_Element|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Widget/Instance.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Property Mage_Wishlist_Model_Resource_Item_Collection::$_itemsQty (int|null) does not accept float|int.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Resource/Item/Collection.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Property Mage_Archive::$_archiver (Mage_Archive_Bz|Mage_Archive_Gz|Mage_Archive_Tar) does not accept object.',

@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Review
  */
-
 /**
  * Review model
  *
@@ -14,17 +13,8 @@
  *
  * @method Mage_Review_Model_Resource_Review            _getResource()
  * @method Mage_Review_Model_Resource_Review_Collection getCollection()
- * @method array                                        getCustomerId()
- * @method string                                       getDetail()
- * @method int                                          getEntityPkValue()
- * @method string                                       getNickname()
  * @method Mage_Review_Model_Resource_Review            getResource()
  * @method Mage_Review_Model_Resource_Review_Collection getResourceCollection()
- * @method int                                          getReviewId()
- * @method int                                          getStatusId()
- * @method int                                          getStoreId()
- * @method array                                        getStores()
- * @method string                                       getTitle()
  * @method $this                                        setCustomerId(int $value)
  * @method $this                                        setEntityId(int $value)
  * @method $this                                        setEntityPkValue(int $value)
@@ -252,5 +242,68 @@ class Mage_Review_Model_Review extends Mage_Core_Model_Abstract
     public function getEntityIdByCode($entityCode)
     {
         return $this->getResource()->getEntityIdByCode($entityCode);
+    }
+    /**
+     * @return null|array
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDetail()
+    {
+        return $this->getDataByKey('detail');
+    }
+    /**
+     * @return null|int
+     */
+    public function getEntityPkValue()
+    {
+        return $this->getDataByKey('entity_pk_value');
+    }
+    /**
+     * @return null|string
+     */
+    public function getNickname()
+    {
+        return $this->getDataByKey('nickname');
+    }
+    /**
+     * @return null|int
+     */
+    public function getReviewId()
+    {
+        return $this->getDataByKey('review_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStatusId()
+    {
+        return $this->getDataByKey('status_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getStores()
+    {
+        return $this->getDataByKey('stores');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
     }
 }

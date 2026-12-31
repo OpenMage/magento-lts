@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Store group model
  *
@@ -14,10 +13,6 @@
  *
  * @method Mage_Core_Model_Resource_Store_Group            _getResource()
  * @method Mage_Core_Model_Resource_Store_Group_Collection getCollection()
- * @method int                                             getGroupId()
- * @method string                                          getName()
- * @method int                                             getOriginalGroupId()
- * @method int                                             getOriginalWebsiteId()
  * @method Mage_Core_Model_Resource_Store_Group            getResource()
  * @method Mage_Core_Model_Resource_Store_Group_Collection getResourceCollection()
  * @method bool                                            hasDefaultStoreId()
@@ -354,5 +349,33 @@ class Mage_Core_Model_Store_Group extends Mage_Core_Model_Abstract
         }
 
         return $this->_isReadOnly;
+    }
+    /**
+     * @return null|int
+     */
+    public function getGroupId()
+    {
+        return $this->getDataByKey('group_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOriginalGroupId()
+    {
+        return $this->getDataByKey('original_group_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOriginalWebsiteId()
+    {
+        return $this->getDataByKey('original_website_id');
     }
 }

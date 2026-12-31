@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Payment transaction model
  * Tracks transaction history, allows to build transactions hierarchy
@@ -16,14 +15,8 @@
  *
  * @method Mage_Sales_Model_Resource_Order_Payment_Transaction            _getResource()
  * @method Mage_Sales_Model_Resource_Order_Payment_Transaction_Collection getCollection()
- * @method int                                                            getIsClosed()
- * @method int                                                            getParentId()
- * @method string                                                         getParentTxnId()
- * @method int                                                            getPaymentId()
  * @method Mage_Sales_Model_Resource_Order_Payment_Transaction            getResource()
  * @method Mage_Sales_Model_Resource_Order_Payment_Transaction_Collection getResourceCollection()
- * @method string                                                         getTxnId()
- * @method string                                                         getTxnType()
  * @method $this                                                          setIsClosed(int $value)
  * @method $this                                                          setOrderId(int $value)
  * @method $this                                                          setOrderUrl(string $value)
@@ -851,5 +844,47 @@ class Mage_Sales_Model_Order_Payment_Transaction extends Mage_Core_Model_Abstrac
     {
         Mage::dispatchEvent('sales_html_txn_id', ['transaction' => $this, 'payment' => $this->_paymentObject]);
         return $this->_data['html_txn_id'] ?? $this->getTxnId();
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsClosed()
+    {
+        return $this->getDataByKey('is_closed');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentId()
+    {
+        return $this->getDataByKey('parent_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getParentTxnId()
+    {
+        return $this->getDataByKey('parent_txn_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPaymentId()
+    {
+        return $this->getDataByKey('payment_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTxnId()
+    {
+        return $this->getDataByKey('txn_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTxnType()
+    {
+        return $this->getDataByKey('txn_type');
     }
 }

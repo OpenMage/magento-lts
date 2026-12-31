@@ -6,24 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Cms
  */
-
 /**
  * CMS block model
  *
  * @package    Mage_Cms
  *
  * @method Mage_Cms_Model_Resource_Block            _getResource()
- * @method int                                      getBlockId()
  * @method Mage_Cms_Model_Resource_Block_Collection getCollection()
- * @method string                                   getContent()
- * @method string                                   getCreationTime()
- * @method string                                   getIdentifier()
- * @method int                                      getIsActive()
  * @method Mage_Cms_Model_Resource_Block            getResource()
  * @method Mage_Cms_Model_Resource_Block_Collection getResourceCollection()
- * @method int                                      getStoreId()
- * @method string                                   getTitle()
- * @method string                                   getUpdateTime()
  * @method $this                                    setContent(string $value)
  * @method $this                                    setCreationTime(string $value)
  * @method $this                                    setIdentifier(string $value)
@@ -63,5 +54,61 @@ class Mage_Cms_Model_Block extends Mage_Core_Model_Abstract
         Mage::throwException(
             Mage::helper('cms')->__('The static block content cannot contain  directive with its self.'),
         );
+    }
+    /**
+     * @return null|int
+     */
+    public function getBlockId()
+    {
+        return $this->getDataByKey('block_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getContent()
+    {
+        return $this->getDataByKey('content');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCreationTime()
+    {
+        return $this->getDataByKey('creation_time');
+    }
+    /**
+     * @return null|string
+     */
+    public function getIdentifier()
+    {
+        return $this->getDataByKey('identifier');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsActive()
+    {
+        return $this->getDataByKey('is_active');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getUpdateTime()
+    {
+        return $this->getDataByKey('update_time');
     }
 }

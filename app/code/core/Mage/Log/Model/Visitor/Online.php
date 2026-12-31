@@ -8,7 +8,6 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Log
  */
-
 /**
  * Prepare Log Online Visitors Model
  *
@@ -16,14 +15,8 @@ declare(strict_types=1);
  *
  * @method Mage_Log_Model_Resource_Visitor_Online            _getResource()
  * @method Mage_Log_Model_Resource_Visitor_Online_Collection getCollection()
- * @method int                                               getCustomerId()
- * @method string                                            getFirstVisitAt()
- * @method string                                            getLastUrl()
- * @method string                                            getLastVisitAt()
- * @method int                                               getRemoteAddr()
  * @method Mage_Log_Model_Resource_Visitor_Online            getResource()
  * @method Mage_Log_Model_Resource_Visitor_Online_Collection getResourceCollection()
- * @method string                                            getVisitorType()
  * @method $this                                             setCustomerId(int $value)
  * @method $this                                             setFirstVisitAt(string $value)
  * @method $this                                             setLastUrl(string $value)
@@ -103,5 +96,47 @@ class Mage_Log_Model_Visitor_Online extends Mage_Core_Model_Abstract
         }
 
         return $value;
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFirstVisitAt()
+    {
+        return $this->getDataByKey('first_visit_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLastUrl()
+    {
+        return $this->getDataByKey('last_url');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLastVisitAt()
+    {
+        return $this->getDataByKey('last_visit_at');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRemoteAddr()
+    {
+        return $this->getDataByKey('remote_addr');
+    }
+    /**
+     * @return null|string
+     */
+    public function getVisitorType()
+    {
+        return $this->getDataByKey('visitor_type');
     }
 }

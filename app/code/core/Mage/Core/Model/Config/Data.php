@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Config data model
  *
@@ -14,18 +13,9 @@
  *
  * @method Mage_Core_Model_Resource_Config_Data            _getResource()
  * @method Mage_Core_Model_Resource_Config_Data_Collection getCollection()
- * @method string                                          getField()
- * @method false|SimpleXMLElement|Varien_Simplexml_Element getFieldConfig()
  *
- * @method int|string                                      getGroupId()
- * @method string                                          getPath()
  * @method Mage_Core_Model_Resource_Config_Data            getResource()
  * @method Mage_Core_Model_Resource_Config_Data_Collection getResourceCollection()
- * @method string                                          getScope()
- * @method int                                             getScopeId()
- * @method string                                          getStoreCode()
- * @method string                                          getValue()
- * @method string                                          getWebsiteCode()
  * @method $this                                           setConfigId(string $value)
  * @method $this                                           setField(string $value)
  * @method $this                                           setFieldConfig(false|SimpleXMLElement|Varien_Simplexml_Element $value)
@@ -122,5 +112,68 @@ class Mage_Core_Model_Config_Data extends Mage_Core_Model_Abstract
     {
         $data = $this->_getData('fieldset_data');
         return (is_array($data) && isset($data[$key])) ? $data[$key] : null;
+    }
+    /**
+     * @return null|string
+     */
+    public function getField()
+    {
+        return $this->getDataByKey('field');
+    }
+    /**
+     * @return null|(false | SimpleXMLElement | Varien_Simplexml_Element)
+     */
+    public function getFieldConfig()
+    {
+        return $this->getDataByKey('field_config');
+    }
+    /**
+     * @return null|(int | string)
+     */
+    public function getGroupId()
+    {
+        return $this->getDataByKey('group_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPath()
+    {
+        return $this->getDataByKey('path');
+    }
+    /**
+     * @return null|string
+     */
+    public function getScope()
+    {
+        return $this->getDataByKey('scope');
+    }
+    /**
+     * @return null|int
+     */
+    public function getScopeId()
+    {
+        return $this->getDataByKey('scope_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStoreCode()
+    {
+        return $this->getDataByKey('store_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
+    }
+    /**
+     * @return null|string
+     */
+    public function getWebsiteCode()
+    {
+        return $this->getDataByKey('website_code');
     }
 }

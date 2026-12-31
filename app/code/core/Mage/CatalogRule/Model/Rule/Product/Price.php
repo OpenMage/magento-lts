@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogRule
  */
-
 /**
  * Catalog Rule Product Aggregated Price per date Model
  *
@@ -14,15 +13,8 @@
  *
  * @method Mage_CatalogRule_Model_Resource_Rule_Product_Price            _getResource()
  * @method Mage_CatalogRule_Model_Resource_Rule_Product_Price_Collection getCollection()
- * @method int                                                           getCustomerGroupId()
- * @method string                                                        getEarliestEndDate()
- * @method string                                                        getLatestStartDate()
- * @method int                                                           getProductId()
  * @method Mage_CatalogRule_Model_Resource_Rule_Product_Price            getResource()
  * @method Mage_CatalogRule_Model_Resource_Rule_Product_Price_Collection getResourceCollection()
- * @method string                                                        getRuleDate()
- * @method float                                                         getRulePrice()
- * @method int                                                           getWebsiteId()
  * @method $this                                                         setCustomerGroupId(int $value)
  * @method $this                                                         setEarliestEndDate(string $value)
  * @method $this                                                         setLatestStartDate(string $value)
@@ -72,5 +64,54 @@ class Mage_CatalogRule_Model_Rule_Product_Price extends Mage_Core_Model_Abstract
         );
 
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerGroupId()
+    {
+        return $this->getDataByKey('customer_group_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getEarliestEndDate()
+    {
+        return $this->getDataByKey('earliest_end_date');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLatestStartDate()
+    {
+        return $this->getDataByKey('latest_start_date');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRuleDate()
+    {
+        return $this->getDataByKey('rule_date');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRulePrice()
+    {
+        return $this->getDataByKey('rule_price');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

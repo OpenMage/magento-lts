@@ -7,6 +7,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Tree.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Attribute/Edit/Tab/Main.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tabs.php',
@@ -30,6 +35,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the right side.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Review/Grid.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Comment.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the right side.',
@@ -57,6 +67,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Catalog/Product/Action/AttributeController.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Newsletter/QueueController.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, int given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Sales/Order/InvoiceController.php',
@@ -70,6 +85,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, array<Mage_Catalog_Model_Product_Option> given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Category/Indexer/Product.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Backend/Media.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, int|false given on the right side.',
@@ -87,6 +112,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Eav.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Indexer/Price.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable/AttributeEditor.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, int<0, max> given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Grouped.php',
@@ -102,9 +137,59 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Link.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Observer.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Fulltext.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, string|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Resource/Fulltext.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, string|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Cart/Item/Renderer.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Api/Resource/Customer.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Cart.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, Mage_Customer_Model_Customer|null given on the right side.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Session.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int|null given on the right side.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Model/Type/Onepage.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/controllers/MultishippingController.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/controllers/OnepageController.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/controllers/OnepageController.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, int|false given on the right side.',
@@ -147,9 +232,24 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Translate.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Address/Abstract.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Observer.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Resource/Customer.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Customer/controllers/AccountController.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, int|false given on the right side.',
@@ -162,9 +262,19 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Observer.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Entity/Attribute/Abstract.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, int|false given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Entity/Attribute/Backend/Time/Created.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, array|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Export.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, array<int, array> given on the right side.',
@@ -175,6 +285,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, int|false given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/ImportExport/Model/Import/Entity/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Index/Model/Process.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, int|false given on the right side.',
@@ -212,9 +327,19 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Block/Express/Review/Shipping.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Controller/Express/Abstract.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Config.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Express/Checkout.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the right side.',
@@ -232,6 +357,21 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Report/Product/Viewed/Collection.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, float|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo/Total/Tax.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, float|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Invoice/Total/Tax.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, string|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Shipping.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address/Total/Tax.php',
@@ -242,8 +382,28 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Resource/Report/Bestsellers/Collection.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Service/Order.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Service/Quote.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Service/Quote.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, float given on the right side.',
     'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Helper/Data.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, float|null given on the right side.',
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Helper/Data.php',
 ];
 $ignoreErrors[] = [

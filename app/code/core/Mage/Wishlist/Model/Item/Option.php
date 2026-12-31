@@ -6,19 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Wishlist
  */
-
 /**
  * Item option model
  *
  * @package    Mage_Wishlist
  *
  * @method Mage_Wishlist_Model_Resource_Item_Option            _getResource()
- * @method null|string                                         getCode()
  * @method Mage_Wishlist_Model_Resource_Item_Option_Collection getCollection()
- * @method int                                                 getProductId()
  * @method Mage_Wishlist_Model_Resource_Item_Option            getResource()
  * @method Mage_Wishlist_Model_Resource_Item_Option_Collection getResourceCollection()
- * @method int                                                 getWishlistItemId()
  * @method $this                                               setProductId(int $value)
  * @method $this                                               setValue(string $sBuyRequest)
  * @method $this                                               setWishlistItemId(int $value)
@@ -136,5 +132,26 @@ class Mage_Wishlist_Model_Item_Option extends Mage_Core_Model_Abstract implement
     {
         $this->setId(null);
         $this->_item    = null;
+    }
+    /**
+     * @return null|(null | string)
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWishlistItemId()
+    {
+        return $this->getDataByKey('wishlist_item_id');
     }
 }

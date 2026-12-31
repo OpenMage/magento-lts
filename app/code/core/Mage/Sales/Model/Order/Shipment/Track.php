@@ -6,24 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Class Mage_Sales_Model_Order_Shipment_Track
  *
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Order_Shipment_Track            _getResource()
- * @method string                                                    getCarrierCode()
  * @method Mage_Sales_Model_Resource_Order_Shipment_Track_Collection getCollection()
- * @method string                                                    getDescription()
- * @method int                                                       getOrderId()
- * @method int                                                       getParentId()
- * @method float                                                     getQty()
  * @method Mage_Sales_Model_Resource_Order_Shipment_Track            getResource()
  * @method Mage_Sales_Model_Resource_Order_Shipment_Track_Collection getResourceCollection()
- * @method string                                                    getTitle()
- * @method string                                                    getTrackNumber()
- * @method float                                                     getWeight()
  * @method $this                                                     setCarrierCode(string $value)
  * @method $this                                                     setDescription(string $value)
  * @method $this                                                     setNumber(string $value)
@@ -181,5 +172,61 @@ class Mage_Sales_Model_Order_Shipment_Track extends Mage_Sales_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getCarrierCode()
+    {
+        return $this->getDataByKey('carrier_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOrderId()
+    {
+        return $this->getDataByKey('order_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentId()
+    {
+        return $this->getDataByKey('parent_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQty()
+    {
+        return $this->getDataByKey('qty');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTrackNumber()
+    {
+        return $this->getDataByKey('track_number');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeight()
+    {
+        return $this->getDataByKey('weight');
     }
 }

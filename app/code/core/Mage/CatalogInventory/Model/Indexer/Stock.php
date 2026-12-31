@@ -6,19 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogInventory
  */
-
 /**
  * CatalogInventory Stock Status Indexer Model
  *
  * @package    Mage_CatalogInventory
  *
  * @method Mage_CatalogInventory_Model_Resource_Indexer_Stock _getResource()
- * @method int                                                getProductId()
- * @method float                                              getQty()
  * @method Mage_CatalogInventory_Model_Resource_Indexer_Stock getResource()
- * @method int                                                getStockId()
- * @method int                                                getStockStatus()
- * @method int                                                getWebsiteId()
  * @method $this                                              setProductId(int $value)
  * @method $this                                              setQty(float $value)
  * @method $this                                              setStockId(int $value)
@@ -307,5 +301,40 @@ class Mage_CatalogInventory_Model_Indexer_Stock extends Mage_Index_Model_Indexer
         if (empty($data['cataloginventory_stock_skip_call_event_handler'])) {
             $this->callEventHandler($event);
         }
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQty()
+    {
+        return $this->getDataByKey('qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStockId()
+    {
+        return $this->getDataByKey('stock_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStockStatus()
+    {
+        return $this->getDataByKey('stock_status');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

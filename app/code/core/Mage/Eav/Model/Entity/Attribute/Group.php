@@ -8,19 +8,13 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Eav
  */
-
 /**
  * @package    Mage_Eav
  *
  * @method Mage_Eav_Model_Resource_Entity_Attribute_Group            _getResource()
- * @method string                                                    getAttributeGroupName()
- * @method Mage_Eav_Model_Entity_Attribute[]                         getAttributes()
- * @method int                                                       getAttributeSetId()
  * @method Mage_Eav_Model_Resource_Entity_Attribute_Group_Collection getCollection()
- * @method int                                                       getDefaultId()
  * @method Mage_Eav_Model_Resource_Entity_Attribute_Group            getResource()
  * @method Mage_Eav_Model_Resource_Entity_Attribute_Group_Collection getResourceCollection()
- * @method int                                                       getSortOrder()
  * @method $this                                                     setAttributeGroupName(string $value)
  * @method $this                                                     setAttributes(Mage_Eav_Model_Entity_Attribute[] $value)
  * @method $this                                                     setAttributeSetId(int $value)
@@ -46,5 +40,40 @@ class Mage_Eav_Model_Entity_Attribute_Group extends Mage_Core_Model_Abstract
     public function itemExists()
     {
         return $this->_getResource()->itemExists($this);
+    }
+    /**
+     * @return null|string
+     */
+    public function getAttributeGroupName()
+    {
+        return $this->getDataByKey('attribute_group_name');
+    }
+    /**
+     * @return null|Mage_Eav_Model_Entity_Attribute[]
+     */
+    public function getAttributes()
+    {
+        return $this->getDataByKey('attributes');
+    }
+    /**
+     * @return null|int
+     */
+    public function getAttributeSetId()
+    {
+        return $this->getDataByKey('attribute_set_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getDefaultId()
+    {
+        return $this->getDataByKey('default_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
     }
 }

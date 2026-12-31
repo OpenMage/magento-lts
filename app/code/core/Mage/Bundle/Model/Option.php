@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Bundle
  */
-
 /**
  * Bundle Option Model
  *
@@ -14,17 +13,8 @@
  *
  * @method Mage_Bundle_Model_Resource_Option            _getResource()
  * @method Mage_Bundle_Model_Resource_Option_Collection getCollection()
- * @method string                                       getDefaultTitle()
- * @method int                                          getOptionId()
- * @method int                                          getParentId()
- * @method int                                          getPosition()
- * @method int                                          getRequired()
  * @method Mage_Bundle_Model_Resource_Option            getResource()
  * @method Mage_Bundle_Model_Resource_Option_Collection getResourceCollection()
- * @method Mage_Catalog_Model_Product[]                 getSelections()
- * @method int                                          getStoreId()
- * @method string                                       getTitle()
- * @method string                                       getType()
  * @method $this                                        setParentId(int $value)
  * @method $this                                        setPosition(int $value)
  * @method $this                                        setRequired(int $value)
@@ -153,5 +143,68 @@ class Mage_Bundle_Model_Option extends Mage_Core_Model_Abstract
         }
 
         return $i === -1 ? false : $selections[$i];
+    }
+    /**
+     * @return null|string
+     */
+    public function getDefaultTitle()
+    {
+        return $this->getDataByKey('default_title');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOptionId()
+    {
+        return $this->getDataByKey('option_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentId()
+    {
+        return $this->getDataByKey('parent_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPosition()
+    {
+        return $this->getDataByKey('position');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRequired()
+    {
+        return $this->getDataByKey('required');
+    }
+    /**
+     * @return null|Mage_Catalog_Model_Product[]
+     */
+    public function getSelections()
+    {
+        return $this->getDataByKey('selections');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getType()
+    {
+        return $this->getDataByKey('type');
     }
 }

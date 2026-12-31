@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Admin
  */
-
 /**
  * Admin Roles Model
  *
@@ -14,16 +13,8 @@
  *
  * @method Mage_Admin_Model_Resource_Roles            _getResource()
  * @method Mage_Admin_Model_Resource_Roles_Collection getCollection()
- * @method string                                     getName()
- * @method int                                        getParentId()
- * @method int                                        getPid()
  * @method Mage_Admin_Model_Resource_Roles            getResource()
  * @method Mage_Admin_Model_Resource_Roles_Collection getResourceCollection()
- * @method string                                     getRoleName()
- * @method string                                     getRoleType()
- * @method int                                        getSortOrder()
- * @method int                                        getTreeLevel()
- * @method int                                        getUserId()
  * @method $this                                      setParentId(int $value)
  * @method $this                                      setRoleName(string $value)
  * @method $this                                      setRoleType(string $value)
@@ -160,5 +151,61 @@ class Mage_Admin_Model_Roles extends Mage_Core_Model_Abstract
         }
 
         return $result ?? [];
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentId()
+    {
+        return $this->getDataByKey('parent_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPid()
+    {
+        return $this->getDataByKey('pid');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRoleName()
+    {
+        return $this->getDataByKey('role_name');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRoleType()
+    {
+        return $this->getDataByKey('role_type');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTreeLevel()
+    {
+        return $this->getDataByKey('tree_level');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUserId()
+    {
+        return $this->getDataByKey('user_id');
     }
 }

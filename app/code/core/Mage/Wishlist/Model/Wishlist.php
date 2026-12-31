@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Wishlist
  */
-
 /**
  * Wishlist model
  *
@@ -15,9 +14,6 @@
  * @method Mage_Wishlist_Model_Resource_Wishlist            _getResource()
  * @method Mage_Wishlist_Model_Resource_Wishlist_Collection getCollection()
  * @method Mage_Wishlist_Model_Resource_Wishlist            getResource()
- * @method int                                              getShared()
- * @method string                                           getSharingCode()
- * @method string                                           getVisibility()
  * @method $this                                            setShared(int $value)
  * @method $this                                            setSharingCode(string $value)
  */
@@ -631,5 +627,26 @@ class Mage_Wishlist_Model_Wishlist extends Mage_Core_Model_Abstract
     {
         $this->_hasDataChanges = true;
         return parent::save();
+    }
+    /**
+     * @return null|int
+     */
+    public function getShared()
+    {
+        return $this->getDataByKey('shared');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSharingCode()
+    {
+        return $this->getDataByKey('sharing_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getVisibility()
+    {
+        return $this->getDataByKey('visibility');
     }
 }

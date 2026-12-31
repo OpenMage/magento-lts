@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Customer
  */
-
 /**
  * Customer group model
  *
@@ -14,7 +13,6 @@
  *
  * @method Mage_Customer_Model_Resource_Group            _getResource()
  * @method Mage_Customer_Model_Resource_Group_Collection getCollection()
- * @method null|string                                   getCustomerGroupCode()
  * @method Mage_Customer_Model_Resource_Group            getResource()
  * @method Mage_Customer_Model_Resource_Group_Collection getResourceCollection()
  * @method $this                                         setCustomerGroupCode(string $value)
@@ -148,5 +146,12 @@ class Mage_Customer_Model_Group extends Mage_Core_Model_Abstract
             substr($this->getCode(), 0, self::GROUP_CODE_MAX_LENGTH),
         );
         return $this;
+    }
+    /**
+     * @return null|(null | string)
+     */
+    public function getCustomerGroupCode()
+    {
+        return $this->getDataByKey('customer_group_code');
     }
 }

@@ -6,24 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_ProductAlert
  */
-
 /**
  * ProductAlert for changed price model
  *
  * @package    Mage_ProductAlert
  *
  * @method Mage_ProductAlert_Model_Resource_Price            _getResource()
- * @method string                                            getAddDate()
  * @method Mage_ProductAlert_Model_Resource_Price_Collection getCollection()
- * @method int                                               getCustomerId()
- * @method string                                            getLastSendDate()
- * @method float                                             getPrice()
- * @method int                                               getProductId()
  * @method Mage_ProductAlert_Model_Resource_Price            getResource()
  * @method Mage_ProductAlert_Model_Resource_Price_Collection getResourceCollection()
- * @method int                                               getSendCount()
- * @method int                                               getStatus()
- * @method int                                               getWebsiteId()
  * @method $this                                             setAddDate(string $value)
  * @method $this                                             setCustomerId(int $value)
  * @method $this                                             setLastSendDate(string $value)
@@ -72,5 +63,61 @@ class Mage_ProductAlert_Model_Price extends Mage_Core_Model_Abstract
     {
         $this->getResource()->deleteCustomer($this, $customerId, $websiteId);
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAddDate()
+    {
+        return $this->getDataByKey('add_date');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLastSendDate()
+    {
+        return $this->getDataByKey('last_send_date');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPrice()
+    {
+        return $this->getDataByKey('price');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSendCount()
+    {
+        return $this->getDataByKey('send_count');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStatus()
+    {
+        return $this->getDataByKey('status');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

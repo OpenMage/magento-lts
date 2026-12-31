@@ -6,17 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Product status functionality model
  *
  * @package    Mage_Catalog
  *
  * @method Mage_Catalog_Model_Resource_Product_Status _getResource()
- * @method int                                        getProductId()
  * @method Mage_Catalog_Model_Resource_Product_Status getResource()
- * @method int                                        getStoreId()
- * @method int                                        getVisibility()
  * @method $this                                      setProductId(int $value)
  * @method $this                                      setStoreId(int $value)
  * @method $this                                      setVisibility(int $value)
@@ -309,5 +305,26 @@ class Mage_Catalog_Model_Product_Status extends Mage_Core_Model_Abstract
     public function getAttribute()
     {
         return $this->_attribute;
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getVisibility()
+    {
+        return $this->getDataByKey('visibility');
     }
 }

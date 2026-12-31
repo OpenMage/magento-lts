@@ -6,27 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Oauth
  */
-
 /**
  * oAuth token model
  *
  * @package    Mage_Oauth
  *
  * @method Mage_Oauth_Model_Resource_Token            _getResource()
- * @method int                                        getAdminId()
- * @method int                                        getAuthorized()
- * @method string                                     getCallbackUrl()
  * @method Mage_Oauth_Model_Resource_Token_Collection getCollection()
- * @method int                                        getConsumerId()
- * @method int                                        getCustomerId()
  * @method Mage_Oauth_Model_Resource_Token            getResource()
  * @method Mage_Oauth_Model_Resource_Token_Collection getResourceCollection()
- * @method int                                        getRevoked()
- * @method string                                     getSecret()
- * @method string                                     getToken()
- * @method string                                     getType()
- * @method string                                     getVerifier()
- * @method string                                     getName() Consumer name (joined from consumer table)
  * @method $this                                      setAdminId(int $adminId)
  * @method $this                                      setAuthorized(int $authorized)
  * @method $this                                      setCallbackUrl(string $callbackUrl)
@@ -293,5 +281,82 @@ class Mage_Oauth_Model_Token extends Mage_Core_Model_Abstract
         }
 
         return $this->getDataByKey('consumer');
+    }
+    /**
+     * @return null|int
+     */
+    public function getAdminId()
+    {
+        return $this->getDataByKey('admin_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getAuthorized()
+    {
+        return $this->getDataByKey('authorized');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCallbackUrl()
+    {
+        return $this->getDataByKey('callback_url');
+    }
+    /**
+     * @return null|int
+     */
+    public function getConsumerId()
+    {
+        return $this->getDataByKey('consumer_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRevoked()
+    {
+        return $this->getDataByKey('revoked');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSecret()
+    {
+        return $this->getDataByKey('secret');
+    }
+    /**
+     * @return null|string
+     */
+    public function getToken()
+    {
+        return $this->getDataByKey('token');
+    }
+    /**
+     * @return null|string
+     */
+    public function getType()
+    {
+        return $this->getDataByKey('type');
+    }
+    /**
+     * @return null|string
+     */
+    public function getVerifier()
+    {
+        return $this->getDataByKey('verifier');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
     }
 }

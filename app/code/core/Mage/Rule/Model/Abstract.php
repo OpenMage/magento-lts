@@ -6,29 +6,24 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Rule
  */
-
 /**
  * Abstract Rule entity data model
  *
  * @package    Mage_Rule
  *
- * @method string getActionsSerialized()
- * @method string getConditionsSerialized()
- * @method array  getCustomerGroupIds()
- * @method float  getDiscountAmount()
- * @method bool   hasActionsSerialized()
- * @method bool   hasConditionsSerialized()
- * @method bool   hasCustomerGroupIds()
- * @method bool   hasDiscountAmount()
- * @method bool   hasWebsiteIds()
- * @method $this  setActionsSerialized(string $value)
- * @method $this  setConditionsSerialized(string $value)
- * @method $this  setCustomerGroupIds(array $value)
- * @method $this  setWebsiteIds(array $value)
- * @method $this  unsActions()
- * @method $this  unsActionsSerialized()
- * @method $this  unsConditions()
- * @method $this  unsConditionsSerialized()
+ * @method bool  hasActionsSerialized()
+ * @method bool  hasConditionsSerialized()
+ * @method bool  hasCustomerGroupIds()
+ * @method bool  hasDiscountAmount()
+ * @method bool  hasWebsiteIds()
+ * @method $this setActionsSerialized(string $value)
+ * @method $this setConditionsSerialized(string $value)
+ * @method $this setCustomerGroupIds(array $value)
+ * @method $this setWebsiteIds(array $value)
+ * @method $this unsActions()
+ * @method $this unsActionsSerialized()
+ * @method $this unsConditions()
+ * @method $this unsConditionsSerialized()
  */
 abstract class Mage_Rule_Model_Abstract extends Mage_Core_Model_Abstract
 {
@@ -612,5 +607,33 @@ abstract class Mage_Rule_Model_Abstract extends Mage_Core_Model_Abstract
     protected function _prepareWebsiteIds()
     {
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getActionsSerialized()
+    {
+        return $this->getDataByKey('actions_serialized');
+    }
+    /**
+     * @return null|string
+     */
+    public function getConditionsSerialized()
+    {
+        return $this->getDataByKey('conditions_serialized');
+    }
+    /**
+     * @return null|array
+     */
+    public function getCustomerGroupIds()
+    {
+        return $this->getDataByKey('customer_group_ids');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountAmount()
+    {
+        return $this->getDataByKey('discount_amount');
     }
 }

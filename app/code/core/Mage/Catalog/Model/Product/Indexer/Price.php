@@ -6,20 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * @package    Mage_Catalog
  *
  * @method Mage_Catalog_Model_Resource_Product_Indexer_Price _getResource()
- * @method int                                               getCustomerGroupId()
- * @method float                                             getFinalPrice()
- * @method float                                             getMaxPrice()
- * @method float                                             getMinPrice()
- * @method float                                             getPrice()
  * @method Mage_Catalog_Model_Resource_Product_Indexer_Price getResource()
- * @method int                                               getTaxClassId()
- * @method float                                             getTierPrice()
- * @method int                                               getWebsiteId()
  * @method $this                                             setCustomerGroupId(int $value)
  * @method $this                                             setEntityId(int $value)
  * @method $this                                             setFinalPrice(float $value)
@@ -274,5 +265,61 @@ class Mage_Catalog_Model_Product_Indexer_Price extends Mage_Index_Model_Indexer_
         if (empty($data['catalog_product_price_skip_call_event_handler'])) {
             $this->callEventHandler($event);
         }
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerGroupId()
+    {
+        return $this->getDataByKey('customer_group_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getFinalPrice()
+    {
+        return $this->getDataByKey('final_price');
+    }
+    /**
+     * @return null|float
+     */
+    public function getMaxPrice()
+    {
+        return $this->getDataByKey('max_price');
+    }
+    /**
+     * @return null|float
+     */
+    public function getMinPrice()
+    {
+        return $this->getDataByKey('min_price');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPrice()
+    {
+        return $this->getDataByKey('price');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTaxClassId()
+    {
+        return $this->getDataByKey('tax_class_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTierPrice()
+    {
+        return $this->getDataByKey('tier_price');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

@@ -6,19 +6,13 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Log
  */
-
 /**
  * Customer log model
  *
  * @package    Mage_Log
  *
  * @method Mage_Log_Model_Resource_Customer _getResource()
- * @method int                              getCustomerId()
- * @method string                           getLoginAt()
- * @method string                           getLogoutAt()
  * @method Mage_Log_Model_Resource_Customer getResource()
- * @method int                              getStoreId()
- * @method int                              getVisitorId()
  * @method $this                            setCustomerId(int $value)
  * @method $this                            setLoginAt(string $value)
  * @method $this                            setLogoutAt(string $value)
@@ -64,5 +58,40 @@ class Mage_Log_Model_Customer extends Mage_Core_Model_Abstract
         }
 
         return null;
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLoginAt()
+    {
+        return $this->getDataByKey('login_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLogoutAt()
+    {
+        return $this->getDataByKey('logout_at');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getVisitorId()
+    {
+        return $this->getDataByKey('visitor_id');
     }
 }

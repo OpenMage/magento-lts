@@ -12,6 +12,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/File.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Offset (float|int) might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Option.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset mixed might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Option.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Offset 0 might not exist on array|null.',
     'count' => 7,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Layer/Filter/Price/Algorithm.php',
@@ -147,8 +157,28 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Convert/Parser/Csv.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Offset \'customer\'|\'product\' might not exist on array|string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Profile.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Offset \'entity_type\' might not exist on array|null.',
     'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Profile.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset \'file\' might not exist on array|string|null.',
+    'count' => 5,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Profile.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset \'map\' might not exist on array|string|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Profile.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset \'parse\' might not exist on array|string|null.',
+    'count' => 6,
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Profile.php',
 ];
 $ignoreErrors[] = [
@@ -235,6 +265,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Offset 0 might not exist on array<static(Varien_Simplexml_Element)>|null.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Simplexml/Element.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset 0 might not exist on array|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Model/Product/Type/Configurable/AttributeEditorTest.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset \'return_path_email\' might not exist on array|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Email/TemplateReturnPathTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

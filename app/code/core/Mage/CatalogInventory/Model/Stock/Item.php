@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogInventory
  */
-
 /**
  * Catalog Inventory Stock Model
  *
@@ -14,29 +13,8 @@
  *
  * @method Mage_CatalogInventory_Model_Resource_Stock_Item            _getResource()
  * @method Mage_CatalogInventory_Model_Resource_Stock_Item_Collection getCollection()
- * @method bool                                                       getIsChildItem()
- * @method int                                                        getIsQtyDecimal()
- * @method string                                                     getLowStockDate()
- * @method float                                                      getOrderedItems()
- * @method string                                                     getProductName()
- * @method int                                                        getProductTypeId()
- * @method float                                                      getQty()
- * @method float                                                      getQtyCorrection()
  * @method Mage_CatalogInventory_Model_Resource_Stock_Item            getResource()
  * @method Mage_CatalogInventory_Model_Resource_Stock_Item_Collection getResourceCollection()
- * @method bool                                                       getStockStatus()
- * @method int                                                        getStockStatusChangedAutomatically()
- * @method int                                                        getStockStatusChangedAutomaticallyFlag()
- * @method bool                                                       getSuppressCheckQtyIncrements()
- * @method int                                                        getTypeId()
- * @method int                                                        getUseConfigBackorders()
- * @method int                                                        getUseConfigEnableQtyIncrements()
- * @method int                                                        getUseConfigManageStock()
- * @method int                                                        getUseConfigMaxSaleQty()
- * @method int                                                        getUseConfigMinQty()
- * @method int                                                        getUseConfigMinSaleQty()
- * @method int                                                        getUseConfigNotifyStockQty()
- * @method int                                                        getUseConfigQtyIncrements()
  * @method $this                                                      hasIsChildItem()
  * @method bool                                                       hasStockQty()
  * @method bool                                                       hasStockStatusChangedAutomaticallyFlag()
@@ -957,5 +935,152 @@ class Mage_CatalogInventory_Model_Stock_Item extends Mage_Core_Model_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return null|bool
+     */
+    public function getIsChildItem()
+    {
+        return $this->getDataByKey('is_child_item');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsQtyDecimal()
+    {
+        return $this->getDataByKey('is_qty_decimal');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLowStockDate()
+    {
+        return $this->getDataByKey('low_stock_date');
+    }
+    /**
+     * @return null|float
+     */
+    public function getOrderedItems()
+    {
+        return $this->getDataByKey('ordered_items');
+    }
+    /**
+     * @return null|string
+     */
+    public function getProductName()
+    {
+        return $this->getDataByKey('product_name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductTypeId()
+    {
+        return $this->getDataByKey('product_type_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQty()
+    {
+        return $this->getDataByKey('qty');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQtyCorrection()
+    {
+        return $this->getDataByKey('qty_correction');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getStockStatus()
+    {
+        return $this->getDataByKey('stock_status');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStockStatusChangedAutomatically()
+    {
+        return $this->getDataByKey('stock_status_changed_automatically');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStockStatusChangedAutomaticallyFlag()
+    {
+        return $this->getDataByKey('stock_status_changed_automatically_flag');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getSuppressCheckQtyIncrements()
+    {
+        return $this->getDataByKey('suppress_check_qty_increments');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTypeId()
+    {
+        return $this->getDataByKey('type_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUseConfigBackorders()
+    {
+        return $this->getDataByKey('use_config_backorders');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUseConfigEnableQtyIncrements()
+    {
+        return $this->getDataByKey('use_config_enable_qty_increments');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUseConfigManageStock()
+    {
+        return $this->getDataByKey('use_config_manage_stock');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUseConfigMaxSaleQty()
+    {
+        return $this->getDataByKey('use_config_max_sale_qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUseConfigMinQty()
+    {
+        return $this->getDataByKey('use_config_min_qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUseConfigMinSaleQty()
+    {
+        return $this->getDataByKey('use_config_min_sale_qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUseConfigNotifyStockQty()
+    {
+        return $this->getDataByKey('use_config_notify_stock_qty');
+    }
+    /**
+     * @return null|int
+     */
+    public function getUseConfigQtyIncrements()
+    {
+        return $this->getDataByKey('use_config_qty_increments');
     }
 }

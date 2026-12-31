@@ -6,19 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Api
  */
-
 /**
  * @package    Mage_Api
  *
  * @method Mage_Api_Model_Resource_Rules            _getResource()
- * @method int                                      getAssertId()
- * @method string                                   getPermission()
- * @method string                                   getPrivileges()
  * @method Mage_Api_Model_Resource_Rules            getResource()
  * @method Mage_Api_Model_Resource_Rules_Collection getResourceCollection()
- * @method string                                   getResourceId()
- * @method int                                      getRoleId()
- * @method string                                   getRoleType()
  * @method $this                                    setAssertId(int $value)
  * @method $this                                    setPermission(string $value)
  * @method $this                                    setPrivileges(string $value)
@@ -62,5 +55,47 @@ class Mage_Api_Model_Rules extends Mage_Core_Model_Abstract
     {
         $this->getResource()->saveRel($this);
         return $this;
+    }
+    /**
+     * @return null|int
+     */
+    public function getAssertId()
+    {
+        return $this->getDataByKey('assert_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPermission()
+    {
+        return $this->getDataByKey('permission');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPrivileges()
+    {
+        return $this->getDataByKey('privileges');
+    }
+    /**
+     * @return null|string
+     */
+    public function getResourceId()
+    {
+        return $this->getDataByKey('resource_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRoleId()
+    {
+        return $this->getDataByKey('role_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRoleType()
+    {
+        return $this->getDataByKey('role_type');
     }
 }

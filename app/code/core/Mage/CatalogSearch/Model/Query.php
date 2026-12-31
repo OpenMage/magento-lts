@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_CatalogSearch
  */
-
 /**
  * Catalog search query model
  *
@@ -14,17 +13,8 @@
  *
  * @method Mage_CatalogSearch_Model_Resource_Query            _getResource()
  * @method Mage_CatalogSearch_Model_Resource_Query_Collection getCollection()
- * @method int                                                getDisplayInTerms()
- * @method int                                                getIsActive()
- * @method int                                                getIsProcessed()
- * @method string                                             getName()
- * @method int                                                getNumResults()
- * @method int                                                getPopularity()
- * @method string                                             getQueryText()
- * @method string                                             getRedirect()
  * @method Mage_CatalogSearch_Model_Resource_Query            getResource()
  * @method Mage_CatalogSearch_Model_Resource_Query_Collection getResourceCollection()
- * @method string                                             getSynonymFor()
  * @method $this                                              setDisplayInTerms(int $value)
  * @method $this                                              setIsActive(int $value)
  * @method $this                                              setIsProcessed(int $value)
@@ -237,5 +227,68 @@ class Mage_CatalogSearch_Model_Query extends Mage_Core_Model_Abstract
         }
 
         return (array) $errors;
+    }
+    /**
+     * @return null|int
+     */
+    public function getDisplayInTerms()
+    {
+        return $this->getDataByKey('display_in_terms');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsActive()
+    {
+        return $this->getDataByKey('is_active');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsProcessed()
+    {
+        return $this->getDataByKey('is_processed');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getNumResults()
+    {
+        return $this->getDataByKey('num_results');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPopularity()
+    {
+        return $this->getDataByKey('popularity');
+    }
+    /**
+     * @return null|string
+     */
+    public function getQueryText()
+    {
+        return $this->getDataByKey('query_text');
+    }
+    /**
+     * @return null|string
+     */
+    public function getRedirect()
+    {
+        return $this->getDataByKey('redirect');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSynonymFor()
+    {
+        return $this->getDataByKey('synonym_for');
     }
 }

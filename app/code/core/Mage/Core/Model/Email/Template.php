@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Template model
  *
@@ -24,27 +23,11 @@
  * @package    Mage_Adminhtml
  *
  * @method Mage_Core_Model_Resource_Email_Template            _getResource()
- * @method string                                             getAddedAt()
  * @method Mage_Core_Model_Resource_Email_Template_Collection getCollection()
- * @method string                                             getModifiedAt()
- * @method string                                             getOrigTemplateCode()
- * @method string                                             getOrigTemplateVariables()
- * @method Mage_Core_Model_Email_Queue                        getQueue()
  * @method Mage_Core_Model_Resource_Email_Template            getResource()
  * @method Mage_Core_Model_Resource_Email_Template_Collection getResourceCollection()
- * @method string                                             getSenderEmail()
- * @method string                                             getSenderName()
- * @method bool                                               getSentSuccess()
- * @method int                                                getTemplateActual()
- * @method string                                             getTemplateCode()
- * @method int                                                getTemplateId()
- * @method string                                             getTemplateSenderEmail()
- * @method string                                             getTemplateSenderName()
  * @method string                                             getTemplateStyles()
- * @method string                                             getTemplateSubject()
  * @method string                                             getTemplateText()
- * @method int                                                getTemplateType()
- * @method bool                                               getUseAbsoluteLinks()
  * @method int                                                hasQueue()
  * @method $this                                              setAddedAt(string $value)
  * @method $this                                              setInlineCssFile(string $value)
@@ -662,5 +645,117 @@ class Mage_Core_Model_Email_Template extends Mage_Core_Model_Email_Template_Abst
     protected function getBase64EncodedString(string $string): string
     {
         return '=?utf-8?B?' . base64_encode($string) . '?=';
+    }
+    /**
+     * @return null|string
+     */
+    public function getAddedAt()
+    {
+        return $this->getDataByKey('added_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getModifiedAt()
+    {
+        return $this->getDataByKey('modified_at');
+    }
+    /**
+     * @return null|string
+     */
+    public function getOrigTemplateCode()
+    {
+        return $this->getDataByKey('orig_template_code');
+    }
+    /**
+     * @return null|string
+     */
+    public function getOrigTemplateVariables()
+    {
+        return $this->getDataByKey('orig_template_variables');
+    }
+    /**
+     * @return null|Mage_Core_Model_Email_Queue
+     */
+    public function getQueue()
+    {
+        return $this->getDataByKey('queue');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSenderEmail()
+    {
+        return $this->getDataByKey('sender_email');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSenderName()
+    {
+        return $this->getDataByKey('sender_name');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getSentSuccess()
+    {
+        return $this->getDataByKey('sent_success');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTemplateActual()
+    {
+        return $this->getDataByKey('template_actual');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTemplateCode()
+    {
+        return $this->getDataByKey('template_code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTemplateId()
+    {
+        return $this->getDataByKey('template_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTemplateSenderEmail()
+    {
+        return $this->getDataByKey('template_sender_email');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTemplateSenderName()
+    {
+        return $this->getDataByKey('template_sender_name');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTemplateSubject()
+    {
+        return $this->getDataByKey('template_subject');
+    }
+    /**
+     * @return null|int
+     */
+    public function getTemplateType()
+    {
+        return $this->getDataByKey('template_type');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getUseAbsoluteLinks()
+    {
+        return $this->getDataByKey('use_absolute_links');
     }
 }

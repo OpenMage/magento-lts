@@ -8,25 +8,13 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Order_Tax            _getResource()
- * @method float                                          getAmount()
- * @method float                                          getBaseAmount()
- * @method float                                          getBaseRealAmount()
- * @method string                                         getCode()
  * @method Mage_Sales_Model_Resource_Order_Tax_Collection getCollection()
- * @method int                                            getHidden()
- * @method int                                            getOrderId()
- * @method float                                          getPercent()
- * @method int                                            getPosition()
- * @method int                                            getPriority()
- * @method int                                            getProcess()
  * @method Mage_Sales_Model_Resource_Order_Tax            getResource()
  * @method Mage_Sales_Model_Resource_Order_Tax_Collection getResourceCollection()
- * @method string                                         getTitle()
  * @method $this                                          setAmount(float $value)
  * @method $this                                          setBaseAmount(float $value)
  * @method $this                                          setBaseRealAmount(float $value)
@@ -47,5 +35,82 @@ class Mage_Sales_Model_Order_Tax extends Mage_Core_Model_Abstract
     protected function _construct()
     {
         $this->_init('sales/order_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getAmount()
+    {
+        return $this->getDataByKey('amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseAmount()
+    {
+        return $this->getDataByKey('base_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseRealAmount()
+    {
+        return $this->getDataByKey('base_real_amount');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
+    }
+    /**
+     * @return null|int
+     */
+    public function getHidden()
+    {
+        return $this->getDataByKey('hidden');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOrderId()
+    {
+        return $this->getDataByKey('order_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPercent()
+    {
+        return $this->getDataByKey('percent');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPosition()
+    {
+        return $this->getDataByKey('position');
+    }
+    /**
+     * @return null|int
+     */
+    public function getPriority()
+    {
+        return $this->getDataByKey('priority');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProcess()
+    {
+        return $this->getDataByKey('process');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
     }
 }

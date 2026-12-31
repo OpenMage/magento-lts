@@ -6,5 +6,10 @@ $ignoreErrors[] = [
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Report/Collection/Abstract.php',
 ];
+$ignoreErrors[] = [
+    'rawMessage' => 'Comparison operation "!=" between array|null and int|null results in an error.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Review/controllers/CustomerController.php',
+];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

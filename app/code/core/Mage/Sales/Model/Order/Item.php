@@ -6,96 +6,16 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Class Mage_Sales_Model_Order_Item
  *
  * @package    Mage_Sales
  *
  * @method Mage_Sales_Model_Resource_Order_Item _getResource()
- * @method string                               getAdditionalData()
- * @method float                                getAmountRefunded()
- * @method null|string                          getAppliedRuleIds()
  *
- * @method float                                           getBaseAmountRefunded()
- * @method float                                           getBaseCost()
- * @method float                                           getBaseDiscountAmount()
- * @method float                                           getBaseDiscountInvoiced()
- * @method float                                           getBaseDiscountRefunded()
- * @method float                                           getBaseHiddenTaxAmount()
- * @method float                                           getBaseHiddenTaxInvoiced()
- * @method float                                           getBaseHiddenTaxRefunded()
- * @method float                                           getBaseOriginalPrice()
- * @method float                                           getBasePrice()
- * @method float                                           getBasePriceInclTax()
- * @method float                                           getBaseRowInvoiced()
- * @method float                                           getBaseRowTotal()
- * @method float                                           getBaseRowTotalInclTax()
- * @method float                                           getBaseTaxAmount()
- * @method float                                           getBaseTaxBeforeDiscount()
- * @method float                                           getBaseTaxInvoiced()
- * @method float                                           getBaseTaxRefunded()
- * @method float                                           getBaseWeeeTaxAppliedAmount()
- * @method float                                           getBaseWeeeTaxAppliedRowAmount()
- * @method float                                           getBaseWeeeTaxDisposition()
- * @method float                                           getBaseWeeeTaxRowDisposition()
  * @method Mage_Sales_Model_Resource_Order_Item_Collection getCollection()
- * @method string                                          getDescription()
- * @method float                                           getDiscountAmount()
- * @method float                                           getDiscountInvoiced()
- * @method float                                           getDiscountPercent()
- * @method float                                           getDiscountRefunded()
- * @method string                                          getExtOrderItemId()
- * @method int                                             getFreeShipping()
- * @method int                                             getGiftMessageAvailable()
- * @method int                                             getGiftMessageId()
- * @method bool                                            getHasChildren()
- * @method float                                           getHiddenTaxAmount()
- * @method float                                           getHiddenTaxCanceled()
- * @method float                                           getHiddenTaxInvoiced()
- * @method float                                           getHiddenTaxRefunded()
- * @method int                                             getIsNominal()
- * @method int                                             getIsQtyDecimal()
- * @method int                                             getIsVirtual()
- * @method int                                             getLockedDoInvoice()
- * @method int                                             getLockedDoShip()
- * @method string                                          getName()
- * @method int                                             getNoDiscount()
- * @method int                                             getOrderId()
- * @method int                                             getParentItemId()
- * @method int                                             getParentProductId()
- * @method float                                           getPrice()
- * @method float                                           getPriceInclTax()
- * @method int                                             getProductId()
- * @method string                                          getProductType()
- * @method float                                           getQtyBackordered()
- * @method float                                           getQtyCanceled()
- * @method float                                           getQtyInvoiced()
- * @method float                                           getQtyOrdered()
- * @method float                                           getQtyRefunded()
- * @method float                                           getQtyShipped()
- * @method int                                             getQuoteItemId()
- * @method int                                             getQuoteParentItemId()
  * @method Mage_Sales_Model_Resource_Order_Item            getResource()
  * @method Mage_Sales_Model_Resource_Order_Item_Collection getResourceCollection()
- * @method float                                           getRowInvoiced()
- * @method float                                           getRowTotal()
- * @method float                                           getRowTotalInclTax()
- * @method float                                           getRowWeight()
- * @method string                                          getSku()
- * @method int                                             getStoreId()
- * @method float                                           getTaxAmount()
- * @method float                                           getTaxBeforeDiscount()
- * @method float                                           getTaxCanceled()
- * @method float                                           getTaxInvoiced()
- * @method float                                           getTaxPercent()
- * @method float                                           getTaxRefunded()
- * @method string                                          getWeeeTaxApplied()
- * @method float                                           getWeeeTaxAppliedAmount()
- * @method float                                           getWeeeTaxAppliedRowAmount()
- * @method float                                           getWeeeTaxDisposition()
- * @method float                                           getWeeeTaxRowDisposition()
- * @method float                                           getWeight()
  * @method $this                                           setAdditionalData(string $value)
  * @method $this                                           setAmountRefunded(float $value)
  * @method $this                                           setAppliedRuleIds(string $value)
@@ -862,5 +782,558 @@ class Mage_Sales_Model_Order_Item extends Mage_Core_Model_Abstract
         }
 
         return $totalDiscount;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAdditionalData()
+    {
+        return $this->getDataByKey('additional_data');
+    }
+    /**
+     * @return null|float
+     */
+    public function getAmountRefunded()
+    {
+        return $this->getDataByKey('amount_refunded');
+    }
+    /**
+     * @return null|(null | string)
+     */
+    public function getAppliedRuleIds()
+    {
+        return $this->getDataByKey('applied_rule_ids');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseAmountRefunded()
+    {
+        return $this->getDataByKey('base_amount_refunded');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseCost()
+    {
+        return $this->getDataByKey('base_cost');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseDiscountAmount()
+    {
+        return $this->getDataByKey('base_discount_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseDiscountInvoiced()
+    {
+        return $this->getDataByKey('base_discount_invoiced');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseDiscountRefunded()
+    {
+        return $this->getDataByKey('base_discount_refunded');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseHiddenTaxAmount()
+    {
+        return $this->getDataByKey('base_hidden_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseHiddenTaxInvoiced()
+    {
+        return $this->getDataByKey('base_hidden_tax_invoiced');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseHiddenTaxRefunded()
+    {
+        return $this->getDataByKey('base_hidden_tax_refunded');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseOriginalPrice()
+    {
+        return $this->getDataByKey('base_original_price');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBasePrice()
+    {
+        return $this->getDataByKey('base_price');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBasePriceInclTax()
+    {
+        return $this->getDataByKey('base_price_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseRowInvoiced()
+    {
+        return $this->getDataByKey('base_row_invoiced');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseRowTotal()
+    {
+        return $this->getDataByKey('base_row_total');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseRowTotalInclTax()
+    {
+        return $this->getDataByKey('base_row_total_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseTaxAmount()
+    {
+        return $this->getDataByKey('base_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseTaxBeforeDiscount()
+    {
+        return $this->getDataByKey('base_tax_before_discount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseTaxInvoiced()
+    {
+        return $this->getDataByKey('base_tax_invoiced');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseTaxRefunded()
+    {
+        return $this->getDataByKey('base_tax_refunded');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseWeeeTaxAppliedAmount()
+    {
+        return $this->getDataByKey('base_weee_tax_applied_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseWeeeTaxAppliedRowAmount()
+    {
+        return $this->getDataByKey('base_weee_tax_applied_row_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseWeeeTaxDisposition()
+    {
+        return $this->getDataByKey('base_weee_tax_disposition');
+    }
+    /**
+     * @return null|float
+     */
+    public function getBaseWeeeTaxRowDisposition()
+    {
+        return $this->getDataByKey('base_weee_tax_row_disposition');
+    }
+    /**
+     * @return null|string
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountAmount()
+    {
+        return $this->getDataByKey('discount_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountInvoiced()
+    {
+        return $this->getDataByKey('discount_invoiced');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountPercent()
+    {
+        return $this->getDataByKey('discount_percent');
+    }
+    /**
+     * @return null|float
+     */
+    public function getDiscountRefunded()
+    {
+        return $this->getDataByKey('discount_refunded');
+    }
+    /**
+     * @return null|string
+     */
+    public function getExtOrderItemId()
+    {
+        return $this->getDataByKey('ext_order_item_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getFreeShipping()
+    {
+        return $this->getDataByKey('free_shipping');
+    }
+    /**
+     * @return null|int
+     */
+    public function getGiftMessageAvailable()
+    {
+        return $this->getDataByKey('gift_message_available');
+    }
+    /**
+     * @return null|int
+     */
+    public function getGiftMessageId()
+    {
+        return $this->getDataByKey('gift_message_id');
+    }
+    /**
+     * @return null|bool
+     */
+    public function getHasChildren()
+    {
+        return $this->getDataByKey('has_children');
+    }
+    /**
+     * @return null|float
+     */
+    public function getHiddenTaxAmount()
+    {
+        return $this->getDataByKey('hidden_tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getHiddenTaxCanceled()
+    {
+        return $this->getDataByKey('hidden_tax_canceled');
+    }
+    /**
+     * @return null|float
+     */
+    public function getHiddenTaxInvoiced()
+    {
+        return $this->getDataByKey('hidden_tax_invoiced');
+    }
+    /**
+     * @return null|float
+     */
+    public function getHiddenTaxRefunded()
+    {
+        return $this->getDataByKey('hidden_tax_refunded');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsNominal()
+    {
+        return $this->getDataByKey('is_nominal');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsQtyDecimal()
+    {
+        return $this->getDataByKey('is_qty_decimal');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsVirtual()
+    {
+        return $this->getDataByKey('is_virtual');
+    }
+    /**
+     * @return null|int
+     */
+    public function getLockedDoInvoice()
+    {
+        return $this->getDataByKey('locked_do_invoice');
+    }
+    /**
+     * @return null|int
+     */
+    public function getLockedDoShip()
+    {
+        return $this->getDataByKey('locked_do_ship');
+    }
+    /**
+     * @return null|string
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return null|int
+     */
+    public function getNoDiscount()
+    {
+        return $this->getDataByKey('no_discount');
+    }
+    /**
+     * @return null|int
+     */
+    public function getOrderId()
+    {
+        return $this->getDataByKey('order_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentItemId()
+    {
+        return $this->getDataByKey('parent_item_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getParentProductId()
+    {
+        return $this->getDataByKey('parent_product_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPrice()
+    {
+        return $this->getDataByKey('price');
+    }
+    /**
+     * @return null|float
+     */
+    public function getPriceInclTax()
+    {
+        return $this->getDataByKey('price_incl_tax');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getProductType()
+    {
+        return $this->getDataByKey('product_type');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQtyBackordered()
+    {
+        return $this->getDataByKey('qty_backordered');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQtyCanceled()
+    {
+        return $this->getDataByKey('qty_canceled');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQtyInvoiced()
+    {
+        return $this->getDataByKey('qty_invoiced');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQtyOrdered()
+    {
+        return $this->getDataByKey('qty_ordered');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQtyRefunded()
+    {
+        return $this->getDataByKey('qty_refunded');
+    }
+    /**
+     * @return null|float
+     */
+    public function getQtyShipped()
+    {
+        return $this->getDataByKey('qty_shipped');
+    }
+    /**
+     * @return null|int
+     */
+    public function getQuoteItemId()
+    {
+        return $this->getDataByKey('quote_item_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getQuoteParentItemId()
+    {
+        return $this->getDataByKey('quote_parent_item_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowInvoiced()
+    {
+        return $this->getDataByKey('row_invoiced');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowTotal()
+    {
+        return $this->getDataByKey('row_total');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowTotalInclTax()
+    {
+        return $this->getDataByKey('row_total_incl_tax');
+    }
+    /**
+     * @return null|float
+     */
+    public function getRowWeight()
+    {
+        return $this->getDataByKey('row_weight');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSku()
+    {
+        return $this->getDataByKey('sku');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxAmount()
+    {
+        return $this->getDataByKey('tax_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxBeforeDiscount()
+    {
+        return $this->getDataByKey('tax_before_discount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxCanceled()
+    {
+        return $this->getDataByKey('tax_canceled');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxInvoiced()
+    {
+        return $this->getDataByKey('tax_invoiced');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxPercent()
+    {
+        return $this->getDataByKey('tax_percent');
+    }
+    /**
+     * @return null|float
+     */
+    public function getTaxRefunded()
+    {
+        return $this->getDataByKey('tax_refunded');
+    }
+    /**
+     * @return null|string
+     */
+    public function getWeeeTaxApplied()
+    {
+        return $this->getDataByKey('weee_tax_applied');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeeeTaxAppliedAmount()
+    {
+        return $this->getDataByKey('weee_tax_applied_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeeeTaxAppliedRowAmount()
+    {
+        return $this->getDataByKey('weee_tax_applied_row_amount');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeeeTaxDisposition()
+    {
+        return $this->getDataByKey('weee_tax_disposition');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeeeTaxRowDisposition()
+    {
+        return $this->getDataByKey('weee_tax_row_disposition');
+    }
+    /**
+     * @return null|float
+     */
+    public function getWeight()
+    {
+        return $this->getDataByKey('weight');
     }
 }

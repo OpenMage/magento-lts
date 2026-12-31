@@ -6,32 +6,14 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Api
  */
-
 /**
  * Api model
  *
  * @package    Mage_Api
  *
  * @method Mage_Api_Model_Resource_User            _getResource()
- * @method string                                  getApiKey()
- * @method string                                  getApiKeyConfirmation()
- * @method string                                  getCreated()
- * @method string                                  getEmail()
- * @method string                                  getFirstname()
- * @method int                                     getIsActive()
- * @method string                                  getLastname()
- * @method string                                  getLogdate()
- * @method int                                     getLognum()
- * @method string                                  getModified()
- * @method string                                  getNewApiKey()
- * @method int                                     getReloadAclFlag()
  * @method Mage_Api_Model_Resource_User            getResource()
  * @method Mage_Api_Model_Resource_User_Collection getResourceCollection()
- * @method int                                     getRoleId()
- * @method array                                   getRoleIds()
- * @method string                                  getSessid()
- * @method string                                  getUserId()
- * @method string                                  getUsername()
  * @method bool                                    hasApiKey()
  * @method bool                                    hasApiKeyConfirmation()
  * @method bool                                    hasNewApiKey()
@@ -499,5 +481,124 @@ class Mage_Api_Model_User extends Mage_Core_Model_Abstract
     protected function _getMinCustomerPasswordLength()
     {
         return Mage::getSingleton('customer/customer')->getMinPasswordLength();
+    }
+    /**
+     * @return null|string
+     */
+    public function getApiKey()
+    {
+        return $this->getDataByKey('api_key');
+    }
+    /**
+     * @return null|string
+     */
+    public function getApiKeyConfirmation()
+    {
+        return $this->getDataByKey('api_key_confirmation');
+    }
+    /**
+     * @return null|string
+     */
+    public function getCreated()
+    {
+        return $this->getDataByKey('created');
+    }
+    /**
+     * @return null|string
+     */
+    public function getEmail()
+    {
+        return $this->getDataByKey('email');
+    }
+    /**
+     * @return null|string
+     */
+    public function getFirstname()
+    {
+        return $this->getDataByKey('firstname');
+    }
+    /**
+     * @return null|int
+     */
+    public function getIsActive()
+    {
+        return $this->getDataByKey('is_active');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLastname()
+    {
+        return $this->getDataByKey('lastname');
+    }
+    /**
+     * @return null|string
+     */
+    public function getLogdate()
+    {
+        return $this->getDataByKey('logdate');
+    }
+    /**
+     * @return null|int
+     */
+    public function getLognum()
+    {
+        return $this->getDataByKey('lognum');
+    }
+    /**
+     * @return null|string
+     */
+    public function getModified()
+    {
+        return $this->getDataByKey('modified');
+    }
+    /**
+     * @return null|string
+     */
+    public function getNewApiKey()
+    {
+        return $this->getDataByKey('new_api_key');
+    }
+    /**
+     * @return null|int
+     */
+    public function getReloadAclFlag()
+    {
+        return $this->getDataByKey('reload_acl_flag');
+    }
+    /**
+     * @return null|int
+     */
+    public function getRoleId()
+    {
+        return $this->getDataByKey('role_id');
+    }
+    /**
+     * @return null|array
+     */
+    public function getRoleIds()
+    {
+        return $this->getDataByKey('role_ids');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSessid()
+    {
+        return $this->getDataByKey('sessid');
+    }
+    /**
+     * @return null|string
+     */
+    public function getUserId()
+    {
+        return $this->getDataByKey('user_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getUsername()
+    {
+        return $this->getDataByKey('username');
     }
 }

@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog product option select type model
  *
@@ -14,15 +13,7 @@
  *
  * @method Mage_Catalog_Model_Resource_Product_Option_Value            _getResource()
  * @method Mage_Catalog_Model_Resource_Product_Option_Value_Collection getCollection()
- * @method null|int                                                    getOptionId()
- * @method null|int                                                    getOptionTypeId()
- * @method string                                                      getPriceType()
  * @method Mage_Catalog_Model_Resource_Product_Option_Value            getResource()
- * @method string                                                      getSku()
- * @method int                                                         getSortOrder()
- * @method float                                                       getStorePrice()
- * @method string                                                      getStoreTitle()
- * @method string                                                      getTitle()
  * @method $this                                                       setOptionId(null|int $value)
  * @method $this                                                       setOptionTypeId(null|int $value)
  * @method $this                                                       setSku(string $value)
@@ -293,5 +284,61 @@ class Mage_Catalog_Model_Product_Option_Value extends Mage_Core_Model_Abstract
     {
         $this->getResource()->duplicate($this, $oldOptionId, $newOptionId);
         return $this;
+    }
+    /**
+     * @return null|(null | int)
+     */
+    public function getOptionId()
+    {
+        return $this->getDataByKey('option_id');
+    }
+    /**
+     * @return null|(null | int)
+     */
+    public function getOptionTypeId()
+    {
+        return $this->getDataByKey('option_type_id');
+    }
+    /**
+     * @return null|string
+     */
+    public function getPriceType()
+    {
+        return $this->getDataByKey('price_type');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSku()
+    {
+        return $this->getDataByKey('sku');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSortOrder()
+    {
+        return $this->getDataByKey('sort_order');
+    }
+    /**
+     * @return null|float
+     */
+    public function getStorePrice()
+    {
+        return $this->getDataByKey('store_price');
+    }
+    /**
+     * @return null|string
+     */
+    public function getStoreTitle()
+    {
+        return $this->getDataByKey('store_title');
+    }
+    /**
+     * @return null|string
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
     }
 }

@@ -6,23 +6,15 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_ProductAlert
  */
-
 /**
  * ProductAlert for back in stock model
  *
  * @package    Mage_ProductAlert
  *
  * @method Mage_ProductAlert_Model_Resource_Stock            _getResource()
- * @method string                                            getAddDate()
  * @method Mage_ProductAlert_Model_Resource_Stock_Collection getCollection()
- * @method int                                               getCustomerId()
- * @method int                                               getProductId()
  * @method Mage_ProductAlert_Model_Resource_Stock            getResource()
  * @method Mage_ProductAlert_Model_Resource_Stock_Collection getResourceCollection()
- * @method int                                               getSendCount()
- * @method string                                            getSendDate()
- * @method int                                               getStatus()
- * @method int                                               getWebsiteId()
  * @method $this                                             setAddDate(string $value)
  * @method $this                                             setCustomerId(int $value)
  * @method $this                                             setProductId(int $value)
@@ -70,5 +62,54 @@ class Mage_ProductAlert_Model_Stock extends Mage_Core_Model_Abstract
     {
         $this->getResource()->deleteCustomer($this, $customerId, $websiteId);
         return $this;
+    }
+    /**
+     * @return null|string
+     */
+    public function getAddDate()
+    {
+        return $this->getDataByKey('add_date');
+    }
+    /**
+     * @return null|int
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
+    }
+    /**
+     * @return null|int
+     */
+    public function getSendCount()
+    {
+        return $this->getDataByKey('send_count');
+    }
+    /**
+     * @return null|string
+     */
+    public function getSendDate()
+    {
+        return $this->getDataByKey('send_date');
+    }
+    /**
+     * @return null|int
+     */
+    public function getStatus()
+    {
+        return $this->getDataByKey('status');
+    }
+    /**
+     * @return null|int
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

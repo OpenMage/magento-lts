@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Customer Show Customer Model
  *
  * @package    Mage_Adminhtml
- *
- * @method string getField()
  */
 class Mage_Adminhtml_Model_System_Config_Backend_Customer_Show_Customer extends Mage_Core_Model_Config_Data
 {
@@ -102,5 +99,12 @@ class Mage_Adminhtml_Model_System_Config_Backend_Customer_Show_Customer extends 
         }
 
         return $result;
+    }
+    /**
+     * @return null|string
+     */
+    public function getField()
+    {
+        return $this->getDataByKey('field');
     }
 }
