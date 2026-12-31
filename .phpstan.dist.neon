@@ -115,6 +115,10 @@ parameters:
                 - app/design/adminhtml/base/default/template/tax/toolbar/class/save.phtml
                 - app/design/adminhtml/base/default/template/tax/toolbar/rule/save.phtml
         -
+            identifier: method.deprecated
+            paths:
+                - tests/unit/*
+        -
             # update phpstan plugin
             identifier: method.protected
             paths:
@@ -126,6 +130,10 @@ parameters:
             identifier: property.protected
             paths:
                 - app/design/*/*/template/*
+        -
+            identifier: property.deprecatedClass
+            paths:
+                - tests/unit/*
         -
             identifier: variable.undefined
             paths:

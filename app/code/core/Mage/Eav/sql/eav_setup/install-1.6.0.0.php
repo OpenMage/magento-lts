@@ -188,6 +188,7 @@ $table = $installer->getConnection()
     ], 'Entity Id')
     ->addColumn('value', Varien_Db_Ddl_Table::TYPE_DATETIME, null, [
         'nullable'  => false,
+        /** @phpstan-ignore method.deprecated */
         'default' => $installer->getConnection()->getSuggestedZeroDate(),
     ], 'Attribute Value')
     ->addIndex(

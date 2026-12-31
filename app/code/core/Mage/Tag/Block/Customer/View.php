@@ -128,19 +128,14 @@ class Mage_Tag_Block_Customer_View extends Mage_Catalog_Block_Product_Abstract
      */
     protected function _getCollection()
     {
-        if (is_null($this->_collection)) {
-            $this->_collection = Mage::getModel('tag/tag')
-                ->getEntityCollection()
-                ->addTagFilter($this->getTagId())
-                ->addCustomerFilter(Mage::getSingleton('customer/session')->getCustomerId())
-                ->addStoreFilter(Mage::app()->getStore()->getId())
-                ->addAttributeToSelect(Mage::getSingleton('catalog/config')->getProductAttributes())
-                ->setVisibility(Mage::getSingleton('catalog/product_visibility')::getVisibleInSiteIds())
-                ->setActiveFilter();
-
-            Mage::getSingleton('catalog/product_status')
-                ->addVisibleFilterToCollection($this->_collection);
-        }
+        $this->_collection ??= Mage::getModel('tag/tag')
+            ->getEntityCollection()
+            ->addTagFilter($this->getTagId())
+            ->addCustomerFilter(Mage::getSingleton('customer/session')->getCustomerId())
+            ->addStoreFilter(Mage::app()->getStore()->getId())
+            ->addAttributeToSelect(Mage::getSingleton('catalog/config')->getProductAttributes())
+            ->setVisibility(Mage::getSingleton('catalog/product_visibility')::getVisibleInSiteIds())
+            ->setActiveFilter();
 
         return $this->_collection;
     }

@@ -192,7 +192,7 @@ class Mage_Downloadable_Helper_File extends Mage_Core_Helper_Abstract
     public function getFileType($filePath)
     {
         $ext = substr($filePath, strrpos($filePath, '.') + 1);
-        return $this->_getFileTypeByExt($ext);
+        return $this->_getFileHelper()->getMimeTypeByExtension($ext);
     }
 
     /**
