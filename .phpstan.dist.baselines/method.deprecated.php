@@ -28,37 +28,9 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Eav/Attribute.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method loadParentProductIds() of class Mage_Catalog_Model_Product.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Observer.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method updateCategoryIndex() of class Mage_CatalogSearch_Model_Fulltext:
-after 1.6.2.0',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/CatalogSearch/Model/Indexer/Fulltext.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getSuggestedZeroDate() of interface Varien_Db_Adapter_Interface:
-after 1.5.1.0',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Customer/sql/customer_setup/install-1.6.0.0.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method _getFileTypeByExt() of class Mage_Downloadable_Helper_File.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Helper/File.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to deprecated method clear() of class Mage_Eav_Model_Config.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Model/Attribute.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getSuggestedZeroDate() of interface Varien_Db_Adapter_Interface:
-after 1.5.1.0',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/sql/eav_setup/install-1.6.0.0.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to deprecated method _getHtml() of class Mage_Page_Block_Html_Topmenu:
@@ -71,18 +43,6 @@ $ignoreErrors[] = [
 for public function format',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Block/Express/Review.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method addStatusToHistory() of class Mage_Sales_Model_Order:
-after 1.4.0.0-alpha3',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Payment.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method addVisibleFilterToCollection() of class Mage_Catalog_Model_Product_Status:
-remove on new builds',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Tag/Block/Customer/View.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to deprecated method aggregate() of class Mage_Tag_Model_Resource_Tag.',
@@ -98,113 +58,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to deprecated method _processLocalizedQty() of class Mage_Wishlist_Controller_Abstract.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/controllers/IndexController.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getIsPriceWebsiteScope() of class Mage_Downloadable_Block_Adminhtml_Catalog_Product_Edit_Tab_Downloadable_Links:
-since 1.14.2.0',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/downloadable/product/edit/downloadable/links.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method sendNewPasswordEmail() of class Mage_Admin_Model_User:
-deprecated since version 1.6.1.0',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Admin/Model/UserTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getPopupObjectUrl() of class Mage_AdminNotification_Helper_Data:
-v19.4.16',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/AdminNotification/Helper/DataTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getChartDataHash() of class Mage_Adminhtml_Helper_Dashboard_Data.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Helper/Dashboard/DataTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method addPageHelpUrl() of class Mage_Adminhtml_Helper_Data.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Helper/DataTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getPageHelpUrl() of class Mage_Adminhtml_Helper_Data.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Helper/DataTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method setPageHelpUrl() of class Mage_Adminhtml_Helper_Data.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Adminhtml/Helper/DataTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method format() of class Mage_Catalog_Helper_Product_Url.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Catalog/Helper/Product/UrlTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getRegionJson() of class Mage_Directory_Helper_Data:
-after 1.7.0.2',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Directory/Helper/DataTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method lockIndexer() of class Mage_Index_Model_Indexer:
-after 1.6.1.0',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Index/Model/IndexerTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method unlockIndexer() of class Mage_Index_Model_Indexer:
-after 1.6.1.0',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Index/Model/IndexerTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method isValidForSend() of class Mage_Newsletter_Model_Template.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Newsletter/Model/TemplateTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method addCssIe() of class Mage_Page_Block_Html_Head.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Page/Block/Html/HeadTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method addJsIe() of class Mage_Page_Block_Html_Head.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Page/Block/Html/HeadTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method asArray() of class Mage_Rule_Model_Abstract.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Rule/Model/AbstractTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method asHtml() of class Mage_Rule_Model_Abstract.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Rule/Model/AbstractTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method asString() of class Mage_Rule_Model_Abstract.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Rule/Model/AbstractTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method addWishlistLink() of class Mage_Wishlist_Block_Links.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Wishlist/Block/LinksTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method initLinkProperties() of class Mage_Wishlist_Block_Links:
-after 1.6.2.0',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Wishlist/Block/LinksTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to deprecated method getDataForSave() of class Mage_Wishlist_Model_Item.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Wishlist/Model/ItemTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

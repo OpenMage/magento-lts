@@ -400,12 +400,6 @@ class Mage_CatalogSearch_Model_Indexer_Fulltext extends Mage_Index_Model_Indexer
                     ->rebuildIndex(null, $productIds)
                     ->resetSearchResults();
             }
-        } elseif (isset($data['catalogsearch_category_update_product_ids'])) {
-            $productIds = $data['catalogsearch_category_update_product_ids'];
-            $categoryIds = $data['catalogsearch_category_update_category_ids'];
-
-            $this->_getIndexer()
-                ->updateCategoryIndex($productIds, $categoryIds);
         }
     }
 

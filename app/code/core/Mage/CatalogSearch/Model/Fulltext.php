@@ -166,7 +166,6 @@ class Mage_CatalogSearch_Model_Fulltext extends Mage_Core_Model_Abstract
     #[Deprecated(message: 'after 1.6.2.0')]
     public function updateCategoryIndex($productIds, $categoryIds)
     {
-        $this->getResource()->updateCategoryIndex($productIds, $categoryIds);
         return $this;
     }
 }

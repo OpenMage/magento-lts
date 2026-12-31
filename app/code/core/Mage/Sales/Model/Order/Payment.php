@@ -464,7 +464,8 @@ class Mage_Sales_Model_Order_Payment extends Mage_Payment_Model_Info
         // add message if order was put into review during authorization or capture
         if ($order->getState() == Mage_Sales_Model_Order::STATE_PAYMENT_REVIEW) {
             if ($message) {
-                $order->addStatusToHistory($order->getStatus(), $message, $isCustomerNotified);
+                $order->addStatusHistoryComment($message, $order->getStatus())
+                    ->setIsCustomerNotified($isCustomerNotified);
             }
         } elseif ($order->getState() && ($orderStatus !== $order->getStatus() || $message)) {
             // add message to history if order state already declared
