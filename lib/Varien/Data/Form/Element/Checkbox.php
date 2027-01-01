@@ -70,7 +70,7 @@ class Varien_Data_Form_Element_Checkbox extends Varien_Data_Form_Element_Abstrac
         return $this->getDataByKey('checked');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getChecked()
     {

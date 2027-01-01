@@ -33,7 +33,7 @@ class Mage_Catalog_Block_Product_List_Random extends Mage_Catalog_Block_Product_
         return $this->_productCollection;
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getNumProducts()
     {

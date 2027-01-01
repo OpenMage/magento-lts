@@ -11,7 +11,7 @@
  *
  * @package    Mage_Bundle
  *
- * @method $this  setIndex(string $value)
+ * @method $this setIndex(string $value)
  */
 class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search_Grid extends Mage_Adminhtml_Block_Widget_Grid
 {
@@ -205,14 +205,14 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search_
         return Mage::helper('bundle')->getAllowedSelectionTypes();
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getFirstShow()
     {
         return $this->getDataByKey('first_show');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getIndex()
     {

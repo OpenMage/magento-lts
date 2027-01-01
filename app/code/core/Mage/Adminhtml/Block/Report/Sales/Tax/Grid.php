@@ -11,7 +11,7 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this         setPeriodType(string $value)
+ * @method $this setPeriodType(string $value)
  */
 class Mage_Adminhtml_Block_Report_Sales_Tax_Grid extends Mage_Adminhtml_Block_Report_Grid_Abstract
 {
@@ -126,14 +126,14 @@ class Mage_Adminhtml_Block_Report_Sales_Tax_Grid extends Mage_Adminhtml_Block_Re
         return parent::_prepareCollection();
     }
     /**
-     * @return Varien_Object|null
+     * @return null|Varien_Object
      */
     public function getFilterData()
     {
         return $this->getDataByKey('filter_data');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getPeriodType()
     {

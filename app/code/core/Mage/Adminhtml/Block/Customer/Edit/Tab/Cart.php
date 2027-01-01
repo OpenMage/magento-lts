@@ -168,7 +168,7 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_Cart extends Mage_Adminhtml_Block_W
         return $this->getUrl('*/catalog_product/edit', ['id' => $row->getProductId()]);
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getWebsiteId()
     {

@@ -11,7 +11,7 @@
  *
  * @package    Mage_Sales
  *
- * @method $this  setViewHtml(string $value)
+ * @method $this setViewHtml(string $value)
  */
 class Mage_Sales_Block_Adminhtml_Recurring_Profile_View extends Mage_Adminhtml_Block_Widget_Container
 {
@@ -92,7 +92,7 @@ class Mage_Sales_Block_Adminhtml_Recurring_Profile_View extends Mage_Adminhtml_B
         return parent::_beforeToHtml();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getDestElementId()
     {

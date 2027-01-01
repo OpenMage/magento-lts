@@ -163,6 +163,16 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only numeric types are allowed in -, float|null given on the left side.',
+    'count' => 5,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Carrier/Tablerate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in -, float|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Grandtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in -, float|null given on the left side.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Total/Quote/Shipping.php',
 ];

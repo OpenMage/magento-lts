@@ -17,28 +17,28 @@ declare(strict_types=1);
 class Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Container extends Varien_Object
 {
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getHeight()
     {
         return $this->getDataByKey('height');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getLength()
     {
         return $this->getDataByKey('length');
     }
     /**
-     * @return float|null
+     * @return null|float
      */
     public function getTotalWeight()
     {
         return $this->getDataByKey('total_weight');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getWidth()
     {

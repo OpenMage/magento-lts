@@ -18,12 +18,12 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this        setFromEmail(string $string)
- * @method $this        setFromName(string $string)
- * @method $this        setTemplate(string $string)
- * @method $this        setToEmail(array|string $string)
- * @method $this        setToName(string $string)
- * @method $this        setType(string $string)
+ * @method $this setFromEmail(string $string)
+ * @method $this setFromName(string $string)
+ * @method $this setTemplate(string $string)
+ * @method $this setToEmail(array|string $string)
+ * @method $this setToName(string $string)
+ * @method $this setType(string $string)
  */
 class Mage_Core_Model_Email extends Varien_Object
 {
@@ -149,42 +149,42 @@ class Mage_Core_Model_Email extends Varien_Object
         return $this;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getFromEmail()
     {
         return $this->getDataByKey('from_email');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getFromName()
     {
         return $this->getDataByKey('from_name');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTemplate()
     {
         return $this->getDataByKey('template');
     }
     /**
-     * @return (array | string)|null
+     * @return null|(array | string)
      */
     public function getToEmail()
     {
         return $this->getDataByKey('to_email');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getToName()
     {
         return $this->getDataByKey('to_name');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getType()
     {

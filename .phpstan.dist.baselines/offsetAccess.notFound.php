@@ -12,6 +12,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/System/Config/Backend/File.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Offset 0 might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Offset (float|int) might not exist on array<Mage_Catalog_Model_Product>|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Option.php',
@@ -227,6 +232,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Report/Collection.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Offset int<0, max> might not exist on array<Mage_Sales_Model_Quote_Item>|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Carrier/Freeshipping.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Offset \'dirname\' might not exist on array{dirname?: string, basename: string, extension?: string, filename: string}.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Resource/Carrier/Tablerate.php',
@@ -235,6 +245,51 @@ $ignoreErrors[] = [
     'rawMessage' => 'Offset mixed might not exist on array|null.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Total/Quote/Tax.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset 0 might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset 0 might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset 0 might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset 0 might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset 0 might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset 0 might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset 0 might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset 0 might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Offset 0 might not exist on array<Mage_Catalog_Model_Product>|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Offset \'scheme\' might not exist on array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}.',

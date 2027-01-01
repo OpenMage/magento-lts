@@ -38,7 +38,7 @@ class Varien_Data_Form_Element_Label extends Varien_Data_Form_Element_Abstract
         return $html . $this->getAfterElementHtml();
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getBold()
     {

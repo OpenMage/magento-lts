@@ -24,7 +24,7 @@ class Varien_Event_Observer_Regex extends Varien_Event_Observer
         return preg_match($this->getEventRegex(), $event->getName());
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getEventRegex()
     {

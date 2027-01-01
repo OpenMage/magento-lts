@@ -9,7 +9,7 @@
 /**
  * @package    Mage_Core
  *
- * @method $this                              setAction(Mage_Core_Controller_Varien_Action $value)
+ * @method $this setAction(Mage_Core_Controller_Varien_Action $value)
  */
 class Mage_Core_Controller_Varien_Front extends Varien_Object
 {
@@ -406,14 +406,14 @@ class Mage_Core_Controller_Varien_Front extends Varien_Object
         return in_array($pathPrefix, $adminFrontNames);
     }
     /**
-     * @return Mage_Core_Controller_Varien_Action|null
+     * @return null|Mage_Core_Controller_Varien_Action
      */
     public function getAction()
     {
         return $this->getDataByKey('action');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getNoRender()
     {

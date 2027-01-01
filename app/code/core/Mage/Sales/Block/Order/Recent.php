@@ -11,7 +11,7 @@
  *
  * @package    Mage_Sales
  *
- * @method $this                                      setOrders(Mage_Sales_Model_Resource_Order_Collection $orders)
+ * @method $this setOrders(Mage_Sales_Model_Resource_Order_Collection $orders)
  */
 class Mage_Sales_Block_Order_Recent extends Mage_Core_Block_Template
 {
@@ -102,7 +102,7 @@ class Mage_Sales_Block_Order_Recent extends Mage_Core_Block_Template
         ]);
     }
     /**
-     * @return Mage_Sales_Model_Resource_Order_Collection|null
+     * @return null|Mage_Sales_Model_Resource_Order_Collection
      */
     public function getOrders()
     {

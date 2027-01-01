@@ -126,7 +126,7 @@ class Varien_Data_Form_Element_Select extends Varien_Data_Form_Element_Abstract
         return ['title', 'class', 'style', 'onclick', 'onchange', 'disabled', 'readonly', 'tabindex'];
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getOptions()
     {

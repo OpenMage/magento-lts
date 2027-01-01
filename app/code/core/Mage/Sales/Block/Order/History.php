@@ -11,7 +11,7 @@
  *
  * @package    Mage_Sales
  *
- * @method $this                                      setOrders(Mage_Sales_Model_Resource_Order_Collection $value)
+ * @method $this setOrders(Mage_Sales_Model_Resource_Order_Collection $value)
  */
 class Mage_Sales_Block_Order_History extends Mage_Core_Block_Template
 {
@@ -93,7 +93,7 @@ class Mage_Sales_Block_Order_History extends Mage_Core_Block_Template
         return $this->getUrl('customer/account/');
     }
     /**
-     * @return Mage_Sales_Model_Resource_Order_Collection|null
+     * @return null|Mage_Sales_Model_Resource_Order_Collection
      */
     public function getOrders()
     {

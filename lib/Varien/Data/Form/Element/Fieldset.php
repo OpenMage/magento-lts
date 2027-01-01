@@ -160,7 +160,7 @@ class Varien_Data_Form_Element_Fieldset extends Varien_Data_Form_Element_Abstrac
         return $elements;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getLegend()
     {

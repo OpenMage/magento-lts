@@ -124,7 +124,7 @@ class Mage_Payment_Block_Form_Container extends Mage_Core_Block_Template
         return false;
     }
     /**
-     * @return Mage_Sales_Model_Quote|null
+     * @return null|Mage_Sales_Model_Quote
      */
     public function getQuote()
     {

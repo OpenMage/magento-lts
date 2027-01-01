@@ -270,14 +270,14 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Super_Group extends Mage_Adm
         return false;
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getIsReadonly()
     {
         return $this->getDataByKey('is_readonly');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getSkipGenerateContent()
     {

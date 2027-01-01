@@ -11,12 +11,12 @@
  *
  * @package    Mage_ConfigurableSwatches
  *
- * @method $this  setJsonConfig(string $value)
- * @method $this  setSwatchInnerHeight(int $value)
- * @method $this  setSwatchInnerWidth(int $value)
- * @method $this  setSwatchOuterHeight(int $value)
- * @method $this  setSwatchOuterWidth(int $value)
- * @method $this  setSwatchUrl(string $value)
+ * @method $this setJsonConfig(string $value)
+ * @method $this setSwatchInnerHeight(int $value)
+ * @method $this setSwatchInnerWidth(int $value)
+ * @method $this setSwatchOuterHeight(int $value)
+ * @method $this setSwatchOuterWidth(int $value)
+ * @method $this setSwatchUrl(string $value)
  */
 class Mage_ConfigurableSwatches_Block_Catalog_Layer_State_Swatch extends Mage_Core_Block_Template
 {
@@ -89,21 +89,21 @@ class Mage_ConfigurableSwatches_Block_Catalog_Layer_State_Swatch extends Mage_Co
         }
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getSwatchInnerHeight()
     {
         return $this->getDataByKey('swatch_inner_height');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getSwatchInnerWidth()
     {
         return $this->getDataByKey('swatch_inner_width');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getSwatchUrl()
     {

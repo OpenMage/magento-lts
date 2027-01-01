@@ -3,6 +3,7 @@
 return ['includes' => [
     __DIR__ . '/argument.templateType.php',
     __DIR__ . '/argument.type.php',
+    __DIR__ . '/argument.unresolvableType.php',
     __DIR__ . '/arguments.count.php',
     __DIR__ . '/arrayFilter.strict.php',
     __DIR__ . '/arrayValues.list.php',

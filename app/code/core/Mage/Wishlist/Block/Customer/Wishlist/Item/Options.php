@@ -11,7 +11,7 @@
  *
  * @package    Mage_Wishlist
  *
- * @method $this                    setOptionList(array $value)
+ * @method $this setOptionList(array $value)
  */
 class Mage_Wishlist_Block_Customer_Wishlist_Item_Options extends Mage_Wishlist_Block_Abstract
 {
@@ -115,7 +115,7 @@ class Mage_Wishlist_Block_Customer_Wishlist_Item_Options extends Mage_Wishlist_B
         return parent::_toHtml();
     }
     /**
-     * @return Mage_Wishlist_Model_Item|null
+     * @return null|Mage_Wishlist_Model_Item
      */
     public function getItem()
     {

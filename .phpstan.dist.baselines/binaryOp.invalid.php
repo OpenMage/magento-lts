@@ -72,11 +72,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Tax/Rate/Grid/Renderer/Data.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between non-falsy-string and array<string|null>|string|null results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Urlrewrite/Link.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between \'<optgroup label="\' and array<string|null>|string|null results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Grid/Column/Filter/Select.php',
@@ -105,11 +100,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between non-falsy-string and array<string|null>|string|null results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Grid/Column/Filter/Store.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between non-falsy-string and array<string|null>|string|null results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Grid/Column/Renderer/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between \'<option value="\' and array<string|null>|string|null results in an error.',
@@ -145,11 +135,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "+" between int<0, max> and string|false|null results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Resource/Indexer/Stock.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between \'value="\' and array<string|null>|string|null results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Html/Date.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between \'/\' and non-empty-array|non-falsy-string results in an error.',

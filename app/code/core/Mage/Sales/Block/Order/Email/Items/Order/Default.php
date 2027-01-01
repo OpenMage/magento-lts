@@ -101,7 +101,7 @@ class Mage_Sales_Block_Order_Email_Items_Order_Default extends Mage_Core_Block_T
         return null;
     }
     /**
-     * @return Mage_Sales_Model_Order_Item|null
+     * @return null|Mage_Sales_Model_Order_Item
      */
     public function getItem()
     {

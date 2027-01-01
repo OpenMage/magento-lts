@@ -266,7 +266,7 @@ class Mage_Shipping_Block_Tracking_Popup extends Mage_Core_Block_Template
         return $this->getUrl('contacts');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getProtectCode()
     {

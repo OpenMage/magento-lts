@@ -14,14 +14,14 @@ use Carbon\Carbon;
  *
  * @package    Mage_Adminhtml
  *
- * @method $this  setCreatedAtHtml(string $value)
- * @method $this  setIsClosedHtml(string $value)
- * @method $this  setOrderIdUrlHtml(string $value)
- * @method $this  setOrderIncrementIdHtml(string $value)
- * @method $this  setParentTxnIdHtml(string $value)
- * @method $this  setParentTxnIdUrlHtml(string $value)
- * @method $this  setTxnIdHtml(string $value)
- * @method $this  setTxnTypeHtml(string $value)
+ * @method $this setCreatedAtHtml(string $value)
+ * @method $this setIsClosedHtml(string $value)
+ * @method $this setOrderIdUrlHtml(string $value)
+ * @method $this setOrderIncrementIdHtml(string $value)
+ * @method $this setParentTxnIdHtml(string $value)
+ * @method $this setParentTxnIdUrlHtml(string $value)
+ * @method $this setTxnIdHtml(string $value)
+ * @method $this setTxnTypeHtml(string $value)
  */
 class Mage_Adminhtml_Block_Sales_Transactions_Detail extends Mage_Adminhtml_Block_Widget_Container
 {
@@ -117,56 +117,56 @@ class Mage_Adminhtml_Block_Sales_Transactions_Detail extends Mage_Adminhtml_Bloc
         return parent::_toHtml();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCreatedAtHtml()
     {
         return $this->getDataByKey('created_at_html');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getIsClosedHtml()
     {
         return $this->getDataByKey('is_closed_html');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getOrderIdUrlHtml()
     {
         return $this->getDataByKey('order_id_url_html');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getOrderIncrementIdHtml()
     {
         return $this->getDataByKey('order_increment_id_html');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getParentTxnIdHtml()
     {
         return $this->getDataByKey('parent_txn_id_html');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getParentTxnIdUrlHtml()
     {
         return $this->getDataByKey('parent_txn_id_url_html');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTxnIdHtml()
     {
         return $this->getDataByKey('txn_id_html');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTxnTypeHtml()
     {

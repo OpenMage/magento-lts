@@ -11,7 +11,7 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this  setDataId(string $value)
+ * @method $this setDataId(string $value)
  */
 class Mage_Adminhtml_Block_Sales_Order_Create_Sidebar_Abstract extends Mage_Adminhtml_Block_Sales_Order_Create_Abstract
 {
@@ -172,7 +172,7 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Sidebar_Abstract extends Mage_Admi
         return true;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getDataId()
     {

@@ -7,14 +7,34 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../api.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, Mage_Core_Controller_Varien_Action|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/Mage.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Category/Edit/Form.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Form/Renderer/Config/DateFieldsOrder.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Form/Renderer/Config/YearRange.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Attribute/Set/Main.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tab/Options/Option.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
@@ -77,6 +97,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Page/Menu.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Config/Form/Field/YtdStart.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Grid.php',
@@ -85,6 +110,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, (float|int) given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Grid/Column/Renderer/Blanknumber.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Shopcart/Abandoned/Grid.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
@@ -152,6 +182,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Config/Form/Field/Csp/Hosts.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Config/Form/Field/File.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Config/Form/Field/Logo.php',
@@ -167,6 +202,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Convert/Gui/Edit/Tab/Wizard.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Button.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Button.php',
@@ -174,6 +214,11 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string given.',
     'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Button.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 3,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Button.php',
 ];
 $ignoreErrors[] = [
@@ -185,6 +230,21 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, array given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Form/Element/Dependence.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, array|null given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Grid/Column/Filter/Massaction.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Grid/Column/Filter/Store.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Grid/Column/Renderer/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
@@ -210,6 +270,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Grid/Column/Renderer/Wrapline.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Grid/Massaction/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
@@ -472,6 +537,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Request.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Adminhtml/Catalog/Product/Edit/Tab/Attributes.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Adminhtml/Catalog/Product/Edit/Tab/Attributes/Extend.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, float given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View.php',
@@ -517,14 +592,29 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Model/Product/Type.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Captcha/Block/Captcha/Zend.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Navigation.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/List/Random.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/List/Toolbar.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Block/Product/View/Options/Type/Select.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
@@ -565,6 +655,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Image.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, array<string, mixed>|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option/Type/File.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, Mage_Catalog_Model_Product given.',
@@ -737,6 +832,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Abstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Html/Date.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, array|string|true|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Action.php',
@@ -822,6 +922,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Store/Group.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Url.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Url/Rewrite.php',
@@ -885,6 +990,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Profile.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Adminhtml/Catalog/Product/Edit/Tab/Downloadable/Links.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
@@ -982,6 +1092,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Block/Adminhtml/Oauth/AuthorizedTokens/Grid.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Block/Authorize/ButtonBaseAbstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Block/AuthorizeBaseAbstract.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Oauth/Model/Server.php',
@@ -1017,6 +1137,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Page/Block/Html/Topmenu.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Page/Block/Html/Topmenu.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Page/Block/Html/Wrapper.php',
@@ -1039,12 +1164,22 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, Mage_Sales_Model_Quote|null given.',
     'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Payment/Block/Form/Container.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, Mage_Sales_Model_Quote|null given.',
+    'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Payment/Model/Method/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, Mage_Sales_Model_Quote|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Payment/Model/Method/Cc.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Block/Express/Shortcut.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
@@ -1147,6 +1282,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Rss/Block/Catalog/Salesrule.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Combine.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int<0, max> given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
@@ -1185,6 +1325,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Recurring/Profiles.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Reorder/Sidebar.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|string|null given.',
@@ -1233,6 +1378,16 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Total/Default.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Total/Default.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Shipment/Item.php',
 ];
@@ -1267,7 +1422,17 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Helper/Data.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Coupon/Codegenerator.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Coupon/Codegenerator.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Coupon/Codegenerator.php',
 ];
@@ -1297,6 +1462,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Carrier/Tablerate.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Tag/Model/Resource/Product/Collection.php',
@@ -1315,6 +1485,21 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Resource/Setup.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Grandtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Subtotal.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, array given.',
@@ -1337,6 +1522,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Abstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl/International.php',
@@ -1357,6 +1547,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Dhl/Label/Pdf/PageBuilder.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Fedex.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Usps.php',
@@ -1373,7 +1573,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
-    'count' => 1,
+    'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Usps.php',
 ];
 $ignoreErrors[] = [
@@ -1422,6 +1622,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Helper/Data.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Block/Adminhtml/Widget/Chooser.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|false|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Resource/Widget/Instance.php',
@@ -1460,6 +1665,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, Mage_Wishlist_Model_Item_Option|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Item.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/radio.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string given.',
@@ -1515,6 +1725,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int<0, 1> given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/page.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int<0, 1> given.',
@@ -1592,9 +1807,19 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/convert/profile/wizard.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, array|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/currency/rate/matrix.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|int given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/widget/grid.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/radio.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, int|null given.',
@@ -1697,6 +1922,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/rss/order/details.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, Mage_Sales_Model_Order_Address|false given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/history.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, Mage_Sales_Model_Order_Address|false given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/recent.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 8,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/recurring/grid.phtml',
@@ -1742,6 +1977,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/page/empty.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/page/html/topmenu/renderer.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/page/popup.phtml',
@@ -1754,7 +1994,22 @@ $ignoreErrors[] = [
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
     'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/persistent/checkout/onepage/billing.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, Mage_Sales_Model_Order_Address|false given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/history.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, Mage_Sales_Model_Order_Address|false given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/recent.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
@@ -1802,9 +2057,39 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Data/Collection/Filesystem.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Date.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Date.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, mixed given.',
     'count' => 2,
     'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Editor.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Image.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 2,
+    'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Label.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in a ternary operator condition, bool|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Multiline.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in a ternary operator condition, string given.',

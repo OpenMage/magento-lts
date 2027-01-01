@@ -51,7 +51,7 @@ class Mage_Adminhtml_Model_System_Config_Source_Email_Template extends Varien_Ob
         return $options;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getPath()
     {

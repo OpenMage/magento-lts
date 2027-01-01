@@ -180,14 +180,14 @@ abstract class Mage_Reports_Block_Product_Abstract extends Mage_Catalog_Block_Pr
         return $this->getItemsCollection();
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getCustomerId()
     {
         return $this->getDataByKey('customer_id');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getProductIds()
     {

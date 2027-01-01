@@ -11,10 +11,10 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method bool   hasLimit()
- * @method bool   hasQuery()
- * @method bool   hasStart()
- * @method bool   setResults(array $value)
+ * @method bool hasLimit()
+ * @method bool hasQuery()
+ * @method bool hasStart()
+ * @method bool setResults(array $value)
  */
 class Mage_Adminhtml_Model_Search_Order extends Varien_Object
 {
@@ -66,21 +66,21 @@ class Mage_Adminhtml_Model_Search_Order extends Varien_Object
         return $this;
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getLimit()
     {
         return $this->getDataByKey('limit');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getQuery()
     {
         return $this->getDataByKey('query');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getStart()
     {

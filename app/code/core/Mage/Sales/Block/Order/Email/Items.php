@@ -29,7 +29,7 @@ class Mage_Sales_Block_Order_Email_Items extends Mage_Sales_Block_Items_Abstract
         return null;
     }
     /**
-     * @return Mage_Sales_Model_Order|null
+     * @return null|Mage_Sales_Model_Order
      */
     public function getOrder()
     {

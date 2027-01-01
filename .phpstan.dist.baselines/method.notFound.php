@@ -1087,11 +1087,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Express.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::getId().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Standard.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Adminhtml_Model_Report_Item|Mage_Core_Model_Abstract::addChild().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Grouped/Collection.php',
@@ -1250,11 +1245,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method object::getSuperProductConfig().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Block/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method object::setCustomOptions().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Block/Render/Item/Price.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Mage_Core_Block_Abstract::_getUsers().',

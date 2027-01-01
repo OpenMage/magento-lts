@@ -194,14 +194,14 @@ class Mage_Customer_Block_Widget_Name extends Mage_Customer_Block_Widget_Abstrac
         return $attribute ? $this->__($attribute->getStoreLabel()) : '';
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getForceUseCustomerAttributes()
     {
         return $this->getDataByKey('force_use_customer_attributes');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getForceUseCustomerRequiredAttributes()
     {

@@ -192,6 +192,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Config.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in an elseif condition, string|null given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Config/Data.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, Mage_Customer_Model_Address|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Model/Sales/Order/Create.php',
@@ -550,6 +555,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, int<0, max> given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Validator.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in an elseif condition, int given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Carrier/Flatrate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in an elseif condition, int given.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Carrier/Tablerate.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in an elseif condition, mixed given.',

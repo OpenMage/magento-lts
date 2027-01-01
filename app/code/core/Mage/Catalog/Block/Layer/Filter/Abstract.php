@@ -135,7 +135,7 @@ abstract class Mage_Catalog_Block_Layer_Filter_Abstract extends Mage_Core_Block_
         return parent::_toHtml();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getAttributeModel()
     {

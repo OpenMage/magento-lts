@@ -214,7 +214,7 @@ class Mage_Api2_Block_Adminhtml_Roles_Tab_Users extends Mage_Adminhtml_Block_Wid
         return array_values($users);
     }
     /**
-     * @return Mage_Api2_Model_Acl_Global_Role|null
+     * @return null|Mage_Api2_Model_Acl_Global_Role
      */
     public function getRole()
     {

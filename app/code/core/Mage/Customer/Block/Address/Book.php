@@ -11,7 +11,7 @@
  *
  * @package    Mage_Customer
  *
- * @method $this  setRefererUrl(string $url)
+ * @method $this setRefererUrl(string $url)
  */
 class Mage_Customer_Block_Address_Book extends Mage_Core_Block_Template
 {
@@ -128,7 +128,7 @@ class Mage_Customer_Block_Address_Book extends Mage_Core_Block_Template
         return $customer;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getRefererUrl()
     {

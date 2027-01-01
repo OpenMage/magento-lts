@@ -11,5 +11,10 @@ $ignoreErrors[] = [
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Widget.php',
 ];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot clone non-object variable $product of type Mage_Catalog_Model_Product|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Block/Render/Item/Price.php',
+];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

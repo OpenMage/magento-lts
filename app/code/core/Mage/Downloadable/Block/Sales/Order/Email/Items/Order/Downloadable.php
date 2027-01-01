@@ -58,7 +58,7 @@ class Mage_Downloadable_Block_Sales_Order_Email_Items_Order_Downloadable extends
         ]);
     }
     /**
-     * @return Mage_Downloadable_Model_Link_Purchased_Item|null
+     * @return null|Mage_Downloadable_Model_Link_Purchased_Item
      */
     public function getItem()
     {

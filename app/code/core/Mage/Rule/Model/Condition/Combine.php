@@ -9,10 +9,10 @@
 /**
  * @package    Mage_Rule
  *
- * @method $this  setActions(array $value)
- * @method $this  setAggregator(string $value)
- * @method $this  setAggregatorOption(array $value)
- * @method $this  setValueOption(array $value)
+ * @method $this setActions(array $value)
+ * @method $this setAggregator(string $value)
+ * @method $this setAggregatorOption(array $value)
+ * @method $this setValueOption(array $value)
  */
 class Mage_Rule_Model_Condition_Combine extends Mage_Rule_Model_Condition_Abstract
 {
@@ -445,28 +445,28 @@ class Mage_Rule_Model_Condition_Combine extends Mage_Rule_Model_Condition_Abstra
         return ['value' => $this->getType(), 'label' => Mage::helper('rule')->__('Conditions Combination')];
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getAggregator()
     {
         return $this->getDataByKey('aggregator');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getAggregatorOption()
     {
         return $this->getDataByKey('aggregator_option');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getAggregatorOptions()
     {
         return $this->getDataByKey('aggregator_options');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getPrefix()
     {

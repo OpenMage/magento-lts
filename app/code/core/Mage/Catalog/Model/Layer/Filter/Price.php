@@ -604,14 +604,14 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
         return $prices;
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getInterval()
     {
         return $this->getDataByKey('interval');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getPriorIntervals()
     {

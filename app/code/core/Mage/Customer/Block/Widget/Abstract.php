@@ -11,7 +11,7 @@
  *
  * @package    Mage_Customer
  *
- * @method $this                    setObject(Mage_Core_Model_Abstract $value)
+ * @method $this setObject(Mage_Core_Model_Abstract $value)
  */
 class Mage_Customer_Block_Widget_Abstract extends Mage_Core_Block_Template
 {
@@ -79,7 +79,7 @@ class Mage_Customer_Block_Widget_Abstract extends Mage_Core_Block_Template
         return Mage::getSingleton('eav/config')->getAttribute('customer', $attributeCode);
     }
     /**
-     * @return Mage_Core_Model_Abstract|null
+     * @return null|Mage_Core_Model_Abstract
      */
     public function getObject()
     {

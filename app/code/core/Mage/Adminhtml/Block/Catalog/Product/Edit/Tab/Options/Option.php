@@ -340,14 +340,14 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Options_Option extends Mage_
         return null;
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanEditPrice()
     {
         return $this->getDataByKey('can_edit_price');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanReadPrice()
     {

@@ -95,7 +95,7 @@ class Mage_Shipping_Model_Carrier_Flatrate extends Mage_Shipping_Model_Carrier_A
         return ['flatrate' => $this->getConfigData('name')];
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getFreeBoxes()
     {

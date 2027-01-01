@@ -11,10 +11,10 @@
  *
  * @package    Mage_Catalog
  *
- * @method $this  setCount(int $value)
- * @method $this  setFilter(Mage_Catalog_Model_Layer_Filter_Abstract $value)
- * @method $this  setLabel(string $value)
- * @method $this  setValue(string $value)
+ * @method $this setCount(int $value)
+ * @method $this setFilter(Mage_Catalog_Model_Layer_Filter_Abstract $value)
+ * @method $this setLabel(string $value)
+ * @method $this setValue(string $value)
  */
 class Mage_Catalog_Model_Layer_Filter_Item extends Varien_Object
 {
@@ -111,21 +111,21 @@ class Mage_Catalog_Model_Layer_Filter_Item extends Varien_Object
         return $value;
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getCount()
     {
         return $this->getDataByKey('count');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getLabel()
     {
         return $this->getDataByKey('label');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getValue()
     {

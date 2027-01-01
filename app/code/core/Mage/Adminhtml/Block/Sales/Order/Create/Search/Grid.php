@@ -207,7 +207,7 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Search_Grid extends Mage_Adminhtml
         return parent::_afterLoadCollection();
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getIsCollapsed()
     {

@@ -11,10 +11,10 @@
  *
  * @package    Mage_Page
  *
- * @method bool   hasElementClass()
- * @method bool   hasElementId()
- * @method bool   hasMayBeInvisible()
- * @method bool   hasOtherParams()
+ * @method bool hasElementClass()
+ * @method bool hasElementId()
+ * @method bool hasMayBeInvisible()
+ * @method bool hasOtherParams()
  */
 class Mage_Page_Block_Html_Wrapper extends Mage_Core_Block_Abstract
 {
@@ -96,21 +96,21 @@ class Mage_Page_Block_Html_Wrapper extends Mage_Core_Block_Abstract
         return true;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getElementClass()
     {
         return $this->getDataByKey('element_class');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getElementId()
     {
         return $this->getDataByKey('element_id');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getOtherParams()
     {

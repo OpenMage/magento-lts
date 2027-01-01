@@ -11,9 +11,9 @@
  *
  * @package    Mage_Catalog
  *
- * @method bool   hasRealPriceHtml()
- * @method $this  setPriceElementIdPrefix(string $value)
- * @method $this  setRealPriceHtml(string $value)
+ * @method bool  hasRealPriceHtml()
+ * @method $this setPriceElementIdPrefix(string $value)
+ * @method $this setRealPriceHtml(string $value)
  */
 class Mage_Catalog_Block_Product_Price extends Mage_Catalog_Block_Product_Abstract
 {
@@ -241,7 +241,7 @@ class Mage_Catalog_Block_Product_Price extends Mage_Catalog_Block_Product_Abstra
         return $helper->getAddUrl($product, $additional);
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getRealPriceHtml()
     {

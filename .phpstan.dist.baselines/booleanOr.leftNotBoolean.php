@@ -2,6 +2,11 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Helper/Form/Wysiwyg.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Edit/Tabs.php',
@@ -25,6 +30,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Dashboard/Totals.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int|null given on the left side.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Review/Grid.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, float given on the left side.',
@@ -168,6 +178,11 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Name.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the left side.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Model/Resource/Customer.php',
 ];
@@ -235,6 +250,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Block/Adminhtml/System/Config/Payflowlink/Info.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, string|null given on the left side.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Block/Express/Shortcut.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the left side.',
@@ -305,6 +325,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, float|null given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Helper/Data.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Carrier/Freeshipping.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, bool|null given on the left side.',
@@ -437,6 +462,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/paygate/form/cc.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, string|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/paypal/express/shortcut.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/persistent/checkout/onepage/login.phtml',
@@ -475,6 +505,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, bool|string given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/catalog/product/view/addto.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, string|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/minicart/shortcut.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, string|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/product/shortcut.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the left side.',

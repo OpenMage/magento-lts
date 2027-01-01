@@ -11,12 +11,12 @@
  *
  * @package    Mage_Review
  *
- * @method $this                                                          setProductCacheData(Mage_Catalog_Model_Product $value)
- * @method $this                                                          setRatingCollection(false|Mage_Rating_Model_Resource_Rating_Option_Vote_Collection $value)
- * @method $this                                                          setRatingSummaryCache(array $value)
- * @method $this                                                          setReviewCachedData(Mage_Review_Model_Review $value)
- * @method $this                                                          setReviewId(string $value)
- * @method $this                                                          setTotalReviewsCache(int $entityPkValue, bool $approvedOnly, int $storeId)
+ * @method $this setProductCacheData(Mage_Catalog_Model_Product $value)
+ * @method $this setRatingCollection(false|Mage_Rating_Model_Resource_Rating_Option_Vote_Collection $value)
+ * @method $this setRatingSummaryCache(array $value)
+ * @method $this setReviewCachedData(Mage_Review_Model_Review $value)
+ * @method $this setReviewId(string $value)
+ * @method $this setTotalReviewsCache(int $entityPkValue, bool $approvedOnly, int $storeId)
  */
 class Mage_Review_Block_Customer_View extends Mage_Catalog_Block_Product_Abstract
 {
@@ -128,42 +128,42 @@ class Mage_Review_Block_Customer_View extends Mage_Catalog_Block_Product_Abstrac
         return ($this->getReviewData()->getCustomerId() == Mage::getSingleton('customer/session')->getCustomerId());
     }
     /**
-     * @return Mage_Catalog_Model_Product|null
+     * @return null|Mage_Catalog_Model_Product
      */
     public function getProductCacheData()
     {
         return $this->getDataByKey('product_cache_data');
     }
     /**
-     * @return (false | Mage_Rating_Model_Resource_Rating_Option_Vote_Collection)|null
+     * @return null|(false | Mage_Rating_Model_Resource_Rating_Option_Vote_Collection)
      */
     public function getRatingCollection()
     {
         return $this->getDataByKey('rating_collection');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getRatingSummaryCache()
     {
         return $this->getDataByKey('rating_summary_cache');
     }
     /**
-     * @return Mage_Review_Model_Review|null
+     * @return null|Mage_Review_Model_Review
      */
     public function getReviewCachedData()
     {
         return $this->getDataByKey('review_cached_data');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getReviewId()
     {
         return $this->getDataByKey('review_id');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getTotalReviewsCache()
     {

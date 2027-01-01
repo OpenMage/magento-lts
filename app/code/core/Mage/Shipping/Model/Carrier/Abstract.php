@@ -11,8 +11,8 @@
  *
  * @package    Mage_Shipping
  *
- * @method $this                 setActiveFlag(bool $value)
- * @method $this                 setStore(Mage_Core_Model_Store $value)
+ * @method $this setActiveFlag(bool $value)
+ * @method $this setStore(Mage_Core_Model_Store $value)
  */
 abstract class Mage_Shipping_Model_Carrier_Abstract extends Varien_Object
 {
@@ -605,28 +605,28 @@ abstract class Mage_Shipping_Model_Carrier_Abstract extends Varien_Object
         return [];
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getAllowedMethods()
     {
         return $this->getDataByKey('allowed_methods');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getContainerTypesAll()
     {
         return $this->getDataByKey('container_types_all');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getContainerTypesFilter()
     {
         return $this->getDataByKey('container_types_filter');
     }
     /**
-     * @return Mage_Core_Model_Store|null
+     * @return null|Mage_Core_Model_Store
      */
     public function getStore()
     {

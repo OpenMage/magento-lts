@@ -11,9 +11,9 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this                     setConfig(array $value)
- * @method $this                     setFieldsetId(int $value)
- * @method $this                     setTranslationHelper(Mage_Core_Helper_Abstract $value)
+ * @method $this setConfig(array $value)
+ * @method $this setFieldsetId(int $value)
+ * @method $this setTranslationHelper(Mage_Core_Helper_Abstract $value)
  */
 class Mage_Adminhtml_Block_Promo_Widget_Chooser extends Mage_Adminhtml_Block_Widget_Grid
 {
@@ -160,21 +160,21 @@ class Mage_Adminhtml_Block_Promo_Widget_Chooser extends Mage_Adminhtml_Block_Wid
         return $this->getUrl('*/promo_quote/chooser', ['_current' => true]);
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getConfig()
     {
         return $this->getDataByKey('config');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getFieldsetId()
     {
         return $this->getDataByKey('fieldset_id');
     }
     /**
-     * @return Mage_Core_Helper_Abstract|null
+     * @return null|Mage_Core_Helper_Abstract
      */
     public function getTranslationHelper()
     {

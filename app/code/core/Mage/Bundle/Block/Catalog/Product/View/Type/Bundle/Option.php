@@ -11,7 +11,7 @@
  *
  * @package    Mage_Bundle
  *
- * @method $this                      setFormatProduct(Mage_Catalog_Model_Product $value)
+ * @method $this setFormatProduct(Mage_Catalog_Model_Product $value)
  */
 class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option extends Mage_Bundle_Block_Catalog_Product_Price
 {
@@ -278,14 +278,14 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option extends Mage_Bun
         return $formated;
     }
     /**
-     * @return Mage_Catalog_Model_Product|null
+     * @return null|Mage_Catalog_Model_Product
      */
     public function getFormatProduct()
     {
         return $this->getDataByKey('format_product');
     }
     /**
-     * @return Mage_Bundle_Model_Option|null
+     * @return null|Mage_Bundle_Model_Option
      */
     public function getOption()
     {

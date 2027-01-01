@@ -11,8 +11,8 @@
  *
  * @package    Mage_Review
  *
- * @method $this                      setDisplayIfEmpty(bool $value)
- * @method $this                      setProduct(Mage_Catalog_Model_Product $value)
+ * @method $this setDisplayIfEmpty(bool $value)
+ * @method $this setProduct(Mage_Catalog_Model_Product $value)
  */
 class Mage_Review_Block_Helper extends Mage_Core_Block_Template
 {
@@ -89,7 +89,7 @@ class Mage_Review_Block_Helper extends Mage_Core_Block_Template
         $this->_availableTemplates[$type] = $template;
     }
     /**
-     * @return Mage_Catalog_Model_Product|null
+     * @return null|Mage_Catalog_Model_Product
      */
     public function getProduct()
     {

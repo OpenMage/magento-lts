@@ -85,7 +85,7 @@ class Mage_ConfigurableSwatches_Block_Catalog_Product_List_Price extends Mage_Co
         return parent::_toHtml();
     }
     /**
-     * @return Mage_Eav_Model_Entity_Collection_Abstract|null
+     * @return null|Mage_Eav_Model_Entity_Collection_Abstract
      */
     public function getProductCollection()
     {

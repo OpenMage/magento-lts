@@ -116,21 +116,21 @@ abstract class Mage_ImportExport_Model_Abstract extends Varien_Object
         return $this;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getOperationType()
     {
         return $this->getDataByKey('operation_type');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getRunAt()
     {
         return $this->getDataByKey('run_at');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getScheduledOperationId()
     {

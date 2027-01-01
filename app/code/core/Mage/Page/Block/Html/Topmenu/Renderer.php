@@ -69,14 +69,14 @@ class Mage_Page_Block_Html_Topmenu_Renderer extends Mage_Page_Block_Html_Topmenu
         return $directOutput === false ? '' : $directOutput;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getChildrenWrapClass()
     {
         return $this->getDataByKey('children_wrap_class');
     }
     /**
-     * @return Varien_Data_Tree_Node|null
+     * @return null|Varien_Data_Tree_Node
      */
     public function getMenuTree()
     {

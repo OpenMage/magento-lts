@@ -99,14 +99,14 @@ class Mage_Catalog_Block_Product_View_Media extends Mage_Catalog_Block_Product_V
         $this->_isGalleryDisabled = true;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getGalleryFilterHelper()
     {
         return $this->getDataByKey('gallery_filter_helper');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getGalleryFilterMethod()
     {

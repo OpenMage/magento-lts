@@ -1123,7 +1123,7 @@ class Mage_Catalog_Model_Product_Option_Type_File extends Mage_Catalog_Model_Pro
         return round($bytes / (1024 * 1024));
     }
     /**
-     * @return (null | array<string, mixed>)|null
+     * @return null|(null | array<string, mixed>)
      */
     public function getCustomOptionUrlParams()
     {

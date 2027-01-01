@@ -73,7 +73,7 @@ class Mage_Checkout_Block_Links extends Mage_Core_Block_Template
         return $this;
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getSummaryQty()
     {

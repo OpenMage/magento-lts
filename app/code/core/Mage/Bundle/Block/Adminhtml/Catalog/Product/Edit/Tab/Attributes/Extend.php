@@ -11,9 +11,9 @@
  *
  * @package    Mage_Bundle
  *
- * @method $this  setCanEditPrice(bool $true)
- * @method $this  setCanReadPrice(bool $true)
- * @method $this  setDisableChild(bool $value)
+ * @method $this setCanEditPrice(bool $true)
+ * @method $this setCanReadPrice(bool $true)
+ * @method $this setDisableChild(bool $value)
  */
 class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Attributes_Extend extends Mage_Adminhtml_Block_Catalog_Form_Renderer_Fieldset_Element
 {
@@ -123,28 +123,28 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Attributes_Extend ext
         return $this->getDataByKey('product');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanEditPrice()
     {
         return $this->getDataByKey('can_edit_price');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanReadPrice()
     {
         return $this->getDataByKey('can_read_price');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getDefaultProductPrice()
     {
         return $this->getDataByKey('default_product_price');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getDisableChild()
     {

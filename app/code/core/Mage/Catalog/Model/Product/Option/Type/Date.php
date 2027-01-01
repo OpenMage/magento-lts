@@ -15,7 +15,7 @@ use Carbon\Exceptions\InvalidFormatException;
  *
  * @package    Mage_Catalog
  *
- * @method $this      setUserValue(null|array $userValue)
+ * @method $this setUserValue(null|array $userValue)
  */
 class Mage_Catalog_Model_Product_Option_Type_Date extends Mage_Catalog_Model_Product_Option_Type_Default
 {
@@ -363,7 +363,7 @@ class Mage_Catalog_Model_Product_Option_Type_Date extends Mage_Catalog_Model_Pro
         ]);
     }
     /**
-     * @return (null | array)|null
+     * @return null|(null | array)
      */
     public function getUserValue()
     {

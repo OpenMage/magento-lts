@@ -16,28 +16,28 @@ declare(strict_types=1);
 class Mage_Shipping_Model_Rate_Result_Abstract extends Varien_Object
 {
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCarrier()
     {
         return $this->getDataByKey('carrier');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCarrierTitle()
     {
         return $this->getDataByKey('carrier_title');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getMethodDescription()
     {
         return $this->getDataByKey('method_description');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getMethodTitle()
     {

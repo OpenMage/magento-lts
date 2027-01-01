@@ -11,7 +11,7 @@
  *
  * @package    Mage_Api2
  *
- * @method $this                           setRole(Mage_Api2_Model_Acl_Global_Role $role)
+ * @method $this setRole(Mage_Api2_Model_Acl_Global_Role $role)
  */
 class Mage_Api2_Block_Adminhtml_Attribute_Tab_Resource extends Mage_Adminhtml_Block_Widget_Form implements Mage_Adminhtml_Block_Widget_Tab_Interface
 {
@@ -117,7 +117,7 @@ class Mage_Api2_Block_Adminhtml_Attribute_Tab_Resource extends Mage_Adminhtml_Bl
         return false;
     }
     /**
-     * @return Mage_Api2_Model_Acl_Global_Role|null
+     * @return null|Mage_Api2_Model_Acl_Global_Role
      */
     public function getRole()
     {

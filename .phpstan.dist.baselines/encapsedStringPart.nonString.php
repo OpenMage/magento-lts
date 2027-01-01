@@ -2,11 +2,6 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
-    'rawMessage' => 'Part $this->escapeHtml($this->getRole()->getRoleName()) (array<string|null>|string|null) of encapsed string cannot be cast to string.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Api2/Block/Adminhtml/Roles/Buttons.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Part $formModel (object|false) of encapsed string cannot be cast to string.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Model/Resource/Validator/Eav.php',

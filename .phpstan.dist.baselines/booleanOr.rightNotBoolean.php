@@ -32,6 +32,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Dashboard/Totals.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Review/Grid.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, mixed given on the right side.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Review/Grid.php',
@@ -357,6 +362,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Report/Product/Viewed/Collection.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, int|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Reorder/Sidebar.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, float|null given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Creditmemo/Total/Tax.php',
@@ -462,6 +472,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/paygate/form/cc.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, string|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/paypal/express/shortcut.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, array|false given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/rss/list.phtml',
@@ -475,6 +490,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, string given on the right side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/catalog/product/view/addto.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, string|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/minicart/shortcut.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in ||, string|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/product/shortcut.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in ||, int|false given on the right side.',

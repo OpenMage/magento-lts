@@ -45,7 +45,7 @@ class Mage_Rss_Block_Abstract extends Mage_Core_Block_Template
         return $custGroupID;
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getStoreId()
     {

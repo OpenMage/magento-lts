@@ -11,18 +11,18 @@
  *
  * @package    Mage_Rule
  *
- * @method bool                     hasValueOption()
- * @method bool                     hasValueParsed()
- * @method $this                    setAttribute(false|string $value)
- * @method $this                    setIsValueParsed(false|string $value)
- * @method $this                    setJsFormObject(string  $value)
- * @method $this                    setOperator(false|string $value)
- * @method $this                    setOperatorByInputType(array $value)
- * @method $this                    setOperatorOption(array $value)
- * @method $this                    setType(string $value)
- * @method $this                    setValue(false|string $value)
- * @method $this                    setValueOption(array $value)
- * @method $this                    setValueParsed(array $value)
+ * @method bool  hasValueOption()
+ * @method bool  hasValueParsed()
+ * @method $this setAttribute(false|string $value)
+ * @method $this setIsValueParsed(false|string $value)
+ * @method $this setJsFormObject(string  $value)
+ * @method $this setOperator(false|string $value)
+ * @method $this setOperatorByInputType(array $value)
+ * @method $this setOperatorOption(array $value)
+ * @method $this setType(string $value)
+ * @method $this setValue(false|string $value)
+ * @method $this setValueOption(array $value)
+ * @method $this setValueParsed(array $value)
  */
 abstract class Mage_Rule_Model_Condition_Abstract extends Varien_Object implements Mage_Rule_Model_Condition_Interface
 {
@@ -854,98 +854,98 @@ abstract class Mage_Rule_Model_Condition_Abstract extends Varien_Object implemen
         return $this->getOperator();
     }
     /**
-     * @return (false | string)|null
+     * @return null|(false | string)
      */
     public function getAttribute()
     {
         return $this->getDataByKey('attribute');
     }
     /**
-     * @return (array | string)|null
+     * @return null|(array | string)
      */
     public function getAttributeOption()
     {
         return $this->getDataByKey('attribute_option');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getExplicitApply()
     {
         return $this->getDataByKey('explicit_apply');
     }
     /**
-     * @return (false | string)|null
+     * @return null|(false | string)
      */
     public function getIsValueParsed()
     {
         return $this->getDataByKey('is_value_parsed');
     }
     /**
-     * @return (false | string)|null
+     * @return null|(false | string)
      */
     public function getOperator()
     {
         return $this->getDataByKey('operator');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getOperatorByInputType()
     {
         return $this->getDataByKey('operator_by_input_type');
     }
     /**
-     * @return (array | string)|null
+     * @return null|(array | string)
      */
     public function getOperatorOption()
     {
         return $this->getDataByKey('operator_option');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getOperatorOptions()
     {
         return $this->getDataByKey('operator_options');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getPrefix()
     {
         return $this->getDataByKey('prefix');
     }
     /**
-     * @return Mage_Rule_Model_Abstract|null
+     * @return null|Mage_Rule_Model_Abstract
      */
     public function getRule()
     {
         return $this->getDataByKey('rule');
     }
     /**
-     * @return (false | string)|null
+     * @return null|(false | string)
      */
     public function getType()
     {
         return $this->getDataByKey('type');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getValueAfterElementHtml()
     {
         return $this->getDataByKey('value_after_element_html');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getValueElementChooserUrl()
     {
         return $this->getDataByKey('value_element_chooser_url');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getValueOption()
     {

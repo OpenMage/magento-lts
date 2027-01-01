@@ -25,8 +25,8 @@
  *     last?: true,
  *  }
  *
- * @method $this  setActive(string $value)
- * @method $this  setAdditionalCacheKeyInfo(array $cacheKeyInfo)
+ * @method $this setActive(string $value)
+ * @method $this setAdditionalCacheKeyInfo(array $cacheKeyInfo)
  */
 class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
 {
@@ -316,14 +316,14 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
         return Mage::helper($helperName)->isModuleOutputEnabled();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getActive()
     {
         return $this->getDataByKey('active');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getAdditionalCacheKeyInfo()
     {

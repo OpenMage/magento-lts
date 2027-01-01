@@ -51,7 +51,7 @@ class Varien_Data_Form_Element_Link extends Varien_Data_Form_Element_Abstract
             'onmouseup', 'onkeydown', 'onkeypress', 'onkeyup'];
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getBeforeElementHtml()
     {

@@ -11,7 +11,7 @@
  *
  * @package    Mage_Shipping
  *
- * @method $this  setProtectCode(string $value)
+ * @method $this setProtectCode(string $value)
  */
 class Mage_Shipping_Model_Info extends Varien_Object
 {
@@ -167,28 +167,28 @@ class Mage_Shipping_Model_Info extends Varien_Object
         return $this->_trackingInfo;
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getOrderId()
     {
         return $this->getDataByKey('order_id');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getProtectCode()
     {
         return $this->getDataByKey('protect_code');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getShipId()
     {
         return $this->getDataByKey('ship_id');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getTrackId()
     {

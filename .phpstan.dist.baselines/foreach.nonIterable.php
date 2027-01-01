@@ -17,6 +17,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Catalog/Product/Frontend/Product/Watermark.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Form/Address.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array|float supplied for foreach, only iterables are supported.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/Create/Items/Grid.php',
@@ -30,6 +35,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type Mage_Sales_Model_Resource_Order_Shipment_Collection|false supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Order/View/Tab/History.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type string|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Widget/Grid/Column/Renderer/Concat.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array<Varien_Simplexml_Element>|false|null supplied for foreach, only iterables are supported.',
@@ -172,6 +182,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogInventory/Model/Stock/Status.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array|string|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Rule/Condition/Combine.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array|string supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Cart/Item/Renderer.php',
@@ -302,6 +317,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Dataflow/Model/Profile.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type Mage_Downloadable_Model_Resource_Link_Purchased_Item_Collection|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Customer/Products/List.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array|string supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Observer.php',
@@ -392,6 +412,26 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Resource/Review.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array|null supplied for foreach, only iterables are supported.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Action/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array|null supplied for foreach, only iterables are supported.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Action/Collection.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array|string|null supplied for foreach, only iterables are supported.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type string|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Combine.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Totals.php',
@@ -422,6 +462,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Observer.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array|string|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Rule/Condition/Combine.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array|string|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/SalesRule/Model/Rule/Condition/Product/Combine.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type Mage_Sales_Model_Resource_Order_Shipment_Collection|false supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Block/Tracking/Popup.php',
@@ -430,6 +480,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type Mage_Sales_Model_Resource_Order_Shipment_Collection|false supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Info.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array<Mage_Sales_Model_Quote_Item>|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array|bool supplied for foreach, only iterables are supported.',
@@ -512,9 +567,34 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups/Source/Pickup.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array<Mage_Sales_Model_Quote_Item>|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Usps.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type Varien_Simplexml_Element|false supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Widget.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array<Mage_Catalog_Model_Product>|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array<Mage_Catalog_Model_Product>|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array<Mage_Catalog_Model_Product>|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array<Mage_Catalog_Model_Product>|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/select.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array|string supplied for foreach, only iterables are supported.',
@@ -537,6 +617,36 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/create/sidebar.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/convert/profile/process.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array|null supplied for foreach, only iterables are supported.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/currency/rate/matrix.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array<Mage_Catalog_Model_Product>|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array<Mage_Catalog_Model_Product>|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array<Mage_Catalog_Model_Product>|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array<Mage_Catalog_Model_Product>|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type array<Mage_Customer_Model_Address>|true supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/address/book.phtml',
@@ -547,9 +657,19 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/name.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type Mage_Downloadable_Model_Resource_Link_Purchased_Item_Collection|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/customer/products/list.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type (iterable<Mage_Sales_Model_Order_Creditmemo>&Mage_Sales_Model_Resource_Order_Creditmemo_Collection)|false supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/creditmemo/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type Mage_Sales_Model_Resource_Order_Collection|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/history.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type (iterable<Mage_Sales_Model_Order_Creditmemo>&Mage_Sales_Model_Resource_Order_Creditmemo_Collection)|list<Mage_Sales_Model_Order_Invoice>|false supplied for foreach, only iterables are supported.',
@@ -557,14 +677,39 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/print/creditmemo.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type Mage_Sales_Model_Resource_Order_Collection|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/recent.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type Mage_Sales_Model_Resource_Order_Shipment_Collection|false supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/shipment/items.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type array<Mage_Catalog_Model_Product>|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type Mage_Downloadable_Model_Resource_Link_Purchased_Item_Collection|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/customer/products/list.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type (iterable<Mage_Sales_Model_Order_Creditmemo>&Mage_Sales_Model_Resource_Order_Creditmemo_Collection)|false supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/creditmemo/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type Mage_Sales_Model_Resource_Order_Collection|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/history.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type Mage_Sales_Model_Resource_Order_Collection|null supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/recent.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type Mage_Sales_Model_Resource_Order_Shipment_Collection|false supplied for foreach, only iterables are supported.',
@@ -580,6 +725,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type Zend_Db_Statement_Interface supplied for foreach, only iterables are supported.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Magento/Db/Object/Trigger.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Argument of an invalid type string supplied for foreach, only iterables are supported.',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Gallery.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Argument of an invalid type list<string>|false supplied for foreach, only iterables are supported.',

@@ -49,7 +49,7 @@ class Mage_Sales_Block_Adminhtml_Recurring_Profile_View_Tab_Info extends Mage_Ad
         return false;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getLabel()
     {

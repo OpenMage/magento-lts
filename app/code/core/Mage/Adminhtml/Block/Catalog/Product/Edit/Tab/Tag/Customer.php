@@ -97,7 +97,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Tag_Customer extends Mage_Ad
         ]);
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getProductId()
     {

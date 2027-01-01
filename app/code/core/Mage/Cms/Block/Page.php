@@ -161,7 +161,7 @@ class Mage_Cms_Block_Page extends Mage_Core_Block_Abstract
         return $this->getUrl('', ['_direct' => $identifier, '_nosid' => true]);
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getPageId()
     {

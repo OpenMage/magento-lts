@@ -11,15 +11,15 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this           setActions(array $value)
- * @method $this           setCopyable(bool $value)
- * @method $this           setEditable(bool $value)
- * @method $this           setEditOnly(bool $value)
- * @method $this           setFilterConditionCallback(array|Closure $value)
- * @method $this           setFormat(string $value)
- * @method $this           setFrameCallback(array|Closure $value)
- * @method $this           setGetter(callable|string $value)
- * @method $this           setSelected(array $value)
+ * @method $this setActions(array $value)
+ * @method $this setCopyable(bool $value)
+ * @method $this setEditable(bool $value)
+ * @method $this setEditOnly(bool $value)
+ * @method $this setFilterConditionCallback(array|Closure $value)
+ * @method $this setFormat(string $value)
+ * @method $this setFrameCallback(array|Closure $value)
+ * @method $this setGetter(callable|string $value)
+ * @method $this setSelected(array $value)
  */
 class Mage_Adminhtml_Block_Widget_Grid_Column extends Mage_Adminhtml_Block_Widget
 {
@@ -403,133 +403,133 @@ class Mage_Adminhtml_Block_Widget_Grid_Column extends Mage_Adminhtml_Block_Widge
         return (string) $this->_getData('type');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getActions()
     {
         return $this->getDataByKey('actions');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getAlign()
     {
         return $this->getDataByKey('align');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCopyable()
     {
         return $this->getDataByKey('copyable');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getDir()
     {
         return $this->getDataByKey('dir');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getEditable()
     {
         return $this->getDataByKey('editable');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getEditOnly()
     {
         return $this->getDataByKey('edit_only');
     }
     /**
-     * @return (array | Closure)|null
+     * @return null|(array | Closure)
      */
     public function getFilterConditionCallback()
     {
         return $this->getDataByKey('filter_condition_callback');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getFilterIndex()
     {
         return $this->getDataByKey('filter_index');
     }
     /**
-     * @return (array | Closure)|null
+     * @return null|(array | Closure)
      */
     public function getFrameCallback()
     {
         return $this->getDataByKey('frame_callback');
     }
     /**
-     * @return (callable | string)|null
+     * @return null|(callable | string)
      */
     public function getGetter()
     {
         return $this->getDataByKey('getter');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getHeader()
     {
         return $this->getDataByKey('header');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getHtmlName()
     {
         return $this->getDataByKey('html_name');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getIndex()
     {
         return $this->getDataByKey('index');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getNoLink()
     {
         return $this->getDataByKey('no_link');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getSelected()
     {
         return $this->getDataByKey('selected');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getSortable()
     {
         return $this->getDataByKey('sortable');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getValidateClass()
     {
         return $this->getDataByKey('validate_class');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getValue()
     {
         return $this->getDataByKey('value');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getValues()
     {

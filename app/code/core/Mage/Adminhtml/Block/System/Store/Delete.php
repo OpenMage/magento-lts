@@ -77,7 +77,7 @@ class Mage_Adminhtml_Block_System_Store_Delete extends Mage_Adminhtml_Block_Widg
         return $this;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getStoreTypeTitle()
     {

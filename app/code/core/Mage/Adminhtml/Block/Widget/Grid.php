@@ -11,12 +11,12 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this  setCheckboxCheckCallback(string $value)
- * @method $this  setNoFilterMassactionColumn(bool $value)
- * @method $this  setRowClickCallback(string $value)
- * @method $this  setRowInitCallback(string $value)
- * @method $this  setSortable(bool $value)
- * @method $this  setUseAjax(bool $value)
+ * @method $this setCheckboxCheckCallback(string $value)
+ * @method $this setNoFilterMassactionColumn(bool $value)
+ * @method $this setRowClickCallback(string $value)
+ * @method $this setRowInitCallback(string $value)
+ * @method $this setSortable(bool $value)
+ * @method $this setUseAjax(bool $value)
  */
 class Mage_Adminhtml_Block_Widget_Grid extends Mage_Adminhtml_Block_Widget
 {
@@ -1934,49 +1934,49 @@ class Mage_Adminhtml_Block_Widget_Grid extends Mage_Adminhtml_Block_Widget
         return $this->isAllowed[$aclPath];
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCheckboxCheckCallback()
     {
         return $this->getDataByKey('checkbox_check_callback');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getGridHeader()
     {
         return $this->getDataByKey('grid_header');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getNoFilterMassactionColumn()
     {
         return $this->getDataByKey('no_filter_massaction_column');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getRowClickCallback()
     {
         return $this->getDataByKey('row_click_callback');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getRowInitCallback()
     {
         return $this->getDataByKey('row_init_callback');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getSortable()
     {
         return $this->getDataByKey('sortable');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getUseAjax()
     {

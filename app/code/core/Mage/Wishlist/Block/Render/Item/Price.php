@@ -35,21 +35,21 @@ class Mage_Wishlist_Block_Render_Item_Price extends Mage_Core_Block_Template
             ->toHtml();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getDisplayMinimalPrice()
     {
         return $this->getDataByKey('display_minimal_price');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getIdSuffix()
     {
         return $this->getDataByKey('id_suffix');
     }
     /**
-     * @return Mage_Catalog_Model_Product|null
+     * @return null|Mage_Catalog_Model_Product
      */
     public function getProduct()
     {

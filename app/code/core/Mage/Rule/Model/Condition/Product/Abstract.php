@@ -14,7 +14,7 @@ use Carbon\Carbon;
  *
  * @package    Mage_Rule
  *
- * @method $this  setAttributeOption(array $value)
+ * @method $this setAttributeOption(array $value)
  */
 abstract class Mage_Rule_Model_Condition_Product_Abstract extends Mage_Rule_Model_Condition_Abstract
 {
@@ -583,7 +583,7 @@ abstract class Mage_Rule_Model_Condition_Product_Abstract extends Mage_Rule_Mode
         return $operator;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getJsFormObject()
     {

@@ -187,42 +187,42 @@ class Varien_Data_Form_Element_Date extends Varien_Data_Form_Element_Abstract
         return $html . $this->getAfterElementHtml();
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getDisabled()
     {
         return $this->getDataByKey('disabled');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getFormat()
     {
         return $this->getDataByKey('format');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getImage()
     {
         return $this->getDataByKey('image');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getInputFormat()
     {
         return $this->getDataByKey('input_format');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getLocale()
     {
         return $this->getDataByKey('locale');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTime()
     {

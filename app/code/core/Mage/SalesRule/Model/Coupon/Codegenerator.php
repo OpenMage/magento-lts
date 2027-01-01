@@ -44,28 +44,28 @@ class Mage_SalesRule_Model_Coupon_Codegenerator extends Varien_Object implements
         return ($this->getDataByKey('delimiter') ? $this->getDataByKey('delimiter') : '-');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getAlphabet()
     {
         return $this->getDataByKey('alphabet');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getLength()
     {
         return $this->getDataByKey('length');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getLengthMax()
     {
         return $this->getDataByKey('length_max');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getLengthMin()
     {

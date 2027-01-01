@@ -13,10 +13,10 @@ declare(strict_types=1);
  *
  * @package    Mage_Core
  *
- * @method $this  setAfterText(string $value)
- * @method $this  setAParams(array $value)
- * @method $this  setInnerText(string $value)
- * @method $this  setLiParams(array $value)
+ * @method $this setAfterText(string $value)
+ * @method $this setAParams(array $value)
+ * @method $this setInnerText(string $value)
+ * @method $this setLiParams(array $value)
  */
 class Mage_Core_Block_Text extends Mage_Core_Block_Abstract
 {
@@ -64,28 +64,28 @@ class Mage_Core_Block_Text extends Mage_Core_Block_Abstract
         return $this->getText();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getAfterText()
     {
         return $this->getDataByKey('after_text');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getAParams()
     {
         return $this->getDataByKey('a_params');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getInnerText()
     {
         return $this->getDataByKey('inner_text');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getLiParams()
     {

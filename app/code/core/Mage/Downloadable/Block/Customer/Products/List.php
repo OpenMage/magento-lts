@@ -11,9 +11,9 @@
  *
  * @package    Mage_Downloadable
  *
- * @method $this                                                           setItems(Mage_Downloadable_Model_Resource_Link_Purchased_Item_Collection $value)
- * @method $this                                                           setPurchased(Mage_Downloadable_Model_Resource_Link_Purchased_Collection $value)
- * @method $this                                                           setRefererUrl(string $value)
+ * @method $this setItems(Mage_Downloadable_Model_Resource_Link_Purchased_Item_Collection $value)
+ * @method $this setPurchased(Mage_Downloadable_Model_Resource_Link_Purchased_Collection $value)
+ * @method $this setRefererUrl(string $value)
  */
 class Mage_Downloadable_Block_Customer_Products_List extends Mage_Core_Block_Template
 {
@@ -132,21 +132,21 @@ class Mage_Downloadable_Block_Customer_Products_List extends Mage_Core_Block_Tem
         return Mage::getStoreConfigFlag(Mage_Downloadable_Model_Link::XML_PATH_TARGET_NEW_WINDOW);
     }
     /**
-     * @return Mage_Downloadable_Model_Resource_Link_Purchased_Item_Collection|null
+     * @return null|Mage_Downloadable_Model_Resource_Link_Purchased_Item_Collection
      */
     public function getItems()
     {
         return $this->getDataByKey('items');
     }
     /**
-     * @return Mage_Downloadable_Model_Resource_Link_Purchased_Collection|null
+     * @return null|Mage_Downloadable_Model_Resource_Link_Purchased_Collection
      */
     public function getPurchased()
     {
         return $this->getDataByKey('purchased');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getRefererUrl()
     {

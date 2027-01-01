@@ -299,14 +299,14 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option extends
         return ($this->getProduct()->getStoreId() == '0');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanEditPrice()
     {
         return $this->getDataByKey('can_edit_price');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanReadPrice()
     {

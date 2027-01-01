@@ -11,8 +11,8 @@
  *
  * @package    Mage_Rule
  *
- * @method $this                    setActions(array $value)
- * @method $this                    setType(string $value)
+ * @method $this setActions(array $value)
+ * @method $this setType(string $value)
  */
 class Mage_Rule_Model_Action_Collection extends Mage_Rule_Model_Action_Abstract
 {
@@ -171,14 +171,14 @@ class Mage_Rule_Model_Action_Collection extends Mage_Rule_Model_Action_Abstract
         return $this;
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getActions()
     {
         return $this->getDataByKey('actions');
     }
     /**
-     * @return Mage_Rule_Model_Abstract|null
+     * @return null|Mage_Rule_Model_Abstract
      */
     public function getRule()
     {

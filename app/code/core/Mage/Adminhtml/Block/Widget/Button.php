@@ -46,63 +46,63 @@ class Mage_Adminhtml_Block_Widget_Button extends Mage_Adminhtml_Block_Widget
             . '><span><span><span>' . $this->getLabel() . '</span></span></span></button>' . $this->getAfterHtml();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getAfterHtml()
     {
         return $this->getDataByKey('after_html');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getBeforeHtml()
     {
         return $this->getDataByKey('before_html');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getClass()
     {
         return $this->getDataByKey('class');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getDisabled()
     {
         return $this->getDataByKey('disabled');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getElementName()
     {
         return $this->getDataByKey('element_name');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getLabel()
     {
         return $this->getDataByKey('label');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getStyle()
     {
         return $this->getDataByKey('style');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTitle()
     {
         return $this->getDataByKey('title');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getValue()
     {

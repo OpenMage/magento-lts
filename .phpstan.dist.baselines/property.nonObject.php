@@ -172,6 +172,56 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Combine.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot access property $decoratedIsLast on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access property $decoratedIsLast on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access property $decoratedIsLast on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access property $decoratedIsLast on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access property $decoratedIsLast on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access property $decoratedIsLast on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access property $decoratedIsLast on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access property $decoratedIsLast on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access property $decoratedIsLast on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot access property $decoratedIsLast on Mage_Catalog_Model_Product_Type_Configurable_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/configurableswatches/catalog/product/view/type/options/configurable/swatches.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot access property $nodeValue on DOMElement|null.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Convert/Parser/Xml/Excel.php',

@@ -172,6 +172,31 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Resource/Order/Collection.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Rule_Model_Action_Abstract::getAttributeOption() invoked with 1 parameter, 0 required.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Action/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Rule_Model_Action_Abstract::getOperatorOption() invoked with 1 parameter, 0 required.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Action/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Rule_Model_Condition_Abstract::getAttributeOption() invoked with 1 parameter, 0 required.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Rule_Model_Condition_Abstract::getOperatorOption() invoked with 1 parameter, 0 required.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Rule_Model_Condition_Combine::getAggregatorOption() invoked with 1 parameter, 0 required.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Combine.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Eav_Model_Entity_Attribute_Source_Interface::getAllOptions() invoked with 1 parameter, 0 required.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
@@ -232,6 +257,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/checkout/onepage/review/item.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Sales_Model_Order::formatPrice() invoked with 3 parameters, 1-2 required.',
+    'count' => 6,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Checkout_Helper_Data::formatPrice() invoked with 3 parameters, 1 required.',
     'count' => 12,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/cart/item/default.phtml',
@@ -267,6 +297,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/checkout/onepage/review/item.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Method Mage_Sales_Model_Order::formatPrice() invoked with 3 parameters, 1-2 required.',
+    'count' => 6,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Function mysqli_connect_errno invoked with 1 parameter, 0 required.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Mage/DB/Mysqli.php',
@@ -275,6 +310,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Function mysqli_connect_error invoked with 1 parameter, 0 required.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Mage/DB/Mysqli.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Method Varien_Data_Form_Element_Abstract::getValue() invoked with 1 parameter, 0 required.',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Varien_Data_Tree::load() invoked with 2 parameters, 0-1 required.',

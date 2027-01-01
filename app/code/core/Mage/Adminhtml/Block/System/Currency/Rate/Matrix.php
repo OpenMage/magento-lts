@@ -87,28 +87,28 @@ class Mage_Adminhtml_Block_System_Currency_Rate_Matrix extends Mage_Adminhtml_Bl
         return $array;
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getAllowedCurrencies()
     {
         return $this->getDataByKey('allowed_currencies');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getDefaultCurrencies()
     {
         return $this->getDataByKey('default_currencies');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getNewRates()
     {
         return $this->getDataByKey('new_rates');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getOldRates()
     {

@@ -79,7 +79,7 @@ class Mage_Cms_Block_Block extends Mage_Core_Block_Abstract
         return parent::getCacheKeyInfo();
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getBlockId()
     {

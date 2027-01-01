@@ -11,10 +11,10 @@
  *
  * @package    Mage_Checkout
  *
- * @method bool   hasDeleteUrl()
- * @method bool   hasProductName()
- * @method $this  setDeleteUrl(string $value)
- * @method $this  setProductName(string $value)
+ * @method bool  hasDeleteUrl()
+ * @method bool  hasProductName()
+ * @method $this setDeleteUrl(string $value)
+ * @method $this setProductName(string $value)
  */
 class Mage_Checkout_Block_Cart_Item_Renderer extends Mage_Core_Block_Template
 {
@@ -512,7 +512,7 @@ class Mage_Checkout_Block_Cart_Item_Renderer extends Mage_Core_Block_Template
         return $module === 'checkout' && ($controller === 'onepage' || $controller === 'multishipping');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getIdSuffix()
     {

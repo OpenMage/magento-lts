@@ -11,9 +11,9 @@
  *
  * @package    Varien_Data
  *
- * @method $this  setDataObject(Mage_Core_Model_Abstract $value)
- * @method $this  setFieldNameSuffix(string $value)
- * @method $this  setHtmlIdPrefix(string $value)
+ * @method $this setDataObject(Mage_Core_Model_Abstract $value)
+ * @method $this setFieldNameSuffix(string $value)
+ * @method $this setHtmlIdPrefix(string $value)
  */
 class Varien_Data_Form extends Varien_Data_Form_Abstract
 {
@@ -313,21 +313,21 @@ class Varien_Data_Form extends Varien_Data_Form_Abstract
         return $this->toHtml();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getFieldNameSuffix()
     {
         return $this->getDataByKey('field_name_suffix');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getHtmlIdPrefix()
     {
         return $this->getDataByKey('html_id_prefix');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getHtmlIdSuffix()
     {

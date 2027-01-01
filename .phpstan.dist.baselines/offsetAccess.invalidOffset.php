@@ -477,6 +477,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/ConfigurableSwatches/Helper/Productimg.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type array|string.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Core/Block/Text/Tag.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Cookie.php',
@@ -807,6 +812,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Event.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Possibly invalid array key type string|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Totals.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type int|string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Resource/Review/Collection.php',
@@ -878,7 +888,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type string|null.',
-    'count' => 3,
+    'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Quote/Address.php',
 ];
 $ignoreErrors[] = [

@@ -11,7 +11,7 @@
  *
  * @package    Mage_Sales
  *
- * @method $this                                      setOrders(Mage_Sales_Model_Resource_Order_Collection $value)
+ * @method $this setOrders(Mage_Sales_Model_Resource_Order_Collection $value)
  */
 class Mage_Sales_Block_Reorder_Sidebar extends Mage_Core_Block_Template
 {
@@ -165,14 +165,14 @@ class Mage_Sales_Block_Reorder_Sidebar extends Mage_Core_Block_Template
         return $products;
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getCustomerId()
     {
         return $this->getDataByKey('customer_id');
     }
     /**
-     * @return Mage_Sales_Model_Resource_Order_Collection|null
+     * @return null|Mage_Sales_Model_Resource_Order_Collection
      */
     public function getOrders()
     {

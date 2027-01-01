@@ -122,6 +122,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogRule/Model/Action/Index/Refresh.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'PHPDoc tag @var with type Mage_Checkout_Block_Cart_Item_Renderer is not subtype of type array.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Cart/Item/Renderer/Grouped.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'PHPDoc tag @var with type Mage_Core_Model_Url_Rewrite_Request is not subtype of type bool|Mage_Core_Model_Abstract.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Front.php',

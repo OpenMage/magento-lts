@@ -11,9 +11,9 @@
  *
  * @package    Mage_Catalog
  *
- * @method bool   hasCustomAddToCartPostUrl()
- * @method bool   hasCustomAddToCartUrl()
- * @method $this  setCustomAddToCartUrl(string $value)
+ * @method bool  hasCustomAddToCartPostUrl()
+ * @method bool  hasCustomAddToCartUrl()
+ * @method $this setCustomAddToCartUrl(string $value)
  */
 class Mage_Catalog_Block_Product_View extends Mage_Catalog_Block_Product_Abstract
 {
@@ -252,21 +252,21 @@ class Mage_Catalog_Block_Product_View extends Mage_Catalog_Block_Product_Abstrac
         return $helper->getAddUrl($product, $additional);
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCustomAddToCartPostUrl()
     {
         return $this->getDataByKey('custom_add_to_cart_post_url');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCustomAddToCartUrl()
     {
         return $this->getDataByKey('custom_add_to_cart_url');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getProductId()
     {

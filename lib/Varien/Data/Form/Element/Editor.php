@@ -11,7 +11,7 @@
  *
  * @package    Varien_Data
  *
- * @method $this  setConfig(Varien_Object $value)
+ * @method $this setConfig(Varien_Object $value)
  */
 class Varien_Data_Form_Element_Editor extends Varien_Data_Form_Element_Textarea
 {
@@ -381,21 +381,21 @@ class Varien_Data_Form_Element_Editor extends Varien_Data_Form_Element_Textarea
         return $this->getConfig('hidden');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getForceLoad()
     {
         return $this->getDataByKey('force_load');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTitle()
     {
         return $this->getDataByKey('title');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getWysiwyg()
     {

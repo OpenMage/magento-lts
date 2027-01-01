@@ -281,21 +281,21 @@ class Mage_Adminhtml_Block_Review_Grid extends Mage_Adminhtml_Block_Widget_Grid
         return $this->getCurrentUrl();
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getCustomerId()
     {
         return $this->getDataByKey('customer_id');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getMassactionIdFieldOnlyIndexValue()
     {
         return $this->getDataByKey('massaction_id_field_only_index_value');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getProductId()
     {

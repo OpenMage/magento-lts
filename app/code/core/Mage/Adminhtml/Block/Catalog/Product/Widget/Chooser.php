@@ -294,42 +294,42 @@ class Mage_Adminhtml_Block_Catalog_Product_Widget_Chooser extends Mage_Adminhtml
         return $this->_selectedProducts;
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getCategoryId()
     {
         return $this->getDataByKey('category_id');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getConfig()
     {
         return $this->getDataByKey('config');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getFieldsetId()
     {
         return $this->getDataByKey('fieldset_id');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getProductTypeId()
     {
         return $this->getDataByKey('product_type_id');
     }
     /**
-     * @return Mage_Core_Helper_Abstract|null
+     * @return null|Mage_Core_Helper_Abstract
      */
     public function getTranslationHelper()
     {
         return $this->getDataByKey('translation_helper');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getUseMassaction()
     {

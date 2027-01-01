@@ -11,8 +11,8 @@
  *
  * @package    Mage_Core
  *
- * @method $this  setTagContents(string $value)
- * @method $this  setTagParams(array $value)
+ * @method $this setTagContents(string $value)
+ * @method $this setTagParams(array $value)
  */
 class Mage_Core_Block_Text_Tag extends Mage_Core_Block_Text
 {
@@ -73,21 +73,21 @@ class Mage_Core_Block_Text_Tag extends Mage_Core_Block_Text
         return parent::_toHtml();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTagContents()
     {
         return $this->getDataByKey('tag_contents');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTagName()
     {
         return $this->getDataByKey('tag_name');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getTagParams()
     {

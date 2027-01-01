@@ -11,13 +11,13 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this  setGroups(array $value)
- * @method $this  setScope(string $value)
- * @method $this  setScopeCode(string $value)
- * @method $this  setScopeId(int $value)
- * @method $this  setSection(string $value)
- * @method $this  setStore(string $value)
- * @method $this  setWebsite(string $value)
+ * @method $this setGroups(array $value)
+ * @method $this setScope(string $value)
+ * @method $this setScopeCode(string $value)
+ * @method $this setScopeId(int $value)
+ * @method $this setSection(string $value)
+ * @method $this setStore(string $value)
+ * @method $this setWebsite(string $value)
  */
 class Mage_Adminhtml_Model_Config_Data extends Varien_Object
 {
@@ -632,49 +632,49 @@ class Mage_Adminhtml_Model_Config_Data extends Varien_Object
         return $this->setGroupsSecure($groups);
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getGroups()
     {
         return $this->getDataByKey('groups');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getScope()
     {
         return $this->getDataByKey('scope');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getScopeCode()
     {
         return $this->getDataByKey('scope_code');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getScopeId()
     {
         return $this->getDataByKey('scope_id');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getSection()
     {
         return $this->getDataByKey('section');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getStore()
     {
         return $this->getDataByKey('store');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getWebsite()
     {

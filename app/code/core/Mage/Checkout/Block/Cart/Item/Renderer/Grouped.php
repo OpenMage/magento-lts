@@ -84,7 +84,7 @@ class Mage_Checkout_Block_Cart_Item_Renderer_Grouped extends Mage_Checkout_Block
         return array_merge(parent::getCacheTags(), $this->getGroupedProduct()->getCacheIdTags());
     }
     /**
-     * @return Mage_Checkout_Block_Cart_Sidebar|null
+     * @return null|Mage_Checkout_Block_Cart_Sidebar
      */
     public function getRenderedBlock()
     {

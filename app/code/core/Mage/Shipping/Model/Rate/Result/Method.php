@@ -17,11 +17,11 @@
  *
  * @package    Mage_Shipping
  *
- * @method $this  setCarrier(string $value)
- * @method $this  setCarrierTitle(string $value)
- * @method $this  setCost(float $value)
- * @method $this  setMethod(string $value)
- * @method $this  setMethodTitle(string $value)
+ * @method $this setCarrier(string $value)
+ * @method $this setCarrierTitle(string $value)
+ * @method $this setCost(float $value)
+ * @method $this setMethod(string $value)
+ * @method $this setMethodTitle(string $value)
  */
 class Mage_Shipping_Model_Rate_Result_Method extends Mage_Shipping_Model_Rate_Result_Abstract
 {
@@ -37,14 +37,14 @@ class Mage_Shipping_Model_Rate_Result_Method extends Mage_Shipping_Model_Rate_Re
         return $this;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getMethod()
     {
         return $this->getDataByKey('method');
     }
     /**
-     * @return float|null
+     * @return null|float
      */
     public function getPrice()
     {

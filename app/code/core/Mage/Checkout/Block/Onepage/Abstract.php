@@ -234,7 +234,7 @@ abstract class Mage_Checkout_Block_Onepage_Abstract extends Mage_Core_Block_Temp
         return true;
     }
     /**
-     * @return Mage_Sales_Model_Quote_Address|null
+     * @return null|Mage_Sales_Model_Quote_Address
      */
     public function getAddress()
     {

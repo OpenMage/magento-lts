@@ -11,8 +11,8 @@
  *
  * @package    Mage_Bundle
  *
- * @method $this  setFirstShow(bool $value)
- * @method $this  setIndex(string $value)
+ * @method $this setFirstShow(bool $value)
+ * @method $this setIndex(string $value)
  */
 class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search extends Mage_Adminhtml_Block_Widget
 {
@@ -84,14 +84,14 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search 
         return 'head-catalog-product';
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getFirstShow()
     {
         return $this->getDataByKey('first_show');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getIndex()
     {

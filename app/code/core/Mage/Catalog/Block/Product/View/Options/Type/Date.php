@@ -218,7 +218,7 @@ class Mage_Catalog_Block_Product_View_Options_Type_Date extends Mage_Catalog_Blo
         return $value < 10 ? '0' . $value : $value;
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getSkipJsReloadPrice()
     {

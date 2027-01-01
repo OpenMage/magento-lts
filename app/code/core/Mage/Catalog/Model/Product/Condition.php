@@ -11,8 +11,8 @@
  *
  * @package    Mage_Catalog
  *
- * @method $this  setPkFieldName(string $fieldName)
- * @method $this  setTable(string $tableName)
+ * @method $this setPkFieldName(string $fieldName)
+ * @method $this setTable(string $tableName)
  */
 class Mage_Catalog_Model_Product_Condition extends Varien_Object implements Mage_Catalog_Model_Product_Condition_Interface
 {
@@ -47,14 +47,14 @@ class Mage_Catalog_Model_Product_Condition extends Varien_Object implements Mage
         return '';
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getPkFieldName()
     {
         return $this->getDataByKey('pk_field_name');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTable()
     {

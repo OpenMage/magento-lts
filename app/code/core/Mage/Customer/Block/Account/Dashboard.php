@@ -11,7 +11,7 @@
  *
  * @package    Mage_Customer
  *
- * @method $this  setRefererUrl(string $value)
+ * @method $this setRefererUrl(string $value)
  */
 class Mage_Customer_Block_Account_Dashboard extends Mage_Core_Block_Template
 {
@@ -141,7 +141,7 @@ class Mage_Customer_Block_Account_Dashboard extends Mage_Core_Block_Template
         return $this->getUrl('customer/account/');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getRefererUrl()
     {

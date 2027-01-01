@@ -11,7 +11,7 @@
  *
  * @package    Mage_Cms
  *
- * @method $this  setText(string $value)
+ * @method $this setText(string $value)
  */
 class Mage_Cms_Block_Widget_Block extends Mage_Core_Block_Template implements Mage_Widget_Block_Interface
 {
@@ -108,14 +108,14 @@ class Mage_Cms_Block_Widget_Block extends Mage_Core_Block_Template implements Ma
         return $this->getRequest()->getRouteName() === Mage_Core_Model_App_Area::AREA_ADMINHTML;
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getBlockId()
     {
         return $this->getDataByKey('block_id');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getText()
     {

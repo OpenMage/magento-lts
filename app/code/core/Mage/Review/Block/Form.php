@@ -95,7 +95,7 @@ class Mage_Review_Block_Form extends Mage_Core_Block_Template
             ->addOptionToItems();
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getAllowWriteReviewFlag()
     {

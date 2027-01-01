@@ -11,7 +11,7 @@
  *
  * @package    Mage_Page
  *
- * @method $this  setBodyClass(string $value)
+ * @method $this setBodyClass(string $value)
  */
 class Mage_Page_Block_Html extends Mage_Core_Block_Template
 {
@@ -192,14 +192,14 @@ class Mage_Page_Block_Html extends Mage_Core_Block_Template
         return $this->_afterCacheUrl($html);
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getIsHandle()
     {
         return $this->getDataByKey('is_handle');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getLayoutCode()
     {

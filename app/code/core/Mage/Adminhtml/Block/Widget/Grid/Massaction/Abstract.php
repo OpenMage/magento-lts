@@ -11,10 +11,10 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this  setErrorText(string $value)
- * @method $this  setFormFieldName(string $value)
- * @method $this  setHideFormElement(bool $value) Hide Form element to prevent IE errors
- * @method $this  setUseAjax(bool $value)
+ * @method $this setErrorText(string $value)
+ * @method $this setFormFieldName(string $value)
+ * @method $this setHideFormElement(bool $value) Hide Form element to prevent IE errors
+ * @method $this setUseAjax(bool $value)
  */
 abstract class Mage_Adminhtml_Block_Widget_Grid_Massaction_Abstract extends Mage_Adminhtml_Block_Widget
 {
@@ -377,21 +377,21 @@ abstract class Mage_Adminhtml_Block_Widget_Grid_Massaction_Abstract extends Mage
         return in_array($itemId, static::$needsConfirm);
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getErrorText()
     {
         return $this->getDataByKey('error_text');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getHideFormElement()
     {
         return $this->getDataByKey('hide_form_element');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getUseAjax()
     {

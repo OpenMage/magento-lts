@@ -11,10 +11,10 @@
  *
  * @package    Mage_Widget
  *
- * @method $this  setArea(string $value)
- * @method $this  setPackage(string $value)
- * @method $this  setSelectName(string $value)
- * @method $this  setTheme(string $value)
+ * @method $this setArea(string $value)
+ * @method $this setPackage(string $value)
+ * @method $this setSelectName(string $value)
+ * @method $this setTheme(string $value)
  */
 class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Chooser_Layout extends Mage_Adminhtml_Block_Widget
 {
@@ -173,7 +173,7 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Chooser_Layout extends Ma
         return !preg_match($wildCard, $layoutHandle);
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getSelectName()
     {

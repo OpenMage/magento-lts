@@ -66,7 +66,7 @@ class Mage_Adminhtml_Block_Tax_Class_Grid extends Mage_Adminhtml_Block_Widget_Gr
         return $this->getUrl('*/*/edit', ['id' => $row->getId()]);
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getClassType()
     {

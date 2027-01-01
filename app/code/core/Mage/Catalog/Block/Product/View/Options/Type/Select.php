@@ -142,7 +142,7 @@ class Mage_Catalog_Block_Product_View_Options_Type_Select extends Mage_Catalog_B
         }
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getSkipJsReloadPrice()
     {

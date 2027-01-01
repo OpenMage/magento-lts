@@ -31,7 +31,7 @@ class Mage_Captcha_Block_Captcha extends Mage_Core_Block_Template
         return '';
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getFormId()
     {

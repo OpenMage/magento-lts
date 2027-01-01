@@ -196,7 +196,7 @@ class Mage_Directory_Block_Data extends Mage_Core_Block_Template
         return [['label' => $this->__('Popular'), 'value' => $headOptions], ['label' => $this->__('Others'), 'value' => $tailOptions]];
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getRegionId()
     {

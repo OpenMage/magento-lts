@@ -9,8 +9,8 @@
 /**
  * Data tree node
  *
- * @method $this  setChildrenWrapClass(string $class)
- * @method $this  setOutermostClass(string $class)
+ * @method $this setChildrenWrapClass(string $class)
+ * @method $this setOutermostClass(string $class)
  *
  * @package    Varien_Data
  */
@@ -301,42 +301,42 @@ class Varien_Data_Tree_Node extends Varien_Object
         return $this->_getData('name');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getClass()
     {
         return $this->getDataByKey('class');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getIsFirst()
     {
         return $this->getDataByKey('is_first');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getIsLast()
     {
         return $this->getDataByKey('is_last');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getLevel()
     {
         return $this->getDataByKey('level');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getOutermostClass()
     {
         return $this->getDataByKey('outermost_class');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getPositionClass()
     {

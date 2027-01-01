@@ -14,15 +14,15 @@ use Carbon\Carbon;
  *
  * @package    Mage_Core
  *
- * @method $this  setClass(string $value)
- * @method $this  setExtraParams(string $value)
- * @method $this  setFormat(string $value)
- * @method $this  setImage(string $value)
- * @method $this  setName(string $value)
- * @method $this  setTime(string $value)
- * @method $this  setTitle(string $value)
- * @method $this  setValue(string $value)
- * @method $this  setYearsRange(string $value)
+ * @method $this setClass(string $value)
+ * @method $this setExtraParams(string $value)
+ * @method $this setFormat(string $value)
+ * @method $this setImage(string $value)
+ * @method $this setName(string $value)
+ * @method $this setTime(string $value)
+ * @method $this setTitle(string $value)
+ * @method $this setValue(string $value)
+ * @method $this setYearsRange(string $value)
  */
 class Mage_Core_Block_Html_Date extends Mage_Core_Block_Template
 {
@@ -108,56 +108,56 @@ class Mage_Core_Block_Html_Date extends Mage_Core_Block_Template
         return $this->toHtml();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getClass()
     {
         return $this->getDataByKey('class');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getExtraParams()
     {
         return $this->getDataByKey('extra_params');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getFormat()
     {
         return $this->getDataByKey('format');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getImage()
     {
         return $this->getDataByKey('image');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getName()
     {
         return $this->getDataByKey('name');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTime()
     {
         return $this->getDataByKey('time');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getValue()
     {
         return $this->getDataByKey('value');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getYearsRange()
     {

@@ -110,7 +110,7 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_View_Cart extends Mage_Adminhtml_Bl
         return ($this->getCollection()->getSize() > 0);
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getWebsiteId()
     {

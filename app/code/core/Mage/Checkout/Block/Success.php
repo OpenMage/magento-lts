@@ -22,7 +22,7 @@ class Mage_Checkout_Block_Success extends Mage_Core_Block_Template
         return $order->getIncrementId();
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getLastOrderId()
     {

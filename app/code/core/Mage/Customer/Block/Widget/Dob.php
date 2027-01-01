@@ -9,7 +9,7 @@
 /**
  * @package    Mage_Customer
  *
- * @method $this    setTime(string $value)
+ * @method $this setTime(string $value)
  */
 class Mage_Customer_Block_Widget_Dob extends Mage_Customer_Block_Widget_Abstract
 {
@@ -145,7 +145,7 @@ class Mage_Customer_Block_Widget_Dob extends Mage_Customer_Block_Widget_Abstract
         );
     }
     /**
-     * @return DateTime|null
+     * @return null|DateTime
      */
     public function getTime()
     {

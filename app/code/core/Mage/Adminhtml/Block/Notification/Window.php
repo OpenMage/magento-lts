@@ -9,16 +9,16 @@
 /**
  * @package    Mage_Adminhtml
  *
- * @method $this  setCloseText(string $value)
- * @method $this  setCriticalText(string $value)
- * @method $this  setHeaderText(string $value)
- * @method $this  setMajorText(string $value)
- * @method $this  setMinorText(string $value)
- * @method $this  setNoticeMessageText(string $value)
- * @method $this  setNoticeMessageUrl(string $value)
- * @method $this  setNoticeSeverity(string $value)
- * @method $this  setNoticeText(string $value)
- * @method $this  setReadDetailsText(string $value)
+ * @method $this setCloseText(string $value)
+ * @method $this setCriticalText(string $value)
+ * @method $this setHeaderText(string $value)
+ * @method $this setMajorText(string $value)
+ * @method $this setMinorText(string $value)
+ * @method $this setNoticeMessageText(string $value)
+ * @method $this setNoticeMessageUrl(string $value)
+ * @method $this setNoticeSeverity(string $value)
+ * @method $this setNoticeText(string $value)
+ * @method $this setReadDetailsText(string $value)
  *
  * @property string $_aclResourcePath
  */
@@ -177,70 +177,70 @@ class Mage_Adminhtml_Block_Notification_Window extends Mage_Adminhtml_Block_Noti
         return true;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCloseText()
     {
         return $this->getDataByKey('close_text');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCriticalText()
     {
         return $this->getDataByKey('critical_text');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getHeaderText()
     {
         return $this->getDataByKey('header_text');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getMajorText()
     {
         return $this->getDataByKey('major_text');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getMinorText()
     {
         return $this->getDataByKey('minor_text');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getNoticeMessageText()
     {
         return $this->getDataByKey('notice_message_text');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getNoticeMessageUrl()
     {
         return $this->getDataByKey('notice_message_url');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getNoticeSeverity()
     {
         return $this->getDataByKey('notice_severity');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getNoticeText()
     {
         return $this->getDataByKey('notice_text');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getReadDetailsText()
     {

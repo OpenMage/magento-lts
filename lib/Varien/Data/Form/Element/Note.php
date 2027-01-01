@@ -34,7 +34,7 @@ class Varien_Data_Form_Element_Note extends Varien_Data_Form_Element_Abstract
         return $html . $this->getAfterElementHtml();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getText()
     {

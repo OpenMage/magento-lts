@@ -42,6 +42,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Customer/Form/Element/Image.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Return type (false) of method Mage_Adminhtml_Block_Notification_Grid::getRowClickCallback() should be compatible with return type (string|null) of method Mage_Adminhtml_Block_Widget_Grid::getRowClickCallback()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Notification/Grid.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Return type (array) of method Mage_Adminhtml_Block_Page_Menu::getCacheKeyInfo() should be covariant with return type (array<int|string, string>) of method Mage_Core_Block_Template::getCacheKeyInfo()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Page/Menu.php',
@@ -532,6 +537,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Attribute/Source/Inputtype.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Return type (string) of method Mage_Catalog_Model_Product_Option_Type_Text::getUserValue() should be compatible with return type (array|int|null) of method Mage_Catalog_Model_Product_Option_Type_Default::getUserValue()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Option/Type/Text.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Return type (array) of method Mage_Catalog_Model_Product_Type_Configurable::getOrderOptions() should be covariant with return type (array<string, mixed>) of method Mage_Catalog_Model_Product_Type_Abstract::getOrderOptions()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Product/Type/Configurable.php',
@@ -872,6 +882,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Directory/Model/Resource/Country/Collection.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Return type (Mage_Downloadable_Model_Link_Purchased_Item|null) of method Mage_Downloadable_Block_Sales_Order_Email_Items_Order_Downloadable::getItem() should be covariant with return type (Mage_Sales_Model_Order_Item|null) of method Mage_Sales_Block_Order_Email_Items_Order_Default::getItem()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Sales/Order/Email/Items/Order/Downloadable.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Return type (array) of method Mage_Downloadable_Model_Product_Type::getOrderOptions() should be covariant with return type (array<string, mixed>) of method Mage_Catalog_Model_Product_Type_Abstract::getOrderOptions()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Product/Type.php',
@@ -1012,6 +1027,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Page/Block/Template/Links.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Return type (int) of method Mage_Page_Block_Template_Links_Block::getPosition() should be compatible with return type (string|null) of method Mage_Core_Block_Abstract::getPosition()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Page/Block/Template/Links/Block.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Return type (mixed) of method Mage_Paygate_Block_Authorizenet_Info_Cc::getInfo() should be covariant with return type (Mage_Payment_Model_Info) of method Mage_Payment_Block_Info::getInfo()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paygate/Block/Authorizenet/Info/Cc.php',
@@ -1145,6 +1165,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Return type (array) of method Mage_Rule_Model_Condition_Combine::asArray() should be covariant with return type (array<string, array<mixed>|bool|int|string|null>) of method Mage_Rule_Model_Condition_Abstract::asArray()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Combine.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (string) of method Mage_Rule_Model_Condition_Product_Abstract::getValueOption() should be compatible with return type (array|null) of method Mage_Rule_Model_Condition_Abstract::getValueOption()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Return type (Mage_Rule_Model_Resource_Rule_Collection_Abstract) of method Mage_Rule_Model_Resource_Rule_Collection_Abstract::addFieldToFilter() should be covariant with return type ($this(Varien_Data_Collection_Db<T of Varien_Object>)) of method Varien_Data_Collection_Db<T of Mage_Rule_Model_Abstract>::addFieldToFilter()',
@@ -1457,7 +1482,22 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Fedex.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Return type (array|bool) of method Mage_Usa_Model_Shipping_Carrier_Fedex::getContainerTypesAll() should be covariant with return type (array|null) of method Mage_Shipping_Model_Carrier_Abstract::getContainerTypesAll()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Fedex.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (array|bool) of method Mage_Usa_Model_Shipping_Carrier_Fedex::getContainerTypesFilter() should be covariant with return type (array|null) of method Mage_Shipping_Model_Carrier_Abstract::getContainerTypesFilter()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Fedex.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Return type (array|bool) of method Mage_Usa_Model_Shipping_Carrier_Ups::getContainerTypes() should be covariant with return type (array<string|void>) of method Mage_Shipping_Model_Carrier_Abstract::getContainerTypes()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (array|false) of method Mage_Usa_Model_Shipping_Carrier_Ups::getContainerTypesFilter() should be covariant with return type (array|null) of method Mage_Shipping_Model_Carrier_Abstract::getContainerTypesFilter()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
 ];
@@ -1467,7 +1507,17 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Usps.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Return type (array<string, array<string, string>>|bool) of method Mage_Usa_Model_Shipping_Carrier_Usps::getContainerTypesFilter() should be covariant with return type (array|null) of method Mage_Shipping_Model_Carrier_Abstract::getContainerTypesFilter()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Usps.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Return type (array<string, string>|bool) of method Mage_Usa_Model_Shipping_Carrier_Usps::getContainerTypes() should be covariant with return type (array<string|void>) of method Mage_Shipping_Model_Carrier_Abstract::getContainerTypes()',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Usps.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (array<string, string>|bool) of method Mage_Usa_Model_Shipping_Carrier_Usps::getContainerTypesAll() should be covariant with return type (array|null) of method Mage_Shipping_Model_Carrier_Abstract::getContainerTypesAll()',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Usps.php',
 ];
@@ -1545,6 +1595,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Return type (Varien_Data_Form_Abstract) of method Varien_Data_Form::removeField() should be covariant with return type ($this(Varien_Data_Form_Abstract)) of method Varien_Data_Form_Abstract::removeField()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Data/Form.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Return type (string) of method Varien_Data_Form_Element_Checkboxes::getDisabled() should be compatible with return type (bool|null) of method Varien_Data_Form_Abstract::getDisabled()',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Checkboxes.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Return type (mixed) of method Varien_Data_Form_Element_Hidden::getDefaultHtml() should be covariant with return type (string) of method Varien_Data_Form_Element_Abstract::getDefaultHtml()',

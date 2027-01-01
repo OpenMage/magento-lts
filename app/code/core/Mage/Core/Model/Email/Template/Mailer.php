@@ -11,7 +11,7 @@
  *
  * @package    Mage_Core
  *
- * @method $this                       setQueue(Mage_Core_Model_Abstract $value)
+ * @method $this setQueue(Mage_Core_Model_Abstract $value)
  */
 class Mage_Core_Model_Email_Template_Mailer extends Varien_Object
 {
@@ -148,7 +148,7 @@ class Mage_Core_Model_Email_Template_Mailer extends Varien_Object
         return $this->_getData('template_params');
     }
     /**
-     * @return Mage_Core_Model_Email_Queue|null
+     * @return null|Mage_Core_Model_Email_Queue
      */
     public function getQueue()
     {

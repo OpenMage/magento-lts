@@ -11,7 +11,7 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this                             setElement(Varien_Data_Form_Element_Abstract $element)
+ * @method $this setElement(Varien_Data_Form_Element_Abstract $element)
  */
 abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract extends Mage_Adminhtml_Block_System_Config_Form_Field
 {
@@ -214,7 +214,7 @@ abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract exte
         return parent::_toHtml();
     }
     /**
-     * @return Varien_Data_Form_Element_Abstract|null
+     * @return null|Varien_Data_Form_Element_Abstract
      */
     public function getElement()
     {

@@ -131,14 +131,14 @@ class Mage_Core_Block_Store_Switcher extends Mage_Core_Block_Template
         return Mage::app()->getStore()->getCode();
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getLanguages()
     {
         return $this->getDataByKey('languages');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getStores()
     {

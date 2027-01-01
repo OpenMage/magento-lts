@@ -843,7 +843,7 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
         return $asAssoc ? $idsAssoc : array_keys($idsAssoc);
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCollectRatesFlag()
     {

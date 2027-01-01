@@ -56,9 +56,9 @@
  *
  * @package    Mage_Core
  *
- * @method $this  setSecure(bool $value)
- * @method $this  setSecureIsForced(bool $value)
- * @method $this  setType(string $value)
+ * @method $this setSecure(bool $value)
+ * @method $this setSecureIsForced(bool $value)
+ * @method $this setType(string $value)
  */
 class Mage_Core_Model_Url extends Varien_Object
 {
@@ -1323,28 +1323,28 @@ class Mage_Core_Model_Url extends Varien_Object
         return $url;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getHost()
     {
         return $this->getDataByKey('host');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getPath()
     {
         return $this->getDataByKey('path');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getPort()
     {
         return $this->getDataByKey('port');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getScheme()
     {

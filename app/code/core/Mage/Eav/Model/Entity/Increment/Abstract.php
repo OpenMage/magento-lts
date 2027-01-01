@@ -56,14 +56,14 @@ abstract class Mage_Eav_Model_Entity_Increment_Abstract extends Varien_Object im
         return $id;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getLastId()
     {
         return $this->getDataByKey('last_id');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getPrefix()
     {

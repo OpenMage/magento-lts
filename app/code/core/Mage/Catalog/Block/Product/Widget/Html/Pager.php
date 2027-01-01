@@ -298,7 +298,7 @@ class Mage_Catalog_Block_Product_Widget_Html_Pager extends Mage_Page_Block_Html_
         return $this;
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getTotalLimit()
     {

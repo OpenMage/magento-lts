@@ -337,12 +337,12 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Cms/Model/Resource/Page/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_ConfigurableSwatches_Block_Catalog_Product_List_Price::getProducts() return type with generic class Mage_Eav_Model_Entity_Collection_Abstract does not specify its types: T',
+    'rawMessage' => 'Method Mage_ConfigurableSwatches_Block_Catalog_Product_List_Price::getProductCollection() return type with generic class Mage_Eav_Model_Entity_Collection_Abstract does not specify its types: T',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/ConfigurableSwatches/Block/Catalog/Product/List/Price.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'PHPDoc tag @method for method Mage_ConfigurableSwatches_Block_Catalog_Product_List_Price::getProductCollection() return type contains generic class Mage_Eav_Model_Entity_Collection_Abstract but does not specify its types: T',
+    'rawMessage' => 'Method Mage_ConfigurableSwatches_Block_Catalog_Product_List_Price::getProducts() return type with generic class Mage_Eav_Model_Entity_Collection_Abstract does not specify its types: T',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/ConfigurableSwatches/Block/Catalog/Product/List/Price.php',
 ];

@@ -11,7 +11,7 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this  setBackUrl(string $value)
+ * @method $this setBackUrl(string $value)
  */
 class Mage_Adminhtml_Block_Widget_Grid_Container extends Mage_Adminhtml_Block_Widget_Container
 {
@@ -120,7 +120,7 @@ class Mage_Adminhtml_Block_Widget_Grid_Container extends Mage_Adminhtml_Block_Wi
         return 'width:50%;';
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getBackUrl()
     {

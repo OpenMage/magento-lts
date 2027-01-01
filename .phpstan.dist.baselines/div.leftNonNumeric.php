@@ -28,6 +28,11 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only numeric types are allowed in /, float|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in /, float|null given on the left side.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Total/Quote/Tax.php',
 ];

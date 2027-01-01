@@ -18,7 +18,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only numeric types are allowed in *, float|null given on the left side.',
-    'count' => 1,
+    'count' => 5,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
 ];
 $ignoreErrors[] = [
@@ -108,6 +108,21 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only numeric types are allowed in *, float|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Carrier/Flatrate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in *, int|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Carrier/Flatrate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in *, float|null given on the left side.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in *, float|null given on the left side.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Total/Quote/Tax.php',
 ];
@@ -135,6 +150,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only numeric types are allowed in *, float|null given on the left side.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/shipment/packaging/grid.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in *, float|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in *, float|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

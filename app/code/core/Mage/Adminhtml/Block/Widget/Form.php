@@ -271,7 +271,7 @@ class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
         return $renderer;
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getFormData()
     {

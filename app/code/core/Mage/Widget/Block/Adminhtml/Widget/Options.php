@@ -11,7 +11,7 @@
  *
  * @package    Mage_Widget
  *
- * @method $this  setMainFieldsetHtmlId(string $value)
+ * @method $this setMainFieldsetHtmlId(string $value)
  */
 class Mage_Widget_Block_Adminhtml_Widget_Options extends Mage_Adminhtml_Block_Widget_Form
 {
@@ -202,21 +202,21 @@ class Mage_Widget_Block_Adminhtml_Widget_Options extends Mage_Adminhtml_Block_Wi
         return $field;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getMainFieldsetHtmlId()
     {
         return $this->getDataByKey('main_fieldset_html_id');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getWidgetType()
     {
         return $this->getDataByKey('widget_type');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getWidgetValues()
     {

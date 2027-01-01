@@ -11,7 +11,7 @@
  *
  * @package    Mage_Checkout
  *
- * @method $this                         setIsWishlistActive(bool $value)
+ * @method $this setIsWishlistActive(bool $value)
  */
 class Mage_Checkout_Block_Cart extends Mage_Checkout_Block_Cart_Abstract
 {
@@ -191,28 +191,28 @@ class Mage_Checkout_Block_Cart extends Mage_Checkout_Block_Cart_Abstract
         return parent::getItems();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCartTemplate()
     {
         return $this->getDataByKey('cart_template');
     }
     /**
-     * @return Mage_Sales_Model_Quote_Item[]|null
+     * @return null|Mage_Sales_Model_Quote_Item[]
      */
     public function getCustomItems()
     {
         return $this->getDataByKey('custom_items');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getEmptyTemplate()
     {
         return $this->getDataByKey('empty_template');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getItemsCount()
     {

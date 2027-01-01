@@ -11,7 +11,7 @@ declare(strict_types=1);
 /**
  * @package    Mage_Core
  *
- * @method $this  setContentType(string $value)
+ * @method $this setContentType(string $value)
  */
 class Mage_Core_Block_Text_Tag_Meta extends Mage_Core_Block_Text
 {
@@ -35,35 +35,35 @@ class Mage_Core_Block_Text_Tag_Meta extends Mage_Core_Block_Text
         return parent::_toHtml();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getContentType()
     {
         return $this->getDataByKey('content_type');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getDescription()
     {
         return $this->getDataByKey('description');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getKeywords()
     {
         return $this->getDataByKey('keywords');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getRobots()
     {
         return $this->getDataByKey('robots');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTitle()
     {

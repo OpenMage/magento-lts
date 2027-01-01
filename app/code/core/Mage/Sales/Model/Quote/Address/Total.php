@@ -11,8 +11,8 @@
  *
  * @package    Mage_Sales
  *
- * @method $this                          setAddress(Mage_Sales_Model_Quote_Address $value)
- * @method $this                          setTitle(string $value)
+ * @method $this setAddress(Mage_Sales_Model_Quote_Address $value)
+ * @method $this setTitle(string $value)
  */
 class Mage_Sales_Model_Quote_Address_Total extends Varien_Object
 {
@@ -33,14 +33,14 @@ class Mage_Sales_Model_Quote_Address_Total extends Varien_Object
         return $this;
     }
     /**
-     * @return Mage_Sales_Model_Quote_Address|null
+     * @return null|Mage_Sales_Model_Quote_Address
      */
     public function getAddress()
     {
         return $this->getDataByKey('address');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCode()
     {

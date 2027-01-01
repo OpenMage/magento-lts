@@ -11,10 +11,10 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this  setDefaultStoreName(string $value)
- * @method $this  setSwitchUrl(string $value)
- * @method $this  setUseAjax(bool $value)
- * @method $this  setUseConfirm(bool $value)
+ * @method $this setDefaultStoreName(string $value)
+ * @method $this setSwitchUrl(string $value)
+ * @method $this setUseAjax(bool $value)
+ * @method $this setUseConfirm(bool $value)
  */
 class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
 {
@@ -238,21 +238,21 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
         return $this->_hasDefaultOption;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getDefaultStoreName()
     {
         return $this->getDataByKey('default_store_name');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getUseAjax()
     {
         return $this->getDataByKey('use_ajax');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getUseConfirm()
     {

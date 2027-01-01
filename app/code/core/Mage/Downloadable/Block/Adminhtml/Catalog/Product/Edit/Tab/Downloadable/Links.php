@@ -334,7 +334,7 @@ class Mage_Downloadable_Block_Adminhtml_Catalog_Product_Edit_Tab_Downloadable_Li
         return $this;
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanReadPrice()
     {

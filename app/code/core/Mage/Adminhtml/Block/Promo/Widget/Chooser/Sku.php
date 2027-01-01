@@ -185,14 +185,14 @@ class Mage_Adminhtml_Block_Promo_Widget_Chooser_Sku extends Mage_Adminhtml_Block
         return $this->getRequest()->getPost('selected', []);
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getIsCollapsed()
     {
         return $this->getDataByKey('is_collapsed');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getJsFormObject()
     {

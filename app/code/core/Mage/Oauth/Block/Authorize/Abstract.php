@@ -79,35 +79,35 @@ abstract class Mage_Oauth_Block_Authorize_Abstract extends Mage_Core_Block_Templ
         return Mage::getDesign()->getTemplateFilename($this->getTemplate(), $params);
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getHasException()
     {
         return $this->getDataByKey('has_exception');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getIsLogged()
     {
         return $this->getDataByKey('is_logged');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getIsSimple()
     {
         return $this->getDataByKey('is_simple');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getToken()
     {
         return $this->getDataByKey('token');
     }
     /**
-     * @return (null | string)|null
+     * @return null|(null | string)
      */
     public function getVerifier()
     {

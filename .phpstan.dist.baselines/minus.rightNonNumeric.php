@@ -148,6 +148,16 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only numeric types are allowed in -, float|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Shipping/Model/Carrier/Tablerate.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in -, float|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Grandtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in -, float|null given on the right side.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Total/Quote/Subtotal.php',
 ];
@@ -170,6 +180,21 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only numeric types are allowed in -, float|null given on the right side.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Weee/Model/Total/Invoice/Weee.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in -, float|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in -, float|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in -, float|null given on the right side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

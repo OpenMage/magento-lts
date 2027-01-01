@@ -11,11 +11,11 @@
  *
  * @package    Mage_Catalog
  *
- * @method $this  setAvailableOrders(array $value)
- * @method $this  setCategoryId(int $value)
- * @method $this  setDefaultDirection(string $value)
- * @method $this  setModes(array $value)
- * @method $this  setSortBy(string $value)
+ * @method $this setAvailableOrders(array $value)
+ * @method $this setCategoryId(int $value)
+ * @method $this setDefaultDirection(string $value)
+ * @method $this setModes(array $value)
+ * @method $this setSortBy(string $value)
  */
 class Mage_Catalog_Block_Product_List extends Mage_Catalog_Block_Product_Abstract
 {
@@ -269,49 +269,49 @@ class Mage_Catalog_Block_Product_List extends Mage_Catalog_Block_Product_Abstrac
         );
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getAvailableOrders()
     {
         return $this->getDataByKey('available_orders');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getCategoryId()
     {
         return $this->getDataByKey('category_id');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getDefaultDirection()
     {
         return $this->getDataByKey('default_direction');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getModes()
     {
         return $this->getDataByKey('modes');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getShowRootCategory()
     {
         return $this->getDataByKey('show_root_category');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getSortBy()
     {
         return $this->getDataByKey('sort_by');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getToolbarBlockName()
     {

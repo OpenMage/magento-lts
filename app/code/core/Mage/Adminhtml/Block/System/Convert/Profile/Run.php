@@ -220,35 +220,35 @@ class Mage_Adminhtml_Block_System_Convert_Profile_Run extends Mage_Adminhtml_Blo
         return $purifier->purify($message);
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getBatchConfig()
     {
         return $this->getDataByKey('batch_config');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getBatchItemsCount()
     {
         return $this->getDataByKey('batch_items_count');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getBatchModelHasAdapter()
     {
         return $this->getDataByKey('batch_model_has_adapter');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getImportData()
     {
         return $this->getDataByKey('import_data');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getShowFinished()
     {

@@ -272,6 +272,21 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Wishlist.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in +, float|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in +, float|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in +, float|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only numeric types are allowed in +, int<0, max>|false given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../get.php',
@@ -285,6 +300,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Only numeric types are allowed in +, int|null given on the left side.',
     'count' => 3,
     'path' => __DIR__ . '/../lib/Varien/Data/Collection.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in +, int|null given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Data/Tree/Dbp.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

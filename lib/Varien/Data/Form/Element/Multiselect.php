@@ -11,7 +11,7 @@
  *
  * @package    Varien_Data
  *
- * @method $this  setSize(int $value)
+ * @method $this setSize(int $value)
  */
 class Varien_Data_Form_Element_Multiselect extends Varien_Data_Form_Element_Abstract
 {
@@ -162,21 +162,21 @@ class Varien_Data_Form_Element_Multiselect extends Varien_Data_Form_Element_Abst
         return $html . ('>' . $this->_escape($option['label']) . '</option>' . "\n");
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanBeEmpty()
     {
         return $this->getDataByKey('can_be_empty');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getDeselectAll()
     {
         return $this->getDataByKey('deselect_all');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getSelectAll()
     {

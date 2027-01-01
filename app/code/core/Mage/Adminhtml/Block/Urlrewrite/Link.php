@@ -29,21 +29,21 @@ class Mage_Adminhtml_Block_Urlrewrite_Link extends Mage_Core_Block_Abstract
         return '';
     }
     /**
-     * @return Mage_Catalog_Model_Product|null
+     * @return null|Mage_Catalog_Model_Product
      */
     public function getItem()
     {
         return $this->getDataByKey('item');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getItemUrl()
     {
         return $this->getDataByKey('item_url');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getLabel()
     {

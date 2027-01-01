@@ -192,70 +192,70 @@ class Mage_Paypal_Block_Express_Shortcut extends Mage_Core_Block_Template
         return $this->getShowOrPosition() && $this->getShowOrPosition() === self::POSITION_AFTER;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getBmlCheckoutUrl()
     {
         return $this->getDataByKey('bml_checkout_url');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getBmlImageUrl()
     {
         return $this->getDataByKey('bml_image_url');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getBmlShortcutHtmlId()
     {
         return $this->getDataByKey('bml_shortcut_html_id');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCheckoutUrl()
     {
         return $this->getDataByKey('checkout_url');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getConfirmationMessage()
     {
         return $this->getDataByKey('confirmation_message');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getConfirmationUrl()
     {
         return $this->getDataByKey('confirmation_url');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getImageUrl()
     {
         return $this->getDataByKey('image_url');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getIsBmlEnabled()
     {
         return $this->getDataByKey('is_bml_enabled');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getIsInCatalogProduct()
     {
         return $this->getDataByKey('is_in_catalog_product');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getShortcutHtmlId()
     {

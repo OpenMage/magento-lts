@@ -11,7 +11,7 @@
  *
  * @package    Mage_Reports
  *
- * @method $this                                                         setRecentlyComparedProducts(Mage_Reports_Model_Resource_Product_Index_Collection_Abstract $value)
+ * @method $this setRecentlyComparedProducts(Mage_Reports_Model_Resource_Product_Index_Collection_Abstract $value)
  */
 class Mage_Reports_Block_Product_Compared extends Mage_Reports_Block_Product_Abstract
 {
@@ -71,7 +71,7 @@ class Mage_Reports_Block_Product_Compared extends Mage_Reports_Block_Product_Abs
         );
     }
     /**
-     * @return Mage_Reports_Model_Resource_Product_Index_Collection_Abstract|null
+     * @return null|Mage_Reports_Model_Resource_Product_Index_Collection_Abstract
      */
     public function getRecentlyComparedProducts()
     {

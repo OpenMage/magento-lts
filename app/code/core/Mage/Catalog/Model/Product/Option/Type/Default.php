@@ -11,12 +11,12 @@
  *
  * @package    Mage_Catalog
  *
- * @method $this     setConfigurationItemOption(Varien_Object $value)
- * @method $this     setIsValid(bool $value)
- * @method $this     setProcessMode(string $value)
- * @method $this     setQuoteItem(Mage_Sales_Model_Quote_Item $value)
- * @method $this     setRequest(Varien_Object $value)
- * @method $this     setUserValue(null|array|int $value)
+ * @method $this setConfigurationItemOption(Varien_Object $value)
+ * @method $this setIsValid(bool $value)
+ * @method $this setProcessMode(string $value)
+ * @method $this setQuoteItem(Mage_Sales_Model_Quote_Item $value)
+ * @method $this setRequest(Varien_Object $value)
+ * @method $this setUserValue(null|array|int $value)
  */
 class Mage_Catalog_Model_Product_Option_Type_Default extends Varien_Object
 {
@@ -366,21 +366,21 @@ class Mage_Catalog_Model_Product_Option_Type_Default extends Varien_Object
         return $price;
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getIsValid()
     {
         return $this->getDataByKey('is_valid');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getProcessMode()
     {
         return $this->getDataByKey('process_mode');
     }
     /**
-     * @return (array | int)|null
+     * @return null|(array | int)
      */
     public function getUserValue()
     {

@@ -11,7 +11,7 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this  setBodyClass(string $value)
+ * @method $this setBodyClass(string $value)
  */
 class Mage_Adminhtml_Block_Page extends Mage_Adminhtml_Block_Template
 {
@@ -52,7 +52,7 @@ class Mage_Adminhtml_Block_Page extends Mage_Adminhtml_Block_Template
         return $this;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getBodyClass()
     {

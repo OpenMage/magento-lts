@@ -41,7 +41,7 @@ class Mage_Core_Block_Text_Tag_Css_Admin extends Mage_Core_Block_Text_Tag_Css
         return $this->setTagParam('href', $url);
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTheme()
     {

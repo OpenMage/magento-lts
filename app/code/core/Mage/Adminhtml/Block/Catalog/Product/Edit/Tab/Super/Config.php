@@ -389,14 +389,14 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Super_Config extends Mage_Ad
             && $this->_getProduct()->getStoreId();
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanEditPrice()
     {
         return $this->getDataByKey('can_edit_price');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanReadPrice()
     {

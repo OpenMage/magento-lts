@@ -193,7 +193,7 @@ class Mage_Sales_Block_Adminhtml_Recurring_Profile_View_Tab_Orders extends Mage_
         return false;
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getSkipGenerateContent()
     {

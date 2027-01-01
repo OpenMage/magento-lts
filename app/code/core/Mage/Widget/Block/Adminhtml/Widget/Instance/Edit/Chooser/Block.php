@@ -11,10 +11,10 @@
  *
  * @package    Mage_Widget
  *
- * @method $this  setArea(string $value)
- * @method $this  setPackage(string $value)
- * @method $this  setSelected(string $value)
- * @method $this  setTheme(string $value)
+ * @method $this setArea(string $value)
+ * @method $this setPackage(string $value)
+ * @method $this setSelected(string $value)
+ * @method $this setTheme(string $value)
  */
 class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Chooser_Block extends Mage_Adminhtml_Block_Widget
 {
@@ -247,7 +247,7 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Chooser_Block extends Mag
         return in_array((string) $block->getAttribute('name'), $this->getAllowedBlocks());
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getSelected()
     {

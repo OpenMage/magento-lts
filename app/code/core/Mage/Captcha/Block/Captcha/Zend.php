@@ -82,14 +82,14 @@ class Mage_Captcha_Block_Captcha_Zend extends Mage_Core_Block_Template
         return Mage::helper('captcha')->getCaptcha($this->getFormId());
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getFormId()
     {
         return $this->getDataByKey('form_id');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getIsAjax()
     {

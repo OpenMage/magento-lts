@@ -378,7 +378,7 @@ class Mage_Adminhtml_Model_Giftmessage_Save extends Varien_Object
         return $this->_getSession()->getQuote();
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getGiftmessages()
     {

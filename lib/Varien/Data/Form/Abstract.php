@@ -9,13 +9,13 @@
 /**
  * Abstract class for form, coumn and fieldset
  *
- * @method $this            setAction(string $value)
- * @method $this            setDisabled(bool $disabled)
- * @method $this            setMethod(string $value)
- * @method $this            setName(string $value)
- * @method $this            setRequired(bool $value)
- * @method $this            setUseContainer(bool $value)
- * @method $this            setValue(mixed $value)
+ * @method $this setAction(string $value)
+ * @method $this setDisabled(bool $disabled)
+ * @method $this setMethod(string $value)
+ * @method $this setName(string $value)
+ * @method $this setRequired(bool $value)
+ * @method $this setUseContainer(bool $value)
+ * @method $this setValue(mixed $value)
  *
  * @package    Varien_Data
  */
@@ -182,21 +182,21 @@ class Varien_Data_Form_Abstract extends Varien_Object
         return $res;
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getDisabled()
     {
         return $this->getDataByKey('disabled');
     }
     /**
-     * @return Varien_Data_Form|null
+     * @return null|Varien_Data_Form
      */
     public function getForm()
     {
         return $this->getDataByKey('form');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getUseContainer()
     {

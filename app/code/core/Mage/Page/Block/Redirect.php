@@ -139,7 +139,7 @@ class Mage_Page_Block_Redirect extends Mage_Core_Block_Template
         return $this->_formFields;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getMethod()
     {

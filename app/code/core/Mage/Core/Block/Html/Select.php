@@ -11,9 +11,9 @@
  *
  * @package    Mage_Core
  *
- * @method $this  setExtraParams(string $value)
- * @method $this  setName(string $value)
- * @method $this  setValue(string $value)
+ * @method $this setExtraParams(string $value)
+ * @method $this setName(string $value)
+ * @method $this setValue(string $value)
  */
 class Mage_Core_Block_Html_Select extends Mage_Core_Block_Abstract
 {
@@ -246,28 +246,28 @@ class Mage_Core_Block_Html_Select extends Mage_Core_Block_Abstract
         return sprintf('%u', crc32($this->getName() . $this->getId() . $optionValue));
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getExtraParams()
     {
         return $this->getDataByKey('extra_params');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getIsRenderToJsTemplate()
     {
         return $this->getDataByKey('is_render_to_js_template');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getName()
     {
         return $this->getDataByKey('name');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getValue()
     {

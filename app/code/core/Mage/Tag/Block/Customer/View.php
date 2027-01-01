@@ -143,7 +143,7 @@ class Mage_Tag_Block_Customer_View extends Mage_Catalog_Block_Product_Abstract
         return $this->_collection;
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getTagId()
     {

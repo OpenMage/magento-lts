@@ -11,16 +11,16 @@
  *
  * @package    Varien_Data
  *
- * @method $this  setAfterElementHtml(string $value)
- * @method $this  setClass(string $value)
- * @method $this  setContainer(Varien_Data_Form $value)
- * @method $this  setExtType(string $value)
- * @method $this  setLabel(string $value)
- * @method $this  setName(string $value)
- * @method $this  setValues(array|int|string $value)
- * @method $this  unsCanUseDefaultValue()
- * @method $this  unsCanUseWebsiteValue()
- * @method $this  unsScope()
+ * @method $this setAfterElementHtml(string $value)
+ * @method $this setClass(string $value)
+ * @method $this setContainer(Varien_Data_Form $value)
+ * @method $this setExtType(string $value)
+ * @method $this setLabel(string $value)
+ * @method $this setName(string $value)
+ * @method $this setValues(array|int|string $value)
+ * @method $this unsCanUseDefaultValue()
+ * @method $this unsCanUseWebsiteValue()
+ * @method $this unsScope()
  */
 abstract class Varien_Data_Form_Element_Abstract extends Varien_Data_Form_Abstract
 {
@@ -412,42 +412,42 @@ abstract class Varien_Data_Form_Element_Abstract extends Varien_Data_Form_Abstra
         return $this;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getClass()
     {
         return $this->getDataByKey('class');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getLabel()
     {
         return $this->getDataByKey('label');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getNoSpan()
     {
         return $this->getDataByKey('no_span');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getRequired()
     {
         return $this->getDataByKey('required');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getValue()
     {
         return $this->getDataByKey('value');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getValues()
     {

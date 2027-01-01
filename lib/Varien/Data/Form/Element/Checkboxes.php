@@ -124,7 +124,7 @@ class Varien_Data_Form_Element_Checkboxes extends Varien_Data_Form_Element_Abstr
      * @param  string $value
      * @return string
      */
-    public function getDisabled($value)
+    public function getDisabled($value = null)
     {
         if ($disabled = $this->getDataByKey('disabled')) {
             if (!is_array($disabled)) {
@@ -197,7 +197,7 @@ class Varien_Data_Form_Element_Checkboxes extends Varien_Data_Form_Element_Abstr
             . "\n");
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getOptions()
     {

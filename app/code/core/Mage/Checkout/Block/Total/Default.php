@@ -62,7 +62,7 @@ class Mage_Checkout_Block_Total_Default extends Mage_Checkout_Block_Cart_Totals
         return $this->_store;
     }
     /**
-     * @return Mage_Sales_Model_Quote_Address_Total|null
+     * @return null|Mage_Sales_Model_Quote_Address_Total
      */
     public function getTotal()
     {

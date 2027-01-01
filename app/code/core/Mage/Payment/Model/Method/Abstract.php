@@ -13,13 +13,13 @@
  *
  * @phpstan-import-type ConfigStoreId from Mage
  *
- * @method array  getBillingAgreementTokenInfo(Mage_Sales_Model_Billing_Agreement $agreement)
- * @method $this  initBillingAgreementToken(Mage_Sales_Model_Billing_Agreement $agreement)
- * @method $this  placeBillingAgreement(Mage_Sales_Model_Billing_Agreement $agreement)
- * @method $this  setInfoInstance(Mage_Payment_Model_Info $value)
- * @method $this  setStore(int $value)
- * @method $this  updateBillingAgreementStatus(Mage_Sales_Model_Billing_Agreement $agreement)
- * @method $this  validateRecurringProfile(Mage_Payment_Model_Recurring_Profile $value)
+ * @method array getBillingAgreementTokenInfo(Mage_Sales_Model_Billing_Agreement $agreement)
+ * @method $this initBillingAgreementToken(Mage_Sales_Model_Billing_Agreement $agreement)
+ * @method $this placeBillingAgreement(Mage_Sales_Model_Billing_Agreement $agreement)
+ * @method $this setInfoInstance(Mage_Payment_Model_Info $value)
+ * @method $this setStore(int $value)
+ * @method $this updateBillingAgreementStatus(Mage_Sales_Model_Billing_Agreement $agreement)
+ * @method $this validateRecurringProfile(Mage_Payment_Model_Recurring_Profile $value)
  */
 abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
 {
@@ -832,28 +832,28 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
         $this->_debug($debugData);
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getCheckoutRedirectUrl()
     {
         return $this->getDataByKey('checkout_redirect_url');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getInstructions()
     {
         return $this->getDataByKey('instructions');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getOrderPlaceRedirectUrl()
     {
         return $this->getDataByKey('order_place_redirect_url');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getStore()
     {

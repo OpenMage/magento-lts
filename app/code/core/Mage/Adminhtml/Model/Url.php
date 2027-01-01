@@ -155,7 +155,7 @@ class Mage_Adminhtml_Model_Url extends Mage_Core_Model_Url
         Mage::app()->cleanCache([Mage_Adminhtml_Block_Page_Menu::CACHE_TAGS]);
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getNoSecret()
     {

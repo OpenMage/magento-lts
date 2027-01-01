@@ -11,8 +11,8 @@
  *
  * @package    Mage_Checkout
  *
- * @method $this                  setCanViewProfiles(bool $value)
- * @method $this                  setRecurringProfiles(Mage_Sales_Model_Recurring_Profile[] $value)
+ * @method $this setCanViewProfiles(bool $value)
+ * @method $this setRecurringProfiles(Mage_Sales_Model_Recurring_Profile[] $value)
  */
 class Mage_Checkout_Block_Onepage_Success extends Mage_Core_Block_Template
 {
@@ -141,35 +141,35 @@ class Mage_Checkout_Block_Onepage_Success extends Mage_Core_Block_Template
         }
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanPrintOrder()
     {
         return $this->getDataByKey('can_print_order');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanViewOrder()
     {
         return $this->getDataByKey('can_view_order');
     }
     /**
-     * @return Mage_Sales_Model_Order|null
+     * @return null|Mage_Sales_Model_Order
      */
     public function getOrder()
     {
         return $this->getDataByKey('order');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getOrderId()
     {
         return $this->getDataByKey('order_id');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getPrintUrl()
     {

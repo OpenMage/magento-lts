@@ -111,7 +111,7 @@ class Varien_Data_Form_Element_Image extends Varien_Data_Form_Element_Abstract
         return  $this->getDataByKey('name');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getDisabled()
     {

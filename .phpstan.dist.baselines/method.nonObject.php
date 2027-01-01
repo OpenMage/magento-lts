@@ -677,6 +677,26 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Grid.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDataByKey() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Sales/Tax/Grid.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStoreIds() on Varien_Object|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Sales/Tax/Grid.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method hasData() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Sales/Tax/Grid.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method setOrderStatuses() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Report/Sales/Tax/Grid.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method canCapture() on Mage_Sales_Model_Order_Payment|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/Sales/Items/Abstract.php',
@@ -1020,6 +1040,21 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method toHtml() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Config/Form.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getName() on Varien_Data_Form_Element_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Config/Form/Field/Array/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getValue() on Varien_Data_Form_Element_Abstract|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Config/Form/Field/Array/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDataByKey() on Varien_Data_Form_Element_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/Block/System/Config/Form/Field/Csp/Hosts.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
@@ -1972,6 +2007,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Block/Adminhtml/Roles/Buttons.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRoleName() on Mage_Api2_Model_Acl_Global_Role|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Api2/Block/Adminhtml/Roles/Tab/Info.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getEverythingAllowed() on Mage_Api2_Model_Acl_Global_Rule_Tree|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Api2/Block/Adminhtml/Roles/Tab/Resources.php',
@@ -2055,6 +2095,31 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setOption() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDefaultSelection() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSelectionById() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSelections() on Mage_Bundle_Model_Option|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Bundle/Block/Catalog/Product/View/Type/Bundle/Option.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
@@ -3332,6 +3397,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Cart/Abstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getItemRenderer() on Mage_Checkout_Block_Cart_Sidebar|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Cart/Item/Renderer/Grouped.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getNode() on Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Cart/Totals.php',
@@ -3362,6 +3432,21 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Onepage/Abstract.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCountryId() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Onepage/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCustomerAddressId() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Onepage/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRegionId() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Onepage/Abstract.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method toHtml() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Onepage/Payment/Info.php',
@@ -3380,6 +3465,21 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method hasMethodTitle() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Onepage/Payment/Methods.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStyle() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Total/Default.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getData() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Total/Nominal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getItems() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Checkout/Block/Total/Nominal.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getStoreId() on Varien_Object|null.',
@@ -3987,6 +4087,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/CurrencySymbol/Model/System/Currencysymbol.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getLayout() on Mage_Core_Controller_Varien_Action|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Account.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method setHeaderTitle() on Mage_Core_Block_Abstract|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Account.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setTitle() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Address/Book.php',
@@ -3995,6 +4105,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setTitle() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Form/Register.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method format() on DateTime|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Customer/Block/Widget/Dob.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getIsRequired() on Mage_Customer_Model_Attribute|false.',
@@ -4347,6 +4462,46 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Adminhtml/Catalog/Product/Edit/Tab/Downloadable/Samples.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getItemById() on Mage_Downloadable_Model_Resource_Link_Purchased_Collection|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Customer/Products/List.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method load() on Mage_Downloadable_Model_Resource_Link_Purchased_Item_Collection|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Customer/Products/List.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Sales/Order/Email/Items/Downloadable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrder() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Sales/Order/Email/Items/Downloadable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrderItem() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Sales/Order/Email/Items/Downloadable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Sales/Order/Email/Items/Order/Downloadable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Sales/Order/Email/Items/Order/Downloadable.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrder() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Block/Sales/Order/Email/Items/Order/Downloadable.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method streamRead() on resource|Varien_Io_File.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Helper/Download.php',
@@ -4625,6 +4780,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getLimit() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/GoogleAnalytics/Block/Ga.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getLayout() on Mage_Core_Controller_Varien_Action|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/GoogleAnalytics/Model/Observer.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setData() on Mage_Adminhtml_Block_Widget_Grid_Column|false.',
@@ -4970,6 +5130,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getStartDateIsEditable() on Mage_Payment_Model_Recurring_Profile|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Payment/Block/Catalog/Product/View/Profile.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getPayment() on Mage_Sales_Model_Quote|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Payment/Block/Form/Container.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setTemplate() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract.',
@@ -5467,6 +5632,21 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Reports/Model/Test.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCategoryId() on Mage_Catalog_Model_Product|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Review/Block/Helper.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Catalog_Model_Product|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Review/Block/Helper.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRatingSummary() on Mage_Catalog_Model_Product|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Review/Block/Helper.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getModelClassName() on Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Review/Model/Resource/Review/Summary/Collection.php',
@@ -5502,9 +5682,29 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Rss/Model/Resource/Order.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getForm() on Mage_Rule_Model_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Action/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getForm() on Mage_Rule_Model_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Abstract.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method loadArray() on Mage_Rule_Model_Condition_Abstract|true.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Combine.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCollectedAttributes() on Mage_Rule_Model_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method setCollectedAttributes() on Mage_Rule_Model_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getAgreementId() on Mage_Sales_Model_Billing_Agreement|null.',
@@ -5537,6 +5737,51 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Creditmemo/Items.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getGiftMessageId() on Mage_Sales_Model_Order|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getGiftMessageId() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items/Order/Default.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrder() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items/Order/Default.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getProductOptions() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items/Order/Default.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrderItem() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items/Order/Grouped.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getLayout() on Mage_Core_Controller_Varien_Action|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/History.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method load() on Mage_Sales_Model_Resource_Order_Collection|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/History.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method setHeaderTitle() on Mage_Core_Block_Abstract|false.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/History.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setEntity() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Invoice/Items.php',
@@ -5570,6 +5815,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method toHtml() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Print/Invoice.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSize() on Mage_Sales_Model_Resource_Order_Collection|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Recent.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setEntity() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract.',
@@ -5875,6 +6125,16 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getStoreId() on Mage_Sales_Model_Order_Shipment|null.',
     'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Shipment/Packaging.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method formatPriceTxt() on Mage_Sales_Model_Order|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Total/Default.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDataUsingMethod() on Varien_Object|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Pdf/Total/Default.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getId() on Mage_Sales_Model_Order_Address|false.',
@@ -6212,6 +6472,56 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Adminhtml/Notifications.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAddress() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Grandtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getGrandTotal() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Grandtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTaxAmount() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Grandtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAddress() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getShippingAmount() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getShippingDescription() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getShippingInclTax() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAddress() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Tax.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCachedItemsAll() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Tax.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getQuote() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Block/Checkout/Tax.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getBackend() on Mage_Eav_Model_Entity_Attribute_Abstract|false.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Helper/Data.php',
@@ -6250,6 +6560,71 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getRates() on Mage_Core_Model_Abstract|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Calculation/Rule.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method formatPriceTxt() on Mage_Sales_Model_Order|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Grandtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Grandtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTaxAmount() on Varien_Object|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Grandtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method formatPriceTxt() on Mage_Sales_Model_Order|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getShippingInclTax() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getShippingTaxAmount() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Shipping.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method formatPriceTxt() on Mage_Sales_Model_Order|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Subtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getShippingTaxAmount() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Subtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Subtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSubtotalInclTax() on Varien_Object|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Subtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTaxAmount() on Varien_Object|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Subtotal.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Tax/Model/Sales/Pdf/Tax.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method isCrossBorderTradeEnabled() on Mage_Tax_Helper_Data|null.',
@@ -6742,6 +7117,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCode() on Mage_Directory_Model_Currency|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getFreeMethodWeight() on Varien_Object|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
@@ -6902,6 +7282,26 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Block/Adminhtml/Widget/Instance/Edit/Tab/Main.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getArea() on Mage_Widget_Model_Widget_Instance|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Block/Adminhtml/Widget/Instance/Edit/Tab/Main/Layout.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getPackage() on Mage_Widget_Model_Widget_Instance|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Block/Adminhtml/Widget/Instance/Edit/Tab/Main/Layout.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getPageGroups() on Mage_Widget_Model_Widget_Instance|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Block/Adminhtml/Widget/Instance/Edit/Tab/Main/Layout.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTheme() on Mage_Widget_Model_Widget_Instance|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Widget/Block/Adminhtml/Widget/Instance/Edit/Tab/Main/Layout.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method loadModulesConfiguration() on Mage_Core_Model_Config|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Model/Widget.php',
@@ -6957,6 +7357,16 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Block/Customer/Wishlist.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getProduct() on Mage_Wishlist_Model_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Block/Customer/Wishlist/Item/Options.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method canConfigure() on Mage_Catalog_Model_Product|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Block/Render/Item/Price.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getStoreId() on Varien_Object|null.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Helper/Data.php',
@@ -6982,6 +7392,96 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Wishlist.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
+    'count' => 8,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
+    'count' => 5,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSelections() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
+    'count' => 5,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSelections() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDefaultSelection() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
+    'count' => 14,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
+    'count' => 5,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSelections() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDefaultSelection() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
+    'count' => 8,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSelections() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/bundle/product/composite/fieldset/options/type/select.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getId() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/dashboard/index.phtml',
@@ -6990,6 +7490,46 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getTabsIds() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
     'count' => 3,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/dashboard/index.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method formatPrice() on Mage_Sales_Model_Order|null.',
+    'count' => 17,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAllItems() on Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDiscountAmount() on Mage_Sales_Model_Order|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getGrandTotal() on Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getShippingAmount() on Mage_Sales_Model_Order|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 10,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSubtotal() on Mage_Sales_Model_Order|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTaxAmount() on Mage_Sales_Model_Order|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getParentItem() on Mage_Sales_Model_Order_Item|null.',
@@ -7005,6 +7545,116 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method isShipSeparately() on Mage_Sales_Model_Order_Item|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/sales/order/shipment/packaging/grid.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDisabled() on Varien_Data_Form_Element_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/config/form/field/array.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getName() on Varien_Data_Form_Element_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/config/form/field/array.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDisabled() on Varien_Data_Form_Element_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/config/form/field/csp.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getName() on Varien_Data_Form_Element_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/system/config/form/field/csp.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
+    'count' => 8,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
+    'count' => 5,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSelections() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/checkbox.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
+    'count' => 5,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSelections() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/multi.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDefaultSelection() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
+    'count' => 14,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
+    'count' => 5,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSelections() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/radio.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDefaultSelection() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
+    'count' => 8,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSelections() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getLabel() on Varien_Object|null.',
@@ -7027,9 +7677,264 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/onepage/payment.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getArea() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/total/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStyle() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/total/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/total/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getValue() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/total/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getFullInfo() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/total/tax.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStyle() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/total/tax.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/total/tax.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getValue() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/checkout/total/tax.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getSource() on Mage_Catalog_Model_Resource_Eav_Attribute|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/gender.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getFirstname() on Mage_Core_Model_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/name.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getLastname() on Mage_Core_Model_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/name.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getMiddlename() on Mage_Core_Model_Abstract|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/name.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getPrefix() on Mage_Core_Model_Abstract|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/name.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSuffix() on Mage_Core_Model_Abstract|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/customer/widget/name.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method formatPrice() on Mage_Sales_Model_Order|null.',
+    'count' => 12,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCalculationPrice() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDescription() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getName() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrder() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getQty() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRowTotal() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 16,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxAppliedRowAmount() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxRowDisposition() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method formatPrice() on Mage_Sales_Model_Order|null.',
+    'count' => 12,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCalculationPrice() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDescription() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getName() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrder() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getQty() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRowTotal() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 16,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxAppliedRowAmount() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxRowDisposition() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method formatPrice() on Mage_Sales_Model_Order|null.',
+    'count' => 12,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCalculationPrice() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDescription() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getName() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrder() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getQtyOrdered() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRowTotal() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 16,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxAppliedRowAmount() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxRowDisposition() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCalculationPrice() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDescription() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getName() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrder() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getQtyOrdered() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRowTotal() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxAppliedRowAmount() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxRowDisposition() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getMessage() on string.',
@@ -7052,6 +7957,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/review/form.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSize() on Mage_Sales_Model_Resource_Order_Collection|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/history.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method format() on Mage_Sales_Model_Order_Address|false.',
     'count' => 2,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/info.phtml',
@@ -7072,9 +7982,79 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/print/invoice.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getItems() on Mage_Sales_Model_Resource_Order_Collection|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/sales/order/recent.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/grandtotal.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getValue() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/grandtotal.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/shipping.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/subtotal.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getValue() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/subtotal.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getValueExclTax() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/subtotal.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getValueInclTax() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/subtotal.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getFullInfo() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/tax.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStyle() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/tax.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/tax.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getValue() on Mage_Sales_Model_Quote_Address_Total|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/tax/checkout/tax.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setItem() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/wishlist/item/column/cart.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method canConfigure() on Mage_Catalog_Model_Product|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/wishlist/render/item/price.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getFinalPrice() on Mage_Catalog_Model_Product|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/wishlist/render/item/price.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setItems() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
@@ -7085,6 +8065,31 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method toHtml() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/base/default/template/wishlist/view.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDefaultSelection() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Bundle_Model_Option|null.',
+    'count' => 8,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRequired() on Mage_Bundle_Model_Option|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSelections() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTitle() on Mage_Bundle_Model_Option|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/bundle/catalog/product/view/type/bundle/option/select.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getChild() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
@@ -7157,6 +8162,176 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/configurableswatches/catalog/product/view/type/configurable/swatch-js.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributeCode() on Mage_Catalog_Model_Resource_Eav_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/configurableswatches/catalog/product/view/type/options/configurable/swatches.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributeId() on Mage_Catalog_Model_Product_Type_Configurable_Attribute|null.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/configurableswatches/catalog/product/view/type/options/configurable/swatches.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getLabel() on Mage_Catalog_Model_Product_Type_Configurable_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/configurableswatches/catalog/product/view/type/options/configurable/swatches.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getProductAttribute() on Mage_Catalog_Model_Product_Type_Configurable_Attribute|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/configurableswatches/catalog/product/view/type/options/configurable/swatches.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method formatPrice() on Mage_Sales_Model_Order|null.',
+    'count' => 12,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCalculationPrice() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDescription() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getName() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrder() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getQty() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRowTotal() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 16,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxAppliedRowAmount() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxRowDisposition() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/creditmemo/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method formatPrice() on Mage_Sales_Model_Order|null.',
+    'count' => 12,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCalculationPrice() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDescription() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getName() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrder() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getQty() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRowTotal() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 16,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxAppliedRowAmount() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxRowDisposition() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/invoice/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method formatPrice() on Mage_Sales_Model_Order|null.',
+    'count' => 12,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCalculationPrice() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDescription() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getName() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrder() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getQtyOrdered() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRowTotal() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStore() on Mage_Sales_Model_Order|null.',
+    'count' => 16,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxAppliedRowAmount() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxRowDisposition() on Mage_Downloadable_Model_Link_Purchased_Item|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/downloadable/email/order/items/order/downloadable.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getChild() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract.',
     'count' => 3,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/catalog/product/list.phtml',
@@ -7182,14 +8357,129 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/catalog/product/list.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCalculationPrice() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getDescription() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getName() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getOrder() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getQtyOrdered() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRowTotal() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxAppliedRowAmount() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getWeeeTaxRowDisposition() on Mage_Sales_Model_Order_Item|null.',
+    'count' => 3,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getLogoSrc() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/page/print.phtml',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCity() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getCompany() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getEmail() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getFax() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getFirstname() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getId() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getPostcode() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRegion() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getRegionId() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSameAsBilling() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getStreet() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getTelephone() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getVatId() on Mage_Sales_Model_Quote_Address|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/paypal/express/review/address.phtml',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getName() on Mage_Core_Model_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/review/form.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getSize() on Mage_Sales_Model_Resource_Order_Collection|null.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/history.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getItems() on Mage_Sales_Model_Resource_Order_Collection|null.',
+    'count' => 2,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/sales/order/recent.phtml',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method setItem() on array<Mage_Core_Block_Abstract>|Mage_Core_Block_Abstract|false.',
@@ -7265,6 +8555,11 @@ $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method __() on class-string|object.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Editor.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Cannot call method getAttributeBackend() on string.',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Data/Form/Element/Gallery.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getCode() on Throwable|null.',

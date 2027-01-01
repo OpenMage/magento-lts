@@ -11,11 +11,11 @@
  *
  * @package    Mage_Rule
  *
- * @method $this                    setAttribute(string $value)
- * @method $this                    setAttributeOption(array $value)
- * @method $this                    setOperator(string $value)
- * @method $this                    setOperatorOption(array $value)
- * @method $this                    setValueOption(array $value)
+ * @method $this setAttribute(string $value)
+ * @method $this setAttributeOption(array $value)
+ * @method $this setOperator(string $value)
+ * @method $this setOperatorOption(array $value)
+ * @method $this setValueOption(array $value)
  */
 abstract class Mage_Rule_Model_Action_Abstract extends Varien_Object implements Mage_Rule_Model_Action_Interface
 {
@@ -349,56 +349,56 @@ abstract class Mage_Rule_Model_Action_Abstract extends Varien_Object implements 
         return $this;
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getAttribute()
     {
         return $this->getDataByKey('attribute');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getAttributeOption()
     {
         return $this->getDataByKey('attribute_option');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getOperator()
     {
         return $this->getDataByKey('operator');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getOperatorOption()
     {
         return $this->getDataByKey('operator_option');
     }
     /**
-     * @return Mage_Rule_Model_Abstract|null
+     * @return null|Mage_Rule_Model_Abstract
      */
     public function getRule()
     {
         return $this->getDataByKey('rule');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getType()
     {
         return $this->getDataByKey('type');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getValue()
     {
         return $this->getDataByKey('value');
     }
     /**
-     * @return array|null
+     * @return null|array
      */
     public function getValueOption()
     {

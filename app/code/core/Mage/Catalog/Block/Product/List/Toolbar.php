@@ -859,14 +859,14 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
         return '';
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getDefaultGridPerPage()
     {
         return $this->getDataByKey('default_grid_per_page');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getDefaultListPerPage()
     {

@@ -171,5 +171,20 @@ $ignoreErrors[] = [
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Model/Resource/Item/Collection.php',
 ];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in +, float|null given on the right side.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/adminhtml/base/default/template/email/order/items.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in +, float|null given on the right side.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/frontend/base/default/template/email/order/items/order/default.phtml',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Only numeric types are allowed in +, float|null given on the right side.',
+    'count' => 4,
+    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/email/order/items/order/default.phtml',
+];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

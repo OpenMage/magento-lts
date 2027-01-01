@@ -11,7 +11,7 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method $this  setLegend(string $value)
+ * @method $this setLegend(string $value)
  * @deprecated Use a regular fieldset and set Mage_Adminhtml_Block_Tax_Rate_Title as the element renderer (adminhtml/tax_rate_title)
  */
 class Mage_Adminhtml_Block_Tax_Rate_Title_Fieldset extends Varien_Data_Form_Element_Fieldset
@@ -22,7 +22,7 @@ class Mage_Adminhtml_Block_Tax_Rate_Title_Fieldset extends Varien_Data_Form_Elem
         return Mage::getBlockSingleton('adminhtml/tax_rate_title')->toHtml();
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getLegend()
     {

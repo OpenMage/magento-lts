@@ -157,7 +157,7 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Attributes extends Ma
         return $this->getDataByKey('product');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getCanEditPrice()
     {

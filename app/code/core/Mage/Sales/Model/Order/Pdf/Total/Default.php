@@ -180,56 +180,56 @@ class Mage_Sales_Model_Order_Pdf_Total_Default extends Varien_Object
         return $this->getSource()->getDataUsingMethod($this->getTitleSourceField());
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getAmountPrefix()
     {
         return $this->getDataByKey('amount_prefix');
     }
     /**
-     * @return bool|null
+     * @return null|bool
      */
     public function getDisplayZero()
     {
         return $this->getDataByKey('display_zero');
     }
     /**
-     * @return int|null
+     * @return null|int
      */
     public function getFontSize()
     {
         return $this->getDataByKey('font_size');
     }
     /**
-     * @return Mage_Sales_Model_Order|null
+     * @return null|Mage_Sales_Model_Order
      */
     public function getOrder()
     {
         return $this->getDataByKey('order');
     }
     /**
-     * @return Varien_Object|null
+     * @return null|Varien_Object
      */
     public function getSource()
     {
         return $this->getDataByKey('source');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getSourceField()
     {
         return $this->getDataByKey('source_field');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTitle()
     {
         return $this->getDataByKey('title');
     }
     /**
-     * @return string|null
+     * @return null|string
      */
     public function getTitleSourceField()
     {
