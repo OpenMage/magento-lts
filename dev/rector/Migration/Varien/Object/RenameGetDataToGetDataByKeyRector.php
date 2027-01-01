@@ -63,7 +63,7 @@ final class RenameGetDataToGetDataByKeyRector extends AbstractRector
 
         // 5. Verify the argument is a hardcoded literal string without '/'
         $argValue = $args[0]->value;
-        if (!$argValue instanceof String_ || str_contains($argValue->value, '/')) {
+        if (!$argValue instanceof String_ || $argValue->value === '' || str_contains($argValue->value, '/')) {
             return null;
         }
 
