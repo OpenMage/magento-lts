@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Tag
  */
-
 /**
  * List of products tagged by customer Block
  *
  * @package    Mage_Tag
  *
- * @method int   getTagId()
  * @method $this setTagId(int $value)
  */
 class Mage_Tag_Block_Customer_View extends Mage_Catalog_Block_Product_Abstract
@@ -143,5 +141,12 @@ class Mage_Tag_Block_Customer_View extends Mage_Catalog_Block_Product_Abstract
         }
 
         return $this->_collection;
+    }
+    /**
+     * @return int|null
+     */
+    public function getTagId()
+    {
+        return $this->getDataByKey('tag_id');
     }
 }

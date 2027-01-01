@@ -6,19 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml config data model
  *
  * @package    Mage_Adminhtml
  *
- * @method array  getGroups()
- * @method string getScope()
- * @method string getScopeCode()
- * @method int    getScopeId()
- * @method string getSection()
- * @method string getStore()
- * @method string getWebsite()
  * @method $this  setGroups(array $value)
  * @method $this  setScope(string $value)
  * @method $this  setScopeCode(string $value)
@@ -638,5 +630,54 @@ class Mage_Adminhtml_Model_Config_Data extends Varien_Object
         }
 
         return $this->setGroupsSecure($groups);
+    }
+    /**
+     * @return array|null
+     */
+    public function getGroups()
+    {
+        return $this->getDataByKey('groups');
+    }
+    /**
+     * @return string|null
+     */
+    public function getScope()
+    {
+        return $this->getDataByKey('scope');
+    }
+    /**
+     * @return string|null
+     */
+    public function getScopeCode()
+    {
+        return $this->getDataByKey('scope_code');
+    }
+    /**
+     * @return int|null
+     */
+    public function getScopeId()
+    {
+        return $this->getDataByKey('scope_id');
+    }
+    /**
+     * @return string|null
+     */
+    public function getSection()
+    {
+        return $this->getDataByKey('section');
+    }
+    /**
+     * @return string|null
+     */
+    public function getStore()
+    {
+        return $this->getDataByKey('store');
+    }
+    /**
+     * @return string|null
+     */
+    public function getWebsite()
+    {
+        return $this->getDataByKey('website');
     }
 }

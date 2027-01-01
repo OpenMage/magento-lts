@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Bundle
  */
-
 /**
  * Bundle option renderer
  *
  * @package    Mage_Bundle
  *
- * @method bool  getCanEditPrice()
- * @method bool  getCanReadPrice()
  * @method $this setCanEditPrice(bool $value)
  * @method $this setCanReadPrice(bool $value)
  */
@@ -300,5 +297,19 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option extends
     public function isDefaultStore()
     {
         return ($this->getProduct()->getStoreId() == '0');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanEditPrice()
+    {
+        return $this->getDataByKey('can_edit_price');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanReadPrice()
+    {
+        return $this->getDataByKey('can_read_price');
     }
 }

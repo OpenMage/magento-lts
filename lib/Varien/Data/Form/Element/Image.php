@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Category form input image element
  *
  * @package    Varien_Data
- *
- * @method bool getDisabled()
  */
 class Varien_Data_Form_Element_Image extends Varien_Data_Form_Element_Abstract
 {
@@ -112,5 +109,12 @@ class Varien_Data_Form_Element_Image extends Varien_Data_Form_Element_Abstract
     public function getName()
     {
         return  $this->getDataByKey('name');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getDisabled()
+    {
+        return $this->getDataByKey('disabled');
     }
 }

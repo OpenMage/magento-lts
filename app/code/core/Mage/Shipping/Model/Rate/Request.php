@@ -8,7 +8,6 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Shipping
  */
-
 /**
  * Fields:
  * - orig:
@@ -43,40 +42,6 @@ declare(strict_types=1);
  *
  * @package    Mage_Shipping
  *
- * @method Mage_Sales_Model_Quote_Item[] getAllItems()
- * @method Mage_Directory_Model_Currency getBaseCurrency()
- * @method float                         getBaseSubtotalInclTax()
- * @method array|string                  getConditionName()
- * @method string                        getDestCity()
- * @method string                        getDestCountryId()
- * @method string                        getDestPostcode()
- * @method string                        getDestRegionCode()
- * @method int                           getDestRegionId()
- * @method null|string                   getDestStreet()
- * @method float                         getFreeMethodWeight()
- * @method bool                          getFreeShipping()
- * @method string                        getLimitCarrier()
- * @method string                        getLimitMethod()
- * @method float                         getOptionHandling()
- * @method bool                          getOptionInsurance()
- * @method float                         getOrderSubtotal()
- * @method float                         getOrderTotalQty()
- * @method string                        getOrigCity()
- * @method string                        getOrigCountryId()
- * @method string                        getOrigPostcode()
- * @method int                           getOrigRegionId()
- * @method Mage_Directory_Model_Currency getPackageCurrency()
- * @method int                           getPackageDepth()
- * @method int                           getPackageHeight()
- * @method float                         getPackagePhysicalValue()
- * @method float                         getPackageQty()
- * @method float                         getPackageValue()
- * @method float                         getPackageValueWithDiscount()
- * @method float                         getPackageWeight()
- * @method int                           getPackageWidth()
- * @method Mage_Core_Model_Store         getStore()
- * @method int                           getStoreId()
- * @method int                           getWebsiteId()
  * @method $this                         setAllItems(array $items)
  * @method $this                         setBaseCurrency(Mage_Directory_Model_Currency $value)
  * @method $this                         setBaseSubtotalInclTax(float $value)
@@ -116,4 +81,244 @@ declare(strict_types=1);
  * @method $this setStoreId(int $value)
  * @method $this setWebsiteId(int $value)
  */
-class Mage_Shipping_Model_Rate_Request extends Varien_Object {}
+class Mage_Shipping_Model_Rate_Request extends Varien_Object
+{
+    /**
+     * @return Mage_Sales_Model_Quote_Item[]|null
+     */
+    public function getAllItems()
+    {
+        return $this->getDataByKey('all_items');
+    }
+    /**
+     * @return Mage_Directory_Model_Currency|null
+     */
+    public function getBaseCurrency()
+    {
+        return $this->getDataByKey('base_currency');
+    }
+    /**
+     * @return float|null
+     */
+    public function getBaseSubtotalInclTax()
+    {
+        return $this->getDataByKey('base_subtotal_incl_tax');
+    }
+    /**
+     * @return (array | string)|null
+     */
+    public function getConditionName()
+    {
+        return $this->getDataByKey('condition_name');
+    }
+    /**
+     * @return string|null
+     */
+    public function getDestCity()
+    {
+        return $this->getDataByKey('dest_city');
+    }
+    /**
+     * @return string|null
+     */
+    public function getDestCountryId()
+    {
+        return $this->getDataByKey('dest_country_id');
+    }
+    /**
+     * @return string|null
+     */
+    public function getDestPostcode()
+    {
+        return $this->getDataByKey('dest_postcode');
+    }
+    /**
+     * @return string|null
+     */
+    public function getDestRegionCode()
+    {
+        return $this->getDataByKey('dest_region_code');
+    }
+    /**
+     * @return int|null
+     */
+    public function getDestRegionId()
+    {
+        return $this->getDataByKey('dest_region_id');
+    }
+    /**
+     * @return (null | string)|null
+     */
+    public function getDestStreet()
+    {
+        return $this->getDataByKey('dest_street');
+    }
+    /**
+     * @return float|null
+     */
+    public function getFreeMethodWeight()
+    {
+        return $this->getDataByKey('free_method_weight');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getFreeShipping()
+    {
+        return $this->getDataByKey('free_shipping');
+    }
+    /**
+     * @return string|null
+     */
+    public function getLimitCarrier()
+    {
+        return $this->getDataByKey('limit_carrier');
+    }
+    /**
+     * @return string|null
+     */
+    public function getLimitMethod()
+    {
+        return $this->getDataByKey('limit_method');
+    }
+    /**
+     * @return float|null
+     */
+    public function getOptionHandling()
+    {
+        return $this->getDataByKey('option_handling');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getOptionInsurance()
+    {
+        return $this->getDataByKey('option_insurance');
+    }
+    /**
+     * @return float|null
+     */
+    public function getOrderSubtotal()
+    {
+        return $this->getDataByKey('order_subtotal');
+    }
+    /**
+     * @return float|null
+     */
+    public function getOrderTotalQty()
+    {
+        return $this->getDataByKey('order_total_qty');
+    }
+    /**
+     * @return string|null
+     */
+    public function getOrigCity()
+    {
+        return $this->getDataByKey('orig_city');
+    }
+    /**
+     * @return string|null
+     */
+    public function getOrigCountryId()
+    {
+        return $this->getDataByKey('orig_country_id');
+    }
+    /**
+     * @return string|null
+     */
+    public function getOrigPostcode()
+    {
+        return $this->getDataByKey('orig_postcode');
+    }
+    /**
+     * @return int|null
+     */
+    public function getOrigRegionId()
+    {
+        return $this->getDataByKey('orig_region_id');
+    }
+    /**
+     * @return Mage_Directory_Model_Currency|null
+     */
+    public function getPackageCurrency()
+    {
+        return $this->getDataByKey('package_currency');
+    }
+    /**
+     * @return int|null
+     */
+    public function getPackageDepth()
+    {
+        return $this->getDataByKey('package_depth');
+    }
+    /**
+     * @return int|null
+     */
+    public function getPackageHeight()
+    {
+        return $this->getDataByKey('package_height');
+    }
+    /**
+     * @return float|null
+     */
+    public function getPackagePhysicalValue()
+    {
+        return $this->getDataByKey('package_physical_value');
+    }
+    /**
+     * @return float|null
+     */
+    public function getPackageQty()
+    {
+        return $this->getDataByKey('package_qty');
+    }
+    /**
+     * @return float|null
+     */
+    public function getPackageValue()
+    {
+        return $this->getDataByKey('package_value');
+    }
+    /**
+     * @return float|null
+     */
+    public function getPackageValueWithDiscount()
+    {
+        return $this->getDataByKey('package_value_with_discount');
+    }
+    /**
+     * @return float|null
+     */
+    public function getPackageWeight()
+    {
+        return $this->getDataByKey('package_weight');
+    }
+    /**
+     * @return int|null
+     */
+    public function getPackageWidth()
+    {
+        return $this->getDataByKey('package_width');
+    }
+    /**
+     * @return Mage_Core_Model_Store|null
+     */
+    public function getStore()
+    {
+        return $this->getDataByKey('store');
+    }
+    /**
+     * @return int|null
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
+    }
+    /**
+     * @return int|null
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
+    }
+}

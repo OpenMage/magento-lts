@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml tax report grid block
  *
  * @package    Mage_Adminhtml
  *
- * @method Varien_Object getFilterData()
- * @method string        getPeriodType()
  * @method $this         setPeriodType(string $value)
  */
 class Mage_Adminhtml_Block_Report_Sales_Tax_Grid extends Mage_Adminhtml_Block_Report_Grid_Abstract
@@ -127,5 +124,19 @@ class Mage_Adminhtml_Block_Report_Sales_Tax_Grid extends Mage_Adminhtml_Block_Re
         }
 
         return parent::_prepareCollection();
+    }
+    /**
+     * @return Varien_Object|null
+     */
+    public function getFilterData()
+    {
+        return $this->getDataByKey('filter_data');
+    }
+    /**
+     * @return string|null
+     */
+    public function getPeriodType()
+    {
+        return $this->getDataByKey('period_type');
     }
 }

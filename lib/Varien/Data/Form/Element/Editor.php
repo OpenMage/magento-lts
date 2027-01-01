@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Form editor element
  *
  * @package    Varien_Data
  *
- * @method string getForceLoad()
- * @method string getTitle()
- * @method bool   getWysiwyg()
  * @method $this  setConfig(Varien_Object $value)
  */
 class Varien_Data_Form_Element_Editor extends Varien_Data_Form_Element_Textarea
@@ -383,5 +379,26 @@ class Varien_Data_Form_Element_Editor extends Varien_Data_Form_Element_Textarea
     public function isHidden()
     {
         return $this->getConfig('hidden');
+    }
+    /**
+     * @return string|null
+     */
+    public function getForceLoad()
+    {
+        return $this->getDataByKey('force_load');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getWysiwyg()
+    {
+        return $this->getDataByKey('wysiwyg');
     }
 }

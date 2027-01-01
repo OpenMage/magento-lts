@@ -6,17 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Oauth
  */
-
 /**
  * OAuth abstract authorization block
  *
  * @package    Mage_Oauth
  *
- * @method bool                                   getHasException()
- * @method bool                                   getIsLogged()
- * @method bool                                   getIsSimple()
- * @method string                                 getToken()
- * @method null|string                            getVerifier()
  * @method Mage_Oauth_Block_AuthorizeBaseAbstract setHasException(bool $flag)
  * @method Mage_Oauth_Block_AuthorizeBaseAbstract setIsLogged(bool $flag)
  * @method Mage_Oauth_Block_Authorize_Button      setIsSimple(bool $flag)
@@ -83,5 +77,40 @@ abstract class Mage_Oauth_Block_Authorize_Abstract extends Mage_Core_Block_Templ
             '_package'  => 'default',
         ];
         return Mage::getDesign()->getTemplateFilename($this->getTemplate(), $params);
+    }
+    /**
+     * @return bool|null
+     */
+    public function getHasException()
+    {
+        return $this->getDataByKey('has_exception');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getIsLogged()
+    {
+        return $this->getDataByKey('is_logged');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getIsSimple()
+    {
+        return $this->getDataByKey('is_simple');
+    }
+    /**
+     * @return string|null
+     */
+    public function getToken()
+    {
+        return $this->getDataByKey('token');
+    }
+    /**
+     * @return (null | string)|null
+     */
+    public function getVerifier()
+    {
+        return $this->getDataByKey('verifier');
     }
 }

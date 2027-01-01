@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Sales Order Create Form Abstract Block
  *
  * @package    Mage_Adminhtml
  *
- * @method string getJsVariablePrefix()
  * @method $this  setJsVariablePrefix(string $value)
  */
 abstract class Mage_Adminhtml_Block_Sales_Order_Create_Form_Abstract extends Mage_Adminhtml_Block_Sales_Order_Create_Abstract
@@ -172,5 +170,12 @@ abstract class Mage_Adminhtml_Block_Sales_Order_Create_Form_Abstract extends Mag
     public function getFormValues()
     {
         return [];
+    }
+    /**
+     * @return string|null
+     */
+    public function getJsVariablePrefix()
+    {
+        return $this->getDataByKey('js_variable_prefix');
     }
 }

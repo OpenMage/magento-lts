@@ -114,8 +114,8 @@ final class GuiControllerTest extends OpenMageTest
     {
         $profile = $this->runProfile(false, $this->exportGuiData());
 
-        self::assertStringContainsString('<action type="catalog/convert_adapter_product" method="load">', $profile->getActionsXml());
-        self::assertStringNotContainsString('tampered', $profile->getActionsXml());
+        self::assertStringContainsString('<action type="catalog/convert_adapter_product" method="load">', (string) $profile->getActionsXml());
+        self::assertStringNotContainsString('tampered', (string) $profile->getActionsXml());
     }
 
     /**

@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Widget
  */
-
 /**
  * WYSIWYG widget options form
  *
  * @package    Mage_Widget
  *
- * @method string getMainFieldsetHtmlId()
- * @method string getWidgetType()
- * @method array  getWidgetValues()
  * @method $this  setMainFieldsetHtmlId(string $value)
  */
 class Mage_Widget_Block_Adminhtml_Widget_Options extends Mage_Adminhtml_Block_Widget_Form
@@ -204,5 +200,26 @@ class Mage_Widget_Block_Adminhtml_Widget_Options extends Mage_Adminhtml_Block_Wi
         }
 
         return $field;
+    }
+    /**
+     * @return string|null
+     */
+    public function getMainFieldsetHtmlId()
+    {
+        return $this->getDataByKey('main_fieldset_html_id');
+    }
+    /**
+     * @return string|null
+     */
+    public function getWidgetType()
+    {
+        return $this->getDataByKey('widget_type');
+    }
+    /**
+     * @return array|null
+     */
+    public function getWidgetValues()
+    {
+        return $this->getDataByKey('widget_values');
     }
 }

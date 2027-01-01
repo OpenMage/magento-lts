@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml config system template source
  *
  * @package    Mage_Adminhtml
- *
- * @method string getPath()
  */
 class Mage_Adminhtml_Model_System_Config_Source_Email_Template extends Varien_Object
 {
@@ -52,5 +49,12 @@ class Mage_Adminhtml_Model_System_Config_Source_Email_Template extends Varien_Ob
             ],
         );
         return $options;
+    }
+    /**
+     * @return string|null
+     */
+    public function getPath()
+    {
+        return $this->getDataByKey('path');
     }
 }

@@ -6,14 +6,9 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Rule
  */
-
 /**
  * @package    Mage_Rule
  *
- * @method string getAggregator()
- * @method string getAggregatorOption()
- * @method array  getAggregatorOptions()
- * @method string getPrefix()
  * @method $this  setActions(array $value)
  * @method $this  setAggregator(string $value)
  * @method $this  setAggregatorOption(array $value)
@@ -448,5 +443,33 @@ class Mage_Rule_Model_Condition_Combine extends Mage_Rule_Model_Condition_Abstra
     protected function _getRecursiveChildSelectOption()
     {
         return ['value' => $this->getType(), 'label' => Mage::helper('rule')->__('Conditions Combination')];
+    }
+    /**
+     * @return string|null
+     */
+    public function getAggregator()
+    {
+        return $this->getDataByKey('aggregator');
+    }
+    /**
+     * @return string|null
+     */
+    public function getAggregatorOption()
+    {
+        return $this->getDataByKey('aggregator_option');
+    }
+    /**
+     * @return array|null
+     */
+    public function getAggregatorOptions()
+    {
+        return $this->getDataByKey('aggregator_options');
+    }
+    /**
+     * @return string|null
+     */
+    public function getPrefix()
+    {
+        return $this->getDataByKey('prefix');
     }
 }

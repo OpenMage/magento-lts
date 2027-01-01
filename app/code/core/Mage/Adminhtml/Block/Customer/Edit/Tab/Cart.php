@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml customer orders grid block
  *
  * @package    Mage_Adminhtml
- *
- * @method int getWebsiteId()
  */
 class Mage_Adminhtml_Block_Customer_Edit_Tab_Cart extends Mage_Adminhtml_Block_Widget_Grid
 {
@@ -169,5 +166,12 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_Cart extends Mage_Adminhtml_Block_W
     public function getRowUrl($row)
     {
         return $this->getUrl('*/catalog_product/edit', ['id' => $row->getProductId()]);
+    }
+    /**
+     * @return int|null
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

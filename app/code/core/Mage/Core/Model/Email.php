@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Possible data fields:
  *
@@ -19,12 +18,6 @@
  *
  * @package    Mage_Adminhtml
  *
- * @method string       getFromEmail()
- * @method string       getFromName()
- * @method string       getTemplate()
- * @method array|string getToEmail()
- * @method string       getToName()
- * @method string       getType()
  * @method $this        setFromEmail(string $string)
  * @method $this        setFromName(string $string)
  * @method $this        setTemplate(string $string)
@@ -154,5 +147,47 @@ class Mage_Core_Model_Email extends Varien_Object
         ]);
 
         return $this;
+    }
+    /**
+     * @return string|null
+     */
+    public function getFromEmail()
+    {
+        return $this->getDataByKey('from_email');
+    }
+    /**
+     * @return string|null
+     */
+    public function getFromName()
+    {
+        return $this->getDataByKey('from_name');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTemplate()
+    {
+        return $this->getDataByKey('template');
+    }
+    /**
+     * @return (array | string)|null
+     */
+    public function getToEmail()
+    {
+        return $this->getDataByKey('to_email');
+    }
+    /**
+     * @return string|null
+     */
+    public function getToName()
+    {
+        return $this->getDataByKey('to_name');
+    }
+    /**
+     * @return string|null
+     */
+    public function getType()
+    {
+        return $this->getDataByKey('type');
     }
 }

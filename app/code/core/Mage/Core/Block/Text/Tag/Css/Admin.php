@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Base html block
  *
  * @package    Mage_Core
- *
- * @method string getTheme()
  */
 class Mage_Core_Block_Text_Tag_Css_Admin extends Mage_Core_Block_Text_Tag_Css
 {
@@ -42,5 +39,12 @@ class Mage_Core_Block_Text_Tag_Css_Admin extends Mage_Core_Block_Text_Tag_Css
 
         $url = Mage::getBaseUrl($type) . $href . $this->getTheme() . '.css';
         return $this->setTagParam('href', $url);
+    }
+    /**
+     * @return string|null
+     */
+    public function getTheme()
+    {
+        return $this->getDataByKey('theme');
     }
 }

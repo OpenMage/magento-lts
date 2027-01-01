@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Review
  */
-
 /**
  * Review form block
  *
  * @package    Mage_Review
  *
- * @method bool  getAllowWriteReviewFlag()
  * @method $this setAllowWriteReviewFlag(bool $value)
  * @method $this setLoginLink(string $value)
  */
@@ -95,5 +93,12 @@ class Mage_Review_Block_Form extends Mage_Core_Block_Template
             ->setStoreFilter(Mage::app()->getStore()->getId())
             ->load()
             ->addOptionToItems();
+    }
+    /**
+     * @return bool|null
+     */
+    public function getAllowWriteReviewFlag()
+    {
+        return $this->getDataByKey('allow_write_review_flag');
     }
 }

@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Data form abstract class
  *
  * @package    Varien_Data
- *
- * @method bool getBold()
  */
 class Varien_Data_Form_Element_Label extends Varien_Data_Form_Element_Abstract
 {
@@ -39,5 +36,12 @@ class Varien_Data_Form_Element_Label extends Varien_Data_Form_Element_Abstract
         $html .= $this->getEscapedValue();
         $html .= $this->getBold() ? '</strong>' : '';
         return $html . $this->getAfterElementHtml();
+    }
+    /**
+     * @return bool|null
+     */
+    public function getBold()
+    {
+        return $this->getDataByKey('bold');
     }
 }

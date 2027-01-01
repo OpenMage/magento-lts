@@ -6,19 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml grid widget block
  *
  * @package    Mage_Adminhtml
  *
- * @method string getCheckboxCheckCallback()
- * @method string getGridHeader()
- * @method bool   getNoFilterMassactionColumn()
- * @method string getRowClickCallback()
- * @method string getRowInitCallback()
- * @method bool   getSortable()
- * @method bool   getUseAjax()
  * @method $this  setCheckboxCheckCallback(string $value)
  * @method $this  setNoFilterMassactionColumn(bool $value)
  * @method $this  setRowClickCallback(string $value)
@@ -1940,5 +1932,54 @@ class Mage_Adminhtml_Block_Widget_Grid extends Mage_Adminhtml_Block_Widget
         }
 
         return $this->isAllowed[$aclPath];
+    }
+    /**
+     * @return string|null
+     */
+    public function getCheckboxCheckCallback()
+    {
+        return $this->getDataByKey('checkbox_check_callback');
+    }
+    /**
+     * @return string|null
+     */
+    public function getGridHeader()
+    {
+        return $this->getDataByKey('grid_header');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getNoFilterMassactionColumn()
+    {
+        return $this->getDataByKey('no_filter_massaction_column');
+    }
+    /**
+     * @return string|null
+     */
+    public function getRowClickCallback()
+    {
+        return $this->getDataByKey('row_click_callback');
+    }
+    /**
+     * @return string|null
+     */
+    public function getRowInitCallback()
+    {
+        return $this->getDataByKey('row_init_callback');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getSortable()
+    {
+        return $this->getDataByKey('sortable');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getUseAjax()
+    {
+        return $this->getDataByKey('use_ajax');
     }
 }

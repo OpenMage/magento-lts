@@ -6,18 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Review
  */
-
 /**
  * Customer Review detailed view block
  *
  * @package    Mage_Review
  *
- * @method Mage_Catalog_Model_Product                                     getProductCacheData()
- * @method false|Mage_Rating_Model_Resource_Rating_Option_Vote_Collection getRatingCollection()
- * @method array                                                          getRatingSummaryCache()
- * @method Mage_Review_Model_Review                                       getReviewCachedData()
- * @method string                                                         getReviewId()
- * @method int                                                            getTotalReviewsCache()
  * @method $this                                                          setProductCacheData(Mage_Catalog_Model_Product $value)
  * @method $this                                                          setRatingCollection(false|Mage_Rating_Model_Resource_Rating_Option_Vote_Collection $value)
  * @method $this                                                          setRatingSummaryCache(array $value)
@@ -133,5 +126,47 @@ class Mage_Review_Block_Customer_View extends Mage_Catalog_Block_Product_Abstrac
     public function isReviewOwner()
     {
         return ($this->getReviewData()->getCustomerId() == Mage::getSingleton('customer/session')->getCustomerId());
+    }
+    /**
+     * @return Mage_Catalog_Model_Product|null
+     */
+    public function getProductCacheData()
+    {
+        return $this->getDataByKey('product_cache_data');
+    }
+    /**
+     * @return (false | Mage_Rating_Model_Resource_Rating_Option_Vote_Collection)|null
+     */
+    public function getRatingCollection()
+    {
+        return $this->getDataByKey('rating_collection');
+    }
+    /**
+     * @return array|null
+     */
+    public function getRatingSummaryCache()
+    {
+        return $this->getDataByKey('rating_summary_cache');
+    }
+    /**
+     * @return Mage_Review_Model_Review|null
+     */
+    public function getReviewCachedData()
+    {
+        return $this->getDataByKey('review_cached_data');
+    }
+    /**
+     * @return string|null
+     */
+    public function getReviewId()
+    {
+        return $this->getDataByKey('review_id');
+    }
+    /**
+     * @return int|null
+     */
+    public function getTotalReviewsCache()
+    {
+        return $this->getDataByKey('total_reviews_cache');
     }
 }

@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_ConfigurableSwatches
  */
-
 /**
  * Class Mage_ConfigurableSwatches_Block_Catalog_Product_List_Price
  *
  * @package    Mage_ConfigurableSwatches
- *
- * @method Mage_Eav_Model_Entity_Collection_Abstract getProductCollection()
  */
 class Mage_ConfigurableSwatches_Block_Catalog_Product_List_Price extends Mage_Core_Block_Template
 {
@@ -86,5 +83,12 @@ class Mage_ConfigurableSwatches_Block_Catalog_Product_List_Price extends Mage_Co
         }
 
         return parent::_toHtml();
+    }
+    /**
+     * @return Mage_Eav_Model_Entity_Collection_Abstract|null
+     */
+    public function getProductCollection()
+    {
+        return $this->getDataByKey('product_collection');
     }
 }

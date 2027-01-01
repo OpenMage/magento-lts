@@ -6,18 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Data form abstract class
  *
  * @package    Varien_Data
  *
- * @method string getClass()
- * @method string getLabel()
- * @method bool   getNoSpan()
- * @method bool   getRequired()
- * @method string getValue()
- * @method array  getValues()
  * @method $this  setAfterElementHtml(string $value)
  * @method $this  setClass(string $value)
  * @method $this  setContainer(Varien_Data_Form $value)
@@ -417,5 +410,47 @@ abstract class Varien_Data_Form_Element_Abstract extends Varien_Data_Form_Abstra
         $this->setValues($values);
 
         return $this;
+    }
+    /**
+     * @return string|null
+     */
+    public function getClass()
+    {
+        return $this->getDataByKey('class');
+    }
+    /**
+     * @return string|null
+     */
+    public function getLabel()
+    {
+        return $this->getDataByKey('label');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getNoSpan()
+    {
+        return $this->getDataByKey('no_span');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getRequired()
+    {
+        return $this->getDataByKey('required');
+    }
+    /**
+     * @return string|null
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
+    }
+    /**
+     * @return array|null
+     */
+    public function getValues()
+    {
+        return $this->getDataByKey('values');
     }
 }

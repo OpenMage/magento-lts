@@ -6,19 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Product list
  *
  * @package    Mage_Catalog
  *
- * @method array  getAvailableOrders()
- * @method int    getCategoryId()
- * @method string getDefaultDirection()
- * @method array  getModes()
- * @method bool   getShowRootCategory()
- * @method string getSortBy()
- * @method string getToolbarBlockName()
  * @method $this  setAvailableOrders(array $value)
  * @method $this  setCategoryId(int $value)
  * @method $this  setDefaultDirection(string $value)
@@ -275,5 +267,54 @@ class Mage_Catalog_Block_Product_List extends Mage_Catalog_Block_Product_Abstrac
             parent::getCacheTags(),
             $this->getItemsTags($this->_getProductCollection()),
         );
+    }
+    /**
+     * @return array|null
+     */
+    public function getAvailableOrders()
+    {
+        return $this->getDataByKey('available_orders');
+    }
+    /**
+     * @return int|null
+     */
+    public function getCategoryId()
+    {
+        return $this->getDataByKey('category_id');
+    }
+    /**
+     * @return string|null
+     */
+    public function getDefaultDirection()
+    {
+        return $this->getDataByKey('default_direction');
+    }
+    /**
+     * @return array|null
+     */
+    public function getModes()
+    {
+        return $this->getDataByKey('modes');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getShowRootCategory()
+    {
+        return $this->getDataByKey('show_root_category');
+    }
+    /**
+     * @return string|null
+     */
+    public function getSortBy()
+    {
+        return $this->getDataByKey('sort_by');
+    }
+    /**
+     * @return string|null
+     */
+    public function getToolbarBlockName()
+    {
+        return $this->getDataByKey('toolbar_block_name');
     }
 }

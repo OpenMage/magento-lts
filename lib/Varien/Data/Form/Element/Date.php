@@ -6,18 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Varien data selector form element
  *
  * @package    Varien_Data
- *
- * @method bool   getDisabled()
- * @method string getFormat()
- * @method string getImage()
- * @method string getInputFormat()
- * @method string getLocale()
- * @method string getTime()
  */
 class Varien_Data_Form_Element_Date extends Varien_Data_Form_Element_Abstract
 {
@@ -193,5 +185,47 @@ class Varien_Data_Form_Element_Date extends Varien_Data_Form_Element_Abstract
         );
 
         return $html . $this->getAfterElementHtml();
+    }
+    /**
+     * @return bool|null
+     */
+    public function getDisabled()
+    {
+        return $this->getDataByKey('disabled');
+    }
+    /**
+     * @return string|null
+     */
+    public function getFormat()
+    {
+        return $this->getDataByKey('format');
+    }
+    /**
+     * @return string|null
+     */
+    public function getImage()
+    {
+        return $this->getDataByKey('image');
+    }
+    /**
+     * @return string|null
+     */
+    public function getInputFormat()
+    {
+        return $this->getDataByKey('input_format');
+    }
+    /**
+     * @return string|null
+     */
+    public function getLocale()
+    {
+        return $this->getDataByKey('locale');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTime()
+    {
+        return $this->getDataByKey('time');
     }
 }

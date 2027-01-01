@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Bundle
  */
-
 /**
  * Bundle option renderer
  *
  * @package    Mage_Bundle
  *
- * @method Mage_Catalog_Model_Product getFormatProduct()
- * @method Mage_Bundle_Model_Option   getOption()
  * @method $this                      setFormatProduct(Mage_Catalog_Model_Product $value)
  */
 class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option extends Mage_Bundle_Block_Catalog_Product_Price
@@ -279,5 +276,19 @@ class Mage_Bundle_Block_Catalog_Product_View_Type_Bundle_Option extends Mage_Bun
         }
 
         return $formated;
+    }
+    /**
+     * @return Mage_Catalog_Model_Product|null
+     */
+    public function getFormatProduct()
+    {
+        return $this->getDataByKey('format_product');
+    }
+    /**
+     * @return Mage_Bundle_Model_Option|null
+     */
+    public function getOption()
+    {
+        return $this->getDataByKey('option');
     }
 }

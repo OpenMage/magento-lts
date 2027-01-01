@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Customer
  */
-
 /**
  * Customer address book block
  *
  * @package    Mage_Customer
  *
- * @method string getRefererUrl()
  * @method $this  setRefererUrl(string $url)
  */
 class Mage_Customer_Block_Address_Book extends Mage_Core_Block_Template
@@ -128,5 +126,12 @@ class Mage_Customer_Block_Address_Book extends Mage_Core_Block_Template
         }
 
         return $customer;
+    }
+    /**
+     * @return string|null
+     */
+    public function getRefererUrl()
+    {
+        return $this->getDataByKey('referer_url');
     }
 }

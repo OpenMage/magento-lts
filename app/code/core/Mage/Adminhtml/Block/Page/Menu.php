@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml menu block
  *
@@ -26,8 +25,6 @@
  *     last?: true,
  *  }
  *
- * @method string getActive()
- * @method array  getAdditionalCacheKeyInfo()
  * @method $this  setActive(string $value)
  * @method $this  setAdditionalCacheKeyInfo(array $cacheKeyInfo)
  */
@@ -317,5 +314,19 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
         }
 
         return Mage::helper($helperName)->isModuleOutputEnabled();
+    }
+    /**
+     * @return string|null
+     */
+    public function getActive()
+    {
+        return $this->getDataByKey('active');
+    }
+    /**
+     * @return array|null
+     */
+    public function getAdditionalCacheKeyInfo()
+    {
+        return $this->getDataByKey('additional_cache_key_info');
     }
 }

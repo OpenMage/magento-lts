@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Downloadable
  */
-
 /**
  * Adminhtml catalog product downloadable items tab links section
  *
  * @package    Mage_Downloadable
  *
- * @method bool  getCanReadPrice()
  * @method $this setCanEditPrice(bool $value)
  * @method $this setCanReadPrice(bool $value)
  */
@@ -334,5 +332,12 @@ class Mage_Downloadable_Block_Adminhtml_Catalog_Product_Edit_Tab_Downloadable_Li
     public function getConfig()
     {
         return $this;
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanReadPrice()
+    {
+        return $this->getDataByKey('can_read_price');
     }
 }

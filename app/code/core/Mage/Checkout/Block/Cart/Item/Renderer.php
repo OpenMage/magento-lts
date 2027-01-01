@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Checkout
  */
-
 /**
  * Shopping cart item render block
  *
  * @package    Mage_Checkout
  *
- * @method string getIdSuffix()
  * @method bool   hasDeleteUrl()
  * @method bool   hasProductName()
  * @method $this  setDeleteUrl(string $value)
@@ -512,5 +510,12 @@ class Mage_Checkout_Block_Cart_Item_Renderer extends Mage_Core_Block_Template
         $module = $this->getRequest()->getModuleName();
         $controller = $this->getRequest()->getControllerName();
         return $module === 'checkout' && ($controller === 'onepage' || $controller === 'multishipping');
+    }
+    /**
+     * @return string|null
+     */
+    public function getIdSuffix()
+    {
+        return $this->getDataByKey('id_suffix');
     }
 }

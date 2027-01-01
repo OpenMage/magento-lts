@@ -6,17 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Checkout
  */
-
 /**
  * One page checkout success page
  *
  * @package    Mage_Checkout
  *
- * @method bool                   getCanPrintOrder()
- * @method bool                   getCanViewOrder()
- * @method Mage_Sales_Model_Order getOrder()
- * @method string                 getOrderId()
- * @method string                 getPrintUrl()
  * @method $this                  setCanViewProfiles(bool $value)
  * @method $this                  setRecurringProfiles(Mage_Sales_Model_Recurring_Profile[] $value)
  */
@@ -145,5 +139,40 @@ class Mage_Checkout_Block_Onepage_Success extends Mage_Core_Block_Template
                 }
             }
         }
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanPrintOrder()
+    {
+        return $this->getDataByKey('can_print_order');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanViewOrder()
+    {
+        return $this->getDataByKey('can_view_order');
+    }
+    /**
+     * @return Mage_Sales_Model_Order|null
+     */
+    public function getOrder()
+    {
+        return $this->getDataByKey('order');
+    }
+    /**
+     * @return string|null
+     */
+    public function getOrderId()
+    {
+        return $this->getDataByKey('order_id');
+    }
+    /**
+     * @return string|null
+     */
+    public function getPrintUrl()
+    {
+        return $this->getDataByKey('print_url');
     }
 }

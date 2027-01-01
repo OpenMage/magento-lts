@@ -6,14 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Page
  */
-
 /**
  * Top menu block item renderer
  *
  * @package    Mage_Page
- *
- * @method string                getChildrenWrapClass()
- * @method Varien_Data_Tree_Node getMenuTree()
  */
 class Mage_Page_Block_Html_Topmenu_Renderer extends Mage_Page_Block_Html_Topmenu
 {
@@ -71,5 +67,19 @@ class Mage_Page_Block_Html_Topmenu_Renderer extends Mage_Page_Block_Html_Topmenu
         }
 
         return $directOutput === false ? '' : $directOutput;
+    }
+    /**
+     * @return string|null
+     */
+    public function getChildrenWrapClass()
+    {
+        return $this->getDataByKey('children_wrap_class');
+    }
+    /**
+     * @return Varien_Data_Tree_Node|null
+     */
+    public function getMenuTree()
+    {
+        return $this->getDataByKey('menu_tree');
     }
 }

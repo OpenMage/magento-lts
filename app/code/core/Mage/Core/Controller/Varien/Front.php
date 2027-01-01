@@ -6,12 +6,9 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * @package    Mage_Core
  *
- * @method Mage_Core_Controller_Varien_Action getAction()
- * @method bool                               getNoRender()
  * @method $this                              setAction(Mage_Core_Controller_Varien_Action $value)
  */
 class Mage_Core_Controller_Varien_Front extends Varien_Object
@@ -407,5 +404,19 @@ class Mage_Core_Controller_Varien_Front extends Varien_Object
         }
 
         return in_array($pathPrefix, $adminFrontNames);
+    }
+    /**
+     * @return Mage_Core_Controller_Varien_Action|null
+     */
+    public function getAction()
+    {
+        return $this->getDataByKey('action');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getNoRender()
+    {
+        return $this->getDataByKey('no_render');
     }
 }

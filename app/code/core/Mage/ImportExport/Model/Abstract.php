@@ -6,15 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_ImportExport
  */
-
 /**
  * Operation abstract class
  *
  * @package    Mage_ImportExport
- *
- * @method string getOperationType()
- * @method string getRunAt()
- * @method int    getScheduledOperationId()
  */
 abstract class Mage_ImportExport_Model_Abstract extends Varien_Object
 {
@@ -119,5 +114,26 @@ abstract class Mage_ImportExport_Model_Abstract extends Varien_Object
     {
         $this->_debugMode = (bool) $mode;
         return $this;
+    }
+    /**
+     * @return string|null
+     */
+    public function getOperationType()
+    {
+        return $this->getDataByKey('operation_type');
+    }
+    /**
+     * @return string|null
+     */
+    public function getRunAt()
+    {
+        return $this->getDataByKey('run_at');
+    }
+    /**
+     * @return int|null
+     */
+    public function getScheduledOperationId()
+    {
+        return $this->getDataByKey('scheduled_operation_id');
     }
 }

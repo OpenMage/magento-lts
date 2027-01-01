@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Widget to display catalog link
  *
  * @package    Mage_Catalog
  *
- * @method int  getStoreId()
  * @method bool hasStoreId()
  */
 class Mage_Catalog_Block_Widget_Link extends Mage_Core_Block_Html_Link implements Mage_Widget_Block_Interface
@@ -125,5 +123,12 @@ class Mage_Catalog_Block_Widget_Link extends Mage_Core_Block_Html_Link implement
         }
 
         return '';
+    }
+    /**
+     * @return int|null
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

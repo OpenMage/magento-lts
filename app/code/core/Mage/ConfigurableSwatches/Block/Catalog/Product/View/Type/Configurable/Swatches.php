@@ -6,19 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_ConfigurableSwatches
  */
-
 /**
  * Class Mage_ConfigurableSwatches_Block_Catalog_Product_View_Type_Configurable_Swatches
  *
  * @package    Mage_ConfigurableSwatches
  *
- * @method Mage_Catalog_Model_Product_Type_Configurable_Attribute getAttributeObj()
- * @method string                                                 getJsonConfig()
- * @method Mage_Catalog_Model_Product                             getProduct()
- * @method int                                                    getSwatchInnerHeight()
- * @method int                                                    getSwatchInnerWidth()
- * @method int                                                    getSwatchOuterHeight()
- * @method int                                                    getSwatchOuterWidth()
  * @method $this                                                  setJsonConfig(string $value)
  * @method $this                                                  setSwatchInnerHeight(int $value)
  * @method $this                                                  setSwatchInnerWidth(int $value)
@@ -81,5 +73,54 @@ class Mage_ConfigurableSwatches_Block_Catalog_Product_View_Type_Configurable_Swa
 
             $this->_initDone = true;
         }
+    }
+    /**
+     * @return Mage_Catalog_Model_Product_Type_Configurable_Attribute|null
+     */
+    public function getAttributeObj()
+    {
+        return $this->getDataByKey('attribute_obj');
+    }
+    /**
+     * @return string|null
+     */
+    public function getJsonConfig()
+    {
+        return $this->getDataByKey('json_config');
+    }
+    /**
+     * @return Mage_Catalog_Model_Product|null
+     */
+    public function getProduct()
+    {
+        return $this->getDataByKey('product');
+    }
+    /**
+     * @return int|null
+     */
+    public function getSwatchInnerHeight()
+    {
+        return $this->getDataByKey('swatch_inner_height');
+    }
+    /**
+     * @return int|null
+     */
+    public function getSwatchInnerWidth()
+    {
+        return $this->getDataByKey('swatch_inner_width');
+    }
+    /**
+     * @return int|null
+     */
+    public function getSwatchOuterHeight()
+    {
+        return $this->getDataByKey('swatch_outer_height');
+    }
+    /**
+     * @return int|null
+     */
+    public function getSwatchOuterWidth()
+    {
+        return $this->getDataByKey('swatch_outer_width');
     }
 }

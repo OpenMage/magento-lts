@@ -6,15 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml sales order create search products block
  *
  * @package    Mage_Adminhtml
  *
  * @method Mage_Catalog_Model_Resource_Product_Collection getCollection()
- * @method bool                                           getIsCollapsed()
- * @method string                                         getJsFormObject()
  * @method $this                                          setIsCollapsed(bool $value)
  * @method $this                                          setJsFormObject(string $value)
  */
@@ -186,5 +183,19 @@ class Mage_Adminhtml_Block_Promo_Widget_Chooser_Sku extends Mage_Adminhtml_Block
     protected function _getSelectedProducts()
     {
         return $this->getRequest()->getPost('selected', []);
+    }
+    /**
+     * @return bool|null
+     */
+    public function getIsCollapsed()
+    {
+        return $this->getDataByKey('is_collapsed');
+    }
+    /**
+     * @return string|null
+     */
+    public function getJsFormObject()
+    {
+        return $this->getDataByKey('js_form_object');
     }
 }

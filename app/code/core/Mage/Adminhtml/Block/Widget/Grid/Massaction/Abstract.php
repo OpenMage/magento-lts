@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Grid widget massaction block
  *
  * @package    Mage_Adminhtml
  *
- * @method string getErrorText()
- * @method bool   getHideFormElement()
- * @method bool   getUseAjax()
  * @method $this  setErrorText(string $value)
  * @method $this  setFormFieldName(string $value)
  * @method $this  setHideFormElement(bool $value) Hide Form element to prevent IE errors
@@ -379,5 +375,26 @@ abstract class Mage_Adminhtml_Block_Widget_Grid_Massaction_Abstract extends Mage
     protected function isConfirmMassAction(string $itemId): bool
     {
         return in_array($itemId, static::$needsConfirm);
+    }
+    /**
+     * @return string|null
+     */
+    public function getErrorText()
+    {
+        return $this->getDataByKey('error_text');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getHideFormElement()
+    {
+        return $this->getDataByKey('hide_form_element');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getUseAjax()
+    {
+        return $this->getDataByKey('use_ajax');
     }
 }

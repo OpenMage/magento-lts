@@ -13,8 +13,6 @@ use Monolog\Level;
  * Order create model
  *
  * @package    Mage_Adminhtml
- *
- * @method int getSendConfirmation()
  */
 class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements Mage_Checkout_Model_Cart_Interface
 {
@@ -2406,5 +2404,12 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
 
         $this->getQuote()->setCustomer($customer);
         return $this;
+    }
+    /**
+     * @return int|null
+     */
+    public function getSendConfirmation()
+    {
+        return $this->getDataByKey('send_confirmation');
     }
 }

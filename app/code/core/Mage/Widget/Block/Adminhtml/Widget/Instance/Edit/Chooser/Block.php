@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Widget
  */
-
 /**
  * Widget Instance block reference chooser
  *
  * @package    Mage_Widget
  *
- * @method string getSelected()
  * @method $this  setArea(string $value)
  * @method $this  setPackage(string $value)
  * @method $this  setSelected(string $value)
@@ -247,5 +245,12 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Chooser_Block extends Mag
         }
 
         return in_array((string) $block->getAttribute('name'), $this->getAllowedBlocks());
+    }
+    /**
+     * @return string|null
+     */
+    public function getSelected()
+    {
+        return $this->getDataByKey('selected');
     }
 }

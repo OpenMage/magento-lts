@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog product option file type
  *
  * @package    Mage_Catalog
- *
- * @method null|array<string, mixed> getCustomOptionUrlParams()
  */
 class Mage_Catalog_Model_Product_Option_Type_File extends Mage_Catalog_Model_Product_Option_Type_Default
 {
@@ -1124,5 +1121,12 @@ class Mage_Catalog_Model_Product_Option_Type_File extends Mage_Catalog_Model_Pro
     protected function _bytesToMbytes($bytes)
     {
         return round($bytes / (1024 * 1024));
+    }
+    /**
+     * @return (null | array<string, mixed>)|null
+     */
+    public function getCustomOptionUrlParams()
+    {
+        return $this->getDataByKey('custom_option_url_params');
     }
 }

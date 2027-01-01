@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Email Template Mailer Model
  *
  * @package    Mage_Core
  *
- * @method Mage_Core_Model_Email_Queue getQueue()
  * @method $this                       setQueue(Mage_Core_Model_Abstract $value)
  */
 class Mage_Core_Model_Email_Template_Mailer extends Varien_Object
@@ -148,5 +146,12 @@ class Mage_Core_Model_Email_Template_Mailer extends Varien_Object
     public function getTemplateParams()
     {
         return $this->_getData('template_params');
+    }
+    /**
+     * @return Mage_Core_Model_Email_Queue|null
+     */
+    public function getQueue()
+    {
+        return $this->getDataByKey('queue');
     }
 }

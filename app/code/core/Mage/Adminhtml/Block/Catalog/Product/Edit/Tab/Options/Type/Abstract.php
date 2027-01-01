@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * customers defined options
  *
  * @package    Mage_Adminhtml
  *
- * @method bool  getCanEditPrice()
  * @method $this setCanEditPrice(bool $value)
  * @method $this setCanReadPrice(bool $value)
  */
@@ -51,5 +49,12 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Options_Type_Abstract extend
         }
 
         return $this->getChildHtml('option_price_type');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanEditPrice()
+    {
+        return $this->getDataByKey('can_edit_price');
     }
 }

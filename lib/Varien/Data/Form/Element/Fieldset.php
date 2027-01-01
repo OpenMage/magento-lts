@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Form fieldset
  *
  * @package    Varien_Data
- *
- * @method string getLegend()
  *
  * @property int $_sortDirection
  */
@@ -161,5 +158,12 @@ class Varien_Data_Form_Element_Fieldset extends Varien_Data_Form_Element_Abstrac
         }
 
         return $elements;
+    }
+    /**
+     * @return string|null
+     */
+    public function getLegend()
+    {
+        return $this->getDataByKey('legend');
     }
 }

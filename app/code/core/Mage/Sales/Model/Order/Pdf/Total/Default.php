@@ -6,20 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Sales Order Total PDF model
  *
  * @package    Mage_Sales
- *
- * @method string                 getAmountPrefix()
- * @method bool                   getDisplayZero()
- * @method int                    getFontSize()
- * @method Mage_Sales_Model_Order getOrder()
- * @method Varien_Object          getSource()
- * @method string                 getSourceField()
- * @method string                 getTitle()
- * @method string                 getTitleSourceField()
  */
 class Mage_Sales_Model_Order_Pdf_Total_Default extends Varien_Object
 {
@@ -188,5 +178,61 @@ class Mage_Sales_Model_Order_Pdf_Total_Default extends Varien_Object
     public function getTitleDescription()
     {
         return $this->getSource()->getDataUsingMethod($this->getTitleSourceField());
+    }
+    /**
+     * @return string|null
+     */
+    public function getAmountPrefix()
+    {
+        return $this->getDataByKey('amount_prefix');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getDisplayZero()
+    {
+        return $this->getDataByKey('display_zero');
+    }
+    /**
+     * @return int|null
+     */
+    public function getFontSize()
+    {
+        return $this->getDataByKey('font_size');
+    }
+    /**
+     * @return Mage_Sales_Model_Order|null
+     */
+    public function getOrder()
+    {
+        return $this->getDataByKey('order');
+    }
+    /**
+     * @return Varien_Object|null
+     */
+    public function getSource()
+    {
+        return $this->getDataByKey('source');
+    }
+    /**
+     * @return string|null
+     */
+    public function getSourceField()
+    {
+        return $this->getDataByKey('source_field');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTitleSourceField()
+    {
+        return $this->getDataByKey('title_source_field');
     }
 }

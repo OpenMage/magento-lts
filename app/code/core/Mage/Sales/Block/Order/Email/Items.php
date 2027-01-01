@@ -6,12 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Sales Order Email order items
  *
  * @package    Mage_Sales
- * @method Mage_Sales_Model_Order getOrder()
  */
 class Mage_Sales_Block_Order_Email_Items extends Mage_Sales_Block_Items_Abstract
 {
@@ -29,5 +27,12 @@ class Mage_Sales_Block_Order_Email_Items extends Mage_Sales_Block_Items_Abstract
         }
 
         return null;
+    }
+    /**
+     * @return Mage_Sales_Model_Order|null
+     */
+    public function getOrder()
+    {
+        return $this->getDataByKey('order');
     }
 }

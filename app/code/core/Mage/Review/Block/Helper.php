@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Review
  */
-
 /**
  * Review helper
  *
  * @package    Mage_Review
  *
- * @method Mage_Catalog_Model_Product getProduct()
  * @method $this                      setDisplayIfEmpty(bool $value)
  * @method $this                      setProduct(Mage_Catalog_Model_Product $value)
  */
@@ -89,5 +87,12 @@ class Mage_Review_Block_Helper extends Mage_Core_Block_Template
     public function addTemplate($type, $template)
     {
         $this->_availableTemplates[$type] = $template;
+    }
+    /**
+     * @return Mage_Catalog_Model_Product|null
+     */
+    public function getProduct()
+    {
+        return $this->getDataByKey('product');
     }
 }

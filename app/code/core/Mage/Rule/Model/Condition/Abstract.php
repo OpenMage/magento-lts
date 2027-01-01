@@ -6,26 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Rule
  */
-
 /**
  * Abstract Rule condition data model
  *
  * @package    Mage_Rule
  *
- * @method false|string             getAttribute()
- * @method array|string             getAttributeOption()
- * @method bool                     getExplicitApply()
- * @method false|string             getIsValueParsed()
- * @method false|string             getOperator()
- * @method array                    getOperatorByInputType()
- * @method array|string             getOperatorOption()
- * @method array                    getOperatorOptions()
- * @method string                   getPrefix()
- * @method Mage_Rule_Model_Abstract getRule()
- * @method false|string             getType()
- * @method string                   getValueAfterElementHtml()
- * @method string                   getValueElementChooserUrl()
- * @method array                    getValueOption()
  * @method bool                     hasValueOption()
  * @method bool                     hasValueParsed()
  * @method $this                    setAttribute(false|string $value)
@@ -867,5 +852,103 @@ abstract class Mage_Rule_Model_Condition_Abstract extends Varien_Object implemen
     public function getOperatorForValidate()
     {
         return $this->getOperator();
+    }
+    /**
+     * @return (false | string)|null
+     */
+    public function getAttribute()
+    {
+        return $this->getDataByKey('attribute');
+    }
+    /**
+     * @return (array | string)|null
+     */
+    public function getAttributeOption()
+    {
+        return $this->getDataByKey('attribute_option');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getExplicitApply()
+    {
+        return $this->getDataByKey('explicit_apply');
+    }
+    /**
+     * @return (false | string)|null
+     */
+    public function getIsValueParsed()
+    {
+        return $this->getDataByKey('is_value_parsed');
+    }
+    /**
+     * @return (false | string)|null
+     */
+    public function getOperator()
+    {
+        return $this->getDataByKey('operator');
+    }
+    /**
+     * @return array|null
+     */
+    public function getOperatorByInputType()
+    {
+        return $this->getDataByKey('operator_by_input_type');
+    }
+    /**
+     * @return (array | string)|null
+     */
+    public function getOperatorOption()
+    {
+        return $this->getDataByKey('operator_option');
+    }
+    /**
+     * @return array|null
+     */
+    public function getOperatorOptions()
+    {
+        return $this->getDataByKey('operator_options');
+    }
+    /**
+     * @return string|null
+     */
+    public function getPrefix()
+    {
+        return $this->getDataByKey('prefix');
+    }
+    /**
+     * @return Mage_Rule_Model_Abstract|null
+     */
+    public function getRule()
+    {
+        return $this->getDataByKey('rule');
+    }
+    /**
+     * @return (false | string)|null
+     */
+    public function getType()
+    {
+        return $this->getDataByKey('type');
+    }
+    /**
+     * @return string|null
+     */
+    public function getValueAfterElementHtml()
+    {
+        return $this->getDataByKey('value_after_element_html');
+    }
+    /**
+     * @return string|null
+     */
+    public function getValueElementChooserUrl()
+    {
+        return $this->getDataByKey('value_element_chooser_url');
+    }
+    /**
+     * @return array|null
+     */
+    public function getValueOption()
+    {
+        return $this->getDataByKey('value_option');
     }
 }

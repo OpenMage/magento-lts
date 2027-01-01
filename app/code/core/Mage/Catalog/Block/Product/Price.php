@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Product price block
  *
  * @package    Mage_Catalog
  *
- * @method string getRealPriceHtml()
  * @method bool   hasRealPriceHtml()
  * @method $this  setPriceElementIdPrefix(string $value)
  * @method $this  setRealPriceHtml(string $value)
@@ -241,5 +239,12 @@ class Mage_Catalog_Block_Product_Price extends Mage_Catalog_Block_Product_Abstra
         }
 
         return $helper->getAddUrl($product, $additional);
+    }
+    /**
+     * @return string|null
+     */
+    public function getRealPriceHtml()
+    {
+        return $this->getDataByKey('real_price_html');
     }
 }

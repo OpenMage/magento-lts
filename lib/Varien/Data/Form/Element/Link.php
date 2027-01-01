@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Varien Form element renderer to display link element
  *
  * @package    Varien_Data
- *
- * @method string getBeforeElementHtml()
  */
 class Varien_Data_Form_Element_Link extends Varien_Data_Form_Element_Abstract
 {
@@ -52,5 +49,12 @@ class Varien_Data_Form_Element_Link extends Varien_Data_Form_Element_Abstract
             'tabindex', 'title', 'xml:lang', 'onblur', 'onclick', 'ondblclick',
             'onfocus', 'onmousedown', 'onmousemove', 'onmouseout', 'onmouseover',
             'onmouseup', 'onkeydown', 'onkeypress', 'onkeyup'];
+    }
+    /**
+     * @return string|null
+     */
+    public function getBeforeElementHtml()
+    {
+        return $this->getDataByKey('before_element_html');
     }
 }

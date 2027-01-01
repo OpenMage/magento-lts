@@ -6,11 +6,9 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Cms
  */
-
 /**
  * Cms block content block
  *
- * @method int   getBlockId()
  * @method $this setBlockId(int $int)
  *
  * @package    Mage_Cms
@@ -79,5 +77,12 @@ class Mage_Cms_Block_Block extends Mage_Core_Block_Abstract
         }
 
         return parent::getCacheKeyInfo();
+    }
+    /**
+     * @return int|null
+     */
+    public function getBlockId()
+    {
+        return $this->getDataByKey('block_id');
     }
 }

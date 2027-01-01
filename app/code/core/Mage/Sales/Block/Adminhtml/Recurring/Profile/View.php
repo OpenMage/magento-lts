@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
-
 /**
  * Recurring profile view page
  *
  * @package    Mage_Sales
  *
- * @method string getDestElementId()
  * @method $this  setViewHtml(string $value)
  */
 class Mage_Sales_Block_Adminhtml_Recurring_Profile_View extends Mage_Adminhtml_Block_Widget_Container
@@ -93,5 +90,12 @@ class Mage_Sales_Block_Adminhtml_Recurring_Profile_View extends Mage_Adminhtml_B
         $this->_headerText = Mage::helper('sales')->__('Recurring Profile # %s', $profile->getReferenceId());
         $this->setViewHtml('<div id="' . $this->getDestElementId() . '"></div>');
         return parent::_beforeToHtml();
+    }
+    /**
+     * @return string|null
+     */
+    public function getDestElementId()
+    {
+        return $this->getDataByKey('dest_element_id');
     }
 }

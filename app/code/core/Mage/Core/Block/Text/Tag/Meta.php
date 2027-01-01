@@ -8,15 +8,9 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * @package    Mage_Core
  *
- * @method string getContentType()
- * @method string getDescription()
- * @method string getKeywords()
- * @method string getRobots()
- * @method string getTitle()
  * @method $this  setContentType(string $value)
  */
 class Mage_Core_Block_Text_Tag_Meta extends Mage_Core_Block_Text
@@ -39,5 +33,40 @@ class Mage_Core_Block_Text_Tag_Meta extends Mage_Core_Block_Text
         $this->addText('<meta name="robots" content="' . $this->getRobots() . '"/>' . "\n");
 
         return parent::_toHtml();
+    }
+    /**
+     * @return string|null
+     */
+    public function getContentType()
+    {
+        return $this->getDataByKey('content_type');
+    }
+    /**
+     * @return string|null
+     */
+    public function getDescription()
+    {
+        return $this->getDataByKey('description');
+    }
+    /**
+     * @return string|null
+     */
+    public function getKeywords()
+    {
+        return $this->getDataByKey('keywords');
+    }
+    /**
+     * @return string|null
+     */
+    public function getRobots()
+    {
+        return $this->getDataByKey('robots');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
     }
 }

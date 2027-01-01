@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Checkout
  */
-
 /**
  * Multishipping checkout model
  *
  * @package    Mage_Checkout
  *
- * @method bool  getCollectRatesFlag()
  * @method $this setCollectRatesFlag(bool $value)
  * @method $this setCustomerAddressId(int $getCustomerAddressId)
  * @method $this setProductOptions(array $getOrderOptions)
@@ -843,5 +841,12 @@ class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Ab
     {
         $idsAssoc = Mage::getSingleton('core/session')->getOrderIds();
         return $asAssoc ? $idsAssoc : array_keys($idsAssoc);
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCollectRatesFlag()
+    {
+        return $this->getDataByKey('collect_rates_flag');
     }
 }

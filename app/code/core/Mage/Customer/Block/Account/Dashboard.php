@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Customer
  */
-
 /**
  * Customer dashboard block
  *
  * @package    Mage_Customer
  *
- * @method string getRefererUrl()
  * @method $this  setRefererUrl(string $value)
  */
 class Mage_Customer_Block_Account_Dashboard extends Mage_Core_Block_Template
@@ -141,5 +139,12 @@ class Mage_Customer_Block_Account_Dashboard extends Mage_Core_Block_Template
         }
 
         return $this->getUrl('customer/account/');
+    }
+    /**
+     * @return string|null
+     */
+    public function getRefererUrl()
+    {
+        return $this->getDataByKey('referer_url');
     }
 }

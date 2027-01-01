@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Rule
  */
-
 /**
  * Class Mage_Rule_Model_Action_Collection
  *
  * @package    Mage_Rule
  *
- * @method array                    getActions()
- * @method Mage_Rule_Model_Abstract getRule()
  * @method $this                    setActions(array $value)
  * @method $this                    setType(string $value)
  */
@@ -172,5 +169,19 @@ class Mage_Rule_Model_Action_Collection extends Mage_Rule_Model_Action_Abstract
         }
 
         return $this;
+    }
+    /**
+     * @return array|null
+     */
+    public function getActions()
+    {
+        return $this->getDataByKey('actions');
+    }
+    /**
+     * @return Mage_Rule_Model_Abstract|null
+     */
+    public function getRule()
+    {
+        return $this->getDataByKey('rule');
     }
 }

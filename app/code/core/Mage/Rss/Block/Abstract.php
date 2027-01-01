@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Rss
  */
-
 /**
  * Class Mage_Rss_Block_Abstract
  *
  * @package    Mage_Rss
- *
- * @method int getStoreId()
  */
 class Mage_Rss_Block_Abstract extends Mage_Core_Block_Template
 {
@@ -46,5 +43,12 @@ class Mage_Rss_Block_Abstract extends Mage_Core_Block_Template
         }
 
         return $custGroupID;
+    }
+    /**
+     * @return int|null
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

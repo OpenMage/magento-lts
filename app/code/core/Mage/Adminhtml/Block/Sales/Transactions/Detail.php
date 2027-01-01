@@ -14,14 +14,6 @@ use Carbon\Carbon;
  *
  * @package    Mage_Adminhtml
  *
- * @method string getCreatedAtHtml()
- * @method string getIsClosedHtml()
- * @method string getOrderIdUrlHtml()
- * @method string getOrderIncrementIdHtml()
- * @method string getParentTxnIdHtml()
- * @method string getParentTxnIdUrlHtml()
- * @method string getTxnIdHtml()
- * @method string getTxnTypeHtml()
  * @method $this  setCreatedAtHtml(string $value)
  * @method $this  setIsClosedHtml(string $value)
  * @method $this  setOrderIdUrlHtml(string $value)
@@ -123,5 +115,61 @@ class Mage_Adminhtml_Block_Sales_Transactions_Detail extends Mage_Adminhtml_Bloc
         $this->setCreatedAtHtml($this->escapeHtml($createdAt));
 
         return parent::_toHtml();
+    }
+    /**
+     * @return string|null
+     */
+    public function getCreatedAtHtml()
+    {
+        return $this->getDataByKey('created_at_html');
+    }
+    /**
+     * @return string|null
+     */
+    public function getIsClosedHtml()
+    {
+        return $this->getDataByKey('is_closed_html');
+    }
+    /**
+     * @return string|null
+     */
+    public function getOrderIdUrlHtml()
+    {
+        return $this->getDataByKey('order_id_url_html');
+    }
+    /**
+     * @return string|null
+     */
+    public function getOrderIncrementIdHtml()
+    {
+        return $this->getDataByKey('order_increment_id_html');
+    }
+    /**
+     * @return string|null
+     */
+    public function getParentTxnIdHtml()
+    {
+        return $this->getDataByKey('parent_txn_id_html');
+    }
+    /**
+     * @return string|null
+     */
+    public function getParentTxnIdUrlHtml()
+    {
+        return $this->getDataByKey('parent_txn_id_url_html');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTxnIdHtml()
+    {
+        return $this->getDataByKey('txn_id_html');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTxnTypeHtml()
+    {
+        return $this->getDataByKey('txn_type_html');
     }
 }

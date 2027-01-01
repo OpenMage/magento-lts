@@ -14,7 +14,6 @@ use Carbon\Carbon;
  *
  * @package    Varien_Event
  *
- * @method string getCronExpr()
  * @method bool   hasNow()
  * @method $this  setNow(int $time)
  */
@@ -149,5 +148,12 @@ class Varien_Event_Observer_Cron extends Varien_Event_Observer
         }
 
         return false;
+    }
+    /**
+     * @return string|null
+     */
+    public function getCronExpr()
+    {
+        return $this->getDataByKey('cron_expr');
     }
 }

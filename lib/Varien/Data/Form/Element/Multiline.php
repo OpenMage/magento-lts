@@ -6,11 +6,9 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Form multiline text elements
  *
- * @method int   getLineCount()
  * @method $this setLineCount(int $value)
  */
 class Varien_Data_Form_Element_Multiline extends Varien_Data_Form_Element_Abstract
@@ -108,5 +106,12 @@ class Varien_Data_Form_Element_Multiline extends Varien_Data_Form_Element_Abstra
         }
 
         return $html;
+    }
+    /**
+     * @return int|null
+     */
+    public function getLineCount()
+    {
+        return $this->getDataByKey('line_count');
     }
 }

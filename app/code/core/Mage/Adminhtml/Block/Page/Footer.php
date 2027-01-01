@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml footer block
  *
  * @package    Mage_Adminhtml
  *
- * @method bool  getShowProfiler()
  * @method $this setShowProfiler(bool $value)
  */
 class Mage_Adminhtml_Block_Page_Footer extends Mage_Adminhtml_Block_Template
@@ -105,5 +103,12 @@ class Mage_Adminhtml_Block_Page_Footer extends Mage_Adminhtml_Block_Template
     public function getOpenMageProjectUrl(): string
     {
         return (string) $this->_getData('openmage_project_url');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getShowProfiler()
+    {
+        return $this->getDataByKey('show_profiler');
     }
 }

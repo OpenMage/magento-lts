@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Store switcher block
  *
  * @package    Mage_Core
  *
- * @method array getLanguages()
- * @method array getStores()
  * @method $this setLanguages(array $value)
  * @method $this setStores(array $value)
  */
@@ -132,5 +129,19 @@ class Mage_Core_Block_Store_Switcher extends Mage_Core_Block_Template
     public function getCurrentStoreCode()
     {
         return Mage::app()->getStore()->getCode();
+    }
+    /**
+     * @return array|null
+     */
+    public function getLanguages()
+    {
+        return $this->getDataByKey('languages');
+    }
+    /**
+     * @return array|null
+     */
+    public function getStores()
+    {
+        return $this->getDataByKey('stores');
     }
 }

@@ -6,16 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Manage currency block
  *
  * @package    Mage_Adminhtml
  *
- * @method array getAllowedCurrencies()
- * @method array getDefaultCurrencies()
- * @method array getNewRates()
- * @method array getOldRates()
  * @method $this setAllowedCurrencies(array $value)
  * @method $this setDefaultCurrencies(array $value)
  * @method $this setNewRates(array $value)
@@ -90,5 +85,33 @@ class Mage_Adminhtml_Block_System_Currency_Rate_Matrix extends Mage_Adminhtml_Bl
         }
 
         return $array;
+    }
+    /**
+     * @return array|null
+     */
+    public function getAllowedCurrencies()
+    {
+        return $this->getDataByKey('allowed_currencies');
+    }
+    /**
+     * @return array|null
+     */
+    public function getDefaultCurrencies()
+    {
+        return $this->getDataByKey('default_currencies');
+    }
+    /**
+     * @return array|null
+     */
+    public function getNewRates()
+    {
+        return $this->getDataByKey('new_rates');
+    }
+    /**
+     * @return array|null
+     */
+    public function getOldRates()
+    {
+        return $this->getDataByKey('old_rates');
     }
 }

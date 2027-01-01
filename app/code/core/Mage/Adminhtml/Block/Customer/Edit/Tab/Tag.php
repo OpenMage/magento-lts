@@ -6,14 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Customer's tags grid
  *
  * @package    Mage_Adminhtml
  *
  * @method Mage_Tag_Model_Resource_Customer_Collection getCollection()
- * @method int|Mage_Customer_Model_Customer            getCustomerId()
  * @method $this                                       setCustomerId(int $value)
  */
 class Mage_Adminhtml_Block_Customer_Edit_Tab_Tag extends Mage_Adminhtml_Block_Widget_Grid
@@ -123,5 +121,12 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_Tag extends Mage_Adminhtml_Block_Wi
             '_current' => true,
             'id'       => $this->getCustomerId(),
         ]);
+    }
+    /**
+     * @return (int | Mage_Customer_Model_Customer)|null
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
     }
 }

@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Page
  */
-
 /**
  * A generic wrapper block that renders its children and supports a few parameters of the wrapper HTML-element
  *
  * @package    Mage_Page
  *
- * @method string getElementClass()
- * @method string getElementId()
- * @method string getOtherParams()
  * @method bool   hasElementClass()
  * @method bool   hasElementId()
  * @method bool   hasMayBeInvisible()
@@ -98,5 +94,26 @@ class Mage_Page_Block_Html_Wrapper extends Mage_Core_Block_Abstract
         }
 
         return true;
+    }
+    /**
+     * @return string|null
+     */
+    public function getElementClass()
+    {
+        return $this->getDataByKey('element_class');
+    }
+    /**
+     * @return string|null
+     */
+    public function getElementId()
+    {
+        return $this->getDataByKey('element_id');
+    }
+    /**
+     * @return string|null
+     */
+    public function getOtherParams()
+    {
+        return $this->getDataByKey('other_params');
     }
 }

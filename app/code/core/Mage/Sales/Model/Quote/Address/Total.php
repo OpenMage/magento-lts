@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Class Mage_Sales_Model_Quote_Address_Total
  *
  * @package    Mage_Sales
  *
- * @method Mage_Sales_Model_Quote_Address getAddress()
- * @method string                         getCode()
  * @method $this                          setAddress(Mage_Sales_Model_Quote_Address $value)
  * @method $this                          setTitle(string $value)
  */
@@ -34,5 +31,19 @@ class Mage_Sales_Model_Quote_Address_Total extends Varien_Object
         }
 
         return $this;
+    }
+    /**
+     * @return Mage_Sales_Model_Quote_Address|null
+     */
+    public function getAddress()
+    {
+        return $this->getDataByKey('address');
+    }
+    /**
+     * @return string|null
+     */
+    public function getCode()
+    {
+        return $this->getDataByKey('code');
     }
 }

@@ -6,14 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Simple product data view
  *
  * @package    Mage_Catalog
- *
- * @method string getGalleryFilterHelper()
- * @method string getGalleryFilterMethod()
  */
 class Mage_Catalog_Block_Product_View_Media extends Mage_Catalog_Block_Product_View_Abstract
 {
@@ -101,5 +97,19 @@ class Mage_Catalog_Block_Product_View_Media extends Mage_Catalog_Block_Product_V
     public function disableGallery()
     {
         $this->_isGalleryDisabled = true;
+    }
+    /**
+     * @return string|null
+     */
+    public function getGalleryFilterHelper()
+    {
+        return $this->getDataByKey('gallery_filter_helper');
+    }
+    /**
+     * @return string|null
+     */
+    public function getGalleryFilterMethod()
+    {
+        return $this->getDataByKey('gallery_filter_method');
     }
 }

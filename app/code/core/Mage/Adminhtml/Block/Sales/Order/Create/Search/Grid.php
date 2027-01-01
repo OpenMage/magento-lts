@@ -6,14 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml sales order create search products block
  *
  * @package    Mage_Adminhtml
  *
  * @method Mage_Catalog_Model_Resource_Product_Collection getCollection()
- * @method bool                                           getIsCollapsed()
  * @method $this                                          setIsCollapsed(bool $value)
  */
 class Mage_Adminhtml_Block_Sales_Order_Create_Search_Grid extends Mage_Adminhtml_Block_Widget_Grid
@@ -207,5 +205,12 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Search_Grid extends Mage_Adminhtml
     {
         $this->getCollection()->addOptionsToResult();
         return parent::_afterLoadCollection();
+    }
+    /**
+     * @return bool|null
+     */
+    public function getIsCollapsed()
+    {
+        return $this->getDataByKey('is_collapsed');
     }
 }

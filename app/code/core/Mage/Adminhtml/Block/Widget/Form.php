@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Admin form widget
  *
  * @package    Mage_Adminhtml
  *
- * @method array getFormData()
  * @method $this setFormData(array $value)
  */
 class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
@@ -271,5 +269,12 @@ class Mage_Adminhtml_Block_Widget_Form extends Mage_Adminhtml_Block_Widget
         /** @var Mage_Adminhtml_Block_Store_Switcher_Form_Renderer_Fieldset_Element $renderer */
         $renderer = $this->getLayout()->createBlock('adminhtml/store_switcher_form_renderer_fieldset_element');
         return $renderer;
+    }
+    /**
+     * @return array|null
+     */
+    public function getFormData()
+    {
+        return $this->getDataByKey('form_data');
     }
 }

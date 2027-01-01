@@ -6,14 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Captcha
  */
-
 /**
  * Captcha block
  *
  * @package    Mage_Captcha
- *
- * @method string getFormId()
- * @method bool   getIsAjax()
  */
 class Mage_Captcha_Block_Captcha_Zend extends Mage_Core_Block_Template
 {
@@ -84,5 +80,19 @@ class Mage_Captcha_Block_Captcha_Zend extends Mage_Core_Block_Template
     public function getCaptchaModel()
     {
         return Mage::helper('captcha')->getCaptcha($this->getFormId());
+    }
+    /**
+     * @return string|null
+     */
+    public function getFormId()
+    {
+        return $this->getDataByKey('form_id');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getIsAjax()
+    {
+        return $this->getDataByKey('is_ajax');
     }
 }

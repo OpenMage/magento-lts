@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Page
  */
-
 /**
  * Customer Redirect Page
  *
  * @package    Mage_Page
- *
- * @method string getMethod()
  */
 class Mage_Page_Block_Redirect extends Mage_Core_Block_Template
 {
@@ -140,5 +137,12 @@ class Mage_Page_Block_Redirect extends Mage_Core_Block_Template
         }
 
         return $this->_formFields;
+    }
+    /**
+     * @return string|null
+     */
+    public function getMethod()
+    {
+        return $this->getDataByKey('method');
     }
 }

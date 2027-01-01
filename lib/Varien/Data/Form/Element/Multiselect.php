@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Form select element
  *
  * @package    Varien_Data
  *
- * @method bool   getCanBeEmpty()
- * @method string getDeselectAll()
- * @method string getSelectAll()
  * @method $this  setSize(int $value)
  */
 class Varien_Data_Form_Element_Multiselect extends Varien_Data_Form_Element_Abstract
@@ -164,5 +160,26 @@ class Varien_Data_Form_Element_Multiselect extends Varien_Data_Form_Element_Abst
         }
 
         return $html . ('>' . $this->_escape($option['label']) . '</option>' . "\n");
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanBeEmpty()
+    {
+        return $this->getDataByKey('can_be_empty');
+    }
+    /**
+     * @return string|null
+     */
+    public function getDeselectAll()
+    {
+        return $this->getDataByKey('deselect_all');
+    }
+    /**
+     * @return string|null
+     */
+    public function getSelectAll()
+    {
+        return $this->getDataByKey('select_all');
     }
 }

@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Bundle
  */
-
 /**
  * Bundle selection product block
  *
  * @package    Mage_Bundle
  *
- * @method bool   getFirstShow()
- * @method string getIndex()
  * @method $this  setFirstShow(bool $value)
  * @method $this  setIndex(string $value)
  */
@@ -85,5 +82,19 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Bundle_Option_Search 
     public function getHeaderCssClass()
     {
         return 'head-catalog-product';
+    }
+    /**
+     * @return bool|null
+     */
+    public function getFirstShow()
+    {
+        return $this->getDataByKey('first_show');
+    }
+    /**
+     * @return string|null
+     */
+    public function getIndex()
+    {
+        return $this->getDataByKey('index');
     }
 }

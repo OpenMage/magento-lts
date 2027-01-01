@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Base Content Block class
  *
@@ -15,7 +14,6 @@
  *
  * @package    Mage_Core
  *
- * @method string getPosition()
  * @method bool   hasWrapperMustBeVisible()
  * @method $this  setAdditionalHtml(string $value)
  * @method $this  setBlockParams(array $value)
@@ -1629,5 +1627,12 @@ abstract class Mage_Core_Block_Abstract extends Varien_Object
         $moduleName ??= $this->getModuleName();
 
         return Mage::helper($helperAlias)->isModuleOutputEnabled($moduleName);
+    }
+    /**
+     * @return string|null
+     */
+    public function getPosition()
+    {
+        return $this->getDataByKey('position');
     }
 }

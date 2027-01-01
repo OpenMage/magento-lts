@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Data form
  *
  * @package    Varien_Data
  *
- * @method string getFieldNameSuffix()
- * @method string getHtmlIdPrefix()
- * @method string getHtmlIdSuffix()
  * @method $this  setDataObject(Mage_Core_Model_Abstract $value)
  * @method $this  setFieldNameSuffix(string $value)
  * @method $this  setHtmlIdPrefix(string $value)
@@ -315,5 +311,26 @@ class Varien_Data_Form extends Varien_Data_Form_Abstract
     public function getHtml()
     {
         return $this->toHtml();
+    }
+    /**
+     * @return string|null
+     */
+    public function getFieldNameSuffix()
+    {
+        return $this->getDataByKey('field_name_suffix');
+    }
+    /**
+     * @return string|null
+     */
+    public function getHtmlIdPrefix()
+    {
+        return $this->getDataByKey('html_id_prefix');
+    }
+    /**
+     * @return string|null
+     */
+    public function getHtmlIdSuffix()
+    {
+        return $this->getDataByKey('html_id_suffix');
     }
 }

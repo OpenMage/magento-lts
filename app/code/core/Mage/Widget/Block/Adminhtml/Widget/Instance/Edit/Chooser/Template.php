@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Widget
  */
-
 /**
  * Widget Instance template chooser
  *
  * @package    Mage_Widget
  *
- * @method string getSelected()
- * @method array  getWidgetTemplates()
  * @method $this  setSelected(string $value)
  * @method $this  setWidgetTemplates(array $value)
  */
@@ -42,5 +39,19 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Chooser_Template extends 
         }
 
         return parent::_toHtml() . $html;
+    }
+    /**
+     * @return string|null
+     */
+    public function getSelected()
+    {
+        return $this->getDataByKey('selected');
+    }
+    /**
+     * @return array|null
+     */
+    public function getWidgetTemplates()
+    {
+        return $this->getDataByKey('widget_templates');
     }
 }

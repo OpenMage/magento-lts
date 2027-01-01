@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * List of customers tagged a product
  *
  * @package    Mage_Adminhtml
- *
- * @method int getProductId()
  */
 class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Tag_Customer extends Mage_Adminhtml_Block_Widget_Grid
 {
@@ -98,5 +95,12 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Tag_Customer extends Mage_Ad
             'id'       => $this->getProductId(),
             'product_id' => $this->getProductId(),
         ]);
+    }
+    /**
+     * @return int|null
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
     }
 }

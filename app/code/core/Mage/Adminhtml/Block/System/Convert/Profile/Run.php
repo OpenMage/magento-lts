@@ -6,17 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Convert profiles run block
  *
  * @package    Mage_Adminhtml
  *
- * @method array getBatchConfig()
- * @method int   getBatchItemsCount()
- * @method bool  getBatchModelHasAdapter()
- * @method array getImportData()
- * @method bool  getShowFinished()
  * @method $this setBatchConfig(array $value)
  * @method $this setBatchItemsCount(int $value)
  * @method $this setBatchModelHasAdapter(bool $value)
@@ -224,5 +218,40 @@ class Mage_Adminhtml_Block_System_Convert_Profile_Run extends Mage_Adminhtml_Blo
         ]);
 
         return $purifier->purify($message);
+    }
+    /**
+     * @return array|null
+     */
+    public function getBatchConfig()
+    {
+        return $this->getDataByKey('batch_config');
+    }
+    /**
+     * @return int|null
+     */
+    public function getBatchItemsCount()
+    {
+        return $this->getDataByKey('batch_items_count');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getBatchModelHasAdapter()
+    {
+        return $this->getDataByKey('batch_model_has_adapter');
+    }
+    /**
+     * @return array|null
+     */
+    public function getImportData()
+    {
+        return $this->getDataByKey('import_data');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getShowFinished()
+    {
+        return $this->getDataByKey('show_finished');
     }
 }

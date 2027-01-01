@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Page
  */
-
 /**
  * Html page block
  *
  * @package    Mage_Page
  *
- * @method bool   getIsHandle()
- * @method string getLayoutCode()
  * @method $this  setBodyClass(string $value)
  */
 class Mage_Page_Block_Html extends Mage_Core_Block_Template
@@ -193,5 +190,19 @@ class Mage_Page_Block_Html extends Mage_Core_Block_Template
     protected function _afterToHtml($html)
     {
         return $this->_afterCacheUrl($html);
+    }
+    /**
+     * @return bool|null
+     */
+    public function getIsHandle()
+    {
+        return $this->getDataByKey('is_handle');
+    }
+    /**
+     * @return string|null
+     */
+    public function getLayoutCode()
+    {
+        return $this->getDataByKey('layout_code');
     }
 }

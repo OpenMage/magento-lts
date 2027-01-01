@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog layer filter abstract
  *
  * @package    Mage_Catalog
- *
- * @method string getAttributeModel()
  */
 abstract class Mage_Catalog_Block_Layer_Filter_Abstract extends Mage_Core_Block_Template
 {
@@ -136,5 +133,12 @@ abstract class Mage_Catalog_Block_Layer_Filter_Abstract extends Mage_Core_Block_
     public function getHtml()
     {
         return parent::_toHtml();
+    }
+    /**
+     * @return string|null
+     */
+    public function getAttributeModel()
+    {
+        return $this->getDataByKey('attribute_model');
     }
 }

@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Widget
  */
-
 /**
  * Widget Instance layouts chooser
  *
  * @package    Mage_Widget
  *
- * @method string getSelectName()
  * @method $this  setArea(string $value)
  * @method $this  setPackage(string $value)
  * @method $this  setSelectName(string $value)
@@ -173,5 +171,12 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Chooser_Layout extends Ma
     {
         $wildCard = '/(' . implode(')|(', $this->getLayoutHandlePatterns()) . ')/';
         return !preg_match($wildCard, $layoutHandle);
+    }
+    /**
+     * @return string|null
+     */
+    public function getSelectName()
+    {
+        return $this->getDataByKey('select_name');
     }
 }

@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Widget
  */
-
 /**
  * Widget Instance page groups (predefined layouts group) to display on
  *
  * @package    Mage_Widget
  *
- * @method Mage_Widget_Model_Widget_Instance getWidgetInstance()
  * @method $this                             setWidgetInstance(Mage_Widget_Model_Widget_Instance $value)
  */
 class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout extends Mage_Adminhtml_Block_Template implements Varien_Data_Form_Element_Renderer_Interface
@@ -301,5 +299,12 @@ class Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout extends M
         }
 
         return $pageGroups;
+    }
+    /**
+     * @return Mage_Widget_Model_Widget_Instance|null
+     */
+    public function getWidgetInstance()
+    {
+        return $this->getDataByKey('widget_instance');
     }
 }

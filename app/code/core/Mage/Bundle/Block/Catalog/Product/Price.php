@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Bundle
  */
-
 /**
  * Bundle product price block
  *
  * @package    Mage_Bundle
  *
- * @method string getMAPTemplate()
  * @method $this  setWithoutPrice(bool $value)
  * @method $this  unsWithoutPrice()
  */
@@ -91,5 +89,12 @@ class Mage_Bundle_Block_Catalog_Product_Price extends Mage_Catalog_Block_Product
         }
 
         return parent::_toHtml();
+    }
+    /**
+     * @return string|null
+     */
+    public function getMAPTemplate()
+    {
+        return $this->getDataByKey('m_a_p_template');
     }
 }

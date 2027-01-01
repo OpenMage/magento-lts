@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Api2
  */
-
 /**
  * Block tabs for role edit page
  *
  * @package    Mage_Api2
  *
- * @method Mage_Api2_Model_Acl_Global_Role getRole()
  * @method $this                           setRole(Mage_Api2_Model_Acl_Global_Role $role)
  */
 class Mage_Api2_Block_Adminhtml_Roles_Tabs extends Mage_Adminhtml_Block_Widget_Tabs
@@ -41,5 +39,12 @@ class Mage_Api2_Block_Adminhtml_Roles_Tabs extends Mage_Adminhtml_Block_Widget_T
         }
 
         return parent::_beforeToHtml();
+    }
+    /**
+     * @return Mage_Api2_Model_Acl_Global_Role|null
+     */
+    public function getRole()
+    {
+        return $this->getDataByKey('role');
     }
 }

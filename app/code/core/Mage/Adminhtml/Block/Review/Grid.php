@@ -14,9 +14,6 @@ use Mage_Adminhtml_Block_Widget_Grid_Massaction_Abstract as MassAction;
  *
  * @package    Mage_Adminhtml
  *
- * @method int   getCustomerId()
- * @method bool  getMassactionIdFieldOnlyIndexValue()
- * @method int   getProductId()
  * @method $this setCustomerId(int $value)
  * @method $this setMassactionIdFieldOnlyIndexValue(bool $value)
  * @method $this setProductId(int $value)
@@ -282,5 +279,26 @@ class Mage_Adminhtml_Block_Review_Grid extends Mage_Adminhtml_Block_Widget_Grid
         }
 
         return $this->getCurrentUrl();
+    }
+    /**
+     * @return int|null
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getMassactionIdFieldOnlyIndexValue()
+    {
+        return $this->getDataByKey('massaction_id_field_only_index_value');
+    }
+    /**
+     * @return int|null
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
     }
 }

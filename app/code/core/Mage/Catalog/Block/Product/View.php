@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Product View block
  *
  * @package    Mage_Catalog
  *
- * @method string getCustomAddToCartPostUrl()
- * @method string getCustomAddToCartUrl()
- * @method int    getProductId()
  * @method bool   hasCustomAddToCartPostUrl()
  * @method bool   hasCustomAddToCartUrl()
  * @method $this  setCustomAddToCartUrl(string $value)
@@ -254,5 +250,26 @@ class Mage_Catalog_Block_Product_View extends Mage_Catalog_Block_Product_Abstrac
         }
 
         return $helper->getAddUrl($product, $additional);
+    }
+    /**
+     * @return string|null
+     */
+    public function getCustomAddToCartPostUrl()
+    {
+        return $this->getDataByKey('custom_add_to_cart_post_url');
+    }
+    /**
+     * @return string|null
+     */
+    public function getCustomAddToCartUrl()
+    {
+        return $this->getDataByKey('custom_add_to_cart_url');
+    }
+    /**
+     * @return int|null
+     */
+    public function getProductId()
+    {
+        return $this->getDataByKey('product_id');
     }
 }

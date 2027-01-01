@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
-
 /**
  * Adminhtml grid container block
  *
  * @package    Mage_Adminhtml
  *
- * @method string getBackUrl()
  * @method $this  setBackUrl(string $value)
  */
 class Mage_Adminhtml_Block_Widget_Grid_Container extends Mage_Adminhtml_Block_Widget_Container
@@ -121,5 +118,12 @@ class Mage_Adminhtml_Block_Widget_Grid_Container extends Mage_Adminhtml_Block_Wi
     public function getHeaderWidth()
     {
         return 'width:50%;';
+    }
+    /**
+     * @return string|null
+     */
+    public function getBackUrl()
+    {
+        return $this->getDataByKey('back_url');
     }
 }

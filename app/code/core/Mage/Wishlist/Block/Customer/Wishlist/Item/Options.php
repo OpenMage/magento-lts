@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Wishlist
  */
-
 /**
  * Wishlist block customer items
  *
  * @package    Mage_Wishlist
  *
- * @method Mage_Wishlist_Model_Item getItem()
  * @method $this                    setOptionList(array $value)
  */
 class Mage_Wishlist_Block_Customer_Wishlist_Item_Options extends Mage_Wishlist_Block_Abstract
@@ -115,5 +113,12 @@ class Mage_Wishlist_Block_Customer_Wishlist_Item_Options extends Mage_Wishlist_B
         $this->setOptionList($this->getConfiguredOptions());
 
         return parent::_toHtml();
+    }
+    /**
+     * @return Mage_Wishlist_Model_Item|null
+     */
+    public function getItem()
+    {
+        return $this->getDataByKey('item');
     }
 }

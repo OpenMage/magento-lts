@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Search Customer Model
  *
  * @package    Mage_Adminhtml
  *
- * @method string getQuery()
  * @method bool   hasLimit()
  * @method bool   hasQuery()
  * @method bool   hasStart()
@@ -58,5 +56,12 @@ class Mage_Adminhtml_Model_Search_Customer extends Varien_Object
         $this->setResults($arr);
 
         return $this;
+    }
+    /**
+     * @return string|null
+     */
+    public function getQuery()
+    {
+        return $this->getDataByKey('query');
     }
 }

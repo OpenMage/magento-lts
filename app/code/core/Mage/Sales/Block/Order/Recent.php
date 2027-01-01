@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Sales order history block
  *
  * @package    Mage_Sales
  *
- * @method Mage_Sales_Model_Resource_Order_Collection getOrders()
  * @method $this                                      setOrders(Mage_Sales_Model_Resource_Order_Collection $orders)
  */
 class Mage_Sales_Block_Order_Recent extends Mage_Core_Block_Template
@@ -102,5 +100,12 @@ class Mage_Sales_Block_Order_Recent extends Mage_Core_Block_Template
             'order_id' => $order->getId(),
             Mage_Core_Model_Url::FORM_KEY => $this->getFormKey(),
         ]);
+    }
+    /**
+     * @return Mage_Sales_Model_Resource_Order_Collection|null
+     */
+    public function getOrders()
+    {
+        return $this->getDataByKey('orders');
     }
 }

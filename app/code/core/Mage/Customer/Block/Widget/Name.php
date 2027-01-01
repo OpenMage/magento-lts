@@ -6,14 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Customer
  */
-
 /**
  * Class Mage_Customer_Block_Widget_Name
  *
  * @package    Mage_Customer
- *
- * @method bool getForceUseCustomerAttributes()
- * @method bool getForceUseCustomerRequiredAttributes()
  */
 class Mage_Customer_Block_Widget_Name extends Mage_Customer_Block_Widget_Abstract
 {
@@ -196,5 +192,19 @@ class Mage_Customer_Block_Widget_Name extends Mage_Customer_Block_Widget_Abstrac
     {
         $attribute = $this->_getAttribute($attributeCode);
         return $attribute ? $this->__($attribute->getStoreLabel()) : '';
+    }
+    /**
+     * @return bool|null
+     */
+    public function getForceUseCustomerAttributes()
+    {
+        return $this->getDataByKey('force_use_customer_attributes');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getForceUseCustomerRequiredAttributes()
+    {
+        return $this->getDataByKey('force_use_customer_required_attributes');
     }
 }

@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Store switcher block
  *
  * @package    Mage_Adminhtml
  *
- * @method string getDefaultStoreName()
- * @method bool   getUseAjax()
- * @method bool   getUseConfirm()
  * @method $this  setDefaultStoreName(string $value)
  * @method $this  setSwitchUrl(string $value)
  * @method $this  setUseAjax(bool $value)
@@ -240,5 +236,26 @@ class Mage_Adminhtml_Block_Store_Switcher extends Mage_Adminhtml_Block_Template
         }
 
         return $this->_hasDefaultOption;
+    }
+    /**
+     * @return string|null
+     */
+    public function getDefaultStoreName()
+    {
+        return $this->getDataByKey('default_store_name');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getUseAjax()
+    {
+        return $this->getDataByKey('use_ajax');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getUseConfirm()
+    {
+        return $this->getDataByKey('use_confirm');
     }
 }

@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Reports
  */
-
 /**
  * Reports Recently Viewed Products Block
  *
  * @package    Mage_Reports
  *
- * @method Mage_Reports_Model_Resource_Product_Index_Collection_Abstract getRecentlyViewedProducts()
  * @method $this                                                         setRecentlyViewedProducts(Mage_Reports_Model_Resource_Product_Index_Collection_Abstract $value)
  */
 class Mage_Reports_Block_Product_Viewed extends Mage_Reports_Block_Product_Abstract
@@ -84,5 +82,12 @@ class Mage_Reports_Block_Product_Viewed extends Mage_Reports_Block_Product_Abstr
             parent::getCacheTags(),
             $this->getItemsTags($this->getItemsCollection()),
         );
+    }
+    /**
+     * @return Mage_Reports_Model_Resource_Product_Index_Collection_Abstract|null
+     */
+    public function getRecentlyViewedProducts()
+    {
+        return $this->getDataByKey('recently_viewed_products');
     }
 }

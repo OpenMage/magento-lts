@@ -6,16 +6,9 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Data tree node
  *
- * @method string getClass()
- * @method bool   getIsFirst()
- * @method bool   getIsLast()
- * @method int    getLevel()
- * @method string getOutermostClass()
- * @method string getPositionClass()
  * @method $this  setChildrenWrapClass(string $class)
  * @method $this  setOutermostClass(string $class)
  *
@@ -306,5 +299,47 @@ class Varien_Data_Tree_Node extends Varien_Object
     public function getName()
     {
         return $this->_getData('name');
+    }
+    /**
+     * @return string|null
+     */
+    public function getClass()
+    {
+        return $this->getDataByKey('class');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getIsFirst()
+    {
+        return $this->getDataByKey('is_first');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getIsLast()
+    {
+        return $this->getDataByKey('is_last');
+    }
+    /**
+     * @return int|null
+     */
+    public function getLevel()
+    {
+        return $this->getDataByKey('level');
+    }
+    /**
+     * @return string|null
+     */
+    public function getOutermostClass()
+    {
+        return $this->getDataByKey('outermost_class');
+    }
+    /**
+     * @return string|null
+     */
+    public function getPositionClass()
+    {
+        return $this->getDataByKey('position_class');
     }
 }

@@ -6,20 +6,9 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * @package    Mage_Adminhtml
  *
- * @method string getCloseText()
- * @method string getCriticalText()
- * @method string getHeaderText()
- * @method string getMajorText()
- * @method string getMinorText()
- * @method string getNoticeMessageText()
- * @method string getNoticeMessageUrl()
- * @method string getNoticeSeverity()
- * @method string getNoticeText()
- * @method string getReadDetailsText()
  * @method $this  setCloseText(string $value)
  * @method $this  setCriticalText(string $value)
  * @method $this  setHeaderText(string $value)
@@ -186,5 +175,75 @@ class Mage_Adminhtml_Block_Notification_Window extends Mage_Adminhtml_Block_Noti
         }
 
         return true;
+    }
+    /**
+     * @return string|null
+     */
+    public function getCloseText()
+    {
+        return $this->getDataByKey('close_text');
+    }
+    /**
+     * @return string|null
+     */
+    public function getCriticalText()
+    {
+        return $this->getDataByKey('critical_text');
+    }
+    /**
+     * @return string|null
+     */
+    public function getHeaderText()
+    {
+        return $this->getDataByKey('header_text');
+    }
+    /**
+     * @return string|null
+     */
+    public function getMajorText()
+    {
+        return $this->getDataByKey('major_text');
+    }
+    /**
+     * @return string|null
+     */
+    public function getMinorText()
+    {
+        return $this->getDataByKey('minor_text');
+    }
+    /**
+     * @return string|null
+     */
+    public function getNoticeMessageText()
+    {
+        return $this->getDataByKey('notice_message_text');
+    }
+    /**
+     * @return string|null
+     */
+    public function getNoticeMessageUrl()
+    {
+        return $this->getDataByKey('notice_message_url');
+    }
+    /**
+     * @return string|null
+     */
+    public function getNoticeSeverity()
+    {
+        return $this->getDataByKey('notice_severity');
+    }
+    /**
+     * @return string|null
+     */
+    public function getNoticeText()
+    {
+        return $this->getDataByKey('notice_text');
+    }
+    /**
+     * @return string|null
+     */
+    public function getReadDetailsText()
+    {
+        return $this->getDataByKey('read_details_text');
     }
 }

@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog product option default type
  *
  * @package    Mage_Catalog
  *
- * @method bool      getIsValid()
- * @method string    getProcessMode()
- * @method array|int getUserValue()
  * @method $this     setConfigurationItemOption(Varien_Object $value)
  * @method $this     setIsValid(bool $value)
  * @method $this     setProcessMode(string $value)
@@ -368,5 +364,26 @@ class Mage_Catalog_Model_Product_Option_Type_Default extends Varien_Object
         }
 
         return $price;
+    }
+    /**
+     * @return bool|null
+     */
+    public function getIsValid()
+    {
+        return $this->getDataByKey('is_valid');
+    }
+    /**
+     * @return string|null
+     */
+    public function getProcessMode()
+    {
+        return $this->getDataByKey('process_mode');
+    }
+    /**
+     * @return (array | int)|null
+     */
+    public function getUserValue()
+    {
+        return $this->getDataByKey('user_value');
     }
 }

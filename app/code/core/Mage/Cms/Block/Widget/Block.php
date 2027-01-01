@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Cms
  */
-
 /**
  * Cms Static Block Widget
  *
  * @package    Mage_Cms
  *
- * @method int    getBlockId()
- * @method string getText()
  * @method $this  setText(string $value)
  */
 class Mage_Cms_Block_Widget_Block extends Mage_Core_Block_Template implements Mage_Widget_Block_Interface
@@ -109,5 +106,19 @@ class Mage_Cms_Block_Widget_Block extends Mage_Core_Block_Template implements Ma
     public function isRequestFromAdminArea()
     {
         return $this->getRequest()->getRouteName() === Mage_Core_Model_App_Area::AREA_ADMINHTML;
+    }
+    /**
+     * @return int|null
+     */
+    public function getBlockId()
+    {
+        return $this->getDataByKey('block_id');
+    }
+    /**
+     * @return string|null
+     */
+    public function getText()
+    {
+        return $this->getDataByKey('text');
     }
 }

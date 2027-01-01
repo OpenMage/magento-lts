@@ -6,15 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Label & link block
  *
  * @package    Mage_Adminhtml
- *
- * @method Mage_Catalog_Model_Product getItem()
- * @method string                     getItemUrl()
- * @method string                     getLabel()
  */
 class Mage_Adminhtml_Block_Urlrewrite_Link extends Mage_Core_Block_Abstract
 {
@@ -32,5 +27,26 @@ class Mage_Adminhtml_Block_Urlrewrite_Link extends Mage_Core_Block_Abstract
         }
 
         return '';
+    }
+    /**
+     * @return Mage_Catalog_Model_Product|null
+     */
+    public function getItem()
+    {
+        return $this->getDataByKey('item');
+    }
+    /**
+     * @return string|null
+     */
+    public function getItemUrl()
+    {
+        return $this->getDataByKey('item_url');
+    }
+    /**
+     * @return string|null
+     */
+    public function getLabel()
+    {
+        return $this->getDataByKey('label');
     }
 }

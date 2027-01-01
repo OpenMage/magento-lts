@@ -6,13 +6,9 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Abstract class for form, coumn and fieldset
  *
- * @method bool             getDisabled()
- * @method Varien_Data_Form getForm()
- * @method bool             getUseContainer()
  * @method $this            setAction(string $value)
  * @method $this            setDisabled(bool $disabled)
  * @method $this            setMethod(string $value)
@@ -184,5 +180,26 @@ class Varien_Data_Form_Abstract extends Varien_Object
         }
 
         return $res;
+    }
+    /**
+     * @return bool|null
+     */
+    public function getDisabled()
+    {
+        return $this->getDataByKey('disabled');
+    }
+    /**
+     * @return Varien_Data_Form|null
+     */
+    public function getForm()
+    {
+        return $this->getDataByKey('form');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getUseContainer()
+    {
+        return $this->getDataByKey('use_container');
     }
 }

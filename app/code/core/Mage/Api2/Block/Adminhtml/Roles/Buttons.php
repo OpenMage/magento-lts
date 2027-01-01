@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Api2
  */
-
 /**
  * Block for rendering buttons
  *
  * @package    Mage_Api2
  *
- * @method Mage_Api2_Model_Acl_Global_Role getRole()
  * @method $this                           setRole(Mage_Api2_Model_Acl_Global_Role $role)
  */
 class Mage_Api2_Block_Adminhtml_Roles_Buttons extends Mage_Adminhtml_Block_Template
@@ -130,5 +128,12 @@ class Mage_Api2_Block_Adminhtml_Roles_Buttons extends Mage_Adminhtml_Block_Templ
         return $this->getRole() && $this->getRole()->getId()
                 ? ($this->__('Edit Role') . " '{$this->escapeHtml($this->getRole()->getRoleName())}'")
                 : $this->__('Add New Role');
+    }
+    /**
+     * @return Mage_Api2_Model_Acl_Global_Role|null
+     */
+    public function getRole()
+    {
+        return $this->getDataByKey('role');
     }
 }

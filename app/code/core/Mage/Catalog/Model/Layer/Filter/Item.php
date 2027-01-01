@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Filter item model
  *
  * @package    Mage_Catalog
  *
- * @method int    getCount()
- * @method string getLabel()
- * @method string getValue()
  * @method $this  setCount(int $value)
  * @method $this  setFilter(Mage_Catalog_Model_Layer_Filter_Abstract $value)
  * @method $this  setLabel(string $value)
@@ -113,5 +109,26 @@ class Mage_Catalog_Model_Layer_Filter_Item extends Varien_Object
         }
 
         return $value;
+    }
+    /**
+     * @return int|null
+     */
+    public function getCount()
+    {
+        return $this->getDataByKey('count');
+    }
+    /**
+     * @return string|null
+     */
+    public function getLabel()
+    {
+        return $this->getDataByKey('label');
+    }
+    /**
+     * @return string|null
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
     }
 }

@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Search Order Model
  *
  * @package    Mage_Adminhtml
  *
- * @method int    getLimit()
- * @method string getQuery()
- * @method int    getStart()
  * @method bool   hasLimit()
  * @method bool   hasQuery()
  * @method bool   hasStart()
@@ -68,5 +64,26 @@ class Mage_Adminhtml_Model_Search_Order extends Varien_Object
         $this->setResults($arr);
 
         return $this;
+    }
+    /**
+     * @return int|null
+     */
+    public function getLimit()
+    {
+        return $this->getDataByKey('limit');
+    }
+    /**
+     * @return string|null
+     */
+    public function getQuery()
+    {
+        return $this->getDataByKey('query');
+    }
+    /**
+     * @return int|null
+     */
+    public function getStart()
+    {
+        return $this->getDataByKey('start');
     }
 }

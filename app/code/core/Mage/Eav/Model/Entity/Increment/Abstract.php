@@ -6,12 +6,8 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Eav
  */
-
 /**
  * @package    Mage_Eav
- *
- * @method string getLastId()
- * @method string getPrefix()
  */
 abstract class Mage_Eav_Model_Entity_Increment_Abstract extends Varien_Object implements Mage_Eav_Model_Entity_Increment_Interface
 {
@@ -58,5 +54,19 @@ abstract class Mage_Eav_Model_Entity_Increment_Abstract extends Varien_Object im
     public function frontendFormat($id)
     {
         return $id;
+    }
+    /**
+     * @return string|null
+     */
+    public function getLastId()
+    {
+        return $this->getDataByKey('last_id');
+    }
+    /**
+     * @return string|null
+     */
+    public function getPrefix()
+    {
+        return $this->getDataByKey('prefix');
     }
 }

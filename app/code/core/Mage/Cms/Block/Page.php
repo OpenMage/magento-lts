@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Cms
  */
-
 /**
  * Cms page content block
  *
  * @package    Mage_Cms
- *
- * @method int getPageId()
  */
 class Mage_Cms_Block_Page extends Mage_Core_Block_Abstract
 {
@@ -162,5 +159,12 @@ class Mage_Cms_Block_Page extends Mage_Core_Block_Abstract
 
         // For regular CMS pages, use the standard CMS page URL
         return $this->getUrl('', ['_direct' => $identifier, '_nosid' => true]);
+    }
+    /**
+     * @return int|null
+     */
+    public function getPageId()
+    {
+        return $this->getDataByKey('page_id');
     }
 }

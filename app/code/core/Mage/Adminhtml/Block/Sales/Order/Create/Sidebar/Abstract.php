@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml sales order create sidebar block
  *
  * @package    Mage_Adminhtml
  *
- * @method string getDataId()
  * @method $this  setDataId(string $value)
  */
 class Mage_Adminhtml_Block_Sales_Order_Create_Sidebar_Abstract extends Mage_Adminhtml_Block_Sales_Order_Create_Abstract
@@ -172,5 +170,12 @@ class Mage_Adminhtml_Block_Sales_Order_Create_Sidebar_Abstract extends Mage_Admi
     public function canDisplayPrice()
     {
         return true;
+    }
+    /**
+     * @return string|null
+     */
+    public function getDataId()
+    {
+        return $this->getDataByKey('data_id');
     }
 }

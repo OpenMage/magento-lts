@@ -6,16 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * HTML select element block
  *
  * @package    Mage_Core
  *
- * @method string getExtraParams()
- * @method bool   getIsRenderToJsTemplate()
- * @method string getName()
- * @method string getValue()
  * @method $this  setExtraParams(string $value)
  * @method $this  setName(string $value)
  * @method $this  setValue(string $value)
@@ -249,5 +244,33 @@ class Mage_Core_Block_Html_Select extends Mage_Core_Block_Abstract
     public function calcOptionHash($optionValue)
     {
         return sprintf('%u', crc32($this->getName() . $this->getId() . $optionValue));
+    }
+    /**
+     * @return string|null
+     */
+    public function getExtraParams()
+    {
+        return $this->getDataByKey('extra_params');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getIsRenderToJsTemplate()
+    {
+        return $this->getDataByKey('is_render_to_js_template');
+    }
+    /**
+     * @return string|null
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return string|null
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
     }
 }

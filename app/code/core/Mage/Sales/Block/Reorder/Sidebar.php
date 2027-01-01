@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Sales order view block
  *
  * @package    Mage_Sales
  *
- * @method int                                        getCustomerId()
- * @method Mage_Sales_Model_Resource_Order_Collection getOrders()
  * @method $this                                      setOrders(Mage_Sales_Model_Resource_Order_Collection $value)
  */
 class Mage_Sales_Block_Reorder_Sidebar extends Mage_Core_Block_Template
@@ -166,5 +163,19 @@ class Mage_Sales_Block_Reorder_Sidebar extends Mage_Core_Block_Template
         }
 
         return $products;
+    }
+    /**
+     * @return int|null
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return Mage_Sales_Model_Resource_Order_Collection|null
+     */
+    public function getOrders()
+    {
+        return $this->getDataByKey('orders');
     }
 }

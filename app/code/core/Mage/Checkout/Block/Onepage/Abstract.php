@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Checkout
  */
-
 /**
  * One page common functionality block
  *
  * @package    Mage_Checkout
- *
- * @method Mage_Sales_Model_Quote_Address getAddress()
  */
 abstract class Mage_Checkout_Block_Onepage_Abstract extends Mage_Core_Block_Template
 {
@@ -235,5 +232,12 @@ abstract class Mage_Checkout_Block_Onepage_Abstract extends Mage_Core_Block_Temp
     public function isShow()
     {
         return true;
+    }
+    /**
+     * @return Mage_Sales_Model_Quote_Address|null
+     */
+    public function getAddress()
+    {
+        return $this->getDataByKey('address');
     }
 }

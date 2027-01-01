@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Form select element
  *
  * @package    Varien_Data
- *
- * @method array getOptions()
  */
 class Varien_Data_Form_Element_Select extends Varien_Data_Form_Element_Abstract
 {
@@ -127,5 +124,12 @@ class Varien_Data_Form_Element_Select extends Varien_Data_Form_Element_Abstract
     public function getHtmlAttributes()
     {
         return ['title', 'class', 'style', 'onclick', 'onchange', 'disabled', 'readonly', 'tabindex'];
+    }
+    /**
+     * @return array|null
+     */
+    public function getOptions()
+    {
+        return $this->getDataByKey('options');
     }
 }

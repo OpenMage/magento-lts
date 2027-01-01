@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Customer
  */
-
 /**
  * Class Mage_Customer_Block_Widget_Abstract
  *
  * @package    Mage_Customer
  *
- * @method Mage_Core_Model_Abstract getObject()
  * @method $this                    setObject(Mage_Core_Model_Abstract $value)
  */
 class Mage_Customer_Block_Widget_Abstract extends Mage_Core_Block_Template
@@ -79,5 +77,12 @@ class Mage_Customer_Block_Widget_Abstract extends Mage_Core_Block_Template
     protected function _getAttribute($attributeCode)
     {
         return Mage::getSingleton('eav/config')->getAttribute('customer', $attributeCode);
+    }
+    /**
+     * @return Mage_Core_Model_Abstract|null
+     */
+    public function getObject()
+    {
+        return $this->getDataByKey('object');
     }
 }

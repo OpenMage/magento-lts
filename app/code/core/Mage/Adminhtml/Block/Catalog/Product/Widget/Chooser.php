@@ -6,19 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Product Chooser for "Product Link" Cms Widget Plugin
  *
  * @package    Mage_Adminhtml
  *
- * @method int                                            getCategoryId()
  * @method Mage_Catalog_Model_Resource_Product_Collection getCollection()
- * @method array                                          getConfig()
- * @method int                                            getFieldsetId()
- * @method int                                            getProductTypeId()
- * @method Mage_Core_Helper_Abstract                      getTranslationHelper()
- * @method bool                                           getUseMassaction()
  * @method $this                                          setCategoryId(int $value)
  * @method $this                                          setConfig(array $value)
  * @method $this                                          setFieldsetId(int $value)
@@ -299,5 +292,47 @@ class Mage_Adminhtml_Block_Catalog_Product_Widget_Chooser extends Mage_Adminhtml
         }
 
         return $this->_selectedProducts;
+    }
+    /**
+     * @return int|null
+     */
+    public function getCategoryId()
+    {
+        return $this->getDataByKey('category_id');
+    }
+    /**
+     * @return array|null
+     */
+    public function getConfig()
+    {
+        return $this->getDataByKey('config');
+    }
+    /**
+     * @return int|null
+     */
+    public function getFieldsetId()
+    {
+        return $this->getDataByKey('fieldset_id');
+    }
+    /**
+     * @return int|null
+     */
+    public function getProductTypeId()
+    {
+        return $this->getDataByKey('product_type_id');
+    }
+    /**
+     * @return Mage_Core_Helper_Abstract|null
+     */
+    public function getTranslationHelper()
+    {
+        return $this->getDataByKey('translation_helper');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getUseMassaction()
+    {
+        return $this->getDataByKey('use_massaction');
     }
 }

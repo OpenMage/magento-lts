@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Layer price filter
  *
  * @package    Mage_Catalog
  *
- * @method array getInterval()
- * @method array getPriorIntervals()
  * @method $this setInterval(array $value)
  * @method $this setPriorIntervals(array $value)
  */
@@ -605,5 +602,19 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
         }
 
         return $prices;
+    }
+    /**
+     * @return array|null
+     */
+    public function getInterval()
+    {
+        return $this->getDataByKey('interval');
+    }
+    /**
+     * @return array|null
+     */
+    public function getPriorIntervals()
+    {
+        return $this->getDataByKey('prior_intervals');
     }
 }

@@ -8,13 +8,11 @@ use Monolog\Level;
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Base html block
  *
  * @package    Mage_Core
  *
- * @method string getImageType()
  * @method $this  setContentHeading(string $value)
  * @method $this  setDestElementId(string $value)
  * @method $this  setDisplayMinimalPrice(bool $value)
@@ -401,5 +399,12 @@ HTML;
     protected function _getAllowSymlinks()
     {
         return false;
+    }
+    /**
+     * @return string|null
+     */
+    public function getImageType()
+    {
+        return $this->getDataByKey('image_type');
     }
 }

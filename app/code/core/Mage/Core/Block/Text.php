@@ -8,16 +8,11 @@ declare(strict_types=1);
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Base html block
  *
  * @package    Mage_Core
  *
- * @method string getAfterText()
- * @method array  getAParams()
- * @method string getInnerText()
- * @method array  getLiParams()
  * @method $this  setAfterText(string $value)
  * @method $this  setAParams(array $value)
  * @method $this  setInnerText(string $value)
@@ -67,5 +62,33 @@ class Mage_Core_Block_Text extends Mage_Core_Block_Abstract
         }
 
         return $this->getText();
+    }
+    /**
+     * @return string|null
+     */
+    public function getAfterText()
+    {
+        return $this->getDataByKey('after_text');
+    }
+    /**
+     * @return array|null
+     */
+    public function getAParams()
+    {
+        return $this->getDataByKey('a_params');
+    }
+    /**
+     * @return string|null
+     */
+    public function getInnerText()
+    {
+        return $this->getDataByKey('inner_text');
+    }
+    /**
+     * @return array|null
+     */
+    public function getLiParams()
+    {
+        return $this->getDataByKey('li_params');
     }
 }

@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Shipping
  */
-
 /**
  * Flat rate shipping model
  *
  * @package    Mage_Shipping
  *
- * @method int   getFreeBoxes()
  * @method $this setFreeBoxes(int $value)
  */
 class Mage_Shipping_Model_Carrier_Flatrate extends Mage_Shipping_Model_Carrier_Abstract implements Mage_Shipping_Model_Carrier_Interface
@@ -95,5 +93,12 @@ class Mage_Shipping_Model_Carrier_Flatrate extends Mage_Shipping_Model_Carrier_A
     public function getAllowedMethods()
     {
         return ['flatrate' => $this->getConfigData('name')];
+    }
+    /**
+     * @return int|null
+     */
+    public function getFreeBoxes()
+    {
+        return $this->getDataByKey('free_boxes');
     }
 }

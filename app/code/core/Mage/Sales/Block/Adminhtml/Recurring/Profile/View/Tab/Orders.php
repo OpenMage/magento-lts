@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Sales
  */
-
 /**
  * Recurring profile orders grid
  *
  * @package    Mage_Sales
  *
- * @method bool  getSkipGenerateContent()
  * @method $this setSkipGenerateContent(bool $value)
  */
 class Mage_Sales_Block_Adminhtml_Recurring_Profile_View_Tab_Orders extends Mage_Adminhtml_Block_Widget_Grid implements Mage_Adminhtml_Block_Widget_Tab_Interface
@@ -193,5 +191,12 @@ class Mage_Sales_Block_Adminhtml_Recurring_Profile_View_Tab_Orders extends Mage_
     public function isHidden()
     {
         return false;
+    }
+    /**
+     * @return bool|null
+     */
+    public function getSkipGenerateContent()
+    {
+        return $this->getDataByKey('skip_generate_content');
     }
 }

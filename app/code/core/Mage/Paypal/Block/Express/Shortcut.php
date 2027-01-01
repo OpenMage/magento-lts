@@ -6,22 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Paypal
  */
-
 /**
  * Paypal express checkout shortcut link
  *
  * @package    Mage_Paypal
- *
- * @method string getBmlCheckoutUrl()
- * @method string getBmlImageUrl()
- * @method string getBmlShortcutHtmlId()
- * @method string getCheckoutUrl()
- * @method string getConfirmationMessage()
- * @method string getConfirmationUrl()
- * @method string getImageUrl()
- * @method string getIsBmlEnabled()
- * @method string getIsInCatalogProduct()
- * @method string getShortcutHtmlId()
  */
 class Mage_Paypal_Block_Express_Shortcut extends Mage_Core_Block_Template
 {
@@ -202,5 +190,75 @@ class Mage_Paypal_Block_Express_Shortcut extends Mage_Core_Block_Template
         }
 
         return $this->getShowOrPosition() && $this->getShowOrPosition() === self::POSITION_AFTER;
+    }
+    /**
+     * @return string|null
+     */
+    public function getBmlCheckoutUrl()
+    {
+        return $this->getDataByKey('bml_checkout_url');
+    }
+    /**
+     * @return string|null
+     */
+    public function getBmlImageUrl()
+    {
+        return $this->getDataByKey('bml_image_url');
+    }
+    /**
+     * @return string|null
+     */
+    public function getBmlShortcutHtmlId()
+    {
+        return $this->getDataByKey('bml_shortcut_html_id');
+    }
+    /**
+     * @return string|null
+     */
+    public function getCheckoutUrl()
+    {
+        return $this->getDataByKey('checkout_url');
+    }
+    /**
+     * @return string|null
+     */
+    public function getConfirmationMessage()
+    {
+        return $this->getDataByKey('confirmation_message');
+    }
+    /**
+     * @return string|null
+     */
+    public function getConfirmationUrl()
+    {
+        return $this->getDataByKey('confirmation_url');
+    }
+    /**
+     * @return string|null
+     */
+    public function getImageUrl()
+    {
+        return $this->getDataByKey('image_url');
+    }
+    /**
+     * @return string|null
+     */
+    public function getIsBmlEnabled()
+    {
+        return $this->getDataByKey('is_bml_enabled');
+    }
+    /**
+     * @return string|null
+     */
+    public function getIsInCatalogProduct()
+    {
+        return $this->getDataByKey('is_in_catalog_product');
+    }
+    /**
+     * @return string|null
+     */
+    public function getShortcutHtmlId()
+    {
+        return $this->getDataByKey('shortcut_html_id');
     }
 }

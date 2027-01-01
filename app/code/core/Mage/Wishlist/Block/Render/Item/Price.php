@@ -6,15 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Wishlist
  */
-
 /**
  * Wishlist block for rendering price of item with product
  *
  * @package    Mage_Wishlist
- *
- * @method string                     getDisplayMinimalPrice()
- * @method string                     getIdSuffix()
- * @method Mage_Catalog_Model_Product getProduct()
  */
 class Mage_Wishlist_Block_Render_Item_Price extends Mage_Core_Block_Template
 {
@@ -38,5 +33,26 @@ class Mage_Wishlist_Block_Render_Item_Price extends Mage_Core_Block_Template
             ->setDisplayMinimalPrice($this->getDisplayMinimalPrice())
             ->setIdSuffix($this->getIdSuffix())
             ->toHtml();
+    }
+    /**
+     * @return string|null
+     */
+    public function getDisplayMinimalPrice()
+    {
+        return $this->getDataByKey('display_minimal_price');
+    }
+    /**
+     * @return string|null
+     */
+    public function getIdSuffix()
+    {
+        return $this->getDataByKey('id_suffix');
+    }
+    /**
+     * @return Mage_Catalog_Model_Product|null
+     */
+    public function getProduct()
+    {
+        return $this->getDataByKey('product');
     }
 }

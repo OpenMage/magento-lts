@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Payment
  */
-
 /**
  * Payment method abstract model
  *
@@ -15,10 +14,6 @@
  * @phpstan-import-type ConfigStoreId from Mage
  *
  * @method array  getBillingAgreementTokenInfo(Mage_Sales_Model_Billing_Agreement $agreement)
- * @method string getCheckoutRedirectUrl()
- * @method string getInstructions()
- * @method string getOrderPlaceRedirectUrl()
- * @method int    getStore()
  * @method $this  initBillingAgreementToken(Mage_Sales_Model_Billing_Agreement $agreement)
  * @method $this  placeBillingAgreement(Mage_Sales_Model_Billing_Agreement $agreement)
  * @method $this  setInfoInstance(Mage_Payment_Model_Info $value)
@@ -835,5 +830,33 @@ abstract class Mage_Payment_Model_Method_Abstract extends Varien_Object
     public function debugData($debugData)
     {
         $this->_debug($debugData);
+    }
+    /**
+     * @return string|null
+     */
+    public function getCheckoutRedirectUrl()
+    {
+        return $this->getDataByKey('checkout_redirect_url');
+    }
+    /**
+     * @return string|null
+     */
+    public function getInstructions()
+    {
+        return $this->getDataByKey('instructions');
+    }
+    /**
+     * @return string|null
+     */
+    public function getOrderPlaceRedirectUrl()
+    {
+        return $this->getDataByKey('order_place_redirect_url');
+    }
+    /**
+     * @return int|null
+     */
+    public function getStore()
+    {
+        return $this->getDataByKey('store');
     }
 }

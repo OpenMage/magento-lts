@@ -6,31 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Grid column block
  *
  * @package    Mage_Adminhtml
  *
- * @method array           getActions()
- * @method string          getAlign()
- * @method bool            getCopyable()
- * @method string          getDir()
- * @method bool            getEditable()
- * @method bool            getEditOnly()
- * @method array|Closure   getFilterConditionCallback()
- * @method string          getFilterIndex()
- * @method array|Closure   getFrameCallback()
- * @method callable|string getGetter()
- * @method string          getHeader()
- * @method string          getHtmlName()
- * @method string          getIndex()
- * @method bool            getNoLink()
- * @method array           getSelected()
- * @method bool            getSortable()
- * @method string          getValidateClass()
- * @method string          getValue()
- * @method array           getValues()
  * @method $this           setActions(array $value)
  * @method $this           setCopyable(bool $value)
  * @method $this           setEditable(bool $value)
@@ -421,5 +401,138 @@ class Mage_Adminhtml_Block_Widget_Grid_Column extends Mage_Adminhtml_Block_Widge
     public function getType(): string
     {
         return (string) $this->_getData('type');
+    }
+    /**
+     * @return array|null
+     */
+    public function getActions()
+    {
+        return $this->getDataByKey('actions');
+    }
+    /**
+     * @return string|null
+     */
+    public function getAlign()
+    {
+        return $this->getDataByKey('align');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCopyable()
+    {
+        return $this->getDataByKey('copyable');
+    }
+    /**
+     * @return string|null
+     */
+    public function getDir()
+    {
+        return $this->getDataByKey('dir');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getEditable()
+    {
+        return $this->getDataByKey('editable');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getEditOnly()
+    {
+        return $this->getDataByKey('edit_only');
+    }
+    /**
+     * @return (array | Closure)|null
+     */
+    public function getFilterConditionCallback()
+    {
+        return $this->getDataByKey('filter_condition_callback');
+    }
+    /**
+     * @return string|null
+     */
+    public function getFilterIndex()
+    {
+        return $this->getDataByKey('filter_index');
+    }
+    /**
+     * @return (array | Closure)|null
+     */
+    public function getFrameCallback()
+    {
+        return $this->getDataByKey('frame_callback');
+    }
+    /**
+     * @return (callable | string)|null
+     */
+    public function getGetter()
+    {
+        return $this->getDataByKey('getter');
+    }
+    /**
+     * @return string|null
+     */
+    public function getHeader()
+    {
+        return $this->getDataByKey('header');
+    }
+    /**
+     * @return string|null
+     */
+    public function getHtmlName()
+    {
+        return $this->getDataByKey('html_name');
+    }
+    /**
+     * @return string|null
+     */
+    public function getIndex()
+    {
+        return $this->getDataByKey('index');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getNoLink()
+    {
+        return $this->getDataByKey('no_link');
+    }
+    /**
+     * @return array|null
+     */
+    public function getSelected()
+    {
+        return $this->getDataByKey('selected');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getSortable()
+    {
+        return $this->getDataByKey('sortable');
+    }
+    /**
+     * @return string|null
+     */
+    public function getValidateClass()
+    {
+        return $this->getDataByKey('validate_class');
+    }
+    /**
+     * @return string|null
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
+    }
+    /**
+     * @return array|null
+     */
+    public function getValues()
+    {
+        return $this->getDataByKey('values');
     }
 }

@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml giftmessage save model
  *
  * @package    Mage_Adminhtml
- *
- * @method array getGiftmessages()
  */
 class Mage_Adminhtml_Model_Giftmessage_Save extends Varien_Object
 {
@@ -379,5 +376,12 @@ class Mage_Adminhtml_Model_Giftmessage_Save extends Varien_Object
     protected function _getQuote()
     {
         return $this->_getSession()->getQuote();
+    }
+    /**
+     * @return array|null
+     */
+    public function getGiftmessages()
+    {
+        return $this->getDataByKey('giftmessages');
     }
 }

@@ -6,20 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Rule
  */
-
 /**
  * Quote rule action abstract
  *
  * @package    Mage_Rule
  *
- * @method string                   getAttribute()
- * @method array                    getAttributeOption()
- * @method string                   getOperator()
- * @method array                    getOperatorOption()
- * @method Mage_Rule_Model_Abstract getRule()
- * @method string                   getType()
- * @method string                   getValue()
- * @method array                    getValueOption()
  * @method $this                    setAttribute(string $value)
  * @method $this                    setAttributeOption(array $value)
  * @method $this                    setOperator(string $value)
@@ -356,5 +347,61 @@ abstract class Mage_Rule_Model_Action_Abstract extends Varien_Object implements 
     public function process()
     {
         return $this;
+    }
+    /**
+     * @return string|null
+     */
+    public function getAttribute()
+    {
+        return $this->getDataByKey('attribute');
+    }
+    /**
+     * @return array|null
+     */
+    public function getAttributeOption()
+    {
+        return $this->getDataByKey('attribute_option');
+    }
+    /**
+     * @return string|null
+     */
+    public function getOperator()
+    {
+        return $this->getDataByKey('operator');
+    }
+    /**
+     * @return array|null
+     */
+    public function getOperatorOption()
+    {
+        return $this->getDataByKey('operator_option');
+    }
+    /**
+     * @return Mage_Rule_Model_Abstract|null
+     */
+    public function getRule()
+    {
+        return $this->getDataByKey('rule');
+    }
+    /**
+     * @return string|null
+     */
+    public function getType()
+    {
+        return $this->getDataByKey('type');
+    }
+    /**
+     * @return string|null
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
+    }
+    /**
+     * @return array|null
+     */
+    public function getValueOption()
+    {
+        return $this->getDataByKey('value_option');
     }
 }

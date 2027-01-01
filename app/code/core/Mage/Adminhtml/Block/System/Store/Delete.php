@@ -6,14 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
-
 /**
  * Store / store view / website delete form container
  *
  * @package    Mage_Adminhtml
- *
- * @method string getStoreTypeTitle()
  */
 class Mage_Adminhtml_Block_System_Store_Delete extends Mage_Adminhtml_Block_Widget_Form_Container
 {
@@ -79,5 +75,12 @@ class Mage_Adminhtml_Block_System_Store_Delete extends Mage_Adminhtml_Block_Widg
         $this->_updateButton(self::BUTTON_TYPE_CANCEL, 'onclick', Mage::helper('core/js')->getSetLocationJs($url));
         $this->_updateButton(self::BUTTON_TYPE_BACK, 'onclick', Mage::helper('core/js')->getSetLocationJs($url));
         return $this;
+    }
+    /**
+     * @return string|null
+     */
+    public function getStoreTypeTitle()
+    {
+        return $this->getDataByKey('store_type_title');
     }
 }

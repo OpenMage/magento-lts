@@ -14,14 +14,6 @@ use Carbon\Carbon;
  *
  * @package    Mage_Core
  *
- * @method string getClass()
- * @method string getExtraParams()
- * @method string getFormat()
- * @method string getImage()
- * @method string getName()
- * @method string getTime()
- * @method string getValue()
- * @method string getYearsRange()
  * @method $this  setClass(string $value)
  * @method $this  setExtraParams(string $value)
  * @method $this  setFormat(string $value)
@@ -114,5 +106,61 @@ class Mage_Core_Block_Html_Date extends Mage_Core_Block_Template
     public function getHtml()
     {
         return $this->toHtml();
+    }
+    /**
+     * @return string|null
+     */
+    public function getClass()
+    {
+        return $this->getDataByKey('class');
+    }
+    /**
+     * @return string|null
+     */
+    public function getExtraParams()
+    {
+        return $this->getDataByKey('extra_params');
+    }
+    /**
+     * @return string|null
+     */
+    public function getFormat()
+    {
+        return $this->getDataByKey('format');
+    }
+    /**
+     * @return string|null
+     */
+    public function getImage()
+    {
+        return $this->getDataByKey('image');
+    }
+    /**
+     * @return string|null
+     */
+    public function getName()
+    {
+        return $this->getDataByKey('name');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTime()
+    {
+        return $this->getDataByKey('time');
+    }
+    /**
+     * @return string|null
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
+    }
+    /**
+     * @return string|null
+     */
+    public function getYearsRange()
+    {
+        return $this->getDataByKey('years_range');
     }
 }

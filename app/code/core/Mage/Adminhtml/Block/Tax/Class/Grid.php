@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml tax class Grid
  *
  * @package    Mage_Adminhtml
- *
- * @method string getClassType()
  */
 class Mage_Adminhtml_Block_Tax_Class_Grid extends Mage_Adminhtml_Block_Widget_Grid
 {
@@ -67,5 +64,12 @@ class Mage_Adminhtml_Block_Tax_Class_Grid extends Mage_Adminhtml_Block_Widget_Gr
     public function getRowUrl($row)
     {
         return $this->getUrl('*/*/edit', ['id' => $row->getId()]);
+    }
+    /**
+     * @return string|null
+     */
+    public function getClassType()
+    {
+        return $this->getDataByKey('class_type');
     }
 }

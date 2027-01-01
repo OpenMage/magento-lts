@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Class Mage_Catalog_Model_Product_Condition
  *
  * @package    Mage_Catalog
  *
- * @method string getPkFieldName()
- * @method string getTable()
  * @method $this  setPkFieldName(string $fieldName)
  * @method $this  setTable(string $tableName)
  */
@@ -48,5 +45,19 @@ class Mage_Catalog_Model_Product_Condition extends Varien_Object implements Mage
         }
 
         return '';
+    }
+    /**
+     * @return string|null
+     */
+    public function getPkFieldName()
+    {
+        return $this->getDataByKey('pk_field_name');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTable()
+    {
+        return $this->getDataByKey('table');
     }
 }

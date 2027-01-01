@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Checkout
  */
-
 /**
  * Class Mage_Checkout_Block_Success
  *
  * @package    Mage_Checkout
- *
- * @method int getLastOrderId()
  */
 class Mage_Checkout_Block_Success extends Mage_Core_Block_Template
 {
@@ -23,5 +20,12 @@ class Mage_Checkout_Block_Success extends Mage_Core_Block_Template
     {
         $order = Mage::getModel('sales/order')->load($this->getLastOrderId());
         return $order->getIncrementId();
+    }
+    /**
+     * @return int|null
+     */
+    public function getLastOrderId()
+    {
+        return $this->getDataByKey('last_order_id');
     }
 }

@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Downloadable
  */
-
 /**
  * Block to display downloadable links bought by customer
  *
  * @package    Mage_Downloadable
  *
- * @method Mage_Downloadable_Model_Resource_Link_Purchased_Item_Collection getItems()
- * @method Mage_Downloadable_Model_Resource_Link_Purchased_Collection      getPurchased()
- * @method string                                                          getRefererUrl()
  * @method $this                                                           setItems(Mage_Downloadable_Model_Resource_Link_Purchased_Item_Collection $value)
  * @method $this                                                           setPurchased(Mage_Downloadable_Model_Resource_Link_Purchased_Collection $value)
  * @method $this                                                           setRefererUrl(string $value)
@@ -134,5 +130,26 @@ class Mage_Downloadable_Block_Customer_Products_List extends Mage_Core_Block_Tem
     public function getIsOpenInNewWindow()
     {
         return Mage::getStoreConfigFlag(Mage_Downloadable_Model_Link::XML_PATH_TARGET_NEW_WINDOW);
+    }
+    /**
+     * @return Mage_Downloadable_Model_Resource_Link_Purchased_Item_Collection|null
+     */
+    public function getItems()
+    {
+        return $this->getDataByKey('items');
+    }
+    /**
+     * @return Mage_Downloadable_Model_Resource_Link_Purchased_Collection|null
+     */
+    public function getPurchased()
+    {
+        return $this->getDataByKey('purchased');
+    }
+    /**
+     * @return string|null
+     */
+    public function getRefererUrl()
+    {
+        return $this->getDataByKey('referer_url');
     }
 }

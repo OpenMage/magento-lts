@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Event
  */
-
 /**
  * Event regex observer object
  *
  * @package    Varien_Event
- *
- * @method string getEventRegex()
  */
 class Varien_Event_Observer_Regex extends Varien_Event_Observer
 {
@@ -25,5 +22,12 @@ class Varien_Event_Observer_Regex extends Varien_Event_Observer
     public function isValidFor(Varien_Event $event)
     {
         return preg_match($this->getEventRegex(), $event->getName());
+    }
+    /**
+     * @return string|null
+     */
+    public function getEventRegex()
+    {
+        return $this->getDataByKey('event_regex');
     }
 }

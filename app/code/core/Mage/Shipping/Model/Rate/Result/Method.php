@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Shipping
  */
-
 /**
  * Fields:
  * - carrier: ups
@@ -18,8 +17,6 @@
  *
  * @package    Mage_Shipping
  *
- * @method string getMethod()
- * @method float  getPrice()
  * @method $this  setCarrier(string $value)
  * @method $this  setCarrierTitle(string $value)
  * @method $this  setCost(float $value)
@@ -38,5 +35,19 @@ class Mage_Shipping_Model_Rate_Result_Method extends Mage_Shipping_Model_Rate_Re
     {
         $this->setData('price', Mage::app()->getStore()->roundPrice($price));
         return $this;
+    }
+    /**
+     * @return string|null
+     */
+    public function getMethod()
+    {
+        return $this->getDataByKey('method');
+    }
+    /**
+     * @return float|null
+     */
+    public function getPrice()
+    {
+        return $this->getDataByKey('price');
     }
 }

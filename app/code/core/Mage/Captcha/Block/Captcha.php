@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Captcha
  */
-
 /**
  * Captcha block
  *
  * @package    Mage_Captcha
- *
- * @method string getFormId()
  */
 class Mage_Captcha_Block_Captcha extends Mage_Core_Block_Template
 {
@@ -32,5 +29,12 @@ class Mage_Captcha_Block_Captcha extends Mage_Core_Block_Template
         }
 
         return '';
+    }
+    /**
+     * @return string|null
+     */
+    public function getFormId()
+    {
+        return $this->getDataByKey('form_id');
     }
 }

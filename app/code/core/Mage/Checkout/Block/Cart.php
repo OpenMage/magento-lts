@@ -6,16 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Checkout
  */
-
 /**
  * Shopping cart block
  *
  * @package    Mage_Checkout
  *
- * @method string                        getCartTemplate()
- * @method Mage_Sales_Model_Quote_Item[] getCustomItems()
- * @method string                        getEmptyTemplate()
- * @method int                           getItemsCount()
  * @method $this                         setIsWishlistActive(bool $value)
  */
 class Mage_Checkout_Block_Cart extends Mage_Checkout_Block_Cart_Abstract
@@ -194,5 +189,33 @@ class Mage_Checkout_Block_Cart extends Mage_Checkout_Block_Cart_Abstract
         }
 
         return parent::getItems();
+    }
+    /**
+     * @return string|null
+     */
+    public function getCartTemplate()
+    {
+        return $this->getDataByKey('cart_template');
+    }
+    /**
+     * @return Mage_Sales_Model_Quote_Item[]|null
+     */
+    public function getCustomItems()
+    {
+        return $this->getDataByKey('custom_items');
+    }
+    /**
+     * @return string|null
+     */
+    public function getEmptyTemplate()
+    {
+        return $this->getDataByKey('empty_template');
+    }
+    /**
+     * @return int|null
+     */
+    public function getItemsCount()
+    {
+        return $this->getDataByKey('items_count');
     }
 }

@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Directory
  */
-
 /**
  * Directory data block
  *
  * @package    Mage_Directory
  * @phpstan-type Option array{label: string, value: non-falsy-string}
- *
- * @method int getRegionId()
  */
 class Mage_Directory_Block_Data extends Mage_Core_Block_Template
 {
@@ -197,5 +194,12 @@ class Mage_Directory_Block_Data extends Mage_Core_Block_Template
         }
 
         return [['label' => $this->__('Popular'), 'value' => $headOptions], ['label' => $this->__('Others'), 'value' => $tailOptions]];
+    }
+    /**
+     * @return int|null
+     */
+    public function getRegionId()
+    {
+        return $this->getDataByKey('region_id');
     }
 }

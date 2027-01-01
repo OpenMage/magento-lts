@@ -6,21 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Button widget
  *
  * @package    Mage_Adminhtml
- *
- * @method string getAfterHtml()
- * @method string getBeforeHtml()
- * @method string getClass()
- * @method bool   getDisabled()
- * @method string getElementName()
- * @method string getLabel()
- * @method string getStyle()
- * @method string getTitle()
- * @method string getValue()
  */
 class Mage_Adminhtml_Block_Widget_Button extends Mage_Adminhtml_Block_Widget
 {
@@ -55,5 +44,68 @@ class Mage_Adminhtml_Block_Widget_Button extends Mage_Adminhtml_Block_Widget
             . ($this->getValue() ? ' value="' . $this->getValue() . '"' : '')
             . ($this->getDisabled() ? ' disabled="disabled"' : '')
             . '><span><span><span>' . $this->getLabel() . '</span></span></span></button>' . $this->getAfterHtml();
+    }
+    /**
+     * @return string|null
+     */
+    public function getAfterHtml()
+    {
+        return $this->getDataByKey('after_html');
+    }
+    /**
+     * @return string|null
+     */
+    public function getBeforeHtml()
+    {
+        return $this->getDataByKey('before_html');
+    }
+    /**
+     * @return string|null
+     */
+    public function getClass()
+    {
+        return $this->getDataByKey('class');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getDisabled()
+    {
+        return $this->getDataByKey('disabled');
+    }
+    /**
+     * @return string|null
+     */
+    public function getElementName()
+    {
+        return $this->getDataByKey('element_name');
+    }
+    /**
+     * @return string|null
+     */
+    public function getLabel()
+    {
+        return $this->getDataByKey('label');
+    }
+    /**
+     * @return string|null
+     */
+    public function getStyle()
+    {
+        return $this->getDataByKey('style');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTitle()
+    {
+        return $this->getDataByKey('title');
+    }
+    /**
+     * @return string|null
+     */
+    public function getValue()
+    {
+        return $this->getDataByKey('value');
     }
 }

@@ -6,14 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Product list toolbar
  *
  * @package    Mage_Catalog
- *
- * @method string getDefaultGridPerPage()
- * @method string getDefaultListPerPage()
  */
 class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
 {
@@ -861,5 +857,19 @@ class Mage_Catalog_Block_Product_List_Toolbar extends Mage_Core_Block_Template
         }
 
         return '';
+    }
+    /**
+     * @return string|null
+     */
+    public function getDefaultGridPerPage()
+    {
+        return $this->getDataByKey('default_grid_per_page');
+    }
+    /**
+     * @return string|null
+     */
+    public function getDefaultListPerPage()
+    {
+        return $this->getDataByKey('default_list_per_page');
     }
 }

@@ -6,15 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Product in category grid
  *
  * @package    Mage_Adminhtml
  *
  * @method Mage_Catalog_Model_Resource_Product_Link_Product_Collection getCollection()
- * @method bool                                                        getIsReadonly()
- * @method bool                                                        getSkipGenerateContent()
  * @method $this                                                       setIsReadonly(bool $value)
  * @method $this                                                       setSkipGenerateContent(bool $value)
  */
@@ -271,5 +268,19 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Super_Group extends Mage_Adm
     public function isHidden()
     {
         return false;
+    }
+    /**
+     * @return bool|null
+     */
+    public function getIsReadonly()
+    {
+        return $this->getDataByKey('is_readonly');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getSkipGenerateContent()
+    {
+        return $this->getDataByKey('skip_generate_content');
     }
 }

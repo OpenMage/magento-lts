@@ -6,7 +6,6 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * URL
  *
@@ -57,10 +56,6 @@
  *
  * @package    Mage_Core
  *
- * @method string getHost()
- * @method string getPath()
- * @method string getPort()
- * @method string getScheme()
  * @method $this  setSecure(bool $value)
  * @method $this  setSecureIsForced(bool $value)
  * @method $this  setType(string $value)
@@ -1326,5 +1321,33 @@ class Mage_Core_Model_Url extends Varien_Object
         }
 
         return $url;
+    }
+    /**
+     * @return string|null
+     */
+    public function getHost()
+    {
+        return $this->getDataByKey('host');
+    }
+    /**
+     * @return string|null
+     */
+    public function getPath()
+    {
+        return $this->getDataByKey('path');
+    }
+    /**
+     * @return string|null
+     */
+    public function getPort()
+    {
+        return $this->getDataByKey('port');
+    }
+    /**
+     * @return string|null
+     */
+    public function getScheme()
+    {
+        return $this->getDataByKey('scheme');
     }
 }

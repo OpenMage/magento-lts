@@ -6,14 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Api2
  */
-
 /**
  * Block for rendering users list tab
  *
  * @package    Mage_Api2
  *
  * @method Mage_Admin_Model_Resource_User_Collection getCollection()
- * @method Mage_Api2_Model_Acl_Global_Role           getRole()
  * @method $this                                     setRole(Mage_Api2_Model_Acl_Global_Role $role)
  * @method $this                                     setUsers(array $users)
  */
@@ -214,5 +212,12 @@ class Mage_Api2_Block_Adminhtml_Roles_Tab_Users extends Mage_Adminhtml_Block_Wid
         }
 
         return array_values($users);
+    }
+    /**
+     * @return Mage_Api2_Model_Acl_Global_Role|null
+     */
+    public function getRole()
+    {
+        return $this->getDataByKey('role');
     }
 }

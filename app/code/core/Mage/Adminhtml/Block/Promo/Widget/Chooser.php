@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Shopping cart price rule chooser
  *
  * @package    Mage_Adminhtml
  *
- * @method array                     getConfig()
- * @method int                       getFieldsetId()
- * @method Mage_Core_Helper_Abstract getTranslationHelper()
  * @method $this                     setConfig(array $value)
  * @method $this                     setFieldsetId(int $value)
  * @method $this                     setTranslationHelper(Mage_Core_Helper_Abstract $value)
@@ -162,5 +158,26 @@ class Mage_Adminhtml_Block_Promo_Widget_Chooser extends Mage_Adminhtml_Block_Wid
     public function getGridUrl()
     {
         return $this->getUrl('*/promo_quote/chooser', ['_current' => true]);
+    }
+    /**
+     * @return array|null
+     */
+    public function getConfig()
+    {
+        return $this->getDataByKey('config');
+    }
+    /**
+     * @return int|null
+     */
+    public function getFieldsetId()
+    {
+        return $this->getDataByKey('fieldset_id');
+    }
+    /**
+     * @return Mage_Core_Helper_Abstract|null
+     */
+    public function getTranslationHelper()
+    {
+        return $this->getDataByKey('translation_helper');
     }
 }

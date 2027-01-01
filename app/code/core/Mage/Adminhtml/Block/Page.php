@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml page
  *
  * @package    Mage_Adminhtml
  *
- * @method string getBodyClass()
  * @method $this  setBodyClass(string $value)
  */
 class Mage_Adminhtml_Block_Page extends Mage_Adminhtml_Block_Template
@@ -52,5 +50,12 @@ class Mage_Adminhtml_Block_Page extends Mage_Adminhtml_Block_Template
         $className = preg_replace('#[^a-z0-9]+#', '-', strtolower($className));
         $this->setBodyClass($this->getBodyClass() . ' ' . $className);
         return $this;
+    }
+    /**
+     * @return string|null
+     */
+    public function getBodyClass()
+    {
+        return $this->getDataByKey('body_class');
     }
 }

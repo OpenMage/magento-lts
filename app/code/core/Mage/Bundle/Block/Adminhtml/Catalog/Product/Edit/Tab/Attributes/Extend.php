@@ -6,16 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Bundle
  */
-
 /**
  * Bundle Extended Attributes Block
  *
  * @package    Mage_Bundle
  *
- * @method bool   getCanEditPrice()
- * @method bool   getCanReadPrice()
- * @method string getDefaultProductPrice()
- * @method bool   getDisableChild()
  * @method $this  setCanEditPrice(bool $true)
  * @method $this  setCanReadPrice(bool $true)
  * @method $this  setDisableChild(bool $value)
@@ -126,5 +121,33 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Attributes_Extend ext
         }
 
         return $this->getDataByKey('product');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanEditPrice()
+    {
+        return $this->getDataByKey('can_edit_price');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanReadPrice()
+    {
+        return $this->getDataByKey('can_read_price');
+    }
+    /**
+     * @return string|null
+     */
+    public function getDefaultProductPrice()
+    {
+        return $this->getDataByKey('default_product_price');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getDisableChild()
+    {
+        return $this->getDataByKey('disable_child');
     }
 }

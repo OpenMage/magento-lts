@@ -6,16 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_SalesRule
  */
-
 /**
  * Class Mage_SalesRule_Model_Coupon_Codegenerator
  *
  * @package    Mage_SalesRule
- *
- * @method string getAlphabet()
- * @method int    getLength()
- * @method int    getLengthMax()
- * @method int    getLengthMin()
  */
 class Mage_SalesRule_Model_Coupon_Codegenerator extends Varien_Object implements Mage_SalesRule_Model_Coupon_CodegeneratorInterface
 {
@@ -48,5 +42,33 @@ class Mage_SalesRule_Model_Coupon_Codegenerator extends Varien_Object implements
     public function getDelimiter()
     {
         return ($this->getDataByKey('delimiter') ? $this->getDataByKey('delimiter') : '-');
+    }
+    /**
+     * @return string|null
+     */
+    public function getAlphabet()
+    {
+        return $this->getDataByKey('alphabet');
+    }
+    /**
+     * @return int|null
+     */
+    public function getLength()
+    {
+        return $this->getDataByKey('length');
+    }
+    /**
+     * @return int|null
+     */
+    public function getLengthMax()
+    {
+        return $this->getDataByKey('length_max');
+    }
+    /**
+     * @return int|null
+     */
+    public function getLengthMin()
+    {
+        return $this->getDataByKey('length_min');
     }
 }

@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Widget
  */
-
 /**
  * WYSIWYG widget options form
  *
  * @package    Mage_Adminhtml
  *
- * @method string getLabel()
  * @method $this  setConfig(array|Varien_Object  $value)
  * @method $this  setElement(Varien_Data_Form_Element_Abstract $value)
  * @method $this  setFieldsetId(string $value)
@@ -198,5 +196,12 @@ class Mage_Widget_Block_Adminhtml_Widget_Chooser extends Mage_Adminhtml_Block_Te
                 })();
             //]]></script>
         ';
+    }
+    /**
+     * @return string|null
+     */
+    public function getLabel()
+    {
+        return $this->getDataByKey('label');
     }
 }

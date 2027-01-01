@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Form note element
  *
  * @package    Varien_Data
- *
- * @method string getText()
  */
 class Varien_Data_Form_Element_Note extends Varien_Data_Form_Element_Abstract
 {
@@ -35,5 +32,12 @@ class Varien_Data_Form_Element_Note extends Varien_Data_Form_Element_Abstract
     {
         $html = '<span id="' . $this->getHtmlId() . '">' . $this->getText() . '</span>';
         return $html . $this->getAfterElementHtml();
+    }
+    /**
+     * @return string|null
+     */
+    public function getText()
+    {
+        return $this->getDataByKey('text');
     }
 }

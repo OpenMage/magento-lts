@@ -6,13 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml system config array field renderer
  *
  * @package    Mage_Adminhtml
  *
- * @method Varien_Data_Form_Element_Abstract getElement()
  * @method $this                             setElement(Varien_Data_Form_Element_Abstract $element)
  */
 abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract extends Mage_Adminhtml_Block_System_Config_Form_Field
@@ -214,5 +212,12 @@ abstract class Mage_Adminhtml_Block_System_Config_Form_Field_Array_Abstract exte
         }
 
         return parent::_toHtml();
+    }
+    /**
+     * @return Varien_Data_Form_Element_Abstract|null
+     */
+    public function getElement()
+    {
+        return $this->getDataByKey('element');
     }
 }

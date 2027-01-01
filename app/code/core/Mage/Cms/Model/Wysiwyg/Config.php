@@ -14,7 +14,6 @@ use Composer\InstalledVersions;
  *
  * @package    Mage_Cms
  *
- * @method string getStoreId()
  * @method $this  setStoreId(string $value)
  */
 class Mage_Cms_Model_Wysiwyg_Config extends Varien_Object
@@ -159,5 +158,12 @@ class Mage_Cms_Model_Wysiwyg_Config extends Varien_Object
     public function isHidden()
     {
         return Mage::getStoreConfig(self::WYSIWYG_CONFIG_ENABLED) == self::WYSIWYG_HIDDEN;
+    }
+    /**
+     * @return string|null
+     */
+    public function getStoreId()
+    {
+        return $this->getDataByKey('store_id');
     }
 }

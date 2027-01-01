@@ -6,14 +6,12 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Checkout
  */
-
 /**
  * Links block
  *
  * @package    Mage_Checkout
  *
  * @method Mage_Page_Block_Template_Links getParentBlock()
- * @method int                            getSummaryQty()
  */
 class Mage_Checkout_Block_Links extends Mage_Core_Block_Template
 {
@@ -73,5 +71,12 @@ class Mage_Checkout_Block_Links extends Mage_Core_Block_Template
         }
 
         return $this;
+    }
+    /**
+     * @return int|null
+     */
+    public function getSummaryQty()
+    {
+        return $this->getDataByKey('summary_qty');
     }
 }

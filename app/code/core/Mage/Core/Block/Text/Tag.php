@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Core
  */
-
 /**
  * Base html block
  *
  * @package    Mage_Core
  *
- * @method string getTagContents()
- * @method string getTagName()
- * @method array  getTagParams()
  * @method $this  setTagContents(string $value)
  * @method $this  setTagParams(array $value)
  */
@@ -75,5 +71,26 @@ class Mage_Core_Block_Text_Tag extends Mage_Core_Block_Text
 
         $this->addText('>' . $this->getTagContents() . '</' . $this->getTagName() . '>' . "\r\n");
         return parent::_toHtml();
+    }
+    /**
+     * @return string|null
+     */
+    public function getTagContents()
+    {
+        return $this->getDataByKey('tag_contents');
+    }
+    /**
+     * @return string|null
+     */
+    public function getTagName()
+    {
+        return $this->getDataByKey('tag_name');
+    }
+    /**
+     * @return array|null
+     */
+    public function getTagParams()
+    {
+        return $this->getDataByKey('tag_params');
     }
 }

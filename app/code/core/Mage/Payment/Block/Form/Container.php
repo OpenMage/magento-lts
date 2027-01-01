@@ -6,11 +6,8 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Payment
  */
-
 /**
  * Base container block for payment methods forms
- *
- * @method Mage_Sales_Model_Quote getQuote()
  *
  * @package    Mage_Payment
  */
@@ -125,5 +122,12 @@ class Mage_Payment_Block_Form_Container extends Mage_Core_Block_Template
         }
 
         return false;
+    }
+    /**
+     * @return Mage_Sales_Model_Quote|null
+     */
+    public function getQuote()
+    {
+        return $this->getDataByKey('quote');
     }
 }

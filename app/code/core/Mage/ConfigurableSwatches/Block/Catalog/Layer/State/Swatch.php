@@ -6,15 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_ConfigurableSwatches
  */
-
 /**
  * Class Mage_ConfigurableSwatches_Block_Catalog_Layer_State_Swatch
  *
  * @package    Mage_ConfigurableSwatches
  *
- * @method int    getSwatchInnerHeight()
- * @method int    getSwatchInnerWidth()
- * @method string getSwatchUrl()
  * @method $this  setJsonConfig(string $value)
  * @method $this  setSwatchInnerHeight(int $value)
  * @method $this  setSwatchInnerWidth(int $value)
@@ -91,5 +87,26 @@ class Mage_ConfigurableSwatches_Block_Catalog_Layer_State_Swatch extends Mage_Co
 
             $this->_initDone = true;
         }
+    }
+    /**
+     * @return int|null
+     */
+    public function getSwatchInnerHeight()
+    {
+        return $this->getDataByKey('swatch_inner_height');
+    }
+    /**
+     * @return int|null
+     */
+    public function getSwatchInnerWidth()
+    {
+        return $this->getDataByKey('swatch_inner_width');
+    }
+    /**
+     * @return string|null
+     */
+    public function getSwatchUrl()
+    {
+        return $this->getDataByKey('swatch_url');
     }
 }

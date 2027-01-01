@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Catalog product random items block
  *
  * @package    Mage_Catalog
- *
- * @method int getNumProducts()
  */
 class Mage_Catalog_Block_Product_List_Random extends Mage_Catalog_Block_Product_List
 {
@@ -34,5 +31,12 @@ class Mage_Catalog_Block_Product_List_Random extends Mage_Catalog_Block_Product_
         }
 
         return $this->_productCollection;
+    }
+    /**
+     * @return int|null
+     */
+    public function getNumProducts()
+    {
+        return $this->getDataByKey('num_products');
     }
 }

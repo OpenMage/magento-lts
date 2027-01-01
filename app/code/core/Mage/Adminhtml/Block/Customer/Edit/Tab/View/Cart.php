@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml customer cart items grid block
  *
  * @package    Mage_Adminhtml
- *
- * @method int getWebsiteId()
  */
 class Mage_Adminhtml_Block_Customer_Edit_Tab_View_Cart extends Mage_Adminhtml_Block_Widget_Grid
 {
@@ -111,5 +108,12 @@ class Mage_Adminhtml_Block_Customer_Edit_Tab_View_Cart extends Mage_Adminhtml_Bl
     public function getHeadersVisibility()
     {
         return ($this->getCollection()->getSize() > 0);
+    }
+    /**
+     * @return int|null
+     */
+    public function getWebsiteId()
+    {
+        return $this->getDataByKey('website_id');
     }
 }

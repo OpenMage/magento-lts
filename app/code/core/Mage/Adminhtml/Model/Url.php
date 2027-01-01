@@ -6,11 +6,9 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * @package    Mage_Adminhtml
  *
- * @method bool  getNoSecret()
  * @method $this setNoSecret(bool $value)
  */
 class Mage_Adminhtml_Model_Url extends Mage_Core_Model_Url
@@ -155,5 +153,12 @@ class Mage_Adminhtml_Model_Url extends Mage_Core_Model_Url
     public function renewSecretUrls()
     {
         Mage::app()->cleanCache([Mage_Adminhtml_Block_Page_Menu::CACHE_TAGS]);
+    }
+    /**
+     * @return bool|null
+     */
+    public function getNoSecret()
+    {
+        return $this->getDataByKey('no_secret');
     }
 }

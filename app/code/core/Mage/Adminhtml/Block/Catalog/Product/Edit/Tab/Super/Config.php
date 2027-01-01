@@ -6,14 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Adminhtml
  */
-
 /**
  * Adminhtml catalog super product configurable tab
  *
  * @package    Mage_Adminhtml
  *
- * @method bool  getCanEditPrice()
- * @method bool  getCanReadPrice()
  * @method $this setCanEditPrice(bool $value)
  * @method $this setCanReadPrice(bool $value)
  */
@@ -390,5 +387,19 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Super_Config extends Mage_Ad
     {
         return !Mage::helper('catalog')->isPriceGlobal()
             && $this->_getProduct()->getStoreId();
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanEditPrice()
+    {
+        return $this->getDataByKey('can_edit_price');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanReadPrice()
+    {
+        return $this->getDataByKey('can_read_price');
     }
 }

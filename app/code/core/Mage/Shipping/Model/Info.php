@@ -6,16 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Shipping
  */
-
 /**
  * Class Mage_Shipping_Model_Info
  *
  * @package    Mage_Shipping
  *
- * @method int    getOrderId()
- * @method string getProtectCode()
- * @method int    getShipId()
- * @method int    getTrackId()
  * @method $this  setProtectCode(string $value)
  */
 class Mage_Shipping_Model_Info extends Varien_Object
@@ -170,5 +165,33 @@ class Mage_Shipping_Model_Info extends Varien_Object
         }
 
         return $this->_trackingInfo;
+    }
+    /**
+     * @return int|null
+     */
+    public function getOrderId()
+    {
+        return $this->getDataByKey('order_id');
+    }
+    /**
+     * @return string|null
+     */
+    public function getProtectCode()
+    {
+        return $this->getDataByKey('protect_code');
+    }
+    /**
+     * @return int|null
+     */
+    public function getShipId()
+    {
+        return $this->getDataByKey('ship_id');
+    }
+    /**
+     * @return int|null
+     */
+    public function getTrackId()
+    {
+        return $this->getDataByKey('track_id');
     }
 }

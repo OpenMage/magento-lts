@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Form checkbox element
  *
  * @package    Varien_Data
- *
- * @method bool getChecked()
  */
 class Varien_Data_Form_Element_Checkbox extends Varien_Data_Form_Element_Abstract
 {
@@ -69,6 +66,13 @@ class Varien_Data_Form_Element_Checkbox extends Varien_Data_Form_Element_Abstrac
      * @return bool
      */
     public function getIsChecked()
+    {
+        return $this->getDataByKey('checked');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getChecked()
     {
         return $this->getDataByKey('checked');
     }

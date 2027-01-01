@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Catalog
  */
-
 /**
  * Product options text type block
  *
  * @package    Mage_Catalog
- *
- * @method bool getSkipJsReloadPrice()
  */
 class Mage_Catalog_Block_Product_View_Options_Type_Date extends Mage_Catalog_Block_Product_View_Options_Abstract
 {
@@ -219,5 +216,12 @@ class Mage_Catalog_Block_Product_View_Options_Type_Date extends Mage_Catalog_Blo
         }
 
         return $value < 10 ? '0' . $value : $value;
+    }
+    /**
+     * @return bool|null
+     */
+    public function getSkipJsReloadPrice()
+    {
+        return $this->getDataByKey('skip_js_reload_price');
     }
 }

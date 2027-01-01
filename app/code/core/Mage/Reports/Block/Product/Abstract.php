@@ -6,14 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Reports
  */
-
 /**
  * Reports Recently Products Abstract Block
  *
  * @package    Mage_Reports
- *
- * @method int   getCustomerId()
- * @method array getProductIds()
  */
 abstract class Mage_Reports_Block_Product_Abstract extends Mage_Catalog_Block_Product_Abstract
 {
@@ -182,5 +178,19 @@ abstract class Mage_Reports_Block_Product_Abstract extends Mage_Catalog_Block_Pr
     protected function _getRecentProductsCollection()
     {
         return $this->getItemsCollection();
+    }
+    /**
+     * @return int|null
+     */
+    public function getCustomerId()
+    {
+        return $this->getDataByKey('customer_id');
+    }
+    /**
+     * @return array|null
+     */
+    public function getProductIds()
+    {
+        return $this->getDataByKey('product_ids');
     }
 }

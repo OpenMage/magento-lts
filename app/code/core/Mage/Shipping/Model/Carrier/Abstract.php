@@ -6,16 +6,11 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Shipping
  */
-
 /**
  * Class Mage_Shipping_Model_Carrier_Abstract
  *
  * @package    Mage_Shipping
  *
- * @method array                 getAllowedMethods()
- * @method array                 getContainerTypesAll()
- * @method array                 getContainerTypesFilter()
- * @method Mage_Core_Model_Store getStore()
  * @method $this                 setActiveFlag(bool $value)
  * @method $this                 setStore(Mage_Core_Model_Store $value)
  */
@@ -608,5 +603,33 @@ abstract class Mage_Shipping_Model_Carrier_Abstract extends Varien_Object
     public function getContentTypes(Varien_Object $params)
     {
         return [];
+    }
+    /**
+     * @return array|null
+     */
+    public function getAllowedMethods()
+    {
+        return $this->getDataByKey('allowed_methods');
+    }
+    /**
+     * @return array|null
+     */
+    public function getContainerTypesAll()
+    {
+        return $this->getDataByKey('container_types_all');
+    }
+    /**
+     * @return array|null
+     */
+    public function getContainerTypesFilter()
+    {
+        return $this->getDataByKey('container_types_filter');
+    }
+    /**
+     * @return Mage_Core_Model_Store|null
+     */
+    public function getStore()
+    {
+        return $this->getDataByKey('store');
     }
 }

@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Varien_Data
  */
-
 /**
  * Form select element
  *
  * @package    Varien_Data
- *
- * @method array getOptions()
  */
 class Varien_Data_Form_Element_Checkboxes extends Varien_Data_Form_Element_Abstract
 {
@@ -198,5 +195,12 @@ class Varien_Data_Form_Element_Checkboxes extends Varien_Data_Form_Element_Abstr
         return $html . (' value="' . $this->_escapeAttribute($option['value']) . '" />'
             . ' <label for="' . $id . '">' . $this->_escape($option['label']) . '</label></li>'
             . "\n");
+    }
+    /**
+     * @return array|null
+     */
+    public function getOptions()
+    {
+        return $this->getDataByKey('options');
     }
 }

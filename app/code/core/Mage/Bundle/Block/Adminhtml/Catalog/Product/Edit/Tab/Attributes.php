@@ -6,13 +6,10 @@
  * @license    Open Software License (OSL 3.0)
  * @package    Mage_Bundle
  */
-
 /**
  * Bundle product attributes tab
  *
  * @package    Mage_Bundle
- *
- * @method bool getCanEditPrice()
  */
 class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Attributes extends Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Attributes
 {
@@ -158,5 +155,12 @@ class Mage_Bundle_Block_Adminhtml_Catalog_Product_Edit_Tab_Attributes extends Ma
         }
 
         return $this->getDataByKey('product');
+    }
+    /**
+     * @return bool|null
+     */
+    public function getCanEditPrice()
+    {
+        return $this->getDataByKey('can_edit_price');
     }
 }
