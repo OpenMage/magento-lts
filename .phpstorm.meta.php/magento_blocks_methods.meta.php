@@ -197,6 +197,7 @@ namespace PHPSTORM_META {
             'adminhtml/customer_edit_tab_view_sales' => \Mage_Adminhtml_Block_Customer_Edit_Tab_View_Sales::class,
             'adminhtml/customer_edit_tab_view_wishlist' => \Mage_Adminhtml_Block_Customer_Edit_Tab_View_Wishlist::class,
             'adminhtml/customer_edit_tab_wishlist' => \Mage_Adminhtml_Block_Customer_Edit_Tab_Wishlist::class,
+            'adminhtml/customer_edit_tab_wishlist_grid_renderer_days' => \Mage_Adminhtml_Block_Customer_Edit_Tab_Wishlist_Grid_Renderer_Days::class,
             'adminhtml/customer_edit_tab_wishlist_grid_renderer_description' => \Mage_Adminhtml_Block_Customer_Edit_Tab_Wishlist_Grid_Renderer_Description::class,
             'adminhtml/customer_edit_tabs' => \Mage_Adminhtml_Block_Customer_Edit_Tabs::class,
             'adminhtml/customer_form_element_boolean' => \Mage_Adminhtml_Block_Customer_Form_Element_Boolean::class,
