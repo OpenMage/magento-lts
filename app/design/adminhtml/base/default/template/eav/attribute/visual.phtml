@@ -39,24 +39,32 @@ $metadata = $helper->getMetadata($attribute);
 <template id="visual-option-cell">
     <td data-option-visual>
         <input type="hidden" data-source-value disabled />
-        <div data-visual-color>
-            <input type="hidden" data-color-value disabled />
-            <label>
-                <input type="checkbox" data-use-color />
-                <?php echo $this->escapeHtml($helper->__('Use color')) ?>
-            </label>
-            <input type="color" class="input-color-html5 validate-hex-color-hash"
-                   aria-label="<?php echo $this->escapeHtml($helper->__('Swatch color')) ?>" />
-        </div>
-        <div data-visual-image>
-            <input type="file" accept=".png,.jpg,.jpeg,.svg"
-                   aria-label="<?php echo $this->escapeHtml($helper->__('Swatch image')) ?>" />
-            <input type="hidden" data-upload value="1" disabled />
-            <img data-image-preview loading="lazy" alt="" width="22" height="22" hidden />
-            <label data-remove-image hidden>
-                <input type="checkbox" value="1" />
-                <?php echo $this->escapeHtml($helper->__('Remove image')) ?>
-            </label>
+        <input type="hidden" data-type-value disabled />
+        <div data-visual-controls>
+            <select data-visual-type aria-label="<?php echo $this->escapeHtml($helper->__('Swatch type')) ?>">
+                <option value="none"><?php echo $this->escapeHtml($helper->__('None')) ?></option>
+                <option value="color"><?php echo $this->escapeHtml($helper->__('Color')) ?></option>
+                <option value="image"><?php echo $this->escapeHtml($helper->__('Image')) ?></option>
+            </select>
+            <div data-visual-color>
+                <input type="hidden" data-color-value disabled />
+                <label>
+                    <input type="checkbox" data-use-color />
+                    <?php echo $this->escapeHtml($helper->__('Use color')) ?>
+                </label>
+                <input type="color" class="input-color-html5 validate-hex-color-hash"
+                       aria-label="<?php echo $this->escapeHtml($helper->__('Swatch color')) ?>" />
+            </div>
+            <div data-visual-image>
+                <input type="file" accept=".png,.jpg,.jpeg,.svg"
+                       aria-label="<?php echo $this->escapeHtml($helper->__('Swatch image')) ?>" />
+                <input type="hidden" data-upload value="1" disabled />
+                <img data-image-preview loading="lazy" alt="" width="22" height="22" hidden />
+                <label data-remove-image hidden>
+                    <input type="checkbox" value="1" />
+                    <?php echo $this->escapeHtml($helper->__('Remove image')) ?>
+                </label>
+            </div>
         </div>
     </td>
 </template>
@@ -71,6 +79,7 @@ $metadata = $helper->getMetadata($attribute);
         return;
     }
     const items = <?php echo json_encode((object) $metadata, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?>;
+    const initialMode = mode.value;
     const table = tableHeader.closest('table');
     const head = document.createElement('th');
     head.textContent = <?php echo json_encode($helper->__('Swatch'), JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
@@ -81,6 +90,8 @@ $metadata = $helper->getMetadata($attribute);
         const key = row.dataset.optionId;
         const value = external ? row.dataset.optionValue : key;
         const item = Object.prototype.hasOwnProperty.call(items, value) ? items[value] : {};
+        const optionType = cell.querySelector('[data-visual-type]');
+        const typeValue = cell.querySelector('[data-type-value]');
         const color = cell.querySelector('input[type=color]');
         const enabled = cell.querySelector('[data-use-color]');
         const colorValue = cell.querySelector('[data-color-value]');
@@ -97,6 +108,18 @@ $metadata = $helper->getMetadata($attribute);
         colorValue.name = fieldName + '[color]';
         enabled.checked = /^#[0-9a-f]{6}$/i.test(item.color || '');
         color.value = enabled.checked ? item.color : '#000000';
+        typeValue.name = fieldName + '[type]';
+        const inferredType = item.url ? 'image' : enabled.checked ? 'color' : 'none';
+        const initialType = initialMode === 'color' && enabled.checked ? 'color' : inferredType;
+        optionType.value = item.type || initialType;
+        if (!item.type && initialType !== inferredType) {
+            optionType.dataset.changed = '1';
+        }
+        optionType.addEventListener('change', function () {
+            optionType.dataset.changed = '1';
+            syncCell(cell);
+        });
+
         function changeColor() {
             colorValue.value = enabled.checked ? color.value : '';
             colorValue.dataset.changed = '1';
@@ -138,13 +161,18 @@ $metadata = $helper->getMetadata($attribute);
 
     // Only changed rows should consume multipart fields or the PHP input variable limit.
     function syncCell(cell) {
-        const color = !mode.disabled && mode.value === 'color';
-        const image = !mode.disabled && mode.value === 'image';
+        const optionType = cell.querySelector('[data-visual-type]');
+        const typeValue = cell.querySelector('[data-type-value]');
+        const mixed = !mode.disabled && mode.value === 'mixed';
+        const activeType = mixed ? optionType.value : mode.value;
+        const color = !mode.disabled && activeType === 'color';
+        const image = !mode.disabled && activeType === 'image';
         const colorValue = cell.querySelector('[data-color-value]');
         const file = cell.querySelector('input[type=file]');
         const remove = cell.querySelector('[data-remove-image] input');
         const upload = cell.querySelector('[data-upload]');
-        cell.hidden = !color && !image;
+        cell.hidden = !mixed && !color && !image;
+        optionType.hidden = !mixed;
         cell.querySelector('[data-visual-color]').hidden = !color;
         cell.querySelector('[data-visual-image]').hidden = !image;
         colorValue.disabled = !color || !colorValue.dataset.changed;
@@ -155,13 +183,15 @@ $metadata = $helper->getMetadata($attribute);
         } else {
             file.name = 'visual_image[' + cell.closest('tr').dataset.optionId + ']';
         }
-        cell.querySelector('[data-source-value]').disabled = !external ||
-            (colorValue.disabled && upload.disabled && !(image && remove.checked));
+        const changed = !colorValue.disabled || !upload.disabled || (image && remove.checked);
+        typeValue.value = optionType.value;
+        typeValue.disabled = !mixed || (!optionType.dataset.changed && !changed);
+        cell.querySelector('[data-source-value]').disabled = !external || (!changed && typeValue.disabled);
     }
 
     function update() {
         const supported = type.value === 'select' || type.value === 'multiselect';
-        const active = supported && (mode.value === 'color' || mode.value === 'image');
+        const active = supported && ['color', 'image', 'mixed'].includes(mode.value);
         const legacy = supported && mode.value === '';
         mode.closest('tr').style.display = supported ? '' : 'none';
         mode.disabled = !supported || mode.hasAttribute('readonly');

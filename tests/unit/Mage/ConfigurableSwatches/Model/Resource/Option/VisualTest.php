@@ -139,6 +139,51 @@ final class VisualTest extends OpenMageTest
         self::assertSame(['color' => '#ffffff'], $helper->getVisuals($attribute)['IT']);
     }
 
+    public function testMixedModeRendersOnlyTheChosenSampleForEachOption(): void
+    {
+        $attribute = Mage::getModel('catalog/resource_eav_attribute')
+            ->loadByCode(Mage_Catalog_Model_Product::ENTITY, 'country_of_manufacture');
+        $resource = Mage::getResourceModel('configurableswatches/option_visual');
+        $helper = Mage::helper('configurableswatches/visual');
+        $id = (int) $attribute->getId();
+        $version = bin2hex(random_bytes(16));
+        foreach (['IT', 'FR', 'DE', 'NL'] as $value) {
+            $resource->saveVisual($id, $value, null, [
+                'color' => '#ffffff',
+                'image' => '<svg xmlns="http://www.w3.org/2000/svg"><circle r="2"/></svg>',
+                'image_type' => 'image/svg+xml',
+                'image_version' => $version,
+            ]);
+        }
+        $attribute->setData('visual_option', [
+            'mode' => 'mixed',
+            'rows' => [
+                'source_0' => ['value' => 'IT', 'type' => 'color', 'color' => '#AABbCc'],
+                'source_1' => ['value' => 'FR', 'type' => 'image'],
+                'source_2' => ['value' => 'DE', 'type' => 'none'],
+            ],
+        ])->save();
+        $attribute->load($id);
+        self::assertSame('mixed', $attribute->getData('swatch_mode'));
+        $samples = $helper->getVisuals($attribute);
+        self::assertSame(['color' => '#aabbcc'], $samples['IT']);
+        self::assertStringContainsString($version, $samples['FR']['url']);
+        self::assertArrayNotHasKey('color', $samples['FR']);
+        self::assertArrayNotHasKey('DE', $samples);
+        self::assertStringContainsString($version, $samples['NL']['url']);
+        self::assertArrayNotHasKey('color', $samples['NL']);
+        self::assertSame('color', $helper->getMetadata($attribute)['IT']['type']);
+        self::assertSame('none', $helper->getMetadata($attribute)['DE']['type']);
+
+        $attribute->setData('visual_option', [
+            'mode' => 'mixed',
+            'rows' => ['source_0' => ['value' => 'IT', 'type' => 'image']],
+        ])->save();
+        self::assertStringContainsString($version, $helper->getVisuals($attribute)['IT']['url']);
+        self::assertArrayNotHasKey('color', $helper->getVisuals($attribute)['IT']);
+        self::assertSame('#aabbcc', $helper->getMetadata($attribute)['IT']['color']);
+    }
+
     public function testExternalSourceUsesItsRawValueAndRejectsAnUnknownValue(): void
     {
         $attribute = Mage::getModel('catalog/resource_eav_attribute')

@@ -18,14 +18,14 @@ class Mage_ConfigurableSwatches_Model_Resource_Option_Visual extends Mage_Core_M
     }
 
     /**
-     * @return array<int|string, array{visual_id: string, color: ?string, image_version: ?string}>
+     * @return array<int|string, array{visual_id: string, color: ?string, image_version: ?string, swatch_type: ?string}>
      */
     public function getMetadata(int $attributeId): array
     {
         $adapter = $this->_getReadAdapter();
         return $adapter->fetchAssoc(
             $adapter->select()
-                ->from($this->getMainTable(), ['option_value', 'visual_id', 'color', 'image_version'])
+                ->from($this->getMainTable(), ['option_value', 'visual_id', 'color', 'image_version', 'swatch_type'])
                 ->where('attribute_id = ?', $attributeId),
         );
     }

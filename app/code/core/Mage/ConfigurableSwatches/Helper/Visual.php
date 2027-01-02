@@ -54,12 +54,23 @@ class Mage_ConfigurableSwatches_Helper_Visual extends Mage_Core_Helper_Abstract
         $urlStore = $store->isAdmin() ? Mage::app()->getDefaultStoreView() : $store;
         $visuals = [];
         foreach ($metadata as $value => $entry) {
-            if ($mode !== Mage_ConfigurableSwatches_Model_Option_Visual::MODE_IMAGE && isset($entry['color'])
+            $optionMode = $mode;
+            if ($mode === Mage_ConfigurableSwatches_Model_Option_Visual::MODE_MIXED) {
+                // Older rows can already contain both assets. Prefer their existing image until a type is chosen.
+                $optionMode = $entry['swatch_type'] ?? (isset($entry['image_version'])
+                    ? Mage_ConfigurableSwatches_Model_Option_Visual::MODE_IMAGE
+                    : Mage_ConfigurableSwatches_Model_Option_Visual::MODE_COLOR);
+            } elseif ($mode === null && isset($entry['swatch_type'])) {
+                $visuals[$value]['type'] = $entry['swatch_type'];
+            }
+
+            if (($optionMode === null || $optionMode === Mage_ConfigurableSwatches_Model_Option_Visual::MODE_COLOR)
+                && isset($entry['color'])
                 && Mage_ConfigurableSwatches_Model_Option_Visual::isColor($entry['color'])
             ) {
                 $visuals[$value]['color'] = $entry['color'];
             }
-            if ($mode !== Mage_ConfigurableSwatches_Model_Option_Visual::MODE_COLOR
+            if (($optionMode === null || $optionMode === Mage_ConfigurableSwatches_Model_Option_Visual::MODE_IMAGE)
                 && $urlStore !== null && isset($entry['image_version'], $entry['visual_id'])
             ) {
                 $visuals[$value]['url'] = $urlStore->getUrl('configurableswatches/option/image', [
@@ -84,6 +95,7 @@ class Mage_ConfigurableSwatches_Helper_Visual extends Mage_Core_Helper_Abstract
         if (!in_array($mode, [
             Mage_ConfigurableSwatches_Model_Option_Visual::MODE_COLOR,
             Mage_ConfigurableSwatches_Model_Option_Visual::MODE_IMAGE,
+            Mage_ConfigurableSwatches_Model_Option_Visual::MODE_MIXED,
         ], true) || !in_array($attribute->getFrontendInput(), ['select', 'multiselect'], true)) {
             return [];
         }

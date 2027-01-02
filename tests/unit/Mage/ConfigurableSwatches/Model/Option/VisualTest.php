@@ -52,7 +52,7 @@ final class VisualTest extends OpenMageTest
         $helper->method('getSwatchAttributeIds')->willReturn(['42']);
         $attribute = Mage::getModel('catalog/resource_eav_attribute')->setId(42);
         self::assertTrue($helper->attrIsSwatchType($attribute));
-        foreach (['none', 'image', 'color'] as $mode) {
+        foreach (['none', 'image', 'color', 'mixed'] as $mode) {
             $attribute->setData('swatch_mode', $mode);
             self::assertFalse($helper->attrIsSwatchType($attribute));
             self::assertTrue($helper->isConfiguredSwatchAttribute($attribute->getId()));
@@ -84,6 +84,8 @@ final class VisualTest extends OpenMageTest
         yield 'unknown key' => [['mode' => 'color', 'rows' => [10 => ['color' => '#224466']]]];
         yield 'color array' => [['mode' => 'color', 'rows' => ['option_0' => ['color' => []]]]];
         yield 'invalid color' => [['mode' => 'color', 'rows' => ['option_0' => ['color' => '#123456;display:none']]]];
+        yield 'missing mixed option type' => [['mode' => 'mixed', 'rows' => ['option_0' => ['color' => '#224466']]]];
+        yield 'invalid mixed option type' => [['mode' => 'mixed', 'rows' => ['option_0' => ['type' => 'mixed']]]];
         yield 'missing upload' => [['mode' => 'image', 'rows' => ['option_0' => ['upload' => '1']]]];
     }
 

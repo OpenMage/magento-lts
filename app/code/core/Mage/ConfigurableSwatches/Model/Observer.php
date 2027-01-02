@@ -185,6 +185,8 @@ class Mage_ConfigurableSwatches_Model_Observer extends Mage_Core_Model_Abstract
         $values[] = ['value' => Mage_ConfigurableSwatches_Model_Option_Visual::MODE_COLOR, 'label' => $helper->__('Color')];
         $values[] = ['value' => Mage_ConfigurableSwatches_Model_Option_Visual::MODE_IMAGE, 'label' => $helper->__('Image')];
 
+        $values[] = ['value' => Mage_ConfigurableSwatches_Model_Option_Visual::MODE_MIXED, 'label' => $helper->__('Per Option')];
+
         $observer->getData('form')->getElement('front_fieldset')->addField('swatch_mode', 'select', [
             'name' => 'visual_option[mode]',
             'label' => $helper->__('Option Swatches'),

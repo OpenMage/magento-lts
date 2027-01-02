@@ -14,6 +14,7 @@ class Mage_ConfigurableSwatches_Model_Option_Visual
     public const MODE_NONE = 'none';
     public const MODE_COLOR = 'color';
     public const MODE_IMAGE = 'image';
+    public const MODE_MIXED = 'mixed';
 
     /** @var array<int|string, array{value: ?string, visual: array<string, null|string>}> */
     private array $changes = [];
@@ -63,7 +64,7 @@ class Mage_ConfigurableSwatches_Model_Option_Visual
     {
         $this->changes = [];
         if (!is_array($input) || !$this->supports($attribute)
-            || !in_array($input['mode'] ?? null, [self::MODE_NONE, self::MODE_COLOR, self::MODE_IMAGE, ''], true)
+            || !in_array($input['mode'] ?? null, [self::MODE_NONE, self::MODE_COLOR, self::MODE_IMAGE, self::MODE_MIXED, ''], true)
         ) {
             Mage::throwException(Mage::helper('configurableswatches')->__('Invalid option swatch mode.'));
         }
@@ -107,21 +108,33 @@ class Mage_ConfigurableSwatches_Model_Option_Visual
                 $this->invalidOption();
             }
 
-            if ($mode === self::MODE_COLOR) {
+            $optionMode = $mode;
+            $visual = [];
+            if ($mode === self::MODE_MIXED) {
+                $optionMode = $row['type'] ?? null;
+                if (!in_array($optionMode, [self::MODE_NONE, self::MODE_COLOR, self::MODE_IMAGE], true)) {
+                    $this->invalidOption();
+                }
+                $visual['swatch_type'] = $optionMode;
+            }
+
+            if ($optionMode === self::MODE_COLOR && ($mode !== self::MODE_MIXED || array_key_exists('color', $row))) {
                 $color = $row['color'] ?? null;
                 if (!is_string($color) || ($color !== '' && !self::isColor($color))) {
                     Mage::throwException(Mage::helper('configurableswatches')->__('Invalid swatch color.'));
                 }
                 // An explicit empty color suppresses a legacy fallback for this option.
-                $visual = ['color' => strtolower($color)];
-            } elseif (($row['remove_image'] ?? null) === '1') {
-                $visual = ['image' => null, 'image_type' => null, 'image_version' => null];
-            } elseif (($row['upload'] ?? null) === '1') {
-                $visual = Mage::getModel('configurableswatches/option_image')->readUpload($key);
-            } else {
-                continue;
+                $visual['color'] = strtolower($color);
+            } elseif ($optionMode === self::MODE_IMAGE) {
+                if (($row['remove_image'] ?? null) === '1') {
+                    $visual += ['image' => null, 'image_type' => null, 'image_version' => null];
+                } elseif (($row['upload'] ?? null) === '1') {
+                    $visual += Mage::getModel('configurableswatches/option_image')->readUpload($key);
+                }
             }
-            $this->changes[$key] = ['value' => $value, 'visual' => $visual];
+            if ($visual !== []) {
+                $this->changes[$key] = ['value' => $value, 'visual' => $visual];
+            }
         }
     }
 

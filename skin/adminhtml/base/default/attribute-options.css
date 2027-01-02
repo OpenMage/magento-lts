@@ -9,16 +9,17 @@
     vertical-align: middle;
 }
 
-[data-option-visual] > div:not([hidden]),
+[data-visual-controls],
+[data-visual-controls] > div:not([hidden]),
 [data-option-visual] label:not([hidden]) {
     display: flex;
     align-items: center;
     white-space: nowrap;
 }
 
-[data-option-visual] > div:not([hidden]) {
+[data-visual-controls],
+[data-visual-controls] > div:not([hidden]) {
     gap: 0.5em;
-    padding-inline-end: 0.5em;
     min-height: 22px;
 }
 
@@ -27,7 +28,11 @@
     cursor: pointer;
 }
 
-:where([data-option-visual] input):focus-visible {
+[data-visual-controls] {
+    padding-inline-end: 0.5em;
+}
+
+:where([data-option-visual] input, [data-visual-type]):focus-visible {
     outline: 2px solid Highlight;
 }
 
