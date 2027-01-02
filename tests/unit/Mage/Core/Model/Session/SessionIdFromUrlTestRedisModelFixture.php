@@ -17,9 +17,9 @@ namespace OpenMage\Tests\Unit\Mage\Core\Model\Session;
  * Like it, an instance registers the save handler it created, so every session the instance serves shares that
  * handler's state.
  */
-final class SessionIdFromUrlTestRedisModelFixture
+final readonly class SessionIdFromUrlTestRedisModelFixture
 {
-    private readonly SessionIdFromUrlTestHandlerFixture $handler;
+    private SessionIdFromUrlTestHandlerFixture $handler;
 
     public function __construct()
     {

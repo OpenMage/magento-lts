@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Wishlist\Block\Share;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Customer_Model_Customer;
 use Mage_Wishlist_Block_Share_Wishlist as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -25,17 +26,13 @@ final class WishlistTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetWishlistCustomer(): void
     {
         self::assertInstanceOf(Mage_Customer_Model_Customer::class, self::$subject->getWishlistCustomer());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetHeader(): void
     {
         self::assertIsString(self::$subject->getHeader());

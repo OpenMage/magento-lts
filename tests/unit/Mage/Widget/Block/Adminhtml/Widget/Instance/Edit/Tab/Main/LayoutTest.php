@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Widget\Block\Adminhtml\Widget\Instance\Edit\Tab\Main;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Widget_Block_Adminhtml_Widget_Instance_Edit_Tab_Main_Layout as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Widget\Block\Adminhtml\Widget\Instance\Edit\Tab\Main\LayoutTrait;
@@ -23,9 +24,8 @@ final class LayoutTest extends OpenMageTest
     /**
      * The page group template inserts the page id and the entity ids as HTML, so a value stored
      * before entity ids were validated must come out escaped.
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetPageGroupsEscapesEntitiesAndPageId(): void
     {
         $subject = new Subject();

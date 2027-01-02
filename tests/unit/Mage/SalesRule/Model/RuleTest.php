@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\SalesRule\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Generator;
 use Mage;
 use Mage_Sales_Model_Quote_Address;
@@ -25,10 +26,9 @@ final class RuleTest extends OpenMageTest
 
     /**
      * The validation cache is keyed by the address id, which is null for an unsaved quote address
-     *
-     * @group Model
      */
     #[DataProvider('provideIsValidForAddress')]
+    #[Group('Model')]
     public function testIsValidForAddress(?int $addressId, bool $validationResult): void
     {
         /** @var Subject $subject */
@@ -61,9 +61,8 @@ final class RuleTest extends OpenMageTest
 
     /**
      * Clearing the cached result of one address leaves the other addresses of a multishipping quote alone
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testUnsIsValidForAddress(): void
     {
         /** @var Subject $subject */

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controller\Rss;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Adminhtml_Controller_Rss_Abstract as Subject;
 use Mage_Core_Controller_Response_Http;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -20,9 +21,8 @@ final class AbstractTest extends OpenMageTest
 {
     /**
      * @see \OpenMage\Tests\Unit\Mage\Rss\Controller\AbstractTest
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testSetFeedContentTypeReplacesDefaultHtmlHeader(): void
     {
         $response = new Mage_Core_Controller_Response_Http();

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Eav\Model\Entity;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Eav_Model_Entity_Type as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -22,9 +23,8 @@ final class TypeTest extends OpenMageTest
 
     /**
      * The first call without a set ID must not use null as an array offset (deprecated in PHP 8.5)
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testGetAttributeCollectionWithoutSetIdRaisesNoDeprecation(): void
     {
         $subject = Mage::getModel('eav/entity_type')->loadByCode('catalog_product');

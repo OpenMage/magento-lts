@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Customer\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
@@ -39,9 +40,7 @@ final class AccountControllerResetPasswordTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testValidLinkRenewsTheSessionBeforeStoringTheResetToken(): void
     {
         $customerSession = $this->dispatchResetPassword(true);
@@ -52,9 +51,7 @@ final class AccountControllerResetPasswordTest extends OpenMageTest
         self::assertSame('token', $customerSession->getData(Subject::TOKEN_SESSION_NAME));
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testExpiredLinkLeavesTheSessionAlone(): void
     {
         $customerSession = $this->dispatchResetPassword(false);

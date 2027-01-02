@@ -154,7 +154,7 @@ abstract class Mage_Core_Model_Validate_Abstract implements Mage_Core_Model_Vali
         foreach ($this->_messageVariables as $ident => $property) {
             $message = str_replace(
                 "%{$ident}%",
-                implode(' ', (array) $this->$property),
+                implode(' ', (array) $this->{$property}),
                 $message,
             );
         }
@@ -168,7 +168,7 @@ abstract class Mage_Core_Model_Validate_Abstract implements Mage_Core_Model_Vali
         foreach ($this->_messageVariables as $ident => $property) {
             $message = str_replace(
                 "%{$ident}%",
-                implode(' ', (array) $this->$property),
+                implode(' ', (array) $this->{$property}),
                 $message,
             );
         }

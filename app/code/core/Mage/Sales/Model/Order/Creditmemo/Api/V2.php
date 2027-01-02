@@ -20,8 +20,8 @@ class Mage_Sales_Model_Order_Creditmemo_Api_V2 extends Mage_Sales_Model_Order_Cr
      * @param  null|object $filters
      * @return array
      */
-    #[Override]
     #[Deprecated(since: OpenMageVersionInterface::VERSION_1_7_0_1)]
+    #[Override]
     protected function _prepareListFilter($filters = null)
     {
         $preparedFilters = [];

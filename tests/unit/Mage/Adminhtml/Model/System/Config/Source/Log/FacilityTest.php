@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\System\Config\Source\Log;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_Model_System_Config_Source_Log_Facility as Subject;
 use Override;
@@ -27,10 +28,7 @@ final class FacilityTest extends OpenMageTest
         self::$subject = Mage::getModel('adminhtml/system_config_source_log_facility');
     }
 
-    /**
-     * @covers Mage_Adminhtml_Model_System_Config_Source_Log_Facility::toOptionArray()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testToOptionArray(): void
     {
         self::assertSame(

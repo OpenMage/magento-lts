@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\CatalogRule\Model\Resource;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Catalog_Helper_Product_Flat;
 use Mage_CatalogRule_Model_Resource_Rule as Subject;
 use Mage_CatalogRule_Model_Rule;
@@ -79,10 +80,9 @@ final class RuleInsertRuleDataTest extends OpenMageTest
      * A rule whose price action is not a known code is not indexed at all, whether the flat catalog is used or not
      *
      * @param array<string, mixed> $actions
-     *
-     * @group Model
      */
     #[DataProvider('provideInvalidActions')]
+    #[Group('Model')]
     public function testInsertRuleDataSkipsARuleWithAnUnknownPriceAction(array $actions, bool $isFlat): void
     {
         $rule = $this->createRule($actions);
@@ -100,10 +100,9 @@ final class RuleInsertRuleDataTest extends OpenMageTest
      * reaches the SQL with a value that has to be escaped.
      *
      * @param array<string, mixed> $actions
-     *
-     * @group Model
      */
     #[DataProvider('provideFlatActions')]
+    #[Group('Model')]
     public function testInsertRuleDataQuotesThePriceActionsInTheFlatCatalogSql(
         array $actions,
         string $expectedAction,

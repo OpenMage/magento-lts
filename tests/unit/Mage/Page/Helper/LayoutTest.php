@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Page\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Page_Helper_Layout as Subject;
@@ -27,10 +28,7 @@ final class LayoutTest extends OpenMageTest
         self::$subject = Mage::helper('page/layout');
     }
 
-    /**
-     * @covers Mage_Core_Helper_Abstract::isModuleEnabled()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsModuleEnabled(): void
     {
         self::assertTrue(self::$subject->isModuleEnabled());

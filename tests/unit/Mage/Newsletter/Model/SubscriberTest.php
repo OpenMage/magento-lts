@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Newsletter\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Newsletter_Model_Subscriber as Subject;
 use Override;
@@ -30,10 +31,7 @@ final class SubscriberTest extends OpenMageTest
         self::$subject = Mage::getModel('newsletter/subscriber');
     }
 
-    /**
-     * @covers Mage_Newsletter_Model_Subscriber::randomSequence()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testRandomSequence(): void
     {
         // Default length is 32 characters from the [a-z0-9] alphabet.

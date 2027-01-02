@@ -20977,11 +20977,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Rule_Model_Condition_Abstract::getValue() return type has no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Rule_Model_Condition_Abstract::getValueParsed() return type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Abstract.php',
@@ -28035,11 +28030,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Property OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\AppTest::$disabledModules type has no value type specified in iterable type array.',
     'count' => 1,
     'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/AppTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::setDirectives() has parameter $directives with no value type specified in iterable type array.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\PurifierTest::testGetAllowedAttributes() has parameter $allowedAttributes with no value type specified in iterable type array.',

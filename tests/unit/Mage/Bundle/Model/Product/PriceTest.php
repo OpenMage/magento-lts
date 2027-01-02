@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Bundle\Model\Product;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Bundle_Model_Product_Price as Subject;
 use Mage_Catalog_Model_Product;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -23,9 +24,8 @@ final class PriceTest extends OpenMageTest
     /**
      * The bundle product page prices every selection with getSelectionPreFinalPrice(); it must not go through the
      * deprecated getSelectionPrice(), and must pass the same arguments that method did
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testGetSelectionPreFinalPriceRaisesNoDeprecation(): void
     {
         $bundle = new Mage_Catalog_Model_Product();

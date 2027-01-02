@@ -52,8 +52,7 @@ class Mage_Catalog_Model_Product_Type_Configurable_Attribute extends Mage_Core_M
      */
     public function addPrice($priceData)
     {
-        $data = $this->getPrices();
-        $data ??= [];
+        $data = $this->getPrices() ?? [];
 
         $data[] = $priceData;
         $this->setPrices($data);

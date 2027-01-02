@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Block\Order;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Session;
 use Mage_Sales_Block_Order_Recent as Subject;
@@ -44,9 +45,8 @@ final class RecentTest extends OpenMageTest
     /**
      * The reorder URL must carry the session form key, the controller rejects requests without
      * it (GHSA-hp24-hrjg-v7mm). Themes still rendering the control as a plain link rely on it.
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetReorderUrlCarriesFormKey(): void
     {
         $result = $this->getReorderUrl();

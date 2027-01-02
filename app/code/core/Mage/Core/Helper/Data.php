@@ -550,13 +550,13 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
 
         $result = false;
         foreach ($fields as $code => $node) {
-            if (empty($node->$aspect)) {
+            if (empty($node->{$aspect})) {
                 continue;
             }
 
             $value = $sourceIsArray ? $source[$code] ?? null : $source->getDataUsingMethod($code);
 
-            $targetCode = (string) $node->$aspect;
+            $targetCode = (string) $node->{$aspect};
             $targetCode = $targetCode === '*' ? $code : $targetCode;
 
             if ($targetIsArray) {
@@ -658,7 +658,7 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
             if ($element instanceof Varien_Object) {
                 $element->setData($key, $value);
             } else {
-                $element->$key = $value;
+                $element->{$key} = $value;
             }
         }
     }
@@ -711,13 +711,13 @@ XML;
                     }
 
                     $hasStringKey = true;
-                    $xml->$key = $value;
+                    $xml->{$key} = $value;
                 } elseif (is_int($key)) {
                     $hasNumericKey = true;
                     $xml->{$rootName}[$key] = $value;
                 }
             } else {
-                self::_assocToXml($value, $key, $xml->$key);
+                self::_assocToXml($value, $key, $xml->{$key});
             }
         }
 
@@ -738,9 +738,9 @@ XML;
     {
         $array = [];
         foreach ($xml as $key => $value) {
-            if (isset($value->$key)) {
+            if (isset($value->{$key})) {
                 $i = 0;
-                foreach ($value->$key as $item) {
+                foreach ($value->{$key} as $item) {
                     $array[$key][$i++] = (string) $item;
                 }
             } else {

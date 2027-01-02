@@ -247,7 +247,7 @@ class Mage_Catalog_Model_Product_Api_V2 extends Mage_Catalog_Model_Product_Api
                 foreach ($productData->additional_attributes->single_data as $_attribute) {
                     /** @var string $attributeCode */
                     $attributeCode = $_attribute->key;
-                    $productData->$attributeCode = $_attribute->value;
+                    $productData->{$attributeCode} = $_attribute->value;
                 }
             }
 
@@ -255,7 +255,7 @@ class Mage_Catalog_Model_Product_Api_V2 extends Mage_Catalog_Model_Product_Api
                 foreach ($productData->additional_attributes->multi_data as $_attribute) {
                     /** @var string $attributeCode */
                     $attributeCode = $_attribute->key;
-                    $productData->$attributeCode = $_attribute->value;
+                    $productData->{$attributeCode} = $_attribute->value;
                 }
             }
 
@@ -275,10 +275,10 @@ class Mage_Catalog_Model_Product_Api_V2 extends Mage_Catalog_Model_Product_Api
                 $product->setData($attributeCode, false);
             }
 
-            if ($this->_isAllowedAttribute($attribute) && (isset($productData->$attributeCode))) {
+            if ($this->_isAllowedAttribute($attribute) && (isset($productData->{$attributeCode}))) {
                 $product->setData(
                     $attributeCode,
-                    $productData->$attributeCode,
+                    $productData->{$attributeCode},
                 );
             }
         }

@@ -1630,8 +1630,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function addMessage($message, $index = 'error')
     {
-        $messages = $this->getDataByKey('messages');
-        $messages ??= [];
+        $messages = $this->getDataByKey('messages') ?? [];
 
         if (isset($messages[$index])) {
             return $this;
@@ -1805,8 +1804,7 @@ class Mage_Sales_Model_Quote extends Mage_Core_Model_Abstract
      */
     public function removeMessageByText($type, $text)
     {
-        $messages = $this->getDataByKey('messages');
-        $messages ??= [];
+        $messages = $this->getDataByKey('messages') ?? [];
 
         if (!isset($messages[$type])) {
             return $this;

@@ -11,15 +11,14 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Base;
 
+use PHPUnit\Framework\Attributes\Group;
 use Carbon\Carbon;
 use PHPUnit\Framework\TestCase;
 use Varien_Date;
 
 final class CarbonTest extends TestCase
 {
-    /**
-     * @group Carbon
-     */
+    #[Group('Carbon')]
     public function testDate(): void
     {
         $timestamp = (int) mktime(0, 0, 0, 1, 2, random_int(2006, 2007));
@@ -29,17 +28,13 @@ final class CarbonTest extends TestCase
         );
     }
 
-    /**
-     * @group Carbon
-     */
+    #[Group('Carbon')]
     public function testTime(): void
     {
         self::assertSame(time(), Carbon::now()->getTimestamp());
     }
 
-    /**
-     * @group Carbon
-     */
+    #[Group('Carbon')]
     public function testStrtotime(): void
     {
         $dateString = '2024-01-15 14:30:00';

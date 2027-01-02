@@ -11,14 +11,13 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Block\Text;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use OpenMage\Tests\Unit\OpenMageTest;
 
 final class ListTest extends OpenMageTest
 {
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testDuplicateBlockName(): void
     {
         $layout = Mage::getModel('core/layout');
@@ -34,9 +33,7 @@ final class ListTest extends OpenMageTest
         self::assertSame('A2', $parentBlock->toHtml());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testDuplicateBlockNameOrdering(): void
     {
         $layout = Mage::getModel('core/layout');
@@ -60,9 +57,7 @@ final class ListTest extends OpenMageTest
         self::assertSame('ABC', $parentBlock->toHtml());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testUniqueBlockNameOrdering(): void
     {
         $layout = Mage::getModel('core/layout');

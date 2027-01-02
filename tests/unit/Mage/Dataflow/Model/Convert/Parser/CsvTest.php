@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Dataflow\Model\Convert\Parser;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Dataflow_Model_Convert_Parser_Csv as Subject;
 use Mage_Dataflow_Model_Convert_Exception;
 use Mage_Dataflow_Model_Convert_Profile;
@@ -43,9 +44,7 @@ final class CsvTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Mage_Dataflow
-     */
+    #[Group('Mage_Dataflow')]
     public function testParseRefusesAdapterThatIsNotADataflowAdapter(): void
     {
         $profile = new Mage_Dataflow_Model_Convert_Profile();

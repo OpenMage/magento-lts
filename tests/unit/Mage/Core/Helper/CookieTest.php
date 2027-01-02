@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Core_Helper_Cookie as Subject;
@@ -27,35 +28,25 @@ final class CookieTest extends OpenMageTest
         self::$subject = Mage::helper('core/cookie');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsUserNotAllowSaveCookie(): void
     {
         self::assertIsBool(self::$subject->isUserNotAllowSaveCookie());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetAcceptedSaveCookiesWebsiteIds(): void
     {
         self::assertSame('{"1":1}', self::$subject->getAcceptedSaveCookiesWebsiteIds());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Cookie::getCookieRestrictionLifetime()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetCookieRestrictionLifetime(): void
     {
         self::assertSame(31536000, self::$subject->getCookieRestrictionLifetime());
     }
 
-    /**
-     * @covers Mage_Core_Helper_Cookie::getCookieRestrictionNoticeCmsBlockIdentifier()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetCookieRestrictionNoticeCmsBlockIdentifier(): void
     {
         self::assertSame('cookie_restriction_notice_block', self::$subject->getCookieRestrictionNoticeCmsBlockIdentifier());

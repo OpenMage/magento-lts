@@ -659,7 +659,7 @@ class Mage_Checkout_OnepageController extends Mage_Checkout_Controller_Action
                     $updateSectionFunction = $this->_sectionUpdateFunctions[$updateSection];
                     $result['update_section'] = [
                         'name' => $updateSection,
-                        'html' => $this->$updateSectionFunction(),
+                        'html' => $this->{$updateSectionFunction}(),
                     ];
                 }
 

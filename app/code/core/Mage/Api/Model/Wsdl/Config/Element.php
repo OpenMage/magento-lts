@@ -176,8 +176,8 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
      * @param  Varien_Simplexml_Element $source
      * @return array
      */
-    #[ReturnTypeWillChange]
     #[Deprecated(message: 'due to conflict with PHP8 parent class update')]
+    #[ReturnTypeWillChange]
     public function getChildren($source = null)
     {
         Mage::log('Use of deprecated method: ' . __METHOD__);
@@ -218,8 +218,8 @@ class Mage_Api_Model_Wsdl_Config_Element extends Varien_Simplexml_Element
      *
      * @return bool
      */
-    #[ReturnTypeWillChange]
     #[Override]
+    #[ReturnTypeWillChange]
     public function hasChildren()
     {
         if (!self::_getChildren($this)) {

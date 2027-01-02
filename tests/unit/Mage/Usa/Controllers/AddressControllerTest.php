@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Usa\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Core_Controller_Request_Http;
 use Mage_Usa_AddressController as Subject;
 use Mage_Usa_Model_Shipping_Carrier_Usps_Address_Service;
@@ -23,9 +24,7 @@ use ReflectionProperty;
  */
 final class AddressControllerTest extends OpenMageTest
 {
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testApplyDoesNothingWhenVerificationIsDisabled(): void
     {
         $result = $this->dispatchApply(false);
@@ -35,9 +34,7 @@ final class AddressControllerTest extends OpenMageTest
         self::assertArrayNotHasKey('address', $result);
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testApplyDoesNotWriteTheQuote(): void
     {
         $result = $this->dispatchApply(true);

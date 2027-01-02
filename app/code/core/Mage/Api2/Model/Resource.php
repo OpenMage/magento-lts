@@ -820,7 +820,7 @@ abstract class Mage_Api2_Model_Resource
             unset($filterEntry['attribute']);
 
             try {
-                $collection->$methodName($attributeCode, $filterEntry);
+                $collection->{$methodName}($attributeCode, $filterEntry);
             } catch (Exception) {
                 $this->_critical(self::RESOURCE_COLLECTION_FILTERING_ERROR);
             }

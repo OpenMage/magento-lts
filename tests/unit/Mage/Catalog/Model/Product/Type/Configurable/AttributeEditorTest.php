@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Product\Type\Configurable;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use ArrayIterator;
 use Mage;
 use Mage_Catalog_Model_Product;
@@ -109,9 +110,9 @@ final class AttributeEditorTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideInvalidChanges
      * @param array<int|string, string> $changes
      */
+    #[DataProvider('provideInvalidChanges')]
     public function testInvalidSelectionLeavesProductUnchanged(array $changes, string $message): void
     {
         $this->product->setConfigurableProductsData([21 => [], 22 => []]);

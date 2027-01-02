@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage_Dataflow_Model_Convert_Profile;
 use Mage;
@@ -34,9 +35,7 @@ final class ConvertTest extends OpenMageTest
         ConvertTestConstructorProbe::$constructed = false;
     }
 
-    /**
-     * @dataProvider provideNonContainerTypes
-     */
+    #[DataProvider('provideNonContainerTypes')]
     public function testActionWithNonContainerTypeIsRefusedBeforeConstruction(string $type): void
     {
         try {
@@ -64,9 +63,7 @@ final class ConvertTest extends OpenMageTest
         self::assertFalse(ConvertTestConstructorProbe::$constructed);
     }
 
-    /**
-     * @dataProvider provideContainerTypes
-     */
+    #[DataProvider('provideContainerTypes')]
     public function testContainerTypesAreStillAccepted(string $type): void
     {
         $profile = $this->importProfile('<action type="' . $type . '" method="load"/>');

@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Index\Block\Adminhtml\Process;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage_Adminhtml_Block_Widget_Grid_Column;
 use Mage_Index_Block_Adminhtml_Process_Grid as Subject;
@@ -31,11 +33,8 @@ final class GridTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @covers Mage_Index_Block_Adminhtml_Process_Grid::decorateStatus()
-     * @dataProvider provideDecorateStatusData
-     * @group Model
-     */
+    #[DataProvider('provideDecorateStatusData')]
+    #[Group('Model')]
     public function testDecorateStatus(string $expectedResult, string $data): void
     {
         $value      = '1';
@@ -49,11 +48,8 @@ final class GridTest extends OpenMageTest
         self::assertSame($expectedResult, self::$subject->decorateStatus($value, $row, $column, $isExpected));
     }
 
-    /**
-     * @covers Mage_Index_Block_Adminhtml_Process_Grid::decorateUpdateRequired()
-     * @dataProvider provideDecorateUpdateRequiredData
-     * @group Model
-     */
+    #[DataProvider('provideDecorateUpdateRequiredData')]
+    #[Group('Model')]
     public function testDecorateUpdateRequired(string $expectedResult, int $data): void
     {
         $value      = '1';

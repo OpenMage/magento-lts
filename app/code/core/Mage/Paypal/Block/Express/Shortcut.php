@@ -74,7 +74,7 @@ class Mage_Paypal_Block_Express_Shortcut extends Mage_Core_Block_Template
 
         // check visibility on cart or product page
         $context = $isInCatalog ? 'visible_on_product' : 'visible_on_cart';
-        if (!$config->$context) {
+        if (!$config->{$context}) {
             $this->_shouldRender = false;
             return $result;
         }

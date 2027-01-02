@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Controllers\Product;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
@@ -49,10 +50,8 @@ final class CompareControllerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Controller
-     */
     #[DataProvider('provideInvalidFormKeyAndAjax')]
+    #[Group('Controller')]
     public function testRemoveWithoutValidFormKeyRemovesNothing(?string $formKey, bool $isAjax): void
     {
         $this->registerCatalogSession('Invalid form key. Please refresh the page.');
@@ -64,9 +63,7 @@ final class CompareControllerTest extends OpenMageTest
         $controller->removeAction();
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testRemoveWithFormKeyProceeds(): void
     {
         $this->registerCatalogSession(null);
@@ -78,10 +75,8 @@ final class CompareControllerTest extends OpenMageTest
         $controller->removeAction();
     }
 
-    /**
-     * @group Controller
-     */
     #[DataProvider('provideInvalidFormKey')]
+    #[Group('Controller')]
     public function testClearWithoutValidFormKeyClearsNothing(?string $formKey): void
     {
         $this->registerCatalogSession('An error occurred while clearing comparison list.');
@@ -94,10 +89,9 @@ final class CompareControllerTest extends OpenMageTest
 
     /**
      * The comparison list URL lists the compared products; they are added to the list only with the form key
-     *
-     * @group Controller
      */
     #[DataProvider('provideFormKeyForList')]
+    #[Group('Controller')]
     public function testIndexAddsListedProductsOnlyWithFormKey(?string $formKey, bool $added): void
     {
         $list = $this->createPartialMock(Mage_Catalog_Model_Product_Compare_List::class, ['addProducts']);

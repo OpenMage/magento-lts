@@ -113,9 +113,7 @@ class Mage_Adminhtml_Block_Report_Grid extends Mage_Adminhtml_Block_Widget_Grid
     #[Override]
     protected function _prepareCollection()
     {
-        $filter = $this->getParam($this->getVarNameFilter());
-
-        $filter ??= $this->_defaultFilter;
+        $filter = $this->getParam($this->getVarNameFilter()) ?? $this->_defaultFilter;
 
         if (is_string($filter)) {
             $data = [];

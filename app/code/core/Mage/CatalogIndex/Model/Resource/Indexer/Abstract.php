@@ -120,9 +120,9 @@ class Mage_CatalogIndex_Model_Resource_Indexer_Abstract extends Mage_Core_Model_
                         $function = 'where';
                         foreach ($condition as $field => $value) {
                             if (is_array($value)) {
-                                $select->$function("{$field} in (?)", $value);
+                                $select->{$function}("{$field} in (?)", $value);
                             } else {
-                                $select->$function("{$field} = ?", $value);
+                                $select->{$function}("{$field} = ?", $value);
                             }
 
                             $function = 'orWhere';

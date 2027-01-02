@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Customer\Edit\Tab;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_Block_Customer_Edit_Tab_Addresses as Subject;
 use Mage_Core_Exception;
@@ -23,9 +24,9 @@ use Varien_Object;
 final class AddressesTest extends OpenMageTest
 {
     /**
-     * @group Block
      * @throws Mage_Core_Exception
      */
+    #[Group('Block')]
     public function testInitForm(): void
     {
         $methods = [
@@ -39,9 +40,8 @@ final class AddressesTest extends OpenMageTest
 
     /**
      * The address JavaScript template is configuration: the template puts it into the script as a JSON string
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testTemplateEncodesJsTemplate(): void
     {
         $helper = $this->createPartialMock(Mage_Customer_Helper_Address::class, ['getFormat']);

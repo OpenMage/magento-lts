@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Uploader\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Core_Model_Config;
@@ -37,37 +39,30 @@ final class FileTest extends OpenMageTest
     }
 
     /**
-     * @dataProvider provideGetMimeTypeFromExtensionListData
      * @param array<int, string>        $expectedResult
      * @param array<int, string>|string $extensionsList
-     *
-     * @group Helper
      */
+    #[DataProvider('provideGetMimeTypeFromExtensionListData')]
+    #[Group('Helper')]
     public function testGetMimeTypeFromExtensionList(array $expectedResult, $extensionsList): void
     {
         self::assertSame($expectedResult, self::$subject->getMimeTypeFromExtensionList($extensionsList));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetPostMaxSize(): void
     {
         self::assertIsString(self::$subject->getPostMaxSize());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetUploadMaxSize(): void
     {
         self::assertIsString(self::$subject->getUploadMaxSize());
     }
 
-    /**
-     * @dataProvider provideGetDataMaxSizeData
-     * @group Helper
-     */
+    #[DataProvider('provideGetDataMaxSizeData')]
+    #[Group('Helper')]
     public function testGetDataMaxSize(string $expectedResult, array $methods): void
     {
         $mock = $this->getMockWithCalledMethods(Subject::class, $methods, true);
@@ -76,10 +71,8 @@ final class FileTest extends OpenMageTest
         self::assertSame($expectedResult, $mock->getDataMaxSize());
     }
 
-    /**
-     * @dataProvider provideGetDataMaxSizeInBytesData
-     * @group Helper
-     */
+    #[DataProvider('provideGetDataMaxSizeInBytesData')]
+    #[Group('Helper')]
     public function testGetDataMaxSizeInBytes(int $expectedResult, array $methods): void
     {
         $mock = $this->getMockWithCalledMethods(Subject::class, $methods, true);

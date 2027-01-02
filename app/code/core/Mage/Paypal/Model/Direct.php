@@ -157,7 +157,7 @@ class Mage_Paypal_Model_Direct extends Mage_Payment_Model_Method_Cc
         }
 
         // @phpstan-ignore property.dynamicName
-        return $this->_pro->getConfig()->$field ?? parent::getConfigData($field, $storeId);
+        return $this->_pro->getConfig()->{$field} ?? parent::getConfigData($field, $storeId);
     }
 
     /**

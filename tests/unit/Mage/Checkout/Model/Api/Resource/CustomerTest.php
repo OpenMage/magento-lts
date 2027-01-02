@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Model\Api\Resource;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Checkout_Model_Api_Resource_Customer as Subject;
 use Mage_Sales_Model_Quote;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -23,10 +24,8 @@ final class CustomerTest extends OpenMageTest
 
     private const PREPARE_METHODS = ['_prepareGuestQuote', '_prepareNewCustomerQuote', '_prepareCustomerQuote'];
 
-    /**
-     * @group Model
-     */
     #[DataProvider('providePrepareCustomerForQuoteData')]
+    #[Group('Model')]
     public function testPrepareCustomerForQuoteWithoutDeprecatedQuoteMethod(string $expectedMethod, string $checkoutMethod, ?int $customerId): void
     {
         $quote = new Mage_Sales_Model_Quote();

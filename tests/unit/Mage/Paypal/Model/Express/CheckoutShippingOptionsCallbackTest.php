@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Paypal\Model\Express;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Config;
 use Mage_Core_Model_Logger;
@@ -29,9 +30,8 @@ use Varien_Object;
 
 /**
  * The shipping options callback URL that start() sends to PayPal is signed for its quote and method.
- *
- * @group Model
  */
+#[Group('Model')]
 final class CheckoutShippingOptionsCallbackTest extends OpenMageTest
 {
     private const KEY = 'shipping-options-callback-test-key';
@@ -113,7 +113,7 @@ final class CheckoutShippingOptionsCallbackTest extends OpenMageTest
         $subject = new Subject([
             'quote' => $quote,
             'config' => Mage::getModel('paypal/config', [self::EXPRESS]),
-            'session' => $this->createMock(Mage_Customer_Model_Session::class),
+            'session' => self::createStub(Mage_Customer_Model_Session::class),
         ]);
         (new ReflectionProperty(Subject::class, '_api'))->setValue($subject, $api);
 
@@ -191,7 +191,7 @@ final class CheckoutShippingOptionsCallbackTest extends OpenMageTest
         return new Subject([
             'quote' => $quote,
             'config' => Mage::getModel('paypal/config', [self::EXPRESS]),
-            'session' => $this->createMock(Mage_Customer_Model_Session::class),
+            'session' => self::createStub(Mage_Customer_Model_Session::class),
         ]);
     }
 
@@ -251,7 +251,7 @@ final class CheckoutShippingOptionsCallbackTest extends OpenMageTest
             ->setConstructorArgs([[
                 'quote' => $quote,
                 'config' => $config,
-                'session' => $this->createMock(Mage_Customer_Model_Session::class),
+                'session' => self::createStub(Mage_Customer_Model_Session::class),
             ]])
             ->onlyMethods(['_prepareShippingOptions'])
             ->getMock();
