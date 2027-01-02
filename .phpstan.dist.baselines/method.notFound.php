@@ -607,11 +607,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Cache.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to an undefined method Mage_Core_Model_Resource_Design::validate().',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Design.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to an undefined method Varien_Crypt_Abstract::init().',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Encryption.php',
