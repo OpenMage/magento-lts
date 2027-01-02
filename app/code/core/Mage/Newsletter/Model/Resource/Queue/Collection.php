@@ -183,6 +183,24 @@ class Mage_Newsletter_Model_Resource_Queue_Collection extends Mage_Core_Model_Re
             ->where('main_table.queue_start_at < ?', Mage::getSingleton('core/date')->gmtDate())
             ->where('main_table.queue_start_at IS NOT NULL');
 
+        $disabledStoreIds = [];
+        foreach (Mage::app()->getStores() as $store) {
+            if (Mage::getStoreConfigFlag('system/smtp/disable', $store)) {
+                $disabledStoreIds[] = (int) $store->getId();
+            }
+        }
+
+        if ($disabledStoreIds !== []) {
+            $unsent = $this->getConnection()->select()
+                ->from(['link' => $this->getTable('newsletter/queue_link')], ['link.queue_id'])
+                ->join(['subscriber' => $this->getTable('newsletter/subscriber')], 'subscriber.subscriber_id = link.subscriber_id', [])
+                ->where('link.queue_id = main_table.queue_id')
+                ->where('link.letter_sent_at IS NULL');
+            $deferred = (clone $unsent)->where('subscriber.store_id IN (?)', $disabledStoreIds);
+            $sendable = (clone $unsent)->where('subscriber.store_id NOT IN (?)', $disabledStoreIds);
+            $this->getSelect()->where(sprintf('NOT EXISTS (%s) OR EXISTS (%s)', $deferred, $sendable));
+        }
+
         return $this;
     }
 
