@@ -968,13 +968,13 @@ class Mage_Usa_Model_Shipping_Carrier_Fedex extends Mage_Usa_Model_Shipping_Carr
 
     public function isCacheEnabled(): bool
     {
-        $flag = $this->getData('cache_enabled');
+        $flag = $this->getDataByKey('cache_enabled');
         return $flag === null || (bool) $flag;
     }
 
     protected function _getRestClient(): Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Client
     {
-        $client = $this->getData('rest_client');
+        $client = $this->getDataByKey('rest_client');
         if ($client instanceof Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Client) {
             return $client;
         }
@@ -994,7 +994,7 @@ class Mage_Usa_Model_Shipping_Carrier_Fedex extends Mage_Usa_Model_Shipping_Carr
      */
     protected function _getTrackingRestClient(): Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Client
     {
-        $client = $this->getData('tracking_rest_client');
+        $client = $this->getDataByKey('tracking_rest_client');
         if ($client instanceof Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Client) {
             return $client;
         }
@@ -1028,7 +1028,7 @@ class Mage_Usa_Model_Shipping_Carrier_Fedex extends Mage_Usa_Model_Shipping_Carr
         string $clientSecret,
         bool $sandboxMode
     ): Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Client {
-        $factory = $this->getData('rest_client_factory');
+        $factory = $this->getDataByKey('rest_client_factory');
         if (!$factory instanceof Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_ClientfactoryInterface) {
             $factory = Mage::getModel('usa/shipping_carrier_fedex_rest_clientfactory');
             $this->setData('rest_client_factory', $factory);
@@ -1039,7 +1039,7 @@ class Mage_Usa_Model_Shipping_Carrier_Fedex extends Mage_Usa_Model_Shipping_Carr
 
     protected function _getRequestBuilder(): Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Requestbuilder
     {
-        $builder = $this->getData('request_builder');
+        $builder = $this->getDataByKey('request_builder');
         if ($builder instanceof Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Requestbuilder) {
             return $builder;
         }
@@ -1052,7 +1052,7 @@ class Mage_Usa_Model_Shipping_Carrier_Fedex extends Mage_Usa_Model_Shipping_Carr
 
     protected function _getResponseMapper(): Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Responsemapper
     {
-        $mapper = $this->getData('response_mapper');
+        $mapper = $this->getDataByKey('response_mapper');
         if ($mapper instanceof Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Responsemapper) {
             return $mapper;
         }

@@ -37,7 +37,7 @@ class Mage_Bundle_Model_Resource_Option extends Mage_Core_Model_Resource_Db_Abst
         if ($object->getId() !== null && $object->hasData('parent_id')) {
             $parentIds = $this->getParentIdsByOptionIds([$object->getId()]);
             $parentId = reset($parentIds);
-            if ($parentId !== false && $parentId !== (int) $object->getData('parent_id')) {
+            if ($parentId !== false && $parentId !== (int) $object->getDataByKey('parent_id')) {
                 Mage::throwException(
                     Mage::helper('bundle')->__('The bundle option with ID "%s" belongs to another product.', $object->getId()),
                 );

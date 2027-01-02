@@ -79,7 +79,7 @@ final class HydrationTest extends OpenMageTest
 
         foreach ($this->items($collection) as $item) {
             self::assertTrue($item->hasData('name'));
-            self::assertSame($value, $item->getData('name'));
+            self::assertSame($value, $item->getDataByKey('name'));
         }
     }
 
@@ -92,7 +92,7 @@ final class HydrationTest extends OpenMageTest
         $collection->_loadAttributes();
 
         foreach ($this->items($collection) as $item) {
-            self::assertSame('value', $item->getData('first'));
+            self::assertSame('value', $item->getDataByKey('first'));
             self::assertFalse($item->hasData('second'));
         }
     }
@@ -105,7 +105,7 @@ final class HydrationTest extends OpenMageTest
 
         $collection->_loadAttributes();
 
-        self::assertSame('Example', $this->items($collection)[0]->getData('name'));
+        self::assertSame('Example', $this->items($collection)[0]->getDataByKey('name'));
     }
 
     public function testResolvesUnselectedAttributeThroughEavConfiguration(): void
@@ -116,7 +116,7 @@ final class HydrationTest extends OpenMageTest
 
         $collection->_loadAttributes();
 
-        self::assertSame('Fallback', $this->items($collection)[0]->getData('fallback_999'));
+        self::assertSame('Fallback', $this->items($collection)[0]->getDataByKey('fallback_999'));
     }
 
     public function testResolvesEntityIdFieldOncePerAttributeLoad(): void
@@ -130,7 +130,7 @@ final class HydrationTest extends OpenMageTest
 
         $collection->_loadAttributes();
 
-        self::assertSame(99, $this->items($collection)[0]->getData('name'));
+        self::assertSame(99, $this->items($collection)[0]->getDataByKey('name'));
     }
 
     public function testRebuildsMetadataAfterClearingAndChangingSelection(): void
@@ -140,7 +140,7 @@ final class HydrationTest extends OpenMageTest
             [['row_id' => 1, 'attribute_id' => 10, 'value' => 'Second load']],
         ], ['entity_id', 'row_id']);
         $collection->_loadAttributes();
-        self::assertSame('First load', $this->items($collection)[0]->getData('before'));
+        self::assertSame('First load', $this->items($collection)[0]->getDataByKey('before'));
 
         $collection->clear();
         $this->seedItems($collection);
@@ -148,7 +148,7 @@ final class HydrationTest extends OpenMageTest
         $collection->_loadAttributes();
 
         foreach ($this->items($collection) as $item) {
-            self::assertSame('Second load', $item->getData('after'));
+            self::assertSame('Second load', $item->getDataByKey('after'));
             self::assertFalse($item->hasData('before'));
         }
     }
@@ -171,7 +171,7 @@ final class HydrationTest extends OpenMageTest
 
         $setter->invoke($collection, ['entity_id' => 1, 'attribute_id' => '10', 'value' => 'Selected']);
 
-        self::assertSame('Selected', $this->items($collection)[0]->getData('selected_name'));
+        self::assertSame('Selected', $this->items($collection)[0]->getDataByKey('selected_name'));
     }
 
     public function testSetterRetainsFallbackBeforeAnAttributeLoad(): void
@@ -181,7 +181,7 @@ final class HydrationTest extends OpenMageTest
 
         $setter->invoke($collection, ['entity_id' => 1, 'attribute_id' => 999, 'value' => 'Fallback']);
 
-        self::assertSame('Fallback', $this->items($collection)[0]->getData('fallback_999'));
+        self::assertSame('Fallback', $this->items($collection)[0]->getDataByKey('fallback_999'));
     }
 
     /**

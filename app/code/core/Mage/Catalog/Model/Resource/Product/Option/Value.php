@@ -37,7 +37,7 @@ class Mage_Catalog_Model_Resource_Product_Option_Value extends Mage_Core_Model_R
         if ($object->getId() !== null && $object->hasData('option_id')) {
             $optionIds = $this->getOptionIdsByValueIds([$object->getId()]);
             $optionId = reset($optionIds);
-            if ($optionId !== false && $optionId !== (int) $object->getData('option_id')) {
+            if ($optionId !== false && $optionId !== (int) $object->getDataByKey('option_id')) {
                 Mage::throwException(
                     Mage::helper('catalog')->__('The custom option value with ID "%s" belongs to another option.', $object->getId()),
                 );

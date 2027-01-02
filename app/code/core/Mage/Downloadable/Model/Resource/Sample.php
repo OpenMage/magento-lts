@@ -37,7 +37,7 @@ class Mage_Downloadable_Model_Resource_Sample extends Mage_Core_Model_Resource_D
         if ($object->getId() !== null && $object->hasData('product_id')) {
             $productIds = $this->getProductIdsBySampleIds([$object->getId()]);
             $productId = reset($productIds);
-            if ($productId !== false && $productId !== (int) $object->getData('product_id')) {
+            if ($productId !== false && $productId !== (int) $object->getDataByKey('product_id')) {
                 Mage::throwException(
                     Mage::helper('downloadable')->__('The downloadable sample with ID "%s" belongs to another product.', $object->getId()),
                 );

@@ -44,10 +44,10 @@ final class OptionValuesEscapingTest extends OpenMageTest
 
         $value = $this->getOptionValues([$option])[0];
 
-        self::assertSame(7, $value->getData('id'));
-        self::assertSame(7, $value->getData('option_id'));
-        self::assertSame(1, $value->getData('is_require'));
-        self::assertSame(2, $value->getData('sort_order'));
+        self::assertSame(7, $value->getDataByKey('id'));
+        self::assertSame(7, $value->getDataByKey('option_id'));
+        self::assertSame(1, $value->getDataByKey('is_require'));
+        self::assertSame(2, $value->getDataByKey('sort_order'));
         foreach (['type', 'price_type', 'max_characters', 'image_size_x', 'image_size_y'] as $key) {
             self::assertSame('x&quot;&gt;&lt;img src=x onerror=alert(1)&gt;', $value->getData($key), $key);
         }
@@ -70,7 +70,7 @@ final class OptionValuesEscapingTest extends OpenMageTest
             'sort_order' => '4',
         ]));
 
-        $row = $this->getOptionValues([$option])[0]->getData('optionValues')[0];
+        $row = $this->getOptionValues([$option])[0]->getDataByKey('optionValues')[0];
 
         self::assertSame(11, $row['option_type_id']);
         self::assertSame(3, $row['option_id']);

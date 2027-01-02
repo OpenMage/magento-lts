@@ -77,13 +77,13 @@ final class QueueTest extends OpenMageTest
 
         Mage::getModel('core/email_queue')->send();
 
-        self::assertContains([$valid->getData('test_recipient')], $this->sentTo, 'The later message must be sent');
+        self::assertContains([$valid->getDataByKey('test_recipient')], $this->sentTo, 'The later message must be sent');
         self::assertIsString(
             Mage::getModel('core/email_queue')->load($valid->getId())->getProcessedAt(),
             'The later message must be marked as sent',
         );
 
-        self::assertNotContains([$broken->getData('test_recipient')], $this->sentTo);
+        self::assertNotContains([$broken->getDataByKey('test_recipient')], $this->sentTo);
         self::assertNull(
             Mage::getModel('core/email_queue')->load($broken->getId())->getProcessedAt(),
             'The message that cannot be built stays in the queue',

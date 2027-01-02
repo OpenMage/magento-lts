@@ -144,7 +144,7 @@ final class ItemTest extends OpenMageTest
         $child = $this->createChild($parent, 20, ['selection_id' => '7']);
         $child->setData('qty', 50);
 
-        $child->setQty($child->getData('qty'));
+        $child->setQty($child->getDataByKey('qty'));
 
         self::assertSame(2.0, $child->getQty());
     }
