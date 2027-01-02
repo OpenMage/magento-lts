@@ -168,7 +168,6 @@ class Mage_Tax_Model_Observer
             $storeId = $observer->getEvent()->getStoreId();
             Mage::helper('tax')->joinTaxClass($select, $storeId, $table);
             */
-
         }
 
         return $this;

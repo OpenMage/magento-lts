@@ -1492,7 +1492,7 @@ class Mage_Core_Model_App
     protected function _callObserverMethod($object, $method, $observer, $observerName = 'undefined')
     {
         if (is_object($object) && method_exists($object, $method)) {
-            $object->$method($observer);
+            $object->{$method}($observer);
         } elseif (Mage::getIsDeveloperMode()) {
             if (is_object($object)) {
                 $message = 'Method "' . $method . '" is not defined in "' . $object::class . '"';

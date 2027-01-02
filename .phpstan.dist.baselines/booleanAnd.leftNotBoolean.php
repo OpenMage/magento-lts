@@ -2,6 +2,11 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
+    'rawMessage' => 'Only booleans are allowed in &&, string given on the left side.',
+    'count' => 1,
+    'path' => __DIR__ . '/../app/Mage.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, string|null given on the left side.',
     'count' => 1,
     'path' => __DIR__ . '/../app/Mage.php',
@@ -318,7 +323,7 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Only booleans are allowed in &&, mixed given on the left side.',
-    'count' => 6,
+    'count' => 4,
     'path' => __DIR__ . '/../app/code/core/Mage/Adminhtml/controllers/Catalog/ProductController.php',
 ];
 $ignoreErrors[] = [

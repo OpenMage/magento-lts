@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Data\Form\Element;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Varien_Data_Form;
@@ -24,9 +25,8 @@ final class ImageTest extends OpenMageTest
 
     /**
      * The value is printed in href, src, title, alt and the hidden input; every one of them is escaped.
-     *
-     * @group Varien
      */
+    #[Group('Varien')]
     public function testGetElementHtmlEscapesValueAndUrl(): void
     {
         $html = $this->createSubject(self::PAYLOAD)->getElementHtml();
@@ -41,9 +41,8 @@ final class ImageTest extends OpenMageTest
 
     /**
      * Only a value that starts with http:// or https:// is used as the URL without the media base URL.
-     *
-     * @group Varien
      */
+    #[Group('Varien')]
     public function testValueContainingAnHttpsUrlLaterIsPrefixedWithMediaUrl(): void
     {
         $value = 'javascript:alert(1)//https://example.com/';

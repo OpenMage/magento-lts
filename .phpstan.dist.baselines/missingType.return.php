@@ -2,66 +2,6 @@
 
 $ignoreErrors = [];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::_setConfigModel() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::_setIsInstalled() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::init() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::log() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::logException() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::printException() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::register() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::reset() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::run() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::setRoot() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::throwException() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage::unregister() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/Mage.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Admin_Model_Observer::actionAdminAuthenticate() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Admin/Model/Observer.php',
@@ -3997,11 +3937,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Controller/Varien/Router/Standard.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Core_Helper_Data::_decorateArrayObject() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/Data.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Helper_File_Storage_Database::copyFile() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Helper/File/Storage/Database.php',
@@ -4325,26 +4260,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Core_Model_Website::setStores() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Website.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Function destruct() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/functions.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Function mageDelTree() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/functions.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Function mageSendErrorFooter() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/functions.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Function mageSendErrorHeader() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/functions.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Cron_Model_Observer::dispatch() has no return type specified.',
@@ -5017,11 +4932,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Helper/Download.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Downloadable_Model_Link_Api_Uploader::_setUploadFile() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Link/Api/Uploader.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Downloadable_Model_Link_Api_V2::_prepareData() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Downloadable/Model/Link/Api/V2.php',
@@ -5440,21 +5350,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Install_Model_Wizard::_getUrl() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Install/Model/Wizard.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Log_Model_Aggregation::_insert() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Log/Model/Aggregation.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Log_Model_Aggregation::_save() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Log/Model/Aggregation.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Log_Model_Aggregation::_update() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Log/Model/Aggregation.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Log_Model_Aggregation::run() has no return type specified.',
@@ -5997,11 +5892,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Api/Standard.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Paypal_Model_Cart::_applyHiddenTaxWorkaround() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Paypal_Model_Cart::_render() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Cart.php',
@@ -6060,11 +5950,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Paypal_Model_Express::validateRecurringProfile() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Express.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Paypal_Model_Express_Checkout::_ignoreAddressValidation() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Paypal/Model/Express/Checkout.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Paypal_Model_Express_Checkout::_setExportedAddressData() has no return type specified.',
@@ -6757,11 +6642,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Product/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Block_Order_Info::checkLinks() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Info.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Block_Recurring_Profile_View::_addInfo() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Recurring/Profile/View.php',
@@ -6917,11 +6797,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Order_Config::_getStates() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Config.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Order_Invoice::destruct() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Order/Invoice.php',
@@ -7058,11 +6933,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Sales_Model_Recurring_Profile::_addAdditionalOptionToItem() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Recurring/Profile.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Sales_Model_Recurring_Profile::_cleanupArray() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Model/Recurring/Profile.php',
 ];
@@ -7602,11 +7472,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Fedex/Source/Packaging.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Usa_Model_Shipping_Carrier_Ups::setTrackingResultData() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Usa_Model_Shipping_Carrier_Ups_Backend_Freemethod::_setNameErrorField() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Usa/Model/Shipping/Carrier/Ups/Backend/Freemethod.php',
@@ -7722,11 +7587,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Widget/Block/Adminhtml/Widget/Instance/Edit/Chooser/Layout.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Mage_Widget_Adminhtml_Widget_InstanceController::setBody() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Widget/controllers/Adminhtml/Widget/InstanceController.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Wishlist_Block_Abstract::addItemPriceBlockType() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Wishlist/Block/Abstract.php',
@@ -7800,16 +7660,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Error_Processor::saveReport() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../errors/processor.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Function checkResource() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../get.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Function sendFile() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../get.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Archive_Helper_File::_checkFileOpened() has no return type specified.',
@@ -8737,11 +8587,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Data/Collection/Filesystem.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Data_Collection_Filesystem::_generateAndFilterAndSort() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Data/Collection/Filesystem.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Varien_Data_Form::setElementRenderer() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Data/Form.php',
@@ -9077,16 +8922,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/File/Uploader.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_File_Uploader::_createDestinationFolder() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/File/Uploader.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_File_Uploader::_setUploadFileId() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/File/Uploader.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Varien_File_Uploader::_validateFile() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/File/Uploader.php',
@@ -9417,21 +9252,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Image_Adapter_Gd2::_fillBackgroundColor() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Gd2.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Image_Adapter_Gd2::_getTransparency() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Gd2.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Image_Adapter_Gd2::_saveAlpha() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Gd2.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Method Varien_Image_Adapter_Gd2::checkDependencies() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Gd2.php',
@@ -9453,11 +9273,6 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Method Varien_Image_Adapter_Gd2::open() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Gd2.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method Varien_Image_Adapter_Gd2::refreshImageDimensions() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Image/Adapter/Gd2.php',
 ];
@@ -9755,51 +9570,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Method Mage_Shell_Log::usageHelp() has no return type specified.',
     'count' => 1,
     'path' => __DIR__ . '/../shell/log.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Admin\\Model\\UserTest::testFindFirstAvailableMenu() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Admin/Model/UserTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Admin\\Model\\UserTest::testGetStartupPageUrl() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Admin/Model/UserTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Admin\\Model\\UserTest::testHasAvailableResources() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Admin/Model/UserTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Helper\\PsrLoggerTest::testLog() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/PsrLoggerTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Helper\\SecurityFixTest::testImageValidatorBlocksPhar() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/SecurityFixTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Helper\\SecurityFixTest::testImageValidatorRejectsIco() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/SecurityFixTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Helper\\SecurityFixTest::testVarienImageBlocksPhar() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/SecurityFixTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Helper\\SecurityFixTest::testWysiwygStorageBlocksPhar() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Helper/SecurityFixTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Method OpenMage\\Tests\\Unit\\Mage\\Core\\Model\\LoggerTest::testLog() has no return type specified.',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/LoggerTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

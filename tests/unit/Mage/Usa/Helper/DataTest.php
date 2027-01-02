@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Usa\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Usa_Helper_Data as Subject;
@@ -33,10 +35,8 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('usa/data');
     }
 
-    /**
-     * @dataProvider provideConvertMeasureWeightData
-     * @group Helper
-     */
+    #[DataProvider('provideConvertMeasureWeightData')]
+    #[Group('Helper')]
     public function testConvertMeasureWeight(float|string $expectedResult, $value, ?string $sourceWeightMeasure, ?string $toWeightMeasure): void
     {
         try {
@@ -46,10 +46,8 @@ final class DataTest extends OpenMageTest
         }
     }
 
-    /**
-     * @dataProvider provideConvertMeasureDimensionData
-     * @group Helper
-     */
+    #[DataProvider('provideConvertMeasureDimensionData')]
+    #[Group('Helper')]
     public function testConvertMeasureDimension(float|string $expectedResult, $value, ?string $sourceWeightMeasure, ?string $toWeightMeasure): void
     {
         try {
@@ -59,10 +57,8 @@ final class DataTest extends OpenMageTest
         }
     }
 
-    /**
-     * @dataProvider provideGetMeasureWeightNameData
-     * @group Helper
-     */
+    #[DataProvider('provideGetMeasureWeightNameData')]
+    #[Group('Helper')]
     public function testGetMeasureWeightName(string $expectedResult, string $key): void
     {
         try {
@@ -72,10 +68,8 @@ final class DataTest extends OpenMageTest
         }
     }
 
-    /**
-     * @dataProvider provideGetMeasureDimensionNameData
-     * @group Helper
-     */
+    #[DataProvider('provideGetMeasureDimensionNameData')]
+    #[Group('Helper')]
     public function testGetMeasureDimensionName(string $expectedResult, string $key): void
     {
         try {
@@ -85,10 +79,8 @@ final class DataTest extends OpenMageTest
         }
     }
 
-    /**
-     * @dataProvider provideDisplayGirthValueData
-     * @group Helper
-     */
+    #[DataProvider('provideDisplayGirthValueData')]
+    #[Group('Helper')]
     public function testDisplayGirthValue(bool $expectedResult, string $value): void
     {
         self::assertSame($expectedResult, self::$subject->displayGirthValue($value));

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\System\Store\Edit;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_Block_System_Store_Edit_Form as Subject;
 use Mage_Core_Model_App;
@@ -56,10 +57,8 @@ final class FormTest extends OpenMageTest
         $cache->setValue(Mage::app(), $cached);
     }
 
-    /**
-     * @group Block
-     */
     #[DataProvider('providePrepareFormData')]
+    #[Group('Block')]
     public function testPrepareFormWarnsOnlyWhenTheDeprecatedEventHasAnEnabledObserver(?string $observerType, bool $expectWarning): void
     {
         if ($observerType !== null) {

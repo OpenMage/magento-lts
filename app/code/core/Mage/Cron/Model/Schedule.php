@@ -92,10 +92,6 @@ class Mage_Cron_Model_Schedule extends Mage_Core_Model_Abstract
             $time = Carbon::parse($time)->getTimestamp();
         }
 
-        if ($time === false) {
-            $time = null;
-        }
-
         $date = getdate(Mage::getSingleton('core/date')->timestamp($time));
 
         $match = $this->matchCronExpression($exprArr[0], $date['minutes'])
@@ -106,7 +102,7 @@ class Mage_Cron_Model_Schedule extends Mage_Core_Model_Abstract
 
         if ($match) {
             $this->setCreatedAt(date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT));
-            $this->setScheduledAt(Carbon::createFromTimestamp((int) $time)->format('Y-m-d H:i:00'));
+            $this->setScheduledAt(Carbon::createFromTimestamp((int) $time, 'UTC')->format('Y-m-d H:i:00'));
         }
 
         return $match;

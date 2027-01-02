@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Checkout_Model_Session as Subject;
 use Mage_Core_Model_Config;
@@ -75,15 +76,13 @@ final class SessionTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testMergeRequestsNewShippingRates(): void
     {
         SessionTestQuoteFixture::$customerQuoteId = 20;
         $subject = $this->getMockWithCalledMethods(Subject::class, [
             'getQuoteId' => 10,
-            'getQuote' => $this->createMock(Mage_Sales_Model_Quote::class),
+            'getQuote' => self::createStub(Mage_Sales_Model_Quote::class),
             'setQuoteId' => self::WILL_RETURN_SELF,
         ]);
 
@@ -94,9 +93,8 @@ final class SessionTest extends OpenMageTest
 
     /**
      * Without a saved cart the guest cart becomes the customer's: the customer group can change its rates.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testGuestCartOfCustomerRequestsNewShippingRates(): void
     {
         SessionTestQuoteFixture::$customerQuoteId = null;

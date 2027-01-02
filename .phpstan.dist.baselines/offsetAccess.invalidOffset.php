@@ -397,11 +397,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource/Db/Abstract.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Possibly invalid array key type int|string|Zend_Db_Expr.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource/Db/Collection/Abstract.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Possibly invalid array key type string|null.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource/Db/Collection/Abstract.php',

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Generator;
 use Mage;
 use Mage_Adminhtml_CustomerController as Subject;
@@ -27,11 +28,8 @@ use ReflectionProperty;
  */
 final class CustomerControllerTest extends OpenMageTest
 {
-    /**
-     * @covers Mage_Adminhtml_CustomerController::getViewFileDirectory()
-     * @group Controller
-     */
     #[DataProvider('provideViewFileDirectory')]
+    #[Group('Controller')]
     public function testGetViewFileDirectory(mixed $entity, ?string $expectedDirectory): void
     {
         $subject = (new ReflectionClass(Subject::class))->newInstanceWithoutConstructor();

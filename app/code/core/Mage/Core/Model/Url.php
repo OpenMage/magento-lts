@@ -170,7 +170,7 @@ class Mage_Core_Model_Url extends Varien_Object
 
         foreach ($parts as $component => $method) {
             if (isset($data[$component])) {
-                $this->$method($data[$component]);
+                $this->{$method}($data[$component]);
             }
         }
 

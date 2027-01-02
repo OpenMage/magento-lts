@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Tax\Model\Sales\Total\Quote;
 
+use PHPUnit\Framework\Attributes\Group;
 use Generator;
 use Mage;
 use Mage_Sales_Model_Quote_Address;
@@ -36,10 +37,9 @@ final class TaxTest extends OpenMageTest
      * The applied rates are grouped by the quote item id, which is null for an unsaved quote item
      *
      * @param list<string> $mockedMethods
-     *
-     * @group Model
      */
     #[DataProvider('provideProcessItemTaxGroupsUnsavedItem')]
+    #[Group('Model')]
     public function testProcessItemTaxGroupsUnsavedItem(string $method, array $mockedMethods): void
     {
         $subject = $this->createPartialMock(Subject::class, $mockedMethods);

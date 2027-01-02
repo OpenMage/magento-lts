@@ -64,6 +64,20 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Websites extends Mage_Adminh
     }
 
     /**
+     * Retrieve all websites
+     *
+     * The parent keeps only the websites of getWebsiteIds(), which here are the websites of the product.
+     * The tab lists every website, so that the product can be assigned to the other ones too.
+     *
+     * @return Mage_Core_Model_Website[]
+     */
+    #[Override]
+    public function getWebsites()
+    {
+        return Mage::app()->getWebsites();
+    }
+
+    /**
      * Returns whether product associated with website with $websiteId
      *
      * @param  int  $websiteId

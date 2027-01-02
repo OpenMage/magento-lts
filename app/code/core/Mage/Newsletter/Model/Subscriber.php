@@ -32,12 +32,12 @@
  * @method $this                                                setChangeStatusAt(string $value)
  * @method $this                                                setCheckCode(string $value)
  * @method $this                                                setCustomerId(int $value)
- * @method setImportMode(bool $value)
- * @method $this setStoreId(int $value)
- * @method $this setSubscriberConfirmCode(string $value)
- * @method $this setSubscriberEmail(string $value)
- * @method $this setSubscriberId(int $value)
- * @method $this setSubscriberStatus(int $value)
+ * @method $this                                                setImportMode(bool $value)
+ * @method $this                                                setStoreId(int $value)
+ * @method $this                                                setSubscriberConfirmCode(string $value)
+ * @method $this                                                setSubscriberEmail(string $value)
+ * @method $this                                                setSubscriberId(int $value)
+ * @method $this                                                setSubscriberStatus(int $value)
  */
 class Mage_Newsletter_Model_Subscriber extends Mage_Core_Model_Abstract
 {

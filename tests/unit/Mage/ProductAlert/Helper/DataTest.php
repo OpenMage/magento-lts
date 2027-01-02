@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\ProductAlert\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Catalog_Model_Product;
 use Mage_Core_Model_Session;
@@ -44,10 +45,9 @@ final class DataTest extends OpenMageTest
 
     /**
      * The price and stock alert sign-up URLs carry the session form key, which the product alert controller requires
-     *
-     * @group Helper
      */
     #[DataProvider('provideAlertType')]
+    #[Group('Helper')]
     public function testGetSaveUrlCarriesFormKey(string $type): void
     {
         $product = $this->createProduct(42);

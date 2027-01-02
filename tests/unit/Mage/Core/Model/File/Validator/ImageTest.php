@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\File\Validator;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Exception;
 use Mage_Core_Model_File_Validator_Image as Subject;
@@ -45,10 +46,9 @@ final class ImageTest extends OpenMageTest
     /**
      * Content that is not an image must be refused with the validator's own message, without PHP errors:
      * in developer mode Magento turns those into exceptions, and otherwise it logs them.
-     *
-     * @group Model
      */
     #[DataProvider('provideNotAnImage')]
+    #[Group('Model')]
     public function testValidateRefusesContentThatIsNotAnImage(string $content): void
     {
         self::assertSame(
@@ -57,9 +57,7 @@ final class ImageTest extends OpenMageTest
         );
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testValidateRefusesCorruptImage(): void
     {
         if (!extension_loaded('gd')) {
@@ -75,9 +73,7 @@ final class ImageTest extends OpenMageTest
         );
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testValidateRefusesPharPath(): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -85,9 +81,7 @@ final class ImageTest extends OpenMageTest
         $this->subject->validate('phar://' . $this->writeFile('not an image') . '/image.png');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testValidateReprocessesImage(): void
     {
         if (!extension_loaded('gd')) {

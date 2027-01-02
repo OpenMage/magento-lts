@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email;
 
+use PHPUnit\Framework\Attributes\Group;
 use Closure;
 use Mage;
 use Mage_Core_Model_Email_Queue as Subject;
@@ -62,9 +63,8 @@ final class QueueTest extends OpenMageTest
     /**
      * A message that cannot be built, here because it has no subject, used to throw a TypeError
      * outside the try block, which stopped the cron run and left every later message unsent.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSendContinuesAfterMessageThatCannotBeBuilt(): void
     {
         $broken = $this->queueMessage(['from_email' => 'sales@example.com', 'is_plain' => true]);

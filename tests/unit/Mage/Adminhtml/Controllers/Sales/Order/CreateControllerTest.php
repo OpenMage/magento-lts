@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers\Sales\Order;
 
+use PHPUnit\Framework\Attributes\Group;
 use Generator;
 use Mage_Adminhtml_Model_Session_Quote;
 use Mage_Adminhtml_Sales_Order_CreateController as Subject;
@@ -23,10 +24,9 @@ final class CreateControllerTest extends OpenMageTest
 {
     /**
      * The configure dialog of the order items shows only an item of the order being built.
-     *
-     * @group Controller
      */
     #[DataProvider('provideQuoteItems')]
+    #[Group('Controller')]
     public function testIsSessionQuoteItem(int $sessionQuoteId, int $itemQuoteId, bool $expected): void
     {
         $session = $this->createPartialMock(Mage_Adminhtml_Model_Session_Quote::class, []);

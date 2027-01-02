@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Data\Form\Element;
 
+use PHPUnit\Framework\Attributes\Group;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Varien_Data_Form;
 use Varien_Data_Form_Element_Checkboxes as Subject;
@@ -20,9 +21,7 @@ use Varien_Data_Form_Element_Checkboxes as Subject;
  */
 final class CheckboxesTest extends OpenMageTest
 {
-    /**
-     * @group Varien_Data
-     */
+    #[Group('Varien_Data')]
     public function testOptionIsEscaped(): void
     {
         $subject = new Subject([

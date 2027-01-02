@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Model\Resource;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Admin_Model_Resource_Variable as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -20,9 +21,7 @@ use OpenMage\Tests\Unit\OpenMageTest;
  */
 final class VariableEncryptedPathTest extends OpenMageTest
 {
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testFilterAllowedPathsDropsEncryptedPaths(): void
     {
         /** @var Subject $subject */

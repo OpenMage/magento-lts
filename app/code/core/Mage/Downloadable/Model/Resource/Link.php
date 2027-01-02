@@ -146,6 +146,7 @@ class Mage_Downloadable_Model_Resource_Link extends Mage_Core_Model_Resource_Db_
                 );
             }
         } elseif (!$linkObject->getUseDefaultPrice()) {
+            $dataToInsert = [];
             $dataToInsert[] = [
                 'link_id'    => $linkObject->getId(),
                 'website_id' => (int) $linkObject->getWebsiteId(),

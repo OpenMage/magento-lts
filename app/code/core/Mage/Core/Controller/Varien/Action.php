@@ -427,7 +427,7 @@ abstract class Mage_Core_Controller_Varien_Action
             if ($this->getRequest()->isDispatched() && !$this->getFlag('', self::FLAG_NO_DISPATCH)) {
                 $profilerKey = self::PROFILER_KEY . '::' . $this->getFullActionName();
                 Varien_Profiler::start($profilerKey);
-                $this->$actionMethodName();
+                $this->{$actionMethodName}();
                 Varien_Profiler::stop($profilerKey);
                 Varien_Profiler::start(self::PROFILER_KEY . '::postdispatch');
                 $this->postDispatch();
@@ -454,7 +454,7 @@ abstract class Mage_Core_Controller_Varien_Action
                 default:
                     $actionMethodName = $this->getActionMethodName($method);
                     $this->getRequest()->setActionName($method);
-                    $this->$actionMethodName($method);
+                    $this->{$actionMethodName}($method);
                     break;
             }
         }
@@ -900,7 +900,7 @@ abstract class Mage_Core_Controller_Varien_Action
             return false;
         }
 
-        if (!($rewrite->actions && $rewrite->actions->$action) || $rewrite->is('override_actions')) {
+        if (!($rewrite->actions && $rewrite->actions->{$action}) || $rewrite->is('override_actions')) {
             $acm = explode('/', (string) $rewrite->to);
             if (count($acm) !== 2 || empty($acm[0]) || empty($acm[1])) {
                 return false;
@@ -908,7 +908,7 @@ abstract class Mage_Core_Controller_Varien_Action
 
             $acm[2] = $action;
         } else {
-            $acm = explode('/', (string) $rewrite->actions->$action->to);
+            $acm = explode('/', (string) $rewrite->actions->{$action}->to);
             if (count($acm) !== 3 || empty($acm[0]) || empty($acm[1]) || empty($acm[2])) {
                 return false;
             }

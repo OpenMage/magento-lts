@@ -17,6 +17,7 @@ trait LocaleTrait
 {
     public static function provideGetNumberData(): Generator
     {
+        /** @phpstan-ignore argument.type */
         yield 'array' => [
             1.0,
             [1],
@@ -37,6 +38,7 @@ trait LocaleTrait
             1.0,
             '1.0',
         ];
+        /** @phpstan-ignore argument.type */
         yield 'null' => [
             null,
             null,

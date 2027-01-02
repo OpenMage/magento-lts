@@ -113,7 +113,7 @@ class Mage_Adminhtml_Model_System_Config_Source_Admin_Page
         if ($depends->module) {
             $modulesConfig = Mage::getConfig()->getNode('modules');
             foreach ($depends->module as $module) {
-                if (!$modulesConfig->$module || !$modulesConfig->$module->is('active')) {
+                if (!$modulesConfig->{$module} || !$modulesConfig->{$module}->is('active')) {
                     return false;
                 }
             }
@@ -131,6 +131,6 @@ class Mage_Adminhtml_Model_System_Config_Source_Admin_Page
             $helperName     = (string) $childAttributes['module'];
         }
 
-        return Mage::helper($helperName)->__((string) $child->$titleNodeName);
+        return Mage::helper($helperName)->__((string) $child->{$titleNodeName});
     }
 }

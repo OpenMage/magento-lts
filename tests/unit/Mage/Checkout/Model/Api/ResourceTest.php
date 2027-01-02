@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Model\Api;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Checkout_Model_Api_Resource;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Checkout\Model\Api\ResourceTrait;
@@ -26,9 +27,9 @@ final class ResourceTest extends OpenMageTest
      * address data do not have: reading it raised "Undefined array key 0"
      *
      * @param class-string<Mage_Checkout_Model_Api_Resource> $class
-     * @group Model
      */
     #[DataProvider('providePrepareRequestData')]
+    #[Group('Model')]
     public function testPrepareRequestDataRaisesNoWarning(string $class, string $method, mixed $data, mixed $expected): void
     {
         $subject = new $class();

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\File;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_File_Storage as Subject;
 use Mage_Core_Model_File_Storage_Database;
@@ -43,10 +44,8 @@ final class StorageTest extends OpenMageTest
         yield 'empty media directory' => ['catalog/c.jpg', '', null];
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideScriptResourcePaths')]
+    #[Group('Model')]
     public function testGetScriptResourcePath(string $pathInfo, string $mediaDirectory, ?string $expected): void
     {
         self::assertSame($expected, Subject::getScriptResourcePath($pathInfo, $mediaDirectory));
@@ -78,10 +77,10 @@ final class StorageTest extends OpenMageTest
     }
 
     /**
-     * @group Model
      * @param array<mixed> $allowedResources
      */
     #[DataProvider('provideScriptResources')]
+    #[Group('Model')]
     public function testIsScriptResourceAllowed(string $resource, array $allowedResources, bool $expected): void
     {
         self::assertSame($expected, Subject::isScriptResourceAllowed($resource, $allowedResources));
@@ -100,10 +99,9 @@ final class StorageTest extends OpenMageTest
     /**
      * The web server serves existing media files without get.php, so each media directory that get.php refuses
      * must also be denied by the shipped Apache and sample nginx configurations.
-     *
-     * @group Model
      */
     #[DataProvider('provideScriptDeniedResources')]
+    #[Group('Model')]
     public function testScriptDeniedResourceIsDeniedByWebServer(string $resource): void
     {
         $htaccess = Mage::getBaseDir('media') . DS . $resource . DS . '.htaccess';
@@ -122,9 +120,8 @@ final class StorageTest extends OpenMageTest
 
     /**
      * get.php reads use_database from its cache to decide whether a cached request may be served from disk.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testGetScriptConfig(): void
     {
         $config = Subject::getScriptConfig();
@@ -132,7 +129,7 @@ final class StorageTest extends OpenMageTest
         self::assertArrayHasKey('use_database', $config);
         self::assertFalse($config['use_database']);
         self::assertContains('catalog', $config['allowed_resources']);
-        self::assertContainsOnly('string', $config['allowed_resources']);
+        self::assertContainsOnlyString($config['allowed_resources']);
     }
 
     public static function provideSynchronizeDatabaseDestinations(): iterable
@@ -155,9 +152,9 @@ final class StorageTest extends OpenMageTest
      *
      * @param null|array<string, string>|false $destinationConfig null: the source's adapter, false: no adapter
      * @param null|array<string, string>       $destinationServer
-     * @group Model
      */
     #[DataProvider('provideSynchronizeDatabaseDestinations')]
+    #[Group('Model')]
     public function testSynchronizeDatabaseToDatabase(null|array|false $destinationConfig, ?array $destinationServer, bool $expectedRun): void
     {
         $sourceAdapter = $this->createAdapter(

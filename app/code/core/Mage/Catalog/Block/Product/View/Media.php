@@ -89,7 +89,7 @@ class Mage_Catalog_Block_Product_View_Media extends Mage_Catalog_Block_Product_V
     public function isGalleryImageVisible($image)
     {
         if (($filterClass = $this->getGalleryFilterHelper()) && ($filterMethod = $this->getGalleryFilterMethod())) {
-            return Mage::helper($filterClass)->$filterMethod($this->getProduct(), $image);
+            return Mage::helper($filterClass)->{$filterMethod}($this->getProduct(), $image);
         }
 
         return true;

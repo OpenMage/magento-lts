@@ -32,10 +32,6 @@ final class CheckoutTest extends OpenMageTest
         $this->subject = $this->getMockWithCalledMethods(Subject::class, ['_getCheckoutSession' => $this->session]);
     }
 
-    /**
-     * @group Mage_Paypal
-     * @group Mage_Paypal_Helper
-     */
     #[DataProvider('provideAppendNonceToUrlData')]
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
@@ -44,10 +40,6 @@ final class CheckoutTest extends OpenMageTest
         self::assertSame($expected, $this->subject->appendNonceToUrl($url, 'abc123'));
     }
 
-    /**
-     * @group Mage_Paypal
-     * @group Mage_Paypal_Helper
-     */
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
     public function testGetCancelNonceIsReusedForSameOrderOnly(): void
@@ -62,10 +54,6 @@ final class CheckoutTest extends OpenMageTest
         self::assertFalse($this->subject->validateCancelNonce($nonce, '100000002'));
     }
 
-    /**
-     * @group Mage_Paypal
-     * @group Mage_Paypal_Helper
-     */
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
     public function testAddCancelNonceToUrl(): void
@@ -76,10 +64,6 @@ final class CheckoutTest extends OpenMageTest
         self::assertSame('https://example.com/paypal/standard/cancel/nonce/' . $nonce . '/', $url);
     }
 
-    /**
-     * @group Mage_Paypal
-     * @group Mage_Paypal_Helper
-     */
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
     public function testValidateCancelNonce(): void
@@ -96,10 +80,6 @@ final class CheckoutTest extends OpenMageTest
         self::assertFalse($this->subject->validateCancelNonce($nonce, '100000001'));
     }
 
-    /**
-     * @group Mage_Paypal
-     * @group Mage_Paypal_Helper
-     */
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
     public function testCanCancelLastRealOrder(): void
@@ -126,10 +106,6 @@ final class CheckoutTest extends OpenMageTest
         self::assertFalse($this->subject->canCancelLastRealOrder($nonce, 'paypal_standard'));
     }
 
-    /**
-     * @group Mage_Paypal
-     * @group Mage_Paypal_Helper
-     */
     #[Group('Mage_Paypal')]
     #[Group('Mage_Paypal_Helper')]
     public function testCanCancelLastRealOrderRejectsNonceOfOtherOrder(): void

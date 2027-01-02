@@ -940,7 +940,7 @@ class Mage_Adminhtml_CustomerController extends Mage_Adminhtml_Controller_Action
                 ->setHeader('Pragma', 'public', true)
                 ->setHeader('Content-type', $contentType, true)
                 ->setHeader('Content-Length', $contentLength)
-                ->setHeader('Last-Modified', Carbon::createFromTimestamp((int) $contentModify)->format('r'))
+                ->setHeader('Last-Modified', Carbon::createFromTimestamp((int) $contentModify, 'UTC')->format('r'))
                 ->clearBody();
             $this->getResponse()->sendHeaders();
 

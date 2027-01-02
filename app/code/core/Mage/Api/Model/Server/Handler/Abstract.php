@@ -267,46 +267,46 @@ abstract class Mage_Api_Model_Server_Handler_Abstract
 
         $resourcesAlias = $this->_getConfig()->getResourcesAlias();
         $resources      = $this->_getConfig()->getResources();
-        if (isset($resourcesAlias->$resourceName)) {
-            $resourceName = (string) $resourcesAlias->$resourceName;
+        if (isset($resourcesAlias->{$resourceName})) {
+            $resourceName = (string) $resourcesAlias->{$resourceName};
         }
 
-        if (!isset($resources->$resourceName)
-            || !isset($resources->$resourceName->methods->$methodName)
+        if (!isset($resources->{$resourceName})
+            || !isset($resources->{$resourceName}->methods->{$methodName})
         ) {
             $this->_fault('resource_path_invalid');
             return;
         }
 
-        if (!isset($resources->$resourceName->public)
-            && isset($resources->$resourceName->acl)
-            && !$this->_isAllowed((string) $resources->$resourceName->acl)
+        if (!isset($resources->{$resourceName}->public)
+            && isset($resources->{$resourceName}->acl)
+            && !$this->_isAllowed((string) $resources->{$resourceName}->acl)
         ) {
             $this->_fault('access_denied');
             return;
         }
 
-        if (!isset($resources->$resourceName->methods->$methodName->public)
-            && isset($resources->$resourceName->methods->$methodName->acl)
-            && !$this->_isAllowed((string) $resources->$resourceName->methods->$methodName->acl)
+        if (!isset($resources->{$resourceName}->methods->{$methodName}->public)
+            && isset($resources->{$resourceName}->methods->{$methodName}->acl)
+            && !$this->_isAllowed((string) $resources->{$resourceName}->methods->{$methodName}->acl)
         ) {
             $this->_fault('access_denied');
             return;
         }
 
-        $methodInfo = $resources->$resourceName->methods->$methodName;
+        $methodInfo = $resources->{$resourceName}->methods->{$methodName};
         $method = (isset($methodInfo->method) ? (string) $methodInfo->method : $methodName);
 
-        if (!isset($resources->$resourceName->model)) {
+        if (!isset($resources->{$resourceName}->model)) {
             throw new Mage_Api_Exception('resource_path_not_callable');
         }
 
         try {
-            $modelName = $this->_prepareResourceModelName((string) $resources->$resourceName->model);
+            $modelName = $this->_prepareResourceModelName((string) $resources->{$resourceName}->model);
             try {
                 $model = Mage::getModel($modelName);
                 if ($model instanceof Mage_Api_Model_Resource_Abstract) {
-                    $model->setResourceConfig($resources->$resourceName);
+                    $model->setResourceConfig($resources->{$resourceName});
                 }
             } catch (Exception) {
                 throw new Mage_Api_Exception('resource_path_not_callable');
@@ -314,9 +314,9 @@ abstract class Mage_Api_Model_Server_Handler_Abstract
 
             if (method_exists($model, $method)) {
                 if (isset($methodInfo->arguments) && (string) $methodInfo->arguments === 'array') {
-                    $result = $model->$method((is_array($args) ? $args : [$args]));
+                    $result = $model->{$method}((is_array($args) ? $args : [$args]));
                 } elseif (!is_array($args)) {
-                    $result = $model->$method($args);
+                    $result = $model->{$method}($args);
                 } else {
                     $result = call_user_func_array([&$model, $method], $args);
                 }
@@ -381,12 +381,12 @@ abstract class Mage_Api_Model_Server_Handler_Abstract
                 }
             }
 
-            if (isset($resourcesAlias->$resourceName)) {
-                $resourceName = (string) $resourcesAlias->$resourceName;
+            if (isset($resourcesAlias->{$resourceName})) {
+                $resourceName = (string) $resourcesAlias->{$resourceName};
             }
 
-            if (!isset($resources->$resourceName)
-                || !isset($resources->$resourceName->methods->$methodName)
+            if (!isset($resources->{$resourceName})
+                || !isset($resources->{$resourceName}->methods->{$methodName})
             ) {
                 $result[] = $this->_faultAsArray('resource_path_invalid');
                 if (isset($options['break']) && $options['break'] == 1) {
@@ -396,9 +396,9 @@ abstract class Mage_Api_Model_Server_Handler_Abstract
                 }
             }
 
-            if (!isset($resources->$resourceName->public)
-                && isset($resources->$resourceName->acl)
-                && !$this->_isAllowed((string) $resources->$resourceName->acl)
+            if (!isset($resources->{$resourceName}->public)
+                && isset($resources->{$resourceName}->acl)
+                && !$this->_isAllowed((string) $resources->{$resourceName}->acl)
             ) {
                 $result[] = $this->_faultAsArray('access_denied');
                 if (isset($options['break']) && $options['break'] == 1) {
@@ -408,9 +408,9 @@ abstract class Mage_Api_Model_Server_Handler_Abstract
                 }
             }
 
-            if (!isset($resources->$resourceName->methods->$methodName->public)
-                && isset($resources->$resourceName->methods->$methodName->acl)
-                && !$this->_isAllowed((string) $resources->$resourceName->methods->$methodName->acl)
+            if (!isset($resources->{$resourceName}->methods->{$methodName}->public)
+                && isset($resources->{$resourceName}->methods->{$methodName}->acl)
+                && !$this->_isAllowed((string) $resources->{$resourceName}->methods->{$methodName}->acl)
             ) {
                 $result[] = $this->_faultAsArray('access_denied');
                 if (isset($options['break']) && $options['break'] == 1) {
@@ -420,15 +420,15 @@ abstract class Mage_Api_Model_Server_Handler_Abstract
                 }
             }
 
-            $methodInfo = $resources->$resourceName->methods->$methodName;
+            $methodInfo = $resources->{$resourceName}->methods->{$methodName};
             $method = (isset($methodInfo->method) ? (string) $methodInfo->method : $methodName);
 
-            if (!isset($resources->$resourceName->model)) {
+            if (!isset($resources->{$resourceName}->model)) {
                 throw new Mage_Api_Exception('resource_path_not_callable');
             }
 
             try {
-                $modelName = $this->_prepareResourceModelName((string) $resources->$resourceName->model);
+                $modelName = $this->_prepareResourceModelName((string) $resources->{$resourceName}->model);
 
                 try {
                     $model = Mage::getModel($modelName);
@@ -438,9 +438,9 @@ abstract class Mage_Api_Model_Server_Handler_Abstract
 
                 if (method_exists($model, $method)) {
                     if (isset($methodInfo->arguments) && (string) $methodInfo->arguments === 'array') {
-                        $callResult = $model->$method((is_array($args) ? $args : [$args]));
+                        $callResult = $model->{$method}((is_array($args) ? $args : [$args]));
                     } elseif (!is_array($args)) {
-                        $callResult = $model->$method($args);
+                        $callResult = $model->{$method}($args);
                     } else {
                         $callResult = call_user_func_array([&$model, $method], $args);
                     }
@@ -556,19 +556,19 @@ abstract class Mage_Api_Model_Server_Handler_Abstract
         $resourcesAlias = $this->_getConfig()->getResourcesAlias();
         $resources      = $this->_getConfig()->getResources();
 
-        if (isset($resourcesAlias->$resourceName)) {
-            $resourceName = (string) $resourcesAlias->$resourceName;
+        if (isset($resourcesAlias->{$resourceName})) {
+            $resourceName = (string) $resourcesAlias->{$resourceName};
         }
 
         if (empty($resourceName)
-            || !isset($resources->$resourceName)
+            || !isset($resources->{$resourceName})
         ) {
             $this->_fault('resource_path_invalid');
             return null;
         }
 
-        if (isset($resources->$resourceName->acl)
-            && !$this->_isAllowed((string) $resources->$resourceName->acl)
+        if (isset($resources->{$resourceName}->acl)
+            && !$this->_isAllowed((string) $resources->{$resourceName}->acl)
         ) {
             $this->_fault('access_denied');
             return null;

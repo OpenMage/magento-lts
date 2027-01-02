@@ -17,18 +17,18 @@ use Rector\Validation\RectorAssert;
 /**
  * Replaces a scalar argument value at a given position of a method call
  */
-final class ReplaceArgumentValue
+final readonly class ReplaceArgumentValue
 {
     /**
      * @param class-string $class
      * @param int<0, max>  $position
      */
     public function __construct(
-        public readonly string $class,
-        public readonly string $method,
-        public readonly int $position,
-        public readonly null|bool|float|int|string $valueBefore,
-        public readonly null|bool|ClassConstant|float|int|string $valueAfter,
+        public string $class,
+        public string $method,
+        public int $position,
+        public null|bool|float|int|string $valueBefore,
+        public null|bool|ClassConstant|float|int|string $valueAfter,
     ) {
         RectorAssert::className($class);
     }

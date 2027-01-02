@@ -71,7 +71,7 @@ abstract class Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Abstract extends
     {
         if ($getter = $this->getColumn()->getGetter()) {
             if (is_string($getter)) {
-                return $row->$getter();
+                return $row->{$getter}();
             }
 
             // Only closures, invokable objects and [object, method] callables: column options can come from

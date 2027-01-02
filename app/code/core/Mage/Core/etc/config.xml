@@ -387,6 +387,11 @@
                 <max_level>7</max_level>
                 <file>system.log</file>
                 <exception_file>exception.log</exception_file>
+                <handler>file</handler>
+                <syslog_ident>openmage</syslog_ident>
+                <syslog_facility>user</syslog_facility>
+                <syslog_host>127.0.0.1</syslog_host>
+                <syslog_port>514</syslog_port>
             </log>
             <js>
                 <merge_files>0</merge_files>
@@ -488,7 +493,7 @@
             <cookie>
                 <cookie_lifetime>3600</cookie_lifetime>
                 <cookie_httponly>1</cookie_httponly>
-                <cookie_samesite>None</cookie_samesite>
+                <cookie_samesite>Lax</cookie_samesite>
                 <cookie_restriction>0</cookie_restriction>
                 <cookie_restriction_lifetime>31536000</cookie_restriction_lifetime>
             </cookie>

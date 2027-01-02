@@ -11,23 +11,32 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Rule\Model\Condition;
 
-// use Mage;
-// use Mage_Rule_Model_Condition_Abstract as Subject;
-use Override;
+use Mage_Rule_Model_Condition_Abstract as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Rule\Model\Condition\AbstractTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class AbstractTest extends OpenMageTest
 {
     use AbstractTrait;
 
-    // private static Subject $subject;
-
-    #[Override]
-    public static function setUpBeforeClass(): void
+    #[DataProvider('provideValidateAttributeNumericEqualityData')]
+    public function testValidateAttributeIsOperator(bool $expected, float|int|string $validatedValue, string $ruleValue): void
     {
-        parent::setUpBeforeClass();
-        // self::$subject = Mage::getModel('rule/condition_abstract');
-        self::markTestSkipped('');
+        self::assertSame($expected, $this->createSubject('==', $ruleValue)->validateAttribute($validatedValue));
+    }
+
+    #[DataProvider('provideValidateAttributeNumericEqualityData')]
+    public function testValidateAttributeIsNotOperator(bool $expected, float|int|string $validatedValue, string $ruleValue): void
+    {
+        self::assertSame(!$expected, $this->createSubject('!=', $ruleValue)->validateAttribute($validatedValue));
+    }
+
+    private function createSubject(string $operator, string $value): Subject
+    {
+        $subject = new class extends Subject {};
+        $subject->setAttribute('qty')->setOperator($operator)->setValue($value);
+
+        return $subject;
     }
 }

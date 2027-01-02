@@ -35,7 +35,7 @@ final class CustomerNewCustomerQuoteTest extends OpenMageTest
         $customer->expects(self::never())->method('addAddress');
 
         $billing = $this->createMock(Mage_Sales_Model_Quote_Address::class);
-        $billing->method('exportCustomerAddress')->willReturn($this->createMock(Mage_Customer_Model_Address::class));
+        $billing->method('exportCustomerAddress')->willReturn(self::createStub(Mage_Customer_Model_Address::class));
 
         $quote = $this->createPartialMock(Mage_Sales_Model_Quote::class, ['getCustomer', 'getBillingAddress', 'isVirtual']);
         $quote->method('getCustomer')->willReturn($customer);

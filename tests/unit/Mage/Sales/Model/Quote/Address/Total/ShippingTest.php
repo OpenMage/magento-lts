@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Quote\Address\Total;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Sales_Model_Quote_Address_Rate;
 use Mage;
 use Mage_Catalog_Model_Product;
@@ -28,9 +29,8 @@ final class ShippingTest extends OpenMageTest
 
     /**
      * A selected carrier error row is not charged or described as a shipping method.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCollectIgnoresCarrierErrorRow(): void
     {
         $address = $this->createAddress('tablerate_error', [
@@ -46,9 +46,7 @@ final class ShippingTest extends OpenMageTest
         self::assertNull($address->getShippingDescription());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCollectChargesSelectedRate(): void
     {
         $address = $this->createAddress('flatrate_flatrate', [

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Admin_Helper_Variable as Subject;
@@ -27,11 +28,7 @@ final class VariableTest extends OpenMageTest
         self::$subject = Mage::helper('admin/variable');
     }
 
-    /**
-     * @covers Mage_Admin_Helper_Variable::__construct()
-     * @covers Mage_Admin_Helper_Variable::isPathAllowed()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsPathAllowed(): void
     {
         self::assertIsBool(self::$subject->isPathAllowed(''));

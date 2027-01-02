@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Sales_Helper_Reorder as Subject;
@@ -28,27 +29,19 @@ final class ReorderTest extends OpenMageTest
         self::$subject = Mage::helper('sales/reorder');
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Reorder::isAllow()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsAllow(): void
     {
         self::assertIsBool(self::$subject->isAllow());
     }
 
-    /**
-     * @covers Mage_Sales_Helper_Reorder::isAllowed()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsAllowed(): void
     {
         self::assertIsBool(self::$subject->isAllowed());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testCanReorder(): void
     {
         self::assertIsBool(self::$subject->canReorder(new Mage_Sales_Model_Order()));

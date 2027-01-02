@@ -167,7 +167,7 @@ abstract class Varien_Convert_Action_Abstract implements Varien_Convert_Action_I
                 $this->getContainer()->setData($this->getContainer($this->getParam('from'))->getData());
             }
 
-            $this->getContainer()->$method();
+            $this->getContainer()->{$method}();
 
             if ($this->getParam('to')) {
                 $this->getContainer($this->getParam('to'))->setData($this->getContainer()->getData());

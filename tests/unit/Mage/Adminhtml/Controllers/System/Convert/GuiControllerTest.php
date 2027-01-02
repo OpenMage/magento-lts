@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Controllers\System\Convert;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Admin_Model_Session;
 use Mage_Adminhtml_Model_Session;
@@ -63,9 +64,8 @@ final class GuiControllerTest extends OpenMageTest
 
     /**
      * The saved profile is the one _isAllowed() checked, not a profile_id from the post
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testSaveKeepsTheCheckedProfile(): void
     {
         $subject = $this->createSubject(['_initProfile', '_redirect']);
@@ -91,9 +91,7 @@ final class GuiControllerTest extends OpenMageTest
         self::assertSame(['name', 'entity_type', 'gui_data'], array_keys($request->getPost()));
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testSaveRejectsPostWithoutWizardData(): void
     {
         $subject = $this->createSubject(['_initProfile', '_redirect']);
@@ -107,9 +105,8 @@ final class GuiControllerTest extends OpenMageTest
 
     /**
      * Without the Advanced Profiles permission a wizard profile runs the XML the wizard generates
-     *
-     * @group Controller
      */
+    #[Group('Controller')]
     public function testRunUsesGeneratedXmlWithoutAdvancedProfiles(): void
     {
         $profile = $this->runProfile(false, $this->exportGuiData());
@@ -118,9 +115,7 @@ final class GuiControllerTest extends OpenMageTest
         self::assertStringNotContainsString('tampered', $profile->getActionsXml());
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testRunKeepsStoredXmlWithAdvancedProfiles(): void
     {
         $profile = $this->runProfile(true, $this->exportGuiData());
@@ -128,9 +123,7 @@ final class GuiControllerTest extends OpenMageTest
         self::assertSame('<action type="tampered"/>', $profile->getActionsXml());
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testRunRefusesProfileWithoutWizardData(): void
     {
         $profile = $this->runProfile(false, '', false);

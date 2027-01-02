@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Promo\Catalog\Edit\Tab;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_Block_Promo_Catalog_Edit_Tab_Actions as Subject;
 use Mage_CatalogRule_Model_Rule;
@@ -33,9 +34,8 @@ final class ActionsTest extends OpenMageTest
 
     /**
      * Both Apply selects offer exactly the price actions the rule model accepts
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testPriceActionOptionsComeFromTheRuleModel(): void
     {
         $operators = ['by_percent' => 'By Percentage', 'by_half' => 'By Half'];

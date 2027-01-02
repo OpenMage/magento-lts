@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use Mage;
 use Mage_Checkout_CartController as Subject;
@@ -65,10 +66,8 @@ final class CartControllerRegionIdTest extends OpenMageTest
         yield 'array' => [['12'], null];
     }
 
-    /**
-     * @group Controller
-     */
     #[DataProvider('provideRegionIds')]
+    #[Group('Controller')]
     public function testEstimatePostStoresIntegerRegionId(mixed $regionId, ?int $expected): void
     {
         $request = new Mage_Core_Controller_Request_Http('http://localhost/checkout/cart/estimatePost');
@@ -100,10 +99,9 @@ final class CartControllerRegionIdTest extends OpenMageTest
 
     /**
      * Estimates stored in the session before the upgrade may hold any string.
-     *
-     * @group Controller
      */
     #[DataProvider('provideRegionIds')]
+    #[Group('Controller')]
     public function testIndexAppliesIntegerRegionIdFromSession(mixed $regionId, ?int $expected): void
     {
         $session = Mage::getSingleton('checkout/session');

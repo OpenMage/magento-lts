@@ -30,8 +30,8 @@
  * @method $this                                        setProductId(int $value)
  * @method $this                                        setStoreId(int $value)
  * @method $this                                        setWishlist(Mage_Wishlist_Model_Wishlist $param)
- * @method $this setWishlistId(int $value)Mage_Wishlist_Model_Resource_Item
- * @method $this unsProduct()
+ * @method $this                                        setWishlistId(int $value)                        Mage_Wishlist_Model_Resource_Item
+ * @method $this                                        unsProduct()
  */
 class Mage_Wishlist_Model_Item extends Mage_Core_Model_Abstract implements Mage_Catalog_Model_Product_Configuration_Item_Interface
 {

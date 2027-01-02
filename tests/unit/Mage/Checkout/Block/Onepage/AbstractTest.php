@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Block\Onepage;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Checkout_Block_Onepage_Billing;
 use Mage_Checkout_Block_Onepage_Shipping;
 use Mage_Sales_Model_Quote;
@@ -25,9 +26,9 @@ final class AbstractTest extends OpenMageTest
 
     /**
      * @param class-string<Mage_Checkout_Block_Onepage_Billing|Mage_Checkout_Block_Onepage_Shipping> $class
-     * @group Block
      */
     #[DataProvider('provideAddressStepGetMethodData')]
+    #[Group('Block')]
     public function testAddressStepGetMethodWithoutDeprecatedQuoteMethod(string $class, string $expected, ?string $checkoutMethod, ?int $customerId): void
     {
         $quote = new Mage_Sales_Model_Quote();

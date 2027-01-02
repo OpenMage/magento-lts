@@ -23,6 +23,8 @@ use Rector\Php83\Rector as Php83;
 use Rector\Php84\Rector as Php84;
 use Rector\Php85\Rector as Php85;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
+use Rector\PHPUnit\PHPUnit60\Rector as PHPUnit60;
+use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector as Privatization;
 use Rector\Renaming\Rector as Renaming;
 use Rector\Strict\Rector as Strict;
@@ -37,8 +39,11 @@ try {
             cacheClass: FileCacheStorage::class,
         )
         ->withImportNames(removeUnusedImports: true)
+        ->withSets([
+            PHPUnitSetList::COMPOSER_BASED,
+        ])
         ->withPhpSets(
-            php81: true,
+            php82: true,
         )
         ->withPreparedSets(
             deadCode: true,
@@ -47,8 +52,6 @@ try {
             typeDeclarations: false,
             privatization: true,
             naming: false,
-            instanceOf: true,
-            earlyReturn: true,
             carbon: true,
             rectorPreset: true,
             phpunitCodeQuality: true,
@@ -118,6 +121,8 @@ try {
             Php80\Class_\ClassPropertyAssignToConstructorPromotionRector::class,
             # skip: changes method signature
             TypeDeclaration\ClassMethod\ReturnNeverTypeRector::class,
+            # skip: changes unit tests
+            TypeDeclaration\Class_\TypedPropertyFromCreateMockAssignRector::class,
         ])
         # skip: ... @todo: check later
         ->withSkip([
@@ -150,6 +155,10 @@ try {
             # ... needs closer review
             Php80\ClassMethod\AddParamBasedOnParentClassMethodRector::class => [
                 __DIR__ . '/lib/Varien/Directory/Collection.php',
+            ],
+            # skip: adds wrong attributes
+            PHPUnit60\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector::class => [
+                __DIR__ . '/tests/unit/Mage/Dataflow/Model/Convert/Adapter/Http/CurlTest.php',
             ],
         ])
         # wait for rector support

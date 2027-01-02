@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Helper_File as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -21,11 +22,8 @@ final class FileTest extends OpenMageTest
 {
     use FileTrait;
 
-    /**
-     * @covers Mage_Core_Helper_File::hasActiveContentExtension()
-     * @group Helper
-     */
     #[DataProvider('provideHasActiveContentExtension')]
+    #[Group('Helper')]
     public function testHasActiveContentExtension(bool $expected, string $fileName): void
     {
         $subject = Mage::helper('core/file');

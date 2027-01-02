@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Adminhtml_Helper_Catalog as Subject;
@@ -27,28 +28,19 @@ final class CatalogTest extends OpenMageTest
         self::$subject = Mage::helper('adminhtml/catalog');
     }
 
-    /**
-     * @covers Mage_Adminhtml_Helper_Catalog::setAttributeTabBlock()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testSetAttributeTabBlock(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setAttributeTabBlock(''));
     }
 
-    /**
-     * @covers Mage_Adminhtml_Helper_Catalog::setCategoryAttributeTabBlock()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testSetCategoryAttributeTabBlock(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->setCategoryAttributeTabBlock(''));
     }
 
-    /**
-     * @covers Mage_Adminhtml_Helper_Catalog::getSitemapValidPaths()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetSitemapValidPaths(): void
     {
         $assert = [

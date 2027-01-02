@@ -181,7 +181,7 @@ class Mage_Core_Model_File_Storage_File extends Mage_Core_Model_File_Storage_Abs
 
         foreach ($data as $part) {
             try {
-                $this->$callback($part);
+                $this->{$callback}($part);
             } catch (Exception $exception) {
                 $this->_errors[] = $exception->getMessage();
                 Mage::logException($exception);

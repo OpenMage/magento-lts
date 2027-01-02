@@ -11,15 +11,14 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Customer\Edit\Tab;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Adminhtml_Block_Customer_Edit_Tab_Newsletter as Subject;
 use Mage_Customer_Model_Customer;
 use OpenMage\Tests\Unit\OpenMageTest;
 
 final class NewsletterTest extends OpenMageTest
 {
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testInitForm(): void
     {
         $methods = [

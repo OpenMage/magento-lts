@@ -14,8 +14,8 @@
  *
  * @method bool  getCollectRatesFlag()
  * @method $this setCollectRatesFlag(bool $value)
- * @method setCustomerAddressId(int $getCustomerAddressId)
- * @method setProductOptions(array $getOrderOptions)
+ * @method $this setCustomerAddressId(int $getCustomerAddressId)
+ * @method $this setProductOptions(array $getOrderOptions)
  */
 class Mage_Checkout_Model_Type_Multishipping extends Mage_Checkout_Model_Type_Abstract
 {

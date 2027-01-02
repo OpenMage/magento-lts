@@ -120,7 +120,7 @@ class Mage_Persistent_Model_Persistent_Config
         $method     = $info['method'];
 
         if (method_exists($object, $method)) {
-            $object->$method($instance);
+            $object->{$method}($instance);
         } elseif (Mage::getIsDeveloperMode()) {
             if (!$object instanceof Mage_Core_Model_Abstract) {
                 Mage::throwException(sprintf('Model "%s" is not defined"', $info['class']));
