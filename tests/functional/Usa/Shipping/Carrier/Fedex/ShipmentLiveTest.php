@@ -176,7 +176,7 @@ final class ShipmentLiveTest extends FedexTestCase
         self::assertInstanceOf(Varien_Object::class, $response);
 
         $errors = $response->getErrors();
-        $info = $response->getData('info');
+        $info = $response->getDataByKey('info');
 
         if (!is_array($info) || $info === []) {
             self::fail(sprintf(
@@ -235,7 +235,7 @@ final class ShipmentLiveTest extends FedexTestCase
         self::assertInstanceOf(Varien_Object::class, $response);
 
         $errors = $response->getErrors();
-        $info = $response->getData('info');
+        $info = $response->getDataByKey('info');
 
         if (!is_array($info) || $info === []) {
             self::fail(sprintf(
@@ -313,13 +313,13 @@ final class ShipmentLiveTest extends FedexTestCase
     {
         self::assertInstanceOf(Mage_Usa_Model_Shipping_Carrier_Fedex::class, $this->carrier);
 
-        $builder = $this->carrier->getData('request_builder');
+        $builder = $this->carrier->getDataByKey('request_builder');
         self::assertInstanceOf(Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Requestbuilder::class, $builder);
 
-        $client = $this->carrier->getData('rest_client');
+        $client = $this->carrier->getDataByKey('rest_client');
         self::assertInstanceOf(Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Client::class, $client);
 
-        $mapper = $this->carrier->getData('response_mapper');
+        $mapper = $this->carrier->getDataByKey('response_mapper');
         self::assertInstanceOf(Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Responsemapper::class, $mapper);
 
         $payload = $builder->buildCancelShipmentPayload(

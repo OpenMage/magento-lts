@@ -344,7 +344,7 @@ final class InstanceTest extends OpenMageTest
 
         $this->beforeSave($subject);
 
-        $pageGroups = $subject->getData('page_groups');
+        $pageGroups = $subject->getDataByKey('page_groups');
         self::assertSame('5,6', $pageGroups[0]['entities']);
         self::assertSame(['PRODUCT_5', 'PRODUCT_6'], $pageGroups[0]['layout_handle_updates']);
     }
@@ -413,7 +413,7 @@ final class InstanceTest extends OpenMageTest
 
         self::assertSame(
             serialize(['page_size' => '5', 'template' => 'reports/widget/viewed/content/viewed_list.phtml']),
-            $subject->getData('widget_parameters'),
+            $subject->getDataByKey('widget_parameters'),
         );
         self::assertSame(
             [['Dropped parameters ["customer_id"] of widget instance #7: its type "reports/product_widget_viewed" does not declare them in widget.xml.', true]],
@@ -442,7 +442,7 @@ final class InstanceTest extends OpenMageTest
         $messages->exchangeArray([]);
         $this->beforeSave($subject);
 
-        self::assertSame($stored, $subject->getData('widget_parameters'));
+        self::assertSame($stored, $subject->getDataByKey('widget_parameters'));
         self::assertSame(
             $stored === ''
                 ? []
@@ -483,8 +483,8 @@ final class InstanceTest extends OpenMageTest
 
         $this->beforeSave($extended);
         $this->beforeSave($plain);
-        self::assertSame(serialize(['page_size' => '5', 'show_title' => '1']), $extended->getData('widget_parameters'));
-        self::assertSame(serialize(['page_size' => '5']), $plain->getData('widget_parameters'));
+        self::assertSame(serialize(['page_size' => '5', 'show_title' => '1']), $extended->getDataByKey('widget_parameters'));
+        self::assertSame(serialize(['page_size' => '5']), $plain->getDataByKey('widget_parameters'));
     }
 
     /**
@@ -512,7 +512,7 @@ final class InstanceTest extends OpenMageTest
         $subject->setWidgetParameters($parameters);
         $this->beforeSave($subject);
 
-        self::assertSame(serialize($parameters), $subject->getData('widget_parameters'));
+        self::assertSame(serialize($parameters), $subject->getDataByKey('widget_parameters'));
     }
 
     /**

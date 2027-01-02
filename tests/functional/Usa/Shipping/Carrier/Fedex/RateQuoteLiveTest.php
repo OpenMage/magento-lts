@@ -242,13 +242,13 @@ final class RateQuoteLiveTest extends FedexTestCase
             destCountry: $destCountry,
         ));
 
-        $builder = $carrier->getData('request_builder');
+        $builder = $carrier->getDataByKey('request_builder');
         self::assertInstanceOf(Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Requestbuilder::class, $builder);
 
-        $client = $carrier->getData('rest_client');
+        $client = $carrier->getDataByKey('rest_client');
         self::assertInstanceOf(Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Client::class, $client);
 
-        $mapper = $carrier->getData('response_mapper');
+        $mapper = $carrier->getDataByKey('response_mapper');
         self::assertInstanceOf(Mage_Usa_Model_Shipping_Carrier_Fedex_Rest_Responsemapper::class, $mapper);
 
         $raw = $this->buildRawRateRequest(

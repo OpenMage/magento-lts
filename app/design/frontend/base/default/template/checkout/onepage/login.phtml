@@ -31,11 +31,11 @@
             <ul class="form-list">
                 <?php if($this->helper('checkout')->isAllowedGuestCheckout($this->getQuote())): ?>
                 <li class="control">
-                    <input type="radio" name="checkout_method" id="login:guest" value="guest"<?php if((string) $this->getQuote()->getData('checkout_method') === Mage_Checkout_Model_Type_Onepage::METHOD_GUEST): ?> checked="checked"<?php endif ?> class="radio" /><label for="login:guest"><?php echo $this->__('Checkout as Guest') ?></label>
+                    <input type="radio" name="checkout_method" id="login:guest" value="guest"<?php if((string) $this->getQuote()->getDataByKey('checkout_method') === Mage_Checkout_Model_Type_Onepage::METHOD_GUEST): ?> checked="checked"<?php endif ?> class="radio" /><label for="login:guest"><?php echo $this->__('Checkout as Guest') ?></label>
                 </li>
                 <?php endif ?>
                 <li class="control">
-                    <input type="radio" name="checkout_method" id="login:register" value="register"<?php if((string) $this->getQuote()->getData('checkout_method') === Mage_Checkout_Model_Type_Onepage::METHOD_REGISTER || !$this->helper('checkout')->isAllowedGuestCheckout($this->getQuote())): ?> checked="checked"<?php endif ?> class="radio" /><label for="login:register"><?php echo $this->__('Register') ?></label>
+                    <input type="radio" name="checkout_method" id="login:register" value="register"<?php if((string) $this->getQuote()->getDataByKey('checkout_method') === Mage_Checkout_Model_Type_Onepage::METHOD_REGISTER || !$this->helper('checkout')->isAllowedGuestCheckout($this->getQuote())): ?> checked="checked"<?php endif ?> class="radio" /><label for="login:register"><?php echo $this->__('Register') ?></label>
                 </li>
             </ul>
             <h4><?php echo $this->__('Register and save time!') ?></h4>

@@ -844,7 +844,7 @@ class Mage_Adminhtml_Model_Sales_Order_Create extends Varien_Object implements M
         $customerId = (int) $this->getSession()->getCustomerId();
 
         // getData(): getCustomerId() falls back to the storefront session's customer for an item without one
-        return $customerId > 0 && (int) $item->getId() > 0 && (int) $item->getData('customer_id') === $customerId;
+        return $customerId > 0 && (int) $item->getId() > 0 && (int) $item->getDataByKey('customer_id') === $customerId;
     }
 
     /**

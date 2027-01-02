@@ -2399,9 +2399,9 @@ class Mage_Usa_Model_Shipping_Carrier_Usps extends Mage_Usa_Model_Shipping_Carri
             }
 
             // Read dimension attributes from product
-            $length = (float) $product->getData('package_length');
-            $width = (float) $product->getData('package_width');
-            $height = (float) $product->getData('package_height');
+            $length = (float) $product->getDataByKey('package_length');
+            $width = (float) $product->getDataByKey('package_width');
+            $height = (float) $product->getDataByKey('package_height');
 
             // If product has any dimension, use it
             if ($length > 0 || $width > 0 || $height > 0) {

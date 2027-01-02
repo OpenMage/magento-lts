@@ -180,7 +180,7 @@ CSV . "\n"];
             } else {
                 $grid->setCollection(new ExportCollection([['name' => 'A;B,"C"', 'amount' => '12,34']]));
                 $grid->setTotals(new Varien_Object(['name' => 'Total', 'amount' => '24,68']));
-                $nameColumn->setFrameCallback(static fn($value, Varien_Object $row) => 'export:' . $row->getData('name'));
+                $nameColumn->setFrameCallback(static fn($value, Varien_Object $row) => 'export:' . $row->getDataByKey('name'));
             }
 
             $grid->setCountTotals();

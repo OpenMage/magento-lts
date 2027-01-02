@@ -60,7 +60,7 @@ final class AbstractSuperProductConfigTest extends OpenMageTest
         self::assertSame(self::PARENT_ID, (int) $option->getProductId());
         self::assertSame(
             ['product_type' => Mage_Catalog_Model_Product_Type_Grouped::TYPE_CODE, 'product_id' => self::PARENT_ID],
-            $buyRequest->getData('super_product_config'),
+            $buyRequest->getDataByKey('super_product_config'),
         );
         self::assertStringNotContainsString('<img', (string) $child->getCustomOption('info_buyRequest')?->getValue());
     }
@@ -106,7 +106,7 @@ final class AbstractSuperProductConfigTest extends OpenMageTest
         self::assertSame($firstType, $reAddedChild->getCustomOption('product_type')?->getValue());
         self::assertSame(
             ['product_type' => $firstType, 'product_id' => self::PARENT_ID],
-            $buyRequest->getData('super_product_config'),
+            $buyRequest->getDataByKey('super_product_config'),
         );
     }
 

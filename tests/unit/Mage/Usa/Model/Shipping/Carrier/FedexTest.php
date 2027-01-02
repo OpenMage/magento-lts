@@ -530,7 +530,7 @@ final class FedexTest extends OpenMageTest
         ]);
 
         $response = $fedex->requestToShipment($shipmentRequest);
-        $info = (array) $response->getData('info');
+        $info = (array) $response->getDataByKey('info');
         self::assertSame('FIRST', $info[0]['tracking_number']);
         self::assertTrue($response->hasErrors());
         self::assertNotSame('', $response->getErrors());

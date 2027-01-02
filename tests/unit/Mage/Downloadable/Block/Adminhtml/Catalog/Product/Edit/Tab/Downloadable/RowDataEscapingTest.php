@@ -55,7 +55,7 @@ final class RowDataEscapingTest extends OpenMageTest
 
         $rows = $subject->getLinkData();
         self::assertCount(2, $rows);
-        self::assertSame('http://example.com/?a=1&amp;b=2', $rows[1]->getData('link_url'));
+        self::assertSame('http://example.com/?a=1&amp;b=2', $rows[1]->getDataByKey('link_url'));
         $row = $rows[0]->getData();
 
         self::assertSame('7', $row['link_id']);
