@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model\Category\Attribute\Backend;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Catalog_Model_Category_Attribute_Backend_Sortby as Subject;
 use Mage_Catalog_Model_Resource_Category;
@@ -31,17 +32,13 @@ final class SortbyTest extends OpenMageTest
 
     private const CATEGORY_ID = 10;
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testDefaultInInheritedAvailableIsValid(): void
     {
         self::assertTrue($this->subject('name,price')->validate($this->category()));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testDefaultOutsideInheritedAvailableIsRejected(): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -51,9 +48,8 @@ final class SortbyTest extends OpenMageTest
 
     /**
      * An empty default-scope list means "Use All Available Attributes".
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testDefaultWithInheritedUseAllIsValid(): void
     {
         self::assertTrue($this->subject('')->validate($this->category()));
