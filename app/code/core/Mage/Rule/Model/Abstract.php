@@ -109,28 +109,42 @@ abstract class Mage_Rule_Model_Abstract extends Mage_Core_Model_Abstract
         }
 
         $texts = $data->getData('store_texts');
-        $stores = Mage::app()->getStores();
         if (!is_array($texts) || $this->isReadonly()) {
             return Mage::helper('rule')->__('Invalid rule translations.');
         }
 
+        $stores = Mage::app()->getStores();
+        $error = null;
         foreach ($texts as $storeId => $fields) {
-            if (!isset($stores[$storeId]) || !is_array($fields)) {
-                return Mage::helper('rule')->__('Invalid rule translations.');
+            $error = isset($stores[$storeId]) && is_array($fields)
+                ? $this->validateStoreFields($fields)
+                : Mage::helper('rule')->__('Invalid rule translations.');
+            if ($error !== null) {
+                break;
+            }
+        }
+
+        return $error;
+    }
+
+    /**
+     * @param array<array-key, mixed> $fields
+     */
+    private function validateStoreFields(array $fields): ?string
+    {
+        $helper = Mage::helper('rule');
+        foreach ($fields as $field => $value) {
+            if (!in_array($field, ['name', 'description'], true) || !is_string($value) || !mb_check_encoding($value, 'UTF-8')) {
+                return $helper->__('Invalid rule translations.');
             }
 
-            foreach ($fields as $field => $value) {
-                if (!in_array($field, ['name', 'description'], true) || !is_string($value) || !mb_check_encoding($value, 'UTF-8')) {
-                    return Mage::helper('rule')->__('Invalid rule translations.');
-                }
-
-                if ($field === 'name' && mb_strlen($value, 'UTF-8') > 255) {
-                    return Mage::helper('rule')->__('The translated rule name cannot exceed 255 characters.');
-                }
-
-                if ($field === 'description' && strlen($value) > 65535) {
-                    return Mage::helper('rule')->__('The translated description cannot exceed 65535 bytes.');
-                }
+            $error = match (true) {
+                $field === 'name' && mb_strlen($value, 'UTF-8') > 255 => $helper->__('The translated rule name cannot exceed 255 characters.'),
+                $field === 'description' && strlen($value) > 65535 => $helper->__('The translated description cannot exceed 65535 bytes.'),
+                default => null,
+            };
+            if ($error !== null) {
+                return $error;
             }
         }
 

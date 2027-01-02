@@ -10,40 +10,6 @@ declare(strict_types=1);
  */
 
 /** @var Mage_Core_Model_Resource_Setup $this */
-$installer = $this;
-$connection = $installer->getConnection();
-$tableName = $installer->getTable('salesrule/rule_store_text');
-if (!$connection->isTableExists($tableName)) {
-    $table = $connection->newTable($tableName)
-        ->addColumn('rule_id', Varien_Db_Ddl_Table::TYPE_INTEGER, null, [
-            'unsigned' => true,
-            'nullable' => false,
-            'primary' => true,
-        ], 'Rule ID')
-        ->addColumn('store_id', Varien_Db_Ddl_Table::TYPE_SMALLINT, null, [
-            'unsigned' => true,
-            'nullable' => false,
-            'primary' => true,
-        ], 'Store ID')
-        ->addColumn('name', Varien_Db_Ddl_Table::TYPE_TEXT, 255, [], 'Rule Name')
-        ->addColumn('description', Varien_Db_Ddl_Table::TYPE_TEXT, '64k', [], 'Description')
-        ->addIndex($installer->getIdxName('salesrule/rule_store_text', ['store_id']), ['store_id'])
-        ->addForeignKey(
-            $installer->getFkName('salesrule/rule_store_text', 'rule_id', 'salesrule/rule', 'rule_id'),
-            'rule_id',
-            $installer->getTable('salesrule/rule'),
-            'rule_id',
-            Varien_Db_Ddl_Table::ACTION_CASCADE,
-            Varien_Db_Ddl_Table::ACTION_CASCADE,
-        )
-        ->addForeignKey(
-            $installer->getFkName('salesrule/rule_store_text', 'store_id', 'core/store', 'store_id'),
-            'store_id',
-            $installer->getTable('core/store'),
-            'store_id',
-            Varien_Db_Ddl_Table::ACTION_CASCADE,
-            Varien_Db_Ddl_Table::ACTION_CASCADE,
-        )
-        ->setComment('Shopping Cart Price Rule Store View Text');
-    $connection->createTable($table);
-}
+/** @var Mage_Rule_Model_Resource_Setup_StoreText $setup */
+$setup = Mage::getResourceModel('rule/setup_storeText');
+$setup->createTable($this, 'salesrule/rule_store_text', 'salesrule/rule', 'Shopping Cart Price Rule Store View Text');
