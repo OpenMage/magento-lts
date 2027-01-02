@@ -7,6 +7,7 @@ boolean
 backorders
 backend
 Braintree
+BTC
 Browsersync
 Captcha
 CLI
@@ -25,6 +26,8 @@ DDEV
 DNS
 DocBlock
 EAV
+ETH
+Ethereum
 Emmet
 FireGento
 FPC
@@ -81,12 +84,14 @@ SKU
 SKUs
 SMTP
 SSL
+stablecoins
 Symfony
 syslog
 TinyMCE
 toc
 UDP
 URI
+USDT
 un
 Varien
 VMware
