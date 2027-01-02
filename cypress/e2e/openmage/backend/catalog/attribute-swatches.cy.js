@@ -4,6 +4,19 @@ const attributes = {
     title: 'Manage Attributes',
 };
 
+function checkAlignment(...selectors) {
+    cy.get('.option-row').first().should($row => {
+        const center = selector => {
+            const rect = $row[0].querySelector(selector).getBoundingClientRect();
+            return rect.top + rect.height / 2;
+        };
+        const value = center('input.input-text');
+        selectors.forEach(selector => {
+            expect(center(selector), selector).to.be.closeTo(value, 1);
+        });
+    });
+}
+
 describe('Product attribute option swatches', () => {
     beforeEach(() => {
         cy.openmage.admin.login();
@@ -23,6 +36,8 @@ describe('Product attribute option swatches', () => {
             cy.get('.option-row [data-use-color]').should('be.checked');
             cy.get('.option-row [data-color-value]').should('be.enabled').and('have.value', '#ffffff');
             cy.get('.option-row input[type=file]').should('not.be.visible');
+            cy.get('.option-row [data-visual-color] label').should('have.css', 'white-space', 'nowrap');
+            checkAlignment('[data-use-color]', 'input[type=color]');
 
             cy.get('#product_attribute_tabs_main').click();
             cy.get('#swatch_mode').select('image');
@@ -34,6 +49,9 @@ describe('Product attribute option swatches', () => {
                 mimeType: 'image/svg+xml',
             });
             cy.get('.option-row [data-upload]').should('be.enabled');
+            cy.get('.option-row input[type=file]').should('have.attr', 'aria-label', 'Swatch image');
+            cy.get('.option-row [data-remove-image]').should('not.be.visible');
+            checkAlignment('input[type=file]');
 
             cy.get('#product_attribute_tabs_main').click();
             cy.get('#swatch_mode').select('None');

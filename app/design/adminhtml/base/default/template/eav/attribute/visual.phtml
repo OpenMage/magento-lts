@@ -49,12 +49,10 @@ $metadata = $helper->getMetadata($attribute);
                    aria-label="<?php echo $this->escapeHtml($helper->__('Swatch color')) ?>" />
         </div>
         <div data-visual-image>
-            <img data-image-preview loading="lazy" alt="" width="40" height="40" style="object-fit:contain" hidden />
-            <label>
-                <?php echo $this->escapeHtml($helper->__('Swatch image')) ?>
-                <input type="file" accept=".png,.jpg,.jpeg,.svg" />
-                <input type="hidden" data-upload value="1" disabled />
-            </label>
+            <input type="file" accept=".png,.jpg,.jpeg,.svg"
+                   aria-label="<?php echo $this->escapeHtml($helper->__('Swatch image')) ?>" />
+            <input type="hidden" data-upload value="1" disabled />
+            <img data-image-preview loading="lazy" alt="" width="22" height="22" hidden />
             <label data-remove-image hidden>
                 <input type="checkbox" value="1" />
                 <?php echo $this->escapeHtml($helper->__('Remove image')) ?>
