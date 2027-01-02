@@ -93,11 +93,10 @@ final class RenameGetDataToGetDataByKeyRector extends AbstractRector
             return true;
         }
 
-        // Only safe if the exact runtime class is guaranteed (direct `new` or `final` class)
-        $isExactRuntimeClass = ($node->var instanceof New_ && $node->var->class instanceof Name)
-            || $classReflection->isFinal();
-
-        if (!$isExactRuntimeClass) {
+        // A Varien_Object-typed receiver may contain a subclass that overrides getData().
+        if ($classReflection->getName() === self::TARGET_CLASS
+            && (!$node->var instanceof New_ || !$node->var->class instanceof Name)
+        ) {
             return true;
         }
 
