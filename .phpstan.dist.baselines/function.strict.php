@@ -717,11 +717,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Cms/Model/Wysiwyg/Images/Storage.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Call to function in_array() requires parameter #3 to be set.',
-    'count' => 2,
-    'path' => __DIR__ . '/../app/code/core/Mage/ConfigurableSwatches/Helper/Data.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Call to function array_search() requires parameter #3 to be set.',
     'count' => 2,
     'path' => __DIR__ . '/../app/code/core/Mage/ConfigurableSwatches/Helper/Mediafallback.php',

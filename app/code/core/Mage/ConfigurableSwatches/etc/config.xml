@@ -10,11 +10,23 @@
 <config>
     <modules>
         <Mage_ConfigurableSwatches>
-            <version>1.3.1</version>
+            <version>1.3.3</version>
         </Mage_ConfigurableSwatches>
     </modules>
 
     <global>
+        <request>
+            <direct_front_name>
+                <configurableswatches/>
+            </direct_front_name>
+        </request>
+        <resources>
+            <configurableswatches_setup>
+                <setup>
+                    <module>Mage_ConfigurableSwatches</module>
+                </setup>
+            </configurableswatches_setup>
+        </resources>
         <blocks>
             <configurableswatches>
                 <class>Mage_ConfigurableSwatches_Block</class>
@@ -27,6 +39,11 @@
             </configurableswatches>
             <configurableswatches_resource>
                 <class>Mage_ConfigurableSwatches_Model_Resource</class>
+                <entities>
+                    <option_visual>
+                        <table>catalog_attribute_option_visual</table>
+                    </option_visual>
+                </entities>
             </configurableswatches_resource>
         </models>
         <helpers>
@@ -37,6 +54,15 @@
     </global>
 
     <frontend>
+        <routers>
+            <configurableswatches>
+                <use>standard</use>
+                <args>
+                    <module>Mage_ConfigurableSwatches</module>
+                    <frontName>configurableswatches</frontName>
+                </args>
+            </configurableswatches>
+        </routers>
         <layout>
             <updates>
                 <configurableswatches module="Mage_ConfigurableSwatches">
@@ -102,6 +128,32 @@
     </frontend>
 
     <adminhtml>
+        <events>
+            <adminhtml_catalog_product_attribute_edit_prepare_form>
+                <observers>
+                    <configurableswatches>
+                        <class>configurableswatches/observer</class>
+                        <method>addSwatchMode</method>
+                    </configurableswatches>
+                </observers>
+            </adminhtml_catalog_product_attribute_edit_prepare_form>
+            <catalog_entity_attribute_save_before>
+                <observers>
+                    <configurableswatches>
+                        <class>configurableswatches/observer</class>
+                        <method>prepareOptionVisuals</method>
+                    </configurableswatches>
+                </observers>
+            </catalog_entity_attribute_save_before>
+            <eav_entity_attribute_save_options_after>
+                <observers>
+                    <configurableswatches>
+                        <class>configurableswatches/observer</class>
+                        <method>saveOptionVisuals</method>
+                    </configurableswatches>
+                </observers>
+            </eav_entity_attribute_save_options_after>
+        </events>
         <translate>
             <modules>
                 <Mage_ConfigurableSwatches>

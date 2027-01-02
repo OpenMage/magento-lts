@@ -14,4 +14,17 @@ declare(strict_types=1);
  *
  * @package    Mage_Adminhtml
  */
-class Mage_Adminhtml_Block_Catalog_Product_Attribute_Edit_Tab_Options extends Mage_Eav_Block_Adminhtml_Attribute_Edit_Options_Abstract {}
+class Mage_Adminhtml_Block_Catalog_Product_Attribute_Edit_Tab_Options extends Mage_Eav_Block_Adminhtml_Attribute_Edit_Options_Abstract
+{
+    #[Override]
+    protected function _prepareLayout()
+    {
+        parent::_prepareLayout();
+        if ($this->isModuleEnabled('Mage_ConfigurableSwatches')) {
+            $this->setChild('option_visuals', $this->getLayout()->createBlock('core/template')
+                ->setTemplate('eav/attribute/visual.phtml')
+                ->setData('attribute', $this->getAttributeObject()));
+        }
+        return $this;
+    }
+}

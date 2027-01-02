@@ -1,0 +1,225 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Academic Free License (AFL 3.0)
+ * @package    base_default
+ */
+
+/** @var Mage_Core_Block_Template $this */
+/** @var Mage_Catalog_Model_Resource_Eav_Attribute $attribute */
+$attribute = $this->getData('attribute');
+$visual = Mage::getSingleton('configurableswatches/option_visual');
+if ($attribute->getId() !== null && !$visual->supports($attribute)) {
+    return;
+}
+$external = $visual->hasExternalSource($attribute);
+$helper = Mage::helper('configurableswatches/visual');
+$metadata = $helper->getMetadata($attribute);
+?>
+<?php if ($external): ?>
+<div id="external-visual-options" class="box" style="display:none">
+    <table class="dynamic-grid">
+        <thead><tr><th><?php echo $this->escapeHtml($helper->__('Option')) ?></th>
+            <th><?php echo $this->escapeHtml($helper->__('Swatch')) ?></th></tr></thead>
+        <tbody>
+        <?php $index = 0; ?>
+        <?php foreach ($visual->getSourceOptions($attribute) as $value => $label): ?>
+            <tr data-option-id="source_<?php echo $index++ ?>" data-option-value="<?php echo $this->escapeHtml((string) $value) ?>">
+                <td><?php echo $this->escapeHtml($label) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
+<?php endif; ?>
+<template id="visual-option-cell">
+    <td data-option-visual>
+        <input type="hidden" data-source-value disabled />
+        <input type="hidden" data-type-value disabled />
+        <div data-visual-controls>
+            <select data-visual-type aria-label="<?php echo $this->escapeHtml($helper->__('Swatch type')) ?>">
+                <option value="none"><?php echo $this->escapeHtml($helper->__('None')) ?></option>
+                <option value="color"><?php echo $this->escapeHtml($helper->__('Color')) ?></option>
+                <option value="image"><?php echo $this->escapeHtml($helper->__('Image')) ?></option>
+            </select>
+            <div data-visual-color>
+                <input type="hidden" data-color-value disabled />
+                <label>
+                    <input type="checkbox" data-use-color />
+                    <?php echo $this->escapeHtml($helper->__('Use color')) ?>
+                </label>
+                <input type="color" class="input-color-html5 validate-hex-color-hash"
+                       aria-label="<?php echo $this->escapeHtml($helper->__('Swatch color')) ?>" />
+            </div>
+            <div data-visual-image>
+                <input type="file" accept=".png,.jpg,.jpeg,.svg"
+                       aria-label="<?php echo $this->escapeHtml($helper->__('Swatch image')) ?>" />
+                <input type="hidden" data-upload value="1" disabled />
+                <img data-image-preview loading="lazy" alt="" width="22" height="22" hidden />
+                <label data-remove-image hidden>
+                    <input type="checkbox" value="1" />
+                    <?php echo $this->escapeHtml($helper->__('Remove image')) ?>
+                </label>
+            </div>
+        </div>
+    </td>
+</template>
+<script>
+(function () {
+    const mode = document.getElementById('swatch_mode');
+    const type = document.getElementById('frontend_input');
+    const template = document.getElementById('visual-option-cell');
+    const tableHeader = document.getElementById('attribute-options-table');
+    const external = document.getElementById('external-visual-options');
+    if (!mode || !type || !tableHeader) {
+        return;
+    }
+    const items = <?php echo json_encode((object) $metadata, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?>;
+    const initialMode = mode.value;
+    const table = tableHeader.closest('table');
+    const head = document.createElement('th');
+    head.textContent = <?php echo json_encode($helper->__('Swatch'), JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>;
+    tableHeader.prepend(head);
+
+    function addCell(row) {
+        const cell = template.content.firstElementChild.cloneNode(true);
+        const key = row.dataset.optionId;
+        const value = external ? row.dataset.optionValue : key;
+        const item = Object.prototype.hasOwnProperty.call(items, value) ? items[value] : {};
+        const optionType = cell.querySelector('[data-visual-type]');
+        const typeValue = cell.querySelector('[data-type-value]');
+        const color = cell.querySelector('input[type=color]');
+        const enabled = cell.querySelector('[data-use-color]');
+        const colorValue = cell.querySelector('[data-color-value]');
+        const file = cell.querySelector('input[type=file]');
+        const preview = cell.querySelector('img');
+        const upload = cell.querySelector('[data-upload]');
+        const source = cell.querySelector('[data-source-value]');
+        const removeLabel = cell.querySelector('[data-remove-image]');
+        const remove = removeLabel.querySelector('input');
+        const fieldName = 'visual_option[rows][' + key + ']';
+        source.name = fieldName + '[value]';
+        source.value = value;
+
+        colorValue.name = fieldName + '[color]';
+        enabled.checked = /^#[0-9a-f]{6}$/i.test(item.color || '');
+        color.value = enabled.checked ? item.color : '#000000';
+        typeValue.name = fieldName + '[type]';
+        const inferredType = item.url ? 'image' : enabled.checked ? 'color' : 'none';
+        const initialType = initialMode === 'color' && enabled.checked ? 'color' : inferredType;
+        optionType.value = item.type || initialType;
+        if (!item.type && initialType !== inferredType) {
+            optionType.dataset.changed = '1';
+        }
+        optionType.addEventListener('change', function () {
+            optionType.dataset.changed = '1';
+            syncCell(cell);
+        });
+
+        function changeColor() {
+            colorValue.value = enabled.checked ? color.value : '';
+            colorValue.dataset.changed = '1';
+            syncCell(cell);
+        }
+        color.addEventListener('change', function () {
+            enabled.checked = true;
+            changeColor();
+        });
+        enabled.addEventListener('change', changeColor);
+
+        upload.name = fieldName + '[upload]';
+        remove.name = fieldName + '[remove_image]';
+        if (item.url) {
+            preview.src = item.url;
+            preview.hidden = false;
+            removeLabel.hidden = false;
+        }
+        file.addEventListener('change', function () {
+            if (file.files.length) {
+                remove.checked = false;
+            }
+            syncCell(cell);
+        });
+        remove.addEventListener('change', function () {
+            if (remove.checked) {
+                file.value = '';
+            }
+            syncCell(cell);
+        });
+
+        if (external) {
+            row.appendChild(cell);
+        } else {
+            row.prepend(cell);
+        }
+        return cell;
+    }
+
+    // Only changed rows should consume multipart fields or the PHP input variable limit.
+    function syncCell(cell) {
+        const optionType = cell.querySelector('[data-visual-type]');
+        const typeValue = cell.querySelector('[data-type-value]');
+        const mixed = !mode.disabled && mode.value === 'mixed';
+        const activeType = mixed ? optionType.value : mode.value;
+        const color = !mode.disabled && activeType === 'color';
+        const image = !mode.disabled && activeType === 'image';
+        const colorValue = cell.querySelector('[data-color-value]');
+        const file = cell.querySelector('input[type=file]');
+        const remove = cell.querySelector('[data-remove-image] input');
+        const upload = cell.querySelector('[data-upload]');
+        cell.hidden = !mixed && !color && !image;
+        optionType.hidden = !mixed;
+        cell.querySelector('[data-visual-color]').hidden = !color;
+        cell.querySelector('[data-visual-image]').hidden = !image;
+        colorValue.disabled = !color || !colorValue.dataset.changed;
+        upload.disabled = !image || !file.files.length;
+        remove.disabled = !image;
+        if (upload.disabled) {
+            file.removeAttribute('name');
+        } else {
+            file.name = 'visual_image[' + cell.closest('tr').dataset.optionId + ']';
+        }
+        const changed = !colorValue.disabled || !upload.disabled || (image && remove.checked);
+        typeValue.value = optionType.value;
+        typeValue.disabled = !mixed || (!optionType.dataset.changed && !changed);
+        cell.querySelector('[data-source-value]').disabled = !external || (!changed && typeValue.disabled);
+    }
+
+    function update() {
+        const supported = type.value === 'select' || type.value === 'multiselect';
+        const active = supported && ['color', 'image', 'mixed'].includes(mode.value);
+        const legacy = supported && mode.value === '';
+        mode.closest('tr').style.display = supported ? '' : 'none';
+        mode.disabled = !supported || mode.hasAttribute('readonly');
+        head.hidden = !active;
+        if (external) {
+            document.getElementById('matage-options-panel').hidden = true;
+            document.getElementById('option-count-check').value = external.querySelector('tbody tr') ? '1' : '';
+            external.style.display = active ? '' : 'none';
+        }
+        table.querySelectorAll('[data-legacy-swatch], input.swatch-value').forEach(function (element) {
+            const cell = element.matches('th') ? element : element.closest('td');
+            cell.classList.toggle('no-display', !legacy);
+        });
+
+        (external || table).querySelectorAll('[data-option-id]').forEach(function (row) {
+            const existing = row.querySelector('[data-option-visual]');
+            if (!active && !existing) {
+                return;
+            }
+            syncCell(existing || addCell(row));
+        });
+    }
+
+    mode.addEventListener('change', update);
+    type.addEventListener('change', update);
+    if (!external) {
+        new MutationObserver(update).observe(tableHeader.parentNode, {childList: true});
+    }
+    update();
+})();
+</script>

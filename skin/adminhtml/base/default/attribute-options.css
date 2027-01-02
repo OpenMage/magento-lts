@@ -1,0 +1,51 @@
+/**
+ * @copyright  For copyright and license information, read the COPYING.txt file.
+ * @link       /COPYING.txt
+ * @license    Academic Free License (AFL 3.0)
+ * @package    base_default
+ */
+
+.dynamic-grid tr:has(> [data-option-visual]:not([hidden])) > td {
+    vertical-align: middle;
+}
+
+[data-visual-controls],
+[data-visual-controls] > div:not([hidden]),
+[data-option-visual] label:not([hidden]) {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+[data-visual-controls],
+[data-visual-controls] > div:not([hidden]) {
+    gap: 0.5em;
+    min-height: 22px;
+}
+
+[data-option-visual] label:not([hidden]) {
+    gap: 0.3em;
+    cursor: pointer;
+}
+
+[data-visual-controls] {
+    padding-inline-end: 0.5em;
+}
+
+:where([data-option-visual] input, [data-visual-type]):focus-visible {
+    outline: 2px solid Highlight;
+}
+
+[data-option-visual] input[type="color"] {
+    height: 22px;
+    cursor: pointer;
+}
+
+[data-option-visual] input[type="file"] {
+    width: 17em;
+    font: inherit;
+}
+
+[data-option-visual] [data-image-preview] {
+    object-fit: contain;
+}

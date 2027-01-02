@@ -458,6 +458,7 @@ class Mage_Eav_Model_Resource_Entity_Attribute extends Mage_Core_Model_Resource_
      */
     protected function _saveOption(Mage_Core_Model_Abstract $object)
     {
+        $optionIds = [];
         $option = $object->getOption();
         if (is_array($option)) {
             $adapter            = $this->_getWriteAdapter();
@@ -531,6 +532,8 @@ class Mage_Eav_Model_Resource_Entity_Attribute extends Mage_Core_Model_Resource_
                         }
                     }
 
+                    $optionIds[$optionId] = (int) $intOptionId;
+
                     // Swatch Value
                     if (isset($option['swatch'][$optionId])) {
                         if ($option['swatch'][$optionId]) {
@@ -555,6 +558,12 @@ class Mage_Eav_Model_Resource_Entity_Attribute extends Mage_Core_Model_Resource_
                 Mage::helper('configurableswatches/productimg')->clearSwatchesCache();
             }
         }
+
+        // Include newly assigned IDs so observers can persist option data in the same transaction.
+        Mage::dispatchEvent('eav_entity_attribute_save_options_after', [
+            'attribute' => $object,
+            'option_ids' => $optionIds,
+        ]);
 
         return $this;
     }

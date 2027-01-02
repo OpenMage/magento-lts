@@ -15,6 +15,7 @@
 ?>
 <?php
     $_helper = $this->helper('catalog/output');
+    $_visualHelper = $this->isModuleEnabled('Mage_ConfigurableSwatches') ? Mage::helper('configurableswatches/visual') : null;
     $_product = $this->getProduct()
 ?>
 <?php if($_additional = $this->getAdditionalData()): ?>
@@ -26,7 +27,8 @@
         <?php foreach ($_additional as $_data): ?>
             <tr>
                 <th class="label"><?php echo $this->escapeHtml($this->__($_data['label'])) ?></th>
-                <td class="data"><?php echo $_helper->productAttribute($_product, $_data['value'], $_data['code']) ?></td>
+                <?php $_visual = $_visualHelper?->renderProductVisuals($_product, $_data['code']); ?>
+                <td class="data"><?php echo $_visual ?? $_helper->productAttribute($_product, $_data['value'], $_data['code']) ?></td>
             </tr>
         <?php endforeach ?>
         </tbody>

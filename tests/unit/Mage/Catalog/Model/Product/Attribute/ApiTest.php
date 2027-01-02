@@ -205,7 +205,7 @@ final class ApiTest extends OpenMageTest
     public function testConfigAllowsExtraPropertiesButNotProtectedOnes(): void
     {
         $config = Mage::app()->getConfig();
-        foreach (['extension_flag', 'backend_model', 'attribute_code'] as $property) {
+        foreach (['extension_flag', 'backend_model', 'attribute_code', 'swatch_mode'] as $property) {
             $config->setNode(Subject::XML_PATH_ALLOWED_PROPERTIES . '/' . $property, '');
         }
 
@@ -214,6 +214,7 @@ final class ApiTest extends OpenMageTest
             'extension_flag' => 1,
             'backend_model' => 'core/session',
             'attribute_code' => 'Other code',
+            'swatch_mode' => 'image',
         ];
 
         $this->getSubject()->create($data);
@@ -221,6 +222,7 @@ final class ApiTest extends OpenMageTest
         $saved = ApiTestFixture::$saved;
         self::assertIsArray($saved);
         self::assertSame(1, $saved['extension_flag']);
+        self::assertArrayNotHasKey('swatch_mode', $saved);
         self::assertNull($saved['backend_model']);
         self::assertSame('valid_code', $saved['attribute_code']);
     }

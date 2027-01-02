@@ -116,20 +116,30 @@ class Mage_ConfigurableSwatches_Helper_Data extends Mage_Core_Helper_Abstract
     }
 
     /**
+     * The editor must keep the legacy controls available when switching back to the store setting.
+     */
+    public function isConfiguredSwatchAttribute(null|int|string $attributeId): bool
+    {
+        return $attributeId !== null && in_array((string) $attributeId, $this->getSwatchAttributeIds(), true);
+    }
+
+    /**
      * Determine if an attribute should be a swatch
      *
-     * @param  int|Mage_Eav_Model_Attribute $attr
+     * @param  int|Mage_Eav_Model_Entity_Attribute_Abstract|string $attr
      * @return bool
      * @throws Mage_Core_Exception
      */
     public function attrIsSwatchType($attr)
     {
         if ($attr instanceof Varien_Object) {
-            $attr = $attr->getId();
+            return $this->isConfiguredSwatchAttribute($attr->getId()) && $attr->getData('swatch_mode') === null;
         }
-
-        $configAttrs = $this->getSwatchAttributeIds();
-        return in_array($attr, $configAttrs);
+        if (!$this->isConfiguredSwatchAttribute($attr)) {
+            return false;
+        }
+        $attribute = Mage::getSingleton('eav/config')->getAttribute(Mage_Catalog_Model_Product::ENTITY, $attr);
+        return $attribute instanceof Varien_Object && $attribute->getData('swatch_mode') === null;
     }
 
     /**
@@ -142,12 +152,11 @@ class Mage_ConfigurableSwatches_Helper_Data extends Mage_Core_Helper_Abstract
         /** @var Mage_Catalog_Model_Product $product */
         $product = Mage::registry('current_product');
         if ($this->isEnabled() && $product) {
-            $configAttrs = $this->getSwatchAttributeIds();
             /** @var Mage_Catalog_Model_Product_Type_Configurable $productType */
             $productType = $product->getTypeInstance(true);
             $configurableAttributes = $productType->getConfigurableAttributesAsArray($product);
             foreach ($configurableAttributes as $configurableAttribute) {
-                if (in_array($configurableAttribute['attribute_id'], $configAttrs)) {
+                if ($this->attrIsSwatchType($configurableAttribute['attribute_id'])) {
                     return 'js/configurableswatches/swatches-product.js';
                 }
             }
