@@ -23,7 +23,7 @@ class Mage_Rss_Block_Catalog_Salesrule extends Mage_Rss_Block_Abstract
         /*
         * setting cache to save the rss for 10 minutes
         */
-        $this->setCacheKey('rss_catalog_salesrule_' . $this->getStoreId() . '_' . $this->_getCustomerGroupId());
+        $this->setCacheKey('rss_catalog_salesrule_' . $this->_getStoreId() . '_' . $this->_getCustomerGroupId());
         $this->setCacheLifetime(600);
     }
 
@@ -39,9 +39,9 @@ class Mage_Rss_Block_Catalog_Salesrule extends Mage_Rss_Block_Abstract
         $websiteId     = Mage::app()->getStore($storeId)->getWebsiteId();
         $customerGroup = $this->_getCustomerGroupId();
         $now           = Mage::helper('core/clock')->format('Y-m-d');
-        $url           = Mage::getUrl('');
-        $newUrl        = Mage::getUrl('rss/catalog/salesrule');
-        $lang          = Mage::getStoreConfig('general/locale/code');
+        $url           = Mage::getUrl('', ['_store' => $storeId]);
+        $newUrl        = Mage::getUrl('rss/catalog/salesrule', ['_store' => $storeId]);
+        $lang          = Mage::getStoreConfig('general/locale/code', $storeId);
         $title         = Mage::helper('rss')->__('%s - Discounts and Coupons', $this->escapeHtml(Mage::app()->getStore($storeId)->getName()));
 
         /** @var Mage_Rss_Model_Rss $rssObject */
@@ -59,20 +59,25 @@ class Mage_Rss_Block_Catalog_Salesrule extends Mage_Rss_Block_Abstract
         $rssObject->_addHeader($data);
 
         $collection->addWebsiteGroupDateFilter($websiteId, $customerGroup, $now)
+            ->addStoreTexts((int) $storeId)
             ->addFieldToFilter('is_rss', 1)
             ->setOrder('from_date', 'desc');
         $collection->load();
 
         foreach ($collection as $sr) {
+            // Existing global descriptions may contain HTML. Store view overrides are plain text.
+            $text = $sr->getData('store_description') === null
+                ? $sr->getDescription()
+                : nl2br((string) $this->escapeHtml($sr->getStoreDescription($storeId)));
             $description = '<table><tr>'
-            . '<td style="text-decoration:none;">' . $sr->getDescription()
+            . '<td style="text-decoration:none;">' . $text
             . '<br/>Discount Start Date: ' . $this->formatDate($sr->getFromDate(), 'medium')
             . ($sr->getToDate() ? ('<br/>Discount End Date: ' . $this->formatDate($sr->getToDate(), 'medium')) : '')
             . ($sr->getCouponCode() ? '<br/> Coupon Code: ' . $this->escapeHtml($sr->getCouponCode()) . '' : '')
             . '</td>'
             . '</tr></table>';
             $data = [
-                'title'       => $this->escapeHtml($sr->getName()),
+                'title'       => $this->escapeHtml($sr->getStoreName($storeId)),
                 'description' => $description,
                 'link'        => $url,
             ];

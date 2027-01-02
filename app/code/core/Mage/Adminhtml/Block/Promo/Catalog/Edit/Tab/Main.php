@@ -12,7 +12,7 @@
  *
  * @package    Mage_Adminhtml
  */
-class Mage_Adminhtml_Block_Promo_Catalog_Edit_Tab_Main extends Mage_Adminhtml_Block_Widget_Form implements Mage_Adminhtml_Block_Widget_Tab_Interface
+class Mage_Adminhtml_Block_Promo_Catalog_Edit_Tab_Main extends Mage_Adminhtml_Block_Promo_Edit_Tab_Main
 {
     protected string $_eventPrefix = 'adminhtml_promo_catalog_edit_tab_main';
 
@@ -159,6 +159,7 @@ class Mage_Adminhtml_Block_Promo_Catalog_Edit_Tab_Main extends Mage_Adminhtml_Bl
         ]);
 
         $form->setValues($model->getData());
+        $this->addStoreFields($form, $model);
 
         //$form->setUseContainer(true);
 

@@ -10,7 +10,7 @@
 <config>
     <modules>
         <Mage_SalesRule>
-            <version>1.6.0.4</version>
+            <version>1.6.0.5</version>
         </Mage_SalesRule>
     </modules>
     <global>
@@ -30,6 +30,9 @@
                     <rule>
                         <table>salesrule</table>
                     </rule>
+                    <rule_store_text>
+                        <table>salesrule_store_text</table>
+                    </rule_store_text>
                     <rule_customer>
                         <table>salesrule_customer</table>
                     </rule_customer>

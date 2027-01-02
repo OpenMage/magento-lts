@@ -14,6 +14,74 @@
  */
 abstract class Mage_Rule_Model_Resource_Abstract extends Mage_Core_Model_Resource_Db_Abstract
 {
+    protected ?string $storeTextTable = null;
+
+    public function getStoreTextTable(): string
+    {
+        if ($this->storeTextTable === null) {
+            Mage::throwException(Mage::helper('rule')->__('This rule does not support store view translations.'));
+        }
+
+        return $this->getTable($this->storeTextTable);
+    }
+
+    /**
+     * @return array<int, array{name: ?string, description: ?string}>
+     */
+    public function getStoreTexts(int $ruleId): array
+    {
+        $adapter = $this->_getReadAdapter();
+        $select = $adapter->select()
+            ->from($this->getStoreTextTable(), ['store_id', 'name', 'description'])
+            ->where('rule_id = ?', $ruleId);
+
+        $texts = [];
+        foreach ($adapter->fetchAll($select) as $row) {
+            $texts[$row['store_id']] = ['name' => $row['name'], 'description' => $row['description']];
+        }
+
+        return $texts;
+    }
+
+    /**
+     * A partial update must leave omitted fields and other store views alone.
+     *
+     * @param array<int, array{name?: string, description?: string}> $changes
+     */
+    protected function saveStoreTexts(int $ruleId, array $changes): void
+    {
+        $stored = $this->getStoreTexts($ruleId);
+        $rows = [];
+        $deleted = [];
+        foreach ($changes as $storeId => $values) {
+            $original = $stored[$storeId] ?? ['name' => null, 'description' => null];
+            $row = $original;
+            foreach ($values as $field => $value) {
+                $row[$field] = trim($value) === '' ? null : $value;
+            }
+
+            if ($row === $original) {
+                continue;
+            }
+
+            if ($row['name'] === null && $row['description'] === null) {
+                $deleted[] = $storeId;
+            } else {
+                $rows[] = ['rule_id' => $ruleId, 'store_id' => $storeId] + $row;
+            }
+        }
+
+        $adapter = $this->_getWriteAdapter();
+        $table = $this->getStoreTextTable();
+        if ($rows !== []) {
+            $adapter->insertOnDuplicate($table, $rows, ['name', 'description']);
+        }
+
+        if ($deleted !== []) {
+            $adapter->delete($table, ['rule_id = ?' => $ruleId, 'store_id IN (?)' => $deleted]);
+        }
+    }
+
     /**
      * Store associated with rule entities information map
      *

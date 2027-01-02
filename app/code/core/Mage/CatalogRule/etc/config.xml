@@ -10,7 +10,7 @@
 <config>
     <modules>
         <Mage_CatalogRule>
-            <version>1.6.0.3</version>
+            <version>1.6.0.4</version>
         </Mage_CatalogRule>
     </modules>
     <global>
@@ -30,6 +30,9 @@
                     <rule>
                         <table>catalogrule</table>
                     </rule>
+                    <rule_store_text>
+                        <table>catalogrule_store_text</table>
+                    </rule_store_text>
                     <rule_product>
                         <table>catalogrule_product</table>
                     </rule_product>

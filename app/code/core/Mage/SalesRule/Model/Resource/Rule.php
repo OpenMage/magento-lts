@@ -14,6 +14,8 @@
  */
 class Mage_SalesRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abstract
 {
+    protected ?string $storeTextTable = 'salesrule/rule_store_text';
+
     /**
      * Store associated with rule entities information map
      *
@@ -93,6 +95,10 @@ class Mage_SalesRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abstra
     #[Override]
     protected function _afterSave(Mage_Core_Model_Abstract $object)
     {
+        if ($object->hasData('store_texts')) {
+            $this->saveStoreTexts((int) $object->getId(), $object->getData('store_texts'));
+        }
+
         if ($object->hasStoreLabels()) {
             $this->saveStoreLabels($object->getId(), $object->getStoreLabels());
         }

@@ -24,6 +24,7 @@
  * @method $this  setActionsSerialized(string $value)
  * @method $this  setConditionsSerialized(string $value)
  * @method $this  setCustomerGroupIds(array $value)
+ * @method $this  setStoreTexts(array<int, array{name?: string, description?: string}> $texts)
  * @method $this  setWebsiteIds(array $value)
  * @method $this  unsActions()
  * @method $this  unsActionsSerialized()
@@ -32,6 +33,110 @@
  */
 abstract class Mage_Rule_Model_Abstract extends Mage_Core_Model_Abstract
 {
+    /** @var null|array<int, array{name: ?string, description: ?string}> */
+    private ?array $storedTexts = null;
+
+    public function getStoreName(null|int|Mage_Core_Model_Store|string $store = null): string
+    {
+        return $this->getStoreText('name', $store);
+    }
+
+    public function getStoreDescription(null|int|Mage_Core_Model_Store|string $store = null): string
+    {
+        return $this->getStoreText('description', $store);
+    }
+
+    private function getStoreText(string $field, null|int|Mage_Core_Model_Store|string $store): string
+    {
+        $storeId = (int) Mage::app()->getStore($store)->getId();
+        $default = (string) $this->getData($field);
+        if ($storeId === Mage_Core_Model_App::ADMIN_STORE_ID) {
+            return $default;
+        }
+
+        if ((int) $this->getData('text_store_id') === $storeId && !$this->hasData('store_texts')) {
+            return $this->getData('store_' . $field) ?? $default;
+        }
+
+        $value = $this->getStoreTexts()[$storeId][$field] ?? '';
+        return !is_string($value) || trim($value) === '' ? $default : $value;
+    }
+
+    /**
+     * Return only overrides. Reading a translation must not mark it for saving.
+     *
+     * @return array<int, array{name?: ?string, description?: ?string}>
+     */
+    public function getStoreTexts(): array
+    {
+        if ($this->storedTexts === null) {
+            /** @var Mage_Rule_Model_Resource_Abstract $resource */
+            $resource = $this->getResource();
+            $this->storedTexts = $this->getId() !== null ? $resource->getStoreTexts((int) $this->getId()) : [];
+        }
+
+        $changes = $this->getData('store_texts');
+        if (!is_array($changes)) {
+            return $this->storedTexts;
+        }
+
+        return array_replace_recursive($this->storedTexts, $changes);
+    }
+
+    #[Override]
+    protected function _afterLoad()
+    {
+        $this->storedTexts = null;
+        return parent::_afterLoad();
+    }
+
+    #[Override]
+    protected function _afterSave()
+    {
+        if ($this->hasData('store_texts')) {
+            $this->storedTexts = null;
+            $this->unsetData('store_texts');
+            $this->unsetData('text_store_id');
+        }
+
+        return parent::_afterSave();
+    }
+
+    private function validateStoreTexts(Varien_Object $data): ?string
+    {
+        if (!$data->hasData('store_texts')) {
+            return null;
+        }
+
+        $texts = $data->getData('store_texts');
+        $stores = Mage::app()->getStores();
+        if (!is_array($texts) || $this->isReadonly()) {
+            return Mage::helper('rule')->__('Invalid rule translations.');
+        }
+
+        foreach ($texts as $storeId => $fields) {
+            if (!isset($stores[$storeId]) || !is_array($fields)) {
+                return Mage::helper('rule')->__('Invalid rule translations.');
+            }
+
+            foreach ($fields as $field => $value) {
+                if (!in_array($field, ['name', 'description'], true) || !is_string($value) || !mb_check_encoding($value, 'UTF-8')) {
+                    return Mage::helper('rule')->__('Invalid rule translations.');
+                }
+
+                if ($field === 'name' && mb_strlen($value, 'UTF-8') > 255) {
+                    return Mage::helper('rule')->__('The translated rule name cannot exceed 255 characters.');
+                }
+
+                if ($field === 'description' && strlen($value) > 65535) {
+                    return Mage::helper('rule')->__('The translated description cannot exceed 65535 bytes.');
+                }
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Store rule combine conditions model
      *
@@ -103,6 +208,11 @@ abstract class Mage_Rule_Model_Abstract extends Mage_Core_Model_Abstract
     #[Override]
     protected function _beforeSave()
     {
+        $error = $this->validateStoreTexts($this);
+        if ($error !== null) {
+            Mage::throwException($error);
+        }
+
         // Check if discount amount not negative
         if ($this->hasDiscountAmount() && (int) $this->getDiscountAmount() < 0) {
             Mage::throwException(Mage::helper('rule')->__('Invalid discount amount.'));
@@ -477,6 +587,11 @@ abstract class Mage_Rule_Model_Abstract extends Mage_Core_Model_Abstract
     public function validateData(Varien_Object $object)
     {
         $result   = [];
+        $error = $this->validateStoreTexts($object);
+        if ($error !== null) {
+            $result[] = $error;
+        }
+
         $fromDate = null;
         $toDate = null;
 
