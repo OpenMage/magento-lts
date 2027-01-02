@@ -70,7 +70,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
      * Properties that request input (the admin attribute editor, the API) never sets directly: they identify the
      * attribute, choose where its values are stored, or name classes that are instantiated whenever products load
      * or save. The code and input type are taken from validated input when an attribute is created and are kept
-     * as stored afterwards; the rest are derived from the input type or kept as stored.
+     * as stored afterwards. Swatch mode is derived from validated option data.
      */
     public const PROTECTED_PROPERTIES = [
         'attribute_code',
@@ -85,6 +85,7 @@ class Mage_Catalog_Model_Resource_Eav_Attribute extends Mage_Eav_Model_Entity_At
         'frontend_model',
         'is_user_defined',
         'source_model',
+        'swatch_mode',
     ];
 
     /**

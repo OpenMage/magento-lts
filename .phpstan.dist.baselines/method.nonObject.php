@@ -6872,16 +6872,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/checkout/onepage/payment.phtml',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getAttributeCode() on Mage_Catalog_Model_Product_Type_Configurable_Attribute|Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/configurableswatches/catalog/product/list/swatches.phtml',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Cannot call method getId() on Mage_Catalog_Model_Product_Type_Configurable_Attribute|Mage_Eav_Model_Entity_Attribute_Abstract|false.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/configurableswatches/catalog/product/list/swatches.phtml',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Cannot call method getItems() on Mage_Core_Block_Abstract|false.',
     'count' => 1,
     'path' => __DIR__ . '/../app/design/frontend/rwd/default/template/configurableswatches/catalog/product/view/type/configurable/swatch-js.phtml',

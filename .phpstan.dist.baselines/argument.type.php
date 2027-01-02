@@ -2922,11 +2922,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Cms/Model/Wysiwyg/Images/Storage/Collection.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $attr of method Mage_ConfigurableSwatches_Helper_Data::attrIsSwatchType() expects int|Mage_Eav_Model_Attribute, Mage_Catalog_Model_Resource_Eav_Attribute given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/ConfigurableSwatches/Block/Catalog/Layer/State/Swatch.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $imageFallback of method Mage_ConfigurableSwatches_Block_Catalog_Media_Js_Abstract::_getJsImageFallbackString() expects array<string, array<string>>, array<array<string>|void> given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/ConfigurableSwatches/Block/Catalog/Media/Js/Abstract.php',
@@ -2965,11 +2960,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #4 $color of function imagefill expects int, int<0, max>|false given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/ConfigurableSwatches/Helper/Productimg.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $attr of method Mage_ConfigurableSwatches_Helper_Data::attrIsSwatchType() expects int|Mage_Eav_Model_Attribute, Mage_Catalog_Model_Resource_Eav_Attribute given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/ConfigurableSwatches/Helper/Productlist.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $key of static method Mage_ConfigurableSwatches_Helper_Data::normalizeKey() expects string, string|null given.',
@@ -4425,11 +4415,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $entityTypeCode of method Mage_Eav_Helper_Data::getFrontendClasses() expects string, string|null given.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Eav/Block/Adminhtml/Attribute/Edit/Main/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $attr of method Mage_ConfigurableSwatches_Helper_Data::attrIsSwatchType() expects int|Mage_Eav_Model_Attribute, Mage_Eav_Model_Entity_Attribute_Abstract given.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Eav/Block/Adminhtml/Attribute/Edit/Options/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $setId of method Mage_Eav_Model_Resource_Entity_Attribute_Option_Collection::setAttributeFilter() expects int, int|string|null given.',

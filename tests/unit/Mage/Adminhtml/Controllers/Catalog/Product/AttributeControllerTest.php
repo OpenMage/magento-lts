@@ -58,6 +58,7 @@ final class AttributeControllerTest extends OpenMageTest
         'frontend_model' => 'core/session',
         'is_user_defined' => '0',
         'source_model' => 'core/session',
+        'swatch_mode' => 'image',
         'attribute_set_id' => '1',
         'attribute_group_id' => '1',
         'entity_attribute_id' => '1',

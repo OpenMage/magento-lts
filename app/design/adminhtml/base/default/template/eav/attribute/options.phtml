@@ -58,7 +58,7 @@
             <table class="dynamic-grid" cellspacing="0"  cellpadding="0">
                 <tr id="attribute-options-table">
                     <?php if ($this->isConfigurableSwatchesEnabled()): ?>
-                        <th><?php echo $this->escapeHtml($this->__('Swatch')) ?></th>
+                        <th data-legacy-swatch><?php echo $this->escapeHtml($this->__('Swatch')) ?></th>
                     <?php endif ?>
                     <?php foreach ($this->getStores() as $_store): ?>
                         <th><?php echo $this->escapeHtml($_store->getName()); ?></th>
@@ -104,7 +104,7 @@ var optionDefaultInputType = 'radio';
 
 // IE removes quotes from element.innerHTML whenever it thinks they're not needed, which breaks html.
 var templateText =
-        '<tr class="option-row" title="ID: {{id}}">'+
+        '<tr class="option-row" data-option-id="{{id}}" title="ID: {{id}}">'+
         <?php if ($this->isConfigurableSwatchesEnabled()): ?>
             '<td style="position:relative">'+
                 '<input type="hidden" disabled class="swatch-value" name="option[swatch][{{id}}]" value="{{swatch}}" />'+
@@ -264,3 +264,7 @@ Validation.addAllThese([
 <?php endforeach ?>
 //]]>
 </script>
+
+<?php if (!$this->getReadOnly()): ?>
+    <?php echo $this->getChildHtml('option_visuals') ?>
+<?php endif ?>

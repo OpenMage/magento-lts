@@ -15,12 +15,14 @@
  */
 ?>
 
+<?php $_visualHelper = $this->isModuleEnabled('Mage_ConfigurableSwatches') ? Mage::helper('configurableswatches/visual') : null; ?>
 <ol>
 <?php foreach ($this->getItems() as $_item): ?>
+    <?php $_visual = $_visualHelper?->renderFilterVisual($_item) ?? ''; ?>
     <li>
         <?php if ($_item->getCount() > 0): ?>
-        <a href="<?php echo $this->escapeUrl($_item->getUrl()) ?>"><?php echo $_item->getLabel() ?></a>
-        <?php else: echo $_item->getLabel() ?>
+        <a href="<?php echo $this->escapeUrl($_item->getUrl()) ?>"><?php echo $_visual . $_item->getLabel() ?></a>
+        <?php else: echo $_visual . $_item->getLabel() ?>
         <?php endif ?>
         <?php if ($this->shouldDisplayProductCount()): ?>
         (<?php echo $_item->getCount() ?>)

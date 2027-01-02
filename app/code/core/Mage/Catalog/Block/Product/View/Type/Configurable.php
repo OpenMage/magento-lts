@@ -171,6 +171,9 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
                 'options'   => [],
             ];
 
+            $visuals = $this->isModuleEnabled('Mage_ConfigurableSwatches')
+                ? Mage::helper('configurableswatches/visual')->getVisuals($productAttribute)
+                : [];
             $prices = $attribute->getPrices();
             if (is_array($prices)) {
                 foreach ($prices as $value) {
@@ -200,7 +203,7 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
                         $productsIndex = [];
                     }
 
-                    $info['options'][] = [
+                    $option = [
                         'id'        => $value['value_index'],
                         'label'     => $value['label'],
                         'price'     => $configurablePrice,
@@ -211,6 +214,10 @@ class Mage_Catalog_Block_Product_View_Type_Configurable extends Mage_Catalog_Blo
                         ),
                         'products'  => $productsIndex,
                     ];
+                    if (isset($visuals[$value['value_index']])) {
+                        $option['visual'] = $visuals[$value['value_index']];
+                    }
+                    $info['options'][] = $option;
                 }
             }
 

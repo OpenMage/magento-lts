@@ -124,6 +124,7 @@ Product.Config.prototype = {
             this.resetChildren(element);
         }
         this.reloadPrice();
+        this.renderOptionVisuals(element);
     },
 
     reloadOptionLabels: function(element){
@@ -146,6 +147,9 @@ Product.Config.prototype = {
             for(var i=0;i<element.childSettings.length;i++){
                 element.childSettings[i].selectedIndex = 0;
                 element.childSettings[i].disabled = true;
+                if (element.childSettings[i].visualPreview) {
+                    element.childSettings[i].visualPreview.replaceChildren();
+                }
                 if(element.config){
                     this.state[element.config.id] = false;
                 }
@@ -190,6 +194,57 @@ Product.Config.prototype = {
                     index++;
                 }
             }
+        }
+        this.renderOptionVisuals(element);
+    },
+
+    createOptionVisual: function(visual) {
+        if (visual.url) {
+            const image = document.createElement('img');
+            image.src = visual.url;
+            image.alt = '';
+            image.width = image.height = 24;
+            image.style.objectFit = 'contain';
+            return image;
+        }
+        const color = document.createElement('span');
+        color.style.cssText = 'display:inline-block;width:1em;height:1em;border:1px solid currentColor';
+        color.style.backgroundColor = visual.color;
+        color.setAttribute('aria-hidden', 'true');
+        return color;
+    },
+
+    renderOptionVisuals: function(element) {
+        if (!element.config || !Array.isArray(element.config.options) || !element.config.options.some(function(option) { return option.visual; })) {
+            return;
+        }
+
+        if (window.CSS && CSS.supports('appearance', 'base-select') && CSS.supports('selector(::picker(select))')) {
+            if (!document.getElementById('configurable-option-visual-style')) {
+                const style = document.createElement('style');
+                style.id = 'configurable-option-visual-style';
+                style.textContent = '.super-attribute-select.has-option-visuals, .super-attribute-select.has-option-visuals::picker(select) { appearance:base-select }'
+                    + '.has-option-visuals option { align-items:center; gap:0.4em }';
+                document.head.appendChild(style);
+            }
+            element.classList.add('has-option-visuals');
+            Array.from(element.options).forEach(function(option) {
+                if (option.config && option.config.visual) {
+                    const label = option.text;
+                    option.replaceChildren(this.createOptionVisual(option.config.visual), document.createTextNode(label));
+                }
+            }, this);
+        }
+
+        if (!element.visualPreview) {
+            element.visualPreview = document.createElement('span');
+            element.visualPreview.style.cssText = 'margin-inline-start:.4em;vertical-align:middle';
+            element.insertAdjacentElement('afterend', element.visualPreview);
+        }
+        const option = element.options[element.selectedIndex];
+        element.visualPreview.replaceChildren();
+        if (!element.disabled && option && option.config && option.config.visual) {
+            element.visualPreview.appendChild(this.createOptionVisual(option.config.visual));
         }
     },
 

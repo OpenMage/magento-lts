@@ -14,7 +14,6 @@
             <codePool>core</codePool>
             <depends>
                 <Mage_Catalog/>
-                <Mage_CatalogSearch/>
             </depends>
         </Mage_ConfigurableSwatches>
     </modules>
