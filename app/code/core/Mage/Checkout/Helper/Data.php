@@ -113,7 +113,7 @@ class Mage_Checkout_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Get sales item (quote item, order item etc) row total price including tax
      *
-     * @param  Mage_Core_Model_Abstract|Varien_Object $item
+     * @param  Mage_Sales_Model_Quote_Item|Varien_Object $item
      * @return float
      */
     public function getSubtotalInclTax($item)
@@ -123,7 +123,7 @@ class Mage_Checkout_Helper_Data extends Mage_Core_Helper_Abstract
         }
 
         //Since tax amount contains weee tax
-        $tax = $item->getData('tax_amount') + $item->getDiscountTaxCompensation()
+        $tax = $item->getTaxAmount() + $item->getDiscountTaxCompensation()
             - $this->_getWeeeHelper()->getTotalRowTaxAppliedForWeeeTax($item);
 
         return $item->getRowTotal() + $tax;
