@@ -42,6 +42,7 @@ trait GiftMessageTrait
             Subject::TYPE_ORDER_ITEM,
             $entity,
         ];
+        /** @phpstan-ignore argument.type */
         yield 'invalid type' => [
             'quote',
             $entity,

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Dataflow\Model\Convert\Adapter\Http;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Varien_Http_Adapter_Curl;
 use Iterator;
 use Mage;
@@ -41,9 +42,7 @@ final class CurlTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideInvalidProtocols
-     */
+    #[DataProvider('provideInvalidProtocols')]
     public function testValidateUriRejectsNonHttpProtocols(string $uri): void
     {
         $this->expectException(Mage_Dataflow_Model_Convert_Exception::class);
@@ -83,9 +82,7 @@ final class CurlTest extends OpenMageTest
         self::addToAssertionCount(1);
     }
 
-    /**
-     * @dataProvider provideUrlsOutsideConfiguredPrefix
-     */
+    #[DataProvider('provideUrlsOutsideConfiguredPrefix')]
     public function testValidateUriRejectsPrefixLookalikes(string $uri): void
     {
         $this->setAllowedPrefixes('https://allowed.example');
@@ -97,9 +94,7 @@ final class CurlTest extends OpenMageTest
         $this->invokeValidateUri();
     }
 
-    /**
-     * @dataProvider provideUrlsInsideConfiguredPrefix
-     */
+    #[DataProvider('provideUrlsInsideConfiguredPrefix')]
     public function testValidateUriAllowsUrlsUnderHostOnlyPrefix(string $uri): void
     {
         $this->setAllowedPrefixes('https://allowed.example');

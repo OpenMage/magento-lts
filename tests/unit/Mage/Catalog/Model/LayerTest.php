@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace unit\Mage\Catalog\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Catalog_Model_Layer as Subject;
@@ -28,9 +29,7 @@ final class LayerTest extends OpenMageTest
         self::$subject = Mage::getModel('catalog/layer');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetAggregator(): void
     {
         self::assertInstanceOf(Mage_CatalogIndex_Model_Aggregation::class, self::$subject->getAggregator());

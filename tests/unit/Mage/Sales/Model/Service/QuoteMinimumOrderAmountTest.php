@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Service;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Exception;
 use Mage_Core_Model_App;
@@ -29,10 +30,8 @@ final class QuoteMinimumOrderAmountTest extends OpenMageTest
 {
     use QuoteMinimumOrderAmountTrait;
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideMinimumOrderAmount')]
+    #[Group('Model')]
     public function testValidateMinimumOrderAmount(
         bool $minimumReached,
         bool $superMode,
@@ -65,9 +64,8 @@ final class QuoteMinimumOrderAmountTest extends OpenMageTest
 
     /**
      * The order is refused before it is created, also where the onepage checkout is not involved (PayPal Express)
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSubmitRefusesOrderBelowMinimumAmount(): void
     {
         $quote = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, [

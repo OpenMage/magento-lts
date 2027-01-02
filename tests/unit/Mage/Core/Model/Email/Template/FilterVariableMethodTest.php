@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email\Template;
 
+use PHPUnit\Framework\Attributes\Group;
 use Generator;
 use Mage;
 use Mage_Core_Exception;
@@ -101,9 +102,8 @@ final class FilterVariableMethodTest extends OpenMageTest
      * `this` is the sending template model. Its addBcc(), setReplyTo() and setReturnPath() would
      * let a template add a recipient to every message it sends; a condition or a chained getter
      * avoids printing the returned object. The policy refuses them.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testTemplateCannotChangeRecipientsOfThis(): void
     {
         /** @var Mage_Core_Model_Email_Template $template */
@@ -126,10 +126,9 @@ final class FilterVariableMethodTest extends OpenMageTest
     /**
      * Reported routes to the encrypted configuration: a dispatcher that calls getConfig() under
      * another name, and payment and customer methods that decrypt what the template passes in.
-     *
-     * @group Model
      */
     #[DataProvider('provideRefusedDirectives')]
+    #[Group('Model')]
     public function testRefusedDirectives(string $directive): void
     {
         $subject = $this->createSubject();
@@ -151,9 +150,8 @@ final class FilterVariableMethodTest extends OpenMageTest
      * through a chain) returns nothing while the expression is evaluated: for a fresh read, for a
      * value another part of the request has already cached decrypted, and for the parent group.
      * The rest of the request still reads the value.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testEncryptedConfigIsHiddenWhileExpressionIsEvaluated(): void
     {
         $store = $this->createStore();
@@ -184,9 +182,8 @@ final class FilterVariableMethodTest extends OpenMageTest
     /**
      * Decryption returns an empty string while an expression is evaluated, which also covers the
      * card number that Mage_Payment_Model_Info decrypts on read.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testDecryptReturnsNothingWhileExpressionIsEvaluated(): void
     {
         /** @var Mage_Payment_Model_Info $payment */
@@ -206,9 +203,8 @@ final class FilterVariableMethodTest extends OpenMageTest
     /**
      * Saving and deleting is refused while an expression is evaluated, in every template filter,
      * including the plain Varien_Filter_Template that renders newsletter subjects.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testSaveIsRefusedInPlainFilter(): void
     {
         $object = new class extends Varien_Object {
@@ -229,9 +225,8 @@ final class FilterVariableMethodTest extends OpenMageTest
     /**
      * A getter may render another template (an address format() does). The nested expression
      * must neither fail on the varProcessing flag nor clear it for the outer one.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testNestedExpressionsKeepTheProcessingFlag(): void
     {
         $object = new class extends Varien_Object {
@@ -265,9 +260,8 @@ final class FilterVariableMethodTest extends OpenMageTest
 
     /**
      * The methods core templates call with arguments are declared, and still work.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testCoreTemplateCallsAreDeclared(): void
     {
         $declared = [];

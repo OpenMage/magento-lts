@@ -90,7 +90,7 @@ class Mage_Catalog_Helper_Output extends Mage_Core_Helper_Abstract
     {
         foreach ($this->getHandlers($method) as $handler) {
             if (method_exists($handler, $method)) {
-                $result = $handler->$method($this, $result, $params);
+                $result = $handler->{$method}($this, $result, $params);
             }
         }
 

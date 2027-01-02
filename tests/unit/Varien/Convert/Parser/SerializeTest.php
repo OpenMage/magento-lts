@@ -11,14 +11,13 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien\Convert\Parser;
 
+use PHPUnit\Framework\Attributes\Group;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Varien_Convert_Parser_Serialize as Subject;
 
 final class SerializeTest extends OpenMageTest
 {
-    /**
-     * @group Varien_Convert
-     */
+    #[Group('Varien_Convert')]
     public function testParseReturnsArrayData(): void
     {
         $subject = new Subject();
@@ -27,9 +26,7 @@ final class SerializeTest extends OpenMageTest
         self::assertSame([['sku' => 'abc', 'qty' => 1]], $subject->parse()->getData());
     }
 
-    /**
-     * @group Varien_Convert
-     */
+    #[Group('Varien_Convert')]
     public function testParseDoesNotUnserializeObjects(): void
     {
         SerializeTestFixture::$awakened = false;

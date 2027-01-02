@@ -62,7 +62,7 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
 
             foreach ($modifiedKeys as $arrKey) {
                 if ($arrKey !== 'complex_filter') {
-                    $this->associativeArrayUnpack($obj->$arrKey);
+                    $this->associativeArrayUnpack($obj->{$arrKey});
                 }
             }
         }
@@ -105,7 +105,7 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
             $objectKeys = array_keys(get_object_vars($obj));
 
             foreach ($objectKeys as $key) {
-                $this->v2AssociativeArrayUnpacker($obj->$key);
+                $this->v2AssociativeArrayUnpacker($obj->{$key});
             }
         }
 
@@ -161,11 +161,11 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
         $objectKeys = array_keys(get_object_vars($obj));
 
         foreach ($objectKeys as $key) {
-            if (is_object($obj->$key) && isset($obj->$key->complexObjectArray)) {
-                if (is_array($obj->$key->complexObjectArray)) {
-                    $obj->$key = $obj->$key->complexObjectArray;
+            if (is_object($obj->{$key}) && isset($obj->{$key}->complexObjectArray)) {
+                if (is_array($obj->{$key}->complexObjectArray)) {
+                    $obj->{$key} = $obj->{$key}->complexObjectArray;
                 } else { // for one element array
-                    $obj->$key = [$obj->$key->complexObjectArray];
+                    $obj->{$key} = [$obj->{$key}->complexObjectArray];
                 }
 
                 $modifiedKeys[] = $key;

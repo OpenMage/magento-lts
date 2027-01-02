@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Adminhtml_Block_Cache as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 
@@ -23,17 +24,13 @@ final class CacheTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetFlushStorageUrl(): void
     {
         self::assertStringStartsWith('http', self::$subject->getFlushStorageUrl());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetFlushSystemUrl(): void
     {
         self::assertStringStartsWith('http', self::$subject->getFlushSystemUrl());

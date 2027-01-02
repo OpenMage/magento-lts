@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email;
 
+use PHPUnit\Framework\Attributes\Group;
 use FilesystemIterator;
 use Mage;
 use Mage_Core_Model_Email_Transport as Subject;
@@ -25,10 +26,8 @@ final class TransportTest extends OpenMageTest
 {
     use TransportTrait;
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideValidReturnPath')]
+    #[Group('Model')]
     public function testCreateForReturnPathSetsEnvelopeSender(string $email): void
     {
         self::assertTrue(Subject::isValidReturnPath($email));
@@ -38,19 +37,15 @@ final class TransportTest extends OpenMageTest
         self::assertSame('-f' . $email, $transport->parameters);
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideInvalidReturnPath')]
+    #[Group('Model')]
     public function testCreateForReturnPathRefusesUnsafeAddress(mixed $email): void
     {
         self::assertFalse(Subject::isValidReturnPath($email));
         self::assertNull(Subject::createForReturnPath($email));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testCreateForReturnPathWithoutReturnPath(): void
     {
         self::assertNull(Subject::createForReturnPath(null));
@@ -59,9 +54,8 @@ final class TransportTest extends OpenMageTest
     /**
      * Every sendmail transport with an envelope sender (the email template and the email queue) must be built by
      * createForReturnPath() and passed to the one message it belongs to.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testNoOtherCodeBuildsSendmailParameters(): void
     {
         $baseDir = Mage::getBaseDir();

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Wishlist\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Catalog_Model_Product;
@@ -31,9 +32,7 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('wishlist');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testgGetRemoveUrlCustom(): void
     {
         $item = new Mage_Catalog_Model_Product();
@@ -43,9 +42,7 @@ final class DataTest extends OpenMageTest
         self::assertStringContainsString('wishlist/index/remove', $result);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetAddToCartUrlCustom(): void
     {
         $item = 'some/url';
@@ -59,9 +56,8 @@ final class DataTest extends OpenMageTest
     /**
      * The shared wishlist's "Add to Cart" URL carries the session form key, which the shared wishlist
      * controller requires
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testGetSharedAddToCartUrlCarriesFormKey(): void
     {
         $coreSession = $this->createPartialMock(Mage_Core_Model_Session::class, ['getFormKey']);
@@ -88,9 +84,8 @@ final class DataTest extends OpenMageTest
 
     /**
      * The shared wishlist page URL, which the wishlist sharing email links to, carries no form key
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testGetSharedWishlistUrlCarriesNoFormKey(): void
     {
         $coreSession = $this->createPartialMock(Mage_Core_Model_Session::class, ['getFormKey']);
@@ -112,9 +107,8 @@ final class DataTest extends OpenMageTest
 
     /**
      * The "Move to Wishlist" link of a cart item carries the session form key, which the wishlist controller requires
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testGetMoveFromCartUrlCarriesFormKey(): void
     {
         $result = $this->withFormKey(static fn(): string => (new Subject())->getMoveFromCartUrl(5));
@@ -127,9 +121,8 @@ final class DataTest extends OpenMageTest
     /**
      * The "Update Wishlist" URL of a wishlist item carries the session form key, which the wishlist controller
      * requires
-     *
-     * @group Helper
      */
+    #[Group('Helper')]
     public function testGetUpdateUrlCarriesFormKey(): void
     {
         $item = new Mage_Wishlist_Model_Item();

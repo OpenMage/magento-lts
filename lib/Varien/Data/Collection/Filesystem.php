@@ -312,13 +312,13 @@ class Varien_Data_Collection_Filesystem extends Varien_Data_Collection
     private function _generateAndFilterAndSort($attributeName): void
     {
         // generate custom data (as rows with columns) basing on the filenames
-        foreach ($this->$attributeName as $key => $filename) {
+        foreach ($this->{$attributeName} as $key => $filename) {
             $this->{$attributeName}[$key] = $this->_generateRow($filename);
         }
 
         // apply filters on generated data
         if ($this->_filters !== []) {
-            foreach ($this->$attributeName as $key => $row) {
+            foreach ($this->{$attributeName} as $key => $row) {
                 if (!$this->_filterRow($row)) {
                     unset($this->{$attributeName}[$key]);
                 }
@@ -327,7 +327,7 @@ class Varien_Data_Collection_Filesystem extends Varien_Data_Collection
 
         // sort (keys are lost!)
         if (!empty($this->_orders)) {
-            usort($this->$attributeName, $this->_usort(...));
+            usort($this->{$attributeName}, $this->_usort(...));
         }
     }
 

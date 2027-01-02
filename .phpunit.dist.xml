@@ -2,10 +2,10 @@
 
 <phpunit
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
+        xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
         backupGlobals="false"
         backupStaticProperties="false"
-        cacheResultFile=".cache/.phpunit.result.cache"
+        cacheDirectory=".cache/.phpunit.result.cache"
         colors="true"
         failOnNotice="true"
         failOnWarning="true"

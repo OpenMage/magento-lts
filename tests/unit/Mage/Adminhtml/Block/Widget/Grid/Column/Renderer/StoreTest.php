@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Widget\Grid\Column\Renderer;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Adminhtml_Block_Widget_Grid_Column;
 use Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Store as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -24,10 +25,8 @@ final class StoreTest extends OpenMageTest
     /**
      * Rows of a deleted store view (the Sales > Orders grid) show the store name kept with the row.
      * That copy is printed as HTML and must be escaped like the live store names.
-     *
-     * @covers Mage_Adminhtml_Block_Widget_Grid_Column_Renderer_Store::render()
-     * @group Block
      */
+    #[Group('Block')]
     public function testRenderDeletedStoreNameIsEscaped(): void
     {
         $column = new Mage_Adminhtml_Block_Widget_Grid_Column();

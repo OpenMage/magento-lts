@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\System\Convert\Profile;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Adminhtml_Block_System_Convert_Profile_Run as Subject;
@@ -62,9 +63,7 @@ final class RunTest extends OpenMageTest
         return $config;
     }
 
-    /**
-     * @dataProvider providePurifyExceptionMessage
-     */
+    #[DataProvider('providePurifyExceptionMessage')]
     public function testPurifyExceptionMessage(string $expected, string $message): void
     {
         self::assertSame($expected, self::$subject->purifyExceptionMessage($message));

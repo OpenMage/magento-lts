@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Model\System\Config\Source\Log;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Helper_Log;
 use Mage_Adminhtml_Model_System_Config_Source_Log_Handler as Subject;
@@ -28,10 +29,7 @@ final class HandlerTest extends OpenMageTest
         self::$subject = Mage::getModel('adminhtml/system_config_source_log_handler');
     }
 
-    /**
-     * @covers Mage_Adminhtml_Model_System_Config_Source_Log_Handler::toOptionArray()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testToOptionArray(): void
     {
         self::assertSame(

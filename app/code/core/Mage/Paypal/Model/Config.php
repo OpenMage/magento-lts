@@ -1586,8 +1586,8 @@ class Mage_Paypal_Model_Config
     public function exportExpressCheckoutStyleSettings(Varien_Object $target)
     {
         foreach ($this->_ecStyleConfigMap as $key => $exportKey) {
-            if ($this->$key) {
-                $target->setData($exportKey, $this->$key);
+            if ($this->{$key}) {
+                $target->setData($exportKey, $this->{$key});
             }
         }
     }

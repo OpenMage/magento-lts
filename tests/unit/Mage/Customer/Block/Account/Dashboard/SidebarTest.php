@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Customer\Block\Account\Dashboard;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Session;
 use Mage_Customer_Block_Account_Dashboard_Sidebar as Subject;
@@ -42,9 +43,8 @@ final class SidebarTest extends OpenMageTest
 
     /**
      * The compare remove URL template carries the session form key, which the compare controller requires
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetCompareRemoveUrlTemplateCarriesFormKey(): void
     {
         $subject = new Subject();

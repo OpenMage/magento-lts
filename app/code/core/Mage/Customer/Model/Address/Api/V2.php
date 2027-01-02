@@ -36,8 +36,8 @@ class Mage_Customer_Model_Address_Api_V2 extends Mage_Customer_Model_Address_Api
         $address = Mage::getModel('customer/address');
 
         foreach (array_keys($this->getAllowedAttributes($address)) as $attributeCode) {
-            if (isset($addressData->$attributeCode)) {
-                $address->setData($attributeCode, $addressData->$attributeCode);
+            if (isset($addressData->{$attributeCode})) {
+                $address->setData($attributeCode, $addressData->{$attributeCode});
             }
         }
 
@@ -122,8 +122,8 @@ class Mage_Customer_Model_Address_Api_V2 extends Mage_Customer_Model_Address_Api
         }
 
         foreach (array_keys($this->getAllowedAttributes($address)) as $attributeCode) {
-            if (isset($addressData->$attributeCode)) {
-                $address->setData($attributeCode, $addressData->$attributeCode);
+            if (isset($addressData->{$attributeCode})) {
+                $address->setData($attributeCode, $addressData->{$attributeCode});
             }
         }
 

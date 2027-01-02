@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Api2\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Generator;
 use Mage;
 use Mage_Api2_Exception;
@@ -56,9 +57,9 @@ final class ResourceTest extends OpenMageTest
      * and a non-numeric one must be rejected with the paging error, not a TypeError
      *
      * @param null|array<int, string>|string $page
-     * @group Model
      */
     #[DataProvider('provideCollectionPagingData')]
+    #[Group('Model')]
     public function testApplyCollectionModifiersPaging(?string $expectedError, null|array|string $page, ?string $limit): void
     {
         $request = $this->getMockWithCalledMethods(Mage_Api2_Model_Request::class, [
@@ -97,9 +98,9 @@ final class ResourceTest extends OpenMageTest
      *
      * @param null|array<int, string>|string $storeParam
      * @param null|int                       $expected   store id, or null for the error
-     * @group Model
      */
     #[DataProvider('provideGetStoreData')]
+    #[Group('Model')]
     public function testGetStore(string $userType, null|array|string $storeParam, ?int $expected, bool $hasDefaultStoreView = true): void
     {
         $request = $this->createPartialMock(Mage_Api2_Model_Request::class, ['getParam']);

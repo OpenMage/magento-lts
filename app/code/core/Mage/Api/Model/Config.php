@@ -195,7 +195,7 @@ class Mage_Api_Model_Config extends Varien_Simplexml_Config
             return $asserts;
         }
 
-        return $asserts->$name ?? false;
+        return $asserts->{$name} ?? false;
     }
 
     /**
@@ -211,7 +211,7 @@ class Mage_Api_Model_Config extends Varien_Simplexml_Config
             return $sets;
         }
 
-        return $sets->$name ?? false;
+        return $sets->{$name} ?? false;
     }
 
     /**
@@ -221,12 +221,12 @@ class Mage_Api_Model_Config extends Varien_Simplexml_Config
     public function getFaults($resourceName = null)
     {
         if (is_null($resourceName)
-            || !isset($this->getResources()->$resourceName)
-            || !isset($this->getResources()->$resourceName->faults)
+            || !isset($this->getResources()->{$resourceName})
+            || !isset($this->getResources()->{$resourceName}->faults)
         ) {
             $faultsNode = $this->getNode('faults');
         } else {
-            $faultsNode = $this->getResources()->$resourceName->faults;
+            $faultsNode = $this->getResources()->{$resourceName}->faults;
         }
 
         /** @var Varien_Simplexml_Element $faultsNode */

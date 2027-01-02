@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model\Email;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Model_Email_Template as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -19,9 +20,8 @@ final class TemplateVariablesTest extends OpenMageTest
 {
     /**
      * Template variable labels come from a posted field and are shown in the "Insert Variable..." dialog.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testGetVariablesOptionArrayEscapesLabels(): void
     {
         /** @var Subject $template */
@@ -41,9 +41,7 @@ final class TemplateVariablesTest extends OpenMageTest
         ], $template->getVariablesOptionArray(true));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetVariablesOptionArrayIgnoresNonObjectJson(): void
     {
         /** @var Subject $template */

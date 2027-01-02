@@ -50,7 +50,7 @@ class Mage_Api_Model_Server
             Mage::throwException(Mage::helper('api')->__('Can not find webservice adapter.'));
         }
 
-        return $object->$method();
+        return $object->{$method}();
     }
 
     /**
@@ -100,11 +100,11 @@ class Mage_Api_Model_Server
 
             $handlers = $helper->getHandlers();
 
-            if (!isset($handlers->$handler)) {
+            if (!isset($handlers->{$handler})) {
                 Mage::throwException(Mage::helper('api')->__('Invalid webservice handler specified.'));
             }
 
-            $handlerClassName = Mage::getConfig()->getModelClassName((string) $handlers->$handler->model);
+            $handlerClassName = Mage::getConfig()->getModelClassName((string) $handlers->{$handler}->model);
 
             $this->_adapter->setHandler($handlerClassName);
         } else {

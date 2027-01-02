@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Page\Block;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage_Page_Block_Redirect as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -26,65 +27,49 @@ final class RedirectTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetTargetUrl(): void
     {
         self::assertSame('', self::$subject->getTargetURL());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetMessage(): void
     {
         self::assertSame('', self::$subject->getMessage());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetRedirectOutput(): void
     {
         self::assertIsString(self::$subject->getRedirectOutput());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetJsRedirect(): void
     {
         self::assertIsString(self::$subject->getJsRedirect());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetHtmlFormRedirect(): void
     {
         self::assertIsString(self::$subject->getHtmlFormRedirect());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testIsHtmlFormRedirect(): void
     {
         self::assertIsBool(self::$subject->isHtmlFormRedirect());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetFormId(): void
     {
         self::assertSame('', self::$subject->getFormId());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetFormMethod(): void
     {
         self::assertSame('POST', self::$subject->getFormMethod());

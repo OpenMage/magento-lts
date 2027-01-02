@@ -2456,30 +2456,5 @@ $ignoreErrors[] = [
     'count' => 2,
     'path' => __DIR__ . '/../lib/Varien/Io/Ftp.php',
 ];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $tags (array<string>) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getIdsMatchingAnyTags() should be contravariant with parameter $tags (array) of method Zend_Cache_Backend_ExtendedInterface::getIdsMatchingAnyTags()',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $tags (array<string>) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getIdsMatchingTags() should be contravariant with parameter $tags (array) of method Zend_Cache_Backend_ExtendedInterface::getIdsMatchingTags()',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $tags (array<string>) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getIdsNotMatchingTags() should be contravariant with parameter $tags (array) of method Zend_Cache_Backend_ExtendedInterface::getIdsNotMatchingTags()',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $tags (array<string>) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::clean() should be contravariant with parameter $tags (array) of method Zend_Cache_Backend_Interface::clean()',
-    'count' => 2,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #3 $tags (array<string>) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::save() should be contravariant with parameter $tags (array) of method Zend_Cache_Backend_Interface::save()',
-    'count' => 2,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
-];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

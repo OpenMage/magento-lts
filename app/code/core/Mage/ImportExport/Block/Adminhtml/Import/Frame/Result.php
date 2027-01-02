@@ -177,7 +177,7 @@ class Mage_ImportExport_Block_Adminhtml_Import_Frame_Result extends Mage_Adminht
             $method = "add{$priority}";
 
             foreach ($messages as $message) {
-                $messagesBlock->$method(str_replace($buttonHtml, $placeholder, $message));
+                $messagesBlock->{$method}(str_replace($buttonHtml, $placeholder, $message));
             }
         }
 

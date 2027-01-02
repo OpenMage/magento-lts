@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Shipping\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Controller_Request_Http;
 use Mage_Core_Controller_Response_Http;
@@ -54,10 +55,8 @@ final class TrackingControllerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Controller
-     */
     #[DataProvider('provideSession')]
+    #[Group('Controller')]
     public function testInitOrderRequiresTheLoggedInOwner(bool $isLoggedIn, ?int $sessionCustomerId, ?int $loggedInCustomerId, bool $expectOrder): void
     {
         $customer = new Mage_Customer_Model_Customer();

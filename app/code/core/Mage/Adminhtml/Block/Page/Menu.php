@@ -112,7 +112,7 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
             $helperName     = (string) $childAttributes['module'];
         }
 
-        return Mage::helper($helperName)->__((string) $child->$titleNodeName);
+        return Mage::helper($helperName)->__((string) $child->{$titleNodeName});
     }
 
     /**
@@ -209,7 +209,7 @@ class Mage_Adminhtml_Block_Page_Menu extends Mage_Adminhtml_Block_Template
         if ($depends->module) {
             $modulesConfig = Mage::getConfig()->getNode('modules');
             foreach ($depends->module as $module) {
-                if (!$modulesConfig->$module || !$modulesConfig->$module->is('active')) {
+                if (!$modulesConfig->{$module} || !$modulesConfig->{$module}->is('active')) {
                     return false;
                 }
             }

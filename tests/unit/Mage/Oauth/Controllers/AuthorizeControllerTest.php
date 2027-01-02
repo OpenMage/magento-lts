@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Oauth\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use Mage;
 use Mage_Core_Controller_Request_Http;
@@ -58,9 +59,7 @@ final class AuthorizeControllerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testConfirmRefusesPersistentCartSession(): void
     {
         $session = $this->registerSession(false, 7, null);
@@ -74,9 +73,7 @@ final class AuthorizeControllerTest extends OpenMageTest
         self::assertStringContainsString('oauth/authorize', (string) $this->getLocation($controller));
     }
 
-    /**
-     * @group Controller
-     */
+    #[Group('Controller')]
     public function testConfirmAuthorizesTheLoggedInCustomer(): void
     {
         $this->registerSession(true, 7, 7);

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Block\Order\Info;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Generator;
 use Mage;
@@ -49,10 +50,9 @@ final class ButtonsTest extends OpenMageTest
     /**
      * The reorder URL must carry the session form key for customers and guests alike, the
      * controller rejects requests without it (GHSA-hp24-hrjg-v7mm).
-     *
-     * @group Block
      */
     #[DataProvider('provideGetReorderUrlCarriesFormKey')]
+    #[Group('Block')]
     public function testGetReorderUrlCarriesFormKey(bool $isLoggedIn, string $route): void
     {
         $customerSession = $this->createPartialMock(Mage_Customer_Model_Session::class, ['isLoggedIn']);

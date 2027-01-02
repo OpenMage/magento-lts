@@ -1393,7 +1393,7 @@ class Mage_Sales_Model_Order_Payment extends Mage_Payment_Model_Info
 
         // attempt to void
         if ($isOnline) {
-            $this->getMethodInstance()->setStore($order->getStoreId())->$gatewayCallback($this);
+            $this->getMethodInstance()->setStore($order->getStoreId())->{$gatewayCallback}($this);
         }
 
         if ($this->_isTransactionExists()) {
