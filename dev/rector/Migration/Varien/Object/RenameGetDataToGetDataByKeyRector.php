@@ -56,8 +56,12 @@ final class RenameGetDataToGetDataByKeyRector extends AbstractRector
         }
 
         // 4. Ensure exactly one standard argument (not unpacked/variadic) is passed
-        $args = $node->getArgs();
-        if (count($args) !== 1 || !$args[0] instanceof Arg || $args[0]->unpack) {
+        $args = $node->getRawArgs();
+        if (count($args) !== 1
+            || !$args[0] instanceof Arg
+            || $args[0]->unpack
+            || ($args[0]->name !== null && $args[0]->name->toString() !== 'key')
+        ) {
             return null;
         }
 
