@@ -155,8 +155,6 @@ class Mage_Usa_Model_Shipping_Carrier_UspsAuth extends Mage_Usa_Model_Shipping_C
         } catch (Exception $exception) {
             $this->_debug(self::ERROR_LOG_MESSAGE . ' ' . $exception->getMessage());
             return null;
-        } finally {
-            curl_close($handle);
         }
     }
 

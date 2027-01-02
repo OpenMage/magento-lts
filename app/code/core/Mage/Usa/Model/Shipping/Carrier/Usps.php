@@ -353,7 +353,6 @@ class Mage_Usa_Model_Shipping_Carrier_Usps extends Mage_Usa_Model_Shipping_Carri
         $body = curl_exec($curl);
         $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $error = ($body === false) ? curl_error($curl) : null;
-        curl_close($curl);
 
         return ['body' => $body, 'httpCode' => $httpCode, 'error' => $error];
     }

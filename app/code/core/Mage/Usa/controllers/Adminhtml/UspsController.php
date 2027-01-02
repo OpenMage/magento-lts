@@ -187,7 +187,6 @@ class Mage_Usa_Adminhtml_UspsController extends Mage_Adminhtml_Controller_Action
             $rateResponse = curl_exec($curl);
             $rateHttpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
             $rateCurlError = ($rateResponse === false) ? curl_error($curl) : '';
-            curl_close($curl);
 
             if ($rateResponse === false) {
                 throw new Mage_Core_Exception('Rate request failed: cURL error — ' . $rateCurlError);
@@ -313,7 +312,6 @@ class Mage_Usa_Adminhtml_UspsController extends Mage_Adminhtml_Controller_Action
         $response = curl_exec($curl);
         $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $curlError = ($response === false) ? curl_error($curl) : '';
-        curl_close($curl);
 
         if ($response === false) {
             throw new Mage_Core_Exception('Authentication failed: cURL error — ' . $curlError);
