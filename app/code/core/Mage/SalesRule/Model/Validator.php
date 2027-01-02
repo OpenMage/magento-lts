@@ -150,11 +150,16 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
      * Each collection gives the rule to the first address it applies to in that collection. An address chosen in
      * an earlier collection may no longer qualify, and would keep the rule from the address that does.
      *
+     * The rounding remainders of percent discounts are forgotten as well: carried into the next collection of the
+     * same quote, they shift the rounding of its first item by a cent.
+     *
      * @see self::_canApplyCartFixedRuleToAddress()
      */
     public function resetQuoteValidation(): static
     {
         $this->_cartFixedRuleUsedForAddress = [];
+        $this->_roundingDeltas = [];
+        $this->_baseRoundingDeltas = [];
 
         return $this;
     }
