@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Varien;
 
+use PHPUnit\Framework\Attributes\Group;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Override;
 use Varien_Autoload as Subject;
@@ -59,9 +60,7 @@ final class AutoloadTest extends OpenMageTest
         parent::tearDownAfterClass();
     }
 
-    /**
-     * @group Varien_Autoload
-     */
+    #[Group('Varien_Autoload')]
     public function testAutoloadIncludesClassFromIncludePath(): void
     {
         self::assertFalse(class_exists('OpenMageAutoloadTest_Fixture', false));
@@ -73,9 +72,8 @@ final class AutoloadTest extends OpenMageTest
 
     /**
      * Other autoloaders and class_exists() probes rely on a missing class failing silently
-     *
-     * @group Varien_Autoload
      */
+    #[Group('Varien_Autoload')]
     public function testAutoloadIgnoresMissingClassSilently(): void
     {
         $errors = [];
@@ -99,9 +97,8 @@ final class AutoloadTest extends OpenMageTest
 
     /**
      * Errors raised by an included class file must still reach the active error handler, unsuppressed
-     *
-     * @group Varien_Autoload
      */
+    #[Group('Varien_Autoload')]
     public function testAutoloadForwardsErrorsOfIncludedFile(): void
     {
         $errors = [];
@@ -128,9 +125,8 @@ final class AutoloadTest extends OpenMageTest
 
     /**
      * A handler that returns null, like mageCoreErrorHandler(), has handled the error: PHP's own handler must not run
-     *
-     * @group Varien_Autoload
      */
+    #[Group('Varien_Autoload')]
     public function testAutoloadKeepsNullReturnOfErrorHandler(): void
     {
         $errors = [];
@@ -159,9 +155,8 @@ final class AutoloadTest extends OpenMageTest
 
     /**
      * An error handler registered for some levels only must not receive other levels raised by an included file
-     *
-     * @group Varien_Autoload
      */
+    #[Group('Varien_Autoload')]
     public function testAutoloadKeepsErrorLevelsOfErrorHandler(): void
     {
         $errors = [];
