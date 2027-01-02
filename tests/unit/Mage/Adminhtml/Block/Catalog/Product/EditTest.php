@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Catalog\Product;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Adminhtml_Block_Catalog_Product_Edit as Subject;
 use Mage_Catalog_Model_Product;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -44,10 +45,8 @@ final class EditTest extends OpenMageTest
         yield 'no set' => [5, 'Shoe', '', 'Shoe'];
     }
 
-    /**
-     * @group Block
-     */
     #[DataProvider('provideHeaders')]
+    #[Group('Block')]
     public function testGetHeaderEscapesProductAndSetName(?int $productId, string $productName, string $setName, string $expected): void
     {
         $product = $this->createPartialMock(Mage_Catalog_Model_Product::class, ['getId', 'getName']);

@@ -634,7 +634,7 @@ class Mage_Core_Helper_Validate extends Mage_Core_Helper_Abstract
         ?callable $normalizer = null,
         ?array $groups = null,
         mixed $payload = null,
-        array $options = []
+        ?array $options = null
     ): ConstraintViolationListInterface {
         $validator = self::getValidator();
 

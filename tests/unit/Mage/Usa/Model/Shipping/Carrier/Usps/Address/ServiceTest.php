@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Usa\Model\Shipping\Carrier\Usps\Address;
 
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Checkout_Model_Session;
 use Mage_Sales_Model_Quote;
@@ -20,6 +23,8 @@ use Override;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Usa\Model\Shipping\Carrier\Usps\Address\ServiceTrait;
 
+#[CoversMethod(Subject::class, 'isEnabled()')]
+#[CoversMethod(Subject::class, 'applyCorrectionToQuote()')]
 final class ServiceTest extends OpenMageTest
 {
     use ServiceTrait;
@@ -33,10 +38,8 @@ final class ServiceTest extends OpenMageTest
         self::$subject = Mage::getModel('usa/shipping_carrier_usps_address_service');
     }
 
-    /**
-     * @covers \Mage_Usa_Model_Shipping_Carrier_Usps_Address_Service::isEnabled()
-     * @group Model
-     */
+    #[DoesNotPerformAssertions]
+    #[Group('Model')]
     public function testIsEnabled(): void
     {
         self::$subject->isEnabled();
@@ -45,10 +48,8 @@ final class ServiceTest extends OpenMageTest
 
     /**
      * The corrected address gets new shipping rates instead of keeping the rates of the previous address.
-     *
-     * @covers \Mage_Usa_Model_Shipping_Carrier_Usps_Address_Service::applyCorrectionToQuote()
-     * @group Model
      */
+    #[Group('Model')]
     public function testApplyCorrectionToQuoteRequestsNewShippingRates(): void
     {
         $address = new Mage_Sales_Model_Quote_Address();

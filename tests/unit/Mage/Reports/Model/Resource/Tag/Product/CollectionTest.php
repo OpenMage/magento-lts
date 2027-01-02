@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Reports\Model\Resource\Tag\Product;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Reports_Model_Resource_Tag_Product_Collection as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -20,9 +21,7 @@ final class CollectionTest extends OpenMageTest
 {
     use CollectionTrait;
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAddGroupByProduct(): void
     {
         $subject = $this->createSubject();
@@ -32,9 +31,7 @@ final class CollectionTest extends OpenMageTest
         self::assertNull($subject->getFlag('group_tag'));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAddGroupByTag(): void
     {
         $subject = $this->createSubject();

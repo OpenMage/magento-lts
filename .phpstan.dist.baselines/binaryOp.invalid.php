@@ -277,16 +277,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Rss/Block/Catalog/Salesrule.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between non-falsy-string and array|int|string|null results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Abstract.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Binary operation "." between non-falsy-string and array|int|string|null results in an error.',
-    'count' => 1,
-    'path' => __DIR__ . '/../app/code/core/Mage/Rule/Model/Condition/Combine.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Binary operation "." between non-falsy-string and array<string|null>|string|null results in an error.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Sales/Block/Order/Email/Items/Default.php',

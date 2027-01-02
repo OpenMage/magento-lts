@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Core_Exception;
@@ -30,9 +31,7 @@ final class VariableTest extends OpenMageTest
         self::$subject = Mage::getModel('core/variable');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetVariablesOptionArray(): void
     {
         self::assertIsArray(self::$subject->getVariablesOptionArray());
@@ -59,19 +58,15 @@ final class VariableTest extends OpenMageTest
         yield 'trailing newline' => ["abc\n"];
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideValidCodes')]
+    #[Group('Model')]
     public function testIsValidCodeAcceptsCodes(string $code): void
     {
         self::assertTrue(Subject::isValidCode($code));
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideInvalidCodes')]
+    #[Group('Model')]
     public function testIsValidCodeRejectsCodes(string $code): void
     {
         self::assertFalse(Subject::isValidCode($code));
@@ -79,10 +74,9 @@ final class VariableTest extends OpenMageTest
 
     /**
      * The form validation (AJAX) rejects the code before the uniqueness lookup.
-     *
-     * @group Model
      */
     #[DataProvider('provideInvalidCodes')]
+    #[Group('Model')]
     public function testValidateRejectsInvalidCode(string $code): void
     {
         $variable = Mage::getModel('core/variable')->setData(['code' => $code, 'name' => 'Name']);
@@ -93,10 +87,9 @@ final class VariableTest extends OpenMageTest
 
     /**
      * Saving rejects a new variable with an invalid code, whatever the form did.
-     *
-     * @group Model
      */
     #[DataProvider('provideInvalidCodes')]
+    #[Group('Model')]
     public function testBeforeSaveRejectsInvalidCodeOnNewVariable(string $code): void
     {
         $variable = Mage::getModel('core/variable')->setData(['code' => $code, 'name' => 'Name']);
@@ -106,9 +99,8 @@ final class VariableTest extends OpenMageTest
 
     /**
      * Changing the code of an existing variable to an invalid one is rejected too.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testBeforeSaveRejectsChangeToInvalidCode(): void
     {
         $variable = Mage::getModel('core/variable')->setData(['variable_id' => 7, 'code' => 'old_code', 'name' => 'Name']);
@@ -120,9 +112,8 @@ final class VariableTest extends OpenMageTest
 
     /**
      * A variable stored with a code the rule does not allow can still be edited if the code is kept.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testBeforeSaveKeepsUnchangedLegacyCode(): void
     {
         $variable = Mage::getModel('core/variable')->setData(['variable_id' => 7, 'code' => 'legacy.code', 'name' => 'Name']);
@@ -132,10 +123,8 @@ final class VariableTest extends OpenMageTest
         self::assertSame('legacy.code', $variable->getCode());
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideValidCodes')]
+    #[Group('Model')]
     public function testBeforeSaveAcceptsValidCode(string $code): void
     {
         $variable = Mage::getModel('core/variable')->setData(['code' => $code, 'name' => 'Name']);

@@ -25,6 +25,7 @@ return ['includes' => [
     __DIR__ . '/cast.string.php',
     __DIR__ . '/catch.neverThrown.php',
     __DIR__ . '/class.extendsDeprecatedClass.php',
+    __DIR__ . '/class.extendsFinalByPhpDoc.php',
     __DIR__ . '/class.notFound.php',
     __DIR__ . '/clone.nonObject.php',
     __DIR__ . '/constructor.missingParentCall.php',

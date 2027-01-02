@@ -1097,8 +1097,8 @@ class Mage_Usa_Model_Shipping_Carrier_Dhl_International extends Mage_Usa_Model_S
             $this->_countryParams = new Varien_Simplexml_Element($countriesXml);
         }
 
-        if (isset($this->_countryParams->$countryCode)) {
-            $countryParams = new Varien_Object($this->_countryParams->$countryCode->asArray());
+        if (isset($this->_countryParams->{$countryCode})) {
+            $countryParams = new Varien_Object($this->_countryParams->{$countryCode}->asArray());
         }
 
         return $countryParams ?? new Varien_Object();

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\CatalogInventory\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_CatalogInventory_Model_Stock;
 use Mage_Sales_Model_Order;
@@ -33,9 +34,7 @@ final class ObserverRefundOrderInventoryTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testItemsReturnToStockOnlyWhenTheCreditmemoIsCreated(): void
     {
         $stock = $this->createPartialMock(Mage_CatalogInventory_Model_Stock::class, ['revertProductsSale']);

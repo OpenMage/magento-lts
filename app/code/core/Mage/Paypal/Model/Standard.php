@@ -190,7 +190,7 @@ class Mage_Paypal_Model_Standard extends Mage_Payment_Model_Method_Abstract
     public function getConfigData($field, $storeId = null)
     {
         // @phpstan-ignore property.dynamicName
-        return $this->getConfig()->$field ?? parent::getConfigData($field, $storeId);
+        return $this->getConfig()->{$field} ?? parent::getConfigData($field, $storeId);
     }
 
     /**

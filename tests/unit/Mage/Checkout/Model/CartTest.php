@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Checkout\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Checkout_Model_Cart as Subject;
 use Mage_Sales_Model_Quote;
@@ -37,9 +38,7 @@ final class CartTest extends OpenMageTest
 
     private Mage_Sales_Model_Quote_Item $child;
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetVisibleItemByIdSkipsChildItems(): void
     {
         $subject = $this->createSubject();
@@ -50,9 +49,7 @@ final class CartTest extends OpenMageTest
         self::assertNull($subject->getVisibleItemById(99));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testUpdateItemsIgnoresChildItemQty(): void
     {
         $subject = $this->createSubject();
@@ -67,9 +64,7 @@ final class CartTest extends OpenMageTest
         self::assertEqualsWithDelta(1.0, $this->child->getQty(), 0.0001);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testChildItemCannotBeRemovedOnItsOwn(): void
     {
         $subject = $this->createSubject();
@@ -80,9 +75,7 @@ final class CartTest extends OpenMageTest
         $subject->removeItem(self::CHILD_ID);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testParentItemCanBeRemoved(): void
     {
         $subject = $this->createSubject();
@@ -91,9 +84,7 @@ final class CartTest extends OpenMageTest
         $subject->removeItem(self::PARENT_ID);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testUpdateItemRefusesChildItem(): void
     {
         $subject = $this->createSubject();

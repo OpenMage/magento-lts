@@ -402,7 +402,7 @@ class Varien_Object implements ArrayAccess
     public function setDataUsingMethod($key, $args = [])
     {
         $method = 'set' . $this->_camelize($key);
-        $this->$method($args);
+        $this->{$method}($args);
         return $this;
     }
 
@@ -416,7 +416,7 @@ class Varien_Object implements ArrayAccess
     public function getDataUsingMethod($key, $args = null)
     {
         $method = 'get' . $this->_camelize($key);
-        return $this->$method($args);
+        return $this->{$method}($args);
     }
 
     /**

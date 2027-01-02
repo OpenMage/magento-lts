@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Admin_Helper_Block as Subject;
@@ -27,20 +28,13 @@ final class BlockTest extends OpenMageTest
         self::$subject = Mage::helper('admin/block');
     }
 
-    /**
-     * @covers Mage_Admin_Helper_Block::__construct()
-     * @covers Mage_Admin_Helper_Block::isTypeAllowed()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsTypeAllowed(): void
     {
         self::assertFalse(self::$subject->isTypeAllowed('some-type'));
     }
 
-    /**
-     * @covers Mage_Admin_Helper_Block::getDisallowedBlockNames()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetDisallowedBlockNames(): void
     {
         self::assertIsArray(self::$subject->getDisallowedBlockNames());

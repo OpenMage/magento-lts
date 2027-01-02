@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Core_Model_Resource_Store_Collection;
@@ -31,99 +32,75 @@ final class WebsiteTest extends OpenMageTest
         self::$subject = Mage::getModel('core/website');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLoad(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->load(1));
         self::assertInstanceOf(Subject::class, self::$subject->load('default'));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testLoadConfig(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->loadConfig('1'));
         self::assertInstanceOf(Subject::class, self::$subject->loadConfig('default'));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetStoreCollection(): void
     {
         self::assertInstanceOf(Mage_Core_Model_Resource_Store_Collection::class, self::$subject->getStoreCollection());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetGroupCollection(): void
     {
         self::assertInstanceOf(Mage_Core_Model_Resource_Store_Group_Collection::class, self::$subject->getGroupCollection());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetStores(): void
     {
         self::assertIsArray(self::$subject->getStores());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetStoreIds(): void
     {
         self::assertIsArray(self::$subject->getStoreIds());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetStoreCodes(): void
     {
         self::assertIsArray(self::$subject->getStoreCodes());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetStoresCount(): void
     {
         self::assertIsInt(self::$subject->getStoresCount());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetGroups(): void
     {
         self::assertIsArray(self::$subject->getGroups());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetGroupIds(): void
     {
         self::assertIsArray(self::$subject->getGroupIds());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetGroupsCount(): void
     {
         self::assertIsInt(self::$subject->getGroupsCount());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetBaseCurrency(): void
     {
         self::assertIsObject(self::$subject->getBaseCurrency());
@@ -138,19 +115,14 @@ final class WebsiteTest extends OpenMageTest
     //        $this->assertIsObject(self::$subject->getDefaultStore());
     //        $this->assertInstanceOf(Mage_Core_Model_Store::class, self::$subject->getDefaultStore());
     //    }
-
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetDefaultStoresSelect(): void
     {
         self::assertIsObject(self::$subject->getDefaultStoresSelect());
         self::assertInstanceOf(Varien_Db_Select::class, self::$subject->getDefaultStoresSelect(true));
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testIsReadOnly(): void
     {
         self::assertFalse(self::$subject->isReadOnly());

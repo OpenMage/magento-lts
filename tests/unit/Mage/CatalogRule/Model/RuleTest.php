@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\CatalogRule\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Exception;
 use Mage_CatalogRule_Model_Rule as Subject;
@@ -24,9 +25,7 @@ final class RuleTest extends OpenMageTest
 {
     use RuleTrait;
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetActionOperators(): void
     {
         $subject = Mage::getModel('catalogrule/rule');
@@ -38,10 +37,9 @@ final class RuleTest extends OpenMageTest
     /**
      * @param array<string, mixed>    $data
      * @param array<int, string>|true $expected
-     *
-     * @group Model
      */
     #[DataProvider('provideValidateData')]
+    #[Group('Model')]
     public function testValidateDataChecksThePriceActions(array $data, array|bool $expected): void
     {
         $subject = Mage::getModel('catalogrule/rule');
@@ -53,10 +51,9 @@ final class RuleTest extends OpenMageTest
     /**
      * @param null|array<string, mixed> $stored
      * @param array<string, mixed>      $data
-     *
-     * @group Model
      */
     #[DataProvider('provideBeforeSave')]
+    #[Group('Model')]
     public function testBeforeSaveRefusesAnUnknownPriceAction(?array $stored, array $data, ?string $expectedError): void
     {
         $subject = Mage::getModel('catalogrule/rule');

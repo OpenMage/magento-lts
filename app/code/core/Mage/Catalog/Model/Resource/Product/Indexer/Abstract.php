@@ -48,7 +48,7 @@ abstract class Mage_Catalog_Model_Resource_Product_Indexer_Abstract extends Mage
 
         if ($attribute->isScopeGlobal()) {
             $alias = 'ta_' . $attrCode;
-            $select->$joinType(
+            $select->{$joinType}(
                 [$alias => $attributeTable],
                 "{$alias}.entity_id = {$entity} AND {$alias}.attribute_id = {$attributeId}"
                     . " AND {$alias}.store_id = 0",
@@ -59,7 +59,7 @@ abstract class Mage_Catalog_Model_Resource_Product_Indexer_Abstract extends Mage
             $dAlias = 'tad_' . $attrCode;
             $sAlias = 'tas_' . $attrCode;
 
-            $select->$joinType(
+            $select->{$joinType}(
                 [$dAlias => $attributeTable],
                 "{$dAlias}.entity_id = {$entity} AND {$dAlias}.attribute_id = {$attributeId}"
                     . " AND {$dAlias}.store_id = 0",

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Catalog\Category\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Adminhtml_Block_Catalog_Category_Helper_Image as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -23,9 +24,8 @@ final class ImageTest extends OpenMageTest
 
     /**
      * A category image value set through the API or the category form is printed escaped.
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testGetElementHtmlEscapesStoredValue(): void
     {
         $value = 'x" onerror="alert(1)" a="';

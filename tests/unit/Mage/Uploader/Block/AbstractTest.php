@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Uploader\Block;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Uploader_Block_Abstract as Subject;
 use Mage_Uploader_Model_Config_Browsebutton;
 use Mage_Uploader_Model_Config_Misc;
@@ -26,33 +27,25 @@ final class AbstractTest extends OpenMageTest
         self::$subject = $this->createPartialMock(Subject::class, []);
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetMiscConfig(): void
     {
         self::assertInstanceOf(Mage_Uploader_Model_Config_Misc::class, self::$subject->getMiscConfig());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetUploaderConfig(): void
     {
         self::assertInstanceOf(Mage_Uploader_Model_Config_Uploader::class, self::$subject->getUploaderConfig());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetButtonConfig(): void
     {
         self::assertInstanceOf(Mage_Uploader_Model_Config_Browsebutton::class, self::$subject->getButtonConfig());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetElementId(): void
     {
         $suffix = 'test';

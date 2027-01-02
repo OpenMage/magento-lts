@@ -481,15 +481,15 @@ class Mage_Paypal_Model_Cart
     private function _totalAsItem($var, $setValue = null)
     {
         if ($setValue !== null) {
-            if ($setValue != $this->$var) {
+            if ($setValue != $this->{$var}) {
                 $this->_shouldRender = true;
             }
 
-            $this->$var = $setValue;
+            $this->{$var} = $setValue;
             return $this;
         }
 
-        return $this->$var;
+        return $this->{$var};
     }
 
     /**

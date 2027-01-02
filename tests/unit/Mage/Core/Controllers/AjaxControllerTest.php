@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_AjaxController as Subject;
 use Mage_Core_Controller_Request_Http;
@@ -29,9 +30,8 @@ use ReflectionProperty;
 /**
  * Inline translation writes: the switch that allows a write ("Enabled for Frontend" or "Enabled for Admin") follows
  * the store of the request, never a posted area, and the storefront endpoint needs the session's form key.
- *
- * @group Controller
  */
+#[Group('Controller')]
 final class AjaxControllerTest extends OpenMageTest
 {
     private const FRONTEND_STORE_ID = 1;

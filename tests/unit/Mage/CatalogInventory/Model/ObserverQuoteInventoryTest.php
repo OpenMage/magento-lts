@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\CatalogInventory\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Catalog_Model_Resource_Product_Indexer_Price;
 use Mage_CatalogInventory_Model_Observer as Subject;
@@ -85,9 +86,8 @@ final class ObserverQuoteInventoryTest extends OpenMageTest
     /**
      * A deadlock makes MySQL roll back the whole transaction of an order edit, with the stock that the new order
      * took: there is nothing to give back.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testNothingIsRevertedWhenADeadlockRolledBackTheSubtraction(): void
     {
         $subject = $this->createSubject();
@@ -105,9 +105,8 @@ final class ObserverQuoteInventoryTest extends OpenMageTest
 
     /**
      * A failure that leaves the transaction open, such as a declined payment, gives the stock back in it.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testTheSubtractionIsRevertedInsideTheOpenTransaction(): void
     {
         $subject = $this->createSubject();
@@ -127,9 +126,8 @@ final class ObserverQuoteInventoryTest extends OpenMageTest
     /**
      * Without a transaction around the order (the storefront checkout), the subtraction is committed before the
      * order is saved: a deadlock in the order's save rolls back only the order, and the stock is given back.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testACommittedSubtractionIsRevertedAfterADeadlock(): void
     {
         $subject = $this->createSubject();
@@ -145,9 +143,8 @@ final class ObserverQuoteInventoryTest extends OpenMageTest
 
     /**
      * An order placed inside a transaction is reindexed after the commit, and a failing reindex does not throw.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testTheReindexWaitsForTheCommitAndCannotFailTheOrder(): void
     {
         $callbacks = [];
@@ -176,9 +173,8 @@ final class ObserverQuoteInventoryTest extends OpenMageTest
 
     /**
      * Without a transaction around the order, the stock is reindexed at once, as before.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testTheReindexRunsAtOnceWithoutATransaction(): void
     {
         $priceIndexer = $this->createPartialMock(Mage_Catalog_Model_Resource_Product_Indexer_Price::class, ['reindexProductIds']);

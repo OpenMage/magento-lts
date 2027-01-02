@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Sales\Model\Quote\Address;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Sales_Model_Quote_Address_Rate as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -22,9 +23,8 @@ final class RateTest extends OpenMageTest
 
     /**
      * A carrier error row ("Show Method if Not Applicable") is shown, but cannot be the shipping method.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testImportedCarrierErrorIsNotSelectable(): void
     {
         $error = Mage::getModel('shipping/rate_result_error')
@@ -42,9 +42,7 @@ final class RateTest extends OpenMageTest
         self::assertFalse($this->createSubject()->importShippingRate($error)->isSelectable());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testImportedMethodIsSelectable(): void
     {
         $method = Mage::getModel('shipping/rate_result_method')

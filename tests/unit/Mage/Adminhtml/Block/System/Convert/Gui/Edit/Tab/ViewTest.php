@@ -11,15 +11,14 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\System\Convert\Gui\Edit\Tab;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Adminhtml_Block_System_Convert_Gui_Edit_Tab_View as Subject;
 use Mage_Dataflow_Model_Profile;
 use OpenMage\Tests\Unit\OpenMageTest;
 
 final class ViewTest extends OpenMageTest
 {
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testInitForm(): void
     {
         $methods = [

@@ -22,7 +22,7 @@ class Mage_Core_Model_Config_Element extends Varien_Simplexml_Element
      */
     public function is($var, $value = true)
     {
-        $flag = $this->$var;
+        $flag = $this->{$var};
 
         if ($value === true) {
             $flag = strtolower((string) $flag);

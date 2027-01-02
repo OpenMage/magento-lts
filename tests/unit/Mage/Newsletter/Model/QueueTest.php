@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Newsletter\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Core_Exception;
 use Mage_Newsletter_Model_Queue as Subject;
@@ -28,10 +29,8 @@ final class QueueTest extends OpenMageTest
     use QueueTrait;
     use TransportTrait;
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideValidReturnPath')]
+    #[Group('Model')]
     public function testValidSenderIsSaved(string $email): void
     {
         $subject = $this->createSubject('Newsletter', $email);
@@ -39,10 +38,8 @@ final class QueueTest extends OpenMageTest
         self::assertSame($email, $subject->getNewsletterSenderEmail());
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideInvalidReturnPathString')]
+    #[Group('Model')]
     public function testUnsafeSenderEmailIsRefused(string $email): void
     {
         $subject = $this->createSubject('Newsletter', $email);
@@ -52,9 +49,7 @@ final class QueueTest extends OpenMageTest
         (new ReflectionMethod($subject, '_beforeSave'))->invoke($subject);
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testSenderNameWithDirectionControlIsRefused(): void
     {
         $subject = $this->createSubject("Shop\u{202E}", 'news@example.com');
@@ -62,9 +57,7 @@ final class QueueTest extends OpenMageTest
         $subject->validate();
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testBlankSenderNameIsRefused(): void
     {
         $subject = $this->createSubject(' ', 'news@example.com');
@@ -77,9 +70,8 @@ final class QueueTest extends OpenMageTest
     /**
      * The sending cron saves queues it loaded, so a sender saved before the check must not stop it.
      * A changed sender is checked.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testOnlyChangedSenderIsValidated(): void
     {
         $subject = $this->createSubject('Newsletter', "news@example.com\t-v");

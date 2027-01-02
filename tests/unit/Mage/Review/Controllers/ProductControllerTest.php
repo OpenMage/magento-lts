@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Review\Controllers;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Catalog_Model_Product;
 use Mage_Core_Controller_Request_Http;
@@ -67,10 +68,8 @@ final class ProductControllerTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @group Controller
-     */
     #[DataProvider('provideSession')]
+    #[Group('Controller')]
     public function testPostSavesReviewAndVotesForTheLoggedInCustomerOnly(bool $isLoggedIn, ?int $sessionCustomerId, ?int $expectedCustomerId): void
     {
         $customerSession = $this->createPartialMock(Mage_Customer_Model_Session::class, ['isLoggedIn', 'getCustomerId', 'getId']);

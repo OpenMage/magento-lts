@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Catalog_Model_Category as Subject;
@@ -33,78 +35,57 @@ final class CategoryTest extends OpenMageTest
         self::$subject = Mage::getModel('catalog/category');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetDefaultAttributeSetId(): void
     {
         self::assertIsInt(self::$subject->getDefaultAttributeSetId());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetProductCollection(): void
     {
         self::assertInstanceOf(Mage_Catalog_Model_Resource_Product_Collection::class, self::$subject->getProductCollection());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetAvailableSortByOptions(): void
     {
         self::assertIsArray(self::$subject->getAvailableSortByOptions());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetDefaultSortBy(): void
     {
         self::assertSame('position', self::$subject->getDefaultSortBy());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testValidate(): void
     {
         self::assertIsArray(self::$subject->validate());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testAfterCommitCallback(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->afterCommitCallback());
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetUrlModel(): void
     {
         self::assertInstanceOf(Mage_Catalog_Model_Url::class, self::$subject->getUrlModel());
         self::assertInstanceOf(Mage_Catalog_Model_Category_Url::class, self::$subject->getUrlModel());
     }
 
-    /**
-     * @dataProvider provideFormatUrlKey
-     * @group Model
-     */
     //    public function testGetCategoryIdUrl($expectedResult, ?string $locale): void
     //    {
     //        self::$subject->setName(self::TEST_STRING);
     //        self::$subject->setLocale($locale);
     //        $this->assertSame($expectedResult, self::$subject->getCategoryIdUrl());
     //    }
-
-    /**
-     * @dataProvider provideFormatUrlKey
-     * @group Model
-     */
+    #[DataProvider('provideFormatUrlKey')]
+    #[Group('Model')]
     public function testFormatUrlKey(string $expectedResult, string $locale): void
     {
         self::$subject->setLocale($locale);

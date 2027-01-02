@@ -108,12 +108,12 @@ class Mage_Api_Model_Server_Wsi_Handler extends Mage_Api_Model_Server_Handler_Ab
 
         $resourcesAlias = $this->_getConfig()->getResourcesAlias();
         $resources      = $this->_getConfig()->getResources();
-        if (isset($resourcesAlias->$resourceName)) {
-            $resourceName = (string) $resourcesAlias->$resourceName;
+        if (isset($resourcesAlias->{$resourceName})) {
+            $resourceName = (string) $resourcesAlias->{$resourceName};
         }
 
-        $methodInfo = $resources->$resourceName->methods->$methodName;
-        $modelName = $this->_prepareResourceModelName((string) $resources->$resourceName->model);
+        $methodInfo = $resources->{$resourceName}->methods->{$methodName};
+        $modelName = $this->_prepareResourceModelName((string) $resources->{$resourceName}->model);
         $modelClass = Mage::getConfig()->getModelClassName($modelName);
         $method = (isset($methodInfo->method) ? (string) $methodInfo->method : $methodName);
 

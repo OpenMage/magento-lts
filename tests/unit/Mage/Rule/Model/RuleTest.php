@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Rule\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Rule_Model_Action_Collection;
@@ -29,19 +30,13 @@ final class RuleTest extends OpenMageTest
         self::$subject = Mage::getModel('rule/rule');
     }
 
-    /**
-     * @covers Mage_Rule_Model_Rule::getConditionsInstance()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetConditionsInstance(): void
     {
         self::assertInstanceOf(Mage_Rule_Model_Condition_Combine::class, self::$subject->getConditionsInstance());
     }
 
-    /**
-     * @covers Mage_Rule_Model_Rule::getActionsInstance()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetActionsInstance(): void
     {
         self::assertInstanceOf(Mage_Rule_Model_Action_Collection::class, self::$subject->getActionsInstance());

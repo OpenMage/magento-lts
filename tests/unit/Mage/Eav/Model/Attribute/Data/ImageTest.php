@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Eav\Model\Attribute\Data;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Core_Exception;
 use Mage_Customer_Model_Address;
 use Mage_Customer_Model_Attribute;
@@ -39,12 +40,11 @@ final class ImageTest extends OpenMageTest
      * An image attribute applies the extension rules of file attributes to the uploaded name, and its allow-list
      * to the extension of the detected image type
      *
-     * @covers Mage_Eav_Model_Attribute_Data_Image::validateValue()
      * @param IMAGETYPE_GIF|IMAGETYPE_JPEG|IMAGETYPE_PNG $imageType
      * @param list<string>|true                          $expected
-     * @group Model
      */
     #[DataProvider('provideUploadImageName')]
+    #[Group('Model')]
     public function testValidateValueChecksTheFileName(string $fileName, int $imageType, ?string $allowList, array|bool $expected): void
     {
         $tmpName = $this->createTempFile(match ($imageType) {
@@ -70,10 +70,8 @@ final class ImageTest extends OpenMageTest
 
     /**
      * A file that was not uploaded with the request is refused, whatever its name
-     *
-     * @covers Mage_Eav_Model_Attribute_Data_Image::validateValue()
-     * @group Model
      */
+    #[Group('Model')]
     public function testValidateValueRefusesAFileThatIsNotAnUpload(): void
     {
         $tmpName = $this->createTempFile(self::GIF);
@@ -95,11 +93,9 @@ final class ImageTest extends OpenMageTest
 
     /**
      * An image is stored with the extension of its detected type, whatever name it was uploaded with
-     *
-     * @covers Mage_Eav_Model_Attribute_Data_Image::getUploadFileName()
-     * @group Model
      */
     #[DataProvider('provideStoredImageName')]
+    #[Group('Model')]
     public function testUploadFileNameHasTheDetectedImageExtension(string $expected, string $fileName): void
     {
         $tmpName = $this->createTempFile(self::GIF);
@@ -111,10 +107,7 @@ final class ImageTest extends OpenMageTest
         }
     }
 
-    /**
-     * @covers Mage_Eav_Model_Attribute_Data_Image::getUploadFileName()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testUploadFileNameRefusesAFileThatIsNotAnImage(): void
     {
         $tmpName = $this->createTempFile('<html></html>');

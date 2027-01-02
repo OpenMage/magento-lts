@@ -139,7 +139,7 @@ abstract class Mage_Index_Model_Indexer_Abstract extends Mage_Core_Model_Abstrac
 
         $resourceModel = $this->_getResource();
         if (method_exists($resourceModel, $method)) {
-            $resourceModel->$method($event);
+            $resourceModel->{$method}($event);
         }
 
         return $this;

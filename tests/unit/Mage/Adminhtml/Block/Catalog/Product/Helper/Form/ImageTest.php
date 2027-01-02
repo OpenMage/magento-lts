@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Catalog\Product\Helper\Form;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage_Adminhtml_Block_Catalog_Product_Helper_Form_Image as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\Catalog\Product\Helper\Form\ImageTrait;
@@ -23,9 +24,8 @@ final class ImageTest extends OpenMageTest
 
     /**
      * A required image attribute prints its value in a hidden input instead of the delete checkbox.
-     *
-     * @group Block
      */
+    #[Group('Block')]
     public function testRequiredAttributeHiddenInputEscapesValue(): void
     {
         $form = new Varien_Data_Form();

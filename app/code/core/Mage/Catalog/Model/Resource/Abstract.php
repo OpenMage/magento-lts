@@ -320,8 +320,8 @@ abstract class Mage_Catalog_Model_Resource_Abstract extends Mage_Eav_Model_Entit
      * @throws Mage_Core_Exception
      * @see Mage_Catalog_Model_Resource_Abstract::_saveAttributeValue()
      */
-    #[Override]
     #[Deprecated(message: 'after 1.5.1.0')]
+    #[Override]
     protected function _updateAttribute($object, $attribute, $valueId, $value)
     {
         return $this->_saveAttributeValue($object, $attribute, $value);

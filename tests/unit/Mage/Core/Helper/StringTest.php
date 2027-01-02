@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Exception;
 use Override;
 use Mage;
@@ -34,9 +35,7 @@ final class StringTest extends OpenMageTest
         self::$subject = Mage::helper('core/string');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testTruncate(): void
     {
         self::assertSame('', self::$subject->truncate(null));
@@ -51,18 +50,14 @@ final class StringTest extends OpenMageTest
         self::assertSame('12...', $resultString);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testSubstr(): void
     {
         $resultString = self::$subject->substr(self::TEST_STRING, 2, 2);
         self::assertSame('34', $resultString);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testSplitInjection(): void
     {
         $resultString = self::$subject->splitInjection(self::TEST_STRING, 1, '-', ' ');
@@ -70,17 +65,13 @@ final class StringTest extends OpenMageTest
         self::assertIsString($resultString);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testStrlen(): void
     {
         self::assertSame(10, self::$subject->strlen(self::TEST_STRING));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testStrSplit(): void
     {
         self::assertIsArray(self::$subject->str_split(''));
@@ -89,9 +80,7 @@ final class StringTest extends OpenMageTest
         self::assertIsArray(self::$subject->str_split(self::TEST_STRING, 3, true, true));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testSplitWords(): void
     {
         self::assertIsArray(self::$subject->splitWords(null));
@@ -101,42 +90,32 @@ final class StringTest extends OpenMageTest
         self::assertIsArray(self::$subject->splitWords(self::TEST_STRING, true, 1));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testParseQueryStr(): void
     {
         self::assertIsArray(self::$subject->parseQueryStr(self::TEST_STRING));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetArrayHelper(): void
     {
         self::assertInstanceOf(Mage_Core_Helper_Array::class, self::$subject->getArrayHelper());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testUnserialize(): void
     {
         self::assertNull(self::$subject->unserialize(null));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testValidateSerializedObject(): void
     {
         self::assertIsBool(self::$subject->validateSerializedObject(self::TEST_STRING));
         self::assertIsBool(self::$subject->validateSerializedObject(self::TEST_STRING_JSON));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testUnserializeNestingDepth(): void
     {
         $allowed = $this->nestedArrays(64);
@@ -151,9 +130,7 @@ final class StringTest extends OpenMageTest
         (new Unserialize_Parser())->unserialize($tooDeep);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testUnserializeNestingDepthThrows(): void
     {
         $this->expectException(Exception::class);
