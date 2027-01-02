@@ -45,7 +45,9 @@ class Mage_Paypal_PayflowController extends Mage_Core_Controller_Front_Action
                     Mage_Sales_Model_Order::STATE_PROCESSING,
                     Mage_Sales_Model_Order::STATE_COMPLETE,
                 ];
-                if (in_array($order->getState(), $allowedOrderStates)) {
+                if (in_array($order->getState(), $allowedOrderStates)
+                    || Mage::helper('paypal/checkout')->isAwaitingSilentPost($order, $this->getRequest()->getParam('RESULT'))
+                ) {
                     $session->unsLastRealOrderId();
                     $redirectBlock->setGotoSuccessPage(true);
                 } else {

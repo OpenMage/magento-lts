@@ -92,6 +92,26 @@ class Mage_Paypal_Helper_Checkout extends Mage_Core_Helper_Abstract
     }
 
     /**
+     * Whether Payflow approved the payment on return, but the silent post has not processed the order yet
+     *
+     * The result comes from the buyer's browser, so it may only keep the order from being canceled.
+     * The payment itself is registered by the silent post.
+     */
+    public function isAwaitingSilentPost(Mage_Sales_Model_Order $order, mixed $result): bool
+    {
+        $approvedResults = [
+            (string) Mage_Paypal_Model_Payflowpro::RESPONSE_CODE_APPROVED,
+            (string) Mage_Paypal_Model_Payflowpro::RESPONSE_CODE_FRAUDSERVICE_FILTER,
+        ];
+        $awaitingStates = [
+            Mage_Sales_Model_Order::STATE_PENDING_PAYMENT,
+            Mage_Sales_Model_Order::STATE_PAYMENT_REVIEW,
+        ];
+
+        return in_array($result, $approvedResults, true) && in_array($order->getState(), $awaitingStates, true);
+    }
+
+    /**
      * Whether a gateway cancel/decline return may cancel the last placed order and restore its quote
      *
      * The last placed order must have been paid with the given method, and the request must carry
