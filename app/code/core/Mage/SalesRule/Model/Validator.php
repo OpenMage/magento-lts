@@ -30,6 +30,14 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
      */
     protected $_rules;
 
+    private ?string $cartAmountRulesKey = null;
+
+    /** @var array<int, Mage_SalesRule_Model_Rule> Rules that need the tax and shipping amounts */
+    private array $cartAmountRules = [];
+
+    /** @var array<int, list<Mage_SalesRule_Model_Rule>> Rules that can still grant or stop free shipping per item */
+    private array $pendingFreeShippingRules = [];
+
     /**
      * Rounding deltas
      *
@@ -113,6 +121,17 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
             ->setValidationFilter($websiteId, $customerGroupId, $couponCode)
             ->load();
 
+        if ($key !== $this->cartAmountRulesKey) {
+            $this->cartAmountRules = [];
+            foreach ($this->_rules[$key] as $rule) {
+                $conditions = $rule->getConditions();
+                if ($conditions instanceof Mage_SalesRule_Model_Rule_Condition_Combine && $conditions->hasCartAmountCondition()) {
+                    $this->cartAmountRules[spl_object_id($rule)] = $rule;
+                }
+            }
+            $this->cartAmountRulesKey = $key;
+        }
+
         return $this;
     }
 
@@ -130,6 +149,9 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
      */
     public function resetAddressValidation(Mage_Sales_Model_Quote_Address $address): static
     {
+        $this->pendingFreeShippingRules = [];
+        $address->unsetData(Mage_SalesRule_Model_Quote_CartAmounts::DATA_KEY)
+            ->unsetData(Mage_SalesRule_Model_Rule_Condition_Combine::EARLY_CONDITION_RESULTS);
         foreach ((array) $this->_rules as $rules) {
             foreach ($rules as $rule) {
                 /** @var Mage_SalesRule_Model_Rule $rule */
@@ -201,7 +223,14 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
      */
     protected function _canProcessRule($rule, $address)
     {
-        if ($rule->hasIsValidForAddress($address) && !$address->isObjectNew()) {
+        // Nominal items are collected separately, before the regular address amounts exist.
+        $usesCartAmounts = isset($this->cartAmountRules[spl_object_id($rule)]);
+        if ($usesCartAmounts && !isset($address->getData(Mage_SalesRule_Model_Quote_CartAmounts::DATA_KEY)['base_shipping_amount'])) {
+            return false;
+        }
+
+        // The captured amounts belong to this collection only, even for an unsaved address.
+        if ($rule->hasIsValidForAddress($address) && ($usesCartAmounts || !$address->isObjectNew())) {
             return $rule->getIsValidForAddress($address);
         }
 
@@ -276,6 +305,94 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
         return true;
     }
 
+    public function hasCartAmountRules(): bool
+    {
+        return $this->cartAmountRules !== [];
+    }
+
+    public function prepareCartAmountConditions(Mage_Sales_Model_Quote_Address $address): void
+    {
+        $results = [];
+        foreach ($this->cartAmountRules as $rule) {
+            if (!$address->isObjectNew() || $rule->getSimpleFreeShipping() || $rule->getStopRulesProcessing()) {
+                $conditions = $rule->getConditions();
+                if ($conditions instanceof Mage_SalesRule_Model_Rule_Condition_Combine) {
+                    $conditions->collectEarlyConditionResults($address, $results);
+                }
+            }
+        }
+        if ($results !== []) {
+            $address->setData(Mage_SalesRule_Model_Rule_Condition_Combine::EARLY_CONDITION_RESULTS, $results);
+        }
+    }
+
+    /**
+     * Keep the legacy checks at their original stage. Record only the matches that can
+     * grant or stop free shipping while the regular rates are still being calculated.
+     */
+    private function prepareFreeShippingRules(
+        Mage_Sales_Model_Quote_Address $address,
+        Mage_Sales_Model_Quote_Item_Abstract $item,
+    ): void {
+        $itemRules = [];
+        $offersFreeShipping = false;
+        foreach ($this->_getRules() as $rule) {
+            /** @var Mage_SalesRule_Model_Rule $rule */
+            $needsAmounts = isset($this->cartAmountRules[spl_object_id($rule)]);
+            if (!$needsAmounts && !$this->_canProcessRule($rule, $address)) {
+                continue;
+            }
+
+            if ((!$rule->getSimpleFreeShipping() && !$rule->getStopRulesProcessing())
+                || !$this->matchesFreeShippingActions($rule, $item)
+            ) {
+                continue;
+            }
+
+            $itemRules[] = $rule;
+            $offersFreeShipping = $offersFreeShipping || $rule->getSimpleFreeShipping();
+            if (!$needsAmounts && $rule->getStopRulesProcessing()) {
+                break;
+            }
+        }
+
+        if ($offersFreeShipping) {
+            $this->pendingFreeShippingRules[spl_object_id($item)] = $itemRules;
+        }
+    }
+
+    public function hasPendingFreeShipping(): bool
+    {
+        return $this->pendingFreeShippingRules !== [];
+    }
+
+    private function matchesFreeShippingActions(
+        Mage_SalesRule_Model_Rule $rule,
+        Mage_Sales_Model_Quote_Item_Abstract $item,
+    ): bool {
+        return $rule->getActions()->validate($item);
+    }
+
+    /**
+     * Recheck amount rules if the carrier removed the selected method. For an unsaved
+     * address the discount collector uses its current prices, as it does for existing rules.
+     */
+    public function finishFreeShipping(Mage_Sales_Model_Quote_Address $address, bool $methodChanged): void
+    {
+        $this->pendingFreeShippingRules = [];
+        $earlyResultsKey = Mage_SalesRule_Model_Rule_Condition_Combine::EARLY_CONDITION_RESULTS;
+        $useCurrentPrices = $address->isObjectNew() && $address->hasData($earlyResultsKey);
+        if ($useCurrentPrices) {
+            $address->unsetData($earlyResultsKey);
+        }
+
+        if ($methodChanged || $useCurrentPrices) {
+            foreach ($this->cartAmountRules as $rule) {
+                $rule->unsIsValidForAddress($address);
+            }
+        }
+    }
+
     /**
      * Quote item free shipping ability check
      * This process not affect information about applied rules, coupon code etc.
@@ -288,14 +405,22 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
     {
         $address = $this->_getAddress($item);
         $item->setFreeShipping(false);
+        $amounts = $address->getData(Mage_SalesRule_Model_Quote_CartAmounts::DATA_KEY);
+        if ($amounts !== null && !isset($amounts['base_shipping_amount'])) {
+            $this->prepareFreeShippingRules($address, $item);
+            return $this;
+        }
 
-        foreach ($this->_getRules() as $rule) {
+        $usePreparedRules = $amounts !== null && $this->hasPendingFreeShipping();
+        $rules = $usePreparedRules ? ($this->pendingFreeShippingRules[spl_object_id($item)] ?? []) : $this->_getRules();
+
+        foreach ($rules as $rule) {
             /** @var Mage_SalesRule_Model_Rule $rule */
-            if (!$this->_canProcessRule($rule, $address)) {
-                continue;
-            }
-
-            if (!$rule->getActions()->validate($item)) {
+            if ($usePreparedRules) {
+                if (isset($this->cartAmountRules[spl_object_id($rule)]) && !$this->_canProcessRule($rule, $address)) {
+                    continue;
+                }
+            } elseif (!$this->_canProcessRule($rule, $address) || !$this->matchesFreeShippingActions($rule, $item)) {
                 continue;
             }
 
@@ -627,6 +752,9 @@ class Mage_SalesRule_Model_Validator extends Mage_Core_Model_Abstract
 
         foreach ($this->_getRules() as $rule) {
             /** @var Mage_SalesRule_Model_Rule $rule */
+            if (isset($this->cartAmountRules[spl_object_id($rule)]) && !$this->_canProcessRule($rule, $address)) {
+                continue;
+            }
             $rulePercent = min(100, $rule->getDiscountAmount());
             switch ($rule->getSimpleAction()) {
                 case Mage_SalesRule_Model_Rule::TO_PERCENT_ACTION:

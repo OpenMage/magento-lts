@@ -142,6 +142,16 @@
                         <after>subtotal</after>
                         <before>tax_subtotal,shipping</before>
                     </freeshipping>
+                    <salesrule_subtotal>
+                        <class>salesrule/quote_cartAmounts</class>
+                        <after>tax_subtotal</after>
+                        <before>weee,tax_shipping,grand_total</before>
+                    </salesrule_subtotal>
+                    <salesrule_total>
+                        <class>salesrule/quote_cartAmounts</class>
+                        <after>weee,tax_shipping</after>
+                        <before>tax,discount,grand_total</before>
+                    </salesrule_total>
                     <discount>
                         <class>salesrule/quote_discount</class>
                         <after>subtotal,shipping</after>
