@@ -70,6 +70,12 @@ class Varien_File_Csv
         }
 
         $fh = fopen($file, 'r');
+
+        // skip the UTF-8 byte order mark, e.g. Excel writes one into "CSV UTF-8" files
+        if (is_resource($fh) && fread($fh, 3) !== "\xEF\xBB\xBF") {
+            rewind($fh);
+        }
+
         while ($rowData = fgetcsv($fh, $this->_lineLength, $this->_delimiter, $this->_enclosure, $this->_escape)) {
             $data[] = $rowData;
         }
