@@ -17,6 +17,8 @@ use Monolog\Level;
  */
 class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abstract
 {
+    protected ?string $storeTextTable = 'catalogrule/rule_store_text';
+
     /**
      * Store number of seconds in a day
      */
@@ -103,6 +105,10 @@ class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abst
     #[Override]
     protected function _afterSave(Mage_Core_Model_Abstract $object)
     {
+        if ($object->hasData('store_texts')) {
+            $this->saveStoreTexts((int) $object->getId(), $object->getData('store_texts'));
+        }
+
         if ($object->hasWebsiteIds()) {
             $websiteIds = $object->getWebsiteIds();
             if (!is_array($websiteIds)) {

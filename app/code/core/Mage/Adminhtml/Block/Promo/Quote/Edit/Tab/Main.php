@@ -231,6 +231,10 @@ class Mage_Adminhtml_Block_Promo_Quote_Edit_Tab_Main extends Mage_Adminhtml_Bloc
 
         $form->setValues($model->getData());
 
+        /** @var Mage_Rule_Block_Rule $ruleBlock */
+        $ruleBlock = $this->getLayout()->getBlockSingleton('rule/rule');
+        $ruleBlock->addStoreFields($form, $model);
+
         $autoGenerationCheckbox->setValue(1);
 
         if ($model->isReadonly()) {

@@ -49,6 +49,40 @@ abstract class Mage_Rule_Model_Resource_Rule_Collection_Abstract extends Mage_Co
     protected $_env;
 
     /**
+     * Include the requested view without replacing the global rule fields.
+     */
+    public function addStoreTexts(int $storeId): static
+    {
+        $joined = $this->getFlag('text_store_id');
+        if ($joined !== null) {
+            if ($joined !== $storeId) {
+                Mage::throwException(Mage::helper('rule')->__('Cannot load translations for different store views on the same collection.'));
+            }
+
+            return $this;
+        }
+
+        /** @var Mage_Rule_Model_Resource_Abstract $resource */
+        $resource = $this->getResource();
+        foreach (['rule_id', 'name', 'description'] as $field) {
+            $this->_map['fields'][$field] ??= 'main_table.' . $field;
+        }
+
+        $this->getSelect()->joinLeft(
+            ['rule_text' => $resource->getStoreTextTable()],
+            $this->getConnection()->quoteInto('main_table.rule_id = rule_text.rule_id AND rule_text.store_id = ?', $storeId),
+            [
+                'text_store_id' => new Zend_Db_Expr((string) $storeId),
+                'store_name' => 'name',
+                'store_description' => 'description',
+            ],
+        );
+        $this->setFlag('text_store_id', $storeId);
+
+        return $this;
+    }
+
+    /**
      * Add website ids to rules data
      *
      * @return $this
