@@ -60,7 +60,7 @@ final class RenameGetDataToGetDataByKeyRector extends AbstractRector
         if (count($args) !== 1
             || !$args[0] instanceof Arg
             || $args[0]->unpack
-            || ($args[0]->name !== null && $args[0]->name->toString() !== 'key')
+            || ($args[0]->name instanceof Identifier && $args[0]->name->toString() !== 'key')
         ) {
             return null;
         }
