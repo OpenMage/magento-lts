@@ -391,7 +391,7 @@ class Mage_Rule_Model_Condition_Combine extends Mage_Rule_Model_Condition_Abstra
         $true   = (bool) $this->getValue();
 
         foreach ($this->getConditions() as $cond) {
-            $validated = $cond->validate($object);
+            $validated = $this->validateChild($cond, $object);
             if ($all && $validated !== $true) {
                 return false;
             }
@@ -402,6 +402,11 @@ class Mage_Rule_Model_Condition_Combine extends Mage_Rule_Model_Condition_Abstra
         }
 
         return $all;
+    }
+
+    protected function validateChild(Mage_Rule_Model_Condition_Abstract $condition, Varien_Object $object): mixed
+    {
+        return $condition->validate($object);
     }
 
     /**

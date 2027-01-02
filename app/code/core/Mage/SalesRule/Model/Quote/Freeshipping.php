@@ -39,6 +39,7 @@ class Mage_SalesRule_Model_Quote_Freeshipping extends Mage_Sales_Model_Quote_Add
         $quote = $address->getQuote();
         $store = Mage::app()->getStore($quote->getStoreId());
 
+        $wasFree = $address->getFreeShipping();
         $address->setFreeShipping(0);
         $items = $this->_getAddressItems($address);
         if (!count($items)) {
@@ -46,8 +47,33 @@ class Mage_SalesRule_Model_Quote_Freeshipping extends Mage_Sales_Model_Quote_Add
         }
 
         $this->_calculator->init($store->getWebsiteId(), $quote->getCustomerGroupId(), $quote->getCouponCode());
+        if ($this->_calculator->hasCartAmountRules()) {
+            $address->setData(Mage_SalesRule_Model_Quote_CartAmounts::DATA_KEY, [
+                'shipping_method' => (string) $address->getShippingMethod(),
+            ]);
+            if ($wasFree) {
+                $address->setCollectShippingRates(true);
+            }
+            foreach ($items as $item) {
+                if ($item->getFreeShipping()) {
+                    $address->setCollectShippingRates(true);
+                }
+                $item->setFreeShipping(false);
+            }
+            $this->_calculator->prepareCartAmountConditions($address);
+        }
 
+        $this->applyFreeShipping($address, $items);
+        return $this;
+    }
+
+    /**
+     * @param Mage_Sales_Model_Quote_Item_Abstract[] $items
+     */
+    public function applyFreeShipping(Mage_Sales_Model_Quote_Address $address, array $items): bool
+    {
         $isAllFree = true;
+        $hasFreeItems = false;
         foreach ($items as $item) {
             if ($item->getNoDiscount()) {
                 $isAllFree = false;
@@ -62,10 +88,12 @@ class Mage_SalesRule_Model_Quote_Freeshipping extends Mage_Sales_Model_Quote_Add
 
                 $this->_calculator->processFreeShipping($item);
                 $isItemFree = (bool) $item->getFreeShipping();
+                $hasFreeItems = $hasFreeItems || $isItemFree;
                 $isAllFree = $isAllFree && $isItemFree;
                 if ($item->getHasChildren() && $item->isChildrenCalculated()) {
                     foreach ($item->getChildren() as $child) {
                         $this->_calculator->processFreeShipping($child);
+                        $hasFreeItems = $hasFreeItems || $child->getFreeShipping();
                         /**
                          * Parent free shipping we apply to all children
                          */
@@ -81,7 +109,7 @@ class Mage_SalesRule_Model_Quote_Freeshipping extends Mage_Sales_Model_Quote_Add
             $address->setFreeShipping(true);
         }
 
-        return $this;
+        return $hasFreeItems || $address->getFreeShipping();
     }
 
     /**

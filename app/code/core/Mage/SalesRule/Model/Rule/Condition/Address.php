@@ -16,6 +16,19 @@
  */
 class Mage_SalesRule_Model_Rule_Condition_Address extends Mage_Rule_Model_Condition_Abstract
 {
+    public const SUBTOTAL_INCL_TAX = 'base_subtotal_incl_tax';
+    public const CART_TOTAL_EXCL_TAX = 'base_cart_total_excl_tax';
+    public const CART_TOTAL_INCL_TAX = 'base_cart_total_incl_tax';
+
+    public function isCartAmount(): bool
+    {
+        return in_array($this->getAttribute(), [
+            self::SUBTOTAL_INCL_TAX,
+            self::CART_TOTAL_EXCL_TAX,
+            self::CART_TOTAL_INCL_TAX,
+        ], true);
+    }
+
     /**
      * @return $this|Mage_Rule_Model_Condition_Abstract
      */
@@ -24,6 +37,9 @@ class Mage_SalesRule_Model_Rule_Condition_Address extends Mage_Rule_Model_Condit
     {
         $attributes = [
             'base_subtotal' => Mage::helper('salesrule')->__('Subtotal'),
+            self::SUBTOTAL_INCL_TAX => Mage::helper('salesrule')->__('Subtotal (Incl. Tax)'),
+            self::CART_TOTAL_EXCL_TAX => Mage::helper('salesrule')->__('Cart Total (Excl. Tax)'),
+            self::CART_TOTAL_INCL_TAX => Mage::helper('salesrule')->__('Cart Total (Incl. Tax)'),
             'total_qty' => Mage::helper('salesrule')->__('Total Items Quantity'),
             'weight' => Mage::helper('salesrule')->__('Total Weight'),
             'payment_method' => Mage::helper('salesrule')->__('Payment Method'),
@@ -59,7 +75,7 @@ class Mage_SalesRule_Model_Rule_Condition_Address extends Mage_Rule_Model_Condit
         return match ($this->getAttribute()) {
             'base_subtotal', 'weight', 'total_qty' => 'numeric',
             'shipping_method', 'payment_method', 'country_id', 'region_id' => 'select',
-            default => 'string',
+            default => $this->isCartAmount() ? 'numeric' : 'string',
         };
     }
 
@@ -125,6 +141,33 @@ class Mage_SalesRule_Model_Rule_Condition_Address extends Mage_Rule_Model_Condit
             return $this->validateAttribute($object->getQuote()->getPayment()->getMethod());
         }
 
+        if ($this->isCartAmount()) {
+            return $this->validateCartAmount($address);
+        }
+
         return parent::validate($address);
+    }
+
+    private function validateCartAmount(Mage_Sales_Model_Quote_Address $address): bool
+    {
+        // A direct validation outside totals collection can use the address's own amounts.
+        $amounts = $address->getData(Mage_SalesRule_Model_Quote_CartAmounts::DATA_KEY) ?? $address->getData();
+        $attribute = $this->getAttribute();
+        $includeTax = $attribute !== self::CART_TOTAL_EXCL_TAX;
+        $amount = $amounts[$includeTax ? 'base_subtotal_incl_tax' : 'base_subtotal'] ?? null;
+        $threshold = $this->getValueParsed();
+        if (is_string($threshold)) {
+            $threshold = str_replace(',', '.', $threshold);
+        }
+        if ($amount === null || !is_numeric($threshold) || !is_finite((float) $threshold)) {
+            return false;
+        }
+
+        if ($attribute !== self::SUBTOTAL_INCL_TAX) {
+            $amount += $amounts[$includeTax ? 'base_shipping_incl_tax' : 'base_shipping_amount'] ?? 0;
+        }
+
+        $this->setValueParsed((float) $threshold);
+        return $this->validateAttribute($address->getQuote()->getStore()->roundPrice($amount));
     }
 }
