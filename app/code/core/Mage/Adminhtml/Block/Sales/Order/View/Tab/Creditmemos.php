@@ -130,7 +130,7 @@ class Mage_Adminhtml_Block_Sales_Order_View_Tab_Creditmemos extends Mage_Adminht
      * @inheritDoc
      */
     #[Override]
-    public function getGridUrl()
+    public function getAbsoluteGridUrl($params = [])
     {
         return $this->getUrl('*/*/creditmemos', ['_current' => true]);
     }

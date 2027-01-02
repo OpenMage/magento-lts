@@ -321,7 +321,7 @@ class Mage_Adminhtml_Block_Catalog_Product_Edit_Tab_Super_Config_Grid extends Ma
      * @inheritDoc
      */
     #[Override]
-    public function getGridUrl()
+    public function getAbsoluteGridUrl($params = [])
     {
         return $this->getUrl('*/*/superConfig', ['_current' => true]);
     }

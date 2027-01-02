@@ -504,15 +504,15 @@ class Varien_Io_File extends Varien_Io_Abstract
         }
 
         if (!is_null($dest)) {
-            chdir($this->_cwd);
+            chdir((string) $this->_cwd);
             $result = @copy($filename, $dest);
-            chdir($this->_iwd);
+            chdir((string) $this->_iwd);
             return $result;
         }
 
-        chdir($this->_cwd);
+        chdir((string) $this->_cwd);
         $result = @file_get_contents($filename);
-        chdir($this->_iwd);
+        chdir((string) $this->_iwd);
 
         return $result;
     }

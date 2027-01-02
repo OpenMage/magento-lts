@@ -26,6 +26,9 @@ class Mage_Admin_Model_Resource_Variable extends Mage_Core_Model_Resource_Db_Abs
         $this->_init('admin/permission_variable', 'variable_id');
     }
 
+    /**
+     * @return void
+     */
     protected function _generateCache()
     {
         /** @var Mage_Admin_Model_Resource_Variable_Collection $collection */
@@ -79,6 +82,7 @@ class Mage_Admin_Model_Resource_Variable extends Mage_Core_Model_Resource_Db_Abs
 
     /**
      * Get allowed types
+     * @return mixed
      */
     public function getAllowedPaths()
     {

@@ -204,9 +204,9 @@
             "split-phpstan-baseline .phpstan.dist.baselines/_loader.php --no-error-count",
             "git add .phpstan.dist.baselines/*"
         ],
-        "phpunit:test": "XDEBUG_MODE=off php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,OpenMage,Varien --no-coverage",
-        "phpunit:coverage": "XDEBUG_MODE=coverage php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,OpenMage,Varien --testdox",
-        "phpunit:coverage-local": "XDEBUG_MODE=coverage php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,OpenMage,Varien --coverage-html build/phpunit/coverage",
+        "phpunit:test": "XDEBUG_MODE=off MAGE_IS_DEVELOPER_MODE=0 php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,OpenMage,Varien --no-coverage",
+        "phpunit:coverage": "XDEBUG_MODE=coverage MAGE_IS_DEVELOPER_MODE=0 php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,OpenMage,Varien --testdox",
+        "phpunit:coverage-local": "XDEBUG_MODE=coverage MAGE_IS_DEVELOPER_MODE=0 php vendor/bin/phpunit --configuration .phpunit.dist.xml --testsuite Base,Error,Mage,OpenMage,Varien --coverage-html build/phpunit/coverage",
         "rector:test": "vendor/bin/rector process --config .rector.php --dry-run",
         "rector:test:debug": "vendor/bin/rector process --config .rector.php --dry-run --debug",
         "rector:fix": "vendor/bin/rector process --config .rector.php",

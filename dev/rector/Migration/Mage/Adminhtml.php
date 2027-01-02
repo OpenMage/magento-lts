@@ -14,9 +14,11 @@ namespace OpenMage\Rector\Migration\Mage;
 use Mage_Adminhtml_Block_Catalog_Product_Attribute_Set_Main;
 use Mage_Adminhtml_Block_Page_Footer;
 use Mage_Adminhtml_Block_Sales_Order_Create_Form_Account;
+use Mage_Adminhtml_Block_Store_Switcher;
 use Mage_Adminhtml_Block_Template;
 use Mage_Adminhtml_Block_Widget_Container;
 use Mage_Adminhtml_Block_Widget_Form;
+use Mage_Adminhtml_Block_Widget_Form_Container;
 use Mage_Adminhtml_Block_Widget_Grid;
 use Mage_Adminhtml_Controller_Action;
 use OpenMage\Rector\ValueObject\ClassConstant;
@@ -49,8 +51,14 @@ final class Adminhtml
             new MethodCallRename(Mage_Adminhtml_Block_Page_Footer::class, 'setConnectWithMagentoUrl', 'setOpenMageProjectUrl'),
             new MethodCallRename(Mage_Adminhtml_Block_Page_Footer::class, 'getConnectWithMagentoUrl', 'getOpenMageProjectUrl'),
             new MethodCallRename(Mage_Adminhtml_Block_Sales_Order_Create_Form_Account::class, 'getCustomerData', 'getFormValues'),
+            new MethodCallRename(Mage_Adminhtml_Block_Store_Switcher::class, 'getWebsiteCollection', 'getWebsites'),
+            new MethodCallRename(Mage_Adminhtml_Block_Store_Switcher::class, 'getGroupCollection', 'getStoreGroups'),
+            new MethodCallRename(Mage_Adminhtml_Block_Store_Switcher::class, 'getStoreCollection', 'getStores'),
             new MethodCallRename(Mage_Adminhtml_Block_Template::class, 'isOutputEnabled', 'isModuleOutputEnabled'),
             new MethodCallRename(Mage_Adminhtml_Block_Widget_Form::class, 'getFormObject', 'getForm'),
+            new MethodCallRename(Mage_Adminhtml_Block_Widget_Form_Container::class, 'getSaveUrl', 'getFormActionUrl'),
+            new MethodCallRename(Mage_Adminhtml_Block_Widget_Grid::class, 'getGridUrl', 'getAbsoluteGridUrl'),
+            new MethodCallRename(Mage_Adminhtml_Block_Widget_Grid::class, 'getRowId', 'getRowUrl'),
             new MethodCallRename(Mage_Adminhtml_Controller_Action::class, '_sendUploadResponse', '_prepareDownloadResponse'),
         ];
     }

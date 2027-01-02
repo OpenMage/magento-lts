@@ -56,9 +56,7 @@ class Mage_Adminhtml_Model_Url extends Mage_Core_Model_Url
     /**
      * Custom logic to retrieve Urls
      *
-     * @param  string $routePath
-     * @param  array  $routeParams
-     * @return string
+     * @inheritDoc
      */
     #[Override]
     public function getUrl($routePath = null, $routeParams = null)

@@ -64,6 +64,23 @@
  * @method $this  setSecure(bool $value)
  * @method $this  setSecureIsForced(bool $value)
  * @method $this  setType(string $value)
+ *
+ * @phpstan-type UrlParams array{}|array{
+ *      _store?: string,
+ *      _type?: string,
+ *      _secure?: bool,
+ *      _forced_secure?: string,
+ *      _use_rewrite?: string,
+ *      _nosid?: bool,
+ *      _absolute?: string,
+ *      _current?: bool,
+ *      _direct?: string,
+ *      _fragment?: string,
+ *      _escape?: bool,
+ *      _query?: false|array<string, string>|string,
+ *      _store_to_ur?: bool,
+ *      ...
+ *  }
  */
 class Mage_Core_Model_Url extends Varien_Object
 {
@@ -1025,8 +1042,8 @@ class Mage_Core_Model_Url extends Varien_Object
     /**
      * Build url by requested path and parameters
      *
-     * @param  null|string $routePath
-     * @param  null|array  $routeParams
+     * @param  null|string    $routePath
+     * @param  null|UrlParams $routeParams
      * @return string
      */
     public function getUrl($routePath = null, $routeParams = null)
@@ -1191,8 +1208,8 @@ class Mage_Core_Model_Url extends Varien_Object
     /**
      * Build url by direct url and parameters
      *
-     * @param  string $url
-     * @param  array  $params
+     * @param  string    $url
+     * @param  UrlParams $params
      * @return string
      */
     public function getDirectUrl($url, $params = [])

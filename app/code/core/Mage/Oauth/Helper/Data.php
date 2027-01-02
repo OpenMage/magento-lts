@@ -327,7 +327,7 @@ class Mage_Oauth_Helper_Data extends Mage_Core_Helper_Abstract
     protected function _getIsSimple()
     {
         $simple = false;
-        if (stristr($this->_getRequest()->getActionName(), 'simple')
+        if (stristr((string) $this->_getRequest()->getActionName(), 'simple')
             || !is_null($this->_getRequest()->getParam('simple'))
         ) {
             return true;

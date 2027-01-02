@@ -91,6 +91,7 @@ final class GuestTest extends OpenMageTest
             'oar_order_id'         => '100000001',
             'oar_type'             => 'zip',
             'oar_billing_lastname' => '',
+            'oar_email'            => 'guest@example.com',
             'oar_zip'              => '12345',
         ]);
 
