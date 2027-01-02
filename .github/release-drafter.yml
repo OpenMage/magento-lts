@@ -39,6 +39,7 @@ categories:
     when:
       labels:
         - 'allcontributors-bot'
+        - 'invalid'
   - type: 'version-resolver'
     semver-increment: 'major'
     when:
