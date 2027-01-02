@@ -166,8 +166,11 @@ class Mage_Downloadable_DownloadController extends Mage_Core_Controller_Front_Ac
         }
 
         if (!Mage::helper('downloadable')->getIsShareable($linkPurchasedItem)) {
-            $customerId = $this->_getCustomerSession()->getCustomerId();
-            if (!$customerId) {
+            // A persistent shopping cart sets a customer ID without a login, so it must not unlock the customer's links
+            $customerId = $this->_getCustomerSession()->isLoggedIn()
+                ? (int) $this->_getCustomerSession()->getCustomer()->getId()
+                : 0;
+            if ($customerId === 0) {
                 $product = Mage::getModel('catalog/product')->load($linkPurchasedItem->getProductId());
                 if ($product->getId()) {
                     $notice = Mage::helper('downloadable')->__('Please log in to download your product or purchase <a href="%s">%s</a>.', $product->getProductUrl(), $product->getName());

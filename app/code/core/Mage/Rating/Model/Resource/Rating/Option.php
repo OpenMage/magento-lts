@@ -103,9 +103,12 @@ class Mage_Rating_Model_Resource_Rating_Option extends Mage_Core_Model_Resource_
         ];
 
         if (!$option->getDoUpdate()) {
+            /** @var Mage_Customer_Model_Session $customerSession */
+            $customerSession = Mage::getSingleton('customer/session');
             $data['remote_ip']       = Mage::helper('core/http')->getRemoteAddr();
             $data['remote_ip_long']  = Mage::helper('core/http')->getRemoteAddr(true);
-            $data['customer_id']     = $option->getCustomerId() ?? Mage::getSingleton('customer/session')->getCustomerId();
+            // Not the customer ID a persistent shopping cart sets without a login
+            $data['customer_id']     = $option->getCustomerId() ?? $customerSession->getLoggedInCustomerId();
             $data['entity_pk_value'] = $option->getEntityPkValue();
             $data['rating_id']       = $option->getRatingId();
         }

@@ -91,6 +91,7 @@ class Mage_ConfigurableSwatches_Helper_Productlist extends Mage_Core_Helper_Abst
      */
     public function getSwatchAttribute()
     {
+        /** @phpstan-ignore assign.propertyType */
         $this->_swatchAttribute ??= Mage::getSingleton('eav/config')
             ->getAttribute('catalog_product', $this->getSwatchAttributeId());
 

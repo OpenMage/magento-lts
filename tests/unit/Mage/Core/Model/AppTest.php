@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
 use Mage_Core_Exception;
@@ -30,47 +32,38 @@ final class AppTest extends OpenMageTest
         self::$subject = Mage::app();
     }
 
-    /**
-     * @dataProvider provideGetStoreConfigData
-     * @dataProvider provideGetStoreData
-     * @group Model
-     */
+    #[DataProvider('provideGetStoreConfigData')]
+    #[DataProvider('provideGetStoreData')]
+    #[Group('Model')]
     public function testGetStore(null|bool|int|Mage_Core_Model_Store|string $id): void
     {
         try {
             self::assertInstanceOf(Mage_Core_Model_Store::class, self::$subject->getStore($id));
         } catch (Mage_Core_Model_Store_Exception $mageCoreModelStoreException) {
-            self::assertNotEmpty($mageCoreModelStoreException->getMessage());
             self::assertSame('Invalid store code requested.', $mageCoreModelStoreException->getMessage());
         }
     }
 
-    /**
-     * @dataProvider provideGetStoreConfigData
-     * @dataProvider provideGetWebsiteData
-     * @group Model
-     */
+    #[DataProvider('provideGetStoreConfigData')]
+    #[DataProvider('provideGetWebsiteData')]
+    #[Group('Model')]
     public function testGetWebsite(null|bool|int|Mage_Core_Model_Website|string $id): void
     {
         try {
             self::assertInstanceOf(Mage_Core_Model_Website::class, self::$subject->getWebsite($id));
         } catch (Mage_Core_Exception $mageCoreException) {
-            self::assertNotEmpty($mageCoreException->getMessage());
             self::assertSame('Invalid website id requested.', $mageCoreException->getMessage());
         }
     }
 
-    /**
-     * @dataProvider provideGetStoreConfigData
-     * @dataProvider provideGetGroupData
-     * @group Model
-     */
+    #[DataProvider('provideGetStoreConfigData')]
+    #[DataProvider('provideGetGroupData')]
+    #[Group('Model')]
     public function testGetGroup(null|bool|int|Mage_Core_Model_Store_Group|string $id): void
     {
         try {
             self::assertInstanceOf(Mage_Core_Model_Store_Group::class, self::$subject->getGroup($id));
         } catch (Mage_Core_Exception $mageCoreException) {
-            self::assertNotEmpty($mageCoreException->getMessage());
             self::assertSame('Invalid store group id requested.', $mageCoreException->getMessage());
         }
     }

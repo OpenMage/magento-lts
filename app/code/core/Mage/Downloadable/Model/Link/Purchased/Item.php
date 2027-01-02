@@ -68,7 +68,7 @@ class Mage_Downloadable_Model_Link_Purchased_Item extends Mage_Core_Model_Abstra
     }
 
     /**
-     * Check order item id
+     * Check order item id and assign a link hash when the item has none
      *
      * @return $this
      */
@@ -81,6 +81,24 @@ class Mage_Downloadable_Model_Link_Purchased_Item extends Mage_Core_Model_Abstra
             );
         }
 
+        // Only a new item gets a hash, and only when it has none. An existing item keeps the hash it has, so download
+        // links already sent keep working, even when it is saved without its link_hash loaded.
+        if ($this->isObjectNew() && (string) $this->getLinkHash() === '') {
+            $this->setLinkHash($this->generateLinkHash());
+        }
+
         return parent::_beforeSave();
+    }
+
+    /**
+     * Generate a new link hash
+     *
+     * The link hash is the only secret in the download URL of a shareable link, so it is
+     * random (256 bits from a CSPRNG, as 64 lowercase hexadecimal characters) and derived from nothing an
+     * attacker could know or guess.
+     */
+    public function generateLinkHash(): string
+    {
+        return bin2hex(random_bytes(32));
     }
 }

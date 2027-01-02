@@ -11,11 +11,14 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use Exception;
 use Override;
 use Mage;
 use Mage_Core_Helper_Array;
 use Mage_Core_Helper_String as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
+use Unserialize_Parser;
 
 final class StringTest extends OpenMageTest
 {
@@ -32,9 +35,7 @@ final class StringTest extends OpenMageTest
         self::$subject = Mage::helper('core/string');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testTruncate(): void
     {
         self::assertSame('', self::$subject->truncate(null));
@@ -49,18 +50,14 @@ final class StringTest extends OpenMageTest
         self::assertSame('12...', $resultString);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testSubstr(): void
     {
         $resultString = self::$subject->substr(self::TEST_STRING, 2, 2);
         self::assertSame('34', $resultString);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testSplitInjection(): void
     {
         $resultString = self::$subject->splitInjection(self::TEST_STRING, 1, '-', ' ');
@@ -68,17 +65,13 @@ final class StringTest extends OpenMageTest
         self::assertIsString($resultString);
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testStrlen(): void
     {
         self::assertSame(10, self::$subject->strlen(self::TEST_STRING));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testStrSplit(): void
     {
         self::assertIsArray(self::$subject->str_split(''));
@@ -87,9 +80,7 @@ final class StringTest extends OpenMageTest
         self::assertIsArray(self::$subject->str_split(self::TEST_STRING, 3, true, true));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testSplitWords(): void
     {
         self::assertIsArray(self::$subject->splitWords(null));
@@ -99,36 +90,63 @@ final class StringTest extends OpenMageTest
         self::assertIsArray(self::$subject->splitWords(self::TEST_STRING, true, 1));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testParseQueryStr(): void
     {
         self::assertIsArray(self::$subject->parseQueryStr(self::TEST_STRING));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetArrayHelper(): void
     {
         self::assertInstanceOf(Mage_Core_Helper_Array::class, self::$subject->getArrayHelper());
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testUnserialize(): void
     {
         self::assertNull(self::$subject->unserialize(null));
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testValidateSerializedObject(): void
     {
         self::assertIsBool(self::$subject->validateSerializedObject(self::TEST_STRING));
         self::assertIsBool(self::$subject->validateSerializedObject(self::TEST_STRING_JSON));
+    }
+
+    #[Group('Helper')]
+    public function testUnserializeNestingDepth(): void
+    {
+        $allowed = $this->nestedArrays(64);
+        self::assertSame(unserialize($allowed), self::$subject->unserialize($allowed));
+        self::assertSame(unserialize($allowed), (new Unserialize_Parser())->unserialize($allowed));
+        self::assertTrue(self::$subject->validateSerializedObject($allowed));
+
+        $tooDeep = $this->nestedArrays(65);
+        self::assertFalse(self::$subject->validateSerializedObject($tooDeep));
+
+        $this->expectException(Exception::class);
+        (new Unserialize_Parser())->unserialize($tooDeep);
+    }
+
+    #[Group('Helper')]
+    public function testUnserializeNestingDepthThrows(): void
+    {
+        $this->expectException(Exception::class);
+        self::$subject->unserialize($this->nestedArrays(65));
+    }
+
+    /**
+     * Serialize $depth arrays nested in each other, the innermost holding a string
+     */
+    private function nestedArrays(int $depth): string
+    {
+        $value = 'leaf';
+        for ($level = 0; $level < $depth; $level++) {
+            $value = ['key' => $value, 'n' => $level];
+        }
+
+        return serialize($value);
     }
 }

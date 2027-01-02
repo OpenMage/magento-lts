@@ -100,6 +100,8 @@ class Mage_Catalog_Helper_Product_Compare extends Mage_Core_Helper_Url
     /**
      * Retrieve compare list url
      *
+     * It carries the session form key, which the compare controller requires to add the listed products.
+     *
      * @return string
      */
     public function getListUrl()
@@ -112,6 +114,7 @@ class Mage_Catalog_Helper_Product_Compare extends Mage_Core_Helper_Url
         $params = [
             'items' => implode(',', $itemIds),
             Mage_Core_Controller_Front_Action::PARAM_NAME_URL_ENCODED => $this->getEncodedUrl(),
+            Mage_Core_Model_Url::FORM_KEY => $this->_coreSession->getFormKey(),
         ];
 
         return $this->_getUrl('catalog/product_compare', $params);
@@ -164,6 +167,8 @@ class Mage_Catalog_Helper_Product_Compare extends Mage_Core_Helper_Url
     /**
      * Retrieve remove item from compare list url
      *
+     * It carries the session form key, which the compare controller requires.
+     *
      * @param  Mage_Catalog_Model_Product $item
      * @return string
      */
@@ -172,6 +177,7 @@ class Mage_Catalog_Helper_Product_Compare extends Mage_Core_Helper_Url
         $params = [
             'product' => $item->getId(),
             Mage_Core_Controller_Front_Action::PARAM_NAME_URL_ENCODED => $this->getEncodedUrl(),
+            Mage_Core_Model_Url::FORM_KEY => $this->_coreSession->getFormKey(),
         ];
         return $this->_getUrl('catalog/product_compare/remove', $params);
     }
@@ -179,12 +185,15 @@ class Mage_Catalog_Helper_Product_Compare extends Mage_Core_Helper_Url
     /**
      * Retrieve clear compare list url
      *
+     * It carries the session form key, which the compare controller requires.
+     *
      * @return string
      */
     public function getClearListUrl()
     {
         $params = [
             Mage_Core_Controller_Front_Action::PARAM_NAME_URL_ENCODED => $this->getEncodedUrl(),
+            Mage_Core_Model_Url::FORM_KEY => $this->_coreSession->getFormKey(),
         ];
         return $this->_getUrl('catalog/product_compare/clear', $params);
     }

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Page\Block;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage_Page_Block_Switch as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -26,73 +27,49 @@ final class SwitchTest extends OpenMageTest
         self::$subject = new Subject();
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetCurrentWebsiteId(): void
     {
         self::assertIsInt(self::$subject->getCurrentWebsiteId());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetCurrentGroupId(): void
     {
         self::assertIsInt(self::$subject->getCurrentGroupId());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetCurrentStoreId(): void
     {
         self::assertIsInt(self::$subject->getCurrentStoreId());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetCurrentStoreCode(): void
     {
         self::assertIsString(self::$subject->getCurrentStoreCode());
     }
 
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testGetRawGroups(): void
     {
         self::assertIsArray(self::$subject->getRawGroups());
     }
 
-    /**
-     * @group Block
-     */
     //    public function testGetRawStores(): void
     //    {
     //        $this->assertIsArray(self::$subject->getRawStores());
     //    }
-
-    /**
-     * @group Block
-     */
     //    public function testGetGroups(): void
     //    {
     //        $this->assertIsArray(self::$subject->getGroups());
     //    }
-
-    /**
-     * @group Block
-     */
     //    public function testGetStores(): void
     //    {
     //        $this->assertIsArray(self::$subject->getStores());
     //    }
-
-    /**
-     * @group Block
-     */
+    #[Group('Block')]
     public function testIsStoreInUrl(): void
     {
         self::assertIsBool(self::$subject->isStoreInUrl());

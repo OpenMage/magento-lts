@@ -52,7 +52,7 @@ class Mage_Sales_Model_Order_Invoice_Api extends Mage_Sales_Model_Api_Resource
                 $invoiceCollection->addFieldToFilter($field, $value);
             }
         } catch (Mage_Core_Exception $mageCoreException) {
-            $this->_fault('filters_invalid', $mageCoreException->getMessage());
+            $this->_fault('invalid_filter', $mageCoreException->getMessage());
         }
 
         foreach ($invoiceCollection as $invoice) {

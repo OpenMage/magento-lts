@@ -18,6 +18,12 @@ class Mage_Dataflow_Model_Convert_Adapter_Http_Curl extends Mage_Dataflow_Model_
 
     public const XML_PATH_ALLOW_PRIVATE_NETWORK = 'system/dataflow_url_fetch/allow_private_network';
 
+    /**
+     * Address that _restrictDestination() checked and that curl must connect to, or null when
+     * a configured URL prefix exempts the URI from the address check
+     */
+    protected ?string $_checkedAddress = null;
+
     public function load()
     {
         // we expect <var name="uri">http://...</var>
@@ -25,7 +31,7 @@ class Mage_Dataflow_Model_Convert_Adapter_Http_Curl extends Mage_Dataflow_Model_
         $this->_validateUri($uri);
 
         // use Varien curl adapter
-        $http = new Varien_Http_Adapter_Curl();
+        $http = $this->getHttpAdapter();
         $this->_restrictProtocols($http);
         $url = $this->_restrictDestination($http, (string) $uri);
 
@@ -34,11 +40,25 @@ class Mage_Dataflow_Model_Convert_Adapter_Http_Curl extends Mage_Dataflow_Model_
 
         // read the remote file
         $data = $http->read();
+        $connectedAddress = (string) $http->getInfo(CURLINFO_PRIMARY_IP);
+        $error = $http->getError();
 
         $http->close();
 
+        // a transfer that failed before connecting has no address to compare
+        if ($connectedAddress !== '' || is_string($data)) {
+            $this->verifyConnectedAddress($connectedAddress);
+        }
+
+        if (!is_string($data)) {
+            throw $this->addException(
+                Mage::helper('dataflow')->__("The 'uri' parameter could not be fetched: %s", $error),
+                Mage_Dataflow_Model_Convert_Exception::FATAL,
+            );
+        }
+
         $data = preg_split('/^\r?$/m', $data, 2);
-        $data = trim($data[1]);
+        $data = trim($data[1] ?? '');
 
         // save contents into container
         $this->setData($data);
@@ -168,16 +188,24 @@ class Mage_Dataflow_Model_Convert_Adapter_Http_Curl extends Mage_Dataflow_Model_
      * unique local IPv6) unless system/dataflow_url_fetch/allow_private_network is off, and
      * loopback, link-local, cloud instance metadata and other special-purpose addresses never.
      * curl is then pinned to the checked address with CURLOPT_RESOLVE, so that a second DNS
-     * answer cannot swap the destination (DNS rebinding), and redirects are not followed.
+     * answer cannot swap the destination (DNS rebinding), connects directly instead of through a
+     * proxy, and redirects are not followed. The address curl connected to is compared with the
+     * checked one before the request is sent (PHP 8.4 and later) and again before the response
+     * is used (verifyConnectedAddress()). A URL under an allowed prefix skips all of this except
+     * the redirect and host rules, so it may be fetched through a proxy.
      *
-     * The request URL is rebuilt from the parsed components so that curl connects to the same
-     * host that was checked here.
+     * The host must be an IP address or a plain ASCII host name, because curl converts other
+     * forms (internationalized, percent-encoded or numeric names) before it looks up the pin, so
+     * a pin under the original name would never be used. The request URL is rebuilt from the
+     * parsed components so that curl connects to the same host that was checked here.
      *
      * @return string                                the URL to request
      * @throws Mage_Dataflow_Model_Convert_Exception
      */
     protected function _restrictDestination(Varien_Http_Adapter_Curl $http, string $uri): string
     {
+        $this->_checkedAddress = null;
+
         $parts = parse_url($uri);
         if (!is_array($parts) || !isset($parts['scheme'], $parts['host']) || $parts['host'] === '') {
             throw $this->addException(
@@ -186,8 +214,16 @@ class Mage_Dataflow_Model_Convert_Adapter_Http_Curl extends Mage_Dataflow_Model_
             );
         }
 
+        $network = $this->_getNetworkHelper();
+        $host = $network->normalizeHostName($parts['host']);
+        if ($host === null) {
+            throw $this->addException(
+                Mage::helper('dataflow')->__("The 'uri' parameter host must be an IP address or an ASCII host name. Enter internationalized domain names in their punycode (xn--) form."),
+                Mage_Dataflow_Model_Convert_Exception::FATAL,
+            );
+        }
+
         $scheme = strtolower($parts['scheme']);
-        $host = strtolower($parts['host']);
         $port = $parts['port'] ?? ($scheme === 'https' ? 443 : 80);
 
         $url = $scheme . '://';
@@ -207,6 +243,10 @@ class Mage_Dataflow_Model_Convert_Adapter_Http_Curl extends Mage_Dataflow_Model_
             return $url;
         }
 
+        // A proxy resolves the host itself, so the checked address would not be the one the request reaches.
+        // The empty string makes curl ignore the proxy environment variables (http_proxy, ALL_PROXY, ...) too.
+        $http->addOption(CURLOPT_PROXY, '');
+
         $addresses = $this->_resolveHost($host);
         if ($addresses === []) {
             throw $this->addException(
@@ -215,7 +255,6 @@ class Mage_Dataflow_Model_Convert_Adapter_Http_Curl extends Mage_Dataflow_Model_
             );
         }
 
-        $network = $this->_getNetworkHelper();
         $allowPrivateNetwork = Mage::getStoreConfigFlag(self::XML_PATH_ALLOW_PRIVATE_NETWORK);
         foreach ($addresses as $address) {
             $class = $network->getAddressClass($address);
@@ -232,15 +271,60 @@ class Mage_Dataflow_Model_Convert_Adapter_Http_Curl extends Mage_Dataflow_Model_
             }
         }
 
+        $address = reset($addresses);
+        $this->_checkedAddress = $address;
+
         $hostName = trim($host, '[]');
         if (filter_var($hostName, FILTER_VALIDATE_IP) === false) {
-            $address = reset($addresses);
             $http->addOption(CURLOPT_RESOLVE, [
                 sprintf('%s:%d:%s', $hostName, $port, str_contains($address, ':') ? '[' . $address . ']' : $address),
             ]);
         }
 
+        if (defined('CURLOPT_PREREQFUNCTION') && defined('CURL_PREREQFUNC_OK') && defined('CURL_PREREQFUNC_ABORT')) {
+            $proceed = CURL_PREREQFUNC_OK;
+            $abort = CURL_PREREQFUNC_ABORT;
+            $http->addOption(
+                CURLOPT_PREREQFUNCTION,
+                static fn($handle, string $connectedAddress): int => $network->isSameAddress($connectedAddress, $address)
+                    ? $proceed
+                    : $abort,
+            );
+        }
+
         return $url;
+    }
+
+    /**
+     * Refuse the response unless curl connected to the address _restrictDestination() checked
+     *
+     * The pin is only used when curl resolves the exact name it was set for, and a proxy would
+     * connect on the store's behalf. Comparing the address curl actually connected to makes
+     * any such difference fail instead of returning what another host sent.
+     *
+     * @throws Mage_Dataflow_Model_Convert_Exception
+     */
+    protected function verifyConnectedAddress(string $connectedAddress): void
+    {
+        if ($this->_checkedAddress === null
+            || $this->_getNetworkHelper()->isSameAddress($connectedAddress, $this->_checkedAddress)
+        ) {
+            return;
+        }
+
+        throw $this->addException(
+            Mage::helper('dataflow')->__(
+                "The 'uri' parameter host was reached at %s instead of the checked address %s, so the response was discarded. If the store connects through a proxy, list the URL under Allowed URL Prefixes.",
+                $connectedAddress,
+                $this->_checkedAddress,
+            ),
+            Mage_Dataflow_Model_Convert_Exception::FATAL,
+        );
+    }
+
+    protected function getHttpAdapter(): Varien_Http_Adapter_Curl
+    {
+        return new Varien_Http_Adapter_Curl();
     }
 
     /**

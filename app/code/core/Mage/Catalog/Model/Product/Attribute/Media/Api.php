@@ -78,9 +78,13 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
     {
         $product = $this->_initProduct($productId, $store, $identifierType);
 
-        $gallery = $this->_getGalleryAttribute($product);
+        /**
+         * @var Mage_Catalog_Model_Product_Attribute_Backend_Media $backend
+         */
+        $backend = $this->_getGalleryAttribute($product)->getBackend();
 
-        if (!$image = $gallery->getBackend()->getImage($product, $file)) {
+        $image = $backend->getImage($product, $file);
+        if (!is_array($image)) {
             $this->_fault('not_exists');
         }
 
@@ -106,6 +110,10 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
         $product = $this->_initProduct($productId, $store, $identifierType);
 
         $gallery = $this->_getGalleryAttribute($product);
+        /**
+         * @var Mage_Catalog_Model_Product_Attribute_Backend_Media $backend
+         */
+        $backend = $gallery->getBackend();
 
         if (!isset($data['file']) || !isset($data['file']['mime']) || !isset($data['file']['content'])) {
             $this->_fault('data_invalid', Mage::helper('catalog')->__('The image is not specified.'));
@@ -136,7 +144,7 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
             $ioAdapter->checkAndCreateFolder($tmpDirectory);
             $ioAdapter->open(['path' => $tmpDirectory]);
             // Write image file
-            $ioAdapter->write($fileName, $fileContent, 0666);
+            $ioAdapter->writeContent($fileName, $fileContent, 0666);
             unset($fileContent);
 
             // try to create Image object - it fails with Exception if image is not supported
@@ -152,7 +160,7 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
             }
 
             // Adding image to gallery
-            $file = $gallery->getBackend()->addImage(
+            $file = $backend->addImage(
                 $product,
                 $tmpDirectory . DS . $fileName,
                 null,
@@ -162,10 +170,10 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
             // Remove temporary directory
             $ioAdapter->rmdir($tmpDirectory, true);
 
-            $gallery->getBackend()->updateImage($product, $file, $data);
+            $backend->updateImage($product, $file, $data);
 
             if (isset($data['types'])) {
-                $gallery->getBackend()->setMediaAttribute($product, $data['types'], $file);
+                $backend->setMediaAttribute($product, $data['types'], $file);
             }
 
             $product->save();
@@ -175,7 +183,7 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
             $this->_fault('not_created', Mage::helper('catalog')->__('Cannot create image.'));
         }
 
-        return $gallery->getBackend()->getRenamedImage($file);
+        return $backend->getRenamedImage($file);
     }
 
     /**
@@ -197,9 +205,12 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
 
         $product = $this->_initProduct($productId, $store, $identifierType);
 
-        $gallery = $this->_getGalleryAttribute($product);
+        /**
+         * @var Mage_Catalog_Model_Product_Attribute_Backend_Media $backend
+         */
+        $backend = $this->_getGalleryAttribute($product)->getBackend();
 
-        if (!$gallery->getBackend()->getImage($product, $file)) {
+        if (!is_array($backend->getImage($product, $file))) {
             $this->_fault('not_exists');
         }
 
@@ -215,17 +226,16 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
 
             unset($data['file']['content']);
 
-            $ioAdapter = new Varien_Io_File();
             try {
-                $fileName = Mage::getBaseDir('media') . DS . 'catalog' . DS . 'product' . $file;
-                $ioAdapter->open(['path' => dirname($fileName)]);
-                $ioAdapter->write(basename($fileName), $fileContent, 0666);
+                $this->_replaceImageFile((string) $file, $fileContent);
+            } catch (Mage_Core_Exception $mageCoreException) {
+                $this->_fault('not_created', $mageCoreException->getMessage());
             } catch (Exception) {
                 $this->_fault('not_created', Mage::helper('catalog')->__("Can't create image."));
             }
         }
 
-        $gallery->getBackend()->updateImage($product, $file, $data);
+        $backend->updateImage($product, $file, $data);
 
         if (isset($data['types']) && is_array($data['types'])) {
             $oldTypes = [];
@@ -238,10 +248,10 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
             $clear = array_diff($oldTypes, $data['types']);
 
             if ($clear !== []) {
-                $gallery->getBackend()->clearMediaAttribute($product, $clear);
+                $backend->clearMediaAttribute($product, $clear);
             }
 
-            $gallery->getBackend()->setMediaAttribute($product, $data['types'], $file);
+            $backend->setMediaAttribute($product, $data['types'], $file);
         }
 
         try {
@@ -266,13 +276,16 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
     {
         $product = $this->_initProduct($productId, null, $identifierType);
 
-        $gallery = $this->_getGalleryAttribute($product);
+        /**
+         * @var Mage_Catalog_Model_Product_Attribute_Backend_Media $backend
+         */
+        $backend = $this->_getGalleryAttribute($product)->getBackend();
 
-        if (!$gallery->getBackend()->getImage($product, $file)) {
+        if (!is_array($backend->getImage($product, $file))) {
             $this->_fault('not_exists');
         }
 
-        $gallery->getBackend()->removeImage($product, $file);
+        $backend->removeImage($product, $file);
 
         try {
             $product->save();
@@ -334,8 +347,8 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
     /**
      * Retrieve gallery attribute from product
      *
-     * @param  Mage_Catalog_Model_Product                 $product
-     * @return bool|Mage_Catalog_Model_Resource_Attribute
+     * @param  Mage_Catalog_Model_Product                $product
+     * @return Mage_Catalog_Model_Resource_Eav_Attribute
      */
     protected function _getGalleryAttribute($product)
     {
@@ -357,6 +370,52 @@ class Mage_Catalog_Model_Product_Attribute_Media_Api extends Mage_Catalog_Model_
     protected function _getMediaConfig()
     {
         return Mage::getSingleton('catalog/product_media_config');
+    }
+
+    /**
+     * Replace the file of a gallery image with new content
+     *
+     * The file name comes from a gallery row, so it is checked like any stored image value: no NUL
+     * byte or ".." segment, inside the product media directory, with an image extension. The content
+     * is written to a temporary file and checked and re-encoded as an image, as create() does, before
+     * it replaces the gallery file.
+     *
+     * @throws Exception
+     * @throws Mage_Core_Exception
+     */
+    protected function _replaceImageFile(string $file, string $content): void
+    {
+        $mediaConfig = $this->_getMediaConfig();
+        $filePath = $mediaConfig->getMediaPath($file);
+        $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        if (!$mediaConfig->isValidFile($file)
+            || !$mediaConfig->isPathInsideDirectory($filePath, $mediaConfig->getBaseMediaPath())
+            || !in_array($extension, Varien_Io_File::ALLOWED_IMAGES_EXTENSIONS, true)
+        ) {
+            Mage::throwException(Mage::helper('catalog')->__('Detected malicious path or filename input.'));
+        }
+
+        $tmpDirectory = Mage::getBaseDir('var') . DS . 'api';
+        $tmpFile = $tmpDirectory . DS . 'media_update_' . bin2hex(random_bytes(8)) . '.' . $extension;
+        $ioAdapter = new Varien_Io_File();
+        try {
+            $ioAdapter->checkAndCreateFolder($tmpDirectory);
+            // Not Varien_Io_File::write(): it copies the file when the content happens to name a readable path
+            if (file_put_contents($tmpFile, $content) === false) {
+                Mage::throwException(Mage::helper('catalog')->__("Can't create image."));
+            }
+
+            Mage::getModel('core/file_validator_image')->validate($tmpFile);
+
+            $ioAdapter->open(['path' => dirname($filePath)]);
+            if ($ioAdapter->write(basename($filePath), $tmpFile, 0666) === false) {
+                Mage::throwException(Mage::helper('catalog')->__("Can't create image."));
+            }
+        } finally {
+            if (is_file($tmpFile)) {
+                unlink($tmpFile);
+            }
+        }
     }
 
     /**

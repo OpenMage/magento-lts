@@ -471,8 +471,7 @@ class Mage_Catalog_Model_Layer_Filter_Price extends Mage_Catalog_Model_Layer_Fil
      */
     public function getCurrencyRate()
     {
-        $rate = $this->_getData('currency_rate');
-        $rate ??= Mage::app()->getStore($this->getStoreId())->getCurrentCurrencyRate();
+        $rate = $this->_getData('currency_rate') ?? Mage::app()->getStore($this->getStoreId())->getCurrentCurrencyRate();
 
         if (!$rate) {
             return 1;

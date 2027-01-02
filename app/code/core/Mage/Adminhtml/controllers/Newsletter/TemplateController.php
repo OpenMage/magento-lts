@@ -120,6 +120,7 @@ class Mage_Adminhtml_Newsletter_TemplateController extends Mage_Adminhtml_Contro
             $this->getResponse()->setRedirect($this->getUrl('*/newsletter_template'));
         }
 
+        Mage::helper('adminhtml')->addPreviewSandboxHeader($this->getResponse());
         $this->loadLayout('newsletter_template_preview');
         $this->renderLayout();
     }

@@ -55,6 +55,10 @@ class Mage_Customer_Block_Address_Edit extends Mage_Directory_Block_Data
         }
 
         if ($postedData = Mage::getSingleton('customer/session')->getAddressFormData(true)) {
+            if (isset($postedData['region_id'])) {
+                $postedData['region_id'] = (int) $postedData['region_id'];
+            }
+
             $this->_address->addData($postedData);
         }
 

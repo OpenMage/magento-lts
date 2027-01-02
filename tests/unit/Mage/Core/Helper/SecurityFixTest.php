@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Core\Helper;
 
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Mage_Core_Model_File_Validator_Image;
 use OpenMage\Tests\Unit\OpenMageTest;
 use Varien_Image;
@@ -18,7 +19,7 @@ use Exception;
 
 final class SecurityFixTest extends OpenMageTest
 {
-    public function testVarienImageBlocksPhar()
+    public function testVarienImageBlocksPhar(): void
     {
         $this->expectException(Exception::class);
         $this->expectExceptionMessage("File 'phar://test.jpg' is not readable.");
@@ -32,7 +33,7 @@ final class SecurityFixTest extends OpenMageTest
         new Varien_Image('PHAR://test.jpg');
     }
 
-    public function testImageValidatorBlocksPhar()
+    public function testImageValidatorBlocksPhar(): void
     {
         // Mock helper to avoid translation issues if not set up
         // But OpenMageTest::setUpBeforeClass calls Mage::app() which might load generic helpers.
@@ -81,14 +82,15 @@ final class SecurityFixTest extends OpenMageTest
         }
     }
 
-    public function testWysiwygStorageBlocksPhar()
+    #[DoesNotPerformAssertions]
+    public function testWysiwygStorageBlocksPhar(): never
     {
         self::markTestIncomplete(
             'Pending a real WYSIWYG storage test that invokes getFilesCollection() and asserts PHAR paths are blocked.',
         );
     }
 
-    public function testImageValidatorRejectsIco()
+    public function testImageValidatorRejectsIco(): void
     {
         // ICO files are no longer supported - they should be rejected as invalid MIME type
         $tempFile = tempnam(sys_get_temp_dir(), 'test_ico_');

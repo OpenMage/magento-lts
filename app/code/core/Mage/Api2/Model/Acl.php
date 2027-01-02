@@ -147,12 +147,34 @@ class Mage_Api2_Model_Acl extends Zend_Acl
                 }
 
                 $this->allow($rule->getRoleId());
-            } else {
+            } elseif ($this->isRuleOffered($rule)) {
                 $this->allow($rule->getRoleId(), $rule->getResourceId(), $rule->getPrivilege());
             }
         }
 
         return $this;
+    }
+
+    /**
+     * Check that a rule of the Guest or Customer role grants a privilege that api2.xml gives that user type
+     *
+     * The REST Roles page offers these roles only those privileges, so a stored rule outside them is ignored, as
+     * the "all resources" rule above already is. Admin roles are not limited by api2.xml.
+     */
+    protected function isRuleOffered(Mage_Api2_Model_Acl_Global_Rule $rule): bool
+    {
+        if (!in_array((int) $rule->getRoleId(), Mage_Api2_Model_Acl_Global_Role::getSystemRoles(), true)) {
+            return true;
+        }
+
+        /** @var Mage_Api2_Model_Acl_Global_Role $role */
+        $role = $this->_getRolesCollection()->getItemById($rule->getRoleId());
+        $privileges = $this->_getConfig()->getResourceUserPrivileges(
+            (string) $rule->getResourceId(),
+            $role->getConfigNodeName(),
+        );
+
+        return (bool) ($privileges[(string) $rule->getPrivilege()] ?? false);
     }
 
     /**

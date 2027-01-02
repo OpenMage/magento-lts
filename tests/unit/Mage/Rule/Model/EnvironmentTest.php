@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Rule\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Rule_Model_Environment as Subject;
@@ -27,10 +28,7 @@ final class EnvironmentTest extends OpenMageTest
         self::$subject = Mage::getModel('rule/environment');
     }
 
-    /**
-     * @covers Mage_Rule_Model_Environment::collect()
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetConditionsInstance(): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->collect());

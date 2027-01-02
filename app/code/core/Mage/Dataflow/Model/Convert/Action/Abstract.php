@@ -227,7 +227,7 @@ abstract class Mage_Dataflow_Model_Convert_Action_Abstract implements Mage_Dataf
                 $this->getContainer()->setData($this->getContainer($this->getParam('from'))->getData());
             }
 
-            $this->getContainer()->$method($args);
+            $this->getContainer()->{$method}($args);
 
             if ($this->getParam('to')) {
                 $this->getContainer($this->getParam('to'))->setData($this->getContainer()->getData());

@@ -160,7 +160,7 @@ class Varien_Simplexml_Element extends SimpleXMLElement
                 //
                 $attributeValue = trim($attributeValue, '"');
                 $found = false;
-                foreach ($desc->$nodeName as $subdesc) {
+                foreach ($desc->{$nodeName} as $subdesc) {
                     if ((string) $subdesc[$attributeName] === $attributeValue) {
                         $found = true;
                         $desc = $subdesc;
@@ -172,7 +172,7 @@ class Varien_Simplexml_Element extends SimpleXMLElement
                     $desc = false;
                 }
             } else {
-                $desc = $desc->$nodeName;
+                $desc = $desc->{$nodeName};
             }
 
             if (!$desc) {
@@ -225,7 +225,7 @@ class Varien_Simplexml_Element extends SimpleXMLElement
             foreach ($this->children() as $childName => $child) {
                 $result[$childName] = $child->_asArray($isCanonical);
             }
-        } elseif (empty($result)) {
+        } elseif ($result === []) {
             // return as string, if nothing was found
             $result = (string) $this;
         } else {
@@ -389,14 +389,14 @@ class Varien_Simplexml_Element extends SimpleXMLElement
 
         if (!$source->hasChildren()) {
             // handle string node
-            if (isset($this->$sourceName)) {
+            if (isset($this->{$sourceName})) {
                 // if target already has children return without regard
-                if ($this->$sourceName->hasChildren()) {
+                if ($this->{$sourceName}->hasChildren()) {
                     return $this;
                 }
 
                 if ($overwrite) {
-                    unset($this->$sourceName);
+                    unset($this->{$sourceName});
                 } else {
                     return $this;
                 }
@@ -411,8 +411,8 @@ class Varien_Simplexml_Element extends SimpleXMLElement
             return $this;
         }
 
-        if (isset($this->$sourceName)) {
-            $targetChild = $this->$sourceName;
+        if (isset($this->{$sourceName})) {
+            $targetChild = $this->{$sourceName};
         }
 
         if (is_null($targetChild)) {
@@ -446,13 +446,13 @@ class Varien_Simplexml_Element extends SimpleXMLElement
         $node = $this;
         foreach ($arr as $index => $nodeName) {
             if ($last === $index) {
-                if (!isset($node->$nodeName) || $overwrite) {
-                    $node->$nodeName = $value;
+                if (!isset($node->{$nodeName}) || $overwrite) {
+                    $node->{$nodeName} = $value;
                 }
-            } elseif (!isset($node->$nodeName)) {
+            } elseif (!isset($node->{$nodeName})) {
                 $node = $node->addChild($nodeName);
             } else {
-                $node = $node->$nodeName;
+                $node = $node->{$nodeName};
             }
         }
 

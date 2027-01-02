@@ -528,7 +528,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
 
             // Detect implicit rollback - MySQL SQLSTATE: ER_LOCK_WAIT_TIMEOUT or ER_LOCK_DEADLOCK
             if ($this->_transactionLevel > 0
-                && $exception->getPrevious() && isset($exception->getPrevious()->errorInfo[1])
+                && $exception->getPrevious() instanceof Throwable && isset($exception->getPrevious()->errorInfo[1])
                 && in_array($exception->getPrevious()->errorInfo[1], [1205, 1213], true)
             ) {
                 if ($this->_debug) {
@@ -574,7 +574,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
         if ($this->_queryHook) {
             $object = $this->_queryHook['object'];
             $method = $this->_queryHook['method'];
-            $object->$method($sql, $bind);
+            $object->{$method}($sql, $bind);
         }
 
         return $this;
@@ -3110,8 +3110,7 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
 
         $query = '';
         if (is_array($condition)) {
-            $key = key(array_intersect_key($condition, $conditionKeyMap));
-            $key ??= '';
+            $key = key(array_intersect_key($condition, $conditionKeyMap)) ?? '';
 
             if (isset($condition['from']) || isset($condition['to'])) {
                 if (isset($condition['from'])) {
@@ -3149,7 +3148,11 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     /**
      * Prepare Sql condition
      *
-     * @param  string $text      Condition value
+     * The field name and the quoted value are substituted in a single pass, so neither inserted
+     * text is scanned again: a value containing "{{fieldName}}" stays inside its string literal,
+     * and a "?" inside the field name is not replaced by the value.
+     *
+     * @param  string $text      Condition template with "{{fieldName}}" and at most one "?"
      * @param  mixed  $value
      * @param  string $fieldName
      * @return string
@@ -3157,8 +3160,10 @@ class Varien_Db_Adapter_Pdo_Mysql extends Zend_Db_Adapter_Pdo_Mysql implements V
     protected function _prepareQuotedSqlCondition($text, $value, $fieldName)
     {
         $value = is_string($value) ? str_replace("\0", '', $value) : $value;
-        $sql = $this->quoteInto($text, $value);
-        return str_replace('{{fieldName}}', (string) $fieldName, $sql);
+        return strtr($text, [
+            '{{fieldName}}' => (string) $fieldName,
+            '?'             => $this->quoteInto('?', $value),
+        ]);
     }
 
     /**

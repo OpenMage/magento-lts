@@ -10,6 +10,7 @@
 "Enable WSDL Cache","Enable WSDL Cache"
 "First Name is required field.","First Name is required field."
 "General Settings","General Settings"
+"Invalid filter field ""%s"".","Invalid filter field ""%s""."
 "Invalid webservice adapter specified.","Invalid webservice adapter specified."
 "Invalid webservice handler specified.","Invalid webservice handler specified."
 "Last Name is required field.","Last Name is required field."

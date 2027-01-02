@@ -491,18 +491,28 @@ class Mage_SalesRule_Model_Rule extends Mage_Rule_Model_Abstract
     }
 
     /**
+     * Remove the cached validation result for specific address
+     */
+    public function unsIsValidForAddress(Mage_Sales_Model_Quote_Address $address): static
+    {
+        $addressId = $this->_getAddressId($address);
+        unset($this->_validatedAddresses[$addressId]);
+        return $this;
+    }
+
+    /**
      * Return id for address
      *
      * @param  Mage_Sales_Model_Quote_Address $address
-     * @return string
+     * @return int|string
      */
     private function _getAddressId($address)
     {
         if ($address instanceof Mage_Sales_Model_Quote_Address) {
-            return $address->getId();
+            return $address->getId() ?? '';
         }
 
-        return $address;
+        return $address ?? '';
     }
 
     /**
@@ -523,8 +533,8 @@ class Mage_SalesRule_Model_Rule extends Mage_Rule_Model_Abstract
      *
      * @return string
      */
-    #[Override]
     #[Deprecated(message: 'after 1.6.2.0')]
+    #[Override]
     public function toString($format = '')
     {
         return '';
@@ -544,8 +554,8 @@ class Mage_SalesRule_Model_Rule extends Mage_Rule_Model_Abstract
      *
      * @return array
      */
-    #[Override]
     #[Deprecated(message: 'after 1.6.2.0')]
+    #[Override]
     public function toArray(array $arrAttributes = [])
     {
         return parent::toArray($arrAttributes);

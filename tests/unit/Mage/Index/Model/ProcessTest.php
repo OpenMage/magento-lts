@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Index\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Core_Exception;
@@ -31,9 +32,7 @@ final class ProcessTest extends OpenMageTest
         self::$subject = Mage::getModel('index/process');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testReindexEverything(): void
     {
         self::$subject->setIndexerCode('html');
@@ -45,9 +44,7 @@ final class ProcessTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testDisableIndexerKeys(): void
     {
         self::$subject->setIndexerCode('html');
@@ -57,12 +54,9 @@ final class ProcessTest extends OpenMageTest
         } catch (Mage_Core_Exception $mageCoreException) {
             self::assertSame(self::INDEXER_MODEL_IS_NOT_DEFINED, $mageCoreException->getMessage());
         }
-
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testEnableIndexerKeys(): void
     {
         self::$subject->setIndexerCode('html');
@@ -74,9 +68,7 @@ final class ProcessTest extends OpenMageTest
         }
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetUnprocessedEventsCollection(): void
     {
         self::$subject->setIndexerCode('html');

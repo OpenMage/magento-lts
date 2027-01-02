@@ -481,15 +481,15 @@ class Mage_Paypal_Model_Cart
     private function _totalAsItem($var, $setValue = null)
     {
         if ($setValue !== null) {
-            if ($setValue != $this->$var) {
+            if ($setValue != $this->{$var}) {
                 $this->_shouldRender = true;
             }
 
-            $this->$var = $setValue;
+            $this->{$var} = $setValue;
             return $this;
         }
 
-        return $this->$var;
+        return $this->{$var};
     }
 
     /**
@@ -513,7 +513,7 @@ class Mage_Paypal_Model_Cart
      *
      * @param Mage_Core_Model_Abstract $salesEntity
      */
-    private function _applyHiddenTaxWorkaround($salesEntity)
+    private function _applyHiddenTaxWorkaround($salesEntity): void
     {
         $this->_totals[self::TOTAL_TAX] += (float) $salesEntity->getBaseHiddenTaxAmount();
         $this->_totals[self::TOTAL_TAX] += (float) $salesEntity->getBaseShippingHiddenTaxAmount();

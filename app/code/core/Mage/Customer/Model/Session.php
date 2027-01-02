@@ -159,6 +159,17 @@ class Mage_Customer_Model_Session extends Mage_Core_Model_Session_Abstract
     }
 
     /**
+     * Retrieve the id of the customer who is logged in, or null
+     *
+     * Unlike getCustomerId(), this is never the customer id that a persistent shopping cart sets for a visitor
+     * who is not logged in, so it is the one to use for anything a customer does or sees as themselves.
+     */
+    public function getLoggedInCustomerId(): ?int
+    {
+        return $this->isLoggedIn() ? (int) $this->getId() : null;
+    }
+
+    /**
      * Set customer group id
      *
      * @param  null|int $id

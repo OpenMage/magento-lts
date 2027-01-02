@@ -164,7 +164,7 @@ class Mage_Downloadable_Model_Link_Api_Validator //extends Mage_Api_Model_Resour
         foreach ($fields as $name => $validator) {
             if (is_string($validator) && $validator !== '' && array_key_exists($name, $resource)) {
                 $call = 'validate' . $validator;
-                $this->$call($resource[$name]);
+                $this->{$call}($resource[$name]);
             }
 
             if (is_array($validator)) {

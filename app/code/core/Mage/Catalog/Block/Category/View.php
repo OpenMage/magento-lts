@@ -52,7 +52,7 @@ class Mage_Catalog_Block_Category_View extends Mage_Core_Block_Template
             */
             if ($this->isRssCatalogEnable() && $this->isTopCategory()) {
                 $title = $this->helper('rss')->__('%s RSS Feed', $this->getCurrentCategory()->getName());
-                $headBlock->addItem('rss', $this->getRssLink(), 'title="' . $title . '"');
+                $headBlock->addItem('rss', $this->getRssLink(), 'title="' . $this->escapeHtml($title) . '"');
             }
         }
 

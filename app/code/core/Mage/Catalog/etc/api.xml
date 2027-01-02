@@ -203,6 +203,10 @@
                         <code>108</code>
                         <message>There was an error during one or more products update. See error log for details.</message>
                     </partially_updated>
+                    <filters_invalid>
+                        <code>109</code>
+                        <message>Invalid filters given. Details in error message.</message>
+                    </filters_invalid>
                 </faults>
             </catalog_product>
             <catalog_product_attribute translate="title" module="catalog">

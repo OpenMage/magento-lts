@@ -173,9 +173,9 @@ class Mage_Cms_Model_Wysiwyg_Images_Storage extends Varien_Object
     /**
      * Create new directory in storage
      *
-     * @param  string              $name New directory name
-     * @param  string              $path Parent directory path
-     * @return array               New directory info
+     * @param  string                $name New directory name
+     * @param  string                $path Parent directory path
+     * @return array<string, string> New directory info
      * @throws Mage_Core_Exception
      */
     public function createDirectory($name, $path)

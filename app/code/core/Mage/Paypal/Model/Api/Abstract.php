@@ -482,7 +482,7 @@ abstract class Mage_Paypal_Model_Api_Abstract extends Varien_Object
         }
 
         // @phpstan-ignore property.dynamicName
-        return $this->_config->$key ?? $default;
+        return $this->_config->{$key} ?? $default;
     }
 
     /**

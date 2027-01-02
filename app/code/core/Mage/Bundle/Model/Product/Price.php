@@ -475,7 +475,7 @@ class Mage_Bundle_Model_Product_Price extends Mage_Catalog_Model_Product_Type_Pr
      */
     public function getSelectionPreFinalPrice($bundleProduct, $selectionProduct, $qty = null)
     {
-        return $this->getSelectionPrice($bundleProduct, $selectionProduct, $qty);
+        return $this->getSelectionFinalTotalPrice($bundleProduct, $selectionProduct, 0, $qty);
     }
 
     /**

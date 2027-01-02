@@ -317,7 +317,6 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
                     $this->_useCache = false;
                     $this->loadModules();
                     $this->loadDb();
-                    $this->loadEnv();
                     $this->saveCache();
                 }
             } finally {
@@ -451,7 +450,13 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     {
         $this->_allowCacheForInit = false;
         $this->_useCache = false;
-        return $this->init($options);
+        $this->init($options);
+
+        // The XML is reloaded from the database: apply the overrides again if the stores are already loaded.
+        Mage::unregister(Mage_Core_Helper_EnvironmentConfigLoader::REGISTRY_KEY);
+        $this->loadEnv();
+
+        return $this;
     }
 
     /**
@@ -569,6 +574,42 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
     }
 
     /**
+     * Clean the cache with a configuration rebuilt beforehand, then save it before releasing the lock
+     *
+     * The configuration is rebuilt from the XML files and the database before the cleaner runs.
+     * The cleaner runs and the configuration cache is saved under the cache save lock, so
+     * requests that miss the configuration cache wait for it instead of rebuilding it.
+     *
+     * @param  callable(): mixed $cleaner flushes or cleans the cache
+     * @return mixed             the cleaner's return value
+     */
+    public function cleanAndWarmCache(callable $cleaner)
+    {
+        $cache = Mage::app()->getCacheInstance();
+        if ($cache->canUse('config') !== true) {
+            return $cleaner();
+        }
+
+        $cache->banUse('config');
+        try {
+            $this->reinit();
+        } finally {
+            $cache->unbanUse('config');
+        }
+
+        // getCacheSaveLock() does nothing while the config cache type is banned.
+        $this->getCacheSaveLock(30, true);
+        try {
+            $result = $cleaner();
+            $this->saveCache();
+        } finally {
+            $this->releaseCacheSaveLock();
+        }
+
+        return $result;
+    }
+
+    /**
      * Save configuration cache
      *
      * @param  array $tags cache tags
@@ -589,7 +630,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             $xml = clone $this->_xml;
             foreach ($this->_cacheSections as $sectionName => $level) {
                 $this->_saveSectionCache($this->getCacheId(), $sectionName, $xml, $level, $tags);
-                unset($xml->$sectionName);
+                unset($xml->{$sectionName});
             }
 
             $this->_cachePartsForSave[$this->getCacheId()] = $xml->asNiceXml('', false);
@@ -619,21 +660,21 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      */
     protected function _saveSectionCache($idPrefix, $sectionName, $source, $recursionLevel = 0, $tags = [])
     {
-        if ($source && $source->$sectionName) {
+        if ($source && $source->{$sectionName}) {
             $cacheId = $idPrefix . '_' . $sectionName;
             if ($recursionLevel > 0) {
-                foreach ($source->$sectionName->children() as $subSectionName => $ignored) {
+                foreach ($source->{$sectionName}->children() as $subSectionName => $ignored) {
                     $this->_saveSectionCache(
                         $cacheId,
                         $subSectionName,
-                        $source->$sectionName,
+                        $source->{$sectionName},
                         $recursionLevel - 1,
                         $tags,
                     );
                 }
             }
 
-            $this->_cachePartsForSave[$cacheId] = $source->$sectionName->asNiceXml('', false);
+            $this->_cachePartsForSave[$cacheId] = $source->{$sectionName}->asNiceXml('', false);
         }
 
         return $this;
@@ -1206,7 +1247,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             return $modules;
         }
 
-        return $modules->$moduleName;
+        return $modules->{$moduleName};
     }
 
     /**
@@ -1380,8 +1421,8 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
 
         // First - check maybe the entity class was rewritten
         $className = '';
-        if ($class !== '' && isset($config->rewrite->$class)) {
-            $className = (string) $config->rewrite->$class;
+        if ($class !== '' && isset($config->rewrite->{$class})) {
+            $className = (string) $config->rewrite->{$class};
         }
 
         $className = trim($className);
@@ -1753,7 +1794,7 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
             return null;
         }
 
-        return $rootNode->$name ? $rootNode->$name->children() : null;
+        return $rootNode->{$name} ? $rootNode->{$name}->children() : null;
     }
 
     /**
@@ -1836,13 +1877,13 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
                 if ($this->_isNodeNameHasUpperCase($event)) {
                     $oldName = $event->getName();
                     $newEventName = strtolower($oldName);
-                    if (!isset($events->$newEventName)) {
+                    if (!isset($events->{$newEventName})) {
                         /** @var Mage_Core_Model_Config_Element $newNode */
                         $newNode = $events->addChild($newEventName, (string) $event);
                         $newNode->extend($event);
                     }
 
-                    unset($events->$oldName);
+                    unset($events->{$oldName});
                 }
             }
         }
@@ -1855,6 +1896,6 @@ class Mage_Core_Model_Config extends Mage_Core_Model_Config_Base
      */
     protected function _isNodeNameHasUpperCase(Mage_Core_Model_Config_Element $event)
     {
-        return (strtolower($event->getName()) !== (string) $event->getName());
+        return (strtolower($event->getName()) !== $event->getName());
     }
 }

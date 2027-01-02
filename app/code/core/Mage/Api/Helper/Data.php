@@ -62,7 +62,7 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
 
             foreach ($modifiedKeys as $arrKey) {
                 if ($arrKey !== 'complex_filter') {
-                    $this->associativeArrayUnpack($obj->$arrKey);
+                    $this->associativeArrayUnpack($obj->{$arrKey});
                 }
             }
         }
@@ -105,7 +105,7 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
             $objectKeys = array_keys(get_object_vars($obj));
 
             foreach ($objectKeys as $key) {
-                $this->v2AssociativeArrayUnpacker($obj->$key);
+                $this->v2AssociativeArrayUnpacker($obj->{$key});
             }
         }
 
@@ -161,11 +161,11 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
         $objectKeys = array_keys(get_object_vars($obj));
 
         foreach ($objectKeys as $key) {
-            if (is_object($obj->$key) && isset($obj->$key->complexObjectArray)) {
-                if (is_array($obj->$key->complexObjectArray)) {
-                    $obj->$key = $obj->$key->complexObjectArray;
+            if (is_object($obj->{$key}) && isset($obj->{$key}->complexObjectArray)) {
+                if (is_array($obj->{$key}->complexObjectArray)) {
+                    $obj->{$key} = $obj->{$key}->complexObjectArray;
                 } else { // for one element array
-                    $obj->$key = [$obj->$key->complexObjectArray];
+                    $obj->{$key} = [$obj->{$key}->complexObjectArray];
                 }
 
                 $modifiedKeys[] = $key;
@@ -280,7 +280,22 @@ class Mage_Api_Helper_Data extends Mage_Core_Helper_Abstract
             }
         }
 
+        // the keys become collection field names, so accept only plain column names
+        foreach (array_keys($filters) as $field) {
+            if (!$this->isValidFilterField((string) $field)) {
+                Mage::throwException($this->__('Invalid filter field "%s".', $field));
+            }
+        }
+
         return $filters;
+    }
+
+    /**
+     * Check that an API filter key is a plain column name, optionally prefixed with a table alias
+     */
+    public function isValidFilterField(string $field): bool
+    {
+        return (bool) preg_match('/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)?$/D', $field);
     }
 
     /**

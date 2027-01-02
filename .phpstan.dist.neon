@@ -10,7 +10,7 @@ parameters:
 #    universalObjectCratesClasses:
 #        - Varien_Object
     phpVersion:
-        min: 80100
+        min: 80200
         max: 80599
     strictRules:
         allRules: true
@@ -31,11 +31,13 @@ parameters:
         - index.php
         - install.php
         - app/Mage.php
+        - bin/openmage
         - app/code/core/Mage
         - app/design/
         - errors
         - lib/Mage
         - lib/Magento
+        - lib/OpenMage
         - lib/Varien
         - shell
         - tests/unit
@@ -113,12 +115,14 @@ parameters:
                 - app/design/adminhtml/base/default/template/tax/toolbar/class/save.phtml
                 - app/design/adminhtml/base/default/template/tax/toolbar/rule/save.phtml
         -
+            identifier: method.childParameterType
+            paths:
+                - tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php
+        -
             # update phpstan plugin
             identifier: method.protected
             paths:
                 - app/design/*/*/template/*
-        -
-            identifier: phpunit.coversMethod
         -
             # update phpstan plugin
             identifier: property.protected
@@ -130,3 +134,11 @@ parameters:
                 - app/design/*/*/template/*
                 - errors/*
                 - lib/Varien/*
+        -
+            identifier: unset.possiblyHookedProperty
+
+services:
+    -
+        class: PHPStanMagento1\Type\Mage\GetResourceSingleton
+        tags:
+            - phpstan.broker.dynamicStaticMethodReturnTypeExtension

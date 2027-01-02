@@ -51,7 +51,7 @@ class Mage_Wishlist_Model_Observer extends Mage_Core_Model_Abstract
          * Collect product ids marked for move to wishlist
          */
         foreach ($data as $itemId => $itemInfo) {
-            if (!empty($itemInfo['wishlist']) && $item = $cart->getQuote()->getItemById($itemId)) {
+            if (!empty($itemInfo['wishlist']) && $item = $cart->getVisibleItemById($itemId)) {
                 $productId  = $item->getProductId();
                 $buyRequest = $item->getBuyRequest();
                 if (isset($itemInfo['qty']) && is_numeric($itemInfo['qty'])) {

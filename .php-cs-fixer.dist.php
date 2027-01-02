@@ -19,6 +19,7 @@ return ECSConfig::configure()
         __DIR__ . '/errors',
         __DIR__ . '/lib/Mage',
         __DIR__ . '/lib/Magento',
+        __DIR__ . '/lib/OpenMage',
         __DIR__ . '/lib/Varien',
         __DIR__ . '/shell',
         __DIR__ . '/tests',
@@ -30,7 +31,9 @@ return ECSConfig::configure()
     ->withRules([
         // RISKY: Replaces intval, floatval, doubleval, strval and boolval function calls with according type casting operators
         PhpCsFixer\CastNotation\ModernizeTypesCastingFixer::class,
-        // RISKY: Use && and || logical operators instead of and and or
+        // Sorts attributes using the configured sort algorithm.
+        PhpCsFixer\AttributeNotation\OrderedAttributesFixer::class,
+        // RISKY: Use && and || logical operators instead of and or
         PhpCsFixer\Operator\LogicalOperatorsFixer::class,
         // There should not be empty PHPDoc blocks
         PhpCsFixer\Phpdoc\NoEmptyPhpdocFixer::class,

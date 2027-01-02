@@ -91,7 +91,7 @@ final class UrlAuditTest extends OpenMageTest
         $this->helper->dns = ['nas.lan' => ['192.168.1.20']];
 
         $report = $this->subject->audit(['http://nas.lan/downloads/a.zip']);
-        self::assertSame(['refused' => [], 'private' => []], $report);
+        self::assertSame(['refused' => [], 'private' => [], 'host_form' => []], $report);
         self::assertSame([], $this->helper->lookups);
 
         $report = $this->subject->audit(['http://nas.lan/downloads/a.zip', 'http://nas.lan/other/b.zip']);
@@ -103,22 +103,49 @@ final class UrlAuditTest extends OpenMageTest
         $report = $this->subject->audit(['http://gone.example/a.zip', 'ftp://files.example/a.zip']);
 
         self::assertSame('Cannot resolve the download URL host.', $report['refused']['http://gone.example']);
-        self::assertSame('Invalid download URL scheme.', $report['refused']['ftp://files.example/a.zip']);
+        // the origin only, never the path or query of a URL, which may carry a token
+        self::assertSame('Invalid download URL scheme.', $report['refused']['ftp://files.example']);
+    }
+
+    /**
+     * A host in a form downloads refuse even under a trusted prefix is listed apart, trusted or not, without a
+     * DNS lookup and by its origin only
+     */
+    public function testAuditListsHostsInARefusedFormWhetherTrustedOrNot(): void
+    {
+        $this->setConfig(Mage_Downloadable_Helper_Download::XML_PATH_LINK_URL_ALLOWED_PREFIXES, 'http://2130706433/');
+        $this->helper->dns = ['cdn.example' => ['93.184.216.34']];
+
+        $report = $this->subject->audit([
+            'http://2130706433/a.zip',
+            "https://user:secret@b\u{FC}cher.example/a.zip?token=abc",
+            'http://0x5db8d822/b.zip',
+            'https://cdn.example/a.zip',
+        ]);
+
+        self::assertSame(
+            ['http://2130706433' => '', "https://b\u{FC}cher.example" => '', 'http://0x5db8d822' => ''],
+            $report['host_form'],
+        );
+        self::assertSame([], $report['refused']);
+        self::assertSame(['cdn.example'], $this->helper->lookups);
     }
 
     public function testNotifyAddsOneMessagePerCategory(): void
     {
-        $this->subject->notify(['refused' => [], 'private' => []]);
+        $this->subject->notify(['refused' => [], 'private' => [], 'host_form' => []]);
         self::assertSame([], $this->subject->messages);
 
         $this->subject->notify([
             'refused' => ['http://metadata.example' => '169.254.169.254'],
             'private' => ['http://nas.lan' => '192.168.1.20'],
+            'host_form' => ['http://2130706433' => ''],
         ]);
 
-        self::assertCount(2, $this->subject->messages);
-        self::assertStringContainsString('http://metadata.example (169.254.169.254)', $this->subject->messages[0][1]);
-        self::assertStringContainsString('http://nas.lan (192.168.1.20)', $this->subject->messages[1][1]);
+        self::assertCount(3, $this->subject->messages);
+        self::assertStringContainsString('host is not an IP address or an ASCII host name: http://2130706433.', $this->subject->messages[0][1]);
+        self::assertStringContainsString('http://metadata.example (169.254.169.254)', $this->subject->messages[1][1]);
+        self::assertStringContainsString('http://nas.lan (192.168.1.20)', $this->subject->messages[2][1]);
     }
 
     private function setConfig(string $path, string $value): void

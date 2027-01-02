@@ -133,6 +133,13 @@ class Mage_Adminhtml_Promo_CatalogController extends Mage_Adminhtml_Controller_A
                     ['request' => $this->getRequest()],
                 );
                 $data = $this->getRequest()->getPost();
+                // The condition tree comes only from rule[conditions], as the form posts it. Catalog price rules
+                // have no action tree.
+                unset($data['conditions'], $data['actions'], $data['conditions_serialized'], $data['actions_serialized']);
+                if (!isset($data['rule']) || !is_array($data['rule'])) {
+                    $data['rule'] = [];
+                }
+
                 if (Mage::helper('adminhtml')->hasTags($data['rule'], ['attribute'], false)) {
                     Mage::throwException(Mage::helper('catalogrule')->__('Wrong rule specified'));
                 }
@@ -156,7 +163,10 @@ class Mage_Adminhtml_Promo_CatalogController extends Mage_Adminhtml_Controller_A
                     return;
                 }
 
-                $data['conditions'] = $data['rule']['conditions'];
+                if (isset($data['rule']['conditions'])) {
+                    $data['conditions'] = $data['rule']['conditions'];
+                }
+
                 unset($data['rule']);
 
                 $autoApply = false;

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Payment\Model\Method;
 
+use PHPUnit\Framework\Attributes\Group;
 use Generator;
 use Mage_Core_Exception;
 use Mage_Payment_Model_Method_Free as Subject;
@@ -31,10 +32,9 @@ final class FreeTest extends OpenMageTest
      * GHSA-rmw8-7h79-p386: the free method is selected while the cart totals zero, the cart is
      * then raised to a real total and the order placed without re-importing payment data. The
      * order payment must be refused at placement.
-     *
-     * @group Model
      */
     #[DataProvider('provideValidateOrderPayment')]
+    #[Group('Model')]
     public function testValidateOrderPayment(float $grandTotal, bool $expectException): void
     {
         $order = $this->getMockWithCalledMethods(Mage_Sales_Model_Order::class, [
@@ -65,10 +65,8 @@ final class FreeTest extends OpenMageTest
         yield 'one cent' => [0.01, true];
     }
 
-    /**
-     * @group Model
-     */
     #[DataProvider('provideValidateOrderPayment')]
+    #[Group('Model')]
     public function testValidateQuotePayment(float $grandTotal, bool $expectException): void
     {
         $quote = $this->getMockWithCalledMethods(Mage_Sales_Model_Quote::class, [

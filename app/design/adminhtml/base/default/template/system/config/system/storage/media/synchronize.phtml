@@ -31,7 +31,7 @@
     );
 
     <?php $syncStorageParams = $this->getSyncStorageParams() ?>
-    addAllowedStorage(<?php echo $syncStorageParams['storage_type'] ?>, '<?php echo $syncStorageParams['connection_name'] ?>');
+    addAllowedStorage(<?php echo (int) $syncStorageParams['storage_type'] ?>, <?php echo Mage::helper('core')->jsonEncode((string) $syncStorageParams['connection_name']) ?>);
 
     function getConnectionName(storageType, connection)
     {

@@ -18,7 +18,32 @@ class Mage_Adminhtml_Customer_System_Config_ValidatevatController extends Mage_A
      * ACL resource
      * @see Mage_Adminhtml_Controller_Action::_isAllowed()
      */
-    public const ADMIN_RESOURCE = 'system/config';
+    public const ADMIN_RESOURCE = 'system/config/customer';
+
+    /**
+     * The Customer Configuration section calls validate, and the order address forms (new order, reorder,
+     * order edit and order address edit) call validateAdvanced.
+     */
+    #[Override]
+    protected function _isAllowed(): bool
+    {
+        $session = Mage::getSingleton('admin/session');
+        if ($session->isAllowed(self::ADMIN_RESOURCE)) {
+            return true;
+        }
+
+        if (strtolower($this->getRequest()->getActionName()) !== 'validateadvanced') {
+            return false;
+        }
+
+        foreach (['create', 'reorder', 'edit'] as $orderAction) {
+            if ($session->isAllowed('sales/order/actions/' . $orderAction)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /**
      * Perform customer VAT ID validation

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Uploader\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
 use Override;
 use Mage;
 use Mage_Uploader_Helper_Data as Subject;
@@ -27,9 +28,7 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('uploader/data');
     }
 
-    /**
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testIsModuleEnabled(): void
     {
         self::assertIsBool(self::$subject->isModuleEnabled());

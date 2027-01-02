@@ -14,6 +14,26 @@
         </Mage_Cron>
     </modules>
     <global>
+        <console>
+            <commands>
+                <cron_history>
+                    <name>cron:history</name>
+                    <class>OpenMage\Console\Command\Cron\HistoryCommand</class>
+                </cron_history>
+                <cron_job_run>
+                    <name>cron:job:run</name>
+                    <class>OpenMage\Console\Command\Cron\JobRunCommand</class>
+                </cron_job_run>
+                <cron_list>
+                    <name>cron:list</name>
+                    <class>OpenMage\Console\Command\Cron\ListCommand</class>
+                </cron_list>
+                <cron_run>
+                    <name>cron:run</name>
+                    <class>OpenMage\Console\Command\Cron\RunCommand</class>
+                </cron_run>
+            </commands>
+        </console>
         <resources>
             <cron_setup>
                 <setup>

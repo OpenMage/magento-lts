@@ -71,7 +71,7 @@ class Mage_Checkout_Block_Onepage_Billing extends Mage_Checkout_Block_Onepage_Ab
      */
     public function getMethod()
     {
-        return $this->getQuote()->getCheckoutMethod();
+        return $this->helper('checkout')->getQuoteCheckoutMethod($this->getQuote());
     }
 
     /**

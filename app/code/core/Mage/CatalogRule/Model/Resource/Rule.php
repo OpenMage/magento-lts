@@ -8,6 +8,7 @@
  */
 
 use Carbon\Carbon;
+use Monolog\Level;
 
 /**
  * Catalog rules resource model
@@ -181,8 +182,10 @@ class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abst
 
         $customerGroupIds = $rule->getCustomerGroupIds();
 
-        $fromTime = (int) Mage::getModel('core/date')->gmtTimestamp(Carbon::parse((string) $rule->getFromDate())->getTimestamp());
-        $toTime = (int) Mage::getModel('core/date')->gmtTimestamp(Carbon::parse((string) $rule->getToDate())->getTimestamp());
+        $fromDate = (string) $rule->getFromDate();
+        $toDate = (string) $rule->getToDate();
+        $fromTime = $fromDate === '' ? 0 : (int) Mage::getModel('core/date')->gmtTimestamp(Carbon::parse($fromDate)->getTimestamp());
+        $toTime = $toDate === '' ? 0 : (int) Mage::getModel('core/date')->gmtTimestamp(Carbon::parse($toDate)->getTimestamp());
         $toTime = $toTime ? ($toTime + self::SECONDS_IN_DAY - 1) : 0;
 
         $timestamp = Mage::helper('core/clock')->getTimestamp();
@@ -195,8 +198,21 @@ class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abst
         $sortOrder = (int) $rule->getSortOrder();
         $actionOperator = $rule->getSimpleAction();
         $actionAmount = (float) $rule->getDiscountAmount();
-        $subActionOperator = $rule->getSubIsEnable() ? $rule->getSubSimpleAction() : '';
+        $subActionOperator = $rule->getSubIsEnable() ? (string) $rule->getSubSimpleAction() : '';
         $subActionAmount = (float) $rule->getSubDiscountAmount();
+
+        // Only a known price action can be applied. A rule saved with any other value (possible before the rule
+        // model checked it) is skipped, so it changes no prices, rather than failing the whole indexing run.
+        if (!$rule->isValidActionOperator($actionOperator)
+            || ($subActionOperator !== '' && !$rule->isValidActionOperator($subActionOperator))
+        ) {
+            Mage::log(
+                sprintf('Catalog price rule %d was not applied: its price action is not valid.', (int) $rule->getId()),
+                Level::Warning,
+            );
+            return;
+        }
+
         $actionStop = (int) $rule->getStopRulesProcessing();
         /** @var Mage_Catalog_Helper_Product_Flat $helper */
         $helper = $this->_factory->getHelper('catalog/product_flat');
@@ -215,14 +231,14 @@ class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abst
                             new Zend_Db_Expr((string) $store->getWebsiteId()),
                             'cg.customer_group_id',
                             'p.entity_id',
-                            new Zend_Db_Expr($rule->getId()),
+                            new Zend_Db_Expr((string) (int) $rule->getId()),
                             new Zend_Db_Expr((string) $fromTime),
                             new Zend_Db_Expr((string) $toTime),
-                            new Zend_Db_Expr("'" . $actionOperator . "'"),
+                            new Zend_Db_Expr($write->quote($actionOperator)),
                             new Zend_Db_Expr((string) $actionAmount),
                             new Zend_Db_Expr((string) $actionStop),
                             new Zend_Db_Expr((string) $sortOrder),
-                            new Zend_Db_Expr("'" . $subActionOperator . "'"),
+                            new Zend_Db_Expr($write->quote($subActionOperator)),
                             new Zend_Db_Expr((string) $subActionAmount),
                         ]);
 
@@ -484,7 +500,7 @@ class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abst
                 ['product_website' => $this->getTable('catalog/product_website')],
                 'product_website.product_id=rp.product_id '
                 . 'AND rp.website_id=product_website.website_id '
-                . 'AND product_website.website_id=' . $websiteId,
+                . 'AND product_website.website_id=' . (int) $websiteId,
                 [],
             );
 
@@ -758,7 +774,7 @@ class Mage_CatalogRule_Model_Resource_Rule extends Mage_Rule_Model_Resource_Abst
 
             if ($this->validateProduct($rule, $product, $websiteIds)) {
                 $this->insertRuleData($rule, $websiteIds, [
-                    $productId => array_combine(array_values($websiteIds), array_values($websiteIds))]);
+                    (string) $productId => array_combine(array_values($websiteIds), array_values($websiteIds))]);
             } else {
                 $write->delete($this->getTable('catalogrule/rule_product_price'), [
                     $write->quoteInto('product_id = ?', $productId),

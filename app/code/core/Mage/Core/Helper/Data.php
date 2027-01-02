@@ -275,11 +275,18 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     /**
      * Decrypt data using application key
      *
+     * Returns an empty string while a template expression is being evaluated: template content is
+     * edited by admin roles that may not see secrets, and no template needs to decrypt anything.
+     *
      * @param  string $data
      * @return string
      */
     public function decrypt($data)
     {
+        if (Varien_Filter_Template::isProcessingVariable()) {
+            return '';
+        }
+
         if (!Mage::isInstalled()) {
             return $data;
         }
@@ -441,25 +448,40 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
     }
 
     /**
+     * Whether the client may use the developer features (Developer Client Restrictions › Allowed IPs)
+     *
+     * With an empty setting every client is allowed. Otherwise only the client address, as returned by
+     * Mage_Core_Helper_Http::getRemoteAddr(), is compared with the list. The Host header is chosen by the
+     * client and is never compared. Addresses are compared with Mage_Core_Helper_Network::getComparableAddress(),
+     * so different spellings of the same IPv6 address, and an IPv4 address written as an IPv4-mapped IPv6
+     * address, match. A client whose address is missing or is not an IP address is refused, and so is every
+     * client when the setting is not empty but lists no address.
+     *
      * @param  ConfigStoreId $storeId
      * @return bool
      */
     public function isDevAllowed($storeId = null)
     {
-        $allow = true;
+        $allowedIps = trim((string) Mage::getStoreConfig(self::XML_PATH_DEV_ALLOW_IPS, $storeId));
+        if ($allowedIps === '') {
+            return true;
+        }
 
-        $allowedIps = Mage::getStoreConfig(self::XML_PATH_DEV_ALLOW_IPS, $storeId);
-        $remoteAddr = Mage::helper('core/http')->getRemoteAddr();
-        if (!empty($allowedIps) && !empty($remoteAddr)) {
-            $allowedIps = preg_split('#\s*,\s*#', $allowedIps, -1, PREG_SPLIT_NO_EMPTY);
-            if (!in_array($remoteAddr, $allowedIps, true)
-                && !in_array(Mage::helper('core/http')->getHttpHost(), $allowedIps, true)
-            ) {
-                $allow = false;
+        /** @var Mage_Core_Helper_Network $network */
+        $network = Mage::helper('core/network');
+        $remoteAddr = $network->getComparableAddress((string) Mage::helper('core/http')->getRemoteAddr());
+        if ($remoteAddr === null) {
+            return false;
+        }
+
+        $allowedIps = preg_split('#\s*,\s*#', $allowedIps, -1, PREG_SPLIT_NO_EMPTY);
+        foreach (is_array($allowedIps) ? $allowedIps : [] as $allowedIp) {
+            if ($network->getComparableAddress($allowedIp) === $remoteAddr) {
+                return true;
             }
         }
 
-        return $allow;
+        return false;
     }
 
     /**
@@ -528,13 +550,13 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
 
         $result = false;
         foreach ($fields as $code => $node) {
-            if (empty($node->$aspect)) {
+            if (empty($node->{$aspect})) {
                 continue;
             }
 
             $value = $sourceIsArray ? $source[$code] ?? null : $source->getDataUsingMethod($code);
 
-            $targetCode = (string) $node->$aspect;
+            $targetCode = (string) $node->{$aspect};
             $targetCode = $targetCode === '*' ? $code : $targetCode;
 
             if ($targetIsArray) {
@@ -630,13 +652,13 @@ class Mage_Core_Helper_Data extends Mage_Core_Helper_Abstract
      * @param bool          $dontSkip
      */
     // phpcs:ignore Ecg.PHP.PrivateClassMember.PrivateClassMemberError
-    private function _decorateArrayObject($element, $key, $value, $dontSkip)
+    private function _decorateArrayObject($element, $key, $value, $dontSkip): void
     {
         if ($dontSkip) {
             if ($element instanceof Varien_Object) {
                 $element->setData($key, $value);
             } else {
-                $element->$key = $value;
+                $element->{$key} = $value;
             }
         }
     }
@@ -689,13 +711,13 @@ XML;
                     }
 
                     $hasStringKey = true;
-                    $xml->$key = $value;
+                    $xml->{$key} = $value;
                 } elseif (is_int($key)) {
                     $hasNumericKey = true;
                     $xml->{$rootName}[$key] = $value;
                 }
             } else {
-                self::_assocToXml($value, $key, $xml->$key);
+                self::_assocToXml($value, $key, $xml->{$key});
             }
         }
 
@@ -716,9 +738,9 @@ XML;
     {
         $array = [];
         foreach ($xml as $key => $value) {
-            if (isset($value->$key)) {
+            if (isset($value->{$key})) {
                 $i = 0;
-                foreach ($value->$key as $item) {
+                foreach ($value->{$key} as $item) {
                     $array[$key][$i++] = (string) $item;
                 }
             } else {

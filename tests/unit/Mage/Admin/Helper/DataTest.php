@@ -11,7 +11,10 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Admin\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
+use Generator;
 use Mage;
 use Mage_Admin_Helper_Data as Subject;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -27,10 +30,7 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('admin/data');
     }
 
-    /**
-     * @covers Mage_Admin_Helper_Data::generateResetPasswordLinkToken()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGenerateResetPasswordLinkToken(): void
     {
         $firstToken = self::$subject->generateResetPasswordLinkToken();
@@ -40,12 +40,38 @@ final class DataTest extends OpenMageTest
         self::assertNotSame($firstToken, $secondToken);
     }
 
-    /**
-     * @covers Mage_Admin_Helper_Data::getResetPasswordLinkExpirationPeriod()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGetResetPasswordLinkExpirationPeriod(): void
     {
         self::assertIsInt(self::$subject->getResetPasswordLinkExpirationPeriod());
+    }
+
+    #[Group('Helper')]
+    public function testHashResetPasswordLinkToken(): void
+    {
+        $hash = self::$subject->hashResetPasswordLinkToken('0123456789abcdef0123456789abcdef');
+
+        self::assertSame(hash('sha256', '0123456789abcdef0123456789abcdef'), $hash);
+        self::assertTrue(self::$subject->isResetPasswordLinkTokenHash($hash));
+    }
+
+    #[DataProvider('provideIsResetPasswordLinkTokenHashData')]
+    #[Group('Helper')]
+    public function testIsResetPasswordLinkTokenHash(bool $expected, mixed $value): void
+    {
+        self::assertSame($expected, self::$subject->isResetPasswordLinkTokenHash($value));
+    }
+
+    /**
+     * @return Generator<string, array{bool, mixed}>
+     */
+    public static function provideIsResetPasswordLinkTokenHashData(): Generator
+    {
+        yield 'sha256 hash' => [true, str_repeat('a1', 32)];
+        yield 'token stored in clear before hashing' => [false, '0123456789abcdef0123456789abcdef'];
+        yield 'empty' => [false, ''];
+        yield 'null' => [false, null];
+        yield 'not hex' => [false, str_repeat('g', 64)];
+        yield 'too long' => [false, str_repeat('a', 65)];
     }
 }

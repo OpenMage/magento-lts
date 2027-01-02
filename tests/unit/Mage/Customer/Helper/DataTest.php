@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Customer\Helper;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Generator;
 use Mage;
 use Mage_Customer_Helper_Data as Subject;
 use Override;
@@ -30,10 +33,7 @@ final class DataTest extends OpenMageTest
         self::$subject = Mage::helper('customer/data');
     }
 
-    /**
-     * @covers Mage_Customer_Helper_Data::generateResetPasswordLinkToken()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGenerateResetPasswordLinkToken(): void
     {
         $firstToken = self::$subject->generateResetPasswordLinkToken();
@@ -43,10 +43,7 @@ final class DataTest extends OpenMageTest
         self::assertNotSame($firstToken, $secondToken);
     }
 
-    /**
-     * @covers Mage_Customer_Helper_Data::generateResetPasswordLinkCustomerId()
-     * @group Helper
-     */
+    #[Group('Helper')]
     public function testGenerateResetPasswordLinkCustomerId(): void
     {
         $firstId = self::$subject->generateResetPasswordLinkCustomerId(1);
@@ -54,5 +51,43 @@ final class DataTest extends OpenMageTest
 
         self::assertMatchesRegularExpression('/^[a-f0-9]{32}$/', $firstId);
         self::assertNotSame($firstId, $secondId);
+    }
+
+    #[Group('Helper')]
+    public function testHashResetPasswordLinkToken(): void
+    {
+        $hash = self::$subject->hashResetPasswordLinkToken('0123456789abcdef0123456789abcdef');
+
+        self::assertSame(hash('sha256', '0123456789abcdef0123456789abcdef'), $hash);
+        self::assertTrue(self::$subject->isResetPasswordLinkTokenHash($hash));
+    }
+
+    #[DataProvider('provideIsResetPasswordLinkTokenHashData')]
+    #[Group('Helper')]
+    public function testIsResetPasswordLinkTokenHash(bool $expected, mixed $value): void
+    {
+        self::assertSame($expected, self::$subject->isResetPasswordLinkTokenHash($value));
+    }
+
+    /**
+     * @return Generator<string, array{bool, mixed}>
+     */
+    public static function provideIsResetPasswordLinkTokenHashData(): Generator
+    {
+        yield 'sha256 hash' => [true, str_repeat('a1', 32)];
+        yield 'token stored in clear before hashing' => [false, '0123456789abcdef0123456789abcdef'];
+        yield 'empty' => [false, ''];
+        yield 'null' => [false, null];
+        yield 'not hex' => [false, str_repeat('g', 64)];
+        yield 'too long' => [false, str_repeat('a', 65)];
+    }
+
+    #[Group('Helper')]
+    public function testGetAccountTokenAttributeCodes(): void
+    {
+        self::assertSame(
+            ['rp_token', 'rp_token_created_at', 'rp_customer_id', 'confirmation'],
+            self::$subject->getAccountTokenAttributeCodes(),
+        );
     }
 }

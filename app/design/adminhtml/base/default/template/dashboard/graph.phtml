@@ -46,7 +46,7 @@
             }
             function initializeChart() {
                 const config = {
-                    type: "<?php echo $this->getChartType() ?>",
+                    type: <?php echo $this->helper('core')->jsonEncode($this->getChartType()) ?>,
                     data: {
                         labels: <?php echo $this->getChartLabels() ?>,
                         datasets: [{

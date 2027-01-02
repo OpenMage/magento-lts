@@ -527,8 +527,8 @@ class Mage_Sales_Model_Recurring_Profile extends Mage_Payment_Model_Recurring_Pr
             }
         } elseif ($info instanceof Varien_Object) {
             return $info->getDataUsingMethod($infoValueKey);
-        } elseif (isset($info->$infoValueKey)) {
-            return $info->$infoValueKey;
+        } elseif (isset($info->{$infoValueKey})) {
+            return $info->{$infoValueKey};
         }
     }
 
@@ -760,7 +760,7 @@ class Mage_Sales_Model_Recurring_Profile extends Mage_Payment_Model_Recurring_Pr
      *
      * @param array $array
      */
-    private function _cleanupArray(&$array)
+    private function _cleanupArray(&$array): void
     {
         if (!$array) {
             return;

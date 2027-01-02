@@ -308,7 +308,7 @@ class Mage_Tag_Model_Resource_Customer_Collection extends Mage_Customer_Model_Re
             $attr = $resource->getAttribute($field);
             $this->_select->joinLeft(
                 [$field => $attr->getBackend()->getTable()],
-                'tr.product_id = ' . $field . '.entity_id AND ' . $field . '.attribute_id = ' . $attr->getId(),
+                'tr.product_id = ' . $field . '.entity_id AND ' . $field . '.attribute_id = ' . (int) $attr->getId(),
                 ['product_' . $field => $fieldName],
             );
         }

@@ -350,7 +350,7 @@ class Mage_Adminhtml_Block_System_Config_Form extends Mage_Adminhtml_Block_Widge
                         }
 
                         $dependentFieldName = $fieldPrefix . $dependent->getName();
-                        $dependentField     = $dependentFieldGroup->fields->$dependentFieldName;
+                        $dependentField     = $dependentFieldGroup->fields->{$dependentFieldName};
                         /*
                          * If dependent field can't be shown in current scope and real dependent config value
                          * is not equal to preferred one, then hide dependence fields by adding dependence
@@ -453,9 +453,9 @@ class Mage_Adminhtml_Block_System_Config_Form extends Mage_Adminhtml_Block_Widge
                     $optionArray = [];
                     if ($method) {
                         if ($fieldType === 'multiselect') {
-                            $optionArray = $sourceModel->$method();
+                            $optionArray = $sourceModel->{$method}();
                         } else {
-                            foreach ($sourceModel->$method() as $value => $label) {
+                            foreach ($sourceModel->{$method}() as $value => $label) {
                                 $optionArray[] = ['label' => $label, 'value' => $value];
                             }
                         }

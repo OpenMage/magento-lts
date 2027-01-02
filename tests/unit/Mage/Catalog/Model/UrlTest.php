@@ -11,8 +11,11 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Catalog\Model;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Override;
 use Mage;
+use Mage_Catalog_Model_Resource_Url;
 use Mage_Catalog_Model_Url as Subject;
 use Mage_Core_Exception;
 use OpenMage\Tests\Unit\OpenMageTest;
@@ -38,28 +41,21 @@ final class UrlTest extends OpenMageTest
         self::$subject = Mage::getModel('catalog/url');
     }
 
-    /**
-     * @group Model
-     */
+    #[Group('Model')]
     public function testGetStoreRootCategory(): void
     {
         self::assertInstanceOf(Varien_Object::class, self::$subject->getStoreRootCategory(1));
     }
 
-    /**
-     * @dataProvider provideIntOrNull
-     * @group Model
-     */
+    #[DataProvider('provideIntOrNull')]
+    #[Group('Model')]
     public function testRefreshRewrites(?int $storeId): void
     {
         self::assertInstanceOf(Subject::class, self::$subject->refreshRewrites($storeId));
     }
 
-    /**
-     * @dataProvider provideGeneratePathData
-     *
-     * @group Model
-     */
+    #[DataProvider('provideGeneratePathData')]
+    #[Group('Model')]
     public function testGeneratePath(
         string $expectedResult,
         string $type,
@@ -74,29 +70,16 @@ final class UrlTest extends OpenMageTest
         }
     }
 
-    /**
-     * @dataProvider provideFormatUrlKey
-     * @group Model
-     */
+    #[DataProvider('provideFormatUrlKey')]
+    #[Group('Model')]
     public function testFormatUrlKey(string $expectedResult, string $locale): void
     {
         self::$subject->setLocale($locale);
         self::assertSame($expectedResult, self::$subject->formatUrlKey($this->getTestString()));
     }
 
-    /**
-     * @group Model
-     * @doesNotPerformAssertions
-     */
-    //    public function testGetSlugger(): void
-    //    {
-    //        self::$subject->getSlugger();
-    //    }
-
-    /**
-     * @dataProvider provideGetSluggerConfig
-     * @group Model
-     */
+    #[DataProvider('provideGetSluggerConfig')]
+    #[Group('Model')]
     public function testGetSluggerConfig(array $expectedResult, string $locale): void
     {
         $result = self::$subject->getSluggerConfig($locale);
@@ -110,5 +93,27 @@ final class UrlTest extends OpenMageTest
         self::assertSame($expectedResult[$locale]['&'], $result[$locale]['&']);
 
         self::assertSame('at', $result[$locale]['@']);
+    }
+
+    #[Group('Model')]
+    public function testGetCategoryRequestPathReclaimsOldPathWithSuffix(): void
+    {
+        $resource = $this->createMock(Mage_Catalog_Model_Resource_Url::class);
+        $resource->method('getCategoryModel')->willReturn(Mage::getModel('catalog/category'));
+        $resource->method('findFinalTargetPath')->with('parent/child.html', 1)->willReturn('category/5');
+        $resource->expects(self::once())->method('deleteRewriteRecord')
+            ->willReturnCallback(static function (string $requestPath, int $storeId, bool $permanent = false): void {
+                self::assertSame('parent/child.html', $requestPath);
+                self::assertSame(1, $storeId);
+                self::assertFalse($permanent, 'A rewrite that is not a permanent redirect must be removed as well.');
+            });
+
+        $subject = $this->createPartialMock(Subject::class, ['getCategoryUrlSuffix', 'getResource']);
+        $subject->method('getCategoryUrlSuffix')->willReturn('.html');
+        $subject->method('getResource')->willReturn($resource);
+
+        $category = new Varien_Object(['id' => 5, 'store_id' => 1, 'url_key' => 'child']);
+
+        self::assertSame('parent/child.html', $subject->getCategoryRequestPath($category, 'parent/'));
     }
 }

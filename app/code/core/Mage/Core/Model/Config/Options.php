@@ -62,7 +62,7 @@ class Mage_Core_Model_Config_Options extends Varien_Object
     public function getDir($type)
     {
         $method = 'get' . ucwords($type) . 'Dir';
-        $dir = $this->$method();
+        $dir = $this->{$method}();
         if (!$dir) {
             throw Mage::exception('Mage_Core', 'Invalid dir type requested: ' . $type);
         }

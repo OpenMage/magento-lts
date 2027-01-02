@@ -55,6 +55,11 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
     {
         parent::preDispatch();
 
+        // Already denied, redirected or forwarded: the section check would render the denied page a second time
+        if ($this->getFlag('', self::FLAG_NO_DISPATCH) === true) {
+            return $this;
+        }
+
         if ($this->getRequest()->getParam('section')) {
             $this->_isSectionAllowedFlag = $this->_isSectionAllowed($this->getRequest()->getParam('section'));
         }
@@ -94,7 +99,7 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
         $configFields = Mage::getSingleton('adminhtml/config');
 
         $sections     = $configFields->getSections($current);
-        $section      = $sections->$current;
+        $section      = $sections->{$current};
         $hasChildren  = $configFields->hasChildren($section, $website, $store);
         if (!$hasChildren && $current) {
             $this->_redirect('*/*/', ['website' => $website, 'store' => $store]);
@@ -229,7 +234,7 @@ class Mage_Adminhtml_System_ConfigController extends Mage_Adminhtml_Controller_A
     {
         $method = '_save' . uc_words($this->getRequest()->getParam('section'), '');
         if (method_exists($this, $method)) {
-            $this->$method();
+            $this->{$method}();
         }
     }
 

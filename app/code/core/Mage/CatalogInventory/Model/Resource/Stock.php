@@ -217,7 +217,7 @@ class Mage_CatalogInventory_Model_Resource_Stock extends Mage_Core_Model_Resourc
             ];
 
             foreach ($configMap as $field => $const) {
-                $this->$field = Mage::getStoreConfig($const);
+                $this->{$field} = Mage::getStoreConfig($const);
             }
 
             $this->_isConfig = true;

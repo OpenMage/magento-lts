@@ -9,12 +9,6 @@
 -->
 <convert version="1.0">
 
-    <container name="catalog_file" type="dataflow/convert_adapter_io">
-        <var name="path">/tmp</var>
-        <var name="filename">test.xml</var>
-    </container>
-
-
     <profile name="import_products_from_excel_xml">
         <action method="load" type="dataflow/convert_adapter_io">
             <var name="filename">products.xml</var>
@@ -46,33 +40,6 @@
 
         <action method="save" type="dataflow/convert_adapter_io">
             <var name="filename">products.xml</var>
-        </action>
-    </profile>
-
-    <profile name="import_catalog">
-        <action method="load" use="catalog_file"/>
-
-        <action method="parse" type="dataflow/convert_parser_xml_excel"/>
-
-        <action method="save" type="catalog/convert_adapter_catalog"/>
-    </profile>
-
-    <profile name="export_catalog">
-        <action method="load" type="catalog/convert_adapter_catalog"/>
-
-        <action method="unparse" type="dataflow/convert_parser_xml_excel"/>
-
-        <action method="save" use="catalog_file"/>
-    </profile>
-
-    <profile name="export_catalog_to_http">
-        <action method="load" type="catalog/convert_adapter_catalog"/>
-
-        <action method="unparse" type="dataflow/convert_parser_xml_excel"/>
-
-        <action method="save" type="Mage_Dataflow_Model_Convert_Adapter_Http">
-            <var name="Content-Disposition">attachment; filename=catalog.xml</var>
-            <var name="Content-Type">application/octet-stream</var>
         </action>
     </profile>
 

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Downloadable\Helper;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Iterator;
 use Mage;
 use Mage_Core_Exception;
@@ -45,9 +46,7 @@ final class DownloadTest extends OpenMageTest
         parent::tearDown();
     }
 
-    /**
-     * @dataProvider provideInvalidSchemes
-     */
+    #[DataProvider('provideInvalidSchemes')]
     public function testValidateUrlRejectsNonHttpSchemes(string $url): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -62,9 +61,39 @@ final class DownloadTest extends OpenMageTest
         self::assertSame('https', $this->subject->validateUrlWrapper('https://example.com/file.zip')['scheme']);
     }
 
-    /**
-     * @dataProvider provideNonPublicHosts
-     */
+    #[DataProvider('provideHostsTheClientWouldRewrite')]
+    public function testValidateUrlRejectsHostsThatAreNotAsciiNamesOrAddresses(string $url): void
+    {
+        $this->expectException(Mage_Core_Exception::class);
+        $this->expectExceptionMessage('The download URL host must be an IP address or an ASCII host name.');
+
+        $this->subject->validateUrlWrapper($url);
+    }
+
+    public static function provideHostsTheClientWouldRewrite(): Iterator
+    {
+        yield 'fullwidth label' => ["http://\u{FF58}.example.test:8080/file.zip"];
+        yield 'internationalized name' => ["https://b\u{FC}cher.example/file.zip"];
+        yield 'hexadecimal IPv4' => ['http://0x7f.1/file.zip'];
+        yield 'decimal IPv4' => ['http://2130706433/file.zip'];
+    }
+
+    public function testValidateUrlLowerCasesTheHost(): void
+    {
+        self::assertSame('xn--bcher-kva.example', $this->subject->validateUrlWrapper('https://XN--BCHER-KVA.Example/file.zip')['host']);
+    }
+
+    public function testInspectLinkUrlReportsInternationalizedHost(): void
+    {
+        $this->subject->dns["b\u{FC}cher.example"] = ['93.184.216.34'];
+
+        $result = $this->subject->inspectLinkUrl("https://b\u{FC}cher.example/file.zip");
+
+        self::assertFalse($result['allowed']);
+        self::assertStringContainsString('punycode (xn--) form', (string) $result['reason']);
+    }
+
+    #[DataProvider('provideNonPublicHosts')]
     public function testGetAllowedAddressRejectsNonPublicHosts(string $host): void
     {
         $this->expectException(Mage_Core_Exception::class);
@@ -83,9 +112,7 @@ final class DownloadTest extends OpenMageTest
         self::assertSame('127.0.0.1', $this->subject->getAllowedAddressWrapper('127.0.0.1', false));
     }
 
-    /**
-     * @dataProvider provideNonPublicHosts
-     */
+    #[DataProvider('provideNonPublicHosts')]
     public function testIsPublicAddressRejectsReservedRanges(string $address): void
     {
         self::assertFalse($this->subject->isPublicAddressWrapper(trim($address, '[]')));
@@ -114,9 +141,7 @@ final class DownloadTest extends OpenMageTest
         self::assertFalse($this->subject->isAllowedByPrefixWrapper('https://example.com/a.zip'));
     }
 
-    /**
-     * @dataProvider provideAddressClasses
-     */
+    #[DataProvider('provideAddressClasses')]
     public function testGetAddressClass(string $address, string $expected): void
     {
         self::assertSame($expected, $this->subject->getAddressClass($address));
@@ -132,9 +157,7 @@ final class DownloadTest extends OpenMageTest
         $this->subject->getAllowedAddressWrapper('10.0.0.5');
     }
 
-    /**
-     * @dataProvider provideRestrictedHosts
-     */
+    #[DataProvider('provideRestrictedHosts')]
     public function testRestrictedAddressIsRefusedEvenWhenPrivateNetworkIsAllowed(string $host): void
     {
         $this->setAllowPrivateNetwork(true);
@@ -153,9 +176,7 @@ final class DownloadTest extends OpenMageTest
         $this->subject->getAllowedAddressWrapper('mixed.example');
     }
 
-    /**
-     * @dataProvider provideUrlsNotCoveredByPrefix
-     */
+    #[DataProvider('provideUrlsNotCoveredByPrefix')]
     public function testIsAllowedByPrefixRejectsLookalikes(string $url): void
     {
         $this->setAllowedPrefixes('http://files.example.lan');
@@ -216,6 +237,53 @@ final class DownloadTest extends OpenMageTest
 
         self::assertFalse($result['allowed']);
         self::assertSame('Invalid download URL scheme.', $result['reason']);
+        self::assertSame('invalid URL', $result['origin']);
+    }
+
+    /**
+     * A URL refused before it is fully checked is still named by its origin only: its credentials, path and
+     * query may carry a token, and the origin reaches logs and the admin inbox
+     */
+    public function testInspectLinkUrlNamesARefusedUrlByItsOriginOnly(): void
+    {
+        $result = $this->subject->inspectLinkUrl("https://user:secret@b\u{FC}cher.example:8443/file.zip?token=abc");
+
+        self::assertFalse($result['allowed']);
+        self::assertSame("https://b\u{FC}cher.example:8443", $result['origin']);
+
+        $result = $this->subject->inspectLinkUrl('ftp://user:secret@files.example/file.zip?token=abc');
+
+        self::assertFalse($result['allowed']);
+        self::assertSame('ftp://files.example', $result['origin']);
+    }
+
+    #[DataProvider('provideHostsTheClientWouldRewrite')]
+    public function testHasRefusedHostFormMatchesValidateUrl(string $url): void
+    {
+        self::assertTrue($this->subject->hasRefusedHostForm($url));
+    }
+
+    public function testHasRefusedHostFormAcceptsAddressesAndAsciiNames(): void
+    {
+        foreach ([
+            'https://XN--BCHER-KVA.example/file.zip',
+            'http://93.184.216.34/file.zip',
+            'http://[2606:2800:220:1:248:1893:25c8:1946]/file.zip',
+            'http://cdn.example./file.zip',
+            'not a url',
+            'file:///etc/passwd',
+        ] as $url) {
+            self::assertFalse($this->subject->hasRefusedHostForm($url), $url);
+        }
+    }
+
+    public function testGetLinkUrlOriginLeavesOutCredentialsPathAndQuery(): void
+    {
+        self::assertSame(
+            'https://cdn.example:8443',
+            $this->subject->getLinkUrlOrigin('HTTPS://user:secret@CDN.example:8443/file.zip?token=abc#x'),
+        );
+        self::assertSame('invalid URL', $this->subject->getLinkUrlOrigin('/relative/file.zip?token=abc'));
     }
 
     public function testGetHandleRefusesRestrictedAddressAndReportsIt(): void

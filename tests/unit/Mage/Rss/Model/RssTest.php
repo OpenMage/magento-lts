@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Rss\Model;
 
+use PHPUnit\Framework\Attributes\Group;
 use Mage;
 use Mage_Rss_Model_Rss as Subject;
 use Override;
@@ -34,9 +35,8 @@ final class RssTest extends OpenMageTest
      * Zend_Feed writes the entry title and description into a CDATA section, which does
      * not encode anything, so escaping done by the feed blocks is applied exactly once
      * and must not be repeated here.
-     *
-     * @group Model
      */
+    #[Group('Model')]
     public function testEntriesAreWrappedInCdataWithoutFurtherEncoding(): void
     {
         self::$subject->_addHeader([

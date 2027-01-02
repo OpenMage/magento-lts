@@ -2232,6 +2232,11 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../lib/Varien/Db/Select.php',
 ];
 $ignoreErrors[] = [
+    'rawMessage' => 'Parameter #3 $cond (string) of method Varien_Db_Select::_join() should be contravariant with parameter $cond (string|null) of method Zend_Db_Select::_join()',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Db/Select.php',
+];
+$ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $array (array) of method Varien_Filter_Array::filter() should be contravariant with parameter $value (mixed) of method Zend_Filter::filter()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Filter/Array.php',
@@ -2278,6 +2283,11 @@ $ignoreErrors[] = [
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Parameter #1 $method (\'1.0\'|\'1.1\'|\'application/x-www…\'|\'basic\'|\'CONNECT\'|\'Content-Length\'|\'Content-Type\'|\'DELETE\'|\'FILE\'|\'GET\'|\'HEAD\'|\'MERGE\'|\'multipart/form-data\'|\'OPTIONS\'|\'PATCH\'|\'POST\'|\'PUT\'|\'SCALAR\'|\'TRACE\') of method Varien_Http_Adapter_Curl::write() should be contravariant with parameter $method (string) of method Zend_Http_Client_Adapter_Interface::write()',
+    'count' => 1,
+    'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
+];
+$ignoreErrors[] = [
+    'rawMessage' => 'Parameter #2 $port (int) of method Varien_Http_Adapter_Curl::connect() should be contravariant with parameter $port (int|string) of method Zend_Http_Client_Adapter_Interface::connect()',
     'count' => 1,
     'path' => __DIR__ . '/../lib/Varien/Http/Adapter/Curl.php',
 ];
@@ -2445,31 +2455,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Parameter #3 $recursive (bool) of method Varien_Io_Ftp::mkdir() should be contravariant with parameter $recursive (mixed) of method Varien_Io_Interface::mkdir()',
     'count' => 2,
     'path' => __DIR__ . '/../lib/Varien/Io/Ftp.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $tags (array<string>) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getIdsMatchingAnyTags() should be contravariant with parameter $tags (array) of method Zend_Cache_Backend_ExtendedInterface::getIdsMatchingAnyTags()',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $tags (array<string>) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getIdsMatchingTags() should be contravariant with parameter $tags (array) of method Zend_Cache_Backend_ExtendedInterface::getIdsMatchingTags()',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #1 $tags (array<string>) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::getIdsNotMatchingTags() should be contravariant with parameter $tags (array) of method Zend_Cache_Backend_ExtendedInterface::getIdsNotMatchingTags()',
-    'count' => 1,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #2 $tags (array<string>) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::clean() should be contravariant with parameter $tags (array) of method Zend_Cache_Backend_Interface::clean()',
-    'count' => 2,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Parameter #3 $tags (array<string>) of method Zend_Cache_Backend@anonymous/tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php:48::save() should be contravariant with parameter $tags (array) of method Zend_Cache_Backend_Interface::save()',
-    'count' => 2,
-    'path' => __DIR__ . '/../tests/unit/Mage/Core/Model/Purifier/DefinitionCacheTest.php',
 ];
 
 return ['parameters' => ['ignoreErrors' => $ignoreErrors]];

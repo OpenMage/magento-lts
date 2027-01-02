@@ -259,10 +259,11 @@ class Mage_Adminhtml_Catalog_Product_Action_AttributeController extends Mage_Adm
         } catch (Mage_Eav_Model_Entity_Attribute_Exception $mageEavModelEntityAttributeException) {
             $response->setError(true);
             $response->setAttribute($mageEavModelEntityAttributeException->getAttributeCode());
-            $response->setMessage($mageEavModelEntityAttributeException->getMessage());
+            // varienForm inserts the message as HTML; purify it like session messages.
+            $response->setMessage(Mage::getSingleton('core/purifier_message')->purify($mageEavModelEntityAttributeException->getMessage()));
         } catch (Mage_Core_Exception $mageCoreException) {
             $response->setError(true);
-            $response->setMessage($mageCoreException->getMessage());
+            $response->setMessage(Mage::getSingleton('core/purifier_message')->purify($mageCoreException->getMessage()));
         } catch (Exception $exception) {
             $this->_getSession()->addException($exception, $this->__('An error occurred while updating the product(s) attributes.'));
             $this->_initLayoutMessages('adminhtml/session');

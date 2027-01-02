@@ -102,7 +102,7 @@ class Mage_Adminhtml_Block_Widget_Grid_Serializer extends Mage_Core_Block_Templa
             $this->setGridBlock($grid)
                  ->setInputElementName($hiddenInputName)
                  ->setReloadParamName($reloadParamName)
-                 ->setSerializeData($grid->$callback());
+                 ->setSerializeData($grid->{$callback}());
         }
     }
 }

@@ -11,7 +11,9 @@ declare(strict_types=1);
 
 namespace OpenMage\Tests\Unit\Mage\Adminhtml\Block\Sales\Items\Column;
 
-// use Mage_Adminhtml_Block_Sales_Items_Column_Name as Subject;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Mage_Adminhtml_Block_Sales_Items_Column_Name as Subject;
 use Override;
 use OpenMage\Tests\Unit\OpenMageTest;
 use OpenMage\Tests\Unit\Traits\DataProvider\Mage\Adminhtml\Block\Sales\Items\Column\NameTrait;
@@ -20,13 +22,22 @@ final class NameTest extends OpenMageTest
 {
     use NameTrait;
 
-    // private static Subject $subject;
+    private static Subject $subject;
 
     #[Override]
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
-        // self::$subject = new Subject();
-        self::markTestSkipped('');
+        self::$subject = new Subject();
+    }
+
+    /**
+     * @param array<string, string> $expectedResult
+     */
+    #[DataProvider('provideGetFormattedOptionData')]
+    #[Group('Block')]
+    public function testGetFormattedOption(array $expectedResult, string $value): void
+    {
+        self::assertSame($expectedResult, self::$subject->getFormattedOption($value));
     }
 }

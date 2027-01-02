@@ -233,7 +233,13 @@ VarienRulesForm.prototype = {
                 }
 
                 var str = selectedOptions.join(', ');
-                label.innerHTML = str!='' ? str : '...';
+                if (str == '') {
+                    str = '...';
+                } else if (str.length > 100) {
+                    str = str.substr(0, 100) + '...';
+                }
+                // Option text is decoded plain text: escape it like the text input branch below
+                label.innerHTML = str.escapeHTML();
 //              if (elem && elem.selectedIndex>=0) {
 //                  var str = elem.options[elem.selectedIndex].text;
 //                  label.innerHTML = str!='' ? str : '...';

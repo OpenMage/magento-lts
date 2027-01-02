@@ -349,11 +349,23 @@ cy.openmage.test.frontend = {};
 cy.openmage.test.frontend.catalog = {};
 cy.openmage.test.frontend.catalog.category = {};
 cy.openmage.test.frontend.catalog.product = {};
+cy.openmage.test.frontend.catalogsearch = {};
+cy.openmage.test.frontend.catalogsearch.result = {};
+cy.openmage.test.frontend.checkout = {};
+cy.openmage.test.frontend.checkout.cart = {};
+cy.openmage.test.frontend.checkout.onepage = {};
+cy.openmage.test.frontend.checkout.success = {};
+cy.openmage.test.frontend.contacts = {};
 cy.openmage.test.frontend.customer = {};
 cy.openmage.test.frontend.customer.account = {};
+cy.openmage.test.frontend.customer.address = {};
+cy.openmage.test.frontend.customer.login = {};
 cy.openmage.test.frontend.homepage = {
     _url: '/',
 };
 cy.openmage.test.frontend.homepage.newsletter = {};
+cy.openmage.test.frontend.review = {};
 cy.openmage.test.frontend.sales = {};
 cy.openmage.test.frontend.sales.guest = {};
+cy.openmage.test.frontend.sales.order = {};
+cy.openmage.test.frontend.wishlist = {};

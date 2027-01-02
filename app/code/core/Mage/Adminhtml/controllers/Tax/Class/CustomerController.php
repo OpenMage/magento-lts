@@ -98,44 +98,23 @@ class Mage_Adminhtml_Tax_Class_CustomerController extends Mage_Adminhtml_Control
      */
     public function deleteAction()
     {
-        $classId    = $this->getRequest()->getParam('id');
         $session    = Mage::getSingleton('adminhtml/session');
-        $classModel = Mage::getModel('tax/class')
-            ->load($classId);
+        $classModel = $this->_loadClass();
 
-        if (!$classModel->getId() || $classModel->getClassType() != Mage_Tax_Model_Class::TAX_CLASS_TYPE_CUSTOMER) {
-            Mage::getSingleton('adminhtml/session')->addError(Mage::helper('tax')->__('This class no longer exists'));
+        if (!$classModel instanceof Mage_Tax_Model_Class) {
+            $session->addError(Mage::helper('tax')->__('This class no longer exists'));
             $this->_redirect('*/*/');
             return;
         }
 
-        $ruleCollection = Mage::getModel('tax/calculation_rule')
-            ->getCollection()
-            ->setClassTypeFilter(Mage_Tax_Model_Class::TAX_CLASS_TYPE_CUSTOMER, $classId);
-
-        if ($ruleCollection->getSize() > 0) {
-            $session->addError(Mage::helper('tax')->__('You cannot delete this tax class as it is used in Tax Rules. You have to delete the rules it is used in first.'));
-            $this->_redirect('*/*/edit/', ['id' => $classId]);
-            return;
-        }
-
-        $customerGroupCollection = Mage::getModel('customer/group')
-            ->getCollection()
-            ->addFieldToFilter('tax_class_id', $classId);
-        $groupCount = $customerGroupCollection->getSize();
-
-        if ($groupCount > 0) {
-            $session->addError(Mage::helper('tax')->__('You cannot delete this tax class as it is used for %d customer groups.', $groupCount));
-            $this->_redirect('*/*/edit/', ['id' => $classId]);
-            return;
-        }
-
+        $classId = (int) $classModel->getId();
         try {
+            // The tax class resource refuses to delete a class that tax rules or customer groups use
             $classModel->delete();
 
             $session->addSuccess(Mage::helper('tax')->__('The tax class has been deleted.'));
             $this->getResponse()->setRedirect($this->getUrl('*/*/'));
-            return ;
+            return;
         } catch (Mage_Core_Exception $mageCoreException) {
             $session->addError($mageCoreException->getMessage());
         } catch (Exception $exception) {
@@ -143,6 +122,34 @@ class Mage_Adminhtml_Tax_Class_CustomerController extends Mage_Adminhtml_Control
         }
 
         $this->_redirect('*/*/edit/', ['id' => $classId]);
+    }
+
+    /**
+     * Customer tax class the request names
+     *
+     * Only a plain integer id names a class: load() would cast "2.9" to class 2.
+     */
+    protected function _loadClass(): ?Mage_Tax_Model_Class
+    {
+        $classId = $this->getRequest()->getParam('id');
+        if (!is_scalar($classId) || !ctype_digit((string) $classId) || (int) $classId === 0) {
+            return null;
+        }
+
+        $classModel = $this->_getClassModel()->load((int) $classId);
+        if (!$classModel->getId() || $classModel->getClassType() != Mage_Tax_Model_Class::TAX_CLASS_TYPE_CUSTOMER) {
+            return null;
+        }
+
+        return $classModel;
+    }
+
+    /**
+     * @return Mage_Tax_Model_Class
+     */
+    protected function _getClassModel()
+    {
+        return Mage::getModel('tax/class');
     }
 
     /**

@@ -15,6 +15,7 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * @package    Mage_Admin
  *
  * @method Mage_Admin_Model_Resource_User            _getResource()
+ * @method int                                       getAclVersion()
  * @method string                                    getCreated()
  * @method string                                    getEmail()
  * @method array                                     getExtra()
@@ -39,6 +40,7 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  * @method bool                                      hasNewPassword()
  * @method bool                                      hasPassword()
  * @method bool                                      hasPasswordConfirmation()
+ * @method $this                                     setAclVersion(int $value)
  * @method $this                                     setCreated(string $value)
  * @method $this                                     setEmail(string $value)
  * @method $this                                     setExtra(string $value)
@@ -119,6 +121,13 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
      * @var bool
      */
     protected $_hasAvailableResources = true;
+
+    /**
+     * Reset password link token issued on this instance, for the email that carries it
+     *
+     * Only its hash is stored (rp_token), so the token is kept here until the email is sent.
+     */
+    protected ?string $_resetPasswordLinkToken = null;
 
     /**
      * @inheritDoc
@@ -311,6 +320,9 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
     /**
      * Send email with reset password confirmation link
      *
+     * The link carries the token issued with changeResetPasswordLinkToken() on this instance. Only its hash is
+     * stored, so issue the token on the same instance before sending.
+     *
      * @return $this
      */
     public function sendPasswordResetConfirmationEmail()
@@ -327,11 +339,28 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
         $mailer->setStoreId(0);
         $mailer->setTemplateId(Mage::getStoreConfig(self::XML_PATH_FORGOT_EMAIL_TEMPLATE));
         $mailer->setTemplateParams([
-            'user' => $this,
+            'user' => $this->_getResetPasswordLinkEmailUser(),
         ]);
         $mailer->send();
 
         return $this;
+    }
+
+    /**
+     * User for the template of the reset password link email
+     *
+     * The template builds the link from user.rp_token, which holds the token hash. It gets a copy of the user
+     * that holds the token issued on this instance instead (none if no token was issued), so the hash never
+     * reaches an email and the token is never stored.
+     */
+    protected function _getResetPasswordLinkEmailUser(): Mage_Admin_Model_User
+    {
+        /** @var Mage_Admin_Model_User $user */
+        $user = Mage::getModel('admin/user');
+        $user->setData($this->getData());
+        $user->setData('rp_token', $this->_resetPasswordLinkToken);
+
+        return $user;
     }
 
     /**
@@ -696,7 +725,8 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
     /**
      * Change reset password link token
      *
-     * Stores new reset password link token and its creation time
+     * Sets the hash of a new reset password link token and its creation time, which save() stores. The token
+     * itself is kept on this instance only, for sendPasswordResetConfirmationEmail().
      *
      * @param  string              $newResetPasswordLinkToken
      * @return $this
@@ -708,7 +738,8 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
             throw Mage::exception('Mage_Core', Mage::helper('adminhtml')->__('Invalid password reset token.'));
         }
 
-        $this->setRpToken($newResetPasswordLinkToken);
+        $this->_resetPasswordLinkToken = $newResetPasswordLinkToken;
+        $this->setRpToken(Mage::helper('admin')->hashResetPasswordLinkToken($newResetPasswordLinkToken));
         $currentDate = Varien_Date::now();
         $this->setRpTokenCreatedAt($currentDate);
 
@@ -716,7 +747,30 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
     }
 
     /**
+     * Whether a token from a reset password link is the user's current, unexpired token
+     *
+     * Compares the hash of the presented token with the stored hash.
+     *
+     * @param mixed $resetPasswordLinkToken
+     */
+    public function validateResetPasswordLinkToken($resetPasswordLinkToken): bool
+    {
+        if (!is_string($resetPasswordLinkToken) || $resetPasswordLinkToken === ''
+            || $this->isResetPasswordLinkTokenExpired()
+        ) {
+            return false;
+        }
+
+        return hash_equals(
+            (string) $this->getRpToken(),
+            Mage::helper('admin')->hashResetPasswordLinkToken($resetPasswordLinkToken),
+        );
+    }
+
+    /**
      * Check if current reset password link token is expired
+     *
+     * A stored token that is not a hash was issued before tokens were hashed, and counts as expired.
      *
      * @return bool
      */
@@ -726,6 +780,10 @@ class Mage_Admin_Model_User extends Mage_Core_Model_Abstract
         $resetPasswordLinkTokenCreatedAt = $this->getRpTokenCreatedAt();
 
         if (empty($resetPasswordLinkToken) || empty($resetPasswordLinkTokenCreatedAt)) {
+            return true;
+        }
+
+        if (!Mage::helper('admin')->isResetPasswordLinkTokenHash($resetPasswordLinkToken)) {
             return true;
         }
 

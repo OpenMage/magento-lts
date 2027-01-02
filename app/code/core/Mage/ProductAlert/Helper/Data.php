@@ -67,6 +67,10 @@ class Mage_ProductAlert_Helper_Data extends Mage_Core_Helper_Url
     }
 
     /**
+     * URL that signs the customer up for a price or stock alert for the current product
+     *
+     * It carries the session form key, which the controller requires.
+     *
      * @param  string $type
      * @return string
      */
@@ -75,6 +79,7 @@ class Mage_ProductAlert_Helper_Data extends Mage_Core_Helper_Url
         return $this->_getUrl('productalert/add/' . $type, [
             'product_id'    => $this->getProduct()->getId(),
             Mage_Core_Controller_Front_Action::PARAM_NAME_URL_ENCODED => $this->getEncodedUrl(),
+            Mage_Core_Model_Url::FORM_KEY => Mage::getSingleton('core/session')->getFormKey(),
         ]);
     }
 

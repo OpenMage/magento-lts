@@ -32,11 +32,6 @@ $ignoreErrors[] = [
     'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Category/Flat.php',
 ];
 $ignoreErrors[] = [
-    'rawMessage' => 'Variable $websiteId might not be defined.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Catalog/Model/Resource/Product/Collection.php',
-];
-$ignoreErrors[] = [
     'rawMessage' => 'Variable $idField might not be defined.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/CatalogIndex/Model/Data/Abstract.php',
@@ -65,11 +60,6 @@ $ignoreErrors[] = [
     'rawMessage' => 'Variable $regRule might not be defined.',
     'count' => 1,
     'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Date.php',
-];
-$ignoreErrors[] = [
-    'rawMessage' => 'Variable $alias might not be defined.',
-    'count' => 3,
-    'path' => __DIR__ . '/../app/code/core/Mage/Core/Model/Resource/Db/Collection/Abstract.php',
 ];
 $ignoreErrors[] = [
     'rawMessage' => 'Variable $regionId might not be defined.',

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use OpenMage\Rector\Migration;
-use Rector\Arguments\Rector\ClassMethod\ReplaceArgumentDefaultValueRector;
+use OpenMage\Rector\Rector\ReplaceArgumentValueRector;
 use Rector\Carbon\Rector as Carbon;
 use Rector\Caching\ValueObject\Storage\FileCacheStorage;
 use Rector\CodeQuality\Rector as CodeQuality;
@@ -23,6 +23,8 @@ use Rector\Php83\Rector as Php83;
 use Rector\Php84\Rector as Php84;
 use Rector\Php85\Rector as Php85;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
+use Rector\PHPUnit\PHPUnit60\Rector as PHPUnit60;
+use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector as Privatization;
 use Rector\Renaming\Rector as Renaming;
 use Rector\Strict\Rector as Strict;
@@ -37,8 +39,11 @@ try {
             cacheClass: FileCacheStorage::class,
         )
         ->withImportNames(removeUnusedImports: true)
+        ->withSets([
+            PHPUnitSetList::COMPOSER_BASED,
+        ])
         ->withPhpSets(
-            php81: true,
+            php82: true,
         )
         ->withPreparedSets(
             deadCode: true,
@@ -47,8 +52,6 @@ try {
             typeDeclarations: false,
             privatization: true,
             naming: false,
-            instanceOf: true,
-            earlyReturn: true,
             carbon: true,
             rectorPreset: true,
             phpunitCodeQuality: true,
@@ -60,9 +63,6 @@ try {
             __DIR__,
         ])
         ->withSkipPath(__DIR__ . '/vendor')
-        ->withRules([
-            Php83\ClassMethod\AddOverrideAttributeToOverriddenMethodsRector::class,
-        ])
         ->withRules(Migration\TypeDeclarationDocblocks::getRules())
         ->withConfiguredRule(Renaming\ClassConstFetch\RenameClassConstFetchRector::class, Migration\Zend\Log::renameClassConst())
         ->withConfiguredRule(Renaming\ClassConstFetch\RenameClassConstFetchRector::class, Migration\Zend\Measure::renameClassConst())
@@ -84,7 +84,7 @@ try {
         ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Mage\Wishlist::renameMethod())
         ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Zend\Acl::renameMethod())
         ->withConfiguredRule(Renaming\MethodCall\RenameMethodRector::class, Migration\Zend\Captcha::renameMethod())
-        ->withConfiguredRule(ReplaceArgumentDefaultValueRector::class, Migration\Mage\Adminhtml::replaceArgumentDefaultValue())
+        ->withConfiguredRule(ReplaceArgumentValueRector::class, Migration\Mage\Adminhtml::replaceArgumentValue())
         ->withConfiguredRule(TypeDeclaration\ClassMethod\AddReturnTypeDeclarationRector::class, Migration\Mage\Adminhtml::addReturnTypeDeclaration())
         # skip: do not apply
         ->withSkip([
@@ -96,10 +96,6 @@ try {
             # skip avoid renaming of methods in tests
             Carbon\FuncCall\TimeFuncCallToCarbonRector::class => [
                 __DIR__ . '/tests/unit/Base/CarbonTest.php',
-            ],
-            # skip adding dynamic property to class ... not sure about
-            CodeQuality\Class_\CompleteDynamicPropertiesRector::class => [
-                __DIR__ . '/lib/3Dsecure/XMLParser.php',
             ],
             # skip classes that throw an exception as a return value, which is not supported by Rector yet
             # see https://github.com/rectorphp/rector/issues/9719
@@ -113,6 +109,10 @@ try {
                 __DIR__ . '/app/code/core/Mage/Sales/Model/Order/Payment.php',
                 __DIR__ . '/app/code/core/Mage/Usa/Model/Shipping/Carrier/Abstract/Backend/Abstract.php',
             ],
+            # skip: empty constructor is kept for subclasses that call parent::__construct()
+            DeadCode\ClassMethod\RemoveEmptyClassMethodRector::class => [
+                __DIR__ . '/lib/Varien/Image/Adapter/Gd2.php',
+            ],
             # changes method signature
             CodingStyle\ClassMethod\FuncGetArgsToVariadicParamRector::class,
             # skip: conflicts with phpstan strict rules
@@ -121,8 +121,8 @@ try {
             Php80\Class_\ClassPropertyAssignToConstructorPromotionRector::class,
             # skip: changes method signature
             TypeDeclaration\ClassMethod\ReturnNeverTypeRector::class,
-            # skip: strict_type cannot be applied to OpenMage codebase - yet
-            TypeDeclaration\StmtsAwareInterface\DeclareStrictTypesRector::class,
+            # skip: changes unit tests
+            TypeDeclaration\Class_\TypedPropertyFromCreateMockAssignRector::class,
         ])
         # skip: ... @todo: check later
         ->withSkip([
@@ -136,8 +136,6 @@ try {
             CodeQuality\Isset_\IssetOnPropertyObjectToPropertyExistsRector::class,
             # --- wait for phpstan strict rules
             CodingStyle\FuncCall\StrictArraySearchRector::class,
-            # ... +200 occurrences, need closer review
-            CodingStyle\PostInc\PostIncDecToPreIncDecRector::class,
             # ... needs closer review
             DeadCode\ClassMethod\RemoveUnusedConstructorParamRector::class,
             # ... messes up code
@@ -157,6 +155,10 @@ try {
             # ... needs closer review
             Php80\ClassMethod\AddParamBasedOnParentClassMethodRector::class => [
                 __DIR__ . '/lib/Varien/Directory/Collection.php',
+            ],
+            # skip: adds wrong attributes
+            PHPUnit60\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector::class => [
+                __DIR__ . '/tests/unit/Mage/Dataflow/Model/Convert/Adapter/Http/CurlTest.php',
             ],
         ])
         # wait for rector support
