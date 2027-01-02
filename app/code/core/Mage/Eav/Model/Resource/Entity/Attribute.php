@@ -611,39 +611,59 @@ class Mage_Eav_Model_Resource_Entity_Attribute extends Mage_Core_Model_Resource_
      */
     public function getFlatUpdateSelect(Mage_Eav_Model_Entity_Attribute_Abstract $attribute, $storeId)
     {
+        return $this->getFlatUpdateSelectForAttributes([$attribute], (int) $storeId);
+    }
+
+    /**
+     * Use distinct aliases for each pair of default and store values. For a single
+     * attribute keep the original t1 and t2 aliases for callers extending the select.
+     *
+     * @param non-empty-list<Mage_Eav_Model_Entity_Attribute_Abstract> $attributes
+     * @param array<string, true>                                      $labels     Codes that also need the store-specific option label
+     */
+    public function getFlatUpdateSelectForAttributes(
+        array $attributes,
+        int $storeId,
+        array $labels = [],
+    ): Varien_Db_Select {
         $adapter = $this->_getReadAdapter();
-        $joinConditionTemplate = '%s.entity_id = %s.entity_id'
-            . ' AND %s.entity_type_id = ' . $attribute->getEntityTypeId()
-            . ' AND %s.attribute_id = ' . $attribute->getId()
-            . ' AND %s.store_id = %d';
-        $joinCondition = sprintf(
-            $joinConditionTemplate,
-            'e',
-            't1',
-            't1',
-            't1',
-            't1',
-            Mage_Core_Model_App::ADMIN_STORE_ID,
-        );
-        if ($attribute->getFlatAddChildData()) {
-            $joinCondition .= ' AND e.child_id = t1.entity_id';
-        }
+        $select = $adapter->select();
+        $alias = 0;
+        foreach ($attributes as $attribute) {
+            $default = 't' . ++$alias;
+            $store = 't' . ++$alias;
+            $table = $attribute->getBackend()->getTable();
+            $condition = 'e.entity_id = %1$s.entity_id'
+                . ' AND %1$s.entity_type_id = ' . $attribute->getEntityTypeId()
+                . ' AND %1$s.attribute_id = ' . $attribute->getId()
+                . ' AND %1$s.store_id = %2$d';
+            $defaultCondition = sprintf($condition, $default, Mage_Core_Model_App::ADMIN_STORE_ID);
+            if ($attribute->getFlatAddChildData()) {
+                $defaultCondition .= " AND e.child_id = {$default}.entity_id";
+                $select->where('e.is_child = ?', 0);
+            }
 
-        $valueExpr = $adapter->getCheckSql('t2.value_id > 0', 't2.value', 't1.value');
+            $value = $adapter->getCheckSql("{$store}.value_id > 0", "{$store}.value", "{$default}.value");
+            $select->joinLeft([$default => $table], $defaultCondition, [])
+                ->joinLeft(
+                    [$store => $table],
+                    sprintf($condition, $store, $storeId),
+                    [$attribute->getAttributeCode() => $value],
+                );
 
-        $select = $adapter->select()
-            ->joinLeft(
-                ['t1' => $attribute->getBackend()->getTable()],
-                $joinCondition,
-                [],
-            )
-            ->joinLeft(
-                ['t2' => $attribute->getBackend()->getTable()],
-                sprintf($joinConditionTemplate, 'e', 't2', 't2', 't2', 't2', $storeId),
-                [$attribute->getAttributeCode() => $valueExpr],
-            );
-        if ($attribute->getFlatAddChildData()) {
-            $select->where('e.is_child = ?', 0);
+            $code = $attribute->getAttributeCode();
+            if (isset($labels[$code])) {
+                $options = $this->getTable('eav/attribute_option_value');
+                $base = 'opt' . ++$alias;
+                $local = 'opt' . ++$alias;
+                $label = $adapter->getCheckSql("{$local}.value_id > 0", "{$local}.value", "{$base}.value");
+                $select->joinLeft([$base => $options], "{$base}.option_id = {$value} AND {$base}.store_id = 0", [])
+                    ->joinLeft(
+                        [$local => $options],
+                        "{$local}.option_id = {$value} AND {$local}.store_id = {$storeId}",
+                        [$code . '_value' => $label],
+                    );
+            }
         }
 
         return $select;

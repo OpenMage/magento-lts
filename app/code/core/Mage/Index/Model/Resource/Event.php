@@ -130,11 +130,34 @@ class Mage_Index_Model_Resource_Event extends Mage_Core_Model_Resource_Db_Abstra
      */
     public function getUnprocessedEvents($process)
     {
-        $select = $this->_getReadAdapter()->select()
+        return $this->_getReadAdapter()->fetchAll($this->getUnprocessedEventsSelect($process));
+    }
+
+    /**
+     * Check for work without transferring the entire queue to PHP.
+     */
+    public function hasUnprocessedEvents(Mage_Index_Model_Process $process): bool
+    {
+        if (static::class !== self::class) {
+            return count($this->getUnprocessedEvents($process)) > 0;
+        }
+
+        $select = $this->getUnprocessedEventsSelect($process)
+            ->reset(Zend_Db_Select::COLUMNS)
+            ->columns(new Zend_Db_Expr('1'))
+            ->limit(1);
+
+        return (bool) $this->_getReadAdapter()->fetchOne($select);
+    }
+
+    /**
+     * @param Mage_Index_Model_Process $process
+     */
+    private function getUnprocessedEventsSelect($process): Varien_Db_Select
+    {
+        return $this->_getReadAdapter()->select()
             ->from($this->getTable('index/process_event'))
             ->where('process_id = ?', $process->getId())
             ->where('status = ?', Mage_Index_Model_Process::EVENT_STATUS_NEW);
-
-        return $this->_getReadAdapter()->fetchAll($select);
     }
 }

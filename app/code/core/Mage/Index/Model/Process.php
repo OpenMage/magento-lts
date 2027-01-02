@@ -189,9 +189,11 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
             /** @var Mage_Index_Model_Resource_Event $eventResource */
             $eventResource = Mage::getResourceSingleton('index/event');
 
-            if ($eventsCollection->count() > 0 && $processStatus == self::STATUS_PENDING
-                || $this->getForcePartialReindex()
-            ) {
+            $forcePartial = $this->getForcePartialReindex();
+            $hasEvents = $eventsCollection::class === Mage_Index_Model_Resource_Event_Collection::class
+                ? !$forcePartial && $processStatus === self::STATUS_PENDING && $eventsCollection->getSize() > 0
+                : $eventsCollection->count() > 0 && $processStatus === self::STATUS_PENDING;
+            if ($forcePartial || $hasEvents) {
                 $this->_getResource()->beginTransaction();
                 try {
                     $this->_processEventsCollection($eventsCollection, false);
@@ -208,8 +210,7 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
 
             $this->unlock();
 
-            $unprocessedEvents = $eventResource->getUnprocessedEvents($this);
-            if ($this->getMode() == self::MODE_MANUAL && (count($unprocessedEvents) > 0)) {
+            if ($this->getMode() === self::MODE_MANUAL && $eventResource->hasUnprocessedEvents($this)) {
                 $this->_getResource()->updateStatus($this, self::STATUS_REQUIRE_REINDEX);
             } else {
                 $this->_getResource()->endProcess($this);
@@ -239,8 +240,9 @@ class Mage_Index_Model_Process extends Mage_Core_Model_Abstract
 
         /** @var Mage_Index_Model_Resource_Event $eventResource */
         $eventResource = Mage::getResourceSingleton('index/event');
-        $unprocessedEvents = $eventResource->getUnprocessedEvents($this);
-        $this->setForcePartialReindex(count($unprocessedEvents) > 0 && $this->getStatus() == self::STATUS_PENDING);
+        $this->setForcePartialReindex(
+            $this->getStatus() === self::STATUS_PENDING && $eventResource->hasUnprocessedEvents($this),
+        );
 
         if ($this->getDepends()) {
             /** @var Mage_Index_Model_Indexer $indexer */

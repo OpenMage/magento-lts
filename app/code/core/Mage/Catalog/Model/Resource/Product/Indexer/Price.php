@@ -285,7 +285,7 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Price extends Mage_Index_Model
                 ->where('l.child_id IN(?)', $notCompositeIds);
             $pairs  = $write->fetchPairs($select);
             foreach ($pairs as $productId => $productType) {
-                if (!in_array($productId, $ids)) {
+                if (!isset($byType[$productType][$productId])) {
                     $ids[] = $productId;
                     $byType[$productType][$productId] = $productId;
                     $compositeIds[$productId] = $productId;

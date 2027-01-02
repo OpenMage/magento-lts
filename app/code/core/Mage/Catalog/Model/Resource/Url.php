@@ -227,7 +227,6 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
      */
     public function prepareRewrites($storeId, $categoryIds = null, $productIds = null)
     {
-        $rewrites   = [];
         $adapter    = $this->_getWriteAdapter();
         $select     = $adapter->select()
             ->from($this->getMainTable())
@@ -257,8 +256,54 @@ class Mage_Catalog_Model_Resource_Url extends Mage_Core_Model_Resource_Db_Abstra
             $select->where('product_id IN(?)', $productIds);
         }
 
-        $rowSet = $adapter->fetchAll($select, $bind);
+        return $this->mapRewrites($adapter->fetchAll($select, $bind));
+    }
 
+    /**
+     * Return null outside a transaction. The caller must then use the normal
+     * lookup and save every rewrite, as no lock can protect the comparison.
+     *
+     * @param  list<int|string>                  $productIds
+     * @return null|array<string, Varien_Object>
+     */
+    public function lockProductRewrites(int $storeId, array $productIds): ?array
+    {
+        $adapter = $this->_getWriteAdapter();
+        if ($adapter->getTransactionLevel() === 0) {
+            return null;
+        }
+        if ($productIds === []) {
+            return [];
+        }
+
+        // Materialize the paths before locking on (id_path, is_system, store_id).
+        // A locking scan on product_id can also block other stores and redirects.
+        // Only values read from the locked rows are eligible for comparison.
+        $table = $this->getMainTable();
+        $keys = $adapter->select()
+            ->distinct()
+            ->from($table, ['id_path'])
+            ->where('store_id = ?', $storeId)
+            ->where('is_system = ?', 1)
+            ->where('product_id IN (?)', $productIds);
+        $select = $adapter->select()
+            ->useStraightJoin(true)
+            ->from(['k' => $keys], [])
+            ->joinInner(['r' => $table], 'r.id_path = k.id_path')
+            ->where('r.is_system = ?', 1)
+            ->where('r.store_id = ?', $storeId)
+            ->forUpdate(true);
+
+        return $this->mapRewrites($adapter->fetchAll($select));
+    }
+
+    /**
+     * @param  array<array<string, mixed>>  $rowSet
+     * @return array<string, Varien_Object>
+     */
+    private function mapRewrites(array $rowSet): array
+    {
+        $rewrites = [];
         foreach ($rowSet as $row) {
             $rewrite = new Varien_Object($row);
             $rewrite->setIdFieldName($this->getIdFieldName());

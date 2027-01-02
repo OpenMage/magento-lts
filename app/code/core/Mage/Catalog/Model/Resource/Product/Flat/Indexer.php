@@ -18,6 +18,9 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
 
     public const XML_NODE_ATTRIBUTE_NODES  = 'global/catalog/product/flat/attribute_nodes';
 
+    // Each output column requires two joins. Leave room for the target table.
+    private const MAX_BATCH_COLUMNS = 26;
+
     /**
      * Attribute codes for flat
      *
@@ -108,9 +111,18 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
         $storeId = (int) Mage::app()->getStore($store)->getId();
 
         $this->prepareFlatTable($storeId);
-        $this->cleanNonWebsiteProducts($storeId);
-        $this->updateStaticAttributes($storeId);
-        $this->updateEavAttributes($storeId);
+        $batches = $this->getRebuildBatches($storeId);
+        if ($batches === []) {
+            $this->cleanNonWebsiteProducts($storeId);
+            $this->updateStaticAttributes($storeId);
+            $this->updateEavAttributes($storeId);
+        } else {
+            $this->writeStaticAttributes($storeId, null, true);
+            foreach ($batches as [$attributes, $labels]) {
+                $this->updateAttributeBatch($attributes, $storeId, $labels);
+            }
+        }
+
         $this->updateEventAttributes($storeId);
         $this->updateRelationProducts($storeId);
         $this->cleanRelationProducts($storeId);
@@ -706,8 +718,14 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
             $addColumns     = array_diff_key($columns, $describe);
             $dropColumns    = array_diff_key($describe, $columns);
             $modifyColumns  = [];
+            // describeTable omits column comments and ON UPDATE expressions.
+            $metadata = $adapter->fetchAssoc('SHOW FULL COLUMNS FROM ' . $adapter->quoteIdentifier($tableName));
             foreach ($columns as $field => $fieldProp) {
-                if (isset($describe[$field]) && !$this->_compareColumnProperties($fieldProp, $describe[$field])) {
+                $comment = $fieldProp['comment'] ?? ucwords(str_replace('_', ' ', $field));
+                if (isset($describe[$field]) && (!$this->_compareColumnProperties($fieldProp, $describe[$field])
+                    || ($metadata[$field]['Comment'] ?? null) !== $comment
+                    || ($metadata[$field]['Extra'] ?? '') !== '')
+                ) {
                     $modifyColumns[$field] = $fieldProp;
                 }
             }
@@ -766,8 +784,25 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
                 ];
             }
 
+            // Do not rebuild an unchanged foreign key on every full reindex.
+            $constraints = $adapter->getForeignKeys($tableName);
+            $entityKey = $constraints[strtoupper($foreignEntityKey)] ?? null;
+            if ((int) $isAddChildData === 0 && $addColumns === [] && $dropColumns === [] && $modifyColumns === []
+                && $addIndexes === [] && $dropIndexes === []
+                && count($constraints) === 1 && $entityKey !== null
+                && $entityKey['FK_NAME'] === $foreignEntityKey
+                && $entityKey['COLUMN_NAME'] === 'entity_id'
+                && $entityKey['REF_TABLE_NAME'] === $this->getTable('catalog/product')
+                && $entityKey['REF_COLUMN_NAME'] === 'entity_id'
+                && $entityKey['ON_DELETE'] === Varien_Db_Ddl_Table::ACTION_CASCADE
+                && $entityKey['ON_UPDATE'] === Varien_Db_Ddl_Table::ACTION_CASCADE
+            ) {
+                $this->_preparedFlatTables[$storeId] = true;
+                return $this;
+            }
+
             // Drop constraints
-            foreach (array_keys($adapter->getForeignKeys($tableName)) as $constraintName) {
+            foreach (array_keys($constraints) as $constraintName) {
                 $adapter->dropForeignKey($tableName, $constraintName);
             }
 
@@ -835,6 +870,14 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
      */
     public function updateStaticAttributes($storeId, $productIds = null)
     {
+        return $this->writeStaticAttributes((int) $storeId, $productIds, false);
+    }
+
+    /**
+     * @return $this
+     */
+    private function writeStaticAttributes(int $storeId, mixed $productIds, bool $prune): self
+    {
         if (!$this->_isFlatTableExists($storeId)) {
             return $this;
         }
@@ -898,6 +941,18 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
 
         if ($productIds !== null) {
             $select->where('e.entity_id IN(?)', $productIds);
+        }
+
+        if ($prune) {
+            // Derive the deletion predicate from the very same website and status
+            // rules. Keep eligible rows so unchanged indexed values need no rewrite.
+            $eligible = clone $select;
+            $eligible->reset(Zend_Db_Select::COLUMNS)->columns('e.entity_id');
+            $stale = $adapter->select()
+                ->from(['f' => $this->getFlatTableName($storeId)], [])
+                ->joinLeft(['active' => $eligible], 'active.entity_id = f.entity_id', [])
+                ->where('active.entity_id IS NULL');
+            $adapter->query($stale->deleteFromSelect('f'), $bind);
         }
 
         $sql = $select->insertFromSelect($this->getFlatTableName($storeId), $fieldList);
@@ -1041,6 +1096,135 @@ class Mage_Catalog_Model_Resource_Product_Flat_Indexer extends Mage_Index_Model_
         }
 
         return $this;
+    }
+
+    /**
+     * Reuse existing rows only if all columns are overwritten by the built-in
+     * static, scalar or option projections. A missing value must write NULL.
+     * Custom sources and observer-owned columns retain the original clean rebuild.
+     *
+     * @return list<array{non-empty-list<Mage_Eav_Model_Entity_Attribute>, array<string, true>}>
+     */
+    private function getRebuildBatches(int $storeId): array
+    {
+        $adapter = $this->_getWriteAdapter();
+        if (static::class !== self::class || $adapter->getTransactionLevel() === 0
+            || (int) $this->getFlatHelper()->isAddChildData() !== 0
+            || Mage::getResourceModel('eav/entity_attribute')::class !== Mage_Eav_Model_Resource_Entity_Attribute::class
+            || Mage::getResourceModel('eav/entity_attribute_option')::class !== Mage_Eav_Model_Resource_Entity_Attribute_Option::class
+        ) {
+            return [];
+        }
+
+        $table = $this->getFlatTableName($storeId);
+        $indexes = $adapter->getIndexList($table);
+        if (($indexes['PRIMARY']['COLUMNS_LIST'] ?? []) !== ['entity_id']
+            || in_array(Varien_Db_Adapter_Interface::INDEX_TYPE_UNIQUE, array_column($indexes, 'INDEX_TYPE'), true)
+        ) {
+            return [];
+        }
+
+        $remaining = $adapter->describeTable($table);
+        unset($remaining['entity_id'], $remaining['type_id'], $remaining['attribute_set_id']);
+        $batches = [];
+        $batch = [];
+        $labels = [];
+        foreach ($this->getAttributes() as $code => $attribute) {
+            if ($attribute->getBackend()->getType() === 'static') {
+                unset($remaining[$code]);
+                continue;
+            }
+
+            if ($attribute::class !== Mage_Catalog_Model_Resource_Eav_Attribute::class
+                || !$this->hasStandardStorage($attribute) || !isset($remaining[$code])
+            ) {
+                return [];
+            }
+
+            $source = $attribute->usesSource() ? $attribute->getSource()::class : null;
+            $hasLabel = $source === Mage_Eav_Model_Entity_Attribute_Source_Table::class
+                && $attribute->getFrontend()->getInputType() !== 'multiselect';
+            if (!in_array($source, [
+                null,
+                Mage_Eav_Model_Entity_Attribute_Source_Table::class,
+                Mage_Eav_Model_Entity_Attribute_Source_Boolean::class,
+                Mage_Catalog_Model_Product_Status::class,
+                Mage_Catalog_Model_Product_Visibility::class,
+                Mage_Catalog_Model_Product_Attribute_Source_Msrp_Type_Enabled::class,
+                Mage_Catalog_Model_Product_Attribute_Source_Msrp_Type_Price::class,
+                Mage_Tax_Model_Class_Source_Product::class,
+                Mage_Bundle_Model_Product_Attribute_Source_Price_View::class,
+            ], true)) {
+                return [];
+            }
+
+            $fields = $hasLabel ? [$code, $code . '_value'] : [$code];
+            if (array_keys($attribute->getFlatColumns()) !== $fields || ($hasLabel && !isset($remaining[$code . '_value']))) {
+                return [];
+            }
+
+            if ($batch !== [] && count($batch) + count($labels) + count($fields) > self::MAX_BATCH_COLUMNS) {
+                $batches[] = [$batch, $labels];
+                $batch = [];
+                $labels = [];
+            }
+
+            $batch[] = $attribute;
+            unset($remaining[$code]);
+            if ($hasLabel) {
+                $labels[$code] = true;
+                unset($remaining[$code . '_value']);
+            }
+        }
+
+        if ($batch !== []) {
+            $batches[] = [$batch, $labels];
+        }
+
+        if ($remaining !== []) {
+            return [];
+        }
+
+        // Older schemas allow duplicate labels. Avoid a Cartesian product of
+        // ambiguous option values and preserve the original per-attribute query.
+        foreach ($batches as [, $labelColumns]) {
+            if ($labelColumns === []) {
+                continue;
+            }
+
+            $duplicates = $adapter->select()
+                ->from($this->getTable('eav/attribute_option_value'), ['option_id'])
+                ->where('store_id IN (?)', [Mage_Core_Model_App::ADMIN_STORE_ID, $storeId])
+                ->group(['option_id', 'store_id'])
+                ->having('COUNT(*) > 1')
+                ->limit(1);
+            if ($adapter->fetchOne($duplicates) !== false) {
+                return [];
+            }
+            break;
+        }
+
+        return $batches;
+    }
+
+    private function hasStandardStorage(Mage_Eav_Model_Entity_Attribute $attribute): bool
+    {
+        return $attribute->getResource()::class === Mage_Catalog_Model_Resource_Attribute::class
+            && !$attribute->getFlatAddChildData()
+            && in_array($attribute->getBackend()->getType(), ['int', 'varchar', 'decimal', 'datetime', 'text'], true)
+            && $attribute->getBackend()->getTable() === $this->getTable(['catalog/product', $attribute->getBackend()->getType()]);
+    }
+
+    /**
+     * @param non-empty-list<Mage_Eav_Model_Entity_Attribute> $batch
+     * @param array<string, true>                             $labels
+     */
+    private function updateAttributeBatch(array $batch, int $storeId, array $labels): void
+    {
+        /** @var Mage_Catalog_Model_Resource_Attribute $resource */
+        $resource = $batch[0]->getResource();
+        $select = $resource->getFlatUpdateSelectForAttributes($batch, $storeId, $labels);
+        $this->_getWriteAdapter()->query($select->crossUpdateFromSelect(['e' => $this->getFlatTableName($storeId)]));
     }
 
     /**

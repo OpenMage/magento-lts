@@ -478,7 +478,6 @@ class Mage_Catalog_Model_Resource_Category_Flat extends Mage_Index_Model_Resourc
 
         $rootId = Mage_Catalog_Model_Category::TREE_ROOT_ID;
         $categories = [];
-        $categoriesIds = [];
         /** @var Mage_Core_Model_Store $store */
         foreach ($stores as $store) {
             if ($this->_allowTableChanges) {
@@ -491,18 +490,16 @@ class Mage_Catalog_Model_Resource_Category_Flat extends Mage_Index_Model_Resourc
                     ->where('path = ?', (string) $rootId)
                     ->orWhere('path = ?', "{$rootId}/{$store->getRootCategoryId()}")
                     ->orWhere('path LIKE ?', "{$rootId}/{$store->getRootCategoryId()}/%");
-                $categories[$store->getRootCategoryId()] = $this->_getWriteAdapter()->fetchAll($select);
-                $categoriesIds[$store->getRootCategoryId()] = [];
-                foreach ($categories[$store->getRootCategoryId()] as $category) {
-                    $categoriesIds[$store->getRootCategoryId()][] = $category['entity_id'];
-                }
+                $categories[$store->getRootCategoryId()] = array_chunk(
+                    $this->_getWriteAdapter()->fetchAll($select),
+                    self::CATEGORY_BATCH,
+                );
             }
 
-            $categoriesIdsChunks = array_chunk($categoriesIds[$store->getRootCategoryId()], self::CATEGORY_BATCH);
-            foreach ($categoriesIdsChunks as $categoriesIdsChunk) {
-                $attributesData = $this->_getAttributeValues($categoriesIdsChunk, $store->getId());
+            foreach ($categories[$store->getRootCategoryId()] as $batch) {
+                $attributesData = $this->_getAttributeValues(array_column($batch, 'entity_id'), $store->getId());
                 $data = [];
-                foreach ($categories[$store->getRootCategoryId()] as $category) {
+                foreach ($batch as $category) {
                     if (!isset($attributesData[$category['entity_id']])) {
                         continue;
                     }

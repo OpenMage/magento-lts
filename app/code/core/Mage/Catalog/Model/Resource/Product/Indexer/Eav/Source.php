@@ -100,6 +100,14 @@ class Mage_Catalog_Model_Resource_Product_Indexer_Eav_Source extends Mage_Catalo
 
         if (!is_null($entityIds)) {
             $subSelect->where('d.entity_id IN(?)', $entityIds);
+        } elseif ($attributeId === null) {
+            // Discard empty pairs before expanding them across all stores. A NULL default
+            // can still have a value in a store view, so consider every scope here.
+            $withValue = $adapter->select()
+                ->from($this->getValueTable('catalog/product', 'int'), ['entity_id', 'attribute_id'])
+                ->where('attribute_id IN (?)', $attrIds)
+                ->where('value IS NOT NULL');
+            $subSelect->where('(d.entity_id, d.attribute_id) IN (' . $withValue . ')');
         }
 
         $select = $adapter->select()
