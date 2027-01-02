@@ -250,10 +250,18 @@ class Mage_Adminhtml_Block_Dashboard_Graph extends Mage_Adminhtml_Block_Dashboar
         $dateStart->setTimezone($timezoneLocal);
         $dateEnd->setTimezone($timezoneLocal);
 
+        $period = $this->getDataHelper()->getParam('period');
+
+        if (in_array($period, [
+            Mage_Reports_Helper_Data::PERIOD_1_YEAR,
+            Mage_Reports_Helper_Data::PERIOD_2_YEARS,
+        ], true)) {
+            return $this->getMonthlyChartDatasAndDates($dateStart, $dateEnd);
+        }
+
         $date  = '';
         $dates = [];
         $datas = [];
-        $period = $this->getDataHelper()->getParam('period');
 
         $isWeeklyPeriod = in_array($period, [
             Mage_Reports_Helper_Data::PERIOD_3_MONTHS,
@@ -287,11 +295,6 @@ class Mage_Adminhtml_Block_Dashboard_Graph extends Mage_Adminhtml_Block_Dashboar
                     $date = $dateStart->toString('yyyy-MM-dd');
                     $dateStart->addWeek(1);
                     break;
-                case Mage_Reports_Helper_Data::PERIOD_1_YEAR:
-                case Mage_Reports_Helper_Data::PERIOD_2_YEARS:
-                    $date = $dateStart->toString('yyyy-MM');
-                    $dateStart->addMonth(1);
-                    break;
             }
 
             if ($isWeeklyPeriod) {
@@ -318,6 +321,35 @@ class Mage_Adminhtml_Block_Dashboard_Graph extends Mage_Adminhtml_Block_Dashboar
 
             $dates[] = $date;
             $step++;
+        }
+
+        return [$datas, $dates];
+    }
+
+    /**
+     * One point per calendar month in the range, each with the figures of its own month
+     *
+     * Zend_Date::addMonth() skips months in time zones ahead of UTC, so the months are stepped with Carbon,
+     * from the first of the month: a range can start on any day (reports/dashboard/ytd_start).
+     *
+     * @return array<int, mixed[]>
+     */
+    private function getMonthlyChartDatasAndDates(Zend_Date $dateStart, Zend_Date $dateEnd): array
+    {
+        $dates = [];
+        $datas = [];
+        $positions = array_flip($this->_axisLabels['x']);
+        $end = (int) $dateEnd->getTimestamp();
+
+        $month = Carbon::createFromTimestamp((int) $dateStart->getTimestamp(), $dateStart->getTimezone())->startOfMonth();
+        while ($month->getTimestamp() < $end) {
+            $date = $month->format('Y-m');
+            foreach ($this->getAllSeries() as $index => $values) {
+                $datas[$index][] = isset($positions[$date]) ? (float) $values[$positions[$date]] : 0;
+            }
+
+            $dates[] = $date;
+            $month->addMonth();
         }
 
         return [$datas, $dates];
