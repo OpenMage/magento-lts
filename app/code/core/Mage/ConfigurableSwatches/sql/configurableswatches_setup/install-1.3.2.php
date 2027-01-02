@@ -9,4 +9,4 @@ declare(strict_types=1);
  * @package    Mage_ConfigurableSwatches
  */
 
-require __DIR__ . '/upgrade-1.3.1-1.3.2.php';
+require_once __DIR__ . '/upgrade-1.3.1-1.3.2.php';
