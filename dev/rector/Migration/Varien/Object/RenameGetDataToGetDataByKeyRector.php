@@ -14,7 +14,9 @@ namespace OpenMage\Rector\Migration\Varien\Object;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\ObjectType;
@@ -50,8 +52,8 @@ final class RenameGetDataToGetDataByKeyRector extends AbstractRector
             return null;
         }
 
-        // 3. Ensure the method is NOT overridden by a child class
-        if ($this->isOverriddenInChildClass($node)) {
+        // 3. Ensure the runtime implementation cannot be overridden
+        if ($this->isPotentiallyOverridden($node)) {
             return null;
         }
 
@@ -77,8 +79,12 @@ final class RenameGetDataToGetDataByKeyRector extends AbstractRector
         return $node;
     }
 
-    private function isOverriddenInChildClass(MethodCall $node): bool
+    private function isPotentiallyOverridden(MethodCall $node): bool
     {
+        if (!$node->var instanceof New_ || !$node->var->class instanceof Name) {
+            return true;
+        }
+
         $callerType = $this->getType($node->var);
         $classReflections = $callerType->getObjectClassReflections();
 
