@@ -37,11 +37,40 @@ class Mage_Core_Model_Design extends Mage_Core_Model_Abstract
 
     /**
      * @return $this
+     * @throws Mage_Core_Exception
      */
     public function validate()
     {
-        $this->getResource()->validate($this);
+        $validator  = $this->getValidationHelper();
+        $violations = new ArrayObject();
+
+        $violations->append($validator->validateNotEmpty(
+            value: $this->getStoreId(),
+            message: Mage::helper('core')->__('Store is required field.'),
+        ));
+
+        $violations->append($validator->validateNotEmpty(
+            value: $this->getDesign(),
+            message: Mage::helper('core')->__('Custom Design is required field.'),
+        ));
+
+        $errors = $validator->getErrorMessages($violations);
+        if ($errors instanceof ArrayObject) {
+            Mage::throwException(implode("\n", iterator_to_array($errors)));
+        }
+
         return $this;
+    }
+
+    /**
+     * @inheritDoc
+     * @throws Mage_Core_Exception
+     */
+    #[Override]
+    protected function _beforeSave()
+    {
+        $this->validate();
+        return parent::_beforeSave();
     }
 
     /**

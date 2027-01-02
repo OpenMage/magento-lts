@@ -15,16 +15,21 @@ describe(`Checks admin system "${test.index.title}"`, () => {
 
         // TODO: Clicking "Save" instead of "Save and Continue" because not implemented in this section
         test.new.__buttons.save.click();
-        // TODO: see https://github.com/OpenMage/magento-lts/pull/5281
-        validation.hasSuccessMessage();
-        // validation.hasErrorMessage();
+        validation.hasErrorMessage('Custom Design is required field.', { match: 'have.text' });
     });
 
-    it(`tests save empty values, no js, 2nd time`, () => {
+    it(`tests save design`, () => {
         test.index.__buttons.add.click();
-        validation.removeClasses(test.new);
+        cy.get(test.new.__fields.design._).select('rwd/default');
 
-        // TODO: Clicking "Save" instead of "Save and Continue" because not implemented in this section
+        test.new.__buttons.save.click();
+        validation.hasSuccessMessage('The design change has been saved.', { match: 'have.text' });
+    });
+
+    it(`tests save design, 2nd time`, () => {
+        test.index.__buttons.add.click();
+        cy.get(test.new.__fields.design._).select('rwd/default');
+
         test.new.__buttons.save.click();
         validation.hasErrorMessage('Your design change for the specified store intersects with another one, please specify another date range.', { match: 'have.text' });
     });
